@@ -48,7 +48,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// </summary>
     private static readonly string[] Unchecked =
     [
-        "identity.phone_codes.subject_id", // A person or a proof, which is deleted earlier. It is only compared.
+        "identity.phone_codes.proof_id", // The proof is deleted earlier. It is only compared.
+        "identity.phone_codes.subject_id", // A person, or a hash of the address of a guest. It is only compared.
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.

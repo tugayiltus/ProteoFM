@@ -24,7 +24,14 @@ send messages to strangers, and a number is personal data. Accounts, sign-in and
   5 tries, and only the newest one counts. A wrong try is stored before the refusal.
 - **Limits.** 60 seconds between two messages. In 24 hours 5 messages for a number, 5 for a person or guest, 100 for a
   join link and `Sms__MostMessagesPerDay` (200) for an organization. They are counted under the lock of the
-  organization. Messages also count for the early limit of ADR-0029. A guest sees only the limits of the own requests.
+  organization. Messages also count for the early limit of ADR-0029.
+- **A limit of others stays hidden.** A guest sees only the limits of the own requests. When the number, the link or
+  the organization is full, the answer is that of a sent code, and the attempt is stored without the number. It counts
+  for the guest and for nobody else, so the next answers are the same too. A person in the profile learns about the
+  limit of the organization, but not about that of a number, which would tell what others sent there.
+- **A guest is counted by the address.** Each mail gives a new proof, so the proof cannot carry the limits. The row holds
+  a part of the SHA-256 hash of the organization and the address instead, and the code works only with the proof that
+  asked for it.
 - **An invitation by phone has two steps.** The code of the text message only lets the person name an email address.
   The known invitation by email then goes there, and accepting it is unchanged. So an account always has a proven
   address, and there is one way into an organization. An address that is invited already gets no second mail. The
@@ -37,7 +44,8 @@ send messages to strangers, and a number is personal data. Accounts, sign-in and
   (ADR-0030). A provider adds a third. Messages go through the outbox, in the transaction of the change.
 - **Nothing private stays behind.** Events and audit entries hold identifiers only. The clearing of personal data
   (ADR-0025) finds the copies by the address and by the numbers that the organization holds. Only a confirmed number
-  of an account counts there, because anybody can type the number of somebody else.
+  of an account counts there, because anybody can type the number of somebody else. An invitation that names the
+  address of another person stays, because people can share a number.
 - **The contact picker gives one number.** The browser shows its own list and hands over the chosen entry. The web app
   asks for the number only, and sends it only when the invitation is sent. Without the browser's support, typing works.
 
@@ -78,6 +86,11 @@ send messages to strangers, and a number is personal data. Accounts, sign-in and
 ### Risks
 - The limit for a number holds within one organization, because an organization must not learn what others do. Many
   organizations together can send more to one number.
+- Clearing personal data takes the number out of the stored requests and invitations. The limits of the person, the
+  link and the organization go on, but the number starts again and can get 5 more messages within the same day. To
+  prevent it, the number would have to stay, or a hash of it, and numbers are few enough to try them all.
+- The hash of an address is no secret for somebody with a copy of the database who already guesses the address. The row
+  is deleted with the first request a day later.
 - Expired rows of `identity.phone_codes` stay until the next request in the organization, at most with a number, never
   with a usable code.
 - After a restore, waiting messages and stored codes must not be used. The events `phone.code_requested` and

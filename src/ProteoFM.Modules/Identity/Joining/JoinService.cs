@@ -131,7 +131,7 @@ public sealed class JoinService(
         errors.CheckOptionalLanguage("language", input.Language);
         RejectedException.ThrowIfAny(errors);
         var found = await FindAsync(input.Code, cancellationToken);
-        if (found.ProofId is not { } proofId)
+        if (found.ProofId is null)
         {
             throw Invalid();
         }
@@ -139,8 +139,8 @@ public sealed class JoinService(
         await session.ExecuteAsync(new TenantScope(found.TenantId, null), async token =>
         {
             await context.LockTenantAsync(found.TenantId, token);
-            var link = await ReadOpenLinkAsync(found, token);
-            var result = await phoneCodes.RequestAsync(found.TenantId, proofId, link.Id, phone, input.Language, token);
+            await ReadOpenLinkAsync(found, token);
+            var result = await phoneCodes.RequestAsync(found.TenantId, SubjectOf(found), phone, input.Language, token);
             if (result == PhoneCodeResult.TooSoon)
             {
                 throw PhoneCodes.TooSoon();
@@ -151,6 +151,7 @@ public sealed class JoinService(
                 throw PhoneCodes.Limited();
             }
 
+            // Also when a limit of others held the message back. The next answer is then the same as after a message.
             await context.SaveChangesAsync(token);
             return true;
         }, cancellationToken);
@@ -185,7 +186,7 @@ public sealed class JoinService(
             }
 
             if (phone is not null
-                && !await phoneCodes.ConfirmAsync(found.ProofId!.Value, phone, input.PhoneCode, token))
+                && !await phoneCodes.ConfirmAsync(SubjectOf(found), phone, input.PhoneCode, token))
             {
                 // The wrong code has to count, so this transaction ends well and the refusal comes after it.
                 await context.SaveChangesAsync(token);
@@ -226,6 +227,10 @@ public sealed class JoinService(
         }
     }
 
+    /// <summary>The address and not the proof, because each new mail makes a new proof.</summary>
+    private static PhoneSubject SubjectOf(FoundCode found) =>
+        new(PhoneCode.SubjectOf(found.TenantId, found.NormalizedEmail!), found.ProofId, found.LinkId);
+
     private static RejectedException Invalid() => new(RejectionKind.Invalid, "join.invalid");
 
     private static string ReadAddress(JoinAccount input)
@@ -248,10 +253,10 @@ public sealed class JoinService(
         var hash = LinkCode.Hash(code ?? string.Empty);
         return session.LookUpAsync(LookupKey.JoinCodeHash(hash), async token =>
             await context.JoinLinks.IgnoreQueryFilters().Where(row => row.CodeHash == hash)
-                .Select(row => new FoundCode(row.TenantId, row.Id, null, null)).SingleOrDefaultAsync(token)
+                .Select(row => new FoundCode(row.TenantId, row.Id, null, null, null)).SingleOrDefaultAsync(token)
             ?? await context.JoinProofs.IgnoreQueryFilters().Where(row => row.CodeHash == hash)
                 .Select(row => new FoundCode(
-                    row.TenantId, row.JoinLinkId, row.Id,
+                    row.TenantId, row.JoinLinkId, row.Id, row.NormalizedEmail,
                     context.Users.Where(user => user.NormalizedUserName == row.NormalizedEmail)
                         .Select(user => (Guid?)user.Id).SingleOrDefault()))
                 .SingleOrDefaultAsync(token)
@@ -297,5 +302,6 @@ public sealed class JoinService(
         }
     }
 
-    private sealed record FoundCode(Guid TenantId, Guid LinkId, Guid? ProofId, Guid? AccountId);
+    private sealed record FoundCode(
+        Guid TenantId, Guid LinkId, Guid? ProofId, string? NormalizedEmail, Guid? AccountId);
 }

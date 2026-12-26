@@ -305,6 +305,7 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "invited_by_membership_id, created_at, expires_at, version) SELECT $1, gen_random_uuid(), $2, upper($2), "
             + "'Accepted', id, now(), now(), 1 FROM admin", left.Id, email);
         const string Phone = "+12025550142";
+        const string Shared = "+12025550143";
         const string PhoneRows =
             "SELECT (SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND phone = $2) "
             + "+ (SELECT count(*) FROM identity.phone_codes WHERE tenant_id = $1 AND phone = $2)";
@@ -313,12 +314,26 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         foreach (var organization in new[] { left, right })
         {
             await organization.ExecuteAsync(
-                "WITH code AS (INSERT INTO identity.phone_codes (tenant_id, id, subject_id, phone, tries, created_at, "
-                + "expires_at) VALUES ($1, gen_random_uuid(), gen_random_uuid(), $2, 0, now(), now())) "
+                "WITH code AS (INSERT INTO identity.phone_codes (tenant_id, id, subject_id, phone, code_hash, code_key, "
+                + "tries, created_at, expires_at) VALUES ($1, gen_random_uuid(), gen_random_uuid(), $2, "
+                + "sha256('hash'), sha256('key'), 0, now(), now())) "
                 + "INSERT INTO identity.invitations (tenant_id, id, phone, status, invited_by_membership_id, created_at, "
                 + "expires_at, version) SELECT $1, gen_random_uuid(), $2, 'Pending', id, now(), now(), 1 "
                 + "FROM identity.memberships WHERE tenant_id = $1 AND is_emergency_admin", organization.Id, Phone);
         }
+
+        // Somebody else was invited at a number that this person also gave.
+        await left.ExecuteAsync(
+            "WITH link AS (INSERT INTO identity.join_links (tenant_id, id, facility_id, role, code_hash, created_at, "
+            + "expires_at, max_uses, uses, version) VALUES ($1, gen_random_uuid(), $2, 'Requester', "
+            + "sha256(gen_random_uuid()::text::bytea), now(), now(), 1, 1, 1) RETURNING id), "
+            + "request AS (INSERT INTO identity.join_requests (tenant_id, id, join_link_id, user_id, facility_id, role, "
+            + "email, display_name, phone, status, created_at, version) SELECT $1, gen_random_uuid(), id, $3, $2, "
+            + "'Requester', $4, 'Pat', $5, 'Approved', now(), 1 FROM link) "
+            + "INSERT INTO identity.invitations (tenant_id, id, email, normalized_email, phone, status, "
+            + "invited_by_membership_id, created_at, expires_at, version) SELECT $1, gen_random_uuid(), 'sam@north.test', "
+            + "'SAM@NORTH.TEST', $5, 'Pending', id, now(), now(), 1 FROM identity.memberships "
+            + "WHERE tenant_id = $1 AND is_emergency_admin", left.Id, left.FacilityId, userId!, email, Shared);
 
         var work = await CreateWorkAsync(member);
         var comment = await new OrganizationClient(person, left).PostAsync(
@@ -346,6 +361,15 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             left.Id, email));
         Assert.Equal([0L, 2L], [
             await left.ExecuteAsync(PhoneRows, left.Id, Phone), await right.ExecuteAsync(PhoneRows, right.Id, Phone)]);
+        Assert.Equal([1L, 1L, 0L], [
+            await left.ExecuteAsync(
+                "SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND phone = $2 AND status = 'Pending' "
+                + "AND email = 'sam@north.test'", left.Id, Shared),
+            await left.ExecuteAsync(
+                "SELECT count(*) FROM identity.phone_codes WHERE tenant_id = $1 AND phone IS NULL AND code_hash IS NULL "
+                + "AND code_key IS NULL", left.Id),
+            await left.ExecuteAsync(
+                "SELECT count(*) FROM identity.join_requests WHERE tenant_id = $1 AND phone IS NOT NULL", left.Id)]);
         Assert.Equal(Phone, await right.ExecuteAsync("SELECT phone_number FROM identity.users WHERE email = $1", email));
         Assert.True((long)(await left.ExecuteAsync(
             "SELECT count(*) FROM platform.audit_events WHERE tenant_id = $1 AND actor_user_id = $2",

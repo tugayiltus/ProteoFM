@@ -787,12 +787,14 @@ internal static class RowLevelSecurity
 
     public const string PhoneNumbers =
         """
-        -- The number is personal data. The API counts the tries and uses a code up, the worker creates it.
+        -- The number is personal data. The API counts the tries, uses a code up and clears the number, the worker creates
+        -- the code.
         ALTER TABLE identity.phone_codes ENABLE ROW LEVEL SECURITY;
         ALTER TABLE identity.phone_codes FORCE ROW LEVEL SECURITY;
         CREATE POLICY tenant_rows ON identity.phone_codes
             USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
-        GRANT SELECT, INSERT, UPDATE (tries, used_at, code_hash, code_key), DELETE ON identity.phone_codes TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (tries, used_at, code_hash, code_key, phone), DELETE ON identity.phone_codes
+            TO proteofm_api;
         GRANT SELECT, UPDATE (code_hash, code_key) ON identity.phone_codes TO proteofm_worker;
 
         -- The code of a text message finds its invitation only. It does not open the account of an address.

@@ -24,7 +24,7 @@ public sealed class PhoneCodeMessage(
         var (id, language) = JsonSerializer.Deserialize<PhoneCodeEvent>(message.Payload, JsonSerializerOptions.Web)!;
         var now = clock.GetUtcNow();
         var row = await context.PhoneCodes.SingleOrDefaultAsync(
-            item => item.Id == id && item.UsedAt == null && item.ExpiresAt > now, cancellationToken);
+            item => item.Id == id && item.Phone != null && item.UsedAt == null && item.ExpiresAt > now, cancellationToken);
         if (row is null)
         {
             // It has expired or was cleared since then.
@@ -35,7 +35,7 @@ public sealed class PhoneCodeMessage(
         var code = secrets.Renew(row);
         await context.SaveChangesAsync(cancellationToken);
         await sender.SendAsync(
-            message.Id, row.Phone,
+            message.Id, row.Phone!,
             SmsTexts.In(Languages.Choose(language, tenant.DefaultLocale)).FillCode(tenant.Name, code), cancellationToken);
     }
 }

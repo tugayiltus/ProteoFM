@@ -1416,10 +1416,13 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnName("join_link_id");
 
                     b.Property<string>("Phone")
-                        .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)")
                         .HasColumnName("phone");
+
+                    b.Property<Guid?>("ProofId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("proof_id");
 
                     b.Property<Guid>("SubjectId")
                         .HasColumnType("uuid")

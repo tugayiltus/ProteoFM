@@ -178,11 +178,12 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| G3-T: an old or used code is refused | `PhoneTests.AnOldOrUsedCodeIsRefused`, `PhoneTests.ACodeEndsAfterFiveWrongTries`, `PhoneTests.OneCodeCountsOnceAtTheSameTime`, `phone.test.tsx`, `join.test.tsx` | Written |
+| G3-T: an old or used code is refused | `PhoneTests.AnOldOrUsedCodeIsRefused`, `PhoneTests.ACodeEndsAfterFiveWrongTries`, `PhoneTests.OneCodeCountsOnceAtTheSameTime`, `PhoneTests.TheCodeOfAGuestCountsOnceAtTheSameTime`, `PhoneTests.WrongTriesAtTheSameTimeAllCount`, `phone.test.tsx`, `join.test.tsx` | Written |
 | G3-T: two spellings of one number do not give two invitations | `PhoneTests.DifferentSpellingsGiveOneInvitationAlsoAtTheSameTime`, `PhoneNumbersTests.DifferentSpellingsAreOneNumber` | Written |
 | G3-T: a refused contact list does not break the invitation by email | `invitations.test.tsx`, `invitations.spec.ts`, `PhoneTests.WithoutAnAdapterOnlyThePhoneIsMissing` | Written |
 | G3-T: a withdrawn link gives no membership | `PhoneTests.AWithdrawnInvitationOrLinkGivesNoMembership` | Written |
 | G3-T: neither the code nor the whole number stands in a log | `LogTests.TypicalRequestsLeaveNothingPrivateInTheLog`, `PhoneTests.APersonInvitedByPhoneNamesAnAddressAndAcceptsThere`, `PhoneTests.AGuestConfirmsANumberAndStillWaitsForApproval` | Written |
+| The limits of text messages hold and tell nothing about others | `PhoneTests.ANumberAndAPersonGetFiveMessagesADay`, `PhoneTests.ALinkGivesAHundredMessagesADay`, `PhoneTests.AnOrganizationCausesTwoHundredMessagesADay`, `PhoneTests.ANewProofGivesNoNewMessages`, `PhoneTests.AGuestDoesNotLearnAboutALimitOfOthers`, `PhoneTests.AMemberDoesNotLearnThatANumberIsFull` | Written |
 | The tries to name an address are limited and tell nothing | `PhoneTests.AnAddressThatGetsNoMailCountsAsATry`, `PhoneTests.TheAnswerDoesNotTellWhetherAnAddressIsInvited` | Written |
 
 ## Planned cards

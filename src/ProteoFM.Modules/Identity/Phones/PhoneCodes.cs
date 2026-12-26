@@ -20,9 +20,18 @@ internal enum PhoneCodeResult
     /// <summary>The same person or guest asked too often.</summary>
     TooOften,
 
-    /// <summary>The number, the link or the organization has used up its messages. A guest does not learn it.</summary>
+    /// <summary>The link or the organization has used up its messages. A guest does not learn it.</summary>
     Exhausted,
+
+    /// <summary>The number has used up its messages. Nobody learns it, because it tells what others did.</summary>
+    NumberExhausted,
 }
+
+/// <summary>Who asks for a code: a person in the own profile, or a guest with a proven address.</summary>
+/// <param name="Id">The person, or the value that stands for the address.</param>
+/// <param name="ProofId">The proof of the guest, or null.</param>
+/// <param name="LinkId">The link of the guest, or null.</param>
+internal sealed record PhoneSubject(Guid Id, Guid? ProofId = null, Guid? LinkId = null);
 
 /// <summary>
 /// Requests and checks codes, inside the work of the caller. The caller holds the lock of the organization, so two
@@ -52,21 +61,22 @@ public sealed class PhoneCodes(
         }
     }
 
-    /// <summary>Adds a request. The caller saves.</summary>
+    /// <summary>
+    /// Adds a request. The caller saves, also when a limit of others is used up: the held attempt counts for the
+    /// subject like a message, so the next answer does not give the limit away.
+    /// </summary>
     /// <param name="tenantId">The organization that the message names.</param>
-    /// <param name="subjectId">The person or the proven address.</param>
-    /// <param name="linkId">The link of a guest, or null.</param>
+    /// <param name="subject">The person or the guest.</param>
     /// <param name="phone">The number in its stored form.</param>
     /// <param name="language">The language of the message, or null.</param>
     /// <param name="cancellationToken">Stops the request.</param>
     internal async Task<PhoneCodeResult> RequestAsync(
-        Guid tenantId, Guid subjectId, Guid? linkId, string phone, string? language,
-        CancellationToken cancellationToken)
+        Guid tenantId, PhoneSubject subject, string phone, string? language, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var start = now - SmsLimit.Window;
         await context.PhoneCodes.Where(row => row.CreatedAt <= start).ExecuteDeleteAsync(cancellationToken);
-        var own = await context.PhoneCodes.Where(row => row.SubjectId == subjectId).Select(row => row.CreatedAt)
+        var own = await context.PhoneCodes.Where(row => row.SubjectId == subject.Id).Select(row => row.CreatedAt)
             .ToListAsync(cancellationToken);
         if (own.Exists(time => time > now - SmsLimit.Interval))
         {
@@ -78,45 +88,43 @@ public sealed class PhoneCodes(
             return PhoneCodeResult.TooOften;
         }
 
-        if ((linkId is not null && await context.PhoneCodes.CountAsync(
-                row => row.JoinLinkId == linkId, cancellationToken) >= MostPerLink)
-            || !await limit.HasRoomAsync(phone, cancellationToken)
-            || !await earlyMail.HasRoomAsync(1, cancellationToken))
-        {
-            return PhoneCodeResult.Exhausted;
-        }
-
+        var result = await FindRoomAsync(subject.LinkId, phone, cancellationToken);
+        var isSent = result == PhoneCodeResult.Requested;
         var code = new PhoneCode
         {
             Id = Guid.CreateVersion7(),
             TenantId = tenantId,
-            SubjectId = subjectId,
-            JoinLinkId = linkId,
-            Phone = phone,
+            SubjectId = subject.Id,
+            ProofId = subject.ProofId,
+            JoinLinkId = isSent ? subject.LinkId : null,
+            Phone = isSent ? phone : null,
             CreatedAt = now,
             ExpiresAt = now + PhoneCode.Lifetime,
         };
         context.Add(code);
+        if (isSent)
+        {
+            // The number is personal data, so the audit row names the request only.
+            events.Audit(SmsLimit.CodeRequested, "phone_code", code.Id, subject.ProofId is null ? subject.Id : null);
+            events.Publish(RequestedEvent, $"{code.Id}", new PhoneCodeEvent(code.Id, language));
+        }
 
-        // The number is personal data, so the audit row names the request only.
-        events.Audit(SmsLimit.CodeRequested, "phone_code", code.Id, linkId is null ? subjectId : null);
-        events.Publish(RequestedEvent, $"{code.Id}", new PhoneCodeEvent(code.Id, language));
-        return PhoneCodeResult.Requested;
+        return result;
     }
 
     /// <summary>
-    /// Checks a code and uses it up. Only the newest request counts, so an older code stops with the next one. The
-    /// caller saves in both cases, because a wrong code has to count.
+    /// Checks a code and uses it up. Only the newest request counts, so an older code stops with the next one, and a
+    /// guest needs the proof of that request. The caller saves in both cases, because a wrong code has to count.
     /// </summary>
     internal async Task<bool> ConfirmAsync(
-        Guid subjectId, string phone, string? code, CancellationToken cancellationToken)
+        PhoneSubject subject, string phone, string? code, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
-        var row = await context.PhoneCodes.Where(item => item.SubjectId == subjectId)
+        var row = await context.PhoneCodes.Where(item => item.SubjectId == subject.Id)
             .OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id)
             .FirstOrDefaultAsync(cancellationToken);
-        if (row is null || row.Phone != phone || row.UsedAt is not null || row.ExpiresAt <= now
-            || row.Tries >= PhoneCode.MostTries)
+        if (row is null || row.ProofId != subject.ProofId || row.Phone != phone || row.UsedAt is not null
+            || row.ExpiresAt <= now || row.Tries >= PhoneCode.MostTries)
         {
             return false;
         }
@@ -133,9 +141,32 @@ public sealed class PhoneCodes(
         return true;
     }
 
-    /// <summary>Forgets the numbers that a person or a guest has entered here.</summary>
+    /// <summary>
+    /// Forgets the numbers that a person or a guest has entered here. The rows stay without them until the day is over,
+    /// so the limits of the person, the link and the organization go on.
+    /// </summary>
     internal Task<int> ForgetAsync(
         Guid subjectId, IReadOnlyCollection<string> phones, CancellationToken cancellationToken) =>
-        context.PhoneCodes.Where(row => row.SubjectId == subjectId || phones.Contains(row.Phone))
-            .ExecuteDeleteAsync(cancellationToken);
+        context.PhoneCodes.Where(row => row.SubjectId == subjectId || phones.Contains(row.Phone!))
+            .ExecuteUpdateAsync(
+                row => row.SetProperty(item => item.Phone, (string?)null)
+                    .SetProperty(item => item.CodeHash, (byte[]?)null)
+                    .SetProperty(item => item.CodeKey, (byte[]?)null),
+                cancellationToken);
+
+    private async Task<PhoneCodeResult> FindRoomAsync(
+        Guid? linkId, string phone, CancellationToken cancellationToken)
+    {
+        if ((linkId is not null && await context.PhoneCodes.CountAsync(
+                row => row.JoinLinkId == linkId, cancellationToken) >= MostPerLink)
+            || !await limit.HasRoomAsync(cancellationToken)
+            || !await earlyMail.HasRoomAsync(1, cancellationToken))
+        {
+            return PhoneCodeResult.Exhausted;
+        }
+
+        return await limit.HasRoomForNumberAsync(phone, cancellationToken)
+            ? PhoneCodeResult.Requested
+            : PhoneCodeResult.NumberExhausted;
+    }
 }

@@ -24,23 +24,28 @@ public sealed class SmsLimit(ProteoDbContext context, IOptions<SmsOptions> optio
     internal bool IsOn => options.Value.IsOn;
 
     /// <summary>The caller holds the lock of the organization, which keeps two requests apart.</summary>
-    internal async Task<bool> HasRoomAsync(string phone, CancellationToken cancellationToken)
+    internal async Task<bool> HasRoomAsync(string phone, CancellationToken cancellationToken) =>
+        await HasRoomAsync(cancellationToken) && await HasRoomForNumberAsync(phone, cancellationToken);
+
+    /// <summary>Whether the organization can cause one more message, to whatever number.</summary>
+    internal async Task<bool> HasRoomAsync(CancellationToken cancellationToken)
+    {
+        var start = clock.GetUtcNow() - Window;
+        return await context.AuditEvents.CountAsync(
+            row => row.OccurredAt > start && (row.Action == CodeRequested || row.Action == InvitationRequested),
+            cancellationToken) < options.Value.MostMessagesPerDay;
+    }
+
+    /// <summary>Whether the number can get one more message. The answer tells about others, so only administrators see it.</summary>
+    internal async Task<bool> HasRoomForNumberAsync(string phone, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var start = now - Window;
-        var messages = context.AuditEvents.Where(row => row.OccurredAt > start);
-        if (await messages.CountAsync(
-            row => row.Action == CodeRequested || row.Action == InvitationRequested, cancellationToken)
-            >= options.Value.MostMessagesPerDay)
-        {
-            return false;
-        }
-
         List<DateTimeOffset> sent =
         [
             .. await context.PhoneCodes.Where(row => row.Phone == phone && row.CreatedAt > start)
                 .Select(row => row.CreatedAt).ToListAsync(cancellationToken),
-            .. await messages.Where(row => row.Action == InvitationRequested
+            .. await context.AuditEvents.Where(row => row.OccurredAt > start && row.Action == InvitationRequested
                     && context.Invitations.Any(item => item.Id == row.SubjectId && item.Phone == phone))
                 .Select(row => row.OccurredAt).ToListAsync(cancellationToken),
         ];

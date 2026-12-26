@@ -17,6 +17,10 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     private const string Confirm = "/api/v1/profile/phone/confirm";
     private const string Events = "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND type = $2";
     private const string Members = "SELECT count(*) FROM identity.memberships WHERE tenant_id = $1";
+    private const string Tries = "SELECT max(tries) FROM identity.phone_codes WHERE tenant_id = $1";
+    private const string FullNumber = "number";
+    private const string FullLink = "link";
+    private const string FullOrganization = "organization";
     private static readonly (HttpStatusCode, string?) Wrong = (HttpStatusCode.BadRequest, "phone.code_invalid");
     private static readonly (HttpStatusCode, string?) TooSoon = (HttpStatusCode.Conflict, "phone.too_soon");
     private static readonly (HttpStatusCode, string?) Limited = (HttpStatusCode.Conflict, "phone.limit");
@@ -117,6 +121,183 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
 
         Assert.Equal([HttpStatusCode.OK, HttpStatusCode.Conflict], asked.Select(answer => answer.Status).Order());
         Assert.Equal([HttpStatusCode.OK, HttpStatusCode.BadRequest], confirmed.Select(answer => answer.Status).Order());
+    }
+
+    [Fact]
+    public async Task WrongTriesAtTheSameTimeAllCount()
+    {
+        await StartWorkerAsync();
+        var phone = CreatePhone();
+        await ChangeAsync(phone);
+        var code = await ReadCodeAsync(phone, 1);
+
+        var wrong = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => ConfirmAsync(Other(code))));
+        var right = await ConfirmAsync(code);
+
+        Assert.All(wrong.Append(right), answer => Assert.Equal(Wrong, answer.Refusal));
+        Assert.Equal(5, await organization.ExecuteAsync(Tries, organization.Id));
+    }
+
+    [Fact]
+    public async Task TheCodeOfAGuestCountsOnceAtTheSameTime()
+    {
+        await StartWorkerAsync();
+        var phone = CreatePhone();
+        using var guest = api.CreateBrowser();
+        var (_, proof) = await ProveAsync(guest, $"guest@{organization.Slug}.test");
+        await AskAsync(guest, proof, phone);
+        var tried = await ReadCodeAsync(phone, 1);
+
+        var wrong = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => FileAsync(guest, proof, phone, Other(tried))));
+        var worthless = await FileAsync(guest, proof, phone, tried);
+        var tries = await organization.ExecuteAsync(Tries, organization.Id);
+        api.Clock.Advance(TimeSpan.FromMinutes(1));
+        await AskAsync(guest, proof, phone);
+        var code = await ReadCodeAsync(phone, 2);
+        var filed = await Task.WhenAll(FileAsync(guest, proof, phone, code), FileAsync(guest, proof, phone, code));
+
+        Assert.All(wrong.Append(worthless), answer => Assert.Equal(Wrong, answer.Refusal));
+        Assert.Equal(5, tries);
+        Assert.Equal([HttpStatusCode.NoContent, HttpStatusCode.BadRequest], filed.Select(answer => answer.Status).Order());
+        Assert.Single(await ListAsync("join-requests"));
+    }
+
+    [Theory]
+    [InlineData(FullNumber)]
+    [InlineData(FullLink)]
+    [InlineData(FullOrganization)]
+    public async Task AGuestDoesNotLearnAboutALimitOfOthers(string full)
+    {
+        await StartWorkerAsync();
+        var (free, held) = (CreatePhone(), CreatePhone());
+        var (one, two) = ($"one@{organization.Slug}.test", $"two@{organization.Slug}.test");
+        using var guest = api.CreateBrowser();
+        var (_, first) = await ProveAsync(guest, one);
+        var (link, second) = await ProveAsync(guest, two);
+
+        var sent = await AskOftenAsync(first, free);
+        await (full switch
+        {
+            FullNumber => FillNumberAsync(held),
+            FullLink => FillLinkAsync(link.GetProperty("id").GetGuid(), 100),
+            _ => FillOrganizationAsync(200),
+        });
+        var quiet = await AskOftenAsync(second, held);
+
+        (HttpStatusCode, string?) none = (HttpStatusCode.NoContent, null);
+        Assert.Equal([none, TooSoon, Wrong, none, none, none, none, Limited], sent);
+        Assert.Equal(sent, quiet);
+        Assert.Equal(5L, await organization.ExecuteAsync(Events, organization.Id, "phone.code_requested"));
+        Assert.Equal(5L, await organization.ExecuteAsync(
+            "SELECT count(*) FROM identity.phone_codes WHERE tenant_id = $1 AND phone IS NULL AND join_link_id IS NULL",
+            organization.Id));
+
+        async Task<List<(HttpStatusCode, string?)>> AskOftenAsync(string proof, string phone)
+        {
+            List<(HttpStatusCode, string?)> answers =
+            [
+                RefusalOf(await AskAsync(guest, proof, phone)),
+                RefusalOf(await AskAsync(guest, proof, phone)),
+                RefusalOf(await FileAsync(guest, proof, phone, "no code")),
+            ];
+            for (var message = 0; message < 5; message++)
+            {
+                api.Clock.Advance(TimeSpan.FromMinutes(1));
+                answers.Add(RefusalOf(await AskAsync(guest, proof, phone)));
+            }
+
+            return answers;
+        }
+
+        static (HttpStatusCode, string?) RefusalOf(Answer answer) =>
+            answer.Status == HttpStatusCode.NoContent ? (answer.Status, null) : answer.Refusal;
+    }
+
+    [Fact]
+    public async Task ANewProofGivesNoNewMessages()
+    {
+        await StartWorkerAsync();
+        var email = $"guest@{organization.Slug}.test";
+        var phone = CreatePhone();
+        using var guest = api.CreateBrowser();
+        var (_, link) = await CreateLinkAsync();
+        var first = await ProveAsync(guest, link, email, 1);
+        api.Clock.Advance(TimeSpan.FromMinutes(5));
+        var asked = await AskAsync(guest, first, phone);
+        var code = await ReadCodeAsync(phone, 1);
+        var second = await ProveAsync(guest, link, email, 2);
+
+        var early = await AskAsync(guest, second, CreatePhone());
+        var ofBefore = await FileAsync(guest, second, phone, code);
+        var more = new List<Answer>();
+        for (var message = 0; message < 4; message++)
+        {
+            api.Clock.Advance(TimeSpan.FromMinutes(1));
+            more.Add(await AskAsync(guest, second, CreatePhone()));
+        }
+
+        api.Clock.Advance(TimeSpan.FromMinutes(5));
+        var third = await ProveAsync(guest, link, email, 3);
+        var limited = await AskAsync(guest, third, CreatePhone());
+
+        Assert.All(more.Prepend(asked), answer => Assert.Equal(HttpStatusCode.NoContent, answer.Status));
+        Assert.Equal([TooSoon, Wrong, Limited], [early.Refusal, ofBefore.Refusal, limited.Refusal]);
+        Assert.Equal(5L, await organization.ExecuteAsync(Events, organization.Id, "phone.code_requested"));
+        Assert.Equal(0L, await organization.ExecuteAsync(
+            "SELECT count(*) FROM identity.phone_codes c WHERE tenant_id = $1 AND position($2 in lower(c::text)) > 0",
+            organization.Id, email));
+    }
+
+    [Fact]
+    public async Task AMemberDoesNotLearnThatANumberIsFull()
+    {
+        var (phone, recent) = (CreatePhone(), CreatePhone());
+        await FillNumberAsync(phone);
+
+        var full = await ChangeAsync(phone);
+        var early = await ChangeAsync(phone);
+        api.Clock.Advance(TimeSpan.FromMinutes(1));
+        await InviteAsync(recent);
+        var next = await ChangeAsync(recent);
+
+        Assert.Equal((phone, false), StateOf(full));
+        Assert.Equal(TooSoon, early.Refusal);
+        Assert.Equal((recent, false), StateOf(next));
+        Assert.Equal(0L, await organization.ExecuteAsync(Events, organization.Id, "phone.code_requested"));
+    }
+
+    [Fact]
+    public async Task ALinkGivesAHundredMessagesADay()
+    {
+        await StartWorkerAsync();
+        using var guest = api.CreateBrowser();
+        var (created, code) = await CreateLinkAsync();
+        var link = created.GetProperty("id").GetGuid();
+        var first = await ProveAsync(guest, code, $"one@{organization.Slug}.test", 1);
+        var second = await ProveAsync(guest, code, $"two@{organization.Slug}.test", 1);
+        await FillLinkAsync(link, 99);
+
+        await AskAsync(guest, first, CreatePhone());
+        var last = await organization.ExecuteAsync(Events, organization.Id, "phone.code_requested");
+        await AskAsync(guest, second, CreatePhone());
+
+        Assert.Equal(1L, last);
+        Assert.Equal(1L, await organization.ExecuteAsync(Events, organization.Id, "phone.code_requested"));
+        Assert.Equal(100L, await organization.ExecuteAsync(
+            "SELECT count(*) FROM identity.phone_codes WHERE tenant_id = $1 AND join_link_id = $2", organization.Id, link));
+    }
+
+    [Fact]
+    public async Task AnOrganizationCausesTwoHundredMessagesADay()
+    {
+        await FillOrganizationAsync(199);
+
+        var last = await InviteAsync(CreatePhone());
+        var invited = await InviteAsync(CreatePhone());
+        var changed = await ChangeAsync(CreatePhone());
+
+        Assert.Equal(HttpStatusCode.Created, last.Status);
+        Assert.Equal([Limited, Limited], [invited.Refusal, changed.Refusal]);
     }
 
     [Fact]
@@ -455,12 +636,45 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     /// <summary>Opens a link and proves an address with it.</summary>
     private async Task<(JsonElement Link, string Proof)> ProveAsync(BrowserClient guest, string email)
     {
+        var (link, code) = await CreateLinkAsync();
+        return (link, await ProveAsync(guest, code, email, 1));
+    }
+
+    /// <summary>Proves an address and returns the code of its newest mail.</summary>
+    private async Task<string> ProveAsync(BrowserClient guest, string code, string email, int count)
+    {
+        await SendAsync(guest, "join/account", new { code, email });
+        return (await mail.WaitAsync(email, count))[0].ReadLink("/join/request")["code"];
+    }
+
+    private async Task<(JsonElement Link, string Code)> CreateLinkAsync()
+    {
         var created = await client.PostAsync(
             "join-links", new { facilityId = organization.FacilityId, role = "Requester", validDays = 7, maxUses = 10 });
-        var code = Text(created.Body, "address")!.Split("/join#code=")[1];
-        await SendAsync(guest, "join/account", new { code, email });
-        return (created.Body.GetProperty("link"), (await mail.WaitAsync(email, 1))[0].ReadLink("/join/request")["code"]);
+        return (created.Body.GetProperty("link"), Text(created.Body, "address")!.Split("/join#code=")[1]);
     }
+
+    private static Task<Answer> AskAsync(BrowserClient guest, string proof, string phone) =>
+        SendAsync(guest, "join/phone-code", new { code = proof, phone });
+
+    private static Task<Answer> FileAsync(BrowserClient guest, string proof, string phone, string? phoneCode) => SendAsync(
+        guest, "join/request", new { code = proof, displayName = "Guest", TestOrganization.Password, phone, phoneCode });
+
+    /// <summary>Writes the messages of others that went to a number an hour ago, as many as the number can get.</summary>
+    private async Task FillNumberAsync(string phone) => await organization.ExecuteAsync(
+        "INSERT INTO identity.phone_codes (tenant_id, id, subject_id, phone, tries, created_at, expires_at) "
+        + "SELECT $1, gen_random_uuid(), gen_random_uuid(), $2, 0, now() - interval '1 hour', now() "
+        + "FROM generate_series(1, 5)", organization.Id, phone);
+
+    private async Task FillLinkAsync(Guid link, int count) => await organization.ExecuteAsync(
+        "INSERT INTO identity.phone_codes (tenant_id, id, subject_id, join_link_id, phone, tries, created_at, expires_at) "
+        + "SELECT $1, gen_random_uuid(), gen_random_uuid(), $2, '+1202555' || to_char(number, 'FM0000'), 0, "
+        + "now() - interval '1 hour', now() FROM generate_series(1, $3) AS number", organization.Id, link, count);
+
+    private async Task FillOrganizationAsync(int count) => await organization.ExecuteAsync(
+        "INSERT INTO platform.audit_events (tenant_id, id, action, subject_type, subject_id, details, occurred_at) "
+        + "SELECT $1, gen_random_uuid(), 'phone.code_requested', 'phone_code', gen_random_uuid(), '{}', "
+        + "now() - interval '1 hour' FROM generate_series(1, $2)", organization.Id, count);
 
     private async Task<string> ReadCodeAsync(string phone, int count) =>
         Code.Match((await mail.WaitAsync(TestSmsSender.AddressOf(phone), count))[0].Text).Value;

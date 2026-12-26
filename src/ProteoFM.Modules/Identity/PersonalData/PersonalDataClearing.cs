@@ -70,9 +70,11 @@ public sealed class PersonalDataClearing(
         await phoneCodes.ForgetAsync(member.UserId, phones, cancellationToken);
         if (normalized is not null || phones.Count > 0)
         {
+            // Several people can share a number, so an invitation that names another address is not of this person.
             var invitations = context.Invitations
-                .Where(row => (row.NormalizedEmail != null && row.NormalizedEmail == normalized)
-                    || phones.Contains(row.Phone!));
+                .Where(row => row.NormalizedEmail == null
+                    ? phones.Contains(row.Phone!)
+                    : row.NormalizedEmail == normalized);
             await invitations.Where(row => row.Status == InvitationStatus.Pending).ExecuteUpdateAsync(
                 row => row.SetProperty(item => item.Status, InvitationStatus.Revoked)
                     .SetProperty(item => item.CodeHash, (byte[]?)null)

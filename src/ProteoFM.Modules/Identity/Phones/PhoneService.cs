@@ -45,13 +45,14 @@ public sealed class PhoneService(
                 return Describe(user);
             }
 
-            switch (await codes.RequestAsync(active.TenantId, user.Id, linkId: null, phone, user.Locale, token))
+            switch (await codes.RequestAsync(active.TenantId, new(user.Id), phone, user.Locale, token))
             {
                 case PhoneCodeResult.TooSoon:
                     throw PhoneCodes.TooSoon();
                 case PhoneCodeResult.TooOften or PhoneCodeResult.Exhausted:
                     throw PhoneCodes.Limited();
                 default:
+                    // A number that gets no more messages answers like any other, because the difference tells about others.
                     break;
             }
 
@@ -75,7 +76,7 @@ public sealed class PhoneService(
         {
             var user = await LockAsync(active, token);
             var isRight = user.PhoneNumber is { } phone
-                && await codes.ConfirmAsync(user.Id, phone, confirmation.Code, token);
+                && await codes.ConfirmAsync(new(user.Id), phone, confirmation.Code, token);
             if (isRight)
             {
                 user.PhoneNumberConfirmed = true;
