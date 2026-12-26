@@ -25,6 +25,18 @@ test('a photo is chosen and sent as it is', async ({ page }) => {
   await expectAccessible(page);
 });
 
+test('files before and after a failed check are readable for everybody and fit a phone', async ({ page }) => {
+  await page.setViewportSize(NARROW);
+  const states = ['Waiting', 'Refused', 'Failed', 'Uncheckable'] as const;
+  const items = states.map((scanState, index) => ({ ...PHOTO, id: `${PHOTO.id.slice(0, -1)}${index + 1}`, scanState }));
+  await open(page, `/assets/${BOOSTER.id}?tab=files`, server().on({ [`GET ${FILES}`]: () => ({ items, total: items.length }) }));
+
+  await expect(page.getByText(/^Being checked/)).toBeVisible();
+  await expect(page.getByRole('link', { name: PHOTO.name })).toHaveCount(0);
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+});
+
 test('a file of another kind is refused before it is sent', async ({ page }) => {
   const api = server();
   await open(page, `/assets/${BOOSTER.id}?tab=files`, api);

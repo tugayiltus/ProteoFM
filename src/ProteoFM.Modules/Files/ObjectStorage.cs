@@ -20,7 +20,15 @@ public interface IObjectStorage
 
     /// <summary>Succeeds when there is no such object, so it can be repeated.</summary>
     Task DeleteAsync(string key, CancellationToken cancellationToken);
+
+    /// <summary>Reads one page of all objects. The position comes from the page before.</summary>
+    Task<StoredObjectPage> ListAsync(string? position, CancellationToken cancellationToken);
 }
+
+/// <param name="Next">The position of the next page, or null after the last one.</param>
+public sealed record StoredObjectPage(IReadOnlyList<StoredObject> Objects, string? Next);
+
+public sealed record StoredObject(string Key, DateTimeOffset ChangedAt);
 
 /// <summary>Uses any service with the S3 interface.</summary>
 internal sealed partial class S3ObjectStorage(IOptions<StorageOptions> options, ILogger<S3ObjectStorage> logger)
@@ -70,6 +78,19 @@ internal sealed partial class S3ObjectStorage(IOptions<StorageOptions> options, 
         {
             await client.DeleteObjectAsync(bucket, key, cancellationToken);
             return true;
+        }, cancellationToken);
+
+    public Task<StoredObjectPage> ListAsync(string? position, CancellationToken cancellationToken) =>
+        GuardAsync(async () =>
+        {
+            var page = await client.ListObjectsV2Async(
+                new ListObjectsV2Request { BucketName = bucket, ContinuationToken = position }, cancellationToken);
+
+            // An object without a time counts as new, so that nothing is deleted by mistake.
+            return new StoredObjectPage(
+                [.. (page.S3Objects ?? []).Select(item => new StoredObject(
+                    item.Key, item.LastModified?.ToUniversalTime() ?? DateTimeOffset.MaxValue))],
+                page.IsTruncated == true ? page.NextContinuationToken : null);
         }, cancellationToken);
 
     public void Dispose() => client.Dispose();

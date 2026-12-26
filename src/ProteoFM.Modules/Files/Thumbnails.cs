@@ -19,21 +19,11 @@ internal static class Thumbnails
     private const int ThumbnailQuality = 80;
 
     // A decoded image takes up to 200 MB, and turning it needs a second one. One at a time keeps the API alive.
-    private static readonly SemaphoreSlim Turn = new(1);
+    private static readonly LimitedWork Work = new(TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(20));
 
-    public static async Task<PreparedImage> PrepareAsync(
-        byte[] content, string contentType, CancellationToken cancellationToken)
-    {
-        await Turn.WaitAsync(cancellationToken);
-        try
-        {
-            return await Task.Run(() => Prepare(content, FormatOf(contentType)), cancellationToken);
-        }
-        finally
-        {
-            Turn.Release();
-        }
-    }
+    public static Task<PreparedImage> PrepareAsync(
+        byte[] content, string contentType, CancellationToken cancellationToken) =>
+        Work.RunAsync(() => Prepare(content, FormatOf(contentType)), cancellationToken);
 
     private static SKEncodedImageFormat FormatOf(string contentType) => contentType switch
     {

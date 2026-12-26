@@ -31,6 +31,12 @@ public sealed class NotificationMail(
             return;
         }
 
+        if (row.FileId is { } fileId)
+        {
+            await SendAboutFileAsync(message, address, person.Locale, row.Kind, fileId, cancellationToken);
+            return;
+        }
+
         var work = await context.WorkOrders.AsNoTracking()
             .SingleAsync(work => work.Id == row.WorkOrderId, cancellationToken);
         var tenant = await context.Tenants.Select(tenant => new { tenant.Name, tenant.DefaultLocale })
@@ -42,6 +48,26 @@ public sealed class NotificationMail(
             message.Id, address,
             NotificationMailTexts.In(Languages.Choose(person.Locale, tenant.DefaultLocale))
                 .Write(row.Kind, work.Number, work.Title, link, tenant.Name),
+            cancellationToken);
+    }
+
+    private async Task SendAboutFileAsync(
+        OutboxMessage message, string address, string? locale, NotificationKind kind, Guid fileId,
+        CancellationToken cancellationToken)
+    {
+        // Without the record nobody can do anything about the file any more.
+        if (await context.Files.Where(file => file.Id == fileId).Select(file => file.Name)
+            .SingleOrDefaultAsync(cancellationToken) is not { } name)
+        {
+            return;
+        }
+
+        var tenant = await context.Tenants.Select(tenant => new { tenant.Name, tenant.DefaultLocale })
+            .SingleAsync(cancellationToken);
+        await sender.SendAsync(
+            message.Id, address,
+            NotificationMailTexts.In(locale ?? tenant.DefaultLocale)
+                .WriteAboutFile(kind, name, options.Value.CreateNotificationsLink(), tenant.Name),
             cancellationToken);
     }
 }

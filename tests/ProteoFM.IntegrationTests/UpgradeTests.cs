@@ -53,6 +53,45 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Equal(after, await DescribeAsync(connection));
     }
 
+    [Fact]
+    public async Task FilesFromBeforeTheScannerStayAndWait()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Integrity", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection,
+            """
+            WITH tenant AS (
+                INSERT INTO platform.tenants (id, slug, name, default_locale, time_zone, created_at, version)
+                VALUES (gen_random_uuid(), 'a', 'A', 'en', 'UTC', now(), 1) RETURNING id)
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at)
+            SELECT id, gen_random_uuid(), 'Logo', 'logo.png', 'image/png', 1, gen_random_uuid(), now() FROM tenant
+            """);
+        var before = await DescribeAsync(connection);
+
+        await context.Database.MigrateAsync("FileScanning", Token);
+
+        const string Waiting = "SELECT count(*) FROM org.files WHERE name = 'logo.png' AND scan_state = 'Waiting' "
+            + "AND scan_attempts = 0 AND action_due_at <= now() AND scanned_at IS NULL";
+        Assert.Equal(1L, await ReadAsync(connection, Waiting));
+
+        // The server before this version may still run for a moment. It does not know the new columns.
+        await ExecuteAsync(connection,
+            """
+            WITH tenant AS (
+                INSERT INTO platform.tenants (id, slug, name, default_locale, time_zone, created_at, version)
+                VALUES (gen_random_uuid(), 'b', 'B', 'en', 'UTC', now(), 1) RETURNING id)
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at)
+            SELECT id, gen_random_uuid(), 'Logo', 'logo.png', 'image/png', 1, gen_random_uuid(), now() FROM tenant
+            """);
+        Assert.Equal(2L, await ReadAsync(connection, Waiting));
+
+        await context.Database.MigrateAsync("Integrity", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(2L, await ReadAsync(connection, "SELECT count(*) FROM org.files"));
+    }
+
     /// <summary>The policies, triggers, functions, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {
@@ -77,6 +116,12 @@ public sealed class UpgradeTests(DatabaseFixture database)
         }
 
         return rules;
+    }
+
+    private static async Task<object?> ReadAsync(NpgsqlConnection connection, string sql)
+    {
+        await using var command = new NpgsqlCommand(sql, connection);
+        return await command.ExecuteScalarAsync(Token);
     }
 
     private static async Task ExecuteAsync(NpgsqlConnection connection, string sql)

@@ -55,10 +55,13 @@ export function picture() {
   ]);
 }
 
+/** A new file opens only after its check, and the page looks for that every few seconds. In milliseconds. */
+export const CHECKED = { timeout: 30_000 };
+
 /** The logo in the frame has arrived and the browser can draw it. */
 export async function expectLogo(page: Page) {
   const logo = page.getByRole('navigation').first().locator('img');
-  await expect(logo).toBeVisible();
+  await expect(logo).toBeVisible(CHECKED);
   await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 }
 

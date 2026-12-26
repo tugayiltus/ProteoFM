@@ -710,7 +710,12 @@
     "join_invalid": "Bu bağlantı artık geçerli değil. Yeni bir bağlantı isteyin.",
     "join_not_found": "Bu kayıt yok veya görme yetkiniz yok.",
     "join_pending": "Zaten katılmak istediniz. Kararı bir yönetici verecek.",
+    "file_busy": "Şu anda başka bir görsel hazırlanıyor. Az sonra yeniden deneyin.",
     "file_dimensions": "Bu görsel çok büyük. En fazla 50 megapiksel olabilir.",
+    "file_scan_failed": "Bu dosya şu anda denetlenemiyor, bu yüzden kapalı kalıyor. Daha sonra yeniden deneyin.",
+    "file_scan_refused": "Denetim bu dosyada zararlı içerik buldu. Dosya açılamaz.",
+    "file_scan_uncheckable": "Bu dosya denetlenemiyor, örneğin parolası olduğu için; bu yüzden kapalı kalıyor. Parolayı kaldırın ve dosyayı yeniden yükleyin.",
+    "file_scan_waiting": "Bu dosya henüz denetleniyor. Az sonra yeniden deneyin.",
     "file_too_large": "Bu dosya çok büyük. En fazla 20 MB olabilir.",
     "file_type": "Bu dosya kullanılamaz. JPEG, PNG veya WebP görsel ya da PDF belge seçin.",
     "storage_unavailable": "Dosyalara şu anda ulaşılamıyor. Daha sonra yeniden deneyin.",
@@ -813,7 +818,13 @@
     "size": "Boyut",
     "by": "Ekleyen",
     "delete": "Sil: {{name}}",
-    "question": "Dosya herkes için silinir. Bu işlem geri alınamaz."
+    "question": "Dosya herkes için silinir. Bu işlem geri alınamaz.",
+    "state": {
+      "Waiting": "Zararlı içerik için denetleniyor. Bundan sonra açılır.",
+      "Refused": "İçinde zararlı bir şey bulunduğu için kapalı.",
+      "Failed": "Şu anda denetlenemiyor. Denetim yinelenecek.",
+      "Uncheckable": "Denetlenemediği için kapalı, örneğin parolası olduğu için. Parolayı kaldırın ve yeniden yükleyin."
+    }
   },
   "imports": {
     "title": "CSV’den içe aktarma",
@@ -1397,7 +1408,9 @@
       "Commented": "Yeni bir yorum var",
       "Mentioned": "Bir yorumda sizden bahsedildi",
       "Reminder": "Hatırlatma",
-      "Escalated": "Söz verilen bir süre ilgi bekliyor"
+      "Escalated": "Söz verilen bir süre ilgi bekliyor",
+      "FileRefused": "Eklediğiniz bir dosya reddedildi",
+      "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor"
     }
   },
   "preferences": {

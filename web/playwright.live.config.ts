@@ -6,6 +6,8 @@ export default defineConfig({
   outputDir: '../artifacts/playwright-live',
   forbidOnly: Boolean(process.env.CI),
   workers: 1,
+  // Longer than one wait for the check of a file and one for a message.
+  timeout: 120_000,
   reporter: [['list']],
   use: {
     baseURL: process.env.PROTEOFM_URL,

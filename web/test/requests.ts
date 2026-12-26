@@ -17,7 +17,7 @@ export const LEAK: PortalRequest = {
 };
 export const REFUSED: PortalRequest = {
   ...LEAK, id: id('e102'), number: '2026-00007', status: 'Rejected', title: 'New chairs', asset: null, message: 'Please ask the purchasing team.',
-  decidedAt: '2026-12-24T12:00:00Z', files: [{ id: id('e1f1'), name: 'chair.jpg', size: 120_000 }], canChange: false, version: 2,
+  decidedAt: '2026-12-24T12:00:00Z', files: [{ id: id('e1f1'), name: 'chair.jpg', size: 120_000, scanState: 'Clean' }], canChange: false, version: 2,
 };
 export const requestItem = ({ id: own, number, status, title, place, createdAt }: PortalRequest): PortalRequestItem =>
   ({ id: own, number, status, title, place, createdAt });
