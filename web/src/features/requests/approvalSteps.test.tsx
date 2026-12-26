@@ -7,7 +7,7 @@ import { TREE } from '../../../test/locations';
 import { ADA, BORA, CEM } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
-import { chooseEntry, rowOf } from '../../../test/queries';
+import { rowOf } from '../../../test/queries';
 import { IN_STEPS, NEXT_STEP, OWN_STEP, POWER_RULE } from '../../../test/requestRouting';
 import { OPERATIONS } from '../../../test/teams';
 import { PUMP_CHECK } from '../../../test/workOrders';
@@ -76,9 +76,10 @@ test('the step of somebody who has left can only be passed on, and never back to
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Has left');
   const field = dialog.getByRole('combobox', { name: /^New approver/ });
   await app.user.click(field);
-  expect(await screen.findByRole('option', { name: CEM.displayName, hidden: true })).toBeInTheDocument();
+  const other = await screen.findByRole('option', { name: CEM.displayName, hidden: true });
   expect(screen.queryByRole('option', { name: ADA.displayName, hidden: true })).toBeNull();
-  await chooseEntry(app.user, field, CEM.displayName);
+  await app.user.click(other);
+  await waitFor(() => expect(screen.getByRole('button', { name: new RegExp(CEM.displayName) })).toHaveFocus());
   await app.user.click(dialog.getByRole('button', { name: 'Pass on' }));
   await waitFor(() => expect(server.sent(`POST ${STEP}/pass-on`)).toEqual([{ version: 1, approverId: CEM.id, reason: 'Has left' }]));
 });
@@ -107,7 +108,7 @@ test('a last decision that comes before an approval is told', async () => {
   const { app, dialog } = await open(server);
   expect(dialog.getByText('If you choose nobody here, the work goes to the target of the rule.')).toBeInTheDocument();
   await app.user.click(dialog.getByRole('button', { name: 'Approve' }));
-  await expectAlert('approv');
+  await expectAlert('still waits for an earlier approval');
 });
 
 test('the work order tells its steps with their reasons, and nobody is offered a start', async () => {
@@ -129,6 +130,6 @@ test('the work order tells its steps with their reasons, and nobody is offered a
   expect(await screen.findByText('Approval step approved')).toBeInTheDocument();
   expect(screen.getByText('Approval step passed on')).toBeInTheDocument();
   expect(screen.getByText('Approval step took too long')).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Do the work' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Do the work' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Do this work' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Do this work' })).toBeNull();
 });

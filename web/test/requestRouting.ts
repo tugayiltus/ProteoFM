@@ -1,11 +1,11 @@
 import type { components } from '../src/api/schema';
 import type { FakeApi } from './fakeApi';
 import { SITE } from './locations';
-import { ADA, BORA, MEMBERS } from './members';
+import { ADA, BORA } from './members';
 import { NORTH } from './people';
 import { FAULT_TYPE, NO_POWER, POS_ITEM } from './requestCatalog';
 import { WAITING } from './requests';
-import { DEPARTMENTS, NIGHT, TEAMS } from './teams';
+import { NIGHT } from './teams';
 import { WATER } from './workCatalog';
 
 type Schemas = components['schemas'];
@@ -35,16 +35,13 @@ export const DRAFT_RULES: Schemas['RequestRoutingDraft'] = { rules: [POWER_RULE,
 
 export const ROUTING = `/orgs/${NORTH.id}/request-routing`;
 
-/** The answers for the pages of the rules. The services need `onCatalogAdministration` too. */
+/** The answers of the rules. Their pages also ask for the services, the people, the teams and the departments. */
 export function onRouting(api: FakeApi) {
   return api.on({
     [`GET ${ROUTING}`]: () => DRAFT_RULES,
     [`GET ${ROUTING}/versions`]: () => ({ items: [{ id: id('ab12'), number: 2, publishedAt: '2026-12-26T09:00:00Z' }], total: 1 }),
     [`GET ${ROUTING}/versions/2`]: () => ({ id: id('ab12'), number: 2, publishedAt: '2026-12-26T09:00:00Z', rules: DRAFT_RULES.rules }),
     [`POST ${ROUTING}/preview`]: () => ({ rule: POWER_RULE }),
-    [`GET /orgs/${NORTH.id}/members`]: () => ({ items: MEMBERS, total: MEMBERS.length }),
-    [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: TEAMS.length }),
-    [`GET /orgs/${NORTH.id}/departments`]: () => ({ items: DEPARTMENTS, total: DEPARTMENTS.length }),
   });
 }
 

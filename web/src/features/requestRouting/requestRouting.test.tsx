@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
-import { ADA, BORA } from '../../../test/members';
+import { ADA, BORA, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
 import { FAULT_TYPE, NO_POWER, onCatalogAdministration, POS_ITEM } from '../../../test/requestCatalog';
 import { DRAFT_RULES, EMPTY_RULE, onRouting, POWER_RULE, ROUTING, WATER_RULE } from '../../../test/requestRouting';
-import { NIGHT } from '../../../test/teams';
+import { DEPARTMENTS, NIGHT, TEAMS } from '../../../test/teams';
 import { WATER } from '../../../test/workCatalog';
 import type { components } from '../../api/schema';
 
@@ -23,6 +23,9 @@ const server = (more: Record<string, Handler | Reply> = {}) => onRouting(onCatal
   'GET /me': administrator({ permissions: WHOLE_ORGANIZATION }),
   [`GET /orgs/${NORTH.id}/locations/tree`]: () => TREE,
   [`GET /orgs/${NORTH.id}/request-categories`]: () => ({ items: [WATER], total: 1 }),
+  [`GET /orgs/${NORTH.id}/members`]: () => ({ items: MEMBERS, total: MEMBERS.length }),
+  [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: TEAMS.length }),
+  [`GET /orgs/${NORTH.id}/departments`]: () => ({ items: DEPARTMENTS, total: DEPARTMENTS.length }),
 }))).on({
   [SAVE]: (body) => ({ ...DRAFT_RULES, ...(body as object), version: DRAFT_RULES.version + 1 }),
   ...more,
@@ -43,7 +46,7 @@ test('the rules stand in their order, and one of them shows everything that it s
   expect(names.map((text) => DRAFT_RULES.rules.findIndex(({ name }) => text.includes(name)))).toEqual([0, 1, 2]);
   const rule = await choose(app, POWER_RULE.name);
   expect(rule.getByRole('textbox', { name: /^Name of the rule/ })).toHaveValue(POWER_RULE.name);
-  expect(await rule.findByText(NO_POWER.label)).toBeInTheDocument();
+  expect(await rule.findByRole('button', { name: new RegExp(`^${FAULT_TYPE.label}`) })).toHaveTextContent(NO_POWER.label);
   expect(rule.getByRole('spinbutton', { name: /^Estimated time/ })).toHaveValue(45);
   expect(rule.getByRole('list', { name: 'Order of the approvals' })).toHaveTextContent(new RegExp(`${ADA.displayName}.*${BORA.displayName}`));
 });
@@ -63,9 +66,10 @@ test('the order changes with the keyboard', async () => {
   const app = await openApp(PAGE, api);
   const handle = (await list()).getByRole('button', { name: new RegExp(`^Reorder ${WATER_RULE.name}`) });
   handle.focus();
-  fireEvent.keyDown(handle, { key: ' ' });
-  fireEvent.keyDown(handle, { key: 'ArrowUp' });
-  fireEvent.keyDown(handle, { key: ' ' });
+  await app.user.keyboard(' ');
+  await app.user.keyboard('{ArrowUp}');
+  expect(await screen.findByText(new RegExp(`^${WATER_RULE.name}, position 1 of 3`))).toBeInTheDocument();
+  await app.user.keyboard('{Escape}');
   await press(app, 'Save');
   await waitFor(() => expect(api.sent(SAVE)).toHaveLength(1));
   const [{ rules }] = api.sent(SAVE) as [{ rules: Rules }];

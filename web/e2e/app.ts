@@ -23,6 +23,7 @@ import { POLICIES } from '../test/policies';
 import { procedureServer } from '../test/procedures';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
+import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
@@ -175,7 +176,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onMaintenance(onCatalogAdministration(api));
+  return onRouting(onMaintenance(onCatalogAdministration(api)));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
