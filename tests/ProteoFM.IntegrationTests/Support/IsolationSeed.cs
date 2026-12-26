@@ -182,6 +182,13 @@ internal static class IsolationSeed
         SELECT gen_random_uuid(), {Person}, sha256(gen_random_uuid()::text::bytea), now(), '2099-01-01'
         """,
         $"""
+        WITH trial AS (
+            INSERT INTO identity.trial_periods (tenant_id, id, started_at, ends_at, started_by)
+            VALUES ($1, gen_random_uuid(), now(), '2099-01-01', {Person}))
+        INSERT INTO identity.sample_sets (tenant_id, id, created_at, created_by)
+        VALUES ($1, gen_random_uuid(), now(), {Person})
+        """,
+        $"""
         INSERT INTO identity.personal_data_requests (tenant_id, id, user_id, kind, organization_name, confirmation,
             status, created_at, version)
         VALUES ($1, gen_random_uuid(), {Person}, 'Deletion', 'Example', 'Password', 'Open', now(), 1)
