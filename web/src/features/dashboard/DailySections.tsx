@@ -120,7 +120,7 @@ export function DailySections({ overview, site, period }: Props) {
                 { count: waiting, href: countedWorkAddress({ period: ALL_TIME, site, stage: 'New', type: workType.id }) },
                 {
                   count: completed,
-                  href: countedWorkAddress({ period: { today: false, from: completedSince, to: null }, site, measure: 'Completed', type: workType.id }),
+                  href: countedWorkAddress({ period: ALL_TIME, site, measure: 'CompletedLastSevenDays', type: workType.id }),
                 },
               ],
             }))}

@@ -1773,7 +1773,8 @@
     "WaitingForApproval": "Pendientes de aprobación",
     "Completed": "Completadas",
     "Cancelled": "Canceladas",
-    "Due": "Vencen en el período"
+    "Due": "Vencen en el período",
+    "CompletedLastSevenDays": "Completado en los últimos siete días"
   },
   "period": {
     "today": "Hoy",

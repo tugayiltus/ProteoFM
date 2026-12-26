@@ -229,7 +229,7 @@ public sealed class WorkOverviewService(
                 .ToDictionaryAsync(row => row.Key, row => row.Count, cancellationToken);
         var waiting = await CountsAsync(person.Filter with { Stage = WorkStage.New });
         var completed = await CountsAsync(
-            person.Filter with { Measure = WorkMeasure.Completed, Period = WorkPeriod.LastWeek });
+            person.Filter with { Measure = WorkMeasure.CompletedLastSevenDays });
         var ids = waiting.Keys.Union(completed.Keys).ToArray();
         var types = await context.WorkTypes.Where(row => ids.Contains(row.Id))
             .Select(row => new WorkTypeReference(row.Id, row.Key, row.Name)).ToListAsync(cancellationToken);

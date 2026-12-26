@@ -1773,7 +1773,8 @@
     "WaitingForApproval": "En attente d’approbation",
     "Completed": "Terminés",
     "Cancelled": "Annulés",
-    "Due": "À terminer dans la période"
+    "Due": "À terminer dans la période",
+    "CompletedLastSevenDays": "Terminé au cours des sept derniers jours"
   },
   "period": {
     "today": "Aujourd’hui",

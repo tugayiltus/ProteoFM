@@ -28,8 +28,8 @@ export const MEASURES = [
   'Open', 'Unassigned', 'Overdue', 'DueToday', 'WaitingForApproval', 'Completed', 'Cancelled',
 ] as const satisfies readonly WorkMeasure[];
 
-/** What the list can count besides that. A day of the week strip opens the work that is due on it. */
-export const COUNTED = [...MEASURES, 'Due'] as const satisfies readonly WorkMeasure[];
+/** What the list can count besides that: the work that is due on a day of the week strip, and the figure of each type for the last seven days. */
+export const COUNTED = [...MEASURES, 'Due', 'CompletedLastSevenDays'] as const satisfies readonly WorkMeasure[];
 /** How far work has come: the columns of the board. Work that waits for a decision, was refused or was cancelled has no stage. */
 export const STAGES = ['New', 'Read', 'Started', 'Completed'] as const satisfies readonly WorkStage[];
 

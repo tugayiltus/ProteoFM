@@ -1751,7 +1751,8 @@
     "WaitingForApproval": "Waiting for approval",
     "Completed": "Completed",
     "Cancelled": "Cancelled",
-    "Due": "Due in the period"
+    "Due": "Due in the period",
+    "CompletedLastSevenDays": "Completed in the last seven days"
   },
   "period": {
     "today": "Today",

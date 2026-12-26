@@ -43,7 +43,8 @@
       "WaitingForApproval": "Waiting for approval",
       "Completed": "Completed",
       "Cancelled": "Cancelled",
-      "Due": "Due in the period"
+      "Due": "Due in the period",
+      "CompletedLastSevenDays": "Completed in the last seven days"
     },
     "today": "Today",
     "statuses": {
@@ -128,7 +129,8 @@
       "WaitingForApproval": "Wartet auf Freigabe",
       "Completed": "Abgeschlossen",
       "Cancelled": "Storniert",
-      "Due": "Im Zeitraum fällig"
+      "Due": "Im Zeitraum fällig",
+      "CompletedLastSevenDays": "In den letzten sieben Tagen abgeschlossen"
     },
     "today": "Heute",
     "statuses": {
@@ -213,7 +215,8 @@
       "WaitingForApproval": "Pendiente de aprobación",
       "Completed": "Completado",
       "Cancelled": "Cancelado",
-      "Due": "Vence en el período"
+      "Due": "Vence en el período",
+      "CompletedLastSevenDays": "Completado en los últimos siete días"
     },
     "today": "Hoy",
     "statuses": {
@@ -298,7 +301,8 @@
       "WaitingForApproval": "En attente d’approbation",
       "Completed": "Terminé",
       "Cancelled": "Annulé",
-      "Due": "À rendre pendant la période"
+      "Due": "À rendre pendant la période",
+      "CompletedLastSevenDays": "Terminé au cours des sept derniers jours"
     },
     "today": "Aujourd’hui",
     "statuses": {
@@ -383,7 +387,8 @@
       "WaitingForApproval": "Onay bekleyen",
       "Completed": "Tamamlanan",
       "Cancelled": "İptal edilen",
-      "Due": "Dönemde biten"
+      "Due": "Dönemde biten",
+      "CompletedLastSevenDays": "Son yedi günde tamamlanan"
     },
     "today": "Bugün",
     "statuses": {

@@ -1751,7 +1751,8 @@
     "WaitingForApproval": "Onay bekleyen",
     "Completed": "Tamamlanan",
     "Cancelled": "İptal edilen",
-    "Due": "Dönemde bitmesi gereken"
+    "Due": "Dönemde bitmesi gereken",
+    "CompletedLastSevenDays": "Son yedi günde tamamlanan"
   },
   "period": {
     "today": "Bugün",

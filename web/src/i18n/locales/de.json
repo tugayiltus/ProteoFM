@@ -1751,7 +1751,8 @@
     "WaitingForApproval": "Wartet auf Freigabe",
     "Completed": "Abgeschlossen",
     "Cancelled": "Storniert",
-    "Due": "Im Zeitraum fällig"
+    "Due": "Im Zeitraum fällig",
+    "CompletedLastSevenDays": "In den letzten sieben Tagen abgeschlossen"
   },
   "period": {
     "today": "Heute",

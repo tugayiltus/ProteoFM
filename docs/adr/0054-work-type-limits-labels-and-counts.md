@@ -82,3 +82,6 @@ long as that person wanted.
 The consequence: another person who manages all members has to change it. An organization with one administrator cannot limit
 that person. When the only other administrator leaves, a new one has to be appointed before the limit of the first can change.
 The management of members is not limited, so that stays possible.
+
+"The last seven days" are those of each site, because the date is not the same everywhere. No first day in an address can say
+that, so the figure has its own measure, `CompletedLastSevenDays`, like `DueToday`. The card opens the list with this measure.

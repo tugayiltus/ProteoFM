@@ -44,6 +44,7 @@ public sealed class WorkOverviewTests(DatabaseFixture database) : WorkOrderTestB
         Assert.Equal(await TotalAsync(Admin, $"stage=New&workTypeId={WorkType}"), type.GetProperty("waiting").GetInt32());
         Assert.Equal(1, type.GetProperty("completed").GetInt32());
         Assert.Equal(1, await TotalAsync(Admin, $"measure=Completed&from={since}&workTypeId={WorkType}"));
+        Assert.Equal(1, await TotalAsync(Admin, $"measure=CompletedLastSevenDays&workTypeId={WorkType}"));
         Assert.Equal(
             await TotalAsync(Admin, "measure=Open&priority=High"), page.GetProperty("highPriority").GetInt32());
         Assert.Equal(1, page.GetProperty("waitingForApproval").GetInt32());
@@ -88,6 +89,13 @@ public sealed class WorkOverviewTests(DatabaseFixture database) : WorkOrderTestB
         // All sites together count the days of each one. The date that is shown is the earliest of them.
         var all = await Admin.ReadAsync(Overview);
         Assert.Equal((Day(today.AddDays(-6)), 3), (TextOf(all, "completedSince"), CompletedOf(all)));
+
+        // The dates differ now, so only the list that counts each site by its own days holds the same work.
+        const string Lately = "measure=CompletedLastSevenDays";
+        Assert.Equal(3, await TotalAsync(Admin, Lately));
+        Assert.Equal(4, await TotalAsync(Admin, $"measure=Completed&from={Day(today.AddDays(-6))}"));
+        Assert.Equal(2, await TotalAsync(Admin, $"{Lately}&facilityId={island}"));
+        Assert.Equal(2, await TotalAsync(Admin, $"{Lately}&from={Day(today.AddDays(-5))}"));
     }
 
     /// <summary>Work that is mine and that my team holds is in both groups and once in all of them together.</summary>

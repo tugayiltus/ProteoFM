@@ -224,7 +224,7 @@ test('urgent work, decisions and the types lead to their records', async () => {
   expect(targetOf(await figure('Requests to decide: 16'))).toEqual({ path: '/operations/approvals', filters: { site: SITE.id } });
   expect(targetOf(await figure('Inspection, Not begun: 6')).filters).toEqual({ stage: 'New', site: SITE.id, type: INSPECTION.id });
   expect(targetOf(await figure('Inspection, Completed: 13')).filters).toEqual({
-    measure: 'Completed', site: SITE.id, type: INSPECTION.id, from: '2026-12-29',
+    measure: 'CompletedLastSevenDays', site: SITE.id, type: INSPECTION.id,
   });
 });
 

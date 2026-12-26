@@ -17,6 +17,9 @@ public enum WorkMeasure
 
     /// <summary>Open work whose due date is on a day of the period.</summary>
     Due,
+
+    /// <summary>What was closed on the present day of its site or on the six days before it.</summary>
+    CompletedLastSevenDays,
 }
 
 /// <summary>The only place that knows which states and which dates belong to a figure.</summary>
@@ -55,6 +58,8 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
             WorkMeasure.DueToday => await DueDuringAsync(open, WorkPeriod.Today, cancellationToken),
             WorkMeasure.WaitingForApproval => rows.Where(row => row.Status == WorkOrderStatus.PendingApproval),
             WorkMeasure.Completed => work.Where(row => row.Status == WorkOrderStatus.Closed),
+            WorkMeasure.CompletedLastSevenDays => await DuringAsync(
+                work.Where(row => row.Status == WorkOrderStatus.Closed), measure, WorkPeriod.LastWeek, cancellationToken),
             WorkMeasure.Cancelled => work.Where(row => row.Status == WorkOrderStatus.Cancelled),
             WorkMeasure.Due => await DueDuringAsync(open, period ?? WorkPeriod.Always, cancellationToken),
             _ => throw new ArgumentOutOfRangeException(nameof(measure), measure, null),
@@ -144,7 +149,7 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
                 (row.Work.Status != WorkOrderStatus.Closed || row.Work.ClosedAt >= row.StartAt)
                 && (row.Work.Status != WorkOrderStatus.Cancelled || cancellations.Any(end =>
                     end.SubjectId == row.Work.Id && end.OccurredAt >= row.StartAt))),
-            WorkMeasure.Completed => placed.Where(row =>
+            WorkMeasure.Completed or WorkMeasure.CompletedLastSevenDays => placed.Where(row =>
                 row.Work.ClosedAt >= row.StartAt && row.Work.ClosedAt < row.EndAt),
             WorkMeasure.Cancelled => placed.Where(row => cancellations.Any(end =>
                 end.SubjectId == row.Work.Id && end.OccurredAt >= row.StartAt && end.OccurredAt < row.EndAt)),
