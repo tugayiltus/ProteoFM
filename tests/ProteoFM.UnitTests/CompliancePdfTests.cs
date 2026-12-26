@@ -161,5 +161,5 @@ public sealed class CompliancePdfTests
             new FindingVerificationItem(
                 Guid.Empty, First, VerificationOutcome.Failed, "It still leaks.", null, Approved),
         ],
-        false, false, false, false, false, false);
+        false, false, false, false, false, false, null);
 }

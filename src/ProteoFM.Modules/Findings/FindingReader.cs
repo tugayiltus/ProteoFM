@@ -107,12 +107,13 @@ public sealed class FindingReader(
 
     /// <summary>
     /// Whether somebody had no part in the correction: neither responsible, nor the one who handed it over in any round, nor
-    /// a worker of the corrective work.
+    /// a worker of the corrective work. Whoever measured the value of the finding is no second person either.
     /// </summary>
     internal async Task<bool> IsIndependentAsync(Finding row, Guid userId, CancellationToken cancellationToken)
     {
         var mine = MembershipsOf(userId);
         return !await IsResponsibleAsync(row, userId, cancellationToken)
+            && !await context.HasMeasuredAsync(row.Id, userId, cancellationToken)
             && !await context.FindingCorrections.AnyAsync(
                 entry => entry.FindingId == row.Id && entry.CorrectedBy == userId, cancellationToken)
             && !await context.WorkOrders.AnyAsync(
@@ -153,7 +154,8 @@ public sealed class FindingReader(
             isOwed && (plans || await IsResponsibleAsync(row, userId, cancellationToken)),
             plans && row.State == FindingState.AwaitingVerification
                 && await IsIndependentAsync(row, userId, cancellationToken),
-            plans && row.State == FindingState.Closed);
+            plans && row.State == FindingState.Closed,
+            await context.ReadMeasurementAsync(row.Id, cancellationToken));
     }
 
     private static string? NameOf(Dictionary<Guid, string> names, Guid? member) =>

@@ -38,7 +38,7 @@ public sealed class Finding : ITenantOwned
 
     public required Guid FacilityId { get; init; }
 
-    /// <summary>The inspection with the failed item. Empty when a person wrote the finding down.</summary>
+    /// <summary>The inspection with the failed item. Empty when it comes from a measurement or a person.</summary>
     public Guid? InspectionId { get; init; }
 
     /// <summary>The question that failed. Set together with the inspection.</summary>
@@ -55,7 +55,7 @@ public sealed class Finding : ITenantOwned
     /// <summary>The procedure calls the question critical. The severity then stays critical.</summary>
     public bool IsCriticalQuestion { get; init; }
 
-    /// <summary>The question that failed, or what the person called it.</summary>
+    /// <summary>The question that failed, what was measured, or what the person called it.</summary>
     public required string Title { get; init; }
 
     public string? Description { get; init; }

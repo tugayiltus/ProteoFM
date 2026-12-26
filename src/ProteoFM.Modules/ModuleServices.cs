@@ -297,6 +297,7 @@ public static class ModuleServices
             .AddScoped<InspectionRoundService>()
             .AddScoped<InspectionQueues>()
             .AddScoped<InspectionFindings>()
+            .AddScoped<MeasurementFindings>()
             .AddScoped<FindingReader>()
             .AddScoped<ComplianceRecorder>()
             .AddScoped<ComplianceDocumentReader>()
