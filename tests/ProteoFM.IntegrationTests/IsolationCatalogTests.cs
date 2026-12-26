@@ -16,8 +16,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.file_deletions", "org.files", "org.import_batches", "org.maintenance_plans", "org.sla_periods",
-        "org.work_order_recurrences", "org.work_orders", "platform.outbox",
+        "org.file_deletions", "org.files", "org.import_batches", "org.maintenance_plans",
+        "org.request_approval_steps", "org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox",
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
@@ -65,6 +65,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.notifications.user_id", // The person. The rows open only for that person.
         "org.request_definitions.department_ids", // Checked when they are written, and only compared after that.
         "org.request_definitions.facility_ids", // Checked when they are written, and only compared after that.
+        "org.request_routes.rule_id", // A rule inside the published version. It is only looked up there.
         "org.time_entries.user_id", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
         "org.work_order_comments.author_id", // History.
@@ -186,6 +187,11 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             user_id = platform.current_user_id());
         CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker USING (tenant_id =
             platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_steps_change ON org.request_approval_steps AS RESTRICTIVE FOR UPDATE USING
+            (decided_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_late_steps ON org.request_approval_steps FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND due_at IS NOT NULL AND decided_at IS NULL AND escalated_at IS
+            NULL);
         CREATE POLICY only_open_periods_change ON org.sla_periods AS RESTRICTIVE FOR UPDATE USING (ended_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY worker_escalations ON org.sla_periods FOR SELECT TO proteofm_worker USING

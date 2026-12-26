@@ -710,6 +710,8 @@
     "network": "Sunucuya bağlantı yok. Ağınızı kontrol edip yeniden deneyin.",
     "unknown": "İstek başarısız oldu. Yeniden deneyin.",
     "antiforgery_invalid": "Oturumunuz değişti. Sayfayı yeniden yükleyin.",
+    "approval_not_yours": "Bu adım başka bir kişiyi bekliyor. O kişi artık karar veremiyorsa adımı başkasına devredin.",
+    "approval_step_open": "Bu talep hâlâ önceki bir onayı bekliyor.",
     "auth_access_revoked": "Erişiminiz sona erdi. Yeniden giriş yapın.",
     "auth_federation_failed": "Giriş kabul edilmedi. Önce yöneticinizin onaylaması gerekebilir.",
     "auth_forbidden": "Bunu yapma izniniz yok.",
@@ -769,6 +771,7 @@
     "request_definition_faulty": "Formda hâlâ hatalar var. Yayımlamadan önce düzeltin.",
     "request_definition_required": "Talebiniz için bu kategoriden bir hizmet seçin.",
     "request_definition_too_many_files": "Bir formda en fazla on dosya alanı olabilir. Yayımlamadan önce bazılarını silin.",
+    "request_routing_contradiction": "Aynı sıradaki iki kural aynı taleplere uyuyor ama farklı sonuç veriyor. Sıralarını veya koşullarını değiştirin.",
     "work_order_template_name_taken": "Bu ad zaten kullanılıyor.",
     "work_type_name_taken": "Bu ad zaten kullanılıyor.",
     "work_type_system": "Hazır bir iş tipinin adı değiştirilemez.",
@@ -1548,7 +1551,8 @@
       "Escalated": "Söz verilen bir süre ilgi bekliyor",
       "Rescheduled": "İşinizin hedef tarihi değişti",
       "FileRefused": "Eklediğiniz bir dosya reddedildi",
-      "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor"
+      "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor",
+      "ApprovalRequested": "Bir talep kararınızı bekliyor"
     }
   },
   "preferences": {

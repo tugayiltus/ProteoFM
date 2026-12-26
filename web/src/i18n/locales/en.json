@@ -710,6 +710,8 @@
     "network": "There is no connection to the server. Check your network and try again.",
     "unknown": "The request has failed. Try again.",
     "antiforgery_invalid": "Your session has changed. Load the page again.",
+    "approval_not_yours": "This step waits for another person. If that person cannot decide any more, pass the step on.",
+    "approval_step_open": "This request still waits for an earlier approval.",
     "auth_access_revoked": "Your access has ended. Sign in again.",
     "auth_federation_failed": "The sign-in was not accepted. Your administrator may have to approve it first.",
     "auth_forbidden": "You are not allowed to do this.",
@@ -769,6 +771,7 @@
     "request_definition_faulty": "The form still has faults. Correct them before you publish.",
     "request_definition_required": "Choose a service of this category for your request.",
     "request_definition_too_many_files": "A form can have at most ten file fields. Remove some before you publish.",
+    "request_routing_contradiction": "Two rules of the same rank fit the same requests but give different results. Change their order or their conditions.",
     "work_order_template_name_taken": "This name is already in use.",
     "work_type_name_taken": "This name is already in use.",
     "work_type_system": "The name of a built-in work type cannot be changed.",
@@ -1548,7 +1551,8 @@
       "Escalated": "A promised time needs attention",
       "Rescheduled": "The target of your work moved",
       "FileRefused": "A file you added was refused",
-      "FileUncheckable": "A file you added cannot be checked"
+      "FileUncheckable": "A file you added cannot be checked",
+      "ApprovalRequested": "A request waits for your decision"
     }
   },
   "preferences": {

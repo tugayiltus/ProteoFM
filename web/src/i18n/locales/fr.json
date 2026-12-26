@@ -716,6 +716,8 @@
     "network": "Pas de connexion au serveur. Vérifiez votre réseau et réessayez.",
     "unknown": "La demande a échoué. Réessayez.",
     "antiforgery_invalid": "Votre session a changé. Rechargez la page.",
+    "approval_not_yours": "Cette étape attend une autre personne. Si cette personne ne peut plus décider, transmettez l'étape.",
+    "approval_step_open": "Cette demande attend encore une approbation précédente.",
     "auth_access_revoked": "Votre accès a pris fin. Reconnectez-vous.",
     "auth_federation_failed": "La connexion n’a pas été acceptée. Votre administrateur doit peut-être d’abord l’approuver.",
     "auth_forbidden": "Vous n’êtes pas autorisé à faire cela.",
@@ -775,6 +777,7 @@
     "request_definition_faulty": "Le formulaire contient encore des erreurs. Corrigez-les avant de publier.",
     "request_definition_required": "Choisissez un service de cette catégorie pour votre demande.",
     "request_definition_too_many_files": "Un formulaire peut contenir au plus dix champs de fichier. Supprimez-en avant de publier.",
+    "request_routing_contradiction": "Deux règles de même rang s'appliquent aux mêmes demandes, mais donnent des résultats différents. Modifiez leur ordre ou leurs conditions.",
     "work_order_template_name_taken": "Ce nom est déjà utilisé.",
     "work_type_name_taken": "Ce nom est déjà utilisé.",
     "work_type_system": "Le nom d’un type de travaux prédéfini ne peut pas être modifié.",
@@ -1569,7 +1572,8 @@
       "Escalated": "Un délai promis demande votre attention",
       "Rescheduled": "L'échéance de votre travail a été déplacée",
       "FileRefused": "Un fichier que vous avez ajouté a été refusé",
-      "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié"
+      "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié",
+      "ApprovalRequested": "Une demande attend votre décision"
     }
   },
   "preferences": {

@@ -135,6 +135,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         var request = (await ownerClient.PostAsync(
             "requests",
             new { facilityId = owner.FacilityId, categoryId = category, title = "Leak", description = "Water." })).Id;
+        var step = await FirstAsync(owner, "org.request_approval_steps");
         var before = await StateAsync();
         using var browser = await SignInStrangerAsync(role);
 
@@ -149,6 +150,12 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
                     $"work-orders/{request}/approve",
                     new { version = 1, workTypeId = type, priority = "Low", assignment = new { } }),
                 await client.PostAsync($"work-orders/{request}/reject", decision),
+                await client.GetAsync($"work-orders/{request}/approvers"),
+                await client.PostAsync($"work-orders/{request}/approval-steps/{step}/approve", decision),
+                await client.PostAsync($"work-orders/{request}/approval-steps/{step}/reject", decision),
+                await client.PostAsync(
+                    $"work-orders/{request}/approval-steps/{step}/pass-on",
+                    new { version = 1, reason = "Away.", approverId = Guid.NewGuid() }),
                 await client.GetAsync($"work-orders/{work}"),
                 await client.GetAsync($"work-orders/{work}/history"),
                 await client.GetAsync($"work-orders/{work}/time-entries"),

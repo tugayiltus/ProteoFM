@@ -10,6 +10,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `asset.inactive` | 409 | This asset is out of use. Its status cannot change. | The operating status of a deactivated asset is changed. |
 | `asset.has_children` | 409 | This asset has active parts. Take them out of use first. | An asset with active parts cannot be deactivated. |
 | `antiforgery.invalid` | 400 | Your session has changed. Load the page again. | The `X-CSRF-TOKEN` header is missing or belongs to another session. Get a new one from `GET /api/v1/antiforgery`. |
+| `approval.not_yours` | 403 | This step waits for another person. If that person cannot decide any more, pass the step on. | A step is decided by its approver. Somebody else can pass it on once the approver lost the right or let the time pass. |
+| `approval.step_open` | 409 | This request still waits for an earlier approval. | The last approval, or a refusal in its place, comes after the steps of the rule. |
 | `auth.access_revoked` | 403, redirect | Your access has ended. Sign in again. | The identity is known, but its membership has ended. |
 | `auth.federation_failed` | 401, redirect | The sign-in was not accepted. Your administrator may have to approve it first. | The answer of the provider did not pass the checks. The log has the reason. |
 | `auth.forbidden` | 403 | You are not allowed to do this. | The role does not allow the action. |
@@ -121,6 +123,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request_definition.faulty` | 409 | The form still has faults. Correct them before you publish. | The draft lists its faults and the fields that a request form does not support. |
 | `request_definition.required` | 409 | Choose a service of this category for your request. | The category offers this person at least one service, so a request without a form is refused. |
 | `request_definition.too_many_files` | 409 | A form can have at most ten file fields. Remove some before you publish. | Every such field takes one photo, and a request takes at most ten. |
+| `request_routing.contradiction` | 409 | Two rules of the same rank fit the same requests but give different results. Change their order or their conditions. | Raised at the publication. `errors` names both rules as `rules.<id>`. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |

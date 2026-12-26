@@ -177,6 +177,21 @@ public sealed class RequestRoutingTests(DatabaseFixture database) : RoutingTestB
     }
 
     [Fact]
+    public async Task ARequestFromBeforeTheRulesIsApprovedAsBefore()
+    {
+        var approver = await SignInAsync("approver", Role.Planner);
+        var sent = await SendAsync(Requester.Client);
+        await PublishRulesAsync(Rule(
+            new { categoryId = Category }, await CreateTeamAsync(), estimate: 45, approvers: [Approver(approver.Member)]));
+
+        var approved = await ApproveAsync(Admin, sent.Id);
+
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        Assert.IsType<DBNull>(await Organization.ExecuteAsync(
+            "SELECT estimate_minutes FROM org.work_orders WHERE id = $1", sent.Id));
+    }
+
+    [Fact]
     public async Task ATargetThatIsGoneIsRefusedAtTheLastApproval()
     {
         var team = await CreateTeamAsync();

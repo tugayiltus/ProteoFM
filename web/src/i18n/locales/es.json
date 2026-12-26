@@ -716,6 +716,8 @@
     "network": "No hay conexión con el servidor. Revise su red e inténtelo de nuevo.",
     "unknown": "La solicitud ha fallado. Inténtelo de nuevo.",
     "antiforgery_invalid": "Su sesión ha cambiado. Cargue la página de nuevo.",
+    "approval_not_yours": "Este paso espera a otra persona. Si esa persona ya no puede decidir, pase el paso a otra.",
+    "approval_step_open": "Esta solicitud todavía espera una aprobación anterior.",
     "auth_access_revoked": "Su acceso ha terminado. Inicie sesión de nuevo.",
     "auth_federation_failed": "El acceso no se ha aceptado. Quizá su administrador deba aprobarlo primero.",
     "auth_forbidden": "No tiene permiso para hacer esto.",
@@ -775,6 +777,7 @@
     "request_definition_faulty": "El formulario todavía tiene errores. Corríjalos antes de publicar.",
     "request_definition_required": "Elija un servicio de esta categoría para su solicitud.",
     "request_definition_too_many_files": "Un formulario puede tener como máximo diez campos de archivo. Quite algunos antes de publicar.",
+    "request_routing_contradiction": "Dos reglas del mismo rango valen para las mismas solicitudes, pero dan resultados distintos. Cambie su orden o sus condiciones.",
     "work_order_template_name_taken": "Este nombre ya está en uso.",
     "work_type_name_taken": "Este nombre ya está en uso.",
     "work_type_system": "El nombre de un tipo de trabajo predefinido no se puede cambiar.",
@@ -1569,7 +1572,8 @@
       "Escalated": "Un plazo prometido necesita atención",
       "Rescheduled": "Se cambió la fecha límite de su trabajo",
       "FileRefused": "Se rechazó un archivo que usted añadió",
-      "FileUncheckable": "No se puede comprobar un archivo que usted añadió"
+      "FileUncheckable": "No se puede comprobar un archivo que usted añadió",
+      "ApprovalRequested": "Una solicitud espera su decisión"
     }
   },
   "preferences": {
