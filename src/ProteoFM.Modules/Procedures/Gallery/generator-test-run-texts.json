@@ -93,12 +93,30 @@
             "isRequired": true
           },
           {
+            "type": "yesNo",
+            "id": "7f8c71c4-5d42-5397-bad9-26cfee420fbc",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "firstAttempt",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "cd23901b-7d8b-555d-ac6a-28fbabfde1e0",
+              "value": true
+            }
+          },
+          {
             "type": "number",
             "id": "087006b7-b4ba-5958-aa60-2377fa2698b5",
-            "itemCode": "2.2",
+            "itemCode": "2.3",
             "phase": "work",
             "label": "voltage",
             "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "cd23901b-7d8b-555d-ac6a-28fbabfde1e0",
+              "value": true
+            },
             "unit": "V",
             "precision": 0,
             "minimum": 0,
@@ -111,10 +129,15 @@
           {
             "type": "number",
             "id": "a366f507-3bc5-5a6d-bd98-dae929b58704",
-            "itemCode": "2.3",
+            "itemCode": "2.4",
             "phase": "work",
             "label": "frequency",
             "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "cd23901b-7d8b-555d-ac6a-28fbabfde1e0",
+              "value": true
+            },
             "unit": "Hz",
             "precision": 1,
             "minimum": 0,
@@ -127,10 +150,15 @@
           {
             "type": "number",
             "id": "89e86315-ad54-50cd-a4ef-0f29058d9a8a",
-            "itemCode": "2.4",
+            "itemCode": "2.5",
             "phase": "work",
             "label": "runTime",
             "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "cd23901b-7d8b-555d-ac6a-28fbabfde1e0",
+              "value": true
+            },
             "unit": "min",
             "precision": 0,
             "minimum": 0,
@@ -139,10 +167,15 @@
           {
             "type": "singleChoice",
             "id": "f138d338-3e56-5e9c-bf38-606ea7f45e59",
-            "itemCode": "2.5",
+            "itemCode": "2.6",
             "phase": "work",
             "label": "leaks",
             "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "cd23901b-7d8b-555d-ac6a-28fbabfde1e0",
+              "value": true
+            },
             "options": [
               {
                 "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
@@ -165,7 +198,7 @@
             "type": "yesNo",
             "id": "97105b9a-1943-57e2-ad87-45c32a525442",
             "itemCode": "3.1",
-            "phase": "handOver",
+            "phase": "work",
             "label": "isAutomatic",
             "isRequired": true
           },
@@ -175,7 +208,12 @@
             "itemCode": "3.2",
             "phase": "handOver",
             "label": "hours",
-            "isRequired": true,
+            "isRequired": false,
+            "requiredWhen": {
+              "type": "boolean",
+              "fieldId": "cd23901b-7d8b-555d-ac6a-28fbabfde1e0",
+              "value": true
+            },
             "unit": "h",
             "precision": 1,
             "minimum": 0,
@@ -218,6 +256,11 @@
                   "value": false
                 },
                 {
+                  "type": "boolean",
+                  "fieldId": "7f8c71c4-5d42-5397-bad9-26cfee420fbc",
+                  "value": false
+                },
+                {
                   "type": "outsideExpected",
                   "fieldId": "087006b7-b4ba-5958-aa60-2377fa2698b5"
                 },
@@ -229,6 +272,11 @@
                   "type": "option",
                   "fieldId": "f138d338-3e56-5e9c-bf38-606ea7f45e59",
                   "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "97105b9a-1943-57e2-ad87-45c32a525442",
+                  "value": false
                 }
               ]
             }
@@ -263,6 +311,11 @@
                   "value": false
                 },
                 {
+                  "type": "boolean",
+                  "fieldId": "7f8c71c4-5d42-5397-bad9-26cfee420fbc",
+                  "value": false
+                },
+                {
                   "type": "outsideExpected",
                   "fieldId": "087006b7-b4ba-5958-aa60-2377fa2698b5"
                 },
@@ -274,6 +327,11 @@
                   "type": "option",
                   "fieldId": "f138d338-3e56-5e9c-bf38-606ea7f45e59",
                   "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "97105b9a-1943-57e2-ad87-45c32a525442",
+                  "value": false
                 }
               ]
             },
@@ -320,7 +378,8 @@
         "fuel": "Fuel level",
         "battery": "Voltage of the starter battery",
         "sectionRun": "During the run",
-        "starts": "Did it start at the first attempt?",
+        "starts": "Did the generator start and run?",
+        "firstAttempt": "Did it start at the first attempt?",
         "voltage": "Output voltage between two phases",
         "frequency": "Frequency",
         "runTime": "Length of the run",
@@ -347,7 +406,8 @@
         "fuel": "Yakıt seviyesi",
         "battery": "Marş aküsünün gerilimi",
         "sectionRun": "Çalışma sırasında",
-        "starts": "İlk denemede çalıştı mı?",
+        "starts": "Jeneratör çalıştı ve çalışmaya devam etti mi?",
+        "firstAttempt": "İlk denemede çalıştı mı?",
         "voltage": "İki faz arasındaki çıkış gerilimi",
         "frequency": "Frekans",
         "runTime": "Çalışma süresi",
@@ -374,7 +434,8 @@
         "fuel": "Kraftstoffstand",
         "battery": "Spannung der Starterbatterie",
         "sectionRun": "Während des Laufs",
-        "starts": "Ist es beim ersten Versuch angesprungen?",
+        "starts": "Ist das Aggregat angesprungen und gelaufen?",
+        "firstAttempt": "Ist es beim ersten Versuch angesprungen?",
         "voltage": "Ausgangsspannung zwischen zwei Phasen",
         "frequency": "Frequenz",
         "runTime": "Dauer des Laufs",
@@ -401,7 +462,8 @@
         "fuel": "Niveau de carburant",
         "battery": "Tension de la batterie de démarrage",
         "sectionRun": "En marche",
-        "starts": "A-t-il démarré du premier coup ?",
+        "starts": "Le groupe a-t-il démarré et tourné ?",
+        "firstAttempt": "A-t-il démarré du premier coup ?",
         "voltage": "Tension de sortie entre deux phases",
         "frequency": "Fréquence",
         "runTime": "Durée de marche",
@@ -428,7 +490,8 @@
         "fuel": "Nivel de combustible",
         "battery": "Tensión de la batería de arranque",
         "sectionRun": "Durante la marcha",
-        "starts": "¿Arrancó al primer intento?",
+        "starts": "¿Arrancó el grupo y siguió en marcha?",
+        "firstAttempt": "¿Arrancó al primer intento?",
         "voltage": "Tensión de salida entre dos fases",
         "frequency": "Frecuencia",
         "runTime": "Duración de la marcha",

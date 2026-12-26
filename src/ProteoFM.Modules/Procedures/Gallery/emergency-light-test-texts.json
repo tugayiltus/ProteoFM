@@ -60,6 +60,7 @@
             "itemCode": "2.2",
             "phase": "work",
             "label": "minutes",
+            "instructions": "minutesHelp",
             "isRequired": true,
             "visibleWhen": {
               "type": "boolean",
@@ -69,7 +70,11 @@
             "unit": "min",
             "precision": 0,
             "minimum": 0,
-            "maximum": 600
+            "maximum": 600,
+            "expected": {
+              "minimum": 60,
+              "maximum": 600
+            }
           },
           {
             "type": "singleChoice",
@@ -101,6 +106,19 @@
             "phase": "handOver",
             "label": "isRestored",
             "isRequired": true
+          },
+          {
+            "type": "text",
+            "id": "13b7882e-b95a-5d04-89fe-50badbd5b937",
+            "itemCode": "2.5",
+            "phase": "handOver",
+            "label": "restoreReason",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "b0fba532-e523-5c62-8392-953ae80e409a",
+              "value": false
+            }
           }
         ]
       },
@@ -130,6 +148,10 @@
                   "value": false
                 },
                 {
+                  "type": "outsideExpected",
+                  "fieldId": "5a217b9d-3642-53bb-9c15-7954058c9de0"
+                },
+                {
                   "type": "option",
                   "fieldId": "cbbfb88c-82a2-50dd-9fd7-5ef4a53505a4",
                   "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
@@ -156,6 +178,10 @@
                   "type": "boolean",
                   "fieldId": "e73960f8-16f1-5f90-85aa-f8d92d08271a",
                   "value": false
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "5a217b9d-3642-53bb-9c15-7954058c9de0"
                 },
                 {
                   "type": "option",
@@ -207,8 +233,10 @@
         "sectionTest": "Test",
         "comesOn": "Does the light come on when the mains power is off?",
         "minutes": "How long did it stay on during the test?",
+        "minutesHelp": "The lowest value of 60 minutes is only an example. The rule of your country and the maker of the light decide how long it has to stay on.",
         "brightness": "Even light, cover clean",
         "isRestored": "Is the mains power back on and is the light charging?",
+        "restoreReason": "Why not?",
         "sectionClose": "Completion",
         "defect": "What is not in order?",
         "defectPhoto": "Photo of the defect",
@@ -228,8 +256,10 @@
         "sectionTest": "Test",
         "comesOn": "Şebeke kesilince lamba yanıyor mu?",
         "minutes": "Test sırasında ne kadar yanık kaldı?",
+        "minutesHelp": "En az 60 dakika değeri yalnızca bir örnektir. Lambanın ne kadar yanık kalması gerektiğine ülkenizin kuralı ve üretici karar verir.",
         "brightness": "Eşit ışık, kapak temiz",
         "isRestored": "Şebeke geri verildi ve lamba şarj oluyor mu?",
+        "restoreReason": "Neden değil?",
         "sectionClose": "Tamamlama",
         "defect": "Uygun olmayan nedir?",
         "defectPhoto": "Kusurun fotoğrafı",
@@ -249,8 +279,10 @@
         "sectionTest": "Test",
         "comesOn": "Geht die Leuchte an, wenn der Netzstrom aus ist?",
         "minutes": "Wie lange blieb sie während des Tests an?",
+        "minutesHelp": "Der Mindestwert von 60 Minuten ist nur ein Beispiel. Wie lange die Leuchte an bleiben muss, bestimmen die Regel Ihres Landes und der Hersteller.",
         "brightness": "Gleichmäßiges Licht, Abdeckung sauber",
         "isRestored": "Ist der Netzstrom wieder an und lädt die Leuchte?",
+        "restoreReason": "Warum nicht?",
         "sectionClose": "Abschluss",
         "defect": "Was ist nicht in Ordnung?",
         "defectPhoto": "Foto des Mangels",
@@ -270,8 +302,10 @@
         "sectionTest": "Essai",
         "comesOn": "La lampe s’allume-t-elle quand le réseau est coupé ?",
         "minutes": "Combien de temps est-elle restée allumée pendant l’essai ?",
+        "minutesHelp": "La valeur minimale de 60 minutes n’est qu’un exemple. La règle de votre pays et le fabricant déterminent combien de temps la lampe doit rester allumée.",
         "brightness": "Lumière uniforme, capot propre",
         "isRestored": "Le réseau est-il rétabli et la lampe se recharge-t-elle ?",
+        "restoreReason": "Pourquoi pas ?",
         "sectionClose": "Clôture",
         "defect": "Qu’est-ce qui n’est pas conforme ?",
         "defectPhoto": "Photo du défaut",
@@ -291,8 +325,10 @@
         "sectionTest": "Prueba",
         "comesOn": "¿Se enciende la luz cuando se corta la red?",
         "minutes": "¿Cuánto tiempo permaneció encendida durante la prueba?",
+        "minutesHelp": "El valor mínimo de 60 minutos es solo un ejemplo. La norma de su país y el fabricante deciden cuánto tiempo debe permanecer encendida.",
         "brightness": "Luz uniforme, cubierta limpia",
         "isRestored": "¿Se ha restablecido la red y se está cargando la luz?",
+        "restoreReason": "¿Por qué no?",
         "sectionClose": "Cierre",
         "defect": "¿Qué es lo que no está correcto?",
         "defectPhoto": "Foto del defecto",

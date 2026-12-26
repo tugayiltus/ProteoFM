@@ -14,12 +14,25 @@
         "number": "1",
         "fields": [
           {
+            "type": "yesNo",
+            "id": "06831a40-501b-57d5-8648-f9d8bb4864cc",
+            "itemCode": "1.1",
+            "phase": "work",
+            "label": "displayWorks",
+            "isRequired": true
+          },
+          {
             "type": "number",
             "id": "5e6d04e9-c634-50b5-8687-5f3cb97a2b56",
-            "itemCode": "1.1",
+            "itemCode": "1.2",
             "phase": "work",
             "label": "display",
             "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "06831a40-501b-57d5-8648-f9d8bb4864cc",
+              "value": true
+            },
             "unit": "°C",
             "precision": 1,
             "minimum": -40,
@@ -32,7 +45,7 @@
           {
             "type": "number",
             "id": "c26122d9-3d0f-52b1-8328-ebe628f7266b",
-            "itemCode": "1.2",
+            "itemCode": "1.3",
             "phase": "work",
             "label": "measured",
             "instructions": "measuredHelp",
@@ -146,6 +159,11 @@
               "type": "any",
               "conditions": [
                 {
+                  "type": "boolean",
+                  "fieldId": "06831a40-501b-57d5-8648-f9d8bb4864cc",
+                  "value": false
+                },
+                {
                   "type": "outsideExpected",
                   "fieldId": "5e6d04e9-c634-50b5-8687-5f3cb97a2b56"
                 },
@@ -181,6 +199,11 @@
             "visibleWhen": {
               "type": "any",
               "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "06831a40-501b-57d5-8648-f9d8bb4864cc",
+                  "value": false
+                },
                 {
                   "type": "outsideExpected",
                   "fieldId": "5e6d04e9-c634-50b5-8687-5f3cb97a2b56"
@@ -242,6 +265,7 @@
       "description": "A reading for a cold room above freezing point. Adapt the expected range to the goods that you store.",
       "labels": {
         "sectionReading": "Reading",
+        "displayWorks": "Does the display show a temperature?",
         "display": "Temperature on the display",
         "measured": "Temperature on your own thermometer",
         "measuredHelp": "Place it between the goods, not in front of the fan, and wait until the value is steady.",
@@ -264,6 +288,7 @@
       "description": "Sıfırın üzerindeki bir soğuk oda için ölçüm. Beklenen aralığı sakladığınız ürünlere göre uyarlayın.",
       "labels": {
         "sectionReading": "Ölçüm",
+        "displayWorks": "Gösterge bir sıcaklık gösteriyor mu?",
         "display": "Göstergedeki sıcaklık",
         "measured": "Kendi termometrenizdeki sıcaklık",
         "measuredHelp": "Fanın önüne değil, ürünlerin arasına koyun ve değer sabitlenene kadar bekleyin.",
@@ -286,6 +311,7 @@
       "description": "Eine Messung für einen Kühlraum über dem Gefrierpunkt. Passen Sie den erwarteten Bereich an Ihre Ware an.",
       "labels": {
         "sectionReading": "Messung",
+        "displayWorks": "Zeigt die Anzeige eine Temperatur?",
         "display": "Temperatur auf der Anzeige",
         "measured": "Temperatur auf dem eigenen Thermometer",
         "measuredHelp": "Legen Sie es zwischen die Ware, nicht vor den Ventilator, und warten Sie, bis der Wert ruhig ist.",
@@ -308,6 +334,7 @@
       "description": "Un relevé pour une chambre froide positive. Adaptez la plage attendue à vos marchandises.",
       "labels": {
         "sectionReading": "Relevé",
+        "displayWorks": "L’afficheur indique-t-il une température ?",
         "display": "Température affichée",
         "measured": "Température sur votre thermomètre",
         "measuredHelp": "Placez-le entre les marchandises, pas devant le ventilateur, et attendez que la valeur se stabilise.",
@@ -330,6 +357,7 @@
       "description": "Una lectura para una cámara por encima de cero grados. Adapte el intervalo esperado a su mercancía.",
       "labels": {
         "sectionReading": "Lectura",
+        "displayWorks": "¿Muestra el indicador una temperatura?",
         "display": "Temperatura en el indicador",
         "measured": "Temperatura en su propio termómetro",
         "measuredHelp": "Colóquelo entre la mercancía, no delante del ventilador, y espere a que el valor se estabilice.",

@@ -125,15 +125,41 @@
             ]
           },
           {
+            "type": "yesNo",
+            "id": "8bb83264-e298-517b-89eb-d58f39860eb6",
+            "itemCode": "2.4",
+            "phase": "work",
+            "label": "labelReadable",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "62ba007e-607c-516a-9d40-f28461d0a0a2",
+              "value": true
+            }
+          },
+          {
             "type": "date",
             "id": "4099b785-25e1-57f0-907e-04bc9812d72f",
-            "itemCode": "2.4",
+            "itemCode": "2.5",
             "phase": "work",
             "label": "nextService",
             "isRequired": true,
             "visibleWhen": {
               "type": "boolean",
-              "fieldId": "62ba007e-607c-516a-9d40-f28461d0a0a2",
+              "fieldId": "8bb83264-e298-517b-89eb-d58f39860eb6",
+              "value": true
+            }
+          },
+          {
+            "type": "yesNo",
+            "id": "1daed267-4587-5d01-953a-75936d3bfeb4",
+            "itemCode": "2.6",
+            "phase": "work",
+            "label": "isOverdue",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "8bb83264-e298-517b-89eb-d58f39860eb6",
               "value": true
             }
           }
@@ -178,6 +204,16 @@
                   "type": "option",
                   "fieldId": "4c3eb40b-e641-5ce9-b9ad-a024fd7e1440",
                   "optionId": "d19d8695-ec45-5d0d-9bb7-cce02a249e2b"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "8bb83264-e298-517b-89eb-d58f39860eb6",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "1daed267-4587-5d01-953a-75936d3bfeb4",
+                  "value": true
                 }
               ]
             }
@@ -216,6 +252,16 @@
                   "type": "option",
                   "fieldId": "4c3eb40b-e641-5ce9-b9ad-a024fd7e1440",
                   "optionId": "d19d8695-ec45-5d0d-9bb7-cce02a249e2b"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "8bb83264-e298-517b-89eb-d58f39860eb6",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "1daed267-4587-5d01-953a-75936d3bfeb4",
+                  "value": true
                 }
               ]
             },
@@ -266,7 +312,9 @@
         "gaugeOutside": "Outside the green area",
         "gaugeNone": "No gauge",
         "pressure": "Position of the pressure gauge",
+        "labelReadable": "Can the date of the next service be read on the label?",
         "nextService": "Date of the next service on the label",
+        "isOverdue": "Is this date in the past?",
         "sectionClose": "Completion",
         "defect": "What is not in order?",
         "defectPhoto": "Photo of the defect",
@@ -290,7 +338,9 @@
         "gaugeOutside": "Yeşil bölgenin dışında",
         "gaugeNone": "Gösterge yok",
         "pressure": "Basınç göstergesinin konumu",
+        "labelReadable": "Etikette sonraki bakım tarihi okunuyor mu?",
         "nextService": "Etiketteki sonraki bakım tarihi",
+        "isOverdue": "Bu tarih geçmiş mi?",
         "sectionClose": "Tamamlama",
         "defect": "Uygun olmayan nedir?",
         "defectPhoto": "Kusurun fotoğrafı",
@@ -314,7 +364,9 @@
         "gaugeOutside": "Außerhalb des grünen Bereichs",
         "gaugeNone": "Kein Druckmesser",
         "pressure": "Stellung des Druckmessers",
+        "labelReadable": "Ist das Datum der nächsten Wartung auf dem Etikett lesbar?",
         "nextService": "Datum der nächsten Wartung auf dem Etikett",
+        "isOverdue": "Liegt dieses Datum in der Vergangenheit?",
         "sectionClose": "Abschluss",
         "defect": "Was ist nicht in Ordnung?",
         "defectPhoto": "Foto des Mangels",
@@ -338,7 +390,9 @@
         "gaugeOutside": "Hors de la zone verte",
         "gaugeNone": "Pas de manomètre",
         "pressure": "Position du manomètre",
+        "labelReadable": "La date du prochain entretien est-elle lisible sur l’étiquette ?",
         "nextService": "Date du prochain entretien sur l’étiquette",
+        "isOverdue": "Cette date est-elle dépassée ?",
         "sectionClose": "Clôture",
         "defect": "Qu’est-ce qui n’est pas conforme ?",
         "defectPhoto": "Photo du défaut",
@@ -362,7 +416,9 @@
         "gaugeOutside": "Fuera de la zona verde",
         "gaugeNone": "Sin manómetro",
         "pressure": "Posición del manómetro",
+        "labelReadable": "¿Se puede leer en la etiqueta la fecha del próximo mantenimiento?",
         "nextService": "Fecha del próximo mantenimiento en la etiqueta",
+        "isOverdue": "¿Ha pasado ya esta fecha?",
         "sectionClose": "Cierre",
         "defect": "¿Qué es lo que no está correcto?",
         "defectPhoto": "Foto del defecto",
