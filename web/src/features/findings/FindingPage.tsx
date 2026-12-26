@@ -21,12 +21,13 @@ import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName, useOrgId } from '../assets/assets';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
-import { workOrderAddress } from '../workOrders/workOrders';
+import { inspectionAddress } from '../inspections/inspections';
+import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
 import { AssignFindingDialog } from './AssignFindingDialog';
 import { CorrectDialog } from './CorrectDialog';
 import { FindingHistory } from './FindingHistory';
 import { VerdictDialog } from './VerdictDialog';
-import { FINDINGS_ADDRESS, SEVERITY_COLORS, STATE_COLORS, useFinding, useSendFinding, type FindingDetails } from './findings';
+import { FINDINGS_ADDRESS, SEVERITY_COLORS, STATE_COLORS, useFinding, useSendFinding, type FindingDetails, type FindingWork } from './findings';
 
 const OUTCOME_COLORS = { Passed: 'success', Failed: 'error', Reopened: 'warning' } as const;
 
@@ -66,7 +67,19 @@ function Corrections({ finding: { corrections, verifications } }: { finding: Fin
   );
 }
 
-function Details({ finding: { item, description, createdByName } }: { finding: FindingDetails }) {
+/** Work of the finding. Whoever may not open it reads only its number, its state and its team. */
+function RelatedWork({ work: { number, status, teamName, details } }: { work: FindingWork }) {
+  const { t } = useTranslation();
+  return (
+    <VStack gap={1}>
+      {details ? <Link href={workOrderAddress(details.workOrderId)}>{`${number} ${details.title}`}</Link> : <Text>{number}</Text>}
+      <HStack><Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} /></HStack>
+      {!details && teamName && <Text>{`${t('approvals.team')}: ${teamName}`}</Text>}
+    </VStack>
+  );
+}
+
+function Details({ finding: { item, description, createdByName, canSeeInspection } }: { finding: FindingDetails }) {
   const { t } = useTranslation();
   const { dateTime, dateTimeIn } = useDates();
   const account = useSignedIn();
@@ -88,18 +101,23 @@ function Details({ finding: { item, description, createdByName } }: { finding: F
         {asset && (
           <MetadataListItem label={t('requests.asset')}>
             {isAllowedIn(account, 'ViewAssets', item.facilityId)
-              ? <Link href={assetAddress(asset.id)}>{assetEntry(asset).label}</Link>
-              : assetEntry(asset).label}
+              ? <Link href={assetAddress(asset.id)}>{assetEntry(t, asset).label}</Link>
+              : assetEntry(t, asset).label}
           </MetadataListItem>
         )}
         {work && (
           <MetadataListItem label={t('findings.foundDuring')}>
-            <Link href={workOrderAddress(work.id)}>{`${work.number} ${work.title}`}</Link>
+            <RelatedWork work={work} />
+          </MetadataListItem>
+        )}
+        {canSeeInspection && item.inspectionId && (
+          <MetadataListItem label={t('findings.form')}>
+            <Link href={inspectionAddress(item.inspectionId)}>{t('inspections.one')}</Link>
           </MetadataListItem>
         )}
         {correctiveWork && (
           <MetadataListItem label={t('findings.correctiveWork')}>
-            <Link href={workOrderAddress(correctiveWork.id)}>{`${correctiveWork.number} ${correctiveWork.title}`}</Link>
+            <RelatedWork work={correctiveWork} />
           </MetadataListItem>
         )}
         <MetadataListItem label={t('workOrders.enteredBy')}>{createdByName ?? '–'}</MetadataListItem>

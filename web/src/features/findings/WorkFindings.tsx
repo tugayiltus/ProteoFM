@@ -14,7 +14,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import type { WorkOrderDetails } from '../workOrders/workOrders';
 import { FindingTable } from './FindingTable';
 import { NewFindingDialog } from './NewFindingDialog';
-import { useFindingsOfWork } from './findings';
+import { useFindingsOf } from './findings';
 
 /** What was found during the work. */
 export function WorkFindings({ workOrder }: { workOrder: WorkOrderDetails }) {
@@ -22,7 +22,7 @@ export function WorkFindings({ workOrder }: { workOrder: WorkOrderDetails }) {
   const account = useSignedIn();
   const [page, setPage] = useState(1);
   const [isReporting, setIsReporting] = useState(false);
-  const { data, error } = useFindingsOfWork(workOrder.id, page);
+  const { data, error } = useFindingsOf({ workOrderId: workOrder.id }, page);
   const canReport = workOrder.canWork || isAllowedIn(account, 'ManageWorkOrders', workOrder.facilityId);
   useFocusAfter(isReporting);
   return (

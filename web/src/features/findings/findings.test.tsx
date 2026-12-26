@@ -4,7 +4,7 @@ import type { UserEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { alertText, expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { CORRECTED, DOCUMENTS, FINDING_HISTORY, FINDING_LIST, FINDINGS, LEAKING, PROGRAM, QUEUES, RECORDS, UNSIGNED } from '../../../test/findings';
+import { CORRECTED, DOCUMENTS, FINDING_HISTORY, FINDING_LIST, FINDINGS, LEAKING, PROGRAM, QUEUES, RECORDS, UNSIGNED, workOf } from '../../../test/findings';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH } from '../../../test/people';
@@ -80,7 +80,9 @@ test('each queue is asked for by itself, for a site and a program', async () => 
   }
 
   await choose(user, /^Queue/, 'Signature missing');
-  expect((await rowOf('Pump round')).getByRole('link')).toHaveAttribute('href', `/work-orders/${PUMP_CHECK.id}`);
+  const form = await rowOf('Pump round');
+  expect(form.getByRole('link', { name: 'Pump round' })).toHaveAttribute('href', `/inspections/${UNSIGNED.id}`);
+  expect(form.getByRole('link', { name: `${PUMP_CHECK.number} ${PUMP_CHECK.title}` })).toHaveAttribute('href', `/work-orders/${PUMP_CHECK.id}`);
   expect(address()).toContain('queue=WaitingSignature');
   expect(Object.fromEntries(new URLSearchParams(api.asked(`GET ${QUEUES}/WaitingSignature`).at(-1)))).toMatchObject({
     facilityId: SITE.id, programId: PROGRAM.id,
@@ -126,7 +128,7 @@ test('corrective work is ordered once, and after a lost answer the same request 
   await user.click(button);
   await screen.findByText(/^It is not certain that this was saved/);
   const { id, number, title } = JOB;
-  const ordered = { ...LEAKING, item: { ...LEAKING.item, correctiveWork: { id, number, title } }, canCreateOrder: false };
+  const ordered = { ...LEAKING, item: { ...LEAKING.item, correctiveWork: workOf(JOB) }, canCreateOrder: false };
   api.on({ [order]: () => ordered, [`GET ${FINDINGS}/${LEAKING.id}`]: () => ordered });
   await user.click(button);
   expect(await screen.findByRole('link', { name: `${number} ${title}` })).toHaveAttribute('href', `/work-orders/${id}`);
@@ -205,6 +207,7 @@ test('the records of an inspection are read only by whoever may see the inspecti
   await openApp(`/findings/${LEAKING.id}`, api);
   expect(await screen.findByRole('list', { name: 'Maintenance records' })).toBeInTheDocument();
   expect(api.asked(`GET ${DOCUMENTS}`)[0]).toContain(`inspectionId=${LEAKING.item.inspectionId}`);
+  expect(screen.getByRole('link', { name: 'Inspection' })).toHaveAttribute('href', `/inspections/${LEAKING.item.inspectionId}`);
 });
 
 test('whoever may not see the inspection gets the finding without an error', async () => {
@@ -212,7 +215,17 @@ test('whoever may not see the inspection gets the finding without an error', asy
   await openApp(`/findings/${LEAKING.id}`, api);
   await screen.findByRole('table', { name: 'History' });
   expect(api.asked(`GET ${DOCUMENTS}`)).toEqual([]);
+  expect(screen.queryByRole('link', { name: 'Inspection' })).not.toBeInTheDocument();
   expect(alertText()).toBe('');
+});
+
+test('work that the person may not open shows only its number, its state and its team', async () => {
+  const closed = { number: '2026-00031', status: 'InProgress', teamName: 'Night shift', details: null } as const;
+  await openApp(`/findings/${LEAKING.id}`, serverOf({ ...LEAKING, item: { ...LEAKING.item, work: closed } }));
+  expect(await screen.findByText(closed.number)).toBeInTheDocument();
+  expect(screen.getByText('In progress')).toBeInTheDocument();
+  expect(screen.getByText('Team: Night shift')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: new RegExp(closed.number) })).not.toBeInTheDocument();
 });
 
 test('the history names every step and the new responsible person', async () => {

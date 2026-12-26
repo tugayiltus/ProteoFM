@@ -2,6 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { DOCUMENTS, FINDINGS, LEAKING as FOUND, RECORDS } from '../../../test/findings';
 import { answered, DRY, evidence, FAILED, INSPECTIONS, inspectionServer, LEAKING, OPEN, signature, SIGNED } from '../../../test/inspections';
 import { openApp } from '../../../test/openApp';
 import { account } from '../../../test/people';
@@ -75,6 +76,25 @@ test('a finished inspection shows its result, its times and what failed', async 
   expect(screen.queryByRole('button', { name: 'Hand in the inspection' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Pressure' }));
   await waitFor(() => expect(screen.getByRole('group', { name: 'Pressure' })).toHaveFocus());
+});
+
+test('a finished inspection shows its findings and its records, an open one asks for neither', async () => {
+  const more = {
+    [`GET ${FINDINGS}`]: () => ({ items: [FOUND.item], total: 1 }),
+    [`GET ${DOCUMENTS}`]: () => ({ items: RECORDS, total: RECORDS.length }),
+  };
+  const open = apiOf({ ...inspectionServer().routes, ...more });
+  const { unmount } = await openApp(PAGE, open);
+  await screen.findByRole('button', { name: 'Hand in the inspection' });
+  expect(open.asked(`GET ${FINDINGS}`)).toEqual([]);
+  expect(open.asked(`GET ${DOCUMENTS}`)).toEqual([]);
+  unmount();
+  const finished = apiOf({ ...inspectionServer({ item: FAILED }).routes, ...more });
+  await openApp(`/inspections/${FAILED.id}`, finished);
+  expect(await screen.findByRole('link', { name: FOUND.item.title })).toHaveAttribute('href', `/findings/${FOUND.id}`);
+  expect(await screen.findByRole('list', { name: 'Maintenance records' })).toBeInTheDocument();
+  expect(finished.asked(`GET ${FINDINGS}`)[0]).toContain(`inspectionId=${FAILED.id}`);
+  expect(finished.asked(`GET ${DOCUMENTS}`)[0]).toContain(`inspectionId=${FAILED.id}`);
 });
 
 test('a planner cancels an open inspection only with a reason', async () => {

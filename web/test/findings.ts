@@ -13,13 +13,18 @@ export const FINDINGS = `/orgs/${NORTH.id}/findings`;
 export const QUEUES = `/orgs/${NORTH.id}/inspection-queues`;
 export const DOCUMENTS = `/orgs/${NORTH.id}/compliance-documents`;
 
+/** Work as a finding names it to a person who may open it. */
+export const workOf = ({ id: workOrderId, number, title, status, team }: Schemas['WorkOrderDetails']): Schemas['FindingWork'] => ({
+  number, status, teamName: team?.name ?? null, details: { workOrderId, title },
+});
+
 /** What an inspection found. Nobody corrects it yet. */
 export const LEAKING: Schemas['FindingDetails'] = {
   id: id('c101'), version: 3, description: 'Oil stands below the pump.', createdByName: 'Bora Kaya', corrections: [], verifications: [],
   item: {
     id: id('c101'), state: 'Open', severity: 'High', isCriticalQuestion: false, isOverdue: true, title: 'The seal leaks', facilityId: SITE.id,
-    path: [SITE.name, BUILDING.name], asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name }, inspectionId: id('c201'),
-    work: { id: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title }, correctiveWork: null, responsibleId: null, responsibleName: null,
+    path: [SITE.name, BUILDING.name], asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name, isSample: false }, inspectionId: id('c201'),
+    work: workOf(PUMP_CHECK), correctiveWork: null, responsibleId: null, responsibleName: null,
     dueAt: '2027-01-04T21:30:15Z', timeZone: 'Europe/Istanbul', createdAt: '2026-12-24T09:00:00Z', correctedAt: null, closedAt: null, version: 3,
   },
   canSeeInspection: true, canAssign: true, canCreateOrder: true, canCorrect: false, canVerify: false, canReopen: false,
@@ -30,7 +35,7 @@ export const CORRECTED: Schemas['FindingDetails'] = {
   ...LEAKING, id: id('c102'), version: 8,
   item: {
     ...LEAKING.item, id: id('c102'), state: 'AwaitingVerification', isOverdue: false, title: 'The guard is loose', responsibleId: CAN.id,
-    responsibleName: CAN.name, correctiveWork: { id: JOB.id, number: JOB.number, title: JOB.title }, correctedAt: '2026-12-26T09:00:00Z', version: 8,
+    responsibleName: CAN.name, correctiveWork: workOf(JOB), correctedAt: '2026-12-26T09:00:00Z', version: 8,
   },
   corrections: [
     {
@@ -55,7 +60,7 @@ export const FINDING_HISTORY: Schemas['FindingHistoryItem'][] = [
 export const UNSIGNED: Schemas['InspectionItem'] = {
   id: id('c202'), status: 'Open', isLate: true, procedure: { procedureId: id('c601'), number: 2, title: 'Pump round' },
   work: { id: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title }, facilityId: SITE.id, path: [SITE.name, BUILDING.name],
-  asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name }, assigneeName: CAN.name, dueAt: '2027-01-04T21:30:15Z', timeZone: 'Europe/Istanbul',
+  asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name, isSample: false }, assigneeName: CAN.name, dueAt: '2027-01-04T21:30:15Z', timeZone: 'Europe/Istanbul',
   startedAt: '2026-12-24T09:00:00Z', handedInAt: null, score: null, isNonconforming: false, isConforming: null, version: 2, roundId: null,
 };
 export const PROGRAM = { id: id('c701'), name: 'Fire doors', facilityId: SITE.id, facilityName: SITE.name };
