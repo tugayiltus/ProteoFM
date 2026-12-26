@@ -66,7 +66,7 @@ check "an unknown file is not answered with the client" equals 404 "$(status "$u
 check "trial pages are not published" lacks "trial" "$(compose exec -T gateway sh -c 'ls /srv/assets; cat /srv/assets/index*.js')"
 headers="$(call --head "$url/")"
 for header in "content-security-policy: default-src 'none'; script-src 'self';" "x-content-type-options: nosniff" "frame-ancestors 'none'" \
-  "referrer-policy: strict-origin-when-cross-origin" "permissions-policy: camera=(self)" "cache-control: no-cache"; do
+  "referrer-policy: strict-origin-when-cross-origin" "permissions-policy: camera=(self), geolocation=(self)" "cache-control: no-cache"; do
   check "header $header" contains "$header" "$headers"
 done
 answer="$(call --output /dev/null --dump-header - "$url/api/v1/antiforgery")"
