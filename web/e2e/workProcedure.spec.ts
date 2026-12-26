@@ -91,6 +91,7 @@ test('on a narrow screen a template gets a follow-up, and a circle keeps every e
   await dialog.getByRole('button', { name: 'Add follow-up' }).click();
   const second = dialog.getByRole('group', { name: 'Follow-up 2' });
   await second.getByRole('combobox', { name: /^Question/ }).click();
+  await expect(page.getByRole('option', { name: 'Pressure' })).toBeVisible();
   // A question can open one template only.
   await expect(page.getByRole('option', { name: 'Does the pump leak?' })).toHaveCount(0);
   await page.getByRole('option', { name: 'Pressure' }).click();

@@ -85,7 +85,7 @@ test('a change of the name keeps the department, the procedure and a follow-up w
   const { user } = await openApp('/admin/templates', server);
   await chooseAction(user, 'Filter change', 'Edit');
   const dialog = within(await screen.findByRole('dialog', { name: 'Edit Filter change' }));
-  expect(await dialog.findByRole('combobox', { name: /^Question/ })).toHaveTextContent('A question of an earlier version');
+  await waitFor(() => expect(dialog.getByRole('combobox', { name: /^Question/ })).toHaveTextContent('A question of an earlier version'));
   await user.type(dialog.getByRole('textbox', { name: /^Name/ }), ' 2');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(server.sent(change)).toEqual([expect.objectContaining({
@@ -108,7 +108,7 @@ test('a template gets a department, a procedure and follow-ups, and a circle is 
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Department/ }), 'Electric');
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Procedure/ }), 'PMP-1 Pump round');
   const add = dialog.getByRole('button', { name: 'Add follow-up' });
-  await waitFor(() => expect(add).toBeEnabled());
+  await waitFor(() => expect(add).not.toHaveAttribute('aria-disabled'));
   await user.click(add);
 
   // An empty follow-up does not leave the browser.
