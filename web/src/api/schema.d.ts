@@ -1268,6 +1268,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/entitlement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetEntitlement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/trials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddSamples"];
+        delete: operations["RemoveSamples"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/locations": {
         parameters: {
             query?: never;
@@ -3865,6 +3913,17 @@ export interface components {
             /** Format: int32 */
             ended: number;
         };
+        Entitlement: {
+            state: components["schemas"]["TrialState"];
+            /** Format: date-time */
+            startedAt: null | string;
+            /** Format: date-time */
+            endsAt: null | string;
+            /** Format: date-time */
+            dataKeptUntil: null | string;
+            canWrite: boolean;
+            administration: null | components["schemas"]["TrialAdministration"];
+        };
         EscalationItem: {
             /** Format: uuid */
             id: string;
@@ -5227,6 +5286,29 @@ export interface components {
             version: number;
             grants: components["schemas"]["Grant"][];
         };
+        SampleItem: {
+            kind: components["schemas"]["SampleKind"];
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /** @enum {unknown} */
+        SampleKind: "WorkOrder" | "Asset" | "Location" | "AssetCategory" | "Facility";
+        SampleRemoval: {
+            /** Format: int32 */
+            removed: number;
+            kept: components["schemas"]["SampleItem"][];
+        };
+        SampleSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            facilityId: null | string;
+            /** Format: int32 */
+            records: number;
+        };
         SetDomainRequest: {
             isDefault: boolean;
         };
@@ -5331,6 +5413,16 @@ export interface components {
             step: components["schemas"]["TourStep"];
             isDone: boolean;
         };
+        TrialAdministration: {
+            canStart: boolean;
+            /** Format: int32 */
+            trialDays: number;
+            contactUrl: null | string;
+            canAddSamples: boolean;
+            samples: null | components["schemas"]["SampleSummary"];
+        };
+        /** @enum {unknown} */
+        TrialState: "NotOffered" | "Available" | "Running" | "Ended" | "Continued";
         UnreadCount: {
             /** Format: int32 */
             count: number;
@@ -7716,6 +7808,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    GetEntitlement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entitlement"];
+                };
+            };
+        };
+    };
+    StartTrial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entitlement"];
+                };
+            };
+        };
+    };
+    AddSamples: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleSummary"];
+                };
+            };
+        };
+    };
+    RemoveSamples: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleRemoval"];
                 };
             };
         };

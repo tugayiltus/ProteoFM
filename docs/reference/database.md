@@ -33,14 +33,17 @@ erDiagram
   platform_tenants ||--o{ identity_phone_codes : ""
   org_facilities ||--o{ identity_role_assignments : ""
   identity_memberships ||--o{ identity_role_assignments : ""
+  platform_tenants ||--o{ identity_sample_sets : ""
   identity_auth_providers ||--o{ identity_sessions : ""
   identity_memberships ||--o{ identity_sessions : ""
+  platform_tenants ||--o{ identity_trial_periods : ""
   identity_users ||--o{ identity_user_claims : ""
   identity_users ||--o{ identity_user_logins : ""
   identity_users ||--o{ identity_user_tokens : ""
   org_asset_categories ||--o{ org_asset_attribute_definitions : ""
   org_assets ||--o{ org_asset_attribute_values : ""
   org_asset_attribute_definitions ||--o{ org_asset_attribute_values : ""
+  identity_sample_sets ||--o{ org_asset_categories : ""
   platform_tenants ||--o{ org_asset_categories : ""
   org_assets ||--o{ org_asset_labels : ""
   org_asset_categories ||--o{ org_assets : ""
@@ -49,6 +52,7 @@ erDiagram
   org_facilities ||--o{ org_assets : ""
   org_locations ||--o{ org_assets : ""
   identity_memberships ||--o{ org_assets : ""
+  identity_sample_sets ||--o{ org_assets : ""
   platform_tenants ||--o{ org_closure_codes : ""
   org_departments ||--o{ org_department_members : ""
   identity_memberships ||--o{ org_department_members : ""
@@ -60,6 +64,7 @@ erDiagram
   org_sla_periods ||--o{ org_escalations : ""
   platform_tenants ||--o{ org_escalations : ""
   org_work_orders ||--o{ org_escalations : ""
+  identity_sample_sets ||--o{ org_facilities : ""
   platform_tenants ||--o{ org_facilities : ""
   platform_tenants ||--o{ org_file_deletions : ""
   org_assets ||--o{ org_files : ""
@@ -72,6 +77,7 @@ erDiagram
   platform_tenants ||--o{ org_import_rows : ""
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
+  identity_sample_sets ||--o{ org_locations : ""
   org_maintenance_occurrences ||--o{ org_maintenance_moves : ""
   platform_tenants ||--o{ org_maintenance_moves : ""
   org_maintenance_plan_revisions ||--o{ org_maintenance_occurrences : ""
@@ -119,6 +125,7 @@ erDiagram
   org_locations ||--o{ org_work_orders : ""
   identity_memberships ||--o{ org_work_orders : ""
   org_request_categories ||--o{ org_work_orders : ""
+  identity_sample_sets ||--o{ org_work_orders : ""
   org_teams ||--o{ org_work_orders : ""
   org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
@@ -466,6 +473,21 @@ API: read, add, change, delete. Worker: read.
 
 `tenant_id, membership_id` refers to `identity.memberships`.
 
+## identity.sample_sets
+
+The samples of an organization, at most one set. It goes when its last record is removed.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `created_by` | uuid | no | The administrator who added it. History, without a foreign key. |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## identity.sessions
 
 Signed-in browsers.
@@ -488,6 +510,24 @@ API: read, add, change, delete. Worker: nothing.
 `tenant_id, provider_id` refers to `identity.auth_providers`.
 
 `tenant_id, user_id` refers to `identity.memberships`.
+
+## identity.trial_periods
+
+The trial of an organization, at most one. The state is computed from the dates (ADR-0039).
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `started_at` | timestamp with time zone | no |  |
+| `ends_at` | timestamp with time zone | no | Fixed at the start. A later change of the settings does not move it. |
+| `data_kept_until` | timestamp with time zone | yes | Only information for the administrator. Nothing deletes data at this time. Empty without a limit. |
+| `started_by` | uuid | no | The administrator who started it. History, without a foreign key. |
+| `continued_at` | timestamp with time zone | yes | Set by the operator. From then on the organization has no limits of a trial. |
+
+`tenant_id` refers to `platform.tenants`.
 
 ## identity.user_claims
 
@@ -609,7 +649,7 @@ API: read, add, change, delete. Worker: nothing.
 
 The kinds of assets. A category belongs to the whole organization.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change, delete. Worker: nothing.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -620,6 +660,9 @@ API: read, add, change. Worker: nothing.
 | `is_active` | boolean | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
+
+`tenant_id, sample_set_id` refers to `identity.sample_sets`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -644,7 +687,7 @@ API: read, add, change. Worker: nothing.
 
 The things that are looked after.
 
-API: read, add, change. Worker: read.
+API: read, add, change, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -671,6 +714,7 @@ API: read, add, change. Worker: read.
 | `is_active` | boolean | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
 
 `tenant_id, category_id` refers to `org.asset_categories`.
 
@@ -687,6 +731,8 @@ API: read, add, change. Worker: read.
 `tenant_id, maintainer_id` refers to `identity.memberships`.
 
 `tenant_id, responsible_id` refers to `identity.memberships`.
+
+`tenant_id, sample_set_id` refers to `identity.sample_sets`.
 
 ## org.closure_codes
 
@@ -768,7 +814,7 @@ API: read, add, change, delete. Worker: read.
 
 Work that needed attention, by a level or by a person. A record is only added, never changed.
 
-API: read, add. Worker: add.
+API: read, add, delete. Worker: add.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -792,7 +838,7 @@ API: read, add. Worker: add.
 
 The sites of an organization.
 
-API: read, add, change. Worker: read.
+API: read, add, change, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -804,6 +850,9 @@ API: read, add, change. Worker: read.
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 | `is_active` | boolean | no | An inactive site keeps its history but takes no new entries. |
+| `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
+
+`tenant_id, sample_set_id` refers to `identity.sample_sets`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -909,7 +958,7 @@ API: read, add, change. Worker: read, delete.
 
 Buildings, floors and areas of a site.
 
-API: read, add, change. Worker: read.
+API: read, add, change, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -923,10 +972,13 @@ API: read, add, change. Worker: read.
 | `is_active` | boolean | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
 
 `tenant_id, facility_id` refers to `org.facilities`.
 
 `tenant_id, facility_id, parent_id` refers to `org.locations`.
+
+`tenant_id, sample_set_id` refers to `identity.sample_sets`.
 
 ## org.maintenance_moves
 
@@ -1115,7 +1167,7 @@ API: read, add, change. Worker: read.
 
 The clock of one piece of work, from its beginning or its reopening to its end. An ended period never changes.
 
-API: read, add, change. Worker: read, add, change.
+API: read, add, change, delete. Worker: read, add, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1212,7 +1264,7 @@ API: read, add, change. Worker: read.
 
 Time that somebody worked on a work order. The database allows one running timer for each person of an organization.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change, delete. Worker: nothing.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1347,7 +1399,7 @@ API: read, add, change. Worker: nothing.
 
 Requests of the portal and work. An approved request stays the same row, with the same number.
 
-API: read, add, change. Worker: read, add, change.
+API: read, add, change, delete. Worker: read, add, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1390,6 +1442,7 @@ API: read, add, change. Worker: read, add, change.
 | `remind_at` | timestamp with time zone | yes | When the worker reminds the assigned person, or else the planners. |
 | `reminded_at` | timestamp with time zone | yes | When the reminder was handled. A new time for the reminder empties it. |
 | `recurs_from_id` | uuid | yes | The source, when a rule made this work. |
+| `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -1404,6 +1457,8 @@ API: read, add, change. Worker: read, add, change.
 `tenant_id, assignee_id` refers to `identity.memberships`.
 
 `tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id, sample_set_id` refers to `identity.sample_sets`.
 
 `tenant_id, facility_id, team_id` refers to `org.teams`.
 
