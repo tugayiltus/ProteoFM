@@ -12,7 +12,7 @@ public enum InvitationStatus
     Expired,
 }
 
-/// <summary>Offers a person at one email address the access that the grants describe.</summary>
+/// <summary>Offers a person at one email address or phone number the access that the grants describe.</summary>
 public sealed class Invitation : ITenantOwned
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromDays(7);
@@ -21,14 +21,21 @@ public sealed class Invitation : ITenantOwned
 
     public required Guid TenantId { get; init; }
 
-    public required string Email { get; init; }
+    /// <summary>Null for a person who was invited by phone and has not named an address yet.</summary>
+    public string? Email { get; set; }
 
-    public required string NormalizedEmail { get; init; }
+    public string? NormalizedEmail { get; set; }
+
+    /// <summary>Only for an invitation by phone, in the form E.164.</summary>
+    public string? Phone { get; init; }
 
     public InvitationStatus Status { get; set; } = InvitationStatus.Pending;
 
     /// <summary>The code itself stands in the message only. Null until the message is written.</summary>
     public byte[]? CodeHash { get; set; }
+
+    /// <summary>The same for the text message. That code only lets the person name an email address.</summary>
+    public byte[]? PhoneCodeHash { get; set; }
 
     /// <summary>The membership that answers for the grants. Sending again changes it.</summary>
     public required Guid InvitedByMembershipId { get; set; }

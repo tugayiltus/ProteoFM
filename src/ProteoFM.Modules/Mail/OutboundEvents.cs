@@ -3,6 +3,7 @@ using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
+using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.WorkOrders;
 
@@ -22,10 +23,12 @@ public static class OutboundEvents
         AdministrationHandover.ReceivedEvent,
         IdentityLinks.ApprovedEvent,
         InvitationService.MailRequestedEvent,
+        InvitationService.SmsRequestedEvent,
         JoinService.ProofRequestedEvent,
         JoinRequestService.ApprovedEvent,
         NotificationDelivery.MailRequestedEvent,
         PersonalDataRequestService.DecidedEvent,
         PdfMailService.RequestedEvent,
+        PhoneCodes.RequestedEvent,
     ];
 }

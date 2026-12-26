@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Mail;
+using ProteoFM.Modules.Sms;
 
 namespace ProteoFM.Modules.Platform;
 
@@ -40,6 +41,11 @@ public static class InstallationCheck
         }
 
         List<string> problems = [.. FindMailProblems(configuration), .. FindSecretProblems(configuration)];
+        if (configuration.GetSection(SmsOptions.Section).Get<SmsOptions>()?.Adapter == SmsAdapter.Test)
+        {
+            problems.Add("Sms__Adapter must not write the text messages into the mail box for development.");
+        }
+
         if (answersRequests && !NamesItself(configuration["AllowedHosts"]))
         {
             problems.Add("AllowedHosts must hold the public name of the installation (PROTEOFM_DOMAIN).");

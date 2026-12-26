@@ -4,9 +4,10 @@ using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.Joining;
 
+/// <param name="Phone">A number that the person has confirmed, or null.</param>
 public sealed record JoinRequestItem(
     Guid Id, string Email, string DisplayName, Guid FacilityId, Role Role, JoinRequestStatus Status,
-    DateTimeOffset CreatedAt, int Version);
+    DateTimeOffset CreatedAt, int Version, string? Phone);
 
 /// <param name="Search">A part of the name or of the email address.</param>
 /// <param name="Status">Only requests in this state.</param>
@@ -71,7 +72,8 @@ public sealed class JoinRequestService(
         }, cancellationToken);
 
     private static JoinRequestItem Describe(JoinRequest row) => new(
-        row.Id, row.Email, row.DisplayName, row.FacilityId, row.Role, row.Status, row.CreatedAt, row.Version);
+        row.Id, row.Email, row.DisplayName, row.FacilityId, row.Role, row.Status, row.CreatedAt, row.Version,
+        row.Phone);
 
     private Task<JoinRequestItem> DecideAsync(
         ActiveSession active, Guid id, int version, WriteKey? key, string collection,

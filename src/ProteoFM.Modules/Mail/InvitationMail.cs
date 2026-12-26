@@ -22,7 +22,7 @@ public sealed class InvitationMail(
         var requested = JsonSerializer.Deserialize<InvitationEvent>(message.Payload, JsonSerializerOptions.Web)!;
         var invitation = await context.Invitations.SingleOrDefaultAsync(
             row => row.Id == requested.InvitationId && row.Version == requested.Version
-                && row.Status == InvitationStatus.Pending, cancellationToken);
+                && row.Status == InvitationStatus.Pending && row.Email != null, cancellationToken);
         if (invitation is null)
         {
             // It was taken back, accepted or sent again since then.
@@ -35,7 +35,7 @@ public sealed class InvitationMail(
         invitation.CodeHash = LinkCode.Hash(code);
         await context.SaveChangesAsync(cancellationToken);
         await sender.SendAsync(
-            message.Id, invitation.Email,
+            message.Id, invitation.Email!,
             AccountMailTexts.In(tenant.DefaultLocale).Invitation
                 .Fill(tenant.Name, options.Value.CreateLink("/invitations/accept", $"code={code}")),
             cancellationToken);

@@ -48,7 +48,7 @@ public sealed class JoinTests(DatabaseFixture database, MailFixture mail) : IDis
         await mail.WaitAsync(email, 2);
         using var signIn = await guest.SignInAsync(organization.Slug, email, Password);
 
-        Assert.Equal(["facility", "hasAccount", "organization"],
+        Assert.Equal(["facility", "hasAccount", "offersPhone", "organization"],
             preview.Body.EnumerateObject().Select(field => field.Name).Order());
         Assert.Equal(JsonValueKind.Null, preview.Body.GetProperty("hasAccount").ValueKind);
         Assert.Equal((HttpStatusCode.Conflict, "join.address_required"), Refusal(early));

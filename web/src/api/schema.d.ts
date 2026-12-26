@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invitations/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GiveInvitationAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile": {
         parameters: {
             query?: never;
@@ -126,6 +142,38 @@ export interface paths {
         get?: never;
         put: operations["ChangeLanguage"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPhone"];
+        put: operations["ChangePhone"];
+        post?: never;
+        delete: operations["RemovePhone"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/phone/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmPhone"];
         delete?: never;
         options?: never;
         head?: never;
@@ -350,6 +398,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["PrepareJoinAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join/phone-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RequestJoinPhoneCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1390,6 +1454,22 @@ export interface paths {
         get: operations["ListInvitations"];
         put?: never;
         post: operations["CreateInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/invitations/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetInvitationOptions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3916,6 +3996,14 @@ export interface components {
             /** Format: int32 */
             version: number;
             grants: components["schemas"]["Grant"][];
+            phone: null | string;
+        };
+        InvitationOptions: {
+            byPhone: boolean;
+        };
+        InvitationReceiver: {
+            code: string;
+            email: string;
         };
         /** @enum {unknown} */
         InvitationStatus: "Pending" | "Accepted" | "Revoked" | "Expired";
@@ -3929,6 +4017,8 @@ export interface components {
             displayName: null | string;
             password: null | string;
             language?: null | string;
+            phone?: null | string;
+            phoneCode?: null | string;
         };
         JoinCode: {
             code: string;
@@ -3960,10 +4050,16 @@ export interface components {
         JoinMailLimit: {
             isReached: boolean;
         };
+        JoinPhone: {
+            code: string;
+            phone: string;
+            language?: null | string;
+        };
         JoinPreview: {
             organization: string;
             facility: string;
             hasAccount: null | boolean;
+            offersPhone: boolean;
         };
         JoinRequestItem: {
             /** Format: uuid */
@@ -3978,6 +4074,7 @@ export interface components {
             createdAt: string;
             /** Format: int32 */
             version: number;
+            phone: null | string;
         };
         /** @enum {unknown} */
         JoinRequestStatus: "Pending" | "Approved" | "Rejected" | "Withdrawn";
@@ -4406,6 +4503,7 @@ export interface components {
         NewInvitation: {
             email: string;
             grants: components["schemas"]["Grant"][];
+            phone?: null | string;
         };
         NewJoinLink: {
             /** Format: uuid */
@@ -4840,6 +4938,17 @@ export interface components {
             id: string;
             name: string;
             isActive: boolean;
+        };
+        PhoneChange: {
+            phone: string;
+        };
+        PhoneConfirmation: {
+            code: string;
+        };
+        PhoneState: {
+            isAvailable: boolean;
+            number: null | string;
+            isConfirmed: boolean;
         };
         PolicyDraftChange: {
             /** Format: int32 */
@@ -5676,6 +5785,28 @@ export interface operations {
             };
         };
     };
+    GiveInvitationAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvitationReceiver"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     GetProfile: {
         parameters: {
             query?: never;
@@ -5740,6 +5871,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    GetPhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneState"];
+                };
+            };
+        };
+    };
+    ChangePhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneState"];
+                };
+            };
+        };
+    };
+    RemovePhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneState"];
+                };
+            };
+        };
+    };
+    ConfirmPhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneConfirmation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneState"];
                 };
             };
         };
@@ -6046,6 +6265,28 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["JoinAccount"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RequestJoinPhoneCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinPhone"];
             };
         };
         responses: {
@@ -7868,6 +8109,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitationItem"];
+                };
+            };
+        };
+    };
+    GetInvitationOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationOptions"];
                 };
             };
         };

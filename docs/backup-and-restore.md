@@ -64,9 +64,10 @@ A restore never writes into an installation that has data. It makes a new one be
    copies the encrypted backup into a private folder below `TMPDIR` and needs that much space there.
 4. Compare the printed date with the backup that you want. The signature proves where a backup comes from, not that it
    is the newest.
-5. Sign in and look at the work, a file and a report. Everybody has to sign in again. Mailed links no longer work: send
-   open invitations again.
-6. When this installation takes over, stop the original first. Then turn on mail and the identity providers:
+5. Sign in and look at the work, a file and a report. Everybody has to sign in again. Links and codes that
+   were sent by mail or text message no longer work: send open invitations again.
+6. When this installation takes over, stop the original first. Then turn on mail, text messages and the
+   identity providers:
 
    ```bash
    tools/server.sh outbound on

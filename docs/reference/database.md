@@ -29,6 +29,8 @@ erDiagram
   identity_users ||--o{ identity_onboarding_attempts : ""
   identity_users ||--o{ identity_onboarding_sessions : ""
   identity_memberships ||--o{ identity_personal_data_requests : ""
+  identity_join_links ||--o{ identity_phone_codes : ""
+  platform_tenants ||--o{ identity_phone_codes : ""
   org_facilities ||--o{ identity_role_assignments : ""
   identity_memberships ||--o{ identity_role_assignments : ""
   identity_auth_providers ||--o{ identity_sessions : ""
@@ -226,7 +228,7 @@ API: read, add. Worker: nothing.
 
 ## identity.invitations
 
-Offers of access to one email address, valid for seven days.
+Offers of access to one email address or phone number, valid for seven days.
 
 API: read, add, change. Worker: read, change.
 
@@ -234,14 +236,16 @@ API: read, add, change. Worker: read, change.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `email` | character varying(254) | no |  |
-| `normalized_email` | character varying(254) | no | Unique among the open invitations of an organization. |
+| `email` | character varying(254) | yes | Empty for an invitation by phone until the person names an address. |
+| `normalized_email` | character varying(254) | yes | Unique among the open invitations of an organization. |
 | `status` | character varying(50) | no | `Pending`, `Accepted` or `Revoked`. Whether it has expired follows from `expires_at`. |
 | `code_hash` | bytea | yes | The hash of the code in the mail. The code itself is not stored. Empty until the mail is written. |
 | `invited_by_membership_id` | uuid | no | The member who answers for the roles. Sending again changes it. |
 | `created_at` | timestamp with time zone | no |  |
 | `expires_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `phone` | character varying(16) | yes | The invited number in the form E.164. Unique among the open invitations of an organization. |
+| `phone_code_hash` | bytea | yes | The hash of the code in the text message. It only lets the person name an email address. |
 
 `tenant_id, invited_by_membership_id` refers to `identity.memberships`.
 
@@ -309,6 +313,7 @@ API: read, add, change. Worker: read.
 | `status` | character varying(50) | no | `Pending`, `Approved`, `Rejected` or `Withdrawn`. The last one means that the person closed the account. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `phone` | character varying(16) | yes | A number that the guest confirmed with a code. Empty when none was given. |
 
 `tenant_id, facility_id` refers to `org.facilities`.
 
@@ -398,6 +403,31 @@ API: read, add, change. Worker: read.
 `tenant_id, decided_by` refers to `identity.memberships`.
 
 `tenant_id, user_id` refers to `identity.memberships`.
+
+## identity.phone_codes
+
+Requests for a code by text message. They also count for the limits, so the first request a day later deletes them. An attempt that got no message because of the limit of somebody else is a row without a number.
+
+API: read, add, change, delete. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `subject_id` | uuid | no | The person, or a part of the SHA-256 hash of the organization and the address of a guest. It is only compared. |
+| `proof_id` | uuid | yes | The row of `identity.join_proofs` of a guest. The code works with this proof only. Empty for a person in the own profile. |
+| `join_link_id` | uuid | yes | The link through which a guest came. Empty for a person in the own profile, and when no message went out. |
+| `phone` | character varying(16) | yes | The number in the form E.164. Empty when no message went out, and after the number was cleared. |
+| `code_hash` | bytea | yes | The keyed hash of the six digits. Empty until the message is written, and after the use. |
+| `code_key` | bytea | yes | The key of that hash, encrypted with the keys of the installation, which are not in the database. |
+| `tries` | integer | no | Entered codes. After five the code is worthless. |
+| `used_at` | timestamp with time zone | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no |  |
+
+`tenant_id, join_link_id` refers to `identity.join_links`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## identity.registrations
 

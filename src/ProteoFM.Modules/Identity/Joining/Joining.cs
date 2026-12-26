@@ -86,6 +86,9 @@ public sealed class JoinRequest : ITenantOwned
 
     public required string DisplayName { get; set; }
 
+    /// <summary>A number that a guest confirmed with a code before asking, or null.</summary>
+    public string? Phone { get; set; }
+
     /// <summary>False after the person has closed the account or the organization has cleared the personal data.</summary>
     internal bool HasAddress => Email.Contains('@');
 

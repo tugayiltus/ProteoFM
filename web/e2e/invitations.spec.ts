@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { problem } from '../test/fakeApi';
-import { CODE, DENIZ } from '../test/invitations';
+import { BY_PHONE, CODE, DENIZ, PHONE } from '../test/invitations';
 import { SITE } from '../test/locations';
 import { NORTH } from '../test/people';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
@@ -44,4 +44,29 @@ test('the code of an invitation is in no address that a server sees', async ({ p
   // Chromium leaves the part behind the # out of a request address only on the wire.
   expect(addresses.map((address) => address.split('#')[0]).filter((address) => address?.includes(CODE))).toEqual([]);
   expect(api.sent(ACCEPT)).toEqual([{ code: CODE, displayName: 'Deniz Ak', password: 'a new long password' }]);
+});
+
+test('a person is invited by a typed number after the contacts of the phone were refused', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.addInitScript(() => {
+    const select = () => Promise.reject(new DOMException('Refused', 'NotAllowedError'));
+    Object.defineProperty(navigator, 'contacts', { configurable: true, value: { select } });
+  });
+  const api = server().on({ [ADD]: () => BY_PHONE });
+  await open(page, '/admin/invitations', api);
+  await page.getByRole('button', { name: 'Invite a person' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Invite a person' });
+  await dialog.getByRole('radio', { name: 'Text message' }).check();
+  await dialog.getByRole('button', { name: 'Choose from my contacts' }).click();
+  await expect(dialog.getByText('Your contacts cannot be opened. Type the number.')).toBeVisible();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await dialog.getByRole('textbox', { name: /^Phone number/ }).fill(PHONE);
+  await dialog.getByRole('combobox', { name: /^Planner/ }).click();
+  await page.getByRole('option', { name: SITE.name }).click();
+  await page.keyboard.press('Escape');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(`A text message with the link is on its way to ${PHONE}.`)).toBeVisible();
+  expect(api.sent(ADD)).toEqual([{ email: '', phone: PHONE, grants: [{ role: 'Planner', facilityId: SITE.id }] }]);
 });

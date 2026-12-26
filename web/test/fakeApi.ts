@@ -24,6 +24,9 @@ export class FakeApi {
       'GET /registration': () => ({ isOpen: false }),
       [`GET /orgs/${NORTH.id}/settings/setup-tour`]: () => ({ isOpen: false, steps: [] }),
       [`GET /orgs/${NORTH.id}/join-links/mail-limit`]: () => ({ isReached: false }),
+      // An installation sends no text messages until its operator turns them on.
+      'GET /profile/phone': () => ({ isAvailable: false, number: null, isConfirmed: false }),
+      [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: false }),
       ...routes,
     });
   }

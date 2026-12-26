@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { CODE, DENIZ, FILIZ, INVITATIONS } from '../../../test/invitations';
+import { BY_PHONE, CODE, DENIZ, FILIZ, INVITATIONS, PHONE } from '../../../test/invitations';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, memberOfTwo, NORTH, SOUTH } from '../../../test/people';
@@ -16,7 +16,47 @@ const ADD = `POST ${ROOT}`;
 const ACCEPT = 'POST /invitations/accept';
 const SWITCH = 'POST /auth/organization';
 const LINK = `/invitations/accept#code=${CODE}`;
+const OPTIONS = `GET ${ROOT}/options`;
+const ADDRESS = 'POST /invitations/address';
+const PHONE_LINK = `/invitations/phone#code=${CODE}`;
 const VISITOR = { 'GET /me': problem(401, 'auth.required') };
+
+type App = Awaited<ReturnType<typeof openApp>>;
+
+/** Gives the browser a list of contacts, as Chrome on Android has one. */
+function giveContacts(select: () => Promise<{ tel?: string[] }[]>) {
+  const spy = vi.fn(select);
+  Object.defineProperty(navigator, 'contacts', { configurable: true, value: { select: spy } });
+  return spy;
+}
+
+afterEach(() => {
+  Reflect.deleteProperty(navigator, 'contacts');
+});
+
+const refusePicker = () => Promise.reject(new DOMException('Refused', 'NotAllowedError'));
+
+const byPhone = (more: Record<string, Handler | Reply> = {}) => invitations({ [OPTIONS]: () => ({ byPhone: true }), ...more });
+
+async function openDialog(app: App) {
+  await app.user.click(await screen.findByRole('button', { name: 'Invite a person' }));
+  return within(await screen.findByRole('dialog', { name: 'Invite a person' }));
+}
+
+async function openPhoneDialog(app: App) {
+  const dialog = await openDialog(app);
+  await app.user.click(await dialog.findByRole('radio', { name: 'Text message' }));
+  return dialog;
+}
+
+async function savePlanner(app: App, dialog: Awaited<ReturnType<typeof openDialog>>) {
+  const planner = dialog.getByRole('combobox', { name: /^Planner/ });
+  await app.user.click(planner);
+  await app.user.click(await listOf(planner).findByRole('option', { name: 'Main site', hidden: true }));
+  await app.user.click(dialog.getByRole('button', { name: 'Save', hidden: true }));
+}
+
+const GRANTS = [{ role: 'Planner', facilityId: SITE.id }];
 
 function person(facilityIds: string[] | null) {
   const permissions: Permission[] = ['AssignRoles', 'ViewLocations'];
@@ -139,7 +179,9 @@ test('who has an account signs in first, and the code never goes into the part o
   const app = await openApp(LINK, server);
   await app.user.click(await screen.findByRole('link', { name: 'I already have an account' }));
   await app.user.type(await screen.findByRole('textbox', { name: /Organization/ }), 'south');
-  expect(app.address()).not.toContain(CODE);
+  expect(app.router.state.location).toMatchObject({
+    pathname: '/sign-in', search: '?next=%2Finvitations%2Faccept', hash: `#code=${CODE}`,
+  });
   await app.user.type(screen.getByRole('textbox', { name: /Email address/ }), 'ada@north.test');
   await app.user.click(screen.getByRole('button', { name: 'Continue' }));
   const external = await screen.findByRole('link', { name: 'Continue with Entra' });
@@ -203,4 +245,132 @@ test('a link without its code leads to the page where the whole link is pasted',
 test('only who may give roles finds the invitations', async () => {
   await openApp('/', invitations());
   expect(await screen.findByRole('link', { name: 'Invitations' })).toHaveAttribute('href', '/admin/invitations');
+});
+
+test('without text messages the form is the one for an email', async () => {
+  const server = invitations();
+  const dialog = await openDialog(await openApp('/admin/invitations', server));
+  await waitFor(() => expect(server.asked(OPTIONS)).toHaveLength(1));
+  expect(dialog.queryByRole('radio')).toBeNull();
+  expect(dialog.getByRole('textbox', { name: /^Email address/ })).toBeInTheDocument();
+});
+
+test('a browser without a list of contacts takes a typed number', async () => {
+  const server = byPhone({ [ADD]: () => BY_PHONE });
+  const app = await openApp('/admin/invitations', server);
+  const dialog = await openPhoneDialog(app);
+  expect(dialog.queryByRole('textbox', { name: /^Email address/ })).toBeNull();
+  expect(dialog.queryByRole('button', { name: 'Choose from my contacts' })).toBeNull();
+  await app.user.type(dialog.getByRole('textbox', { name: /^Phone number/ }), ' +44 20 7946 0001 ');
+  await savePlanner(app, dialog);
+  expect(await screen.findByText(`A text message with the link is on its way to ${PHONE}.`)).toBeInTheDocument();
+  expect(server.sent(ADD)).toEqual([{ email: '', phone: '+44 20 7946 0001', grants: GRANTS }]);
+});
+
+test('a number without its country is explained at its field', async () => {
+  const server = byPhone({ [ADD]: () => problem(400, 'validation.failed', { errors: { phone: ['phone_number'] } }) });
+  const app = await openApp('/admin/invitations', server);
+  const dialog = await openPhoneDialog(app);
+  await app.user.type(dialog.getByRole('textbox', { name: /^Phone number/ }), '020 7946 0001');
+  await savePlanner(app, dialog);
+  expect(await dialog.findByText('Start with the country, such as +44 20 7946 0000.')).toBeInTheDocument();
+});
+
+test('only the number of the chosen contact is asked for, and nothing is sent before saving', async () => {
+  const select = giveContacts(() => Promise.resolve([{ tel: [PHONE] }]));
+  const server = byPhone({ [ADD]: () => BY_PHONE });
+  const app = await openApp('/admin/invitations', server);
+  const dialog = await openPhoneDialog(app);
+  await app.user.click(dialog.getByRole('button', { name: 'Choose from my contacts' }));
+  await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Phone number/ })).toHaveValue(PHONE));
+  expect(select.mock.calls).toEqual([[['tel'], { multiple: false }]]);
+  expect(server.sent(ADD)).toEqual([]);
+  await savePlanner(app, dialog);
+  await waitFor(() => expect(server.sent(ADD)).toEqual([{ email: '', phone: PHONE, grants: GRANTS }]));
+});
+
+test('of a contact with several numbers one is chosen', async () => {
+  giveContacts(() => Promise.resolve([{ tel: ['+442079460003', PHONE, PHONE] }]));
+  const app = await openApp('/admin/invitations', byPhone());
+  const dialog = await openPhoneDialog(app);
+  await app.user.click(dialog.getByRole('button', { name: 'Choose from my contacts' }));
+  const numbers = await dialog.findByRole('combobox', { name: /^Number of this contact/ });
+  expect(dialog.getByRole('textbox', { name: /^Phone number/ })).toHaveValue('');
+  await app.user.click(numbers);
+  await app.user.click(await listOf(numbers).findByRole('option', { name: PHONE, hidden: true }));
+  await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Phone number/, hidden: true })).toHaveValue(PHONE));
+});
+
+test.each([
+  ['refuses the contacts', refusePicker, 'Your contacts cannot be opened. Type the number.'],
+  ['chooses a contact without a number', () => Promise.resolve([{ tel: [] }]),
+    'This contact has no phone number. Choose another one, or type the number.'],
+])('who %s types the number', async (_what, select, told) => {
+  giveContacts(select);
+  const server = byPhone({ [ADD]: () => BY_PHONE });
+  const app = await openApp('/admin/invitations', server);
+  const dialog = await openPhoneDialog(app);
+  await app.user.click(dialog.getByRole('button', { name: 'Choose from my contacts' }));
+  await expectAlert(told);
+  await app.user.type(dialog.getByRole('textbox', { name: /^Phone number/ }), PHONE);
+  await savePlanner(app, dialog);
+  await waitFor(() => expect(server.sent(ADD)).toEqual([{ email: '', phone: PHONE, grants: GRANTS }]));
+});
+
+test('after the contacts were refused an invitation by email goes out as always', async () => {
+  giveContacts(refusePicker);
+  const server = byPhone({ [ADD]: () => DENIZ });
+  const app = await openApp('/admin/invitations', server);
+  const dialog = await openPhoneDialog(app);
+  await app.user.type(dialog.getByRole('textbox', { name: /^Phone number/ }), '12');
+  await app.user.click(dialog.getByRole('button', { name: 'Choose from my contacts' }));
+  await expectAlert('Your contacts cannot be opened. Type the number.');
+  await app.user.click(dialog.getByRole('radio', { name: 'Email' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /^Email address/ }), 'deniz@north.test');
+  await savePlanner(app, dialog);
+  await waitFor(() => expect(server.sent(ADD)).toEqual([{ email: 'deniz@north.test', grants: GRANTS }]));
+});
+
+test('closing the contacts without a choice changes nothing', async () => {
+  const select = giveContacts(() => Promise.resolve([]));
+  const app = await openApp('/admin/invitations', byPhone());
+  const dialog = await openPhoneDialog(app);
+  await app.user.type(dialog.getByRole('textbox', { name: /^Phone number/ }), PHONE);
+  await app.user.click(dialog.getByRole('button', { name: 'Choose from my contacts' }));
+  await waitFor(() => expect(select).toHaveBeenCalledOnce());
+  expect(dialog.getByRole('textbox', { name: /^Phone number/ })).toHaveValue(PHONE);
+  expect(dialog.queryByText(/^This contact has no phone number/)).toBeNull();
+});
+
+test('an invitation by phone is listed, sent again and withdrawn by its number', async () => {
+  const resend = `POST ${ROOT}/${BY_PHONE.id}/resend`;
+  const app = await openApp('/admin/invitations', invitations({ [resend]: () => BY_PHONE }));
+  await chooseAction(app.user, PHONE, 'Send again');
+  expect(await screen.findByText(`A text message with the link is on its way to ${PHONE}.`)).toBeInTheDocument();
+  await chooseAction(app.user, PHONE, 'Withdraw');
+  const question = within(await screen.findByRole('alertdialog'));
+  expect(question.getByText(`All links that were sent for ${PHONE} stop working at once.`)).toBeInTheDocument();
+});
+
+test('who was invited by phone names an address, and the answer does not tell whether it can be used', async () => {
+  const server = new FakeApi({ ...VISITOR, [ADDRESS]: () => undefined });
+  const app = await openApp(PHONE_LINK, server);
+  await app.user.type(await screen.findByRole('textbox', { name: /^Email address/ }), ' deniz@north.test ');
+  await app.user.click(screen.getByRole('button', { name: 'Send me the link' }));
+  expect(await screen.findByText(/^If this address can be used, an email with a link is on its way to it\./)).toBeInTheDocument();
+  expect(server.sent(ADDRESS)).toEqual([{ code: CODE, email: 'deniz@north.test' }]);
+  // Browsers never send the part after the # to a server.
+  expect(app.router.state.location).toMatchObject({ pathname: '/invitations/phone', search: '', hash: `#code=${CODE}` });
+});
+
+test('a link of a text message that is withdrawn or not complete is explained', async () => {
+  const server = new FakeApi({ ...VISITOR, [ADDRESS]: () => problem(400, 'invitation.invalid') });
+  const app = await openApp(PHONE_LINK, server);
+  await app.user.type(await screen.findByRole('textbox', { name: /^Email address/ }), 'deniz@north.test');
+  await app.user.click(screen.getByRole('button', { name: 'Send me the link' }));
+  await expectAlert('This invitation is not valid any more. Ask for a new one.');
+  app.unmount();
+  await openApp('/invitations/phone', server);
+  expect(await screen.findByText('This link is not complete. Open the link in the text message again.')).toBeInTheDocument();
+  expect(screen.queryByRole('textbox')).toBeNull();
 });

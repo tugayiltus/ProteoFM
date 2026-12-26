@@ -279,6 +279,54 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         Assert.Equal(new long[] { 0, 1, 0, 1 }, withProof);
     }
 
+    [Fact]
+    public async Task PhoneCodesAndNumbersOpenOnlyToTheirTenant()
+    {
+        const string Rows =
+            "SELECT array[(SELECT count(*) FROM identity.phone_codes), (SELECT count(*) FROM identity.invitations), "
+            + "(SELECT count(*) FROM identity.member_profiles WHERE phone_number IS NOT NULL)]";
+        var own = await CreateTenantAsync();
+        var other = await TestOrganization.CreateAsync(database);
+        var hash = RandomNumberGenerator.GetBytes(32);
+        await other.ExecuteAsync(
+            """
+            WITH code AS (
+                INSERT INTO identity.phone_codes (tenant_id, id, subject_id, phone, tries, created_at, expires_at)
+                VALUES ($1, gen_random_uuid(), gen_random_uuid(), '+12025550123', 0, now(), now()))
+            INSERT INTO identity.invitations (tenant_id, id, phone, phone_code_hash, status, invited_by_membership_id,
+                created_at, expires_at, version)
+            SELECT $1, gen_random_uuid(), '+12025550123', $2, 'Pending', id, now(), now(), 1
+            FROM identity.memberships WHERE tenant_id = $1 AND is_emergency_admin
+            """, other.Id, hash);
+        await other.ExecuteAsync(
+            "UPDATE identity.users SET phone_number = '+12025550123', phone_number_confirmed = true WHERE email = $1",
+            other.AdminEmail);
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+
+        await SelectTenantAsync(connection, other.Id);
+        var inside = await CountAsync([]);
+        await SelectTenantAsync(connection, own);
+        var outside = await CountAsync([]);
+        var guessed = await CountAsync(RandomNumberGenerator.GetBytes(32));
+        var withCode = await CountAsync(hash);
+
+        Assert.Equal([1, 1, 1], inside);
+        Assert.Equal([0, 0, 0], outside);
+        Assert.Equal([0, 0, 0], guessed);
+        Assert.Equal([0, 1, 0], withCode);
+
+        async Task<long[]> CountAsync(byte[] code)
+        {
+            await using var present = new NpgsqlCommand(
+                "SELECT set_config('app.invitation_phone_code_hash', $1, true)", connection);
+            present.Parameters.AddWithValue(Convert.ToHexString(code));
+            await present.ExecuteNonQueryAsync(Token);
+            await using var read = new NpgsqlCommand(Rows, connection);
+            return (long[])(await read.ExecuteScalarAsync(Token))!;
+        }
+    }
+
     [Theory]
     [InlineData("Pending", false, true)]
     [InlineData("Pending", true, false)]

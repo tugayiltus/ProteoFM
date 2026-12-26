@@ -67,7 +67,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `invitation.invalid` | 400 | This invitation is not valid any more. Ask for a new one. | The answer is the same for an unknown, used, expired, withdrawn or replaced code, and when the inviter has lost the right. |
 | `invitation.not_found` | 404 | This invitation does not exist, or you may not see it. | Also the answer for an invitation outside of the own sites. |
 | `invitation.other_account` | 409 | This invitation is for another person. Sign out and open the link in the email again. | The signed-in account has another address than the invitation. |
-| `invitation.pending` | 409 | There is already an open invitation for this address. Send it again instead. | One address has one open invitation in an organization. |
+| `invitation.pending` | 409 | There is already an open invitation for this address or number. Send it again instead. | One address has one open invitation in an organization. |
 | `invitation.sign_in_required` | 409 | There is already an account with this address. Sign in to accept the invitation. | Only who holds the code gets this answer. |
 | `join.address_required` | 409 | Confirm your email address first, or sign in. | The code of a link proves no address. A guest needs the code from the message. |
 | `join.already_member` | 409 | This person is already a member. Closed access can be opened again under Members. | The answer does not tell whether the access is closed. |
@@ -133,6 +133,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
 | `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
+| `phone.code_invalid` | 400 | This code is not valid any more. Enter the newest one, or ask for another. | The code is wrong, used, replaced by a newer one, older than 10 minutes, for another number, or was tried five times. The answer does not say which. |
+| `phone.limit` | 409 | No more text messages can be sent for now. Try again tomorrow. | One number and one person get 5 messages in 24 hours, one organization causes `Sms__MostMessagesPerDay`. A guest sees it only for the own requests, and nobody learns in the profile that a number is full. |
+| `phone.too_soon` | 409 | A message was sent a moment ago. Wait one minute before you ask for another. | 60 seconds pass between two messages. |
+| `phone.unavailable` | 409 | This server sends no text messages. Ask its operator, or use an email address. | `Sms__Adapter` is off, which is the default. Everything else works. |
 | `personal_data.already_requested` | 409 | You have already sent this request. Its state is in your profile. | One person has one open request of a kind in an organization, and one approved deletion. |
 | `personal_data.closed` | 409 | This request was already decided. | A decision is made once. |
 | `personal_data.own_request` | 403 | Another administrator has to decide your own request. | Nobody decides about the own data. |

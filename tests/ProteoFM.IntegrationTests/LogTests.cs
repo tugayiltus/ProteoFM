@@ -36,11 +36,12 @@ public sealed class LogTests(DatabaseFixture database) : IDisposable
     {
         using var logs = new LogRecorder();
         var organization = await TestOrganization.CreateAsync(database);
-        await using var api = new ApiHost(database, keys);
+        var adapter = new KeyValuePair<string, string?>("Sms:Adapter", "Test");
+        await using var api = new ApiHost(database, keys) { Settings = new Dictionary<string, string?>([adapter]) };
         using var browser = await api.SignInAsync(organization);
         await using var broken = new ApiHost(database, keys)
         {
-            Settings = new Dictionary<string, string?> { ["Database:Port"] = "1" },
+            Settings = new Dictionary<string, string?>([adapter, new("Database:Port", "1")]),
         };
         logs.Listen(databaseAnswers ? api.Services : broken.Services);
         // Without a database each of these requests ends in an exception.
@@ -52,13 +53,23 @@ public sealed class LogTests(DatabaseFixture database) : IDisposable
         const string Search = "searched-person";
         const string FileName = "private-plan";
         const string Broken = "unfinished-text";
+        const string Phone = "+12025550187";
+        const string PhoneCode = "typed-phone-code";
 
         await SendAsync("/api/v1/auth/local/sign-in", new { organization = organization.Slug, email = organization.AdminEmail, password = Typed });
         await SendAsync("/api/v1/auth/password/forgot", new { organization = organization.Slug, email = organization.AdminEmail });
         await SendAsync("/api/v1/auth/password/reset", new { organization = organization.Slug, userId = Guid.NewGuid(), token = Link, newPassword = Typed });
         await SendAsync("/api/v1/invitations/accept", new { code = Invitation, displayName = Search, password = Typed });
         await SendAsync("/api/v1/auth/local/sign-in", new StringContent($"{{\"email\":\"{Broken}", Encoding.UTF8, "application/json"));
+        await SendAsync("/api/v1/invitations/address", new { code = Invitation, email = organization.AdminEmail });
+        await SendAsync("/api/v1/join/phone-code", new { code = Invitation, phone = Phone });
+        await SendAsync("/api/v1/join/request", new { code = Invitation, phone = Phone, phoneCode = PhoneCode });
         visitor.SessionKey = browser.SessionKey;
+        await SendAsync($"{root}/invitations", new { email = string.Empty, phone = Phone, grants = Array.Empty<object>() });
+        using var numbered = databaseAnswers
+            ? await visitor.PutAsync("/api/v1/profile/phone", new { phone = Phone })
+            : await visitor.PostWithoutTokenAsync("/api/v1/profile/phone/confirm", new { code = Phone });
+        await SendAsync("/api/v1/profile/phone/confirm", new { code = PhoneCode });
         using var picture = new ByteArrayContent([1, 2, 3]);
         var upload = $"{root}/assets/{Guid.NewGuid()}/files?name={FileName}.pdf";
         using var uploaded = databaseAnswers
@@ -68,11 +79,13 @@ public sealed class LogTests(DatabaseFixture database) : IDisposable
         using var missing = await visitor.GetAsync($"/api/v1/{FileName}?email={organization.AdminEmail}");
 
         Assert.Equal(databaseAnswers ? HttpStatusCode.OK : HttpStatusCode.InternalServerError, found.StatusCode);
+        Assert.True(!databaseAnswers || numbered.StatusCode == HttpStatusCode.OK);
         var written = databaseAnswers ? "/api/v1/auth/password/reset" : "unhandled exception";
         Assert.Contains(logs.Lines, line => line.Contains(written, StringComparison.Ordinal));
         string[] secrets =
         [
             Typed, TestOrganization.Password, Link, Invitation, Search, FileName, Broken, organization.AdminEmail,
+            Phone.TrimStart('+'), PhoneCode,
             browser.SessionKey!,
         ];
         Assert.All(secrets, secret =>
@@ -80,7 +93,10 @@ public sealed class LogTests(DatabaseFixture database) : IDisposable
 
         async Task SendAsync(string path, object body)
         {
-            using var response = await visitor.PostAsync(path, body);
+            // With a session the token needs the database, so without one the request goes out on its own.
+            using var response = databaseAnswers || visitor.SessionKey is null
+                ? await visitor.PostAsync(path, body)
+                : await visitor.PostWithoutTokenAsync(path, body);
             Assert.NotEqual(HttpStatusCode.NotFound, response.StatusCode);
         }
     }

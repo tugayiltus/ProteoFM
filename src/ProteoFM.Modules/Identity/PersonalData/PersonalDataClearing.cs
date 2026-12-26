@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity.Invitations;
+using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Platform;
 
@@ -10,7 +11,8 @@ namespace ProteoFM.Modules.Identity.PersonalData;
 /// Clears the personal fields that one organization holds about a person. Work, evidence and the records of other
 /// organizations stay. From then on the organization sees a neutral name instead of the person.
 /// </summary>
-public sealed class PersonalDataClearing(ProteoDbContext context, EventRecorder events, TimeProvider clock)
+public sealed class PersonalDataClearing(
+    ProteoDbContext context, EventRecorder events, PhoneCodes phoneCodes, TimeProvider clock)
 {
     private const int NeutralDigits = 8;
 
@@ -61,18 +63,26 @@ public sealed class PersonalDataClearing(ProteoDbContext context, EventRecorder 
     private async Task ClearCopiesAsync(Membership member, CancellationToken cancellationToken)
     {
         var neutral = NeutralName(member.Id);
-        var email = await context.MemberProfiles.Where(row => row.UserId == member.UserId)
-            .Select(row => row.Email).SingleAsync(cancellationToken);
-        if (email is not null)
+        var (email, phone) = await context.MemberProfiles.Where(row => row.UserId == member.UserId)
+            .Select(row => new ValueTuple<string?, string?>(row.Email, row.PhoneNumber)).SingleAsync(cancellationToken);
+        var normalized = email?.ToUpperInvariant();
+        var phones = await FindPhonesAsync(member.UserId, normalized, phone, cancellationToken);
+        await phoneCodes.ForgetAsync(member.UserId, phones, cancellationToken);
+        if (normalized is not null || phones.Count > 0)
         {
-            var normalized = email.ToUpperInvariant();
-            var invitations = context.Invitations.Where(row => row.NormalizedEmail == normalized);
+            // Several people can share a number, so an invitation that names another address is not of this person.
+            var invitations = context.Invitations
+                .Where(row => row.NormalizedEmail == null
+                    ? phones.Contains(row.Phone!)
+                    : row.NormalizedEmail == normalized);
             await invitations.Where(row => row.Status == InvitationStatus.Pending).ExecuteUpdateAsync(
                 row => row.SetProperty(item => item.Status, InvitationStatus.Revoked)
-                    .SetProperty(item => item.CodeHash, (byte[]?)null),
+                    .SetProperty(item => item.CodeHash, (byte[]?)null)
+                    .SetProperty(item => item.PhoneCodeHash, (byte[]?)null),
                 cancellationToken);
             await invitations.ExecuteUpdateAsync(
                 row => row.SetProperty(item => item.Email, neutral).SetProperty(item => item.NormalizedEmail, neutral)
+                    .SetProperty(item => item.Phone, (string?)null)
                     .SetProperty(item => item.Version, item => item.Version + 1),
                 cancellationToken);
         }
@@ -84,6 +94,7 @@ public sealed class PersonalDataClearing(ProteoDbContext context, EventRecorder 
 
         await context.JoinRequests.Where(row => row.UserId == member.UserId).ExecuteUpdateAsync(
             row => row.SetProperty(item => item.Email, neutral).SetProperty(item => item.DisplayName, neutral)
+                .SetProperty(item => item.Phone, (string?)null)
                 .SetProperty(item => item.Version, item => item.Version + 1),
             cancellationToken);
         await context.ExternalIdentities.Where(row => row.UserId == member.UserId)
@@ -93,6 +104,21 @@ public sealed class PersonalDataClearing(ProteoDbContext context, EventRecorder 
         {
             own.Details = null;
         }
+    }
+
+    /// <summary>
+    /// The numbers that this organization holds of the person: the confirmed one of the account, and those of the
+    /// invitations and of the requests to join.
+    /// </summary>
+    private async Task<List<string>> FindPhonesAsync(
+        Guid userId, string? normalizedEmail, string? phone, CancellationToken cancellationToken)
+    {
+        var invited = await context.Invitations
+            .Where(row => row.NormalizedEmail != null && row.NormalizedEmail == normalizedEmail)
+            .Select(row => row.Phone).ToListAsync(cancellationToken);
+        var requested = await context.JoinRequests.Where(row => row.UserId == userId)
+            .Select(row => row.Phone).ToListAsync(cancellationToken);
+        return [.. invited.Concat(requested).Append(phone).OfType<string>().Distinct()];
     }
 
     /// <summary>

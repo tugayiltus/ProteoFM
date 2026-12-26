@@ -45,7 +45,7 @@ public sealed class InvitationAcceptance(
             if (active is null)
             {
                 await accounts.CreateAsync(
-                    userId, invitation.Email, answer.DisplayName, answer.Password, SignInRequired);
+                    userId, invitation.Email!, answer.DisplayName, answer.Password, SignInRequired);
             }
             else
             {
@@ -142,6 +142,7 @@ public sealed class InvitationAcceptance(
         }));
         invitation.Status = InvitationStatus.Accepted;
         invitation.CodeHash = null;
+        invitation.PhoneCodeHash = null;
         invitation.Version++;
         events.Audit("invitation.accepted", "invitation", invitation.Id, userId, new { MemberId = member.Id });
     }
