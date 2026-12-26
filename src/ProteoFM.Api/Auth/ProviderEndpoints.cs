@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
 
@@ -35,7 +36,7 @@ internal static class ProviderEndpoints
         providers.MapPost("/{id:guid}/test", TestAsync).WithName("TestAuthProvider");
         providers.MapPost("/{id:guid}/enable", EnableAsync).WithName("EnableAuthProvider");
         providers.MapPost("/{id:guid}/disable", DisableAsync).WithName("DisableAuthProvider");
-        providers.MapPost("/{id:guid}/end-sessions", EndSessionsAsync).WithName("EndAuthProviderSessions");
+        providers.MapPost("/{id:guid}/end-sessions", EndSessionsAsync).WithName("EndAuthProviderSessions").AllowAfterTrial();
         providers.MapGet("/{id:guid}/events", ListEventsAsync).WithName("ListAuthProviderEvents");
         providers.MapPut("/{id:guid}/domains/{domain}", SetDomainAsync).WithName("SetAuthProviderDomain");
         providers.MapDelete("/{id:guid}/domains/{domain}", RemoveDomainAsync).WithName("RemoveAuthProviderDomain");
@@ -46,7 +47,7 @@ internal static class ProviderEndpoints
         var requests = organization.MapGroup("/link-requests");
         requests.MapGet("", ListRequestsAsync).WithName("ListLinkRequests");
         requests.MapPost("/{id:guid}/approve", ApproveAsync).WithName("ApproveLinkRequest");
-        requests.MapPost("/{id:guid}/reject", RejectAsync).WithName("RejectLinkRequest");
+        requests.MapPost("/{id:guid}/reject", RejectAsync).WithName("RejectLinkRequest").AllowAfterTrial();
     }
 
     private static async Task<Ok<DiscoverProvidersResponse>> DiscoverAsync(

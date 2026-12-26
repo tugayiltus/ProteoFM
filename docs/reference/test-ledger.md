@@ -227,6 +227,20 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | The limits of text messages hold and tell nothing about others | `PhoneTests.ANumberAndAPersonGetFiveMessagesADay`, `PhoneTests.ALinkGivesAHundredMessagesADay`, `PhoneTests.AnOrganizationCausesTwoHundredMessagesADay`, `PhoneTests.ANewProofGivesNoNewMessages`, `PhoneTests.AGuestDoesNotLearnAboutALimitOfOthers`, `PhoneTests.AMemberDoesNotLearnThatANumberIsFull` | Passed |
 | The tries to name an address are limited and tell nothing | `PhoneTests.AnAddressThatGetsNoMailCountsAsATry`, `PhoneTests.TheAnswerDoesNotTellWhetherAnAddressIsInvited` | Passed |
 
+## N3, free trial and samples
+
+The state changes to Passed with the first green run. The page `/trial` is not built yet.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| N3-T: when the trial ends, real data is not deleted | `TrialTests.AtTheEndRealDataStaysAndPeopleSignInAndRead` | Written |
+| N3-T: cleaning the samples does not touch real work | `SampleTests.TheRemovalLeavesRealWorkAlone`, `SampleTests.ASampleThatRealWorkRefersToStays`, `TrialIsolationTests.TheDatabaseDeletesSamplesOnly` | Written |
+| Off by default, and only an administrator starts it | `TrialOffTests.WithoutTheSettingNothingIsOffered`, `TrialTests.OnlyAnAdministratorStartsATrial` | Written |
+| A repeat and two starts at the same moment give one trial | `TrialTests.ARepeatAndTwoStartsAtOnceGiveOneTrial` | Written |
+| After the end people only read when the operator chose that, and the operator lets an organization go on | `TrialReadOnlyTests.WithReadOnlyNothingChangesUntilTheOperatorLetsItGoOn` | Written |
+| Samples send nothing to anybody | `SampleSilenceTests`, `SampleTests.ASampleIsNotSentAndDoesNotRepeat` | Written |
+| Isolation and upgrade | `TrialIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheTrialMigrationLeavesNothingBehindAndRunsAgain` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -267,7 +281,7 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
 | S7 (F3) | Own roles, states and rules | S7-T | Planned |
 | G10 (F3) | Automatic translation of content | G10-T | Planned |
-| N3 (F3) | Free trial | N3-T | Planned |
+| N3 (F3) | Free trial | N3-T | Server part written, the page is planned |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | Planned |
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |
 | I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | Planned |

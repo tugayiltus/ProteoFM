@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Locations;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 
@@ -13,9 +14,9 @@ internal static class MemberEndpoints
         var members = organization.MapGroup("/members");
         members.MapGet("", ListAsync).WithName("ListMembers");
         members.MapPut("/{id:guid}/roles", SetRolesAsync).WithName("SetMemberRoles");
-        members.MapPost("/{id:guid}/deactivate", DeactivateAsync).WithName("DeactivateMember");
+        members.MapPost("/{id:guid}/deactivate", DeactivateAsync).WithName("DeactivateMember").AllowAfterTrial();
         members.MapPost("/{id:guid}/activate", ActivateAsync).WithName("ActivateMember");
-        members.MapPost("/{id:guid}/hand-over", HandOverAsync).WithName("HandOverAdministration");
+        members.MapPost("/{id:guid}/hand-over", HandOverAsync).WithName("HandOverAdministration").AllowAfterTrial();
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/members";

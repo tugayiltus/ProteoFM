@@ -10,6 +10,15 @@ internal static class WorkOrderRefusals
         Errors = new Dictionary<string, string[]> { [field] = ["not_supported"] },
     };
 
+    /// <summary>Samples send nothing to anybody and make no further work (ADR-0039).</summary>
+    public static void RefuseSample(WorkOrder work)
+    {
+        if (work.SampleSetId is not null)
+        {
+            throw new RejectedException(RejectionKind.Conflict, "sample.not_allowed");
+        }
+    }
+
     /// <summary>Somebody has already taken the record to a state that does not allow the action.</summary>
     public static RejectedException WrongStatus() => new(RejectionKind.Conflict, "work_order.wrong_status");
 }

@@ -1,4 +1,5 @@
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Trials;
 
 namespace ProteoFM.Modules.Assets;
 
@@ -20,7 +21,7 @@ public enum OperatingStatus
 }
 
 /// <summary>A thing that is looked after. It never leaves its facility.</summary>
-public sealed class Asset : ITenantOwned
+public sealed class Asset : ITenantOwned, ISampleMarked
 {
     public required Guid Id { get; init; }
 
@@ -68,6 +69,9 @@ public sealed class Asset : ITenantOwned
     public bool IsActive { get; set; } = true;
 
     public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <inheritdoc />
+    public Guid? SampleSetId { get; init; }
 
     public int Version { get; set; } = 1;
 }
