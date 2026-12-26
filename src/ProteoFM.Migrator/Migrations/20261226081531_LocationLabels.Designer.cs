@@ -13,7 +13,7 @@ using ProteoFM.Modules.Data;
 namespace ProteoFM.Migrator.Migrations
 {
     [DbContext(typeof(ProteoDbContext))]
-    [Migration("20261226080210_LocationLabels")]
+    [Migration("20261226081531_LocationLabels")]
     partial class LocationLabels
     {
         /// <inheritdoc />
@@ -2631,6 +2631,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "SubjectId", "OccurredAt")
                         .HasDatabaseName("ix_audit_events_tenant_id_subject_id_occurred_at")
                         .HasFilter("action IN ('work_order.cancelled', 'request.cancelled')");
+
+                    b.HasIndex("TenantId", "SubjectId", "OccurredAt", "Id")
+                        .HasDatabaseName("ix_audit_events_tenant_id_subject_id_occurred_at_id");
 
                     b.ToTable("audit_events", "platform");
                 });

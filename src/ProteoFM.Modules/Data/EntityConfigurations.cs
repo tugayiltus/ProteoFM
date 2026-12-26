@@ -757,6 +757,9 @@ internal sealed class PlatformConfiguration : IEntityTypeConfiguration<AuditEven
         builder.HasIndex(row => new { row.TenantId, row.OccurredAt, row.Id });
         builder.HasIndex(row => new { row.TenantId, row.SubjectId, row.OccurredAt })
             .HasFilter("action IN ('work_order.cancelled', 'request.cancelled')");
+
+        // For the history of one record, the latest first. The index above holds only what the reports count.
+        builder.HasIndex(row => new { row.TenantId, row.SubjectId, row.OccurredAt, row.Id });
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 

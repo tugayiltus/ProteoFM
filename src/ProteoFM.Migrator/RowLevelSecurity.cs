@@ -296,6 +296,22 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT, UPDATE (revoked_at) ON org.location_labels TO proteofm_api;
         """;
 
+    /// <summary>
+    /// The version before does not know files of locations, so the way back stops while there is one. The owner sees the
+    /// rows only while the rules do not bind it.
+    /// </summary>
+    public const string NoLocationFiles =
+        """
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.files WHERE purpose = 'Location') THEN
+                RAISE EXCEPTION 'There are files of locations. Delete them before you go back to the version before.';
+            END IF;
+        END $$;
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        """;
+
     public const string Files =
         """
         ALTER TABLE org.files ENABLE ROW LEVEL SECURITY;

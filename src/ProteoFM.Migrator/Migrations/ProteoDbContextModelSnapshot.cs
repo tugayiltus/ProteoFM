@@ -2629,6 +2629,9 @@ namespace ProteoFM.Migrator.Migrations
                         .HasDatabaseName("ix_audit_events_tenant_id_subject_id_occurred_at")
                         .HasFilter("action IN ('work_order.cancelled', 'request.cancelled')");
 
+                    b.HasIndex("TenantId", "SubjectId", "OccurredAt", "Id")
+                        .HasDatabaseName("ix_audit_events_tenant_id_subject_id_occurred_at_id");
+
                     b.ToTable("audit_events", "platform");
                 });
 

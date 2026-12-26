@@ -88,6 +88,12 @@ namespace ProteoFM.Migrator.Migrations
                 sql: "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL) AND num_nonnulls(location_id, owner_facility_id) = CASE purpose WHEN 'Location' THEN 1 ELSE 0 END");
 
             migrationBuilder.CreateIndex(
+                name: "ix_audit_events_tenant_id_subject_id_occurred_at_id",
+                schema: "platform",
+                table: "audit_events",
+                columns: new[] { "tenant_id", "subject_id", "occurred_at", "id" });
+
+            migrationBuilder.CreateIndex(
                 name: "ix_location_labels_code",
                 schema: "org",
                 table: "location_labels",
@@ -129,6 +135,8 @@ namespace ProteoFM.Migrator.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql(RowLevelSecurity.NoLocationFiles);
+
             migrationBuilder.DropForeignKey(
                 name: "fk_files_facilities_tenant_id_owner_facility_id",
                 schema: "org",
@@ -162,6 +170,11 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_files_owner",
                 schema: "org",
                 table: "files");
+
+            migrationBuilder.DropIndex(
+                name: "ix_audit_events_tenant_id_subject_id_occurred_at_id",
+                schema: "platform",
+                table: "audit_events");
 
             migrationBuilder.DropColumn(
                 name: "location_id",
