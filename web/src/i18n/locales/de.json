@@ -2001,14 +2001,17 @@
     "followUp": "Folgearbeit",
     "followUpOf": "Folgearbeit: {{place}}",
     "missedHelp": "Niemand hat diesen Rundgang rechtzeitig begonnen, er kann nicht mehr gemacht werden. Ein neuer Rundgang lässt sich auf der Seite seines Programms beginnen.",
+    "missedMadeUp": "Niemand hat diesen Rundgang rechtzeitig begonnen, er kann nicht mehr gemacht werden. Ein Nachholrundgang für alle seine Orte ersetzt ihn.",
     "incomplete": "Dieser Rundgang ist nicht vollständig: {{cleaned}} von {{all}} Orten wurden gereinigt.",
     "related": "Zugehörige Rundgänge",
     "repeats": {
       "MakeUp": "Nachholrundgang",
-      "CleanAgain": "Rundgang zum erneuten Reinigen"
+      "CleanAgain": "Rundgang zum erneuten Reinigen",
+      "NotStarted": "Nachholrundgang, weil niemand den früheren begonnen hat"
     },
     "earlier": "Der Rundgang davor",
     "makeUp": "Nachholrundgang für die ausgelassenen Orte",
+    "makeUpAll": "Nachholrundgang für den ganzen Rundgang",
     "againRound": "Rundgang für die Orte, die erneut zu reinigen sind",
     "check": "Prüfung durch die Aufsicht",
     "checkHelp": "Nur eine Person, die in diesem Rundgang nicht gereinigt hat, kann ihn prüfen, und nur einmal.",
@@ -3416,6 +3419,7 @@
     "reasonHelp": "Der Grund bleibt bei der Feststellung.",
     "reopen": "Wieder öffnen",
     "waitsForSecond": "Eine andere Person muss diese Korrektur prüfen.",
+    "followedElsewhere": "Zu einer früheren Meldung dieses Ortes gibt es schon einen offenen Auftrag, deshalb bekommt diese Feststellung keinen eigenen. Die Korrektur wird hier eingetragen, und eine andere Person prüft sie.",
     "foundDuring": "Festgestellt bei",
     "correctiveWork": "Korrekturarbeit",
     "closedAt": "Geschlossen am",

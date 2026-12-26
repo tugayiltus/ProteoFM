@@ -46,8 +46,8 @@ export function ProgramForm({ tree, edited, site: firstSite = null, onSave, onRe
   const account = useSignedIn();
   const terms = edited?.program.terms;
   const cleaning = edited?.cleaning;
-  const sites = tree.filter(({ id, kind, isActive }) => (
-    kind === 'Facility' && isActive && isAllowedIn(account, 'ManageWorkOrders', id)
+  const sites = tree.filter(({ id, kind, isActive, isSample }) => (
+    kind === 'Facility' && isActive && !isSample && isAllowedIn(account, 'ManageWorkOrders', id)
   ));
   const startSite = edited?.program.item.facilityId ?? sites.find(({ id }) => id === firstSite)?.id ?? '';
   const zoneOf = (id: string) => tree.find((item) => item.id === id)?.timeZone ?? account.organization.timeZone;

@@ -2001,14 +2001,17 @@
     "followUp": "Follow-up work",
     "followUpOf": "Follow-up work: {{place}}",
     "missedHelp": "Nobody began this round in time, so it cannot be done any more. A new round can be started on the page of its program.",
+    "missedMadeUp": "Nobody began this round in time, so it cannot be done any more. A make-up round for all its places takes its place.",
     "incomplete": "This round is not complete: {{cleaned}} of {{all}} places were cleaned.",
     "related": "Related rounds",
     "repeats": {
       "MakeUp": "Make-up round",
-      "CleanAgain": "Round to clean again"
+      "CleanAgain": "Round to clean again",
+      "NotStarted": "Make-up round, because nobody began the earlier one"
     },
     "earlier": "The round before",
     "makeUp": "Make-up round for the places that were left out",
+    "makeUpAll": "Make-up round for the whole round",
     "againRound": "Round for the places to clean again",
     "check": "Check by a supervisor",
     "checkHelp": "Only a person who did not clean in this round can check it, and only once.",
@@ -3416,6 +3419,7 @@
     "reasonHelp": "The reason stays with the finding.",
     "reopen": "Open again",
     "waitsForSecond": "Another person has to verify this correction.",
+    "followedElsewhere": "An earlier report of this place already has open work, so this finding gets none of its own. Correct it here, and another person verifies it.",
     "foundDuring": "Found during",
     "correctiveWork": "Corrective work",
     "closedAt": "Closed on",

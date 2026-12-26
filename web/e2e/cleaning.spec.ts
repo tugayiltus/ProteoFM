@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { CLEANING_REPORT, CLEANING_ROUNDS, cleaningServer, FIRST_PLACE, MORNING_CLEANING, PLACE_WORK, SECOND_PLACE, THIRD_PLACE, WAITING_CLEANING } from '../test/cleaning';
+import { inspectionServer, OPEN } from '../test/inspections';
 import { LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -28,7 +29,8 @@ test.beforeEach(async ({ page }) => {
 
 test('on a narrow phone a cleaner goes from place to place with the keyboard and types the codes', async ({ page }) => {
   const { routes, handIn } = cleaningServer({ canCheck: false });
-  const api = server().on(routes);
+  const { routes: work } = inspectionServer({ item: { ...OPEN, id: PLACE_WORK, work: null, roundId: WAITING_CLEANING.id, isCleaningRound: true } });
+  const api = server().on({ ...routes, ...work });
   await open(page, PAGE, api);
   await expect(page.getByRole('heading', { level: 1, name: 'Laboratory cleaning' })).toBeVisible();
   await expect(page.getByText('0 of 3 places cleaned')).toBeVisible();
@@ -50,7 +52,9 @@ test('on a narrow phone a cleaner goes from place to place with the keyboard and
 
   handIn(FIRST_PLACE.stop.id);
   handIn(SECOND_PLACE.stop.id);
-  await page.goto(PAGE);
+  await press(page, 'link', 'Back to the round');
+  await expect(page).toHaveURL(PAGE);
+  await expect(page.getByRole('heading', { level: 1, name: 'Laboratory cleaning' })).toBeVisible();
   await expect(page.getByText('2 of 3 places cleaned')).toBeVisible();
   await press(page, 'button', 'Leave this place out');
   const dialog = page.getByRole('dialog');

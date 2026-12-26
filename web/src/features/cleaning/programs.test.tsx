@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { CLEANING_PROGRAMS, CLEANING_TREE, HALL, MORNING_CLEANING, onCleaning, WAITING_CLEANING } from '../../../test/cleaning';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { BUILDING, FLOOR, SITE } from '../../../test/locations';
+import { BUILDING, FLOOR, OTHER_SITE, SITE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { PROCEDURES, PUMP_ROUND } from '../../../test/procedures';
@@ -118,6 +118,16 @@ test('a new program needs its zone first and then a place, and keeps the order o
     }) as unknown,
     cleaning,
   }]);
+});
+
+test('a site of samples is not offered, because real cleaning does not belong there', async () => {
+  const { user } = await openApp('/cleaning/programs/new', server({
+    [`GET ${ORG}/locations/tree`]: () => CLEANING_TREE.map((item) => (item.id === OTHER_SITE.id ? { ...item, isSample: true } : item)),
+  }));
+  const field = await screen.findByRole('button', { name: /^Site/ });
+  await user.click(field);
+  const names = (await listOf(field).findAllByRole('option', { hidden: true })).map(({ textContent }) => textContent);
+  expect(names).toEqual([SITE.name]);
 });
 
 test('only free places inside the zone are offered', async () => {

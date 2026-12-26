@@ -2001,14 +2001,17 @@
     "followUp": "Takip işi",
     "followUpOf": "Takip işi: {{place}}",
     "missedHelp": "Bu tura zamanında kimse başlamadı, artık yapılamaz. Programın sayfasından yeni bir tur başlatılabilir.",
+    "missedMadeUp": "Bu tura zamanında kimse başlamadı, artık yapılamaz. Yerine bütün yerleri için bir telafi turu açıldı.",
     "incomplete": "Bu tur tamamlanmadı: {{all}} yerin {{cleaned}} tanesi temizlendi.",
     "related": "Bağlı turlar",
     "repeats": {
       "MakeUp": "Telafi turu",
-      "CleanAgain": "Yeniden temizlik turu"
+      "CleanAgain": "Yeniden temizlik turu",
+      "NotStarted": "Telafi turu, önceki tura kimse başlamadı"
     },
     "earlier": "Önceki tur",
     "makeUp": "Atlanan yerler için telafi turu",
+    "makeUpAll": "Turun tamamı için telafi turu",
     "againRound": "Yeniden temizlenecek yerlerin turu",
     "check": "Sorumlu kontrolü",
     "checkHelp": "Bu turu yalnızca turda temizlik yapmamış biri, yalnızca bir kez kontrol edebilir.",
@@ -3416,6 +3419,7 @@
     "reasonHelp": "Gerekçe bulguyla birlikte saklanır.",
     "reopen": "Yeniden aç",
     "waitsForSecond": "Bu düzeltmeyi başka bir kişinin doğrulaması gerekir.",
+    "followedElsewhere": "Bu yerin önceki bildirimi için açık bir iş var, bu yüzden bu bulguya ayrı iş açılmaz. Düzeltmeyi buraya yazın, başka bir kişi doğrular.",
     "foundDuring": "Bulunduğu iş",
     "correctiveWork": "Düzeltme işi",
     "closedAt": "Kapanış",

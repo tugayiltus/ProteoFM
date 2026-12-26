@@ -2024,14 +2024,17 @@
     "followUp": "Trabajo de seguimiento",
     "followUpOf": "Trabajo de seguimiento: {{place}}",
     "missedHelp": "Nadie empezó esta ronda a tiempo, así que ya no se puede hacer. Se puede iniciar una nueva en la página de su programa.",
+    "missedMadeUp": "Nadie empezó esta ronda a tiempo, así que ya no se puede hacer. Una ronda de recuperación para todos sus lugares la sustituye.",
     "incomplete": "Esta ronda no está completa: se limpiaron {{cleaned}} de {{all}} lugares.",
     "related": "Rondas relacionadas",
     "repeats": {
       "MakeUp": "Ronda de recuperación",
-      "CleanAgain": "Ronda para limpiar de nuevo"
+      "CleanAgain": "Ronda para limpiar de nuevo",
+      "NotStarted": "Ronda de recuperación, porque nadie empezó la anterior"
     },
     "earlier": "La ronda anterior",
     "makeUp": "Ronda de recuperación para los lugares omitidos",
+    "makeUpAll": "Ronda de recuperación para toda la ronda",
     "againRound": "Ronda para los lugares que hay que limpiar de nuevo",
     "check": "Revisión de un supervisor",
     "checkHelp": "Solo una persona que no limpió en esta ronda puede revisarla, y solo una vez.",
@@ -3469,6 +3472,7 @@
     "reasonHelp": "El motivo queda con el hallazgo.",
     "reopen": "Abrir de nuevo",
     "waitsForSecond": "Otra persona tiene que verificar esta corrección.",
+    "followedElsewhere": "Un aviso anterior de este lugar ya tiene un trabajo abierto, así que este hallazgo no recibe uno propio. Registre la corrección aquí y otra persona la verifica.",
     "foundDuring": "Encontrado durante",
     "correctiveWork": "Trabajo correctivo",
     "closedAt": "Cerrado el",

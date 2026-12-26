@@ -121,7 +121,7 @@ function Related({ round: { item, makeUpRoundId, againRoundId } }: { round: Roun
       <VStack gap={2}>
         {item.repeats && <Text>{t(`cleaningRounds.repeats.${item.repeats}`)}</Text>}
         {item.repeatsRoundId && <Link href={roundAddress(item.repeatsRoundId)}>{t('cleaningRounds.earlier')}</Link>}
-        {makeUpRoundId && <Link href={roundAddress(makeUpRoundId)}>{t('cleaningRounds.makeUp')}</Link>}
+        {makeUpRoundId && <Link href={roundAddress(makeUpRoundId)}>{t(item.state === 'Missed' ? 'cleaningRounds.makeUpAll' : 'cleaningRounds.makeUp')}</Link>}
         {againRoundId && <Link href={roundAddress(againRoundId)}>{t('cleaningRounds.againRound')}</Link>}
       </VStack>
     </SettingsGroup>
@@ -200,7 +200,13 @@ function Round({ id }: { id: string }) {
       {data && (
         <VStack gap={6}>
           {hasSaved && <Done text={t('common.saved')} />}
-          {data.item.state === 'Missed' && <Banner status="warning" container="card" title={t('cleaningRounds.missedHelp')} />}
+          {data.item.state === 'Missed' && (
+            <Banner
+              status="warning"
+              container="card"
+              title={t(data.makeUpRoundId ? 'cleaningRounds.missedMadeUp' : 'cleaningRounds.missedHelp')}
+            />
+          )}
           {data.item.state === 'Incomplete' && (
             <Banner
               status="warning"

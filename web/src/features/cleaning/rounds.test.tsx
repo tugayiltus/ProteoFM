@@ -7,6 +7,7 @@ import {
   WAITING_CLEANING,
 } from '../../../test/cleaning';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { inspectionServer, OPEN } from '../../../test/inspections';
 import { LABEL_CODE, REVOKED_CODE } from '../../../test/labels';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
@@ -233,6 +234,30 @@ test('a make-up round leads back to the round that it came out of', async () => 
   await user.click(makeUp as HTMLElement);
   await waitFor(() => expect(address()).toBe(`/cleaning/rounds/${MAKE_UP.id}`));
   expect(await screen.findByRole('link', { name: 'The round before' })).toHaveAttribute('href', PAGE);
+});
+
+test('the work of a place leads back to its round of cleaning', async () => {
+  const work = inspectionServer({ item: { ...OPEN, id: PLACE_WORK, work: null, roundId: WAITING_CLEANING.id, isCleaningRound: true } });
+  const { user, address } = await openApp(`/inspections/${PLACE_WORK}`, server(work.routes));
+  await user.click(await screen.findByRole('link', { name: 'Back to the round' }));
+  await waitFor(() => expect(address()).toBe(PAGE));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Laboratory cleaning' })).toBeInTheDocument();
+});
+
+test('a missed round leads to the one that the system made instead', async () => {
+  const { routes } = cleaningServer({ item: MISSED_CLEANING });
+  const one = `GET ${CLEANING_ROUNDS}/${MISSED_CLEANING.id}`;
+  const missed = { ...(routes[one] as () => object)(), makeUpRoundId: MAKE_UP.id };
+  await openApp(`/cleaning/rounds/${MISSED_CLEANING.id}`, server({ [one]: () => missed }));
+  expect(await screen.findByText(/A make-up round for all its places takes its place\.$/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Make-up round for the whole round' })).toHaveAttribute('href', `/cleaning/rounds/${MAKE_UP.id}`);
+});
+
+test('a round that the system made says why', async () => {
+  const { routes } = cleaningServer({ item: { ...MAKE_UP, repeats: 'NotStarted', repeatsRoundId: MISSED_CLEANING.id } });
+  await openApp(`/cleaning/rounds/${MAKE_UP.id}`, server(routes));
+  expect(await screen.findByText('Make-up round, because nobody began the earlier one')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'The round before' })).toHaveAttribute('href', `/cleaning/rounds/${MISSED_CLEANING.id}`);
 });
 
 test('a missed round cannot begin any more and says what to do', async () => {

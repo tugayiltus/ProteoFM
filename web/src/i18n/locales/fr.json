@@ -2024,14 +2024,17 @@
     "followUp": "Travail de suivi",
     "followUpOf": "Travail de suivi : {{place}}",
     "missedHelp": "Personne n’a commencé cette ronde à temps, elle ne peut plus être faite. Une nouvelle ronde peut être lancée depuis la page de son programme.",
+    "missedMadeUp": "Personne n’a commencé cette ronde à temps, elle ne peut plus être faite. Une ronde de rattrapage pour tous ses lieux la remplace.",
     "incomplete": "Cette ronde n’est pas complète : {{cleaned}} sur {{all}} lieux ont été nettoyés.",
     "related": "Rondes liées",
     "repeats": {
       "MakeUp": "Ronde de rattrapage",
-      "CleanAgain": "Ronde pour nettoyer à nouveau"
+      "CleanAgain": "Ronde pour nettoyer à nouveau",
+      "NotStarted": "Ronde de rattrapage, car personne n’a commencé la précédente"
     },
     "earlier": "La ronde précédente",
     "makeUp": "Ronde de rattrapage pour les lieux omis",
+    "makeUpAll": "Ronde de rattrapage pour toute la ronde",
     "againRound": "Ronde pour les lieux à nettoyer à nouveau",
     "check": "Contrôle par un responsable",
     "checkHelp": "Seule une personne qui n’a pas nettoyé pendant cette ronde peut la contrôler, et une seule fois.",
@@ -3469,6 +3472,7 @@
     "reasonHelp": "Le motif reste avec le constat.",
     "reopen": "Rouvrir",
     "waitsForSecond": "Une autre personne doit vérifier cette correction.",
+    "followedElsewhere": "Un signalement précédent de ce lieu a déjà un travail ouvert, ce constat n’en reçoit donc pas d’autre. Saisissez la correction ici, une autre personne la vérifie.",
     "foundDuring": "Constaté pendant",
     "correctiveWork": "Travail correctif",
     "closedAt": "Clos le",
