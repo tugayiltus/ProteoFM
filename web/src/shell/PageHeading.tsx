@@ -10,7 +10,7 @@ const FIRST_PAGE = 'default';
  * The title of a page. After a move inside the app it takes the focus, so that a screen reader reads it.
  * A filter only rewrites the address of the open page. The person is still typing then, and the focus stays.
  */
-export function PageHeading({ title }: { title: string }) {
+export function PageHeading({ title, language }: { title: string; language?: string | undefined }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const { key, pathname } = useLocation();
   const isRewritten = useNavigationType() === NavigationType.Replace;
@@ -25,7 +25,7 @@ export function PageHeading({ title }: { title: string }) {
   return (
     <>
       <title>{`${title} · ${PRODUCT_NAME}`}</title>
-      <Heading level={1} ref={heading} tabIndex={-1}>{title}</Heading>
+      <Heading level={1} ref={heading} tabIndex={-1}><span lang={language}>{title}</span></Heading>
     </>
   );
 }

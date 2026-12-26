@@ -8,6 +8,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { DayInput } from '../assets/DayInput';
+import { FormTexts } from './FormTexts';
 import { isAnswer, type Answer, type FieldState } from './answers';
 import { isOfType, type Field, type FieldOf } from './definition';
 import { limited, LONGEST } from './textLimits';
@@ -22,6 +23,8 @@ interface Props<F extends Field = Field> {
   /** Whether a missing answer is already named. */
   isChecked: boolean;
   entry: Entry;
+  /** The language of the texts of the form when it is not the one of the interface. */
+  language?: string | undefined;
   onAnswer: (answer: Answer | null) => void;
   onEntry: (entry: Entry) => void;
 }
@@ -74,9 +77,17 @@ function FileField({ field, entry, onAnswer, onEntry, common }: Props<FieldOf<'p
   );
 }
 
+const labelOf = ({ itemCode, label }: Field) => (itemCode ? `${itemCode} ${label}` : label);
+
 /** One question of the form. Whether it is shown, required or wrong comes from the server alone. */
 export function AnswerField(props: Props) {
-  const { field, state, answer, isChecked, onAnswer } = props;
+  const { field, language } = props;
+  const question = <Question {...props} />;
+  return language ? <FormTexts language={language} texts={[labelOf(field), ...(field.instructions ? [field.instructions] : [])]}>{question}</FormTexts> : question;
+}
+
+function Question(props: Props) {
+  const { field, state, answer, isChecked, language, onAnswer } = props;
   const { t } = useTranslation();
   const statusOf = (): Common['status'] => {
     if (state.fault && (state.fault !== 'Missing' || isChecked)) {
@@ -88,7 +99,7 @@ export function AnswerField(props: Props) {
   const status = statusOf();
   const description = field.instructions ?? '';
   const common: Common = {
-    label: field.itemCode ? `${field.itemCode} ${field.label}` : field.label,
+    label: labelOf(field),
     isRequired: state.isRequired,
     ...(description && { description }),
     ...(status && { status }),
@@ -129,7 +140,7 @@ export function AnswerField(props: Props) {
   if (isOfType(field, 'singleChoice')) {
     return (
       <RadioList {...common} value={isAnswer(answer, 'choice') ? answer.optionIds[0] ?? '' : ''} onChange={(id) => onAnswer({ type: 'choice', fieldId, optionIds: [id] })}>
-        {field.options.map(({ id, label }) => <RadioListItem key={id} label={label} value={id} />)}
+        {field.options.map(({ id, label }) => <RadioListItem key={id} label={<span lang={language}>{label}</span>} value={id} />)}
       </RadioList>
     );
   }
@@ -141,7 +152,7 @@ export function AnswerField(props: Props) {
         value={isAnswer(answer, 'choice') ? answer.optionIds : []}
         onChange={(optionIds) => onAnswer(optionIds.length > 0 ? { type: 'choice', fieldId, optionIds } : null)}
       >
-        {field.options.map(({ id, label }) => <CheckboxListItem key={id} label={label} value={id} />)}
+        {field.options.map(({ id, label }) => <CheckboxListItem key={id} label={<span lang={language}>{label}</span>} value={id} />)}
       </CheckboxList>
     );
   }

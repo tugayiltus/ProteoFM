@@ -13,12 +13,16 @@ export function ProcedureBadge({ procedure }: { procedure: ProcedureItem }) {
 }
 
 /** Where a procedure is meant to be used. It tells two procedures with the same title apart. */
-export function Sector({ procedure: { sector, subSector } }: { procedure: Pick<ProcedureItem, 'sector' | 'subSector'> }) {
+export function Sector({ procedure: { sector, subSector }, language }: {
+  procedure: Pick<ProcedureItem, 'sector' | 'subSector'>;
+  /** The language of the sub sector when it is not the one of the interface. */
+  language?: string;
+}) {
   const { t } = useTranslation();
   return (
     <VStack gap={0}>
       <Text>{sector ? t(`procedures.sectors.${sector}`) : '–'}</Text>
-      {subSector && <Text type="supporting" color="secondary">{subSector}</Text>}
+      {subSector && <Text type="supporting" color="secondary"><span lang={language}>{subSector}</span></Text>}
     </VStack>
   );
 }
