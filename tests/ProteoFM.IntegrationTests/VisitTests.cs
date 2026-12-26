@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -48,7 +49,7 @@ public sealed class VisitTests(DatabaseFixture database) : FieldServiceTestBase(
         Assert.Equal(0, await CountAsync("org.time_entries"));
 
         await ActAsync(Technician, work, "start");
-        var second = await PlanVisitAsync(work, startsAt: At(Tomorrow, Noon + Length));
+        var second = await PlanVisitAsync(work, startsAt: At(Today, Noon + Length));
         var arrived = await ArriveAsync(second);
         await ActAsync(Technician, work, "submit", version => new { version, solution = "New bulb." });
         await FinishAsync(arrived);
@@ -77,15 +78,51 @@ public sealed class VisitTests(DatabaseFixture database) : FieldServiceTestBase(
     }
 
     [Fact]
-    public async Task APositionThatCannotBeIsRefusedAndOneOfTheFutureIsOfNow()
+    public async Task APositionThatCannotBeIsRefused()
     {
         var visit = await PlanVisitAsync(await TakeCallAsync(Telephone));
 
         var refused = await TryArriveAsync(Technician, visit, PositionNow(latitude: 91));
         Assert.Equal("visit.wrong_position", CodeOf(refused, "position"));
 
-        await ArriveAsync(visit, PositionNow() with { MeasuredAt = Api.Clock.GetUtcNow().AddHours(3) });
-        Assert.Equal(1, await CountAsync(Positions, "measured_at <= (SELECT arrived_at FROM org.visits LIMIT 1)"));
+        Assert.Equal(0, await CountAsync("org.visits", "arrived_at IS NOT NULL"));
+    }
+
+    /// <summary>The clock of a device may lead a little. What it says about another time is no position of this action.</summary>
+    [Theory]
+    [InlineData(-7 * 60, true)]
+    [InlineData((-7 * 60) - 1, false)]
+    [InlineData(5, true)]
+    [InlineData(6, false)]
+    public async Task APositionOfAnotherTimeIsLeftOutAndTheStepCounts(int minutes, bool isKept)
+    {
+        var visit = await PlanVisitAsync(await TakeCallAsync(Telephone));
+
+        var arrived = await ArriveAsync(visit, PositionNow() with { MeasuredAt = Api.Clock.GetUtcNow().AddMinutes(minutes) });
+
+        Assert.Equal("Arrived", TextOf(arrived.Body, "state"));
+        Assert.Equal(isKept ? ["Arrive"] : [], StepsOf(arrived.Body));
+        Assert.Equal(
+            isKept ? 1 : 0,
+            await CountAsync(Positions, "measured_at <= (SELECT arrived_at FROM org.visits LIMIT 1)"));
+        Assert.Equal(isKept ? 1 : 0, await CountAsync(Positions));
+        Assert.True(IsEmpty(await Planner.ReadAsync($"visits/{visit.Id}"), "keptPositions"));
+    }
+
+    [Fact]
+    public async Task NobodyArrivesBeforeTheDayOfTheVisitAtTheSite()
+    {
+        // Midnight of the site is five hours before midnight of UTC.
+        await Organization.ExecuteAsync(
+            "UPDATE org.facilities SET time_zone = 'Asia/Karachi' WHERE tenant_id = $1", Organization.Id);
+        var visit = await PlanVisitAsync(await TakeCallAsync(Telephone), startsAt: At(Tomorrow, Eight));
+        await GoToAsync(At(Today, (19 * 60) - 1));
+        Assert.Equal(Refused("visit.too_early"), (await TryArriveAsync(Technician, visit, PositionNow())).Refusal);
+        Assert.Equal(0, await CountAsync(Positions));
+
+        await GoToAsync(At(Today, 19 * 60));
+
+        await ArriveAsync(visit);
     }
 
     [Fact]
@@ -107,7 +144,7 @@ public sealed class VisitTests(DatabaseFixture database) : FieldServiceTestBase(
     public async Task AVisitTakesTheBookingThatIsThereAndOnlyOnce()
     {
         var work = await TakeCallAsync(Telephone);
-        var booking = await BookAsync(work, Member, At(Tomorrow, Noon));
+        var booking = await BookAsync(work, Member, At(Today, Noon));
 
         var visit = await PlanVisitAsync(work);
 
@@ -144,7 +181,7 @@ public sealed class VisitTests(DatabaseFixture database) : FieldServiceTestBase(
         Assert.Equal(
             Refused("visit.has_arrived"),
             (await Planner.PostAsync(
-                $"{booking}/move", new { version, membershipId = Member, startsAt = At(Tomorrow, Noon + Length) })).Refusal);
+                $"{booking}/move", new { version, membershipId = Member, startsAt = At(Today, Noon + Length) })).Refusal);
         Assert.Equal(
             Refused("visit.has_arrived"), (await Planner.PostAsync($"{booking}/release", new { version })).Refusal);
     }
@@ -159,7 +196,7 @@ public sealed class VisitTests(DatabaseFixture database) : FieldServiceTestBase(
         {
             version = visit.Body.GetProperty("bookingVersion").GetInt32(),
             membershipId = next.Member,
-            startsAt = At(Tomorrow, Noon),
+            startsAt = At(Today, Noon),
         });
         Assert.Equal(HttpStatusCode.OK, moved.Status);
 
@@ -180,10 +217,10 @@ public sealed class VisitTests(DatabaseFixture database) : FieldServiceTestBase(
         var next = await SignInAsync("next", Role.Technician);
         await AddShiftAsync("Second", Eight, Four, next.Member);
         var (running, waiting) = (await TakeCallAsync(Telephone), await TakeCallAsync(Telephone));
-        var missed = await PlanVisitAsync(await TakeCallAsync(Telephone), startsAt: At(Tomorrow, Eight));
-        var present = await PlanVisitAsync(running, startsAt: At(Tomorrow, Noon));
-        var later = await PlanVisitAsync(waiting, startsAt: At(Tomorrow.AddDays(1), Noon));
-        await GoToAsync(At(Tomorrow, Noon));
+        var missed = await PlanVisitAsync(await TakeCallAsync(Telephone), startsAt: At(Today, Eight));
+        var present = await PlanVisitAsync(running, startsAt: At(Today, Noon));
+        var later = await PlanVisitAsync(waiting, startsAt: At(Tomorrow, Noon));
+        await GoToAsync(At(Today, Noon));
         present = await ArriveAsync(present);
 
         var saved = await Planner.PutAsync($"members/{Member}/roles", new
@@ -192,14 +229,16 @@ public sealed class VisitTests(DatabaseFixture database) : FieldServiceTestBase(
             grants = new[] { new { role = "Requester", facilityId = Organization.FacilityId } },
         });
         Assert.Equal(HttpStatusCode.OK, saved.Status);
-        await GoToAsync(At(Tomorrow, Noon + 1));
+        await GoToAsync(At(Today, Noon + 1));
 
         Assert.Equal(Refused("visit.is_cancelled"), (await TryArriveAsync(Technician, later)).Refusal);
         Assert.Equal(Forbidden, (await TryArriveAsync(Technician, missed)).Refusal);
         Assert.Equal(1, await CountAsync("org.visits", "arrived_at IS NOT NULL"));
+        Assert.Equal([present.Id], ItemsOf(await Technician.ReadAsync("visits/mine")).Select(IdOf));
+        Assert.True(IsEmpty(await Technician.ReadAsync($"visits/{present.Id}"), "work"));
         await FinishAsync(present);
-        await PlanVisitAsync(waiting, next.Member, At(Tomorrow.AddDays(1), Noon));
-        await PlanVisitAsync(running, next.Member, At(Tomorrow.AddDays(1), Eight));
+        await PlanVisitAsync(waiting, next.Member, At(Tomorrow, Noon));
+        await PlanVisitAsync(running, next.Member, At(Tomorrow, Eight));
         Assert.Equal("Assigned", TextOf(await ReadWorkAsync(running), "status"));
     }
 
@@ -232,4 +271,7 @@ public sealed class VisitTests(DatabaseFixture database) : FieldServiceTestBase(
         var history = await Planner.ReadAsync($"work-orders/{WorkOf(visit.Body.GetProperty("work"))}/visits");
         Assert.Equal(1, history.GetArrayLength());
     }
+
+    private static IReadOnlyList<string?> StepsOf(JsonElement visit) =>
+        [.. visit.GetProperty("keptPositions").EnumerateArray().Select(step => step.GetString())];
 }

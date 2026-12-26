@@ -140,6 +140,39 @@ public sealed class SensitiveFieldServiceTests(DatabaseFixture database) : Field
         AssertSilent(own.GetRawText(), call);
     }
 
+    /// <summary>A visit that has begun ends with the access to the work, and the person cannot read why.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ARunningVisitEndsWhenItsPersonLosesTheWork(bool leavesTeam)
+    {
+        var other = await AddCategoryAsync("Doors");
+        var call = await TakeCallAsync(SecretCall with { Category = leavesTeam ? Category : other }, handler.Client);
+        var planned = await TryPlanAsync(call, person: handler.Client, version: 1);
+        Assert.Equal(HttpStatusCode.Created, planned.Status);
+        var visit = await ArriveAsync(planned);
+
+        if (leavesTeam)
+        {
+            await SetTeamAsync(team, handler.Member);
+        }
+        else
+        {
+            Assert.Equal(
+                HttpStatusCode.OK, (await MakeSensitiveAsync(other, await CreateTeamAsync(handler.Member))).Status);
+        }
+
+        var known = await handler.Client.ReadAsync($"visits/{visit.Id}");
+        Assert.Equal(("Closed", "AccessLost"), (TextOf(known, "state"), TextOf(known, "closing")));
+        Assert.True(IsEmpty(known, "finishedAt") && IsEmpty(known, "minutes") && IsEmpty(known, "closeReason"));
+        Assert.Equal(1, await CountAsync("org.bookings", "released_at IS NOT NULL"));
+        var own = await Technician.ReadAsync($"visits/{visit.Id}");
+        Assert.True(IsEmpty(own, "work"));
+        AssertSilent(own.GetRawText(), call);
+        Assert.Equal(Refused("visit.is_closed"), (await TryFinishAsync(Technician, visit with { Body = own })).Refusal);
+        Assert.Equal(NotFound, (await TryCloseAsync(planner.Client, visit)).Refusal);
+    }
+
     private static void AssertSilent(string text, Guid call)
     {
         Assert.DoesNotContain(Secret, text, StringComparison.Ordinal);

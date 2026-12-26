@@ -9,6 +9,7 @@ public abstract class FieldServiceTestBase(DatabaseFixture database) : ScheduleT
 {
     protected const string Phone = "+4930123456";
     protected const string Caller = "Robin Reed";
+    private const int Seven = 420;
 
     private protected static readonly Place Gate = new(52.52, 13.405);
 
@@ -16,6 +17,14 @@ public abstract class FieldServiceTestBase(DatabaseFixture database) : ScheduleT
 
     protected static readonly (HttpStatusCode, string) WrongStatus =
         (HttpStatusCode.Conflict, "work_order.wrong_status");
+
+    /// <summary>The morning of the day of the visits: nobody arrives on an earlier day, and no shift has begun.</summary>
+    public override async ValueTask InitializeAsync()
+    {
+        await base.InitializeAsync();
+        await GoToAsync(At(Tomorrow, Seven));
+        Admin = Planner;
+    }
 
     private protected Call Telephone => new(Organization.FacilityId);
 
@@ -78,7 +87,7 @@ public abstract class FieldServiceTestBase(DatabaseFixture database) : ScheduleT
             workOrderId = work,
             workOrderVersion = version ?? await WorkVersionAsync(work),
             membershipId = member ?? Member,
-            startsAt = startsAt ?? At(Tomorrow, Noon),
+            startsAt = startsAt ?? At(Today, Noon),
         });
 
     protected async Task<Answer> PlanVisitAsync(
@@ -98,6 +107,14 @@ public abstract class FieldServiceTestBase(DatabaseFixture database) : ScheduleT
         var arrived = await TryArriveAsync(Technician, visit, position);
         Assert.True(arrived.Status == HttpStatusCode.OK, $"arrive: {arrived.Status} {arrived.Body}");
         return arrived;
+    }
+
+    /// <summary>A planner ends the visit of somebody else.</summary>
+    protected static Task<Answer> TryCloseAsync(OrganizationClient person, Answer visit, string reason = "Went home ill.")
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        ArgumentNullException.ThrowIfNull(visit);
+        return person.PostAsync($"visits/{visit.Id}/close", new { version = visit.Version, reason });
     }
 
     private protected static Task<Answer> TryFinishAsync(

@@ -22,7 +22,7 @@ public sealed class FieldDayTests(DatabaseFixture database) : FieldServiceTestBa
     {
         var visit = await PlanVisitAsync(await TakeCallAsync(Telephone with { Point = Gate }));
 
-        var day = await ReadDayAsync(Tomorrow);
+        var day = await ReadDayAsync(Today);
 
         Assert.Equal("None", TextOf(day, "mapProvider"));
         var row = Assert.Single(Rows(day, "visits"));
@@ -33,7 +33,7 @@ public sealed class FieldDayTests(DatabaseFixture database) : FieldServiceTestBa
         Assert.True(IsEmpty(person, "lastPosition"));
         Assert.False(person.GetProperty("isWorking").GetBoolean());
         Assert.NotEmpty(Rows(person, "shifts"));
-        Assert.Empty(Rows(await ReadDayAsync(Tomorrow.AddDays(1)), "visits"));
+        Assert.Empty(Rows(await ReadDayAsync(Tomorrow), "visits"));
     }
 
     /// <summary>E05-T: a position always comes with its time and its age, apart from the place of the visit.</summary>
@@ -66,9 +66,9 @@ public sealed class FieldDayTests(DatabaseFixture database) : FieldServiceTestBa
         var own = await PlanVisitAsync(await TakeCallAsync(Telephone));
         var second = await PlanVisitAsync(await TakeCallAsync(Telephone), other.Member);
 
-        var all = await ReadDayAsync(Tomorrow);
-        var some = await ReadDayAsync(Tomorrow, $"&teamId={team}");
-        var none = await ReadDayAsync(Tomorrow, "&search=nobody-has-this-name");
+        var all = await ReadDayAsync(Today);
+        var some = await ReadDayAsync(Today, $"&teamId={team}");
+        var none = await ReadDayAsync(Today, "&search=nobody-has-this-name");
 
         Assert.Equal(
             new[] { own.Id, second.Id }.Order(), Rows(all, "visits").Select(IdOf).Order());
@@ -89,6 +89,32 @@ public sealed class FieldDayTests(DatabaseFixture database) : FieldServiceTestBa
         Assert.True(person.GetProperty("isWorking").GetBoolean());
         Assert.Equal(work, IdOf(person.GetProperty("workingOn")));
         Assert.False(IsEmpty(person, "workingSince"));
+    }
+
+    /// <summary>Whoever is still there is not lost when the booking was yesterday or the person has another role now.</summary>
+    [Fact]
+    public async Task TodayShowsEveryVisitThatHasNotEnded()
+    {
+        var visit = await PlanVisitAsync(await TakeCallAsync(Telephone));
+        await PlanVisitAsync(await TakeCallAsync(Telephone), startsAt: At(Today, Eight));
+        var began = Today;
+        await ArriveAsync(visit);
+        var saved = await Planner.PutAsync($"members/{Member}/roles", new
+        {
+            version = 1,
+            grants = new[] { new { role = "Requester", facilityId = Organization.FacilityId } },
+        });
+        Assert.Equal(HttpStatusCode.OK, saved.Status);
+
+        Assert.Equal([visit.Id], Rows(await ReadDayAsync(began), "visits").Select(IdOf));
+        await GoToAsync(At(began.AddDays(1), Eight));
+
+        var row = Assert.Single(Rows(await ReadDayAsync(Today), "visits"));
+        Assert.Equal((visit.Id, "Arrived"), (IdOf(row), TextOf(row, "state")));
+        Assert.Empty(Rows(await ReadDayAsync(Tomorrow), "visits"));
+        var closed = await TryCloseAsync(Planner, visit with { Body = row });
+        Assert.Equal(HttpStatusCode.OK, closed.Status);
+        Assert.Empty(Rows(await ReadDayAsync(Today), "visits"));
     }
 
     [Fact]
