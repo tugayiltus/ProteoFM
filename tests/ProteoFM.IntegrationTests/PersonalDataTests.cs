@@ -417,10 +417,10 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             "WITH version AS (INSERT INTO org.field_rule_versions (tenant_id, id, work_type_id, number, definition, "
             + "published_by, published_at) SELECT tenant_id, gen_random_uuid(), work_type_id, 1, '[]', gen_random_uuid(), "
             + "now() FROM org.work_orders WHERE id = $1 RETURNING tenant_id, id) "
-            + "INSERT INTO org.place_checks (tenant_id, id, work_order_id, field_rule_version_id, condition_id, checked_by, "
-            + "checked_at, measured_at, accuracy_meters, distance_meters, radius_meters, outcome, keep_until) "
-            + "SELECT version.tenant_id, gen_random_uuid(), $1, version.id, gen_random_uuid(), users.id, now(), now(), "
-            + "10, 100, 300, 'Inside', now() + interval '1 year' FROM version, identity.users WHERE users.email = $2",
+            + "INSERT INTO org.place_checks (tenant_id, id, work_order_id, field_rule_version_id, condition_id, target_id, "
+            + "checked_by, checked_at, measured_at, accuracy_meters, distance_meters, radius_meters, outcome, keep_until) "
+            + "SELECT version.tenant_id, gen_random_uuid(), $1, version.id, gen_random_uuid(), gen_random_uuid(), users.id, "
+            + "now(), now(), 10, 100, 300, 'Inside', now() + interval '1 year' FROM version, identity.users WHERE users.email = $2",
             work, email);
         var request = await AskAsync(person);
         await leftAdmin.PostAsync($"{Admin}/{request.Id}/approve", new { reason = "Because.", version = 1 });

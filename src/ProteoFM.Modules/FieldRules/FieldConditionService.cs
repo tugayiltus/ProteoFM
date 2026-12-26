@@ -216,8 +216,7 @@ public sealed class FieldConditionService(
                     throw FieldRuleRefusals.NotFound();
                 }
 
-                if (await context.Memberships.AnyAsync(
-                    row => row.Id == work.AssigneeId && row.UserId == active.UserId, token))
+                if (await gate.IsAssigneeAsync(work, active.UserId, token))
                 {
                     throw FieldRuleRefusals.OwnException();
                 }
@@ -319,6 +318,14 @@ public sealed class FieldConditionService(
         {
             throw WorkOrderRefusals.WrongTarget("fileId");
         }
+
+        // A picture of a signature is no picture of the place, and the other way around.
+        if (await context.FieldProofs.AnyAsync(
+            row => row.WorkOrderId == work.Id && row.FileId != null && row.FileId == proof.FileId
+                && row.Kind != condition.Kind, cancellationToken))
+        {
+            throw WorkOrderRefusals.WrongTarget("fileId");
+        }
     }
 
     private static Dictionary<string, string[]> ErrorsOf(FieldConditionKind kind, NewFieldProof proof)
@@ -354,11 +361,11 @@ public sealed class FieldConditionService(
             return [];
         }
 
-        var workerId = await context.Memberships.Where(row => row.Id == work.AssigneeId)
-            .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(cancellationToken) ?? readerId;
-        var showsDetails = workerId == readerId
+        var assigneeId = await context.Memberships.Where(row => row.Id == work.AssigneeId)
+            .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(cancellationToken);
+        var showsDetails = assigneeId == readerId
             || AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId);
-        var facts = await gate.FactsAsync(work, workerId, work.Solution, cancellationToken);
+        var facts = await gate.FactsAsync(work, assigneeId ?? readerId, work.Solution, cancellationToken);
         return
         [
             .. from condition in conditions

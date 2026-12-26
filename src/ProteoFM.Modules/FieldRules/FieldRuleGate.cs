@@ -27,7 +27,7 @@ internal sealed record WorkToCreate(
 /// type. Work without rules passes, and so do samples.
 /// </summary>
 public sealed class FieldRuleGate(
-    ProteoDbContext context, TenantContext current, PlaceChecker places, TimeProvider clock)
+    ProteoDbContext context, TenantContext current, PlaceChecker places, EventRecorder events, TimeProvider clock)
 {
     /// <summary>Checks the conditions for new work and records what was declared for them.</summary>
     /// <returns>The version that the work keeps. Null when its type has no rules.</returns>
@@ -76,14 +76,22 @@ public sealed class FieldRuleGate(
 
         ThrowIfAny(
             conditions,
-            await PersonAsync(work.UserId, cancellationToken) with { Proofs = proofs, Places = checks, Now = now });
+            await PersonAsync(work.UserId, cancellationToken) with
+            {
+                Proofs = proofs,
+                Places = checks,
+                FacilityId = work.FacilityId,
+                AssetId = work.AssetId,
+                Now = now,
+            });
         context.AddRange(proofs);
         return versionId;
     }
 
     /// <summary>
     /// The version for work whose type changes. Nobody was asked for a place or a declaration of the new type, so only
-    /// its conditions about the person are checked. Work that was started before keeps its version.
+    /// its conditions about the person are checked. Work that was started before keeps its version. Nobody takes the
+    /// conditions off work that is their own, and every change of the version stands in the history.
     /// </summary>
     internal async Task<Guid?> ChangeTypeAsync(
         WorkOrder work, Guid workTypeId, Guid userId, CancellationToken cancellationToken)
@@ -93,18 +101,35 @@ public sealed class FieldRuleGate(
             return work.FieldRuleVersionId;
         }
 
-        if (await context.NewestFieldRulesAsync(workTypeId, cancellationToken) is not { } versionId)
+        if ((await ConditionsOfAsync(work, cancellationToken)).Count > 0
+            && await IsAssigneeAsync(work, userId, cancellationToken))
         {
-            return null;
+            throw FieldRuleRefusals.OwnException();
         }
 
-        var conditions = await ConditionsAsync(versionId, FieldStage.Create, cancellationToken);
-        ThrowIfAny(
-            [.. conditions.Where(condition =>
-                condition.Kind is FieldConditionKind.AllowedGroups or FieldConditionKind.AuthorizedPerson)],
-            await PersonAsync(userId, cancellationToken));
+        var versionId = await context.NewestFieldRulesAsync(workTypeId, cancellationToken);
+        if (versionId is { } newest)
+        {
+            var conditions = await ConditionsAsync(newest, FieldStage.Create, cancellationToken);
+            ThrowIfAny(
+                [.. conditions.Where(condition =>
+                    condition.Kind is FieldConditionKind.AllowedGroups or FieldConditionKind.AuthorizedPerson)],
+                await PersonAsync(userId, cancellationToken));
+        }
+
+        if (versionId != work.FieldRuleVersionId)
+        {
+            events.Audit(
+                "work_order.field_rules_changed", WorkOrder.Subject, work.Id, userId,
+                new { from = work.FieldRuleVersionId, to = versionId });
+        }
+
         return versionId;
     }
+
+    /// <summary>True for the person the work is given to, whatever roles they have.</summary>
+    internal Task<bool> IsAssigneeAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken) =>
+        context.Memberships.AnyAsync(row => row.Id == work.AssigneeId && row.UserId == userId, cancellationToken);
 
     /// <summary>Refuses the start, a step or the hand-in while a condition of this stage is missing.</summary>
     internal async Task RequireAsync(
@@ -147,7 +172,9 @@ public sealed class FieldRuleGate(
         WorkOrder work, Guid userId, string? solution, CancellationToken cancellationToken)
     {
         var usable = UsableFilesOf(work, userId);
-        var types = await usable.Select(file => file.ContentType).Distinct().ToListAsync(cancellationToken);
+        var signatures = context.SignaturesOf(work.Id);
+        var types = await usable.Where(file => !signatures.Contains(file.Id))
+            .Select(file => file.ContentType).Distinct().ToListAsync(cancellationToken);
         var since = StartOf(work);
         var proofs = await context.FieldProofs.AsNoTracking()
             .Where(row => row.WorkOrderId == work.Id && row.FieldRuleVersionId == work.FieldRuleVersionId
@@ -167,6 +194,8 @@ public sealed class FieldRuleGate(
             Proofs = proofs,
             Releases = releases,
             Places = checks,
+            FacilityId = work.FacilityId,
+            AssetId = work.AssetId,
             Now = clock.GetUtcNow(),
             HasEvidence = types.Exists(type => !FileKinds.IsSound(type)),
             HasSound = types.Exists(FileKinds.IsSound),

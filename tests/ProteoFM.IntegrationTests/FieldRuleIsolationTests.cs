@@ -30,6 +30,7 @@ public sealed class FieldRuleIsolationTests(DatabaseFixture database) : IAsyncLi
     [InlineData("DELETE FROM org.field_proofs")]
     [InlineData("UPDATE org.place_checks SET outcome = 'Inside'")]
     [InlineData("UPDATE org.place_checks SET keep_until = '2100-01-01Z'")]
+    [InlineData("UPDATE org.place_checks SET target_id = gen_random_uuid()")]
     [InlineData("DELETE FROM org.place_checks")]
     [InlineData("UPDATE org.place_centers SET facility_id = NULL")]
     [InlineData("UPDATE org.field_rule_releases SET granted_by = gen_random_uuid()")]

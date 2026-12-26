@@ -5,17 +5,19 @@ namespace ProteoFM.Modules.FieldRules;
 /// <param name="TeamIds">The teams that the person is in.</param>
 /// <param name="DepartmentIds">The departments that the person is in.</param>
 /// <param name="Proofs">What the person recorded in this round of work.</param>
-/// <param name="HasEvidence">The person added a picture or a document to the work in this round.</param>
+/// <param name="HasEvidence">The person added a picture or a document to the work in this round. A signature is none.</param>
 /// <param name="HasSound">The person added a sound recording to the work in this round.</param>
 /// <param name="Solution">The note about what was done.</param>
 /// <param name="Places">The checks of the place of this person in this round.</param>
 /// <param name="Now">The time at which the condition is judged.</param>
 /// <param name="Releases">The exceptions that other people gave for this work.</param>
+/// <param name="FacilityId">The facility that the work belongs to now.</param>
+/// <param name="AssetId">The asset that the work names now.</param>
 public sealed record FieldFacts(
     Guid? MemberId, IReadOnlyCollection<Guid> TeamIds, IReadOnlyCollection<Guid> DepartmentIds,
     IReadOnlyCollection<FieldProof> Proofs, bool HasEvidence = false, bool HasSound = false, string? Solution = null,
     IReadOnlyCollection<PlaceCheck>? Places = null, DateTimeOffset Now = default,
-    IReadOnlyCollection<FieldRuleRelease>? Releases = null)
+    IReadOnlyCollection<FieldRuleRelease>? Releases = null, Guid FacilityId = default, Guid? AssetId = null)
 {
     /// <summary>So long somebody is believed to be where the check found them.</summary>
     public static readonly TimeSpan PlaceCounts = TimeSpan.FromMinutes(15);
@@ -52,11 +54,16 @@ public sealed record FieldFacts(
         var refusal => refusal,
     };
 
-    /// <summary>Only the last check counts: whoever left the place does not profit from an earlier one.</summary>
+    /// <summary>
+    /// Only the last check counts: whoever left the place does not profit from an earlier one. A check against another asset
+    /// or location says nothing about the place where the work is now.
+    /// </summary>
     public PlaceCheck? LastPlaceOf(FieldCondition condition)
     {
         ArgumentNullException.ThrowIfNull(condition);
-        return Places?.Where(check => check.ConditionId == condition.Id).MaxBy(check => (check.CheckedAt, check.Id));
+        var target = PlaceChecker.TargetOf(condition, FacilityId, AssetId);
+        return Places?.Where(check => check.ConditionId == condition.Id && check.TargetId == target)
+            .MaxBy(check => (check.CheckedAt, check.Id));
     }
 
     private string? RefusalOfPlace(FieldCondition condition) => LastPlaceOf(condition) switch

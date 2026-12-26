@@ -147,19 +147,11 @@ public sealed class FieldRuleSetTests(DatabaseFixture database) : FieldRuleTestB
         await RuleAsync(Reading(First, "HandIn"));
         var started = await GivenWorkAsync();
         Assert.Equal(HttpStatusCode.OK, (await StartAsync(started)).Status);
-        var other = (Guid)(await Organization.ExecuteAsync(
-            "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'preventive'", Organization.Id))!;
+        var other = await OtherTypeAsync();
 
         foreach (var id in new[] { work, started })
         {
-            var changed = await Admin.PutAsync($"work-orders/{id}", new
-            {
-                version = await WorkVersionAsync(id),
-                workTypeId = other,
-                priority = "Medium",
-                title = "Pump leaks",
-                description = "Water below the pump.",
-            });
+            var changed = await ChangeWorkAsync(Admin, id, other);
             Assert.True(changed.Status == HttpStatusCode.OK, $"change: {changed.Status} {changed.Body}");
         }
 

@@ -80,6 +80,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.place_checks.checked_by", // History.
         "org.place_checks.condition_id", // Stands inside the version of the rules. It is only compared.
         "org.place_checks.reviewed_by", // History.
+        "org.place_checks.target_id", // An asset or a location that may be gone. It is only compared.
         "org.time_entries.user_id", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
         "org.work_order_comments.author_id", // History.

@@ -63,6 +63,25 @@ public abstract class FieldRuleTestBase(DatabaseFixture database) : InspectionTe
         return person.PostAsync($"{ConditionsOf(work)}/{condition}/proof", proof ?? new { });
     }
 
+    /// <summary>A type of work that has no rules.</summary>
+    protected async Task<Guid> OtherTypeAsync() => (Guid)(await Organization.ExecuteAsync(
+        "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'preventive'", Organization.Id))!;
+
+    protected async Task<Answer> ChangeWorkAsync(
+        OrganizationClient person, Guid work, Guid type, Guid? asset = null)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return await person.PutAsync($"work-orders/{work}", new
+        {
+            version = await WorkVersionAsync(work),
+            workTypeId = type,
+            assetId = asset,
+            priority = "Medium",
+            title = "Pump leaks",
+            description = "Water below the pump.",
+        });
+    }
+
     protected async Task<int> WorkVersionAsync(Guid work) =>
         (int)(await Organization.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", work))!;
 

@@ -19,8 +19,6 @@ internal sealed record PlaceToCheck(
 /// <summary>Compares a position with the center that a condition names.</summary>
 public sealed class PlaceChecker(ProteoDbContext context, TimeProvider clock)
 {
-    private const double LargestAccuracyMeters = 100_000;
-
     /// <summary>An older measurement says where the person was, not where the person is.</summary>
     private static readonly TimeSpan OldestMeasurement = TimeSpan.FromMinutes(5);
 
@@ -49,6 +47,7 @@ public sealed class PlaceChecker(ProteoDbContext context, TimeProvider clock)
             WorkOrderId = place.WorkOrderId,
             FieldRuleVersionId = place.FieldRuleVersionId,
             ConditionId = condition.Id,
+            TargetId = TargetOf(condition, place.FacilityId, place.AssetId)!.Value,
             CheckedBy = place.UserId,
             CheckedAt = now,
             MeasuredAt = position.MeasuredAt.ToUniversalTime(),
@@ -61,6 +60,10 @@ public sealed class PlaceChecker(ProteoDbContext context, TimeProvider clock)
         context.Add(check);
         return check;
     }
+
+    /// <summary>The asset or the location that the condition means. Null when the work names no asset.</summary>
+    internal static Guid? TargetOf(FieldCondition condition, Guid facilityId, Guid? assetId) =>
+        condition.Target == PlaceTarget.Asset ? assetId : facilityId;
 
     private async Task<PlaceCenter> FindCenterAsync(
         PlaceToCheck place, FieldCondition condition, CancellationToken cancellationToken)
@@ -76,7 +79,7 @@ public sealed class PlaceChecker(ProteoDbContext context, TimeProvider clock)
         var errors = new Dictionary<string, string[]>();
         errors.CheckCoordinate("latitude", position.Latitude, PlaceMath.LargestLatitude);
         errors.CheckCoordinate("longitude", position.Longitude, PlaceMath.LargestLongitude);
-        if (position.AccuracyMeters is not (> 0 and <= LargestAccuracyMeters))
+        if (!double.IsFinite(position.AccuracyMeters) || position.AccuracyMeters <= 0)
         {
             errors["accuracyMeters"] = ["not_supported"];
         }

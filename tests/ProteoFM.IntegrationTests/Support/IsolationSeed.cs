@@ -315,10 +315,10 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), work.id, rule.id, gen_random_uuid(), 'Evidence', {{Person}}, now(), photo.id
             FROM work, rule, photo RETURNING id, work_order_id, condition_id),
         place AS (
-            INSERT INTO org.place_checks (tenant_id, id, work_order_id, field_rule_version_id, condition_id, checked_by,
-                checked_at, measured_at, accuracy_meters, distance_meters, radius_meters, outcome, keep_until)
-            SELECT $1, gen_random_uuid(), work.id, rule.id, gen_random_uuid(), {{Person}}, now(), now(), 10, 100, 300,
-                'Inside', '2099-01-01Z' FROM work, rule),
+            INSERT INTO org.place_checks (tenant_id, id, work_order_id, field_rule_version_id, condition_id, target_id,
+                checked_by, checked_at, measured_at, accuracy_meters, distance_meters, radius_meters, outcome, keep_until)
+            SELECT $1, gen_random_uuid(), work.id, rule.id, gen_random_uuid(), gen_random_uuid(), {{Person}}, now(), now(),
+                10, 100, 300, 'Inside', '2099-01-01Z' FROM work, rule),
         release AS (
             INSERT INTO org.field_rule_releases (tenant_id, id, work_order_id, field_rule_version_id, condition_id,
                 reason, granted_by, granted_at)

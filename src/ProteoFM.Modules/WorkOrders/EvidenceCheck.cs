@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
@@ -58,12 +59,16 @@ public sealed class EvidenceCheck(ProteoDbContext context)
         }
     }
 
-    private Task<bool> HasPhotoAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken) =>
-        context.Files.AnyAsync(
+    private Task<bool> HasPhotoAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken)
+    {
+        var signatures = context.SignaturesOf(work.Id);
+        return context.Files.AnyAsync(
             file => file.WorkOrderId == work.Id && file.Purpose == FilePurpose.Work && file.CreatedBy == userId
                 && file.CreatedAt >= work.RoundStartedAt && FileKinds.Images.Contains(file.ContentType)
+                && !signatures.Contains(file.Id)
                 && file.ScanState != FileScanState.Refused && file.ScanState != FileScanState.Uncheckable,
             cancellationToken);
+    }
 
     private static RejectedException Missing(string code) => new(RejectionKind.Mismatch, code);
 }

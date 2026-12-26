@@ -159,7 +159,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `field_rule.has_faults` | 409 | The rules still have mistakes. Correct the draft first. | A draft is published only without faults. The answer of the draft names them. |
 | `field_rule.live_picture_required` | 422 | Take a picture with the camera first. A file from the gallery does not count. | A picture from the gallery or a refused camera permission does not fulfil the condition. |
 | `field_rule.measurement_required` | 422 | Enter the final measurement first. | The rules of the type of work ask for a value with its unit. |
-| `field_rule.own_exception` | 409 | Somebody else has to decide this. It is about your own work. | Nobody releases a condition of the own work or reviews the own place. |
+| `field_rule.own_exception` | 409 | Somebody else has to decide this. It is about your own work. | Nobody releases a condition of the own work, reviews the own place or changes the type of the own work while its rules have conditions. |
 | `field_rule.place_no_center` | 422 | This place has no center yet. Ask a manager to set it. | The facility or the asset of the work has no coordinates to compare with. |
 | `field_rule.place_outside` | 422 | You are too far away for this work. | The last measurement and its whole circle of accuracy are outside the radius. |
 | `field_rule.place_required` | 422 | Confirm your place first. | There is no measurement for the condition, or it is older than 15 minutes. |

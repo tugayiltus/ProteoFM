@@ -33,12 +33,15 @@ only persons, places and declarations. A declaration says that somebody declares
 
 **Statements stay statements.** A live picture counts only when the client says that it opened the camera for it. The
 record says `NotProven`. A picture that was picked from a gallery and a refused permission are refused and leave no record.
-A signature is a picture and not a qualified electronic signature.
+A signature is a picture and not a qualified electronic signature. It is no evidence of the work: it fulfills neither a
+condition for a file nor the photo of a category, and one file never proves two kinds of conditions.
 
 **The place is computed on the server.** Managers enter the center of a facility or an asset. The server computes the
 distance on a sphere. The result is `Inside` when the whole circle of accuracy is within the radius, `Outside` when
 nothing of it is, and `Uncertain` otherwise. Uncertain means to measure again, or that a planner who did not measure
-decides with a reason. A result counts for 15 minutes, for a step for the whole round of work.
+decides with a reason. An accuracy worse than 100 km says nothing about the place, so the result is `Uncertain` and not an
+error. A result counts for 15 minutes, for a step for the whole round of work, and only for the asset or the facility it was
+measured against. The check stores that id, so another asset asks for a new measurement.
 
 **Little about positions is stored.** Coordinates are never stored. The server keeps the distance, the accuracy and the
 time of the measurement, for the number of days that the condition names (1 to 365). Then the worker empties them. Clearing
@@ -48,6 +51,12 @@ of the present stage asks for one. This is no tracking of people.
 **An exception is a decision of its own.** A planner of the facility can release one condition of one work order, with a
 reason. It stands in the history. Nobody can release a condition for themselves. There is no exception before the work
 exists.
+
+**Nobody takes the rules off their own work.** Another type of work brings other rules. The person who has the work cannot
+change its type while its present version has conditions (`field_rule.own_exception`). Every other change of the version is
+in the audit log with the old and the new version. A planner who first takes the work away from themselves can change the
+type afterwards. That stays possible, because planners must be able to correct work, and both steps are visible in the
+history.
 
 **A measurement needs its unit.** Pressure, temperature and pH each have their units. The person confirms the unit of the
 rule. Another unit is refused and not converted. A value outside the limits is still a measurement, so the work can go on;

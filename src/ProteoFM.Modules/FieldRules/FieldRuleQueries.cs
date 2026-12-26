@@ -10,4 +10,9 @@ internal static class FieldRuleQueries
         this ProteoDbContext context, Guid workTypeId, CancellationToken cancellationToken) =>
         context.FieldRuleVersions.Where(row => row.WorkTypeId == workTypeId).OrderByDescending(row => row.Number)
             .Select(row => (Guid?)row.Id).FirstOrDefaultAsync(cancellationToken);
+
+    /// <summary>The files of the work that show a signature. They are no evidence of what was done.</summary>
+    public static IQueryable<Guid?> SignaturesOf(this ProteoDbContext context, Guid workOrderId) =>
+        context.FieldProofs.Where(row => row.WorkOrderId == workOrderId && row.FileId != null
+            && row.Kind == FieldConditionKind.ReporterSignature).Select(row => row.FileId);
 }

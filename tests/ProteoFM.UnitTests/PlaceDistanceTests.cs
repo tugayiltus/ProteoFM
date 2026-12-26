@@ -25,6 +25,9 @@ public sealed class PlaceDistanceTests
     [InlineData(320, 20, PlaceOutcome.Uncertain)]
     [InlineData(320.1, 20, PlaceOutcome.Outside)]
     [InlineData(0, 400, PlaceOutcome.Uncertain)]
+    [InlineData(500_000, 100_000, PlaceOutcome.Outside)]
+    [InlineData(500_000, 100_000.1, PlaceOutcome.Uncertain)]
+    [InlineData(500_000, double.MaxValue, PlaceOutcome.Uncertain)]
     public void TheCircleOfAccuracyDecidesAtTheBorder(double distance, double accuracy, PlaceOutcome expected) =>
         Assert.Equal(expected, PlaceMath.Judge(distance, accuracy, radiusMeters: 300));
 }

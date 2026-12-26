@@ -9,7 +9,7 @@ public enum PlaceOutcome
     /// <summary>Nothing of the circle of accuracy is within the radius.</summary>
     Outside,
 
-    /// <summary>The circle of accuracy crosses the border, so nobody can tell.</summary>
+    /// <summary>The circle of accuracy crosses the border or is far too large, so nobody can tell.</summary>
     Uncertain,
 }
 
@@ -18,6 +18,9 @@ public static class PlaceMath
 {
     public const double LargestLatitude = 90;
     public const double LargestLongitude = 180;
+
+    /// <summary>A device that is less exact than this knows nothing about the place.</summary>
+    public const double LargestAccuracyMeters = 100_000;
 
     private const double EarthRadiusMeters = 6_371_008.8;
 
@@ -35,6 +38,11 @@ public static class PlaceMath
 
     public static PlaceOutcome Judge(double distanceMeters, double accuracyMeters, double radiusMeters)
     {
+        if (accuracyMeters > LargestAccuracyMeters)
+        {
+            return PlaceOutcome.Uncertain;
+        }
+
         if (distanceMeters + accuracyMeters <= radiusMeters)
         {
             return PlaceOutcome.Inside;

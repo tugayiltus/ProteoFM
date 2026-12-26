@@ -51,6 +51,64 @@ public sealed class FieldRuleEvidenceTests(DatabaseFixture database, StorageFixt
     }
 
     [Fact]
+    public async Task ASignatureIsNoEvidence()
+    {
+        await RuleAsync(Condition(First, "HandIn", "Evidence"), Condition(Second, "HandIn", "ReporterSignature"));
+        var work = await StartedAsync();
+        var signature = await UploadAsync(Technician.Client, work, Picture, TestImages.Photo());
+        Assert.Equal(
+            HttpStatusCode.OK, (await ProveAsync(Technician.Client, work, Second, new { fileId = signature })).Status);
+
+        Assert.Equal(Unmet("evidence_required"), (await HandInAsync(work)).Refusal);
+
+        await UploadAsync(Technician.Client, work, Picture, TestImages.Photo());
+        Assert.Equal(HttpStatusCode.OK, (await HandInAsync(work)).Status);
+    }
+
+    [Fact]
+    public async Task ASignatureIsNotThePhotoOfTheCategory()
+    {
+        var category = await Admin.PostAsync(
+            "request-categories", new { name = "Damage", priority = "High", requiresPhoto = true });
+        await RuleAsync(Condition(First, "HandIn", "ReporterSignature"));
+        var work = await SaveWorkAsync(
+            ("categoryId", category.Id), ("assignment", new { assigneeId = Technician.Member }));
+        Assert.Equal(HttpStatusCode.OK, (await StartAsync(work)).Status);
+        var signature = await UploadAsync(Technician.Client, work, Picture, TestImages.Photo());
+        Assert.Equal(
+            HttpStatusCode.OK, (await ProveAsync(Technician.Client, work, First, new { fileId = signature })).Status);
+
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "work_order.photo_required"), (await HandInAsync(work)).Refusal);
+
+        await UploadAsync(Technician.Client, work, Picture, TestImages.Photo());
+        Assert.Equal(HttpStatusCode.OK, (await HandInAsync(work)).Status);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OneFileIsNotTheLivePictureAndTheSignature(bool signsFirst)
+    {
+        await RuleAsync(Condition(First, "HandIn", "LivePicture"), Condition(Second, "HandIn", "ReporterSignature"));
+        var work = await StartedAsync();
+        var file = await UploadAsync(Technician.Client, work, Picture, TestImages.Photo());
+        var (one, two) = signsFirst ? (Second, First) : (First, Second);
+
+        var first = await ProveAsync(Technician.Client, work, one, ProofOf(one, file));
+        var again = await ProveAsync(Technician.Client, work, two, ProofOf(two, file));
+
+        Assert.Equal(HttpStatusCode.OK, first.Status);
+        Assert.Equal(WrongTarget, again.Refusal);
+        var another = await UploadAsync(Technician.Client, work, Picture, TestImages.Photo());
+        Assert.Equal(HttpStatusCode.OK, (await ProveAsync(Technician.Client, work, two, ProofOf(two, another))).Status);
+        Assert.Equal(HttpStatusCode.OK, (await HandInAsync(work)).Status);
+
+        static object ProofOf(Guid condition, Guid file) =>
+            condition == First ? new { fileId = file, origin = "Camera" } : new { fileId = file };
+    }
+
+    [Fact]
     public async Task AFileThatTheCheckRefusedDoesNotCount()
     {
         await RuleAsync(Condition(First, "HandIn", "Evidence"));

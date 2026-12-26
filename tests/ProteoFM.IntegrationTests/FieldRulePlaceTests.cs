@@ -209,6 +209,37 @@ public sealed class FieldRulePlaceTests(DatabaseFixture database) : FieldRuleTes
     }
 
     [Fact]
+    public async Task ADeviceThatKnowsNothingAboutThePlaceIsUncertain()
+    {
+        var work = await PlacedWorkAsync();
+
+        var place = PlaceOf(await MeasureAsync(work, 100, 250_000));
+
+        Assert.Equal("Uncertain", TextOf(place, "outcome"));
+        Assert.Equal(250_000, place.GetProperty("accuracyMeters").GetDouble());
+        Assert.Equal(Unmet("place_uncertain"), (await StartAsync(work)).Refusal);
+        Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), (await SendAsync(work, First, 100, -1)).Refusal);
+    }
+
+    [Fact]
+    public async Task ACheckCountsOnlyForTheAssetItWasMeasuredAt()
+    {
+        var category = await Admin.PostAsync("asset-categories", new { code = "PUMP", name = "Pumps" });
+        var (near, moved) = (await AssetAsync("P-1", category.Id), await AssetAsync("P-2", category.Id));
+        await RuleAsync(
+            new { id = First, stage = "Start", kind = "Place", target = "Asset", radiusMeters = 300, keepDays = KeepDays });
+        var work = await SaveWorkAsync(("assetId", near), ("assignment", new { assigneeId = Technician.Member }));
+        await MeasureAsync(work, 100);
+
+        Assert.Equal(HttpStatusCode.OK, (await ChangeWorkAsync(Admin, work, WorkType, moved)).Status);
+
+        Assert.Equal(Unmet("place_required"), (await StartAsync(work)).Refusal);
+        Assert.Equal(JsonValueKind.Null, PlaceOf(await Technician.Client.GetAsync(ConditionsOf(work))).ValueKind);
+        Assert.Equal(HttpStatusCode.OK, (await ChangeWorkAsync(Admin, work, WorkType, near)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await StartAsync(work)).Status);
+    }
+
+    [Fact]
     public async Task WithoutACenterNothingIsAccepted()
     {
         await RuleAsync(PlaceAt("Start"));
@@ -265,6 +296,21 @@ public sealed class FieldRulePlaceTests(DatabaseFixture database) : FieldRuleTes
 
     private async Task SetCenterAsync() =>
         Assert.Equal(HttpStatusCode.OK, (await Admin.PutAsync(Center, CenterOf(0))).Status);
+
+    private async Task<Guid> AssetAsync(string code, Guid categoryId)
+    {
+        var asset = await Admin.PostAsync("assets", new
+        {
+            code,
+            name = "Pump",
+            categoryId,
+            facilityId = Organization.FacilityId,
+            criticality = "Low",
+        });
+        Assert.Equal(HttpStatusCode.Created, asset.Status);
+        Assert.Equal(HttpStatusCode.OK, (await Admin.PutAsync($"assets/{asset.Id}/center", CenterOf(0))).Status);
+        return asset.Id;
+    }
 
     private async Task<Guid> PlacedWorkAsync()
     {

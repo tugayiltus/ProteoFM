@@ -19,6 +19,9 @@ public sealed class PlaceCheck : ITenantOwned
 
     public required Guid ConditionId { get; init; }
 
+    /// <summary>The asset or the location whose center was used. For the present place of the work only this one counts.</summary>
+    public required Guid TargetId { get; init; }
+
     public required Guid CheckedBy { get; init; }
 
     public required DateTimeOffset CheckedAt { get; init; }
