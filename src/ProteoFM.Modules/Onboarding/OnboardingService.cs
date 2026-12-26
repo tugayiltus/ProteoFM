@@ -155,7 +155,8 @@ public sealed class OnboardingService(
     private static string CreateSlug(string name)
     {
         var slug = new StringBuilder();
-        foreach (var letter in name.Normalize(NormalizationForm.FormD).ToLowerInvariant().Replace('ı', 'i'))
+        // U+0131 is the Turkish letter i without a dot. It has no other form, so normalization does not change it.
+        foreach (var letter in name.Normalize(NormalizationForm.FormD).ToLowerInvariant().Replace('\u0131', 'i'))
         {
             if (char.IsAsciiLetterOrDigit(letter))
             {

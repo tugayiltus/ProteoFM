@@ -21,6 +21,9 @@ public sealed class OnboardingPerson
 public sealed class OnboardingAccess(
     ProteoDbContext context, ITenantSession session, IOptions<OnboardingOptions> options, TimeProvider clock)
 {
+    /// <summary>The key belongs to another person than the session. The cookie goes with this answer.</summary>
+    public const string OtherPerson = "onboarding.other_person";
+
     public void RequireOpen()
     {
         if (!options.Value.Enabled)
@@ -29,7 +32,10 @@ public sealed class OnboardingAccess(
         }
     }
 
-    /// <summary>Finds the person who has just confirmed the address, or else the person who is signed in.</summary>
+    /// <summary>
+    /// Finds the person who is signed in, or else the person who has just confirmed the address. On a shared browser
+    /// the key can belong to somebody who registered earlier. It ends then, and nothing happens in that name.
+    /// </summary>
     /// <param name="key">The key from the cookie of the registration.</param>
     /// <param name="active">The session of a person who is signed in.</param>
     /// <param name="cancellationToken">Ends the call.</param>
@@ -37,14 +43,21 @@ public sealed class OnboardingAccess(
         string? key, ActiveSession? active, CancellationToken cancellationToken)
     {
         RequireOpen();
-        if (await FindAsync(key, cancellationToken) is { } userId)
-        {
-            return new OnboardingPerson(userId);
-        }
-
+        var confirmed = await FindAsync(key, cancellationToken);
         if (active is null)
         {
-            throw AddressRequired();
+            return confirmed is { } userId ? new OnboardingPerson(userId) : throw AddressRequired();
+        }
+
+        if (confirmed == active.UserId)
+        {
+            return new OnboardingPerson(active.UserId);
+        }
+
+        if (confirmed is not null)
+        {
+            await EndAsync(key, cancellationToken);
+            throw new RejectedException(RejectionKind.Forbidden, OtherPerson);
         }
 
         // The provider of one organization does not vouch for a person outside of it.
@@ -60,6 +73,19 @@ public sealed class OnboardingAccess(
             cancellationToken)
             ? new OnboardingPerson(active.UserId)
             : throw AddressRequired();
+    }
+
+    /// <summary>Ends the time of a person who confirmed an address and has no session of an organization.</summary>
+    public async Task EndAsync(string? key, CancellationToken cancellationToken)
+    {
+        if (await FindAsync(key, cancellationToken) is { } userId)
+        {
+            var hash = LinkCode.Hash(key!);
+            await session.ExecuteAsync(
+                WithoutOrganization(userId),
+                token => context.OnboardingSessions.Where(row => row.KeyHash == hash).ExecuteDeleteAsync(token),
+                cancellationToken);
+        }
     }
 
     /// <summary>A transaction of a person that reaches no organization, because none has this id.</summary>

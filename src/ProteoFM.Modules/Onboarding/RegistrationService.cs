@@ -29,6 +29,10 @@ public sealed record RegistrationPreview(string Email, bool HasAccount);
 public sealed record RegistrationConfirmation(
     string Code, string? DisplayName, string? Password, string? MfaCode = null, string? RecoveryCode = null);
 
+/// <param name="UserId">The person whose address is confirmed.</param>
+/// <param name="Key">The key for the cookie.</param>
+public sealed record ConfirmedPerson(Guid UserId, string Key);
+
 /// <summary>
 /// Confirms the email address of a person who belongs to no organization yet. Only the holder of the message learns
 /// whether the address has an account.
@@ -85,8 +89,7 @@ public sealed class RegistrationService(
     /// Creates the account when there is none, and starts the short time to open an organization. An existing account
     /// proves its password as well: the mailbox alone opens nothing that a sign-in protects.
     /// </summary>
-    /// <returns>The key for the cookie.</returns>
-    public async Task<string> ConfirmAsync(RegistrationConfirmation input, CancellationToken cancellationToken)
+    public async Task<ConfirmedPerson> ConfirmAsync(RegistrationConfirmation input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
         access.RequireOpen();
@@ -131,7 +134,7 @@ public sealed class RegistrationService(
         }, cancellationToken);
         return result switch
         {
-            CredentialResult.Valid => key!,
+            CredentialResult.Valid => new ConfirmedPerson(userId, key!),
             CredentialResult.MfaRequired => throw new RejectedException(RejectionKind.Invalid, "auth.mfa_required"),
             CredentialResult.MfaInvalid => throw new RejectedException(RejectionKind.Invalid, "auth.mfa_invalid"),
             _ => throw new RejectedException(RejectionKind.Invalid, "auth.verification_failed"),

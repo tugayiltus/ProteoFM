@@ -13,6 +13,7 @@ internal static class JoinEndpoints
     {
         var links = organization.MapGroup("/join-links");
         links.MapGet("", ListLinksAsync).WithName("ListJoinLinks");
+        links.MapGet("/mail-limit", ReadMailLimitAsync).WithName("GetJoinMailLimit");
         links.MapPost("", CreateLinkAsync).WithName("CreateJoinLink");
         links.MapPost("/{id:guid}/revoke", RevokeLinkAsync).WithName("RevokeJoinLink");
         var requests = organization.MapGroup("/join-requests");
@@ -38,6 +39,10 @@ internal static class JoinEndpoints
         int? pageSize = null) =>
         TypedResults.Ok(await links.ListAsync(
             http.GetSession(), new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<JoinMailLimit>> ReadMailLimitAsync(
+        HttpContext http, JoinLinkService links, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await links.ReadMailLimitAsync(http.GetSession(), cancellationToken));
 
     private static async Task<Created<CreatedJoinLink>> CreateLinkAsync(
         NewJoinLink input, HttpContext http, JoinLinkService links, CancellationToken cancellationToken)

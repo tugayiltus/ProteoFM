@@ -132,6 +132,7 @@ public static class ModuleServices
             .AddScoped<MemberService>()
             .AddSingleton<ImportFileLimit>()
             .AddScoped<ImportService>()
+            .AddScoped<EarlyMailLimit>()
             .AddScoped<InvitationService>()
             .AddScoped<InvitationAcceptance>()
             .AddScoped<NewAccounts>()

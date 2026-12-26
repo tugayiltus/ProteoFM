@@ -42,7 +42,7 @@ public sealed class LocalSignInService(
             string? key = null;
             if (result == CredentialResult.Valid)
             {
-                key = sessions.Start(tenantId, user.Id, null);
+                key = await sessions.StartAsync(tenantId, user.Id, null, token);
             }
             else if (result != CredentialResult.MfaRequired)
             {

@@ -35,15 +35,21 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
     // Saving every request would turn each read into a write.
     private static readonly TimeSpan ActivityPrecision = TimeSpan.FromMinutes(1);
 
-    /// <summary>Adds a session inside the running tenant session and returns the key for the cookie.</summary>
+    /// <summary>
+    /// Adds a session inside the running tenant session of the person and returns the key for the cookie. It takes the
+    /// place of the short time to open an organization, which ends here.
+    /// </summary>
     /// <param name="tenantId">The organization of the session.</param>
     /// <param name="userId">The signed-in person.</param>
     /// <param name="providerId">The identity provider, or null for a local password.</param>
     /// <param name="expiresAt">The end of an earlier sign-in that this session continues, or an earlier limit.</param>
     /// <param name="upstreamSessionId">The name of the session at the identity provider.</param>
-    public string Start(
-        Guid tenantId, Guid userId, Guid? providerId, DateTimeOffset? expiresAt = null, string? upstreamSessionId = null)
+    /// <param name="cancellationToken">Ends the call.</param>
+    public async Task<string> StartAsync(
+        Guid tenantId, Guid userId, Guid? providerId, CancellationToken cancellationToken,
+        DateTimeOffset? expiresAt = null, string? upstreamSessionId = null)
     {
+        await EndOnboardingAsync(userId, cancellationToken);
         var key = RandomNumberGenerator.GetBytes(KeySize);
         var now = clock.GetUtcNow();
         var started = new UserSession
@@ -107,7 +113,11 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
     {
         ArgumentNullException.ThrowIfNull(active);
         return session.ExecuteAsync(
-            new TenantScope(active.TenantId, active.UserId), token => DeleteAsync(active, token), cancellationToken);
+            new TenantScope(active.TenantId, active.UserId), async token =>
+            {
+                await EndOnboardingAsync(active.UserId, token);
+                return await DeleteAsync(active, token);
+            }, cancellationToken);
     }
 
     /// <summary>
@@ -117,7 +127,7 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
     /// <returns>The number of ended sessions.</returns>
     public async Task<int> EndAllOfAsync(Guid userId, Guid? exceptSessionId, CancellationToken cancellationToken)
     {
-        await context.OnboardingSessions.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        await EndOnboardingAsync(userId, cancellationToken);
         return await context.Sessions.IgnoreQueryFilters()
             .Where(row => row.UserId == userId && row.Id != exceptSessionId)
             .ExecuteDeleteAsync(cancellationToken);
@@ -159,11 +169,14 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
                 }
 
                 await session.MoveToAsync(organizationId, token);
-                var key = Start(organizationId, active.UserId, null, active.ExpiresAt);
+                var key = await StartAsync(organizationId, active.UserId, null, token, active.ExpiresAt);
                 await context.SaveChangesAsync(token);
                 return (SwitchOutcome.Switched, key);
             }, cancellationToken);
     }
+
+    private Task<int> EndOnboardingAsync(Guid userId, CancellationToken cancellationToken) =>
+        context.OnboardingSessions.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
 
     private async Task<bool> DeleteAsync(ActiveSession active, CancellationToken cancellationToken)
     {

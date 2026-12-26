@@ -98,8 +98,8 @@ public sealed class FederatedSignIn(
                 var lifetime = provider.Settings.SessionMinutes is { } minutes
                     ? TimeSpan.FromMinutes(minutes)
                     : SessionService.AbsoluteLifetime;
-                var key = sessions.Start(
-                    provider.TenantId, userId.Value, provider.Id, clock.GetUtcNow() + lifetime,
+                var key = await sessions.StartAsync(
+                    provider.TenantId, userId.Value, provider.Id, token, clock.GetUtcNow() + lifetime,
                     identity.UpstreamSessionId);
                 await context.SaveChangesAsync(token);
                 return (key, null);
