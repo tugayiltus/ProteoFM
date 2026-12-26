@@ -297,9 +297,10 @@ internal static class IsolationSeed
             SELECT id FROM org.locations WHERE tenant_id = $1 AND facility_id = {{Site}} ORDER BY id LIMIT 1),
         program AS (
             INSERT INTO org.inspection_programs (tenant_id, id, facility_id, name, unit, every, starts_on, local_minute,
-                time_zone, months, skipped_days, window_minutes, is_active, next_at, created_by, created_at, version)
+                time_zone, months, skipped_days, window_minutes, is_active, last_on, next_at, created_by, created_at,
+                version)
             VALUES ($1, gen_random_uuid(), {{Site}}, 'R', 'Day', 1, '2099-01-01', 0, 'UTC', '{}', '{}', 60, true,
-                '2099-01-01Z', {{Person}}, now(), 1) RETURNING id),
+                '2098-12-31', '2099-01-01Z', {{Person}}, now(), 1) RETURNING id),
         planned AS (
             INSERT INTO org.inspection_program_checkpoints (tenant_id, program_id, position, facility_id, location_id,
                 procedure_id, assignee_id)
