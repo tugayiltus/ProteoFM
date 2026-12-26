@@ -130,6 +130,7 @@ organization.MapAssetCategories();
 organization.MapAssets();
 organization.MapRequestCategories();
 organization.MapRequestDefinitions();
+organization.MapRequestRouting();
 organization.MapRequestCatalog();
 organization.MapClosureCodes();
 organization.MapCalendars();

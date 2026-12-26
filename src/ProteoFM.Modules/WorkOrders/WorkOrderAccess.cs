@@ -44,6 +44,12 @@ public sealed class WorkOrderAccess(ProteoDbContext context)
         return new Page<PersonItem>(found, await rows.CountAsync(cancellationToken));
     }
 
+    /// <summary>The members who may decide a request of this category in this facility.</summary>
+    internal IQueryable<Membership> DecidersOf(Guid facilityId, Guid? categoryId) => context.Memberships
+        .Where(member => member.IsActive && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+            && (grant.FacilityId == null || grant.FacilityId == facilityId) && Planners.Contains(grant.Role)))
+        .WhoMayHandle(context, categoryId, facilityId);
+
     internal IQueryable<Membership> PeopleWith(WorkOrder work)
     {
         var isOpen = work.Status == WorkOrderStatus.Open;
