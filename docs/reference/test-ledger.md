@@ -408,6 +408,23 @@ The server says for every record whether it is a sample, and the pages show it a
 | The texts of a form carry its language for a screen reader, and those of the interface do not | `gallery.test.tsx` | Written |
 | A precaution that was not taken needs a reason, and nobody checks a pump in a pit without measured air | `ReadyFormAnswerTests.APrecautionThatWasNotTakenNeedsAReason`, `ReadyFormAnswerTests.NobodyChecksThePumpInAPitWithoutMeasuredAir`, `ReadyFormAnswerTests.ThePersonIsToldToCompareTheDate` | Written |
 
+## M7, downtime and reliability
+
+`Written` means that the tests are written and wait for their first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M7-T: a downtime past midnight is cut to the range, also on a day of a clock change | `ReliabilityTests.ADowntimePastMidnightIsCutToTheDaysOfTheSite`, `ReliabilityFiguresTests.TimeOutsideOfTheRangeIsCut` | Written |
+| M7-T: time that downtimes share is not counted twice | `ReliabilityTests.OverlappingDowntimesCountOnce`, `ReliabilityFiguresTests.TimeThatDowntimesShareCountsOnce` | Written |
+| M7-T: the repair time of the dashboard stays the same | `ReliabilityTests.ADowntimeDoesNotChangeTheRepairTime`, `DashboardTests.TheRepairTimeRunsFromTheBeginningToTheDelivery` | Written |
+| A17-T: maintenance on a running machine adds no downtime | `ReliabilityTests.MaintenanceOnARunningMachineAddsNoDowntime`, `OperatingStateTests.WorkAndDowntimesDoNotChangeTheState` | Written |
+| A17-T: an asset without the day of commissioning has an unknown age | `ReliabilityTests.TheAgeIsUnknownWithoutTheDayOfCommissioning` | Written |
+| The same request twice counts once, and an asset has one open downtime also for requests at the same moment | `DowntimeTests.ARepeatedRequestCountsOnce`, `DowntimeTests.AnAssetHasOneOpenDowntimeAlsoForRequestsAtTheSameMoment` | Written |
+| A planner corrects with a reason, a technician does not, and the history keeps both | `DowntimeTests.APlannerCorrectsWithAReasonAndTheHistoryKeepsBoth`, `DowntimeTests.ATechnicianDoesNotCorrectAndARequesterDoesNotEvenRecord` | Written |
+| The operating state keeps its start, its source and its reason | `OperatingStateTests.AStateKeepsItsStartItsSourceAndItsReason` | Written |
+| Without a record there is no figure | `ReliabilityTests.WithoutARecordThereIsNoFigure` | Written |
+| Organizations stay apart, and a trial that is over is read-only | `DowntimeIsolationTests`, `DowntimeTests.AnotherOrganizationNeitherSeesNorChangesADowntime`, `DowntimeTrialTests.ATrialThatIsOverReadsAndRecordsNothing` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -426,7 +443,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Planned |
 | D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
 | D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
-| M7 (F2) | Downtime and reliability | M7-T, A17-T | Planned |
+| M7 (F2) | Downtime and reliability | M7-T, A17-T | Written |
 | M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Planned |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Planned |
 | M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Planned |

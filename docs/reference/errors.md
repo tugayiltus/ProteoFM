@@ -112,6 +112,11 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `calendar.draft_exists` | 409 | This calendar already has a draft. | A calendar has at most one draft at a time. |
 | `calendar.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
 | `closure_code.name_taken` | 409 | This name is already in use. | A name is unique among the closure codes, also the inactive ones. |
+| `downtime.already_open` | 409 | A downtime of this asset is still going on. End it first. | An asset has one downtime without an end at most, also for two requests at the same moment. |
+| `downtime.already_ended` | 409 | This downtime is already over. | Only a planner changes the end afterwards, with a reason. |
+| `downtime.in_future` | 422 | This time has not come yet. | A downtime is recorded after it began, and ended after it was over. |
+| `downtime.end_before_start` | 422 | The end has to be after the start. | A downtime has a length. |
+| `downtime.failure_mode_taken` | 409 | This name is already in use. | A name is unique among the failure modes, also the inactive ones. |
 | `request_category.name_taken` | 409 | This name is already in use. | A name is unique among the categories, also the inactive ones. |
 | `request_category.has_maintenance_plan` | 409 | The category cannot become sensitive, because a maintenance plan names it. | Everybody with the maintenance rights reads a plan, also its older revisions, so each of them counts. Take another category for sensitive requests. |
 | `request_category.site_without_team` | 409 | At a site with open work or requests, no active team with a member would handle this category. Name a team of that site and give it a member, or finish the work first. | Otherwise nobody could read this work. It comes when a category becomes sensitive or changes its teams, and when the last such team loses its members or is switched off. |
