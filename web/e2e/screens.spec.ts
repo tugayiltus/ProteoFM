@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { BOOSTER, SCRAPPED } from '../test/assets';
+import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
 import { FINDING_LIST, PROGRAM } from '../test/findings';
@@ -58,6 +59,10 @@ const PRIVATE = [
   ...[ACTIVE_PLAN, SUSPENDED_PLAN, DRAFT_PLAN].map(({ id }) => `/maintenance/plans/${id}`), `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/${MOVED_PERIOD.periodOn}`,
   ...['week', 'month', 'list'].map((view) => `/maintenance/calendar?view=${view}&day=2027-01-20`), `/assets/${BOOSTER.id}?tab=maintenance`,
+  '/cleaning/rounds', `/cleaning/rounds?show=mine&status=Late&site=${SITE.id}&program=${MORNING_CLEANING.id}&page=2`,
+  ...[WAITING_CLEANING, MAKE_UP, MISSED_CLEANING].map(({ id }) => `/cleaning/rounds/${id}`),
+  '/cleaning/programs', '/cleaning/programs/new', `/cleaning/programs/new?site=${SITE.id}`,
+  `/cleaning/programs/${MORNING_CLEANING.id}`, `/cleaning/programs/${MORNING_CLEANING.id}/edit`,
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,

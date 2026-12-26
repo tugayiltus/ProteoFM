@@ -1,4 +1,5 @@
 import type { components } from '../src/api/schema';
+import { WAITING_CLEANING } from './cleaning';
 import { LEAK } from './requests';
 import { PUMP_CHECK } from './workOrders';
 
@@ -28,6 +29,11 @@ export const REFUSED_FILE: NotificationItem = {
 /** About a correction. It leads to the finding, not to the work behind it. */
 export const LATE_CORRECTION: NotificationItem = {
   id: id('f105'), kind: 'FindingOverdue', actorName: null, workOrderId: PUMP_CHECK.id, findingId: id('c101'), number: null, title: 'The seal leaks',
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
+/** About a round of cleaning, which has no work behind it. */
+export const LATE_CLEANING: NotificationItem = {
+  id: id('f106'), kind: 'CleaningRoundLate', actorName: null, workOrderId: null, cleaningRoundId: WAITING_CLEANING.id, number: null, title: 'Laboratory cleaning',
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
