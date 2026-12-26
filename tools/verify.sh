@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # The merge gate: one build, then every independent check at the same time, then the tests of the pages, and
 # a complete installation in containers and the rehearsal of backup and restore last.
-# Usage: tools/verify.sh [code|pages|deployment|recovery]...   Without a part it runs all four.
-# GitHub runs each part on its own machine at the same time.
+# Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment|recovery]...
+# Without a part it runs everything. GitHub runs each part on its own machine at the same time, and there the integration
+# tests are split into the numbered parts of tools/test-parts.mjs.
 # Logs and exit codes stay in artifacts/checks. tools/dashboard.sh shows them.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 parts=("$@")
-if ((${#parts[@]} == 0)); then parts=(code pages deployment recovery); fi
+if ((${#parts[@]} == 0)); then parts=(code integration pages deployment recovery); fi
 for part in "${parts[@]}"; do
   case "$part" in
-    code | pages | deployment | recovery) ;;
+    code | integration | integration-[1-9] | pages | deployment | recovery) ;;
     *)
-      echo "Usage: tools/verify.sh [code|pages|deployment|recovery]..." >&2
+      echo "Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment|recovery]..." >&2
       exit 2
       ;;
   esac
@@ -69,13 +70,22 @@ run_together() {
   done
 }
 
+checks=()
 if wants code; then
-  run_together \
-    lint "tools/lint.sh" \
-    unit "tools/test.sh unit" \
-    names "tools/test.sh names" \
-    integration "tools/test.sh integration"
+  checks+=(
+    lint "tools/lint.sh"
+    unit "tools/test.sh unit"
+    names "tools/test.sh names"
+    parts "tools/test.sh parts"
+  )
 fi
+for part in "${parts[@]}"; do
+  case "$part" in
+    integration) checks+=(integration "tools/test.sh integration") ;;
+    integration-*) checks+=("$part" "tools/test.sh integration ${part#integration-}") ;;
+  esac
+done
+if ((${#checks[@]} > 0)); then run_together "${checks[@]}"; fi
 # These wait for pages to appear. Next to the containers of the other checks they run into their time limits.
 if wants pages; then
   run_together web "tools/test.sh web"

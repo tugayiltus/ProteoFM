@@ -27,7 +27,7 @@ Open-source, multi-tenant facility management: requests, work orders, maintenanc
 | Task | Command |
 | --- | --- |
 | Build, lint | `tools/build.sh`, `tools/lint.sh` |
-| Tests | `tools/test.sh unit`, `names`, `integration`, `ldap`, `web`, `browser`, `only <TestClass>` |
+| Tests | `tools/test.sh unit`, `names`, `parts`, `integration [<part>]`, `ldap`, `web`, `browser`, `only <TestClass>` |
 | Everything, with a fresh installation | `tools/verify.sh` |
 | Only the installation test | `tools/test-deployment.sh` |
 | Backup, restore, their rehearsal | `tools/backup.sh`, `tools/restore.sh`, `tools/test-recovery.sh` (GitHub only) |
