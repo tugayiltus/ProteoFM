@@ -15,6 +15,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
 import { EscalationDialog } from './EscalationDialog';
+import { HandoverText } from './Handover';
 import { useRefreshRuleSets, useRuleSets, type EscalationRuleSetItem } from './escalations';
 import { useRecipientName } from './useRecipientName';
 
@@ -93,10 +94,13 @@ export default function EscalationsPage() {
               width: proportional(3, { minWidth: LEVELS_WIDTH }),
               renderCell: (item) => (
                 <VStack gap={0}>
-                  {item.levels.map(({ percent, recipients }, index) => (
-                    <Text key={percent}>
-                      {t('escalations.summary', { number: index + 1, percent, recipients: recipients.map(recipientName).join(', ') })}
-                    </Text>
+                  {item.levels.map(({ percent, recipients, handover }, index) => (
+                    <VStack key={percent} gap={0}>
+                      <Text>
+                        {t('escalations.summary', { number: index + 1, percent, recipients: recipients.map(recipientName).join(', ') })}
+                      </Text>
+                      {handover && <HandoverText number={index + 1} target={handover} />}
+                    </VStack>
                   ))}
                 </VStack>
               ),
