@@ -425,7 +425,7 @@ connection shows.
 ## `/admin/work-types`
 
 - **Who:** the navigation shows it with `ManageCategories`. The list answers everybody with `ViewWorkOrders`.
-- **Built in:** eight types that every organization has. The interface translates their names, so the search sends the
+- **Built in:** fifteen types that every organization has. The interface translates their names, so the search sends the
   keys of the matching ones with the text. They cannot be renamed.
 - **Refused:** a name in use, and deactivating the type that every request starts with.
 - **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.

@@ -65,6 +65,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkTypeGrant> WorkTypeGrants => Set<WorkTypeGrant>();
 
+    public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
+
+    public DbSet<SavedFilter> SavedFilters => Set<SavedFilter>();
+
     public DbSet<WorkOrderTemplate> WorkOrderTemplates => Set<WorkOrderTemplate>();
 
     public DbSet<TemplateFollowUp> TemplateFollowUps => Set<TemplateFollowUp>();
@@ -272,6 +276,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<RequestCategory>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkTypeGrant>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<UserPreference>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SavedFilter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Recurrence>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MaintenancePlan>().HasQueryFilter(row => row.TenantId == TenantId);

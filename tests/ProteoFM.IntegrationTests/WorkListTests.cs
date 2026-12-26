@@ -61,6 +61,20 @@ public sealed class WorkListTests(DatabaseFixture database) : WorkOrderTestBase(
     }
 
     [Fact]
+    public async Task TheFirstReadingIsRecordedOnce()
+    {
+        var person = await SignInAsync("look", Role.Technician);
+        var work = await CreateWorkAsync(person.Member);
+
+        Assert.Equal(HttpStatusCode.OK, (await ActAsync(person.Client, work, "view")).Status);
+        Assert.NotEqual(HttpStatusCode.OK, (await ActAsync(person.Client, work, "view")).Status);
+
+        Assert.Equal([work], await StageAsync(person.Client, "Read"));
+        var history = ItemsOf(await Admin.ReadAsync($"work-orders/{work}/history"));
+        Assert.Single(history, row => TextOf(row, "action") == "work_order.viewed");
+    }
+
+    [Fact]
     public async Task ARowTellsTheMinutesThatAreLeftOrLate()
     {
         var created = await Admin.PostAsync("work-orders", new

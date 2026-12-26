@@ -62,10 +62,10 @@ that the card covers.
 | F1-07, SRC-L039: a request with place, asset, category and photos, and a label that fills it in | `RequestTests`, `requests.test.tsx`, `requests.spec.ts`, `work.spec.ts` | Passed |
 | F1-08, SRC-L038: own requests with state, message and photos, and withdrawal before the decision | `RequestTests`, `requests.test.tsx` | Passed. Comments stay with the people who see the work; there is no comment that a requester may read. |
 | F1-09: approvals with filters, similar records, internal note, rejection with a reason | `ApprovalTests`, `approvals.test.tsx`, `requests.spec.ts` | Passed |
-| F1-10, SRC-L016, SRC-L017: entry, list and filters of work orders | `WorkOrderTests`, `workOrders.test.tsx`, `workOrders.spec.ts` | Passed. Vendors and the other filters follow with card M10. |
+| F1-10, SRC-L016, SRC-L017: entry, list and filters of work orders | `WorkOrderTests`, `workOrders.test.tsx`, `workOrders.spec.ts` | Passed. The other filters are in card M10, vendors follow with their own card. |
 | F1-11, SRC-L029: assignment to a person, team or department, taking work from a queue, history | `AssignmentTests`, `WorkOrderTests`, `workOrders.test.tsx` | Passed |
 | SRC-L015: work assigned to me, with my teams and departments, from my requests, entered by me | `WorkOrderTests`, `workOrders.test.tsx` | Passed |
-| SRC-L019: eight work types of the start, and own ones | `WorkCatalogTests` | Passed. The other types follow with card M10. |
+| SRC-L019: the work types of the start, and own ones | `WorkCatalogTests` | Passed. The other types are in card M10. |
 | SRC-L020: five priorities | `WorkOrderTests`, `WorkCatalogTests` | Passed |
 | Templates that fill in new work | `TemplateTests`, `templates.test.tsx` | Passed |
 | Assignment and cancellation of up to 50 records, with a result for each | `BulkTests`, `workOrders.test.tsx` | Passed |

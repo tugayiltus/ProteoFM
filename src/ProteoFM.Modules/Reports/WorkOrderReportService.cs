@@ -135,12 +135,38 @@ public sealed class WorkOrderReportService(
             await QueryAsync(grants, userId, filter with { Measure = WorkMeasure.Completed }, cancellationToken),
             cancellationToken);
 
+    /// <summary>
+    /// Compares the repairs with the first promise for the same work. Without one there is nothing to reach.
+    /// </summary>
+    internal async Task<RepairTarget> ReadRepairTargetAsync(
+        IReadOnlyCollection<Grant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
+    {
+        var completed = await QueryAsync(
+            grants, userId, filter with { Measure = WorkMeasure.Completed }, cancellationToken);
+        var rows = from row in Repairs(completed)
+                   join promise in context.SlaPeriods on row.Id equals promise.WorkOrderId
+                   where row.SubmittedAt != null && !promise.IsReopened && promise.ResolutionDueAt != null
+                   select new
+                   {
+                       Actual = (row.SubmittedAt!.Value - (row.DecidedAt ?? row.CreatedAt)).TotalHours,
+                       Target = (promise.ResolutionDueAt!.Value - promise.StartedAt).TotalHours,
+                   };
+        var actual = await rows.AverageAsync(row => (double?)row.Actual, cancellationToken);
+        var target = await rows.AverageAsync(row => (double?)row.Target, cancellationToken);
+        return new RepairTarget(
+            actual, target, await rows.CountAsync(cancellationToken),
+            actual is null || target is null ? RepairTargetState.NoData
+            : actual <= target ? RepairTargetState.Reached : RepairTargetState.Missed);
+    }
+
+    /// <summary>The work that repairs a fault.</summary>
+    internal IQueryable<WorkOrder> Repairs(IQueryable<WorkOrder> rows) => rows.Where(row =>
+        context.WorkTypes.Any(type => type.Id == row.WorkTypeId && RepairKeys.Contains(type.Key)));
+
     /// <summary>A request begins to be work with its approval, everything else when it is entered.</summary>
     private async Task<RepairTime> AverageAsync(IQueryable<WorkOrder> completed, CancellationToken cancellationToken)
     {
-        var repairs = completed
-            .Where(row => row.SubmittedAt != null && context.WorkTypes.Any(type =>
-                type.Id == row.WorkTypeId && RepairKeys.Contains(type.Key)))
+        var repairs = Repairs(completed).Where(row => row.SubmittedAt != null)
             .Select(row => (row.SubmittedAt!.Value - (row.DecidedAt ?? row.CreatedAt)).TotalHours);
         return new RepairTime(
             await repairs.AverageAsync(hours => (double?)hours, cancellationToken),

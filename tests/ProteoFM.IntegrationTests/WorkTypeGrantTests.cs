@@ -132,7 +132,7 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
 
         var empty = await Admin.PutAsync(path, new { version, workTypeIds = Array.Empty<Guid>() });
         Assert.Equal(HttpStatusCode.BadRequest, empty.Status);
-        Assert.Contains("work_type_grant.empty", empty.Body.ToString(), StringComparison.Ordinal);
+        Assert.Equal(["workTypeIds"], empty.Fields);
         var unknown = await Admin.PutAsync(path, new { version, workTypeIds = new[] { Guid.NewGuid() } });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, unknown.Status);
         Assert.Equal(

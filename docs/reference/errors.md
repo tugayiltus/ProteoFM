@@ -117,6 +117,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `closure_code.name_taken` | 409 | This name is already in use. | A name is unique among the closure codes, also the inactive ones. |
 | `request_category.name_taken` | 409 | This name is already in use. | A name is unique among the categories, also the inactive ones. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
+| `saved_filter.name_taken` | 409 | You already have a filter with this name. | A name is unique for each person. |
+| `saved_filter.too_many` | 409 | You can keep 50 filters. Remove one first. | The limit counts for each person. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
@@ -177,6 +179,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.dependent_open` | 422 | Work for another team is needed first and is not finished yet. | Required work for another team has to be closed, rejected or cancelled before the main work is delivered. |
 | `work_order.has_main` | 409 | This work already belongs to other work. | Work has at most one main work, so that its costs count once. |
 | `work_order.inspection_open` | 422 | The inspection of this work is still open. Hand it in first. | Work is delivered while an inspection of it is open. The inspection is handed in or cancelled first. |
+| `work_type_grant.not_allowed` | 403 | Your access does not include this kind of work. | An administrator limited the person to other kinds (ADR-0054). Work of a hidden kind that is there already answers `not_found`. |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |

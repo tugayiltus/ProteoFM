@@ -145,6 +145,8 @@ organization.MapProcedures();
 organization.MapProcedureGallery();
 organization.MapWorkTypes();
 organization.MapWorkTypeGrants();
+organization.MapUserPreferences();
+organization.MapSavedFilters();
 organization.MapRequests();
 organization.MapApprovals();
 organization.MapWorkOrders();

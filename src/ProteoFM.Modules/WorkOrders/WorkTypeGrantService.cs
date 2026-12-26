@@ -78,7 +78,7 @@ public sealed class WorkTypeGrantService(
         {
             // Nothing at all is what a member without a role has. An empty list is more likely a mistake.
             RejectedException.ThrowIfAny(
-                new Dictionary<string, string[]> { ["workTypeIds"] = ["work_type_grant.empty"] });
+                new Dictionary<string, string[]> { ["workTypeIds"] = ["required"] });
         }
 
         var wanted = change.WorkTypeIds?.ToHashSet() ?? [];
