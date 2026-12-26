@@ -12,7 +12,7 @@ import { NIGHT, TEAMS } from '../../../test/teams';
 import { WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, ECE } from '../../../test/workOrders';
 import {
-  BOOKINGS, CAPACITY, DISPATCH, FILTER, LAMP, LIFT, NIGHT_BOOKING, onWorkforce, PLAN, POLICY, POOL, PREVIEW, PUMP_BOOKING,
+  BOOKINGS, CAPACITY, DISPATCH, FILTER, LAMP, LIFT, NIGHT_BOOKING, onWorkforce, PLAN, POLICY, POOL, PREVIEW, PUMP_BOOKING, WEDNESDAY_LOAD,
 } from '../../../test/workforce';
 import type { Permission } from '../../api/session';
 
@@ -224,6 +224,43 @@ test('a cancelled drop goes back', async () => {
   await app.user.click(dialog.getByRole('button', { name: 'Cancel' }));
   await waitFor(async () => expect(linkOf(await cellOf(WEDNESDAY, CAN.name), 'Check the pump')).toBeInTheDocument());
   expect(server.sent(MOVE)).toEqual([]);
+});
+
+/** In the night of 31 October 2027 the clocks of Berlin show the hour from 2:00 to 3:00 twice. */
+const inRepeatedHour = (startsAt: string, endsAt: string) => schedule({
+  [`GET ${CAPACITY}`]: {
+    timeZone: 'Europe/Berlin', from: '2027-10-31', days: 1, total: 1,
+    items: [{
+      id: CAN.id, name: CAN.name, absences: [],
+      shifts: [{ ...WEDNESDAY_LOAD, on: '2027-10-31', startsAt: '2027-10-30T22:00:00Z', endsAt: '2027-10-31T05:00:00Z', minutes: 420, leftMinutes: 375 }],
+      bookings: [{ ...PUMP_BOOKING, shiftOn: '2027-10-31', startsAt, endsAt }],
+    }],
+  },
+  [MOVE]: () => PUMP_BOOKING,
+});
+
+test('a move that leaves the time alone sends the same instant, also in the hour that comes twice', async () => {
+  const server = inRepeatedHour('2027-10-31T01:30:00Z', '2027-10-31T02:15:00Z');
+  const app = await openApp('/work-schedule?day=2027-10-31&view=day', server);
+  await board('Hours of the day');
+  await choose(app.user, 'Check the pump', 'Move');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Move' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Move' }));
+  await waitFor(() => expect(server.sent(MOVE)).toHaveLength(1));
+  expect(server.sent(MOVE)[0]).toMatchObject({ startsAt: '2027-10-31T01:30:00Z' });
+});
+
+test('a drop on an hour of the day takes the instant of that hour, also when it comes twice', async () => {
+  const server = inRepeatedHour('2027-10-31T04:00:00Z', '2027-10-31T04:45:00Z');
+  const app = await openApp('/work-schedule?day=2027-10-31&view=day', server);
+  const table = await board('Hours of the day');
+  const [, second] = table.getAllByRole('row').filter((row) => within(row).queryAllByRole('cell')[0]?.textContent === '02:00');
+  drag(table.getByRole('link', { name: 'Check the pump' }), within(second ?? document.body).getByText('In the shift'));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Move' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Move' }));
+  await waitFor(() => expect(server.sent(MOVE)).toHaveLength(1));
+  const [sent] = server.sent(MOVE) as { startsAt: string }[];
+  expect(Date.parse(sent?.startsAt ?? '')).toBe(Date.parse('2027-10-31T01:00:00Z'));
 });
 
 test('open work that is dropped on a person starts with the shift', async () => {

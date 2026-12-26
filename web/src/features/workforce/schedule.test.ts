@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { CAN_LOAD, DAY_SHIFT, ECE_LOAD, NIGHT_BOOKING, NIGHT_SHIFT, PUMP_BOOKING } from '../../../test/workforce';
 import { placedAt, questionOf } from './booking';
-import { daysOf, firstTimeOn, hoursOf, partIn, placeBooking, sameTimeOn, stateIn, stepFrom } from './schedule';
+import { daysOf, firstTimeOn, hoursOf, instantFor, partIn, placeBooking, sameTimeOn, startAt, stateIn, stepFrom } from './schedule';
 
 const ZONE = 'Europe/Istanbul';
 const PEOPLE = [CAN_LOAD, ECE_LOAD];
@@ -67,30 +67,49 @@ test('an hour is free, outside the shift or lost to an absence', () => {
 });
 
 test('work keeps its time on another day, and after midnight its night', () => {
-  expect(sameTimeOn('2027-01-22', PUMP_BOOKING, ZONE)).toMatch(/^2027-01-22T09:00/);
-  expect(sameTimeOn('2027-01-22', NIGHT_BOOKING, ZONE)).toMatch(/^2027-01-23T01:30/);
+  expect(sameTimeOn('2027-01-22', PUMP_BOOKING, ZONE).startsAt).toMatch(/^2027-01-22T09:00/);
+  expect(sameTimeOn('2027-01-22', NIGHT_BOOKING, ZONE).startsAt).toMatch(/^2027-01-23T01:30/);
 });
 
 test('new work is offered at the start of the shift', () => {
   expect(DAY_SHIFT.startMinute).toBe(480);
-  expect(firstTimeOn('2027-01-20', ECE_LOAD, ZONE)).toMatch(/^2027-01-20T22:00/);
-  expect(firstTimeOn('2027-01-23', CAN_LOAD, ZONE)).toBe('2027-01-23T08:00');
-  expect(firstTimeOn('2027-01-23', undefined, ZONE)).toBe('2027-01-23T08:00');
+  expect(firstTimeOn('2027-01-20', ECE_LOAD, ZONE)).toEqual({ startsAt: '2027-01-20T22:00', instant: '2027-01-20T19:00:00Z' });
+  expect(firstTimeOn('2027-01-23', CAN_LOAD, ZONE)).toEqual({ startsAt: '2027-01-23T08:00', instant: null });
+  expect(firstTimeOn('2027-01-23', undefined, ZONE)).toEqual({ startsAt: '2027-01-23T08:00', instant: null });
 });
 
 test('the server is asked only for a person and a time that exists', () => {
   const values = { membershipId: CAN_LOAD.id, startsAt: '2027-01-20T09:00', minutes: '45' };
-  const question = questionOf('work', values, ZONE);
+  const offered = { startsAt: '2027-01-20T10:00', instant: '2027-01-20T07:00:00Z' };
+  const question = questionOf('work', values, offered, ZONE);
   expect(question).toMatchObject({ workOrderId: 'work', membershipId: CAN_LOAD.id, minutes: 45 });
   expect(Date.parse(question?.startsAt ?? '')).toBe(Date.parse('2027-01-20T06:00:00Z'));
-  expect(questionOf('work', { ...values, minutes: '' }, ZONE)?.minutes).toBeNull();
-  expect(questionOf('work', { ...values, membershipId: '' }, ZONE)).toBeNull();
-  expect(questionOf('work', { ...values, startsAt: '' }, ZONE)).toBeNull();
+  expect(questionOf('work', { ...values, minutes: '' }, offered, ZONE)?.minutes).toBeNull();
+  expect(questionOf('work', { ...values, membershipId: '' }, offered, ZONE)).toBeNull();
+  expect(questionOf('work', { ...values, startsAt: '' }, offered, ZONE)).toBeNull();
   // In the night of the change to summer time the clocks of Berlin leave this hour out.
-  expect(questionOf('work', { ...values, startsAt: '2027-03-28T02:30' }, 'Europe/Berlin')).toBeNull();
+  expect(questionOf('work', { ...values, startsAt: '2027-03-28T02:30' }, offered, 'Europe/Berlin')).toBeNull();
 });
 
 test('a dropped booking keeps its length', () => {
-  const placed = placedAt(PUMP_BOOKING, { membershipId: ECE_LOAD.id, startsAt: '2027-01-21T01:00' }, ZONE);
+  const placed = placedAt(PUMP_BOOKING, { membershipId: ECE_LOAD.id, startsAt: '2027-01-21T01:00', instant: null }, ZONE);
   expect(placed).toMatchObject({ id: PUMP_BOOKING.id, membershipId: ECE_LOAD.id, endsAt: '2027-01-20T22:45:00.000Z' });
+});
+
+/** In the night of 31 October 2027 the clocks of Berlin show the hour from 2:00 to 3:00 twice. This is 2:30 for the second time. */
+const SECOND = '2027-10-31T01:30:00Z';
+
+test('a time that nobody changed keeps its instant in the repeated hour', () => {
+  const offered = startAt(SECOND, 'Europe/Berlin');
+  expect(offered.startsAt).toBe('2027-10-31T02:30');
+  expect(instantFor(offered.startsAt, offered, 'Europe/Berlin')).toBe(SECOND);
+  expect(questionOf('work', { membershipId: CAN_LOAD.id, startsAt: offered.startsAt, minutes: '' }, offered, 'Europe/Berlin')?.startsAt).toBe(SECOND);
+  // Whoever enters such a time has to choose another one, because nobody knows which of the two is meant.
+  expect(instantFor('2027-10-31T02:45', offered, 'Europe/Berlin')).toBeNull();
+});
+
+test('work that only changes its person keeps its instant in the repeated hour', () => {
+  const booking = { ...PUMP_BOOKING, startsAt: SECOND, endsAt: '2027-10-31T02:15:00Z', shiftOn: '2027-10-31' };
+  const target = { membershipId: ECE_LOAD.id, ...sameTimeOn('2027-10-31', booking, 'Europe/Berlin') };
+  expect(placedAt(booking, target, 'Europe/Berlin')).toMatchObject({ startsAt: SECOND, membershipId: ECE_LOAD.id });
 });

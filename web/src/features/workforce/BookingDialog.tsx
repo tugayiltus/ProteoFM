@@ -31,13 +31,13 @@ export function BookingDialog({ subject, site, timeZone, target, onPlace, onDone
   const formId = useId();
   const { book, move } = useScheduleChanges();
   const refresh = useRefreshWorkforce();
-  const { watch, read } = useMoments(['startsAt'], timeZone);
+  const { watch, read } = useMoments(['startsAt'], timeZone, { startsAt: target });
   // The version stays the one that the person saw, also when the board behind the dialog is read again.
   const [{ booking, work, length }] = useState(() => ('booking' in subject
     ? { booking: subject.booking, work: subject.booking.work, length: minutesBetween(subject.booking.startsAt, subject.booking.endsAt) }
     : { booking: null, work: subject.item.work, length: subject.item.estimateMinutes }));
   const form = useForm({
-    initial: { ...target, minutes: length?.toString() ?? '' },
+    initial: { membershipId: target.membershipId, startsAt: target.startsAt, minutes: length?.toString() ?? '' },
     required: ['membershipId', 'startsAt'],
     submit: async (values) => {
       const { startsAt } = read({ startsAt: values.startsAt });
@@ -76,7 +76,7 @@ export function BookingDialog({ subject, site, timeZone, target, onPlace, onDone
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
           <BookingFields site={site} timeZone={timeZone} field={form.field} watch={watch} />
-          <LoadPreview question={questionOf(work.id, form.values, timeZone)} timeZone={timeZone} />
+          <LoadPreview question={questionOf(work.id, form.values, target, timeZone)} timeZone={timeZone} />
         </VStack>
       </form>
     </EditDialog>
