@@ -3568,6 +3568,10 @@
     "reopen": "Rouvrir",
     "waitsForSecond": "Une autre personne doit vérifier cette correction.",
     "foundDuring": "Constaté pendant",
+    "outsideLimit": "Mesure hors limites",
+    "measuredAgain": "Nouvelle mesure",
+    "stillOutside": "Toujours hors limites",
+    "nowInside": "Dans les limites",
     "correctiveWork": "Travail correctif",
     "closedAt": "Clos le",
     "actions": {
@@ -3578,10 +3582,11 @@
       "verified": "Correction jugée suffisante",
       "verificationFailed": "Correction jugée insuffisante",
       "reopened": "Rouvert",
+      "measuredInside": "Nouvelle mesure, dans les limites",
       "changed": "Modifié"
     },
     "automaticWork": "Créer le travail correctif automatiquement",
-    "ruleHelp": "La règle vaut pour chaque inspection remise à partir de maintenant.",
+    "ruleHelp": "La règle vaut désormais pour chaque inspection remise et pour chaque mesure hors limites.",
     "automatic": {
       "Never": "Jamais",
       "CriticalOnly": "Seulement pour les constats critiques",

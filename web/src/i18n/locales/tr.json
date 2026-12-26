@@ -3513,6 +3513,10 @@
     "reopen": "Yeniden aç",
     "waitsForSecond": "Bu düzeltmeyi başka bir kişinin doğrulaması gerekir.",
     "foundDuring": "Bulunduğu iş",
+    "outsideLimit": "Sınırın dışında ölçüm",
+    "measuredAgain": "Yeniden ölçüldü",
+    "stillOutside": "Hâlâ sınırların dışında",
+    "nowInside": "Sınırların içinde",
     "correctiveWork": "Düzeltme işi",
     "closedAt": "Kapanış",
     "actions": {
@@ -3523,10 +3527,11 @@
       "verified": "Düzeltme yeterli bulundu",
       "verificationFailed": "Düzeltme yetersiz bulundu",
       "reopened": "Yeniden açıldı",
+      "measuredInside": "Yeniden ölçüldü, sınırların içinde",
       "changed": "Değiştirildi"
     },
     "automaticWork": "Düzeltme işini otomatik oluştur",
-    "ruleHelp": "Kural, bundan sonra teslim edilen her denetim için geçerlidir.",
+    "ruleHelp": "Kural, bundan sonra teslim edilen her denetim ve sınırların dışındaki her ölçüm için geçerlidir.",
     "automatic": {
       "Never": "Hiçbir zaman",
       "CriticalOnly": "Yalnızca kritik bulgular için",

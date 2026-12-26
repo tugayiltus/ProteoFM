@@ -3568,6 +3568,10 @@
     "reopen": "Abrir de nuevo",
     "waitsForSecond": "Otra persona tiene que verificar esta corrección.",
     "foundDuring": "Encontrado durante",
+    "outsideLimit": "Medición fuera de los límites",
+    "measuredAgain": "Nueva medición",
+    "stillOutside": "Sigue fuera de los límites",
+    "nowInside": "Dentro de los límites",
     "correctiveWork": "Trabajo correctivo",
     "closedAt": "Cerrado el",
     "actions": {
@@ -3578,10 +3582,11 @@
       "verified": "La corrección fue suficiente",
       "verificationFailed": "La corrección no fue suficiente",
       "reopened": "Abierto de nuevo",
+      "measuredInside": "Nueva medición, dentro de los límites",
       "changed": "Modificado"
     },
     "automaticWork": "Crear el trabajo correctivo automáticamente",
-    "ruleHelp": "La regla vale para cada inspección que se entregue a partir de ahora.",
+    "ruleHelp": "A partir de ahora, la regla vale para cada inspección entregada y para cada medición fuera de sus límites.",
     "automatic": {
       "Never": "Nunca",
       "CriticalOnly": "Solo para hallazgos críticos",

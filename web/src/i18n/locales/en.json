@@ -3513,6 +3513,10 @@
     "reopen": "Open again",
     "waitsForSecond": "Another person has to verify this correction.",
     "foundDuring": "Found during",
+    "outsideLimit": "Measurement outside of the limit",
+    "measuredAgain": "Measured again",
+    "stillOutside": "Still outside of the limits",
+    "nowInside": "Within the limits",
     "correctiveWork": "Corrective work",
     "closedAt": "Closed on",
     "actions": {
@@ -3523,10 +3527,11 @@
       "verified": "Correction was enough",
       "verificationFailed": "Correction was not enough",
       "reopened": "Opened again",
+      "measuredInside": "Measured again within the limits",
       "changed": "Changed"
     },
     "automaticWork": "Create corrective work automatically",
-    "ruleHelp": "The rule counts for every inspection that is handed in from now on.",
+    "ruleHelp": "The rule counts from now on for every inspection that is handed in and for every measurement outside of its limits.",
     "automatic": {
       "Never": "Never",
       "CriticalOnly": "Only for critical findings",

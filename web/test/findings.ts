@@ -1,4 +1,5 @@
 import type { components } from '../src/api/schema';
+import type { FindingDetails } from '../src/features/findings/findings';
 import { BOOSTER } from './assets';
 import type { FakeApi } from './fakeApi';
 import { BUILDING, SITE } from './locations';
@@ -19,7 +20,7 @@ export const workOf = ({ id: workOrderId, number, title, status, team }: Schemas
 });
 
 /** What an inspection found. Nobody corrects it yet. */
-export const LEAKING: Schemas['FindingDetails'] = {
+export const LEAKING: FindingDetails = {
   id: id('c101'), version: 3, description: 'Oil stands below the pump.', createdByName: 'Bora Kaya', corrections: [], verifications: [],
   item: {
     id: id('c101'), state: 'Open', severity: 'High', isCriticalQuestion: false, isOverdue: true, title: 'The seal leaks', facilityId: SITE.id,
@@ -27,11 +28,11 @@ export const LEAKING: Schemas['FindingDetails'] = {
     work: workOf(PUMP_CHECK), correctiveWork: null, responsibleId: null, responsibleName: null,
     dueAt: '2027-01-04T21:30:15Z', timeZone: 'Europe/Istanbul', createdAt: '2026-12-24T09:00:00Z', correctedAt: null, closedAt: null, version: 3,
   },
-  canSeeInspection: true, canAssign: true, canCreateOrder: true, canCorrect: false, canVerify: false, canReopen: false,
+  measurement: null, canSeeInspection: true, canAssign: true, canCreateOrder: true, canCorrect: false, canVerify: false, canReopen: false,
 };
 
 /** Corrected for the second time, after the first correction was not enough. */
-export const CORRECTED: Schemas['FindingDetails'] = {
+export const CORRECTED: FindingDetails = {
   ...LEAKING, id: id('c102'), version: 8,
   item: {
     ...LEAKING.item, id: id('c102'), state: 'AwaitingVerification', isOverdue: false, title: 'The guard is loose', responsibleId: CAN.id,

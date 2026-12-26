@@ -3513,6 +3513,10 @@
     "reopen": "Wieder öffnen",
     "waitsForSecond": "Eine andere Person muss diese Korrektur prüfen.",
     "foundDuring": "Festgestellt bei",
+    "outsideLimit": "Messwert außerhalb der Grenze",
+    "measuredAgain": "Erneut gemessen",
+    "stillOutside": "Weiterhin außerhalb der Grenzen",
+    "nowInside": "Innerhalb der Grenzen",
     "correctiveWork": "Korrekturarbeit",
     "closedAt": "Geschlossen am",
     "actions": {
@@ -3523,10 +3527,11 @@
       "verified": "Korrektur genügte",
       "verificationFailed": "Korrektur genügte nicht",
       "reopened": "Wieder geöffnet",
+      "measuredInside": "Erneut gemessen, innerhalb der Grenzen",
       "changed": "Geändert"
     },
     "automaticWork": "Korrekturarbeit automatisch anlegen",
-    "ruleHelp": "Die Regel gilt für jede Prüfung, die ab jetzt abgegeben wird.",
+    "ruleHelp": "Die Regel gilt ab jetzt für jede abgegebene Prüfung und für jeden Messwert außerhalb seiner Grenzen.",
     "automatic": {
       "Never": "Nie",
       "CriticalOnly": "Nur bei kritischen Feststellungen",
