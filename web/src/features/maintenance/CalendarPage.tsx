@@ -15,6 +15,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
+import { useFirstDay, type FirstDay } from '../../shell/usePreferences';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { dayOf } from '../../shell/zonedTime';
 import { DayInput } from '../assets/DayInput';
@@ -23,7 +24,7 @@ import { useLocationTree } from '../locations/locations';
 import { MonthBoard, WeekBoard } from './Board';
 import { PeriodCounts } from './PeriodCounts';
 import { PeriodTable } from './PeriodTable';
-import { addDays, addMonths, firstOfMonth, lastOfMonth, mondayOf } from './days';
+import { addDays, addMonths, firstOfMonth, firstOfWeek, lastOfMonth } from './days';
 import { FieldProblems } from './labels';
 import { PERIOD_STATUSES, PLANS_ADDRESS, todayIn, useBoard, usePeriodCounts, usePeriods, type PeriodFilter } from './maintenance';
 
@@ -32,14 +33,14 @@ type View = (typeof VIEWS)[number];
 const WEEK = 7;
 
 /** The days that a board shows. The list has the days of the month, unless the person chose others. */
-function rangeOf(view: View, day: string): { from: string; to: string } {
+function rangeOf(view: View, day: string, start: FirstDay): { from: string; to: string } {
   if (view === 'week') {
-    const from = mondayOf(day);
+    const from = firstOfWeek(day, start);
     return { from, to: addDays(from, WEEK - 1) };
   }
 
   const [first, last] = [firstOfMonth(day), lastOfMonth(day)];
-  return view === 'month' ? { from: mondayOf(first), to: addDays(mondayOf(last), WEEK - 1) } : { from: first, to: last };
+  return view === 'month' ? { from: firstOfWeek(first, start), to: addDays(firstOfWeek(last, start), WEEK - 1) } : { from: first, to: last };
 }
 
 function Boards({ view, day, filter }: { view: 'week' | 'month'; day: string; filter: PeriodFilter }) {
@@ -106,7 +107,8 @@ export default function CalendarPage() {
   const [today] = useState(() => todayIn(timeZone));
   const view = oneOf(VIEWS, address.text('view')) ?? 'week';
   const day = dayOf(address.text('day')) ?? today;
-  const range = rangeOf(view, day);
+  const firstDay = useFirstDay();
+  const range = rangeOf(view, day, firstDay);
   const chosen = view === 'list' ? { from: dayOf(address.text('from')), to: dayOf(address.text('to')) } : null;
   const site = address.id('site');
   const asset = address.id('asset');

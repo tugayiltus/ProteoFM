@@ -145,7 +145,8 @@
     "procedures": "Procedimientos",
     "forms": "Formularios",
     "findings": "Hallazgos",
-    "findingRule": "Regla de los hallazgos"
+    "findingRule": "Regla de los hallazgos",
+    "workTypeLimits": "Límites por tipo de trabajo"
   },
   "home": {
     "title": "Resumen",
@@ -199,7 +200,18 @@
     "phoneConfirm": "Confirmar el número",
     "phoneChange": "Cambiar el número",
     "phoneRemove": "Quitar el número",
-    "phoneRemoveQuestion": "El número se borra de su perfil."
+    "phoneRemoveQuestion": "El número se borra de su perfil.",
+    "view": "Vista de fechas",
+    "viewHelp": "Esto solo cambia lo que usted ve. Los vencimientos siguen igual.",
+    "viewSaved": "Su vista se ha guardado.",
+    "dateFormat": "Formato de fecha",
+    "weekStart": "Primer día de la semana",
+    "asLanguage": "Como es habitual en el idioma",
+    "dateFormats": {
+      "DayMonthYear": "Día, mes, año ({{example}})",
+      "MonthDayYear": "Mes, día, año ({{example}})",
+      "YearMonthDay": "Año, mes, día ({{example}})"
+    }
   },
   "phone": {
     "number": "Número de teléfono",
@@ -449,7 +461,8 @@
     "activated": "Activada",
     "closed": "Esta ubicación está inactiva. Su historial se conserva, pero aquí no se pueden crear solicitudes ni órdenes de trabajo nuevas.",
     "notHere": "No se puede registrar nada nuevo en este lugar. Está inactivo, o usted no puede usarlo. Elija otro lugar.",
-    "created": "Creada"
+    "created": "Creada",
+    "copied": "Copiado de otra ubicación"
   },
   "members": {
     "title": "Miembros",
@@ -1541,7 +1554,8 @@
     "commented": "Comentario escrito",
     "escalated": "Escalado",
     "countedBy": "Otros filtros",
-    "dependentAdded": "Se añadió un trabajo para otro equipo"
+    "dependentAdded": "Se añadió un trabajo para otro equipo",
+    "anyType": "Todos los tipos de trabajo"
   },
   "fieldWork": {
     "title": "Mis trabajos",
@@ -1731,7 +1745,8 @@
     "DueToday": "Vencen hoy",
     "WaitingForApproval": "Pendientes de aprobación",
     "Completed": "Completadas",
-    "Cancelled": "Canceladas"
+    "Cancelled": "Canceladas",
+    "Due": "Vencen en el período"
   },
   "period": {
     "today": "Hoy",
@@ -2472,5 +2487,22 @@
     "diagnosisHelp": "Lo que usted encontró, para que el otro equipo pueda empezar.",
     "reasonHelp": "Por qué este trabajo no puede seguir sin él.",
     "mustBeDone": "Este trabajo tiene que terminarse antes"
+  },
+  "workTypeLimits": {
+    "title": "Límites por tipo de trabajo",
+    "help": "Un límite reduce lo que permiten los roles de una persona. Vale para listas, búsqueda, cifras, archivos, PDF y exportación.",
+    "limit": "Límite",
+    "anyLimit": "Con y sin límite",
+    "limited": "Limitado a algunos tipos",
+    "unlimited": "Todos los tipos",
+    "kinds": "Tipos de trabajo",
+    "change": "Cambiar el límite",
+    "changeFor": "Cambiar el límite de {{name}}",
+    "editTitle": "Tipos de trabajo de {{name}}",
+    "editHelp": "Un cronómetro en marcha en un trabajo fuera del límite se detiene.",
+    "all": "Sin límite: todos los tipos de trabajo",
+    "allHelp": "Los tipos nuevos también quedan abiertos para esta persona.",
+    "only": "Solo estos tipos",
+    "missing": "Elija al menos un tipo."
   }
 }

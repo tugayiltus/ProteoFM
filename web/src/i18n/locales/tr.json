@@ -145,7 +145,8 @@
     "procedures": "Prosedürler",
     "forms": "Formlar",
     "findings": "Bulgular",
-    "findingRule": "Bulgu kuralı"
+    "findingRule": "Bulgu kuralı",
+    "workTypeLimits": "İş türü sınırları"
   },
   "home": {
     "title": "Genel bakış",
@@ -199,7 +200,18 @@
     "phoneConfirm": "Numarayı doğrula",
     "phoneChange": "Numarayı değiştir",
     "phoneRemove": "Numarayı kaldır",
-    "phoneRemoveQuestion": "Numara profilinizden silinir."
+    "phoneRemoveQuestion": "Numara profilinizden silinir.",
+    "view": "Tarih görünümü",
+    "viewHelp": "Bu yalnızca sizin gördüğünüzü değiştirir. Termin saatleri aynı kalır.",
+    "viewSaved": "Görünümünüz kaydedildi.",
+    "dateFormat": "Tarih biçimi",
+    "weekStart": "Haftanın ilk günü",
+    "asLanguage": "Dilde alışıldığı gibi",
+    "dateFormats": {
+      "DayMonthYear": "Gün, ay, yıl ({{example}})",
+      "MonthDayYear": "Ay, gün, yıl ({{example}})",
+      "YearMonthDay": "Yıl, ay, gün ({{example}})"
+    }
   },
   "phone": {
     "number": "Telefon numarası",
@@ -445,7 +457,8 @@
     "activated": "Etkinleştirildi",
     "closed": "Bu konum pasif. Geçmişi durur, ama burası için yeni talep veya iş emri açılamaz.",
     "notHere": "Bu yere yeni kayıt açılamaz. Yer pasif, ya da kullanma izniniz yok. Başka bir yer seçin.",
-    "created": "Oluşturuldu"
+    "created": "Oluşturuldu",
+    "copied": "Başka bir yerden kopyalandı"
   },
   "members": {
     "title": "Üyeler",
@@ -1525,7 +1538,8 @@
     "commented": "Yorum yazıldı",
     "escalated": "Yükseltildi",
     "countedBy": "Diğer filtreler",
-    "dependentAdded": "Başka bir ekip için iş eklendi"
+    "dependentAdded": "Başka bir ekip için iş eklendi",
+    "anyType": "Tüm iş türleri"
   },
   "fieldWork": {
     "title": "İşlerim",
@@ -1710,7 +1724,8 @@
     "DueToday": "Bugün bitmesi gereken",
     "WaitingForApproval": "Onay bekleyen",
     "Completed": "Tamamlanan",
-    "Cancelled": "İptal edilen"
+    "Cancelled": "İptal edilen",
+    "Due": "Dönemde bitmesi gereken"
   },
   "period": {
     "today": "Bugün",
@@ -2441,5 +2456,22 @@
     "diagnosisHelp": "Diğer ekibin başlayabilmesi için ne bulduğunuzu yazın.",
     "reasonHelp": "Bu iş onsuz neden ilerleyemiyor?",
     "mustBeDone": "Önce bu işin bitmesi gerekir"
+  },
+  "workTypeLimits": {
+    "title": "İş türü sınırları",
+    "help": "Sınır, kişinin rollerinin izin verdiğini daraltır. Listeler, arama, sayılar, dosyalar, PDF ve dışa aktarım için geçerlidir.",
+    "limit": "Sınır",
+    "anyLimit": "Sınırlı ve sınırsız",
+    "limited": "Bazı türlerle sınırlı",
+    "unlimited": "Tüm türler",
+    "kinds": "İş türleri",
+    "change": "Sınırı değiştir",
+    "changeFor": "Sınırı değiştir: {{name}}",
+    "editTitle": "{{name}} için iş türleri",
+    "editHelp": "Sınırın dışında kalan işte çalışan süre ölçer durur.",
+    "all": "Sınır yok: tüm iş türleri",
+    "allHelp": "Yeni türler de bu kişiye açık olur.",
+    "only": "Yalnızca bu türler",
+    "missing": "En az bir tür seçin."
   }
 }

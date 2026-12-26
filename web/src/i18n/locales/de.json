@@ -145,7 +145,8 @@
     "procedures": "Verfahren",
     "forms": "Formulare",
     "findings": "Feststellungen",
-    "findingRule": "Regel für Feststellungen"
+    "findingRule": "Regel für Feststellungen",
+    "workTypeLimits": "Grenzen nach Arbeitsart"
   },
   "home": {
     "title": "Übersicht",
@@ -199,7 +200,18 @@
     "phoneConfirm": "Nummer bestätigen",
     "phoneChange": "Nummer ändern",
     "phoneRemove": "Nummer entfernen",
-    "phoneRemoveQuestion": "Die Nummer wird aus Ihrem Profil gelöscht."
+    "phoneRemoveQuestion": "Die Nummer wird aus Ihrem Profil gelöscht.",
+    "view": "Datumsansicht",
+    "viewHelp": "Das ändert nur Ihre Ansicht. Fälligkeiten bleiben, wie sie sind.",
+    "viewSaved": "Ihre Ansicht ist gespeichert.",
+    "dateFormat": "Datumsformat",
+    "weekStart": "Erster Tag der Woche",
+    "asLanguage": "Wie in der Sprache üblich",
+    "dateFormats": {
+      "DayMonthYear": "Tag, Monat, Jahr ({{example}})",
+      "MonthDayYear": "Monat, Tag, Jahr ({{example}})",
+      "YearMonthDay": "Jahr, Monat, Tag ({{example}})"
+    }
   },
   "phone": {
     "number": "Telefonnummer",
@@ -445,7 +457,8 @@
     "activated": "Aktiviert",
     "closed": "Dieser Ort ist inaktiv. Sein Verlauf bleibt, aber neue Meldungen oder Arbeitsaufträge sind hier nicht möglich.",
     "notHere": "An diesem Ort kann nichts Neues erfasst werden. Er ist inaktiv, oder Sie dürfen ihn nicht verwenden. Wählen Sie einen anderen Ort.",
-    "created": "Angelegt"
+    "created": "Angelegt",
+    "copied": "Von einem anderen Ort kopiert"
   },
   "members": {
     "title": "Mitglieder",
@@ -1525,7 +1538,8 @@
     "commented": "Kommentar geschrieben",
     "escalated": "Eskaliert",
     "countedBy": "Weitere Filter",
-    "dependentAdded": "Arbeit für ein anderes Team wurde hinzugefügt"
+    "dependentAdded": "Arbeit für ein anderes Team wurde hinzugefügt",
+    "anyType": "Alle Arbeitsarten"
   },
   "fieldWork": {
     "title": "Meine Arbeiten",
@@ -1710,7 +1724,8 @@
     "DueToday": "Heute fällig",
     "WaitingForApproval": "Wartet auf Freigabe",
     "Completed": "Abgeschlossen",
-    "Cancelled": "Storniert"
+    "Cancelled": "Storniert",
+    "Due": "Im Zeitraum fällig"
   },
   "period": {
     "today": "Heute",
@@ -2441,5 +2456,22 @@
     "diagnosisHelp": "Was Sie gefunden haben, damit das andere Team beginnen kann.",
     "reasonHelp": "Warum diese Arbeit ohne sie nicht weitergeht.",
     "mustBeDone": "Diese Arbeit muss zuerst fertig sein"
+  },
+  "workTypeLimits": {
+    "title": "Grenzen nach Arbeitsart",
+    "help": "Eine Grenze engt ein, was die Rollen einer Person erlauben. Sie gilt für Listen, Suche, Zahlen, Dateien, PDF und Export.",
+    "limit": "Grenze",
+    "anyLimit": "Mit und ohne Grenze",
+    "limited": "Auf einige Arten begrenzt",
+    "unlimited": "Alle Arten",
+    "kinds": "Arbeitsarten",
+    "change": "Grenze ändern",
+    "changeFor": "Grenze ändern für {{name}}",
+    "editTitle": "Arbeitsarten von {{name}}",
+    "editHelp": "Eine laufende Zeitmessung an Arbeit außerhalb der Grenze stoppt.",
+    "all": "Keine Grenze: alle Arbeitsarten",
+    "allHelp": "Auch neue Arten sind für diese Person offen.",
+    "only": "Nur diese Arten",
+    "missing": "Wählen Sie mindestens eine Art."
   }
 }

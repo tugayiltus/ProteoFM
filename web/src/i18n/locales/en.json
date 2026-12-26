@@ -145,7 +145,8 @@
     "procedures": "Procedures",
     "forms": "Forms",
     "findings": "Findings",
-    "findingRule": "Rule for findings"
+    "findingRule": "Rule for findings",
+    "workTypeLimits": "Work type limits"
   },
   "home": {
     "title": "Overview",
@@ -199,7 +200,18 @@
     "phoneConfirm": "Confirm the number",
     "phoneChange": "Change the number",
     "phoneRemove": "Remove the number",
-    "phoneRemoveQuestion": "The number is deleted from your profile."
+    "phoneRemoveQuestion": "The number is deleted from your profile.",
+    "view": "Date view",
+    "viewHelp": "This changes only what you see. Due times stay as they are.",
+    "viewSaved": "Your view is saved.",
+    "dateFormat": "Date format",
+    "weekStart": "First day of the week",
+    "asLanguage": "As usual in the language",
+    "dateFormats": {
+      "DayMonthYear": "Day, month, year ({{example}})",
+      "MonthDayYear": "Month, day, year ({{example}})",
+      "YearMonthDay": "Year, month, day ({{example}})"
+    }
   },
   "phone": {
     "number": "Phone number",
@@ -445,7 +457,8 @@
     "activated": "Activated",
     "closed": "This location is inactive. Its history stays, but no new request or work order can be made here.",
     "notHere": "Nothing new can be recorded at this place. It is inactive, or you may not use it. Choose another place.",
-    "created": "Created"
+    "created": "Created",
+    "copied": "Copied from another location"
   },
   "members": {
     "title": "Members",
@@ -1525,7 +1538,8 @@
     "commented": "Comment written",
     "escalated": "Escalated",
     "countedBy": "Also filtered by",
-    "dependentAdded": "Work for another team was added"
+    "dependentAdded": "Work for another team was added",
+    "anyType": "Any work type"
   },
   "fieldWork": {
     "title": "My jobs",
@@ -1710,7 +1724,8 @@
     "DueToday": "Due today",
     "WaitingForApproval": "Waiting for approval",
     "Completed": "Completed",
-    "Cancelled": "Cancelled"
+    "Cancelled": "Cancelled",
+    "Due": "Due in the period"
   },
   "period": {
     "today": "Today",
@@ -2441,5 +2456,22 @@
     "diagnosisHelp": "What you found, so that the other team can begin.",
     "reasonHelp": "Why this work cannot go on without it.",
     "mustBeDone": "This work has to be finished first"
+  },
+  "workTypeLimits": {
+    "title": "Work type limits",
+    "help": "A limit narrows what the roles of a person allow. It holds for lists, search, figures, files, PDF and export.",
+    "limit": "Limit",
+    "anyLimit": "With and without a limit",
+    "limited": "Limited to some types",
+    "unlimited": "All types",
+    "kinds": "Work types",
+    "change": "Change limit",
+    "changeFor": "Change limit for {{name}}",
+    "editTitle": "Work types of {{name}}",
+    "editHelp": "A running timer on work outside the limit stops.",
+    "all": "No limit: all work types",
+    "allHelp": "New types are open to this person too.",
+    "only": "Only these types",
+    "missing": "Choose at least one type."
   }
 }

@@ -24,6 +24,8 @@ export class FakeApi {
       'GET /registration': () => ({ isOpen: false }),
       [`GET /orgs/${NORTH.id}/settings/setup-tour`]: () => ({ isOpen: false, steps: [] }),
       [`GET /orgs/${NORTH.id}/join-links/mail-limit`]: () => ({ isReached: false }),
+      // A person who has chosen nothing sees dates as the language writes them.
+      [`GET /orgs/${NORTH.id}/user-preferences`]: () => ({ dateFormat: 'Language', weekStart: 'Language' }),
       // An installation sends no text messages until its operator turns them on.
       'GET /profile/phone': () => ({ isAvailable: false, number: null, isConfirmed: false }),
       [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: false }),

@@ -32,7 +32,9 @@ export const DRIP: WorkOrderDetails = {
 export const workItem = (one: WorkOrderDetails): WorkOrderItem => ({
   id: one.id, number: one.number, isRequest: one.isRequest, status: one.status, priority: one.priority, title: one.title, place: one.place,
   asset: one.asset, assigneeName: one.assignee?.name ?? null, queueName: one.team?.name ?? one.department?.name ?? null, dueAt: one.dueAt,
-  timeZone: one.timeZone, createdAt: one.createdAt, facilityId: one.facilityId, version: one.version,
+  timeZone: one.timeZone, createdAt: one.createdAt, facilityId: one.facilityId, workType: one.workType, createdByName: one.createdByName,
+  estimateMinutes: one.estimateMinutes, source: null, remainingMinutes: one.dueAt && !['Closed', 'Rejected', 'Cancelled'].includes(one.status) ? 1500 : null,
+  version: one.version,
 });
 
 export const WORK_HISTORY: WorkOrderHistoryItem[] = [

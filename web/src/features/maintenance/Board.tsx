@@ -3,6 +3,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { useFirstDay } from '../../shell/usePreferences';
 import { assetAddress } from '../assets/assets';
 import { weekFrom, weeksOfMonth } from './days';
 import { PeriodState } from './labels';
@@ -69,11 +70,11 @@ export function WeekBoard({ periods, from }: Props) {
   );
 }
 
-/** The weeks of a month, Monday first. */
+/** The weeks of a month. Each one starts with the day that the person has chosen. */
 export function MonthBoard({ periods, from }: Props) {
   const { t } = useTranslation();
   const { weekday, short } = useDayNames();
-  const weeks = weeksOfMonth(from).map((days) => ({ key: days[0] ?? '', days }));
+  const weeks = weeksOfMonth(from, useFirstDay()).map((days) => ({ key: days[0] ?? '', days }));
   const names = weekFrom(weeks[0]?.key ?? from).map(weekday);
   return (
     <Table<(typeof weeks)[number] & Record<string, unknown>>
