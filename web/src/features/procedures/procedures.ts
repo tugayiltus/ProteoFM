@@ -117,8 +117,10 @@ export function useVersions(id: string, page: number) {
 export type ProcedureEntry = Entry & { title: string; number: number };
 
 /** Titles can repeat, so the code stands in front. */
+export const procedureLabel = ({ code, title }: { code: string; title: string }) => `${code} ${title}`;
+
 export const procedureEntry = ({ id, code, title }: { id: string; code: string; title: string }, number: number): ProcedureEntry => (
-  { id, label: `${code} ${title}`, title, number }
+  { id, label: procedureLabel({ code, title }), title, number }
 );
 
 /** All published versions, for a choice between them. */

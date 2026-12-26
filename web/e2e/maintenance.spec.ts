@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { BOOSTER } from '../test/assets';
+import { problem } from '../test/fakeApi';
 import {
-  ACTIVE_PLAN, CONFLICT, DRAFT_PLAN, MOVED_PERIOD, PERIODS, PLANS, REVISION, TERMS,
+  ACTIVE_PLAN, CONFLICT, DRAFT_PLAN, MOVED_PERIOD, PERIODS, PLANS, REVISION, STALE_PLAN, TERMS,
 } from '../test/maintenance';
+import { OLD_ROUND, PUMP_ROUND } from '../test/procedures';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const CALENDAR = '/maintenance/calendar?day=2027-01-20';
@@ -72,6 +74,44 @@ test('a plan with a conflict gets another date, and calendar and list show the s
     await expect(page.getByRole('table', { name: table }).locator(`a[href="${address}"]`)).toHaveCount(1);
     await expectUsable(page);
   }
+});
+
+test('an archived procedure is told at its field and replaced with the keyboard only', async ({ page }) => {
+  const one = `${PLANS}/${STALE_PLAN.id}`;
+  const change = `PUT ${one}`;
+  const current = { id: PUMP_ROUND.id, code: PUMP_ROUND.code, title: PUMP_ROUND.title };
+  let plan = STALE_PLAN;
+  const api = server().on({
+    [`GET ${one}`]: () => plan,
+    [change]: (body) => {
+      const { terms } = body as { terms: typeof TERMS };
+      if (terms.procedureId !== PUMP_ROUND.id) {
+        return problem(422, 'work_order.wrong_target', { errors: { procedureId: ['not_supported'] } });
+      }
+
+      const draft = { ...REVISION, number: 2, terms, procedure: current, publishedAt: null };
+      plan = { ...STALE_PLAN, version: 2, draft, revisions: [draft] };
+      return plan;
+    },
+  });
+  await open(page, `/maintenance/plans/${STALE_PLAN.id}/edit`, api);
+  await press(page, page.getByRole('button', { name: 'Save as draft' }));
+  const old = page.getByRole('button', { name: /OLD-1 Old round/ });
+  await expect(old).toHaveAccessibleDescription(/This procedure cannot be used any more/);
+  await expectUsable(page);
+
+  await old.focus();
+  await page.keyboard.press('Delete');
+  await expect(page.getByRole('combobox', { name: /^Procedure/ })).toBeFocused();
+  await page.keyboard.type('PMP');
+  await expect(page.getByRole('option', { name: 'PMP-1 Pump round' })).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: /PMP-1 Pump round/ })).toBeVisible();
+  await press(page, page.getByRole('button', { name: 'Save as draft' }));
+  await expect(page.getByRole('link', { name: 'PMP-1 Pump round' })).toHaveAttribute('href', `/procedures/${PUMP_ROUND.id}`);
+  await expectUsable(page);
+  expect(api.sent(change)).toMatchObject([{ terms: { procedureId: OLD_ROUND.id } }, { terms: { procedureId: PUMP_ROUND.id } }]);
 });
 
 test('a period is moved with the keyboard only and shows its first target', async ({ page }) => {
