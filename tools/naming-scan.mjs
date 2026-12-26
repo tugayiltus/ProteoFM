@@ -18,7 +18,6 @@ export const exceptions = [
   { files: ['web/src/oldAddresses.ts'], frees: 'all', oldAddresses: true, reason: 'The table of old addresses.' },
   { files: ['web/src/routes.test.tsx', 'tools/naming-scan.test.mjs', 'tools/test-deployment.sh'], frees: 'texts', oldAddresses: true, reason: 'Tests of the old addresses and of this scan.' },
   { files: ['tools/naming-scan.mjs'], frees: 'all', reason: 'The list of Turkish words.' },
-  { files: ['docs/adr/0028-*.md'], frees: 'none', oldAddresses: true, reason: 'Explains the old addresses with examples.' },
   { files: ['web/src/i18n/locales/*.json', 'branding/brand.json'], frees: 'values', reason: 'Texts of the interface and of the brand.' },
   { files: ['src/ProteoFM.Modules/**/*-{texts,mails,pdf}.json'], frees: 'values', reason: 'Texts of mails, reports, imports and PDF files.' },
   { files: ['docs/user-guides/{tr,de,fr,es}/**'], frees: 'all', reason: 'Guides in the language of the reader.' },
