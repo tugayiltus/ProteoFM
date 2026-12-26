@@ -60,6 +60,15 @@ public sealed class HeldOrganization : IAsyncDisposable
         await transaction.CommitAsync(Token);
     }
 
+    /// <summary>Waits until a request is blocked, changes something else and then lets the request go on.</summary>
+    public async Task ChangeWhenBlockedAsync(string change, params object[] values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        await WaitForBlockedRequestAsync();
+        await ExecuteAsync(change, values);
+        await transaction.CommitAsync(Token);
+    }
+
     /// <summary>Waits until a request is blocked, takes every role from the person and lets the request go on.</summary>
     public async Task EndRolesAsync(string email)
     {

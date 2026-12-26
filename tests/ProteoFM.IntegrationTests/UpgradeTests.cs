@@ -41,6 +41,10 @@ public sealed class UpgradeTests(DatabaseFixture database)
     public Task ThePersonalDataMigrationLeavesNothingBehindAndRunsAgain() =>
         GoForthAndBackAsync("Integrity", "PersonalData");
 
+    [Fact]
+    public Task TheTrialMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("MaintenancePlans", "TrialPeriods");
+
     private async Task GoForthAndBackAsync(string earlier, string migration)
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

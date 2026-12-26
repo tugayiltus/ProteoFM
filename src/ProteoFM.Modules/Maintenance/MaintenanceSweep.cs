@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Trials;
 
 namespace ProteoFM.Modules.Maintenance;
 
@@ -51,18 +52,24 @@ public sealed partial class MaintenanceSweep(
             .Select(row => new DuePlan(row.TenantId, row.Id)).ToListAsync(cancellationToken);
     }
 
-    /// <returns>False when another worker or a person was faster.</returns>
+    /// <returns>False when another worker or a person was faster, or when the trial is over and nothing changes.</returns>
     private async Task<bool> SettleAsync(DuePlan due, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var context = services.GetRequiredService<ProteoDbContext>();
         var settlement = services.GetRequiredService<MaintenanceSettlement>();
+        var gate = services.GetRequiredService<TrialGate>();
         var now = clock.GetUtcNow();
         return await services.GetRequiredService<ITenantSession>().ExecuteAsync(
             new TenantScope(due.TenantId, null),
             async token =>
             {
+                if (!await gate.MayWriteAsync(token))
+                {
+                    return false;
+                }
+
                 var plans = await context.MaintenancePlans.FromSql(
                     $"""
                     SELECT * FROM org.maintenance_plans WHERE id = {due.Id} AND next_at <= {now}

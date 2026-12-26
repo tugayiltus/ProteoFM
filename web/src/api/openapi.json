@@ -3168,6 +3168,128 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/entitlement": {
+      "get": {
+        "tags": [
+          "TrialEndpoints"
+        ],
+        "operationId": "GetEntitlement",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entitlement"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/trials": {
+      "post": {
+        "tags": [
+          "TrialEndpoints"
+        ],
+        "operationId": "StartTrial",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entitlement"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/samples": {
+      "post": {
+        "tags": [
+          "TrialEndpoints"
+        ],
+        "operationId": "AddSamples",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleSummary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "TrialEndpoints"
+        ],
+        "operationId": "RemoveSamples",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleRemoval"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/locations": {
       "get": {
         "tags": [
@@ -13356,6 +13478,56 @@
           }
         }
       },
+      "Entitlement": {
+        "required": [
+          "state",
+          "startedAt",
+          "endsAt",
+          "dataKeptUntil",
+          "canWrite",
+          "administration"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/TrialState"
+          },
+          "startedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "dataKeptUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "administration": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TrialAdministration"
+              }
+            ]
+          }
+        }
+      },
       "EscalationItem": {
         "required": [
           "id",
@@ -18583,6 +18755,89 @@
           }
         }
       },
+      "SampleItem": {
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SampleKind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SampleKind": {
+        "enum": [
+          "WorkOrder",
+          "Asset",
+          "Location",
+          "AssetCategory",
+          "Facility"
+        ]
+      },
+      "SampleRemoval": {
+        "required": [
+          "removed",
+          "kept"
+        ],
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kept": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SampleItem"
+            }
+          }
+        }
+      },
+      "SampleSummary": {
+        "required": [
+          "id",
+          "createdAt",
+          "facilityId",
+          "records",
+          "withRecordedTime"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "records": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "withRecordedTime": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "SetDomainRequest": {
         "required": [
           "isDefault"
@@ -18952,6 +19207,53 @@
             "type": "boolean"
           }
         }
+      },
+      "TrialAdministration": {
+        "required": [
+          "canStart",
+          "trialDays",
+          "contactUrl",
+          "canAddSamples",
+          "samples"
+        ],
+        "type": "object",
+        "properties": {
+          "canStart": {
+            "type": "boolean"
+          },
+          "trialDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contactUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "canAddSamples": {
+            "type": "boolean"
+          },
+          "samples": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSummary"
+              }
+            ]
+          }
+        }
+      },
+      "TrialState": {
+        "enum": [
+          "NotOffered",
+          "Available",
+          "Running",
+          "Ended",
+          "Continued"
+        ]
       },
       "UnreadCount": {
         "required": [
@@ -20244,6 +20546,9 @@
     },
     {
       "name": "FileEndpoints"
+    },
+    {
+      "name": "TrialEndpoints"
     },
     {
       "name": "LocationEndpoints"

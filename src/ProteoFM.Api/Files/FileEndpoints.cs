@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Platform;
 
@@ -30,7 +31,7 @@ internal static class FileEndpoints
             .Produces<Stream>(StatusCodes.Status200OK, AnyType);
         files.MapGet("/thumbnail", ReadThumbnailAsync).WithName("GetFileThumbnail")
             .Produces<Stream>(StatusCodes.Status200OK, AnyType);
-        files.MapDelete("", DeleteAsync).WithName("DeleteFile");
+        files.MapDelete("", DeleteAsync).WithName("DeleteFile").AllowAfterTrial();
         organization.MapPost("/settings/logo", UploadLogoAsync).WithName("UploadOrganizationLogo")
             .Accepts<Stream>(EveryType);
         organization.MapGet("/settings/logo", ReadLogoAsync).WithName("GetOrganizationLogo")

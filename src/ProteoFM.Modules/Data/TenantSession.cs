@@ -8,6 +8,13 @@ public interface ITenantSession
     Task<T> ExecuteAsync<T>(
         TenantScope scope, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Like <see cref="ExecuteAsync"/>, and work of the same person in the same organization that starts meanwhile
+    /// joins the transaction. All of it is stored, or nothing.
+    /// </summary>
+    Task<T> ExecuteTogetherAsync<T>(
+        TenantScope scope, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken);
+
     /// <summary>Continues the running transaction in another organization of the same person.</summary>
     Task MoveToAsync(Guid tenantId, CancellationToken cancellationToken);
 
@@ -53,11 +60,18 @@ public sealed class LookupKey
 
 public sealed class TenantSession(ProteoDbContext context, TenantContext current) : ITenantSession
 {
+    private bool takesOthersIn;
+
     public async Task<T> ExecuteAsync<T>(
         TenantScope scope, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(work);
+        if (takesOthersIn && current.Current == scope)
+        {
+            return await work(cancellationToken);
+        }
+
         if (current.Current is not null)
         {
             throw new InvalidOperationException("A tenant session is already open in this scope.");
@@ -76,6 +90,21 @@ public sealed class TenantSession(ProteoDbContext context, TenantContext current
             current.Current = null;
         }
     }
+
+    public Task<T> ExecuteTogetherAsync<T>(
+        TenantScope scope, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken) =>
+        ExecuteAsync(scope, async token =>
+        {
+            takesOthersIn = true;
+            try
+            {
+                return await work(token);
+            }
+            finally
+            {
+                takesOthersIn = false;
+            }
+        }, cancellationToken);
 
     public Task MoveToAsync(Guid tenantId, CancellationToken cancellationToken)
     {

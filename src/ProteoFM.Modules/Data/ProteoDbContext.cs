@@ -15,6 +15,7 @@ using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Data;
@@ -112,6 +113,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<OnboardingAttempt> OnboardingAttempts => Set<OnboardingAttempt>();
 
+    public DbSet<TrialPeriod> TrialPeriods => Set<TrialPeriod>();
+
+    public DbSet<SampleSet> SampleSets => Set<SampleSet>();
+
     public DbSet<JoinRequest> JoinRequests => Set<JoinRequest>();
 
     public DbSet<PersonalDataRequest> PersonalDataRequests => Set<PersonalDataRequest>();
@@ -157,6 +162,21 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     private Guid? TenantId => tenant.Current?.TenantId;
 
+    /// <summary>Marks new records while samples are added. No other code sets the mark.</summary>
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        if (tenant.SampleSetId is { } samples)
+        {
+            foreach (var entry in ChangeTracker.Entries<ISampleMarked>().Where(row => row.State is EntityState.Added))
+            {
+                entry.Property(nameof(ISampleMarked.SampleSetId)).CurrentValue = samples;
+            }
+        }
+
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -182,6 +202,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<JoinProof>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PhoneCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<OnboardingAttempt>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<TrialPeriod>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SampleSet>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PersonalDataRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);

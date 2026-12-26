@@ -13,4 +13,7 @@ public sealed record TenantScope(Guid TenantId, Guid? UserId);
 public sealed class TenantContext
 {
     public TenantScope? Current { get; internal set; }
+
+    /// <summary>The samples that new records belong to. Null marks nothing.</summary>
+    internal Guid? SampleSetId { get; set; }
 }
