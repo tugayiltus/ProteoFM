@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Locations;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Platform;
@@ -15,11 +16,11 @@ internal static class JoinEndpoints
         links.MapGet("", ListLinksAsync).WithName("ListJoinLinks");
         links.MapGet("/mail-limit", ReadMailLimitAsync).WithName("GetJoinMailLimit");
         links.MapPost("", CreateLinkAsync).WithName("CreateJoinLink");
-        links.MapPost("/{id:guid}/revoke", RevokeLinkAsync).WithName("RevokeJoinLink");
+        links.MapPost("/{id:guid}/revoke", RevokeLinkAsync).WithName("RevokeJoinLink").AllowAfterTrial();
         var requests = organization.MapGroup("/join-requests");
         requests.MapGet("", ListRequestsAsync).WithName("ListJoinRequests");
         requests.MapPost("/{id:guid}/approve", ApproveAsync).WithName("ApproveJoinRequest");
-        requests.MapPost("/{id:guid}/reject", RejectAsync).WithName("RejectJoinRequest");
+        requests.MapPost("/{id:guid}/reject", RejectAsync).WithName("RejectJoinRequest").AllowAfterTrial();
     }
 
     public static void MapJoining(this IEndpointRouteBuilder routes)

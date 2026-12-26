@@ -10,12 +10,21 @@ namespace ProteoFM.Modules.Sla;
 /// Keeps the period of a piece of work in step with its state. The caller has locked the work and saves both together.
 /// </summary>
 public sealed class SlaClock(
-    ProteoDbContext context, EventRecorder events, Notifier notifier, TimeProvider clock)
+    ProteoDbContext context, TenantContext tenant, EventRecorder events, Notifier notifier, TimeProvider clock)
 {
-    /// <summary>Begins the clock. Without a published policy the work has no targets, also not later.</summary>
+    /// <summary>
+    /// Begins the clock. Without a published policy the work has no targets, also not later. A sample has none either:
+    /// nobody promised anything about it (ADR-0039).
+    /// </summary>
     public async Task StartAsync(WorkOrder work, bool isReopened, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(work);
+        // A new sample gets its mark only when it is saved.
+        if (work.SampleSetId is not null || tenant.SampleSetId is not null)
+        {
+            return;
+        }
+
         var policy = await context.SlaPolicies.AsNoTracking()
             .Where(row => row.PublishedAt != null && (row.FacilityId == work.FacilityId || row.FacilityId == null))
             .OrderBy(row => row.FacilityId == null).ThenByDescending(row => row.Number)
@@ -60,7 +69,7 @@ public sealed class SlaClock(
     }
 
     /// <summary>Records and tells every level whose time has come, also those that were missed while no worker ran.</summary>
-    /// <returns>False when there was none.</returns>
+    /// <returns>False when nothing changed.</returns>
     public async Task<bool> EscalateAsync(WorkOrder work, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(work);
@@ -68,6 +77,12 @@ public sealed class SlaClock(
         if (await FindAsync(work, cancellationToken) is not var (period, policy, calendar))
         {
             return false;
+        }
+
+        if (work.SampleSetId is not null)
+        {
+            period.NextEscalationAt = null;
+            return true;
         }
 
         var before = period.EscalatedLevel;

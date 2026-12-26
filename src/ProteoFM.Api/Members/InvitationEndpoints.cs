@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Locations;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Platform;
@@ -18,7 +19,7 @@ internal static class InvitationEndpoints
         invitations.MapGet("", ListAsync).WithName("ListInvitations");
         invitations.MapGet("/options", ReadOptionsAsync).WithName("GetInvitationOptions");
         invitations.MapPost("", CreateAsync).WithName("CreateInvitation");
-        invitations.MapPost("/{id:guid}/revoke", RevokeAsync).WithName("RevokeInvitation");
+        invitations.MapPost("/{id:guid}/revoke", RevokeAsync).WithName("RevokeInvitation").AllowAfterTrial();
         invitations.MapPost("/{id:guid}/resend", ResendAsync).WithName("ResendInvitation");
     }
 

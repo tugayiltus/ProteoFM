@@ -1,10 +1,11 @@
 using System.Globalization;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Trials;
 
 namespace ProteoFM.Modules.WorkOrders;
 
 /// <summary>A request of the portal or a piece of work. An approved request stays the same record.</summary>
-public sealed class WorkOrder : ITenantOwned
+public sealed class WorkOrder : ITenantOwned, ISampleMarked
 {
     /// <summary>What the audit log calls it.</summary>
     public const string Subject = "work_order";
@@ -110,6 +111,9 @@ public sealed class WorkOrder : ITenantOwned
 
     /// <summary>Set exactly while the work is closed.</summary>
     public DateTimeOffset? ClosedAt { get; set; }
+
+    /// <inheritdoc />
+    public Guid? SampleSetId { get; init; }
 
     public int Version { get; set; } = 1;
 }

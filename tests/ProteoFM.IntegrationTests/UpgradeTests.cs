@@ -42,8 +42,12 @@ public sealed class UpgradeTests(DatabaseFixture database)
         GoForthAndBackAsync("Integrity", "PersonalData");
 
     [Fact]
+    public Task TheTrialMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("MaintenancePlans", "TrialPeriods");
+
+    [Fact]
     public Task TheLocationLabelsMigrationLeavesNothingBehindAndRunsAgain() =>
-        GoForthAndBackAsync("MaintenancePlans", "LocationLabels");
+        GoForthAndBackAsync("TrialPeriods", "LocationLabels");
 
     [Fact]
     public async Task TheWayBackStopsWhileALocationHasFiles()
@@ -68,12 +72,12 @@ public sealed class UpgradeTests(DatabaseFixture database)
         var before = await DescribeAsync(connection);
 
         var refused = await Assert.ThrowsAsync<PostgresException>(
-            () => context.Database.MigrateAsync("MaintenancePlans", Token));
+            () => context.Database.MigrateAsync("TrialPeriods", Token));
 
         Assert.Contains("files of locations", refused.MessageText, StringComparison.Ordinal);
         Assert.Equal(before, await DescribeAsync(connection));
         await ExecuteAsync(connection, "DELETE FROM org.files");
-        await context.Database.MigrateAsync("MaintenancePlans", Token);
+        await context.Database.MigrateAsync("TrialPeriods", Token);
         Assert.NotEqual(before, await DescribeAsync(connection));
     }
 

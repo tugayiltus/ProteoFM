@@ -19,6 +19,7 @@ using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Data;
@@ -81,6 +82,7 @@ internal sealed class FacilityConfiguration : IEntityTypeConfiguration<Facility>
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Code }).IsUnique();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasSampleMark();
     }
 }
 
@@ -107,6 +109,7 @@ internal sealed class LocationConfiguration : IEntityTypeConfiguration<Location>
         builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.ParentId })
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasSampleMark();
     }
 }
 
@@ -205,6 +208,7 @@ internal sealed class AssetCategoryConfiguration : IEntityTypeConfiguration<Asse
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Code }).IsUnique();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasSampleMark();
     }
 }
 
@@ -273,6 +277,7 @@ internal sealed class AssetConfiguration : IEntityTypeConfiguration<Asset>
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.InspectorId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasSampleMark();
     }
 }
 
@@ -1187,6 +1192,7 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Department>().WithMany().HasForeignKey(row => new { row.TenantId, row.DepartmentId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasSampleMark();
     }
 }
 
@@ -1304,4 +1310,37 @@ internal static class JsonColumns
                 (left, right) => JsonSerializer.Serialize(left, Names) == JsonSerializer.Serialize(right, Names),
                 rows => JsonSerializer.Serialize(rows, Names).GetHashCode(StringComparison.Ordinal),
                 rows => rows.ToList()));
+}
+
+internal sealed class TrialConfiguration : IEntityTypeConfiguration<TrialPeriod>, IEntityTypeConfiguration<SampleSet>
+{
+    public void Configure(EntityTypeBuilder<TrialPeriod> builder)
+    {
+        builder.ToTable("trial_periods", Schemas.Identity, table =>
+            table.HasCheckConstraint("ck_trial_periods_end", "ends_at > started_at AND data_kept_until >= ends_at"));
+
+        // One trial for each organization, also when two requests arrive together.
+        builder.HasIndex(row => row.TenantId).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    public void Configure(EntityTypeBuilder<SampleSet> builder)
+    {
+        builder.ToTable("sample_sets", Schemas.Identity);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.HasIndex(row => row.TenantId).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal static class SampleMarks
+{
+    /// <summary>Real records have no mark, so the index holds the samples only.</summary>
+    public static void HasSampleMark<T>(this EntityTypeBuilder<T> builder)
+        where T : class, ITenantOwned, ISampleMarked
+    {
+        builder.HasIndex(row => new { row.TenantId, row.SampleSetId }).HasFilter("sample_set_id IS NOT NULL");
+        builder.HasOne<SampleSet>().WithMany().HasForeignKey(row => new { row.TenantId, row.SampleSetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+    }
 }

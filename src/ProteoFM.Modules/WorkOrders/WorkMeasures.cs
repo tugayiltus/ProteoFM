@@ -56,9 +56,11 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
         return period is null ? counted : await DuringAsync(counted, measure, period, cancellationToken);
     }
 
-    /// <summary>A request that was rejected, or withdrawn before anybody approved it, never was work.</summary>
+    /// <summary>
+    /// A request that was rejected, or withdrawn before anybody approved it, never was work. Neither is a sample.
+    /// </summary>
     internal static IQueryable<WorkOrder> Worked(IQueryable<WorkOrder> rows) => rows.Where(row =>
-        row.Status != WorkOrderStatus.Rejected
+        row.SampleSetId == null && row.Status != WorkOrderStatus.Rejected
         && (row.Status != WorkOrderStatus.Cancelled || !row.IsRequest || row.DecidedAt != null));
 
     /// <summary>The first moment of a period and the first one after it, for each facility.</summary>

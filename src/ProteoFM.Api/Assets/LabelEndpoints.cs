@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Assets;
 
 namespace ProteoFM.Api.Assets;
@@ -23,7 +24,7 @@ internal static class LabelEndpoints
             .WithName("GetCurrentLocationLabel");
         organization.MapGet("/locations/{id:guid}/labels/current/svg", DrawCurrentOfLocationAsync)
             .WithName("GetCurrentLocationLabelSvg").Produces<string>(contentType: Svg);
-        organization.MapPost("/labels/{id:guid}/revoke", RevokeAsync).WithName("RevokeLabel");
+        organization.MapPost("/labels/{id:guid}/revoke", RevokeAsync).WithName("RevokeLabel").AllowAfterTrial();
     }
 
     private static string Root(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}";

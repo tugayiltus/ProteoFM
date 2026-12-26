@@ -50,6 +50,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     [
         "identity.phone_codes.proof_id", // The proof is deleted earlier. It is only compared.
         "identity.phone_codes.subject_id", // A person, or a hash of the address of a guest. It is only compared.
+        "identity.sample_sets.created_by", // History. It outlives the person.
+        "identity.trial_periods.started_by", // History. It outlives the person.
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.
@@ -160,6 +162,15 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY worker_member_users ON identity.users FOR SELECT TO proteofm_worker USING (EXISTS (SELECT 1
             FROM identity.memberships m WHERE m.user_id = users.id AND m.tenant_id =
             platform.current_tenant_id()));
+        CREATE POLICY only_samples_go ON org.asset_categories AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (sample_set_id IS NOT NULL);
+        CREATE POLICY only_samples_go ON org.assets AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (sample_set_id IS NOT NULL);
+        CREATE POLICY only_samples_go ON org.escalations AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = escalations.tenant_id
+                AND w.id = escalations.work_order_id AND w.sample_set_id IS NOT NULL));
+        CREATE POLICY only_samples_go ON org.facilities AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (sample_set_id IS NOT NULL);
         CREATE POLICY worker_deletions ON org.file_deletions FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL);
         CREATE POLICY new_files_wait ON org.files AS RESTRICTIVE FOR INSERT TO proteofm_api WITH CHECK
@@ -168,6 +179,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
         CREATE POLICY worker_open_imports ON org.import_batches FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND status IN ('Ready', 'Blocked'));
+        CREATE POLICY only_samples_go ON org.locations AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (sample_set_id IS NOT NULL);
         CREATE POLICY only_drafts_change ON org.maintenance_plan_revisions AS RESTRICTIVE FOR UPDATE USING
             (published_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_due ON org.maintenance_plans FOR SELECT TO proteofm_worker USING
@@ -182,6 +195,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             user_id = platform.current_user_id());
         CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker USING (tenant_id =
             platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_samples_go ON org.sla_periods AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = sla_periods.tenant_id
+                AND w.id = sla_periods.work_order_id AND w.sample_set_id IS NOT NULL));
         CREATE POLICY only_open_periods_change ON org.sla_periods AS RESTRICTIVE FOR UPDATE USING (ended_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY worker_escalations ON org.sla_periods FOR SELECT TO proteofm_worker USING
@@ -211,6 +227,11 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY owner_tenants ON platform.tenants FOR SELECT TO proteofm_owner USING (true);
         CREATE POLICY tenant_by_slug ON platform.tenants FOR SELECT USING (slug =
             nullif(current_setting('app.tenant_slug', true), ''));
+        CREATE POLICY only_samples_go ON org.time_entries AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = time_entries.tenant_id
+                AND w.id = time_entries.work_order_id AND w.sample_set_id IS NOT NULL));
+        CREATE POLICY only_samples_go ON org.work_orders AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (sample_set_id IS NOT NULL);
         """;
 
     private TestOrganization own = null!;
