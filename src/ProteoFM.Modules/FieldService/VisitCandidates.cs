@@ -39,7 +39,7 @@ public sealed class VisitCandidates(
             var work = await works.FindAsync(grants, active.UserId, workOrderId, token);
             ScheduleReader.RequireFacility(grants, work.FacilityId);
             var length = minutes ?? work.EstimateMinutes
-                ?? throw ScheduleRefusals.Refuse(ScheduleRefusals.EstimateMissing);
+                ?? throw new RejectedException(RejectionKind.Mismatch, ScheduleRefusals.EstimateMissing);
             if (length is < 1 or > BookingRules.LongestBooking)
             {
                 throw FieldChecks.NotSupported("minutes");

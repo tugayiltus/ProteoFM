@@ -139,7 +139,7 @@ public sealed class FieldDayTests(DatabaseFixture database) : FieldServiceTestBa
         Assert.Equal([able.Member], (await CandidatesAsync(call)).Select(MemberOf));
         Assert.Equal(["minutes"], (await Planner.GetAsync($"work-orders/{call}/visit-candidates?minutes=0")).Fields);
         Assert.Equal(
-            Refused("schedule.estimate_missing"),
+            (HttpStatusCode.UnprocessableEntity, "schedule.estimate_missing"),
             (await Planner.GetAsync($"work-orders/{await AddWorkAsync(minutes: null)}/visit-candidates")).Refusal);
     }
 
