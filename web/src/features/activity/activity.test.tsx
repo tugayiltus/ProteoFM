@@ -46,6 +46,8 @@ test.each([
   ['work_order.recurrence_stopped', 'Repetition stopped'],
   ['work_order.recurrence_ended', 'Repetition ended'],
   ['work_order.recurred', 'Made by a repetition'],
+  ['work_order.procedure_changed', 'Procedure changed'],
+  ['work_order.template_applied', 'Template applied'],
   ['work_order.planned', 'Made by a maintenance plan'],
   ['work_order.rescheduled', 'Target moved with the maintenance plan'],
   ['work_order.escalated', 'Escalated'],

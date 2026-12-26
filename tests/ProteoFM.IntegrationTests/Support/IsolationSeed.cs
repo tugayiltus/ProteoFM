@@ -75,7 +75,15 @@ internal static class IsolationSeed
             INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
                 is_active, created_at, version)
             SELECT $1, gen_random_uuid(), 'T', 'T', 'D', id, 'Low', true, now(), 1
-            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'),
+            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id),
+        opened AS (
+            INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
+                is_active, created_at, version)
+            SELECT $1, gen_random_uuid(), 'O', 'O', 'D', id, 'Low', true, now(), 1
+            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id),
+        follow_up AS (
+            INSERT INTO org.work_order_template_follow_ups (tenant_id, template_id, field_id, opens_template_id)
+            SELECT $1, template.id, gen_random_uuid(), opened.id FROM template, opened),
         procedure AS (
             INSERT INTO org.procedures (tenant_id, id, code, title, description, draft, is_active, created_at, version)
             VALUES ($1, gen_random_uuid(), 'P', 'P', 'D', '{"format":1,"sections":[]}', true, now(), 1)

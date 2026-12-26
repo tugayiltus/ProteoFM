@@ -61,6 +61,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkOrderTemplate> WorkOrderTemplates => Set<WorkOrderTemplate>();
 
+    public DbSet<TemplateFollowUp> TemplateFollowUps => Set<TemplateFollowUp>();
+
     public DbSet<Procedure> Procedures => Set<Procedure>();
 
     public DbSet<PublishedProcedure> PublishedProcedures => Set<PublishedProcedure>();
@@ -221,6 +223,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<MaintenanceMove>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<TemplateFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Procedure>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PublishedProcedure>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ProcedureFile>().HasQueryFilter(row => row.TenantId == TenantId);

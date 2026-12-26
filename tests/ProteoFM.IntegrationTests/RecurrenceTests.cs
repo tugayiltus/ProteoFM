@@ -595,6 +595,35 @@ public sealed class RecurrenceTests(DatabaseFixture database) : IAsyncLifetime
             "SELECT count(*) FROM org.sla_periods WHERE work_order_id = $1 AND resolution_due_at IS NOT NULL", made));
     }
 
+    /// <summary>Repeated work is new work, so it asks the newest questions. The source keeps its own.</summary>
+    [Fact]
+    public async Task RepeatedWorkTakesTheNewestVersionOfTheProcedureEvenWhenThatIsArchived()
+    {
+        const string AddVersion =
+            "INSERT INTO org.procedure_versions (tenant_id, id, procedure_id, number, title, description, definition, "
+            + "published_at) VALUES ($1, gen_random_uuid(), $2, $3, 'Check', 'D', '{\"format\":1,\"sections\":[]}', now())";
+        var procedure = (await admin.PostAsync("procedures", new { code = "P", title = "Check" })).Id;
+        await organization.ExecuteAsync(AddVersion, organization.Id, procedure, 1);
+        var source = await CreateAsync();
+        var bound = await admin.PutAsync(
+            $"work-orders/{source}/procedure", new { version = 1, procedure = new { procedureId = procedure } });
+        Assert.Equal(HttpStatusCode.OK, bound.Status);
+        await SetAsync(source, ByCalendar());
+        await organization.ExecuteAsync(AddVersion, organization.Id, procedure, 2);
+        Assert.Equal(
+            HttpStatusCode.OK, (await admin.PostAsync($"procedures/{procedure}/archive", new { version = 1 })).Status);
+
+        await GoToAsync(Today.AddDays(1).AddMinutes(Morning));
+        await SweepAsync();
+
+        var made = Assert.Single(await MadeFromAsync(source));
+        Assert.Equal(2, await NumberAsync(made));
+        Assert.Equal(1, await NumberAsync(source));
+
+        async Task<int> NumberAsync(Guid id) =>
+            (await admin.ReadAsync($"work-orders/{id}")).GetProperty("procedure").GetProperty("number").GetInt32();
+    }
+
     [Fact]
     public async Task TheWorkerSeesOnlyWaitingRulesOfOtherOrganizations()
     {

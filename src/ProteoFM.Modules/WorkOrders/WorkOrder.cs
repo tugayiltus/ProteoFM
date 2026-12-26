@@ -28,6 +28,12 @@ public sealed class WorkOrder : ITenantOwned
     /// <summary>The source, when a rule made this work.</summary>
     public Guid? RecursFromId { get; init; }
 
+    /// <summary>The template that filled the work. Its links say what opens after a failed step.</summary>
+    public Guid? TemplateId { get; set; }
+
+    /// <summary>The published version whose questions the work asks. A newer version does not change it.</summary>
+    public Guid? ProcedureVersionId { get; set; }
+
     public required WorkOrderStatus Status { get; set; }
 
     public required Guid FacilityId { get; init; }

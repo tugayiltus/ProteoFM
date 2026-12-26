@@ -240,6 +240,10 @@ public static class ModuleServices
             .AddScoped<CommentService>()
             .AddScoped<NotificationService>()
             .AddScoped<TemplateService>()
+            .AddScoped<TemplateRules>()
+            .AddScoped<TemplateFilling>()
+            .AddScoped<ProcedureVersions>()
+            .AddScoped<ProcedureBinding>()
             .AddScoped<ProcedureService>()
             .AddScoped<AssetReader>()
             .AddScoped<AssetService>()
@@ -302,6 +306,7 @@ public static class ModuleServices
             .AddScoped<AssignmentRules>()
             .AddScoped<WorkMeasures>()
             .AddScoped<WorkOrderReader>()
+            .AddScoped<ProcedureVersions>()
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();

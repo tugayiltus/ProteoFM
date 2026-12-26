@@ -123,7 +123,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
 | `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
-| `procedure.archived` | 409 | This procedure is archived. Bring it back first. | An archived procedure is changed or published. It can still be read and copied. |
+| `work_order_template.circle` | 409 | These templates would open each other in a circle. Choose another one. | A template would open itself, directly or over others. Inactive templates count too. |
+| `work_order.template_overwrites` | 409 | The template would replace values of this work. Check them and confirm. | A template fills work that has other values, and nobody confirmed it. `errors` names the fields. Nothing is changed. |
+| `procedure.archived` | 409 | This procedure is archived. Bring it back first. | An archived procedure is changed, published or bound to work. It can still be read and copied. |
 | `procedure.code_taken` | 409 | This code is already in use. | A code is unique among the procedures, also the archived ones. |
 | `procedure.file_in_use` | 409 | This file is in use in the draft or in a published version. | Only a file that neither the draft nor a version names can be deleted from a procedure. |
 | `procedure.has_faults` | 409 | This draft cannot be used yet. Correct the marked faults first. | A draft with faults is published or previewed. The draft names each fault in `faults`. |

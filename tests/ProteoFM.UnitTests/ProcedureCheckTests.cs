@@ -231,7 +231,8 @@ public sealed class ProcedureCheckTests
     [Theory]
     [InlineData("https://example.test")]
     [InlineData("HTTPS://example.test:8443/manual/4?page=2#filter")]
-    [InlineData("https://example.test/şema")]
+    [InlineData("https://example.test/%C5%9Fema")]
+    [InlineData("https://xn--ema-1va.test/a?b=c@d#e")]
     public void AStepCanNameAPageWithHttps(string address) => Assert.Empty(Kinds(Text(1) with { WebAddress = address }));
 
     [Theory]
@@ -252,6 +253,12 @@ public sealed class ProcedureCheckTests
     [InlineData("https://example.test/a b")]
     [InlineData("https://example.test/a\nb")]
     [InlineData("https://example.test/\u202Efdp.exe")]
+    [InlineData("https://@example.test/")]
+    [InlineData("https://example.test\u2044login.other.test/")]
+    [InlineData("https://ex\u0430mple.test/")]
+    [InlineData("https://example.test/\u3164")]
+    [InlineData("https://example.test/\U000E0041")]
+    [InlineData("https://example.test/şema")]
     public void AnyOtherAddressIsRefused(string address) =>
         Assert.Equal([ProcedureFaultKind.WrongAddress], Kinds(Text(1) with { WebAddress = address }));
 
