@@ -7,7 +7,7 @@ import { answered, DRY, evidence, INSPECTIONS, inspectionServer, LEAKING, OPEN, 
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { LEAKS } from '../../../test/procedures';
-import type { Schemas } from '../../api/client';
+import type { Answer } from '../procedures/answers';
 
 // jsdom has no canvas. How the pictures look is tested in the browser.
 vi.mock('../evidence/signaturePicture', () => ({
@@ -174,7 +174,7 @@ test('whoever does not give the position goes on with a reason', async () => {
 });
 
 test('an answer that was saved does not count on while the reason why it does not apply is missing', async () => {
-  const given: Schemas['ProcedureAnswer'] = { type: 'notApplicable', fieldId: POSITION, reason: 'No signal' };
+  const given: Answer = { type: 'notApplicable', fieldId: POSITION, reason: 'No signal' };
   const { user } = await openApp(PAGE, apiOf(inspectionServer({ answers: [answered(given)] }).routes));
   const place = await question('Where were you?');
   const handIn = screen.getByRole('button', { name: 'Hand in the inspection' });
@@ -191,7 +191,7 @@ test('an answer that was saved does not count on while the reason why it does no
 });
 
 test('a saved position waits with the hand-in from the moment that it is said not to apply', async () => {
-  const given: Schemas['ProcedureAnswer'] = { type: 'place', fieldId: POSITION, latitude: 41.01, longitude: 29.02, accuracyMeters: 12 };
+  const given: Answer = { type: 'place', fieldId: POSITION, latitude: 41.01, longitude: 29.02, accuracyMeters: 12 };
   const { user } = await openApp(PAGE, apiOf(inspectionServer({ answers: [answered(given)] }).routes));
   const place = await question('Where were you?');
   const handIn = screen.getByRole('button', { name: 'Hand in the inspection' });
