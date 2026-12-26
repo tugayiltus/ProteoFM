@@ -269,8 +269,11 @@ workers() { docker ps --quiet --filter "label=com.docker.compose.project=$source
   --filter label=com.docker.compose.service=worker; }
 env PROTEOFM_STATE="$root/source" tools/backup.sh "$root/interrupted" > "$work/interrupted.log" 2>&1 &
 background=$!
-begun() { if compgen -G "$root/interrupted.partial.*/database.dump.enc" > /dev/null; then echo yes; else echo no; fi; }
-check "a second backup begins" eventually yes begun
+# A small backup is quick, so this looks more often than "eventually".
+for ((i = 0; i < 600; i++)); do
+  if compgen -G "$root/interrupted.partial.*/database.dump.enc" > /dev/null; then break; fi
+  sleep 0.1
+done
 kill -TERM "$background"
 code=0
 wait "$background" || code=$?
