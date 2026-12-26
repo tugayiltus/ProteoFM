@@ -1,5 +1,6 @@
 import {
   ArrowPathIcon,
+  ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
   Bars3Icon,
   BeakerIcon,
@@ -133,6 +134,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/categories', text: 'categories', icon: TagIcon });
     administration.push({ href: '/admin/request-categories', text: 'requestCategories', icon: InboxStackIcon });
     administration.push({ href: '/admin/request-catalog', text: 'requestCatalog', icon: ListBulletIcon });
+    administration.push({ href: '/admin/request-routing', text: 'requestRouting', icon: ArrowsRightLeftIcon });
     administration.push({ href: '/admin/closure-codes', text: 'closureCodes', icon: CheckBadgeIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
     administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });

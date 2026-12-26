@@ -44,10 +44,7 @@ public sealed class RequestForms(ProteoDbContext context, TimeProvider clock)
     internal async Task<IQueryable<RequestDefinition>> OpenToAsync(
         Guid userId, IReadOnlyList<Guid>? facilityIds, CancellationToken cancellationToken)
     {
-        var departments = await context.DepartmentMembers
-            .Where(row => context.Memberships.Any(member => member.Id == row.MembershipId && member.UserId == userId)
-                && context.Departments.Any(department => department.Id == row.DepartmentId && department.IsActive))
-            .Select(row => row.DepartmentId).ToListAsync(cancellationToken);
+        var departments = await DepartmentsOf(userId).ToListAsync(cancellationToken);
         var isEverywhere = facilityIds is null;
         var facilities = facilityIds?.ToList() ?? [];
         var teams = context.HandlingTeams().Where(link => isEverywhere || facilities.Contains(link.FacilityId));
@@ -59,6 +56,12 @@ public sealed class RequestForms(ProteoDbContext context, TimeProvider clock)
                 && (!category.IsSensitive || teams.Any(link => link.CategoryId == category.Id
                     && (row.FacilityIds.Count == 0 || row.FacilityIds.Contains(link.FacilityId))))));
     }
+
+    /// <summary>The active departments of a person.</summary>
+    internal IQueryable<Guid> DepartmentsOf(Guid userId) => context.DepartmentMembers
+        .Where(row => context.Memberships.Any(member => member.Id == row.MembershipId && member.UserId == userId)
+            && context.Departments.Any(department => department.Id == row.DepartmentId && department.IsActive))
+        .Select(row => row.DepartmentId);
 
     /// <summary>The newest version of each of these services.</summary>
     internal IQueryable<RequestDefinitionVersion> NewestOf(IQueryable<RequestDefinition> definitions) =>
@@ -110,7 +113,7 @@ public sealed class RequestForms(ProteoDbContext context, TimeProvider clock)
             (field, id) => id == Guid.Empty ? new FileAnswer(field.Id, id, string.Empty, 0)
                 : files.TryGetValue(id, out var file) ? new FileAnswer(field.Id, id, file.ContentType, file.Size) : null));
         return new CheckedForm(
-            versionId, [.. answers.Where(answer => !RequestAnswers.IsEmpty(answer))], [.. files.Keys]);
+            version.DefinitionId, versionId, [.. answers.Where(answer => !RequestAnswers.IsEmpty(answer))], [.. files.Keys]);
     }
 
     /// <summary>Notes the answers of a new request. They are saved together with it.</summary>
@@ -199,8 +202,10 @@ public sealed class RequestForms(ProteoDbContext context, TimeProvider clock)
     }
 
     /// <summary>A form that fits its version.</summary>
+    /// <param name="DefinitionId">The service.</param>
     /// <param name="VersionId">The version.</param>
     /// <param name="Answers">The answers with something in them.</param>
     /// <param name="FileIds">The files of the answers.</param>
-    internal sealed record CheckedForm(Guid VersionId, IReadOnlyList<RequestAnswer> Answers, IReadOnlyList<Guid> FileIds);
+    internal sealed record CheckedForm(
+        Guid DefinitionId, Guid VersionId, IReadOnlyList<RequestAnswer> Answers, IReadOnlyList<Guid> FileIds);
 }

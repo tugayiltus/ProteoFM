@@ -130,6 +130,13 @@ test('a decided request shows the message and its photos, and can no longer be c
   expect(screen.queryByRole('button', { name: 'Upload' })).toBeNull();
 });
 
+test('a request in its approval steps only says that it waits', async () => {
+  await openApp(`/portal/requests/${LEAK.id}`, portal());
+  expect((await screen.findAllByText('Waiting for a decision')).length).toBeGreaterThan(0);
+  expect(screen.queryByRole('list', { name: 'Approval steps' })).toBeNull();
+  expect(screen.queryByText(/^Step 1 of/)).toBeNull();
+});
+
 test('a request is withdrawn after a question, and a decision that came first is told', async () => {
   const route = `POST ${MINE}/${LEAK.id}/cancel`;
   const server = portal({ [route]: () => problem(409, 'work_order.wrong_status') });

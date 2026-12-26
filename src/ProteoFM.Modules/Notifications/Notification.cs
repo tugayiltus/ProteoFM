@@ -33,6 +33,9 @@ public enum NotificationKind
 
     /// <summary>For the person who added a file that the scanner cannot look into.</summary>
     FileUncheckable,
+
+    /// <summary>A request waits for the word of this person before the planners decide.</summary>
+    ApprovalRequested,
 }
 
 /// <summary>

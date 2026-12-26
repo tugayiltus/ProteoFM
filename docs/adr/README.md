@@ -45,3 +45,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0039](0039-a-trial-is-a-period-and-samples-carry-a-mark.md) | A trial is a period of an organization, and sample records carry a mark | accepted | 2026-12-26 |
 | [0040](0040-files-of-a-procedure-are-shared-and-kept-by-its-versions.md) | The files of a procedure are shared by its copies and kept by its versions | accepted | 2026-12-26 |
 | [0041](0041-ready-forms-ship-with-the-application.md) | Ready forms ship with the application, and a copy goes its own way | accepted | 2026-12-26 |
+| [0043](0043-routing-rules-and-approval-steps-before-the-present-approval.md) | A published rule proposes the target, and named approvers decide before the present approval | accepted | 2026-12-26 |

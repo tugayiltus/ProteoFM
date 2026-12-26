@@ -365,6 +365,23 @@ connection shows.
 - **Refused:** a parent below the category itself, more than five levels, and a confidential category without a team.
 - **Tests:** `requestCatalog.test.tsx`, `catalog.spec.ts`, `screens.spec.ts`, `RequestCatalogTests`.
 
+## `/admin/request-routing` Request rules, `/admin/request-routing/preview` Try the rules, `/admin/request-routing/versions/:number` One version
+
+- **Who:** `ManageCategories`. The navigation shows it in the administration.
+- **Rules:** the list shows them in their order, which changes by dragging or with the keyboard. A rule has conditions (site,
+  category, service, asset, department, answers in the form) and a result (person, team or department, estimated time, and up
+  to five approvers in order, each with the minutes for a decision). The rule with the most conditions decides, then the
+  higher place.
+- **Saving and publishing:** saving keeps a draft. Publishing makes a new version that counts for new requests; requests that
+  were sent before keep theirs. The published versions can be read.
+- **Refused:** a fault stands at its rule and its field. Two rules that contradict each other are both named, and each name
+  leads to its rule.
+- **Conflict:** when somebody else has saved, the own rules stay on the page. The dialog shows what is different and asks
+  whose rules count.
+- **Try the rules:** a made-up request with a site, a category and, if wanted, a service, answers, an asset and a department.
+  The page names the rule that decides, why, and who has to agree. It says when no rule fits. It changes nothing.
+- **Tests:** `requestRouting.test.tsx`, `routing.spec.ts`, `screens.spec.ts`, `RequestRoutingTests`.
+
 ## `/admin/request-catalog/:id` One service, `/admin/request-catalog/:id/draft` Its draft, `/admin/request-catalog/:id/preview` Preview
 
 - **Service:** category, sites, departments, order and picture count at once. The form is published as a new version, and a
@@ -660,13 +677,17 @@ connection shows.
 ## `/operations/approvals` Approvals
 
 - **Who:** the navigation shows it with `ManageWorkOrders`. The list has only requests of the sites of the person.
-- **Filters:** search, site, category and age stand in the address. The oldest request comes first.
+- **Filters:** those that wait for the person, search, site, category, department and age stand in the address. The oldest
+  request comes first. Each row says for whom the request waits, and whether that person is late.
+- **Approval steps:** when a rule names approvers, each of them approves, rejects with a reason or passes the step on with a
+  reason. Anybody else with the right can only pass it on, also for an approver who has left. The new approver comes from the
+  people who may decide on the request. The dialog shows what the earlier approvers said. The last decision comes after all steps.
 - **Decision:** the dialog shows the request, its photos and unfinished work about the same thing. Approving sets priority,
   type, and a person, a team or a department. Rejecting needs a reason, which the person who asked can read.
 - **Person:** the field shows only with `ViewMembers`. Without it, work goes to a team, a department or to nobody yet.
 - **Refused:** a person who is no technician of the site, a team of another site, and a decision that came too late. The
   list then loads again.
-- **Tests:** `approvals.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
+- **Tests:** `approvals.test.tsx`, `approvalSteps.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
 
 ## `/work-orders` Work orders, `/work-orders/:id` One work order
 
@@ -687,6 +708,8 @@ connection shows.
 - **Review:** who may review closes finished work, returns it or opens closed work again. Returning and reopening need a
   reason. The page shows recorded time, files, summary, service target and what the category asks for.
 - **Former technician:** the page says so when the person can no longer do work at the site.
+- **Approval steps:** a request with approvers shows each step with its times, its reason and who passed it on. Nobody is
+  offered a start before the last decision. The person who asked only sees that the request waits.
 - **Comments:** whoever sees the work reads and writes them, in every state, also on the page of the technician. A comment can
   mention up to 20 people who see the work. It cannot be changed or removed. When the answer to a comment is missing, the page
   keeps it and sends it again as the same request.

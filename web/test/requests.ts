@@ -29,5 +29,6 @@ export const SCANNED: RequestAsset = {
 export const WAITING: ApprovalItem = {
   id: LEAK.id, number: LEAK.number, title: LEAK.title, description: LEAK.description, facilityId: SITE.id, place: LEAK.place, asset: LEAK.asset,
   categoryName: WATER.name, priority: 'VeryHigh', workTypeId: SERVICE_REQUEST.id, requesterName: 'Bora Kaya', createdAt: LEAK.createdAt, files: [], hasForm: false,
-  similar: [{ id: id('e103'), number: '2026-00009', title: 'Pump is loud', status: 'InProgress' }], version: 1,
+  similar: [{ id: id('e103'), number: '2026-00009', title: 'Pump is loud', status: 'InProgress' }],
+  form: null, route: null, steps: [], version: 1,
 };

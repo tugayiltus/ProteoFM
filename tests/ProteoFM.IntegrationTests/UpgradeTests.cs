@@ -213,6 +213,48 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheRoutingMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("RequestCatalog", "RequestRouting");
+
+    /// <summary>Without a rule and without a step, the planners approve it like before.</summary>
+    [Fact]
+    public async Task AWaitingRequestSurvivesTheRoutingUpgrade()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("RequestCatalog", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection,
+            """
+            INSERT INTO platform.tenants (id, slug, name, default_locale, time_zone, created_at, version)
+            VALUES (gen_random_uuid(), 'a', 'A', 'en', 'UTC', now(), 1);
+            INSERT INTO org.facilities (tenant_id, id, code, name, time_zone, created_at, version)
+            SELECT id, gen_random_uuid(), 'F', 'F', 'UTC', now(), 1 FROM platform.tenants;
+            INSERT INTO org.work_types (tenant_id, id, key, is_active, created_at, version)
+            SELECT id, gen_random_uuid(), 'other', true, now(), 1 FROM platform.tenants;
+            INSERT INTO org.request_categories (tenant_id, id, name, priority, is_active, created_at, version)
+            SELECT id, gen_random_uuid(), 'C', 'Low', true, now(), 1 FROM platform.tenants;
+            INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id, work_type_id,
+                category_id, priority, title, description, created_by, created_at, version)
+            SELECT site.tenant_id, gen_random_uuid(), 2026, 1, true, 'PendingApproval', site.id, type.id, category.id,
+                'Low', 'T', 'D', gen_random_uuid(), now(), 1
+            FROM org.facilities AS site, org.work_types AS type, org.request_categories AS category;
+            """);
+        const string Request = "SELECT to_jsonb(work)::text FROM org.work_orders AS work";
+        var before = await ReadAsync(connection, Request);
+
+        await context.Database.MigrateAsync("RequestRouting", Token);
+
+        Assert.NotNull(before);
+        Assert.Equal(before, await ReadAsync(connection, Request));
+        Assert.Equal(0L, await ReadAsync(
+            connection,
+            "SELECT (SELECT count(*) FROM org.request_routes) + (SELECT count(*) FROM org.request_approval_steps)"));
+        await context.Database.MigrateAsync("RequestCatalog", Token);
+        Assert.Equal(before, await ReadAsync(connection, Request));
+    }
+
+    [Fact]
     public async Task APresentPlanStaysWithoutAProcedureAndTheWayBackKeepsIt()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

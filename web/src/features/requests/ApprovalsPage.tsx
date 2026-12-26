@@ -6,23 +6,52 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
+import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf, placeName } from '../assets/assets';
+import { fullName } from '../departments/departments';
 import { useLocationTree } from '../locations/locations';
+import { useAllDepartments } from '../requestCatalog/catalog';
 import { useAllRequestCategories } from '../workCatalog/workCatalog';
 import { DecisionDialog } from './DecisionDialog';
-import { AGES, useApprovals, type ApprovalItem } from './approvals';
+import { StepDialog } from './StepDialog';
+import { AGES, openStepOf, useApprovals, type ApprovalItem } from './approvals';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
 const ACTION_WIDTH = 110;
+
+const [ALL, MINE] = ['all', 'mine'];
+
+/** For whom the request waits now, and since when it is late. */
+function Waits({ item, readAt }: { item: ApprovalItem; readAt: number }) {
+  const { t } = useTranslation();
+  const { dateTime } = useDates();
+  const step = openStepOf(item);
+  if (!step) {
+    return <Text>{t('approvals.lastDecision')}</Text>;
+  }
+
+  const { approverName, dueAt } = step;
+  return (
+    <VStack gap={0}>
+      <Text>{t('approvals.step', { position: item.steps.findIndex(({ id }) => id === step.id) + 1, total: item.steps.length, name: approverName })}</Text>
+      {dueAt && (
+        <Text type="supporting" color="secondary">
+          {t(Date.parse(dueAt) < readAt ? 'approvals.overdue' : 'approvals.dueAt', { time: dateTime(dueAt) })}
+        </Text>
+      )}
+    </VStack>
+  );
+}
 
 /** The requests that wait for a decision, the oldest first. */
 export default function ApprovalsPage() {
@@ -32,19 +61,46 @@ export default function ApprovalsPage() {
   const address = useAddressFilter();
   const site = address.text('site');
   const category = address.text('category');
+  const department = address.text('department');
+  const isMine = address.text('show') === MINE;
   const age = oneOf(AGES, address.text('age'));
-  const { data, error } = useApprovals({ search: useDebounced(address.search), site, category, age, page: address.page });
+  const { data, error, dataUpdatedAt, refetch } = useApprovals({ search: useDebounced(address.search), site, category, department, isMine, age, page: address.page });
   const { data: tree } = useLocationTree();
   const { data: categories } = useAllRequestCategories();
+  const { data: departments } = useAllDepartments();
   const [open, setOpen] = useState<ApprovalItem | null>(null);
+  const [decided, setDecided] = useState<string | null>(null);
+  const step = open && openStepOf(open);
+  // The row of a decided request is gone, and its button with it.
+  useFocusAfter(open !== null);
+  const dialog = open && {
+    item: open,
+    onDone: () => {
+      setDecided(open.title);
+      setOpen(null);
+    },
+    onReload: () => void refetch().then(({ data: found }) => setOpen(found?.items.find(({ id }) => id === open.id) ?? null)),
+    onClose: () => setOpen(null),
+  };
+  const choose = (item: ApprovalItem) => {
+    setDecided(null);
+    setOpen(item);
+  };
   const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ManageWorkOrders', id));
   return (
     <Page title={t('approvals.title')}>
+      {decided && <Done text={t('approvals.saved', { name: decided })} />}
       <ListFrame
         address={address}
         searchLabel={t('approvals.search')}
         filters={(
           <>
+            <Selector
+              label={t('approvals.waiting')}
+              value={isMine ? MINE : ALL}
+              options={[{ value: ALL, label: t('approvals.allWaiting') }, { value: MINE, label: t('approvals.waitingForMe') }]}
+              onChange={(value) => address.change('show', value === MINE ? MINE : null)}
+            />
             <Selector
               label={t('members.site')}
               value={site}
@@ -60,6 +116,15 @@ export default function ApprovalsPage() {
               placeholder={t('approvals.anyCategory')}
               options={(categories ?? []).map(({ id, name }) => ({ value: id, label: name }))}
               onChange={(value) => address.change('category', value)}
+              hasClear
+              hasSearch
+            />
+            <Selector
+              label={t('requestRouting.requesterDepartment')}
+              value={department}
+              placeholder={t('approvals.anyDepartment')}
+              options={(departments ?? []).map(({ id, path, name }) => ({ value: id, label: fullName(path, name) }))}
+              onChange={(value) => address.change('department', value)}
               hasClear
               hasSearch
             />
@@ -84,10 +149,11 @@ export default function ApprovalsPage() {
           columns={[
             {
               key: 'title', header: t('requests.subject'), width: proportional(2, { minWidth: TITLE_WIDTH }),
-              renderCell: ({ title, number, similar }) => (
+              renderCell: ({ title, number, similar, form }) => (
                 <VStack gap={0}>
                   <Text weight="semibold">{title}</Text>
                   <Text type="supporting" color="secondary">{number}</Text>
+                  {form && <Text type="supporting" color="secondary">{form.title}</Text>}
                   {similar.length > 0 && <Text type="supporting">{t('approvals.similarCount', { count: similar.length })}</Text>}
                 </VStack>
               ),
@@ -115,15 +181,20 @@ export default function ApprovalsPage() {
               ),
             },
             {
+              key: 'steps', header: t('approvals.steps'), width: proportional(2, { minWidth: TITLE_WIDTH }),
+              renderCell: (item) => <Waits item={item} readAt={dataUpdatedAt} />,
+            },
+            {
               key: 'decide', header: t('members.actions'), width: proportional(1, { minWidth: ACTION_WIDTH }),
               renderCell: (item) => (
-                <Button label={t('approvals.decideOn', { name: item.title })} onClick={() => setOpen(item)}>{t('approvals.decide')}</Button>
+                <Button label={t('approvals.decideOn', { name: item.title })} onClick={() => choose(item)}>{t('approvals.decide')}</Button>
               ),
             },
           ]}
         />
       </ListFrame>
-      {open && <DecisionDialog key={open.id} item={open} onClose={() => setOpen(null)} />}
+      {dialog && step && <StepDialog key={step.id} {...dialog} step={step} readAt={dataUpdatedAt} />}
+      {dialog && !step && <DecisionDialog key={dialog.item.id} {...dialog} />}
     </Page>
   );
 }
