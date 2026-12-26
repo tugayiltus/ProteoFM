@@ -1,10 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { pictureProblems, problemsOf, type Catalogues, type Tree } from '../../test/catalogues';
 import en from './locales/en.json';
-import { LOCALES, chooseLocale, isLocale, startI18n } from './index';
-
-type Tree = { [key: string]: string | Tree };
+import { LOCALES, chooseLocale, isLocale, startI18n, type Locale } from './index';
 
 // Only the server of an identity provider gets this one.
 const notForPeople = 'auth.logout_token_invalid';
@@ -12,34 +11,67 @@ const notForPeople = 'auth.logout_token_invalid';
 const root = join(import.meta.dirname, '../../..');
 const read = (locale: string) =>
   JSON.parse(readFileSync(join(import.meta.dirname, `locales/${locale}.json`), 'utf8')) as Tree;
-const flatten = (tree: Tree, prefix = ''): [string, string][] => Object.entries(tree).flatMap(([key, value]) =>
-  typeof value === 'string' ? [[prefix + key, value] as [string, string]] : flatten(value, `${prefix}${key}.`));
-const placeholders = (text: string) => (text.match(/\{\{\w+\}\}|<\/?\d+>/g) ?? []).sort();
-const pluralForm = /_(zero|one|two|few|many|other)$/;
+const catalogues = () => Object.fromEntries(LOCALES.map((locale) => [locale, read(locale)])) as Catalogues;
+/** The five languages with one text changed. Without a text the key goes away. */
+const broken = (locale: Locale, key: string, text?: string): Catalogues => {
+  const { [key]: _old, ...others } = SAMPLE[locale];
+  return { ...SAMPLE, [locale]: text === undefined ? others : { ...others, [key]: text } };
+};
+const SAMPLE: Catalogues = {
+  en: { open: 'Open the page of {{name}}', days_one: '{{count}} day', days_other: '{{count}} days' },
+  tr: { open: '{{name}} için bir sayfa açın', days_one: '{{count}} gün', days_other: '{{count}} gün' },
+  de: { open: 'Die Seite von {{name}} öffnen', days_one: '{{count}} Tag', days_other: '{{count}} Tage' },
+  fr: { open: 'Ouvrir la page pour {{name}}', days_one: '{{count}} jour', days_many: '{{count}} jours', days_other: '{{count}} jours' },
+  es: { open: 'Abrir la página para {{name}}', days_one: '{{count}} día', days_many: '{{count}} días', days_other: '{{count}} días' },
+};
 
-test.each(LOCALES)('%s has every text of the English catalogue, with the same placeholders', (locale) => {
-  const english = new Map(flatten(en));
-  const texts = new Map(flatten(read(locale)));
-  const names = (catalogue: Map<string, string>) => [...new Set([...catalogue.keys()].map((key) => key.replace(pluralForm, '')))].sort();
-
-  expect(names(texts)).toEqual(names(english));
-  for (const [key, text] of texts) {
-    expect(text.trim(), key).not.toBe('');
-    expect(text, key).toBe(text.normalize('NFC'));
-    const original = english.get(key) ?? english.get(key.replace(pluralForm, '_other')) ?? '';
-    expect(placeholders(text), key).toEqual(placeholders(original));
-  }
+test('the texts of the client are complete in the five languages, and each in its own', () => {
+  expect(problemsOf(catalogues())).toEqual([]);
 });
 
-test.each(LOCALES)('%s has the plural forms that the language needs', (locale) => {
-  const keys = flatten(read(locale)).map(([key]) => key);
-  const plurals = new Set(keys.filter((key) => pluralForm.test(key)).map((key) => key.replace(pluralForm, '')));
+test.each([
+  ['Mail/account-mails.json', []],
+  ['Mail/notification-mails.json', []],
+  ['Importing/import-texts.json', []],
+  ['Reports/export-texts.json', []],
+  ['WorkOrders/work-order-pdf.json', ['timeFormat']],
+])('the texts of the server in %s are complete in the five languages, and each in its own', (file, formats) => {
+  const trees = JSON.parse(readFileSync(join(root, 'src/ProteoFM.Modules', file), 'utf8')) as Catalogues;
+  expect(Object.keys(trees).sort()).toEqual([...LOCALES].sort());
+  expect(problemsOf(trees, formats)).toEqual([]);
+});
 
-  for (const name of plurals) {
-    for (const form of new Intl.PluralRules(locale).resolvedOptions().pluralCategories) {
-      expect(keys).toContain(`${name}_${form}`);
-    }
-  }
+test.each([
+  ['a missing key', broken('de', 'open'), ['de open: missing key']],
+  ['a key that English lacks', broken('de', 'shut', 'Zu'), ['de shut: unknown key']],
+  ['an empty text', broken('es', 'days_one', ' '), ['es days_one: empty text', 'es days_one: other placeholders than in English']],
+  ['another placeholder', broken('fr', 'open', 'Ouvrir la page pour {{person}}'), ['fr open: other placeholders than in English']],
+  ['a missing plural form', broken('fr', 'days_many'), ['fr days: missing plural form many']],
+  ['a text of another language', broken('de', 'open', 'You open the page with {{name}}'), ['de open: reads like en']],
+  ['a copied text', broken('es', 'open', 'Ouvrir la page pour {{name}}'), ['fr open: the same text as in es', 'es open: the same text as in fr', 'es open: reads like fr']],
+  ['Turkish letters', broken('en', 'open', '{{name}} sayfası'), ['en open: letters of Turkish']],
+])('the check of the texts finds %s', (_problem, trees, expected) => {
+  expect(problemsOf(SAMPLE)).toEqual([]);
+  expect(problemsOf(trees)).toEqual(expected);
+});
+
+test('the pictures of the client carry no words, or have a variant for each language', () => {
+  const source = join(root, 'web/src');
+  const files = readdirSync(source, { recursive: true, encoding: 'utf8' });
+  expect(pictureProblems(files, (file) => readFileSync(join(source, file), 'utf8'))).toEqual([]);
+});
+
+test('the check of the pictures finds a missing variant, words for everybody and a wrong place', () => {
+  const words = '<svg><text>Open work</text></svg>';
+  const drawing = '<svg><path d="M0 0h1"/></svg>';
+  const all = LOCALES.map((locale) => `pictures/welcome.${locale}.png`);
+  const check = (files: string[], content = drawing) => pictureProblems(files, () => content);
+
+  expect(check([...all, 'pictures/empty.svg', 'App.tsx'])).toEqual([]);
+  expect(check(all.filter((file) => !file.includes('.fr.')))).toEqual(['welcome: missing picture for fr']);
+  expect(check(['pictures/empty.svg'], words)).toEqual(['pictures/empty.svg: words in a picture for all languages']);
+  expect(check(['shell/empty.svg'])).toEqual(['shell/empty.svg: outside pictures/']);
+  expect(check(['pictures/welcome.it.png'])).toEqual(['pictures/welcome.it.png: no English key with a known language']);
 });
 
 test('every problem code of the server has a text', () => {
