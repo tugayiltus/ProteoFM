@@ -1137,6 +1137,8 @@ API: read, add, change. Worker: nothing.
 | `is_active` | boolean | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no | Counts every change of the procedure and of its draft. |
+| `gallery_code` | character varying(50) | yes | The ready form that the procedure was copied from. Empty for every other procedure. The application has no right to change it. |
+| `gallery_version` | integer | yes | The version of the ready form at the moment of the copy. |
 
 `tenant_id, asset_category_id` refers to `org.asset_categories`.
 
