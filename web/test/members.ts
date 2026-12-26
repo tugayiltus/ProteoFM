@@ -3,7 +3,7 @@ import { OTHER_SITE, SITE } from './locations';
 import { INSPECTION, NO_LONGER_USED } from './workCatalog';
 
 export type MemberItem = components['schemas']['MemberItem'];
-type MemberWorkTypes = components['schemas']['MemberWorkTypes'] & { isOwn: boolean };
+type MemberWorkTypes = components['schemas']['MemberWorkTypes'];
 
 const id = (last: number) => `0199b3a0-0000-7000-8000-0000000000${last}`;
 
