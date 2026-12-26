@@ -176,14 +176,150 @@ public sealed class ProcedureCheckTests
         Assert.Empty(Kinds(Texts(ProcedureLimits.MostFields)));
         Assert.Equal([ProcedureFaultKind.TooManyFields], Kinds(Texts(ProcedureLimits.MostFields + 1)));
 
+        var sections = Enumerable.Range(1, ProcedureLimits.MostSections + 1).Select(
+            number => new ProcedureSection { Id = Id(number), Title = "Filter", Fields = [Text(number)] });
+        Assert.Equal(
+            [new ProcedureFault(ProcedureFaultKind.TooManySections)],
+            Faults(new ProcedureDefinition { Sections = [.. sections] }));
+
         var longest = new string('a', ProcedureLimits.LongestInstructions);
         Assert.Equal([ProcedureFaultKind.TextTooLong], Kinds(Text(1) with { Instructions = longest + "a" }));
-        Assert.Equal(
-            [ProcedureFaultKind.TooLarge],
-            Kinds([.. Texts(ProcedureLimits.MostFields).Select(field => field with { Instructions = longest })]));
 
         var options = Enumerable.Range(1, ProcedureLimits.MostOptions + 1).Select(number => new ChoiceOption(Id(number), "Grey"));
         Assert.Equal([ProcedureFaultKind.TooManyOptions], Kinds(Single(1) with { Options = [.. options] }));
+    }
+
+    [Fact]
+    public void AnUnknownPhaseOrComparisonIsNamed()
+    {
+        var phase = Text(1) with { Phase = (ProcedurePhase)7 };
+        var comparison = Text(2) with { VisibleWhen = Compare(1, (NumberComparison)7, 1) };
+
+        Assert.Equal([ProcedureFaultKind.UnknownPhase], Kinds(phase));
+        Assert.Equal([ProcedureFaultKind.UnknownComparison], Kinds(Number(1), comparison));
+    }
+
+    [Fact]
+    public void AListWithAGapIsAFault()
+    {
+        ProcedureCondition[] conditions = [Answered(1), null!];
+
+        Assert.Contains(ProcedureFaultKind.NoValue, Kinds(Text(1), null!));
+        Assert.Equal(
+            [ProcedureFaultKind.NoValue], Kinds(Text(1), Text(2) with { VisibleWhen = All([.. conditions]) }));
+        Assert.Equal([ProcedureFaultKind.NoValue], Kinds(Single(1) with { Options = [new(FirstOption, "Grey"), null!] }));
+        Assert.Equal([ProcedureFaultKind.NoValue], Kinds(Photo(1) with { ContentTypes = ["image/png", null!] }));
+        Assert.Contains(
+            new ProcedureFault(ProcedureFaultKind.NoValue), Faults(new ProcedureDefinition { Sections = [null!] }));
+    }
+
+    [Fact]
+    public void AListThatWasNeverSetIsAFault()
+    {
+        var section = new ProcedureSection { Id = Id(1000), Title = "Filter", Fields = default };
+
+        Assert.Contains(ProcedureFaultKind.NoValue, Kinds(Single(1) with { Options = default }));
+        Assert.Contains(ProcedureFaultKind.NoValue, Kinds(Photo(1) with { ContentTypes = default }));
+        Assert.Contains(
+            ProcedureFaultKind.NoValue, Kinds(Text(1) with { VisibleWhen = new AllCondition { Conditions = default } }));
+        Assert.Contains(
+            new ProcedureFault(ProcedureFaultKind.NoValue, SectionId: Id(1000)),
+            Faults(new ProcedureDefinition { Sections = [section] }));
+        Assert.Contains(
+            new ProcedureFault(ProcedureFaultKind.NoValue), Faults(new ProcedureDefinition { Sections = default }));
+    }
+
+    [Fact]
+    public void ATextThatIsNotThereIsAFault()
+    {
+        var section = new ProcedureSection { Id = Id(1000), Title = null!, Fields = [Text(1)] };
+
+        Assert.Equal([ProcedureFaultKind.NoValue], Kinds(Text(1) with { Label = null! }));
+        Assert.Equal([ProcedureFaultKind.NoValue], Kinds(Number(1) with { Unit = null! }));
+        Assert.Equal([ProcedureFaultKind.NoValue], Kinds(Single(1) with { Options = [new(FirstOption, null!)] }));
+        Assert.Equal(
+            [new ProcedureFault(ProcedureFaultKind.NoValue, SectionId: Id(1000))],
+            Faults(new ProcedureDefinition { Sections = [section] }));
+    }
+
+    [Fact]
+    public void NoTextHoldsACharacterThatTheDatabaseRefuses()
+    {
+        const string Text = "a\0b";
+        var section = new ProcedureSection { Id = Id(1000), Title = Text, Fields = [Checkbox(1)] };
+
+        Assert.All(
+            new ProcedureField[]
+            {
+                Checkbox(1) with { Label = Text },
+                Checkbox(1) with { ItemCode = Text },
+                Checkbox(1) with { Instructions = Text },
+                Number(1) with { Unit = Text },
+                Single(1) with { Options = [new(FirstOption, Text)] },
+            },
+            field => Assert.Equal([ProcedureFaultKind.ForbiddenCharacter], Kinds(field)));
+        Assert.Equal([ProcedureFaultKind.WrongContentTypes], Kinds(Photo(1) with { ContentTypes = ["image/" + Text] }));
+        Assert.Equal(
+            [new ProcedureFault(ProcedureFaultKind.ForbiddenCharacter, SectionId: Id(1000))],
+            Faults(new ProcedureDefinition { Sections = [section] }));
+    }
+
+    /// <summary>The pressure goes from -0.5 to 12.5 with one digit.</summary>
+    [Theory]
+    [InlineData(NumberComparison.Equal, "12.5", true)]
+    [InlineData(NumberComparison.Equal, "12.6", false)]
+    [InlineData(NumberComparison.Equal, "-0.6", false)]
+    [InlineData(NumberComparison.Equal, "2.55", false)]
+    [InlineData(NumberComparison.Less, "-0.4", true)]
+    [InlineData(NumberComparison.Less, "-0.5", false)]
+    [InlineData(NumberComparison.LessOrEqual, "-0.5", true)]
+    [InlineData(NumberComparison.LessOrEqual, "-0.6", false)]
+    [InlineData(NumberComparison.Greater, "12.4", true)]
+    [InlineData(NumberComparison.Greater, "12.5", false)]
+    [InlineData(NumberComparison.Greater, "2.55", true)]
+    [InlineData(NumberComparison.GreaterOrEqual, "12.5", true)]
+    [InlineData(NumberComparison.GreaterOrEqual, "12.6", false)]
+    public void AComparisonNeedsAnAnswerThatCanFulfilIt(NumberComparison comparison, string value, bool canHold)
+    {
+        var limit = decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+
+        Assert.Equal(
+            canHold ? [] : [ProcedureFaultKind.ConditionNeverHolds],
+            Kinds(Number(1), Text(2) with { VisibleWhen = Compare(1, comparison, limit) }));
+    }
+
+    [Fact]
+    public void AScoreIsNeverBetweenTwoPoints() => Assert.Equal(
+        [ProcedureFaultKind.ConditionNeverHolds],
+        Kinds(Score(1), Text(2) with { VisibleWhen = Compare(1, NumberComparison.Equal, 2.5m) }));
+
+    [Fact]
+    public void NothingLiesOutsideARangeThatIsMissingOrAsWideAsTheLimits()
+    {
+        var dependent = Text(2) with { VisibleWhen = Outside(1) };
+
+        Assert.Empty(Kinds(Number(1) with { Expected = new ExpectedRange(-0.5m, 12.4m) }, dependent));
+        Assert.Equal([ProcedureFaultKind.ConditionNeverHolds], Kinds(Number(1), dependent));
+        Assert.Equal(
+            [ProcedureFaultKind.ConditionNeverHolds],
+            Kinds(Number(1) with { Expected = new ExpectedRange(-0.5m, 12.5m) }, dependent));
+        Assert.Equal([ProcedureFaultKind.ConditionDoesNotFit], Kinds(Checkbox(1), dependent));
+    }
+
+    [Fact]
+    public void TheExpectedRangeLiesInsideTheLimits()
+    {
+        Assert.All(
+            new ProcedureField[]
+            {
+                Number(1) with { Expected = new ExpectedRange(-0.6m, 8) },
+                Number(1) with { Expected = new ExpectedRange(1, 12.6m) },
+                Number(1) with { Expected = new ExpectedRange(8, 1) },
+                Number(1) with { Expected = new ExpectedRange(1.55m, 8) },
+                Score(1) with { Expected = new ExpectedRange(0, 5) },
+                Score(1) with { Expected = new ExpectedRange(1, 4.5m) },
+            },
+            field => Assert.Equal([ProcedureFaultKind.WrongExpectedRange], Kinds(field)));
     }
 
     [Fact]

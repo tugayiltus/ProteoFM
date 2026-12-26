@@ -3,7 +3,8 @@ using System.Text.RegularExpressions;
 
 namespace ProteoFM.Modules.Procedures;
 
-/// <summary>Looks for everything that keeps a definition from being published.</summary>
+/// <summary>Looks for everything that makes a definition unsound, whether it is a draft or a published version that is read again.
+/// <see cref="ProcedurePublishing"/> adds the rules that count only for publishing.</summary>
 public sealed partial class ProcedureCheck
 {
     private const string ImagePrefix = "image/";
@@ -16,7 +17,7 @@ public sealed partial class ProcedureCheck
 
     private ProcedureCheck(ProcedureDefinition definition)
     {
-        fields = [.. definition.Sections.SelectMany(section => section.Fields)];
+        fields = [.. definition.Sections.Present().SelectMany(section => section.Fields.Present())];
         for (var position = 0; position < fields.Length; position++)
         {
             positions.TryAdd(fields[position].Id, position);
@@ -36,7 +37,6 @@ public sealed partial class ProcedureCheck
             check.CheckSections(definition);
             check.CheckFields();
             check.CheckLoops();
-            check.CheckLength(definition);
         }
 
         return [.. check.faults.Distinct()];
@@ -47,7 +47,7 @@ public sealed partial class ProcedureCheck
 
     private void CheckCounts(ProcedureDefinition definition)
     {
-        if (definition.Sections.Length > ProcedureLimits.MostSections)
+        if (definition.Sections.Present().Length > ProcedureLimits.MostSections)
         {
             faults.Add(new ProcedureFault(ProcedureFaultKind.TooManySections));
         }
@@ -60,14 +60,24 @@ public sealed partial class ProcedureCheck
 
     private void CheckSections(ProcedureDefinition definition)
     {
+        if (definition.Sections.HasGap())
+        {
+            faults.Add(new ProcedureFault(ProcedureFaultKind.NoValue));
+        }
+
         if (fields.Length == 0)
         {
             faults.Add(new ProcedureFault(ProcedureFaultKind.NoFields));
         }
 
         var known = new HashSet<Guid>();
-        foreach (var section in definition.Sections)
+        foreach (var section in definition.Sections.Present())
         {
+            if (section.Fields.HasGap())
+            {
+                faults.Add(new ProcedureFault(ProcedureFaultKind.NoValue, SectionId: section.Id));
+            }
+
             foreach (var kind in IdFaults(section.Id, known).Concat(TextFaults(section.Title, ProcedureLimits.LongestLabel)))
             {
                 faults.Add(new ProcedureFault(kind, SectionId: section.Id));
@@ -83,8 +93,8 @@ public sealed partial class ProcedureCheck
             var field = fields[position];
             Add(field, IdFaults(field.Id, known));
             Add(field, TextFaults(field.Label, ProcedureLimits.LongestLabel));
-            Add(field, field.ItemCode?.Length > ProcedureLimits.LongestItemCode, ProcedureFaultKind.TextTooLong);
-            Add(field, field.Instructions?.Length > ProcedureLimits.LongestInstructions, ProcedureFaultKind.TextTooLong);
+            Add(field, ContentFaults(field.ItemCode ?? "", ProcedureLimits.LongestItemCode));
+            Add(field, ContentFaults(field.Instructions ?? "", ProcedureLimits.LongestInstructions));
             Add(field, !Enum.IsDefined(field.Phase), ProcedureFaultKind.UnknownPhase);
             CheckType(field);
             CheckCondition(field, position, field.VisibleWhen);
@@ -101,6 +111,7 @@ public sealed partial class ProcedureCheck
                 break;
             case ScoreField score:
                 Add(field, score.Minimum >= score.Maximum, ProcedureFaultKind.WrongLimits);
+                Add(field, !NumberScale.Of(score)!.HasSoundExpectation, ProcedureFaultKind.WrongExpectedRange);
                 break;
             case ChoiceField choice:
                 CheckOptions(choice);
@@ -118,23 +129,27 @@ public sealed partial class ProcedureCheck
     private void CheckNumber(NumberField field)
     {
         Add(field, TextFaults(field.Unit, ProcedureLimits.LongestUnit));
-        Add(field, field.Minimum > field.Maximum, ProcedureFaultKind.WrongLimits);
-        if (field.Precision is < 0 or > ProcedureLimits.FinestPrecision)
+        var scale = NumberScale.Of(field)!;
+        if (scale.HasSoundPrecision)
+        {
+            Add(field, !scale.HasSoundLimits, ProcedureFaultKind.WrongLimits);
+            Add(field, !scale.HasSoundExpectation, ProcedureFaultKind.WrongExpectedRange);
+        }
+        else
         {
             Add(field, true, ProcedureFaultKind.WrongPrecision);
-            return;
+            Add(field, field.Minimum > field.Maximum, ProcedureFaultKind.WrongLimits);
         }
-
-        var limitsFit = field.FitsPrecision(field.Minimum) && field.FitsPrecision(field.Maximum);
-        Add(field, !limitsFit, ProcedureFaultKind.WrongLimits);
     }
 
     private void CheckOptions(ChoiceField field)
     {
-        Add(field, field.Options.IsEmpty, ProcedureFaultKind.NoOptions);
-        Add(field, field.Options.Length > ProcedureLimits.MostOptions, ProcedureFaultKind.TooManyOptions);
+        var options = field.Options.Present();
+        Add(field, field.Options.HasGap(), ProcedureFaultKind.NoValue);
+        Add(field, options.Length == 0, ProcedureFaultKind.NoOptions);
+        Add(field, options.Length > ProcedureLimits.MostOptions, ProcedureFaultKind.TooManyOptions);
         var known = new HashSet<Guid>();
-        foreach (var option in field.Options)
+        foreach (var option in options)
         {
             Add(field, IdFaults(option.Id, known));
             Add(field, TextFaults(option.Label, ProcedureLimits.LongestLabel));
@@ -149,9 +164,11 @@ public sealed partial class ProcedureCheck
             SoundField => SoundPrefix,
             _ => "",
         };
-        var allFit = field.ContentTypes.Length <= ProcedureLimits.MostContentTypes
-            && field.ContentTypes.All(type => type.StartsWith(prefix, StringComparison.Ordinal) && ContentType().IsMatch(type));
-        Add(field, field.ContentTypes.IsEmpty, ProcedureFaultKind.NoContentTypes);
+        var contentTypes = field.ContentTypes.Present();
+        var allFit = contentTypes.Length <= ProcedureLimits.MostContentTypes
+            && contentTypes.All(type => type.StartsWith(prefix, StringComparison.Ordinal) && ContentType().IsMatch(type));
+        Add(field, field.ContentTypes.HasGap(), ProcedureFaultKind.NoValue);
+        Add(field, contentTypes.Length == 0, ProcedureFaultKind.NoContentTypes);
         Add(field, !allFit, ProcedureFaultKind.WrongContentTypes);
         Add(field, field.LargestBytes is <= 0 or > ProcedureLimits.LargestFile, ProcedureFaultKind.WrongFileSize);
     }
@@ -180,8 +197,10 @@ public sealed partial class ProcedureCheck
             }
             else if (current.Part is ConditionGroup group)
             {
-                Add(field, group.Conditions.IsEmpty, ProcedureFaultKind.EmptyCondition);
-                foreach (var part in group.Conditions)
+                var inner = group.Conditions.Present();
+                Add(field, group.Conditions.HasGap(), ProcedureFaultKind.NoValue);
+                Add(field, inner.Length == 0, ProcedureFaultKind.EmptyCondition);
+                foreach (var part in inner)
                 {
                     open.Push((part, current.Depth + 1));
                 }
@@ -195,6 +214,8 @@ public sealed partial class ProcedureCheck
 
     private void CheckComparison(ProcedureField field, int position, FieldCondition comparison)
     {
+        var isUnknown = comparison is NumberCondition number && !Enum.IsDefined(number.Comparison);
+        Add(field, isUnknown, ProcedureFaultKind.UnknownComparison);
         if (!positions.TryGetValue(comparison.FieldId, out var target))
         {
             Add(field, true, ProcedureFaultKind.ConditionOnUnknownField);
@@ -209,14 +230,17 @@ public sealed partial class ProcedureCheck
             (AnsweredCondition, not PictureField) => true,
             (BooleanCondition, CheckboxField or YesNoField) => true,
             (OptionCondition, ChoiceField) => true,
-            (NumberCondition number, NumberField or ScoreField) => Enum.IsDefined(number.Comparison),
+            (NumberCondition or OutsideExpectedCondition, NumberField or ScoreField) => true,
             _ => false,
         };
         Add(field, !fits, ProcedureFaultKind.ConditionDoesNotFit);
         var optionIsMissing = comparison is OptionCondition chosen
             && fields[target] is ChoiceField choice
-            && choice.Options.All(option => option.Id != chosen.OptionId);
+            && choice.Options.Present().All(option => option.Id != chosen.OptionId);
         Add(field, optionIsMissing, ProcedureFaultKind.ConditionOnUnknownOption);
+        var neverHolds = NumberScale.Of(fields[target]) is { HasSoundPrecision: true, HasSoundLimits: true } scale
+            && !scale.CanHold(comparison);
+        Add(field, neverHolds, ProcedureFaultKind.ConditionNeverHolds);
     }
 
     private void CheckLoops()
@@ -225,17 +249,6 @@ public sealed partial class ProcedureCheck
         foreach (var field in fields)
         {
             Add(field, !Loops.Find(steps, field.Id).IsEmpty, ProcedureFaultKind.ConditionLoop);
-        }
-    }
-
-    /// <summary>A condition that is too deep or too large cannot be written, and it is a fault already.</summary>
-    private void CheckLength(ProcedureDefinition definition)
-    {
-        var canBeWritten = !faults.Exists(
-            fault => fault.Kind is ProcedureFaultKind.ConditionTooDeep or ProcedureFaultKind.ConditionTooLarge);
-        if (canBeWritten && ProcedureJson.Write(definition).Length > ProcedureLimits.LongestDefinition)
-        {
-            faults.Add(new ProcedureFault(ProcedureFaultKind.TooLarge));
         }
     }
 
@@ -251,16 +264,29 @@ public sealed partial class ProcedureCheck
         }
     }
 
-    private static IEnumerable<ProcedureFaultKind> TextFaults(string text, int longest)
+    /// <summary>For a text that has to be there.</summary>
+    private static IEnumerable<ProcedureFaultKind> TextFaults(string? text, int longest)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        if (text is null)
         {
-            yield return ProcedureFaultKind.NoText;
+            return [ProcedureFaultKind.NoValue];
         }
 
+        return string.IsNullOrWhiteSpace(text)
+            ? ContentFaults(text, longest).Prepend(ProcedureFaultKind.NoText)
+            : ContentFaults(text, longest);
+    }
+
+    private static IEnumerable<ProcedureFaultKind> ContentFaults(string text, int longest)
+    {
         if (text.Length > longest)
         {
             yield return ProcedureFaultKind.TextTooLong;
+        }
+
+        if (text.Contains(ProcedureLimits.ForbiddenCharacter, StringComparison.Ordinal))
+        {
+            yield return ProcedureFaultKind.ForbiddenCharacter;
         }
     }
 

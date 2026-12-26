@@ -85,7 +85,7 @@ public sealed class ProcedureEvaluatorTests
             foreach (var culture in new[] { "tr-TR", "en-US", "ar-SA" })
             {
                 CultureInfo.CurrentCulture = new CultureInfo(culture);
-                var definition = ProcedureJson.Read(ProcedureJson.Write(Define(Number(1))));
+                var definition = ProcedureJson.Read(ProcedureSamples.Write(Define(Number(1))));
                 Assert.True(CheckedProcedure.TryCreate(definition, out var procedure, out _));
 
                 var answer = new NumberAnswer(Id(1), decimal.Parse(value, CultureInfo.InvariantCulture));
@@ -158,6 +158,63 @@ public sealed class ProcedureEvaluatorTests
         AssertFault(AnswerFault.OutsideLimits, place, new PlaceAnswer(Id(1), 90.1m, 0));
     }
 
+    [Theory]
+    [InlineData("8", false)]
+    [InlineData("1.5", false)]
+    [InlineData("8.1", true)]
+    [InlineData("1.4", true)]
+    public void AReadingOutsideTheExpectedRangeIsTakenAndNamed(string value, bool isOutside)
+    {
+        var procedure = Check(
+            Number(1) with { IsRequired = true, Expected = new ExpectedRange(1.5m, 8) },
+            Text(2) with { VisibleWhen = Outside(1) });
+
+        var evaluation = Evaluate(procedure, new NumberAnswer(Id(1), decimal.Parse(value, CultureInfo.InvariantCulture)));
+
+        Assert.Equal(Visible(1, isRequired: true) with { IsOutsideExpected = isOutside }, evaluation.Fields[0]);
+        Assert.Equal(isOutside, evaluation.Fields[1].IsVisible);
+    }
+
+    [Fact]
+    public void AScoreHasAnExpectedRangeToo()
+    {
+        var procedure = Check(Score(1) with { Expected = new ExpectedRange(3, 5) }, Text(2) with { VisibleWhen = Outside(1) });
+
+        Assert.True(Evaluate(procedure, new NumberAnswer(Id(1), 2)).Fields[0].IsOutsideExpected);
+        Assert.False(Evaluate(procedure, new NumberAnswer(Id(1), 3)).Fields[0].IsOutsideExpected);
+    }
+
+    [Fact]
+    public void AValueThatCannotBeEnteredIsNotAlsoOutsideTheExpectedRange()
+    {
+        var procedure = Check(
+            Number(1) with { Expected = new ExpectedRange(1.5m, 8) }, Text(2) with { VisibleWhen = Outside(1) });
+
+        var evaluation = Evaluate(procedure, new NumberAnswer(Id(1), 1000));
+
+        Assert.Equal(
+            [Visible(1, isRequired: false, AnswerFault.OutsideLimits), Hidden(2)], evaluation.Fields.AsEnumerable());
+    }
+
+    [Fact]
+    public void AnEmptyFileIdIsNoEvidence()
+    {
+        var procedure = Check(Photo(1) with { IsRequired = true }, Text(2) with { VisibleWhen = Answered(1) });
+
+        var evaluation = Evaluate(procedure, new FileAnswer(Id(1), Guid.Empty, "image/png", 10));
+
+        Assert.Equal([Visible(1, isRequired: true, AnswerFault.Missing), Hidden(2)], evaluation.Fields.AsEnumerable());
+    }
+
+    [Fact]
+    public void ATextThatTheDatabaseRefusesIsAFault()
+    {
+        var barcode = new BarcodeField { Id = Id(1), Phase = ProcedurePhase.Work, Label = "Code" };
+
+        AssertFault(AnswerFault.ForbiddenCharacter, Text(1), new TextAnswer(Id(1), "a\0b"));
+        AssertFault(AnswerFault.ForbiddenCharacter, barcode, new TextAnswer(Id(1), "a\0b"));
+    }
+
     [Fact]
     public void AFieldTakesOneAnswerAndAnUnknownFieldNone()
     {
@@ -178,9 +235,12 @@ public sealed class ProcedureEvaluatorTests
 
         var evaluation = Evaluate(procedure, new TextAnswer(Id(1), "Done"));
 
-        Assert.Empty(evaluation.FaultsIn(ProcedurePhase.Start));
-        Assert.Equal([Id(2)], evaluation.FaultsIn(ProcedurePhase.Work).Select(field => field.FieldId));
-        Assert.Equal([Id(3)], evaluation.FaultsIn(ProcedurePhase.HandOver).Select(field => field.FieldId));
+        Assert.Empty(evaluation.FaultsOnlyIn(ProcedurePhase.Start));
+        Assert.Equal([Id(2)], evaluation.FaultsOnlyIn(ProcedurePhase.Work).Select(field => field.FieldId));
+        Assert.Equal([Id(3)], evaluation.FaultsOnlyIn(ProcedurePhase.HandOver).Select(field => field.FieldId));
+        Assert.Empty(evaluation.FaultsUpToAndIncluding(ProcedurePhase.Start));
+        Assert.Equal([Id(2)], evaluation.FaultsUpToAndIncluding(ProcedurePhase.Work).Select(field => field.FieldId));
+        Assert.Equal([Id(2), Id(3)], evaluation.FaultsUpToAndIncluding(ProcedurePhase.HandOver).Select(field => field.FieldId));
     }
 
     private static ProcedureEvaluation Evaluate(CheckedProcedure procedure, params ProcedureAnswer[] answers) =>

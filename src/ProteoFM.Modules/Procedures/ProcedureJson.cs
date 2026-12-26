@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -27,7 +28,7 @@ public static class ProcedureJson
     {
         // `jsonb` sorts the properties, so the type does not come first when the text is read again.
         AllowOutOfOrderMetadataProperties = true,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+        Converters = { new ExactEnumConverter<ProcedurePhase>(), new ExactEnumConverter<NumberComparison>() },
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
         MaxDepth = DeepestJson,
@@ -40,10 +41,45 @@ public static class ProcedureJson
         MaxDepth = DeepestJson,
     };
 
-    public static string Write(ProcedureDefinition definition)
+    /// <summary>A draft can be stored with all other faults, so that a person can go on with it later.</summary>
+    private static readonly HashSet<ProcedureFaultKind> StorageFaults =
+    [
+        ProcedureFaultKind.NoValue,
+        ProcedureFaultKind.ForbiddenCharacter,
+        ProcedureFaultKind.UnknownPhase,
+        ProcedureFaultKind.UnknownComparison,
+        ProcedureFaultKind.ConditionTooDeep,
+
+        // The check looks no further after these, so one of the others can hide behind them.
+        ProcedureFaultKind.ConditionTooLarge,
+        ProcedureFaultKind.TooManySections,
+        ProcedureFaultKind.TooManyFields,
+    ];
+
+    /// <param name="definition">A draft, or a definition without faults.</param>
+    /// <param name="json">The text when there is no such fault. <see cref="Read"/> always takes it back.</param>
+    /// <param name="faults">What keeps the definition from being stored. Its other faults are not named here.</param>
+    public static bool TryWrite(
+        ProcedureDefinition definition,
+        [NotNullWhen(true)] out string? json,
+        out ImmutableArray<ProcedureFault> faults)
     {
-        ArgumentNullException.ThrowIfNull(definition);
-        return JsonSerializer.Serialize(new StoredDefinition(Format, definition.Sections), Options);
+        json = null;
+        faults = [.. ProcedureCheck.FindFaults(definition).Where(fault => StorageFaults.Contains(fault.Kind))];
+        if (!faults.IsEmpty)
+        {
+            return false;
+        }
+
+        var text = JsonSerializer.Serialize(new StoredDefinition(Format, definition.Sections), Options);
+        if (text.Length > ProcedureLimits.LongestDefinition)
+        {
+            faults = [new ProcedureFault(ProcedureFaultKind.TooLarge)];
+            return false;
+        }
+
+        json = text;
+        return true;
     }
 
     /// <exception cref="JsonException">The text is too long, is not of this format, or holds something unknown.</exception>

@@ -14,6 +14,7 @@ namespace ProteoFM.Modules.Procedures;
 [JsonDerivedType(typeof(BooleanCondition), "boolean")]
 [JsonDerivedType(typeof(OptionCondition), "option")]
 [JsonDerivedType(typeof(NumberCondition), "number")]
+[JsonDerivedType(typeof(OutsideExpectedCondition), "outsideExpected")]
 public abstract record ProcedureCondition
 {
     private protected ProcedureCondition()
@@ -75,3 +76,6 @@ public sealed record NumberCondition : FieldCondition
 
     public required decimal Value { get; init; }
 }
+
+/// <summary>For a number and for a score with an expected range. Holds for a right answer that lies outside that range.</summary>
+public sealed record OutsideExpectedCondition : FieldCondition;

@@ -56,6 +56,9 @@ public abstract record ProcedureField
     public ProcedureCondition? RequiredWhen { get; init; }
 }
 
+/// <summary>The normal values of a number or a score, both ends included. They lie inside the limits of the field.</summary>
+public sealed record ExpectedRange(decimal Minimum, decimal Maximum);
+
 public sealed record TextField : ProcedureField;
 
 public sealed record NumberField : ProcedureField
@@ -65,12 +68,17 @@ public sealed record NumberField : ProcedureField
     /// <summary>The most digits after the point.</summary>
     public required int Precision { get; init; }
 
+    /// <summary>
+    /// The lowest value that can be entered. Anything below is a mistake and is refused. A reading that is only unusual lies
+    /// inside the limits and outside <see cref="Expected"/>.
+    /// </summary>
     public required decimal Minimum { get; init; }
 
+    /// <summary>The highest value that can be entered.</summary>
     public required decimal Maximum { get; init; }
 
-    /// <summary>Zeros at the end do not count: 1.50 fits one digit.</summary>
-    internal bool FitsPrecision(decimal value) => decimal.Round(value, Precision) == value;
+    /// <summary>The normal range. An answer outside it is taken, and the evaluation says so. Empty: every value is normal.</summary>
+    public ExpectedRange? Expected { get; init; }
 }
 
 /// <summary>A clear "no" is an answer, so a required checkbox can stay unticked on purpose.</summary>
@@ -133,9 +141,17 @@ public sealed record FileField : MediaField;
 /// <summary>Whole points between two limits.</summary>
 public sealed record ScoreField : ProcedureField
 {
+    /// <summary>
+    /// The lowest value that can be entered. Anything below is a mistake and is refused. A reading that is only unusual lies
+    /// inside the limits and outside <see cref="Expected"/>.
+    /// </summary>
     public required int Minimum { get; init; }
 
+    /// <summary>The highest value that can be entered.</summary>
     public required int Maximum { get; init; }
+
+    /// <summary>The normal range. An answer outside it is taken, and the evaluation says so. Empty: every value is normal.</summary>
+    public ExpectedRange? Expected { get; init; }
 }
 
 public sealed record BarcodeField : ProcedureField;

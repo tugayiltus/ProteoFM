@@ -25,7 +25,7 @@ public sealed record PlaceAnswer(Guid FieldId, decimal Latitude, decimal Longitu
 
 /// <summary>For a photo, a signature, a sound and a file.</summary>
 /// <param name="FieldId">The field.</param>
-/// <param name="FileId">The file.</param>
+/// <param name="FileId">The file. With an empty id it is no answer, so it is no evidence either.</param>
 /// <param name="ContentType">What the server found in the file, never what a client says about it.</param>
 /// <param name="Bytes">The size that the server counted.</param>
 public sealed record FileAnswer(Guid FieldId, Guid FileId, string ContentType, long Bytes) : ProcedureAnswer(FieldId);

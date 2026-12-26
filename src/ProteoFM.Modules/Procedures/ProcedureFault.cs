@@ -8,8 +8,13 @@ public enum ProcedureFaultKind
     TooManyFields,
     TooManyOptions,
 
-    /// <summary>The whole definition is longer than <see cref="ProcedureLimits.LongestDefinition"/>.</summary>
+    /// <summary>
+    /// The whole definition is longer than <see cref="ProcedureLimits.LongestDefinition"/>. Counts for saving and publishing only.
+    /// </summary>
     TooLarge,
+
+    /// <summary>A list was never set or has a gap, or a text that has to be there is not even empty.</summary>
+    NoValue,
 
     /// <summary>A section, a field, an option or the file of a picture has an empty id.</summary>
     NoId,
@@ -20,16 +25,25 @@ public enum ProcedureFaultKind
     /// <summary>A title, a label or a unit is empty.</summary>
     NoText,
     TextTooLong,
+
+    /// <summary>The text holds U+0000, which PostgreSQL does not store.</summary>
+    ForbiddenCharacter,
     UnknownPhase,
     NoOptions,
     WrongPrecision,
 
     /// <summary>The lower limit is above the upper one, or a limit has more digits than the field allows.</summary>
     WrongLimits,
+
+    /// <summary>The expected range is not inside the limits, is upside down, or has more digits than the field allows.</summary>
+    WrongExpectedRange,
     NoContentTypes,
 
     /// <summary>Not written as a kind of file, not fit for the field, or too many of them.</summary>
     WrongContentTypes,
+
+    /// <summary>The storage does not take this kind of file, so nobody could answer. Counts for publishing only.</summary>
+    ContentTypeNotStored,
     WrongFileSize,
 
     /// <summary>A picture that explains the work takes no answer, so it cannot be required.</summary>
@@ -53,6 +67,10 @@ public enum ProcedureFaultKind
 
     /// <summary>The comparison does not fit the type of the field.</summary>
     ConditionDoesNotFit,
+    UnknownComparison,
+
+    /// <summary>No allowed answer of the other field can fulfil the comparison.</summary>
+    ConditionNeverHolds,
 }
 
 /// <param name="Kind">What is wrong.</param>

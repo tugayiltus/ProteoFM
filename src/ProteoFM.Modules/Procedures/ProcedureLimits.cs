@@ -4,7 +4,7 @@ namespace ProteoFM.Modules.Procedures;
 
 /// <summary>
 /// How large a procedure and its answers can be. A published version is checked again when it is read, so a limit can grow
-/// but never shrink.
+/// but never shrink. Only <see cref="LongestDefinition"/> is not measured then.
 /// </summary>
 public static class ProcedureLimits
 {
@@ -33,6 +33,9 @@ public static class ProcedureLimits
 
     /// <summary>The file storage takes no larger file.</summary>
     public const long LargestFile = FileService.LargestSize;
+
+    /// <summary>PostgreSQL stores it neither in `text` nor in `jsonb`.</summary>
+    internal const char ForbiddenCharacter = '\0';
 
     public const int LongestTextAnswer = 4000;
     public const int LongestBarcode = 500;

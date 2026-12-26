@@ -21,9 +21,18 @@ all versions. Every field belongs to one part of the work: start, work or hand-o
 its own class, so a number cannot be without its unit and a choice cannot be without its options. Passed/failed is a
 ready-made single choice with known option ids and not a type.
 
-**Check before publishing.** `ProcedureCheck` returns every fault with its field. `CheckedProcedure` can only be made from
-a definition without faults, and a `ProcedureVersion` can only be made from a `CheckedProcedure`. None of them can change.
-The size of a definition is limited, also the depth of its conditions.
+**Limits and expected range.** The limits of a number or a score say what can be entered. A value outside them is a
+mistake and is refused. A reading that is only unusual has to be recorded, because it is the finding. So both types have an
+optional expected range inside the limits. The evaluation says for each field whether its answer lies outside that range,
+without making the answer wrong, and a condition can ask for it.
+
+**Check.** `ProcedureCheck` returns every fault with its field. A comparison that no allowed answer can fulfil is a fault
+too. `CheckedProcedure` can only be made from a definition without faults, and a `ProcedureVersion` can only be made from a
+`CheckedProcedure`. None of them can change. The size of a definition is limited, also the depth of its conditions.
+
+**Publishing.** `ProcedurePublishing` adds what counts only at that moment: the length of the whole definition, and that the
+file storage takes every allowed kind of file. The kinds come from outside, so the module does not know the storage. A
+stored version is not held against these rules again.
 
 **Conditions.** A condition refers only to fields that come earlier in the order and that belong to the same or an earlier
 part of the work. That alone excludes loops; a loop is still named as such, because the person has to see which fields are
@@ -36,7 +45,8 @@ visible field counts in later conditions. A hidden field is never required, and 
 has no way to learn whether a preview or real work calls it.
 
 **Storage.** `ProcedureJson` writes one JSON document with a format number. The reader refuses an unknown format, type or
-property, a repeated property and a missing value. It takes a draft that still has faults. PostgreSQL sorts the properties
+property, a repeated property and a missing value. A draft can be stored with faults. Only a draft that could not be
+written, stored or read again is refused before saving, with the same kind of faults. PostgreSQL sorts the properties
 of `jsonb`, so the reader does not depend on their order.
 
 **Circles.** `TemplateLinks` finds out whether a failed step can lead back to its own template, over any number of steps.
@@ -80,5 +90,5 @@ of `jsonb`, so the reader does not depend on their order.
 
 ### Risks
 - **A stricter rule or a smaller limit makes published versions unreadable**, because they are checked again when they are
-  read. A new rule for publishing needs a place of its own, outside `ProcedureCheck`.
+  read. A new rule for publishing belongs into `ProcedurePublishing`.
 - The names of the types and properties are the storage format. Renaming a class is safe, renaming a property is not.

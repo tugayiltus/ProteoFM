@@ -21,6 +21,12 @@ internal static class ProcedureSamples
         return procedure;
     }
 
+    public static string Write(ProcedureDefinition definition)
+    {
+        Assert.True(ProcedureJson.TryWrite(definition, out var json, out var faults), string.Join(", ", faults));
+        return json;
+    }
+
     public static TextField Text(int id) => new() { Id = Id(id), Phase = ProcedurePhase.Work, Label = "Remarks" };
 
     public static CheckboxField Checkbox(int id) => new() { Id = Id(id), Phase = ProcedurePhase.Work, Label = "Is clean" };
@@ -78,19 +84,25 @@ internal static class ProcedureSamples
     public static NumberCondition Compare(int id, NumberComparison comparison, decimal value) =>
         new() { FieldId = Id(id), Comparison = comparison, Value = value };
 
+    /// <summary>As many fields as allowed, each sound, and together longer than a definition can be.</summary>
+    public static IEnumerable<ProcedureField> LongTexts() => Enumerable.Range(1, ProcedureLimits.MostFields).Select(
+        number => Text(number) with { Instructions = new string('a', ProcedureLimits.LongestInstructions) });
+
+    public static OutsideExpectedCondition Outside(int id) => new() { FieldId = Id(id) };
+
     public static AllCondition All(params ImmutableArray<ProcedureCondition> conditions) => new() { Conditions = conditions };
 
     public static AnyCondition Any(params ImmutableArray<ProcedureCondition> conditions) => new() { Conditions = conditions };
 
-    /// <summary>One field of each type, and one condition of each type.</summary>
+    /// <summary>Every type of field and condition, and every property at least once.</summary>
     public static ProcedureDefinition Everything() => Define(
         Text(1) with { ItemCode = "4.2-b", Instructions = "Şalteri kapatın.", Phase = ProcedurePhase.Start, IsRequired = true },
-        Number(2) with { VisibleWhen = Answered(1) },
+        Number(2) with { VisibleWhen = Answered(1), Expected = new ExpectedRange(1.5m, 8) },
         Checkbox(3) with { RequiredWhen = Compare(2, NumberComparison.GreaterOrEqual, 2.5m) },
         Single(4) with { VisibleWhen = Is(3, false) },
         Multiple(5) with { RequiredWhen = All(Has(4, SecondOption), Any(Answered(1), Is(3, true))) },
         new DateField { Id = Id(6), Phase = ProcedurePhase.Work, Label = "Next change" },
-        Photo(7),
+        Photo(7) with { RequiredWhen = Outside(2) },
         new SignatureField
         {
             Id = Id(8),
@@ -118,6 +130,6 @@ internal static class ProcedureSamples
             ContentTypes = ["application/pdf"],
             LargestBytes = 1000,
         },
-        Score(14),
+        Score(14) with { Expected = new ExpectedRange(3, 5) },
         new BarcodeField { Id = Id(15), Phase = ProcedurePhase.Work, Label = "Code on the filter" });
 }

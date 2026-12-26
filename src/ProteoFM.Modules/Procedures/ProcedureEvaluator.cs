@@ -17,7 +17,7 @@ public static class ProcedureEvaluator
         ArgumentNullException.ThrowIfNull(procedure);
         ArgumentNullException.ThrowIfNull(answers);
         var entered = answers.ToLookup(answer => answer.FieldId);
-        var counted = new Dictionary<Guid, ProcedureAnswer>();
+        var counted = new Dictionary<Guid, CountedAnswer>();
         var states = new List<FieldState>();
         foreach (var field in procedure.Definition.Sections.SelectMany(section => section.Fields))
         {
@@ -35,12 +35,14 @@ public static class ProcedureEvaluator
                 [var answer] => Check(field, answer),
                 _ => AnswerFault.Repeated,
             };
+            var isOutsideExpected = false;
             if (given.Length == 1 && fault is null)
             {
-                counted.Add(field.Id, given[0]);
+                isOutsideExpected = given[0] is NumberAnswer number && NumberScale.Of(field)!.IsOutsideExpected(number.Value);
+                counted.Add(field.Id, new CountedAnswer(given[0], isOutsideExpected));
             }
 
-            states.Add(new FieldState(field.Id, field.Phase, IsVisible: true, isRequired, fault));
+            states.Add(new FieldState(field.Id, field.Phase, IsVisible: true, isRequired, fault, isOutsideExpected));
         }
 
         var known = states.Select(state => state.FieldId).ToHashSet();
@@ -48,7 +50,7 @@ public static class ProcedureEvaluator
             [.. states], [.. entered.Select(group => group.Key).Where(fieldId => !known.Contains(fieldId))]);
     }
 
-    private static bool Holds(ProcedureCondition condition, Dictionary<Guid, ProcedureAnswer> counted) => condition switch
+    private static bool Holds(ProcedureCondition condition, Dictionary<Guid, CountedAnswer> counted) => condition switch
     {
         AllCondition all => all.Conditions.All(part => Holds(part, counted)),
         AnyCondition any => any.Conditions.Any(part => Holds(part, counted)),
@@ -56,9 +58,10 @@ public static class ProcedureEvaluator
         _ => throw new UnreachableException(),
     };
 
-    private static bool Holds(FieldCondition comparison, ProcedureAnswer answer) => (comparison, answer) switch
+    private static bool Holds(FieldCondition comparison, CountedAnswer counted) => (comparison, counted.Answer) switch
     {
         (AnsweredCondition, _) => true,
+        (OutsideExpectedCondition, _) => counted.IsOutsideExpected,
         (BooleanCondition boolean, BooleanAnswer given) => given.Value == boolean.Value,
         (OptionCondition option, ChoiceAnswer given) => given.OptionIds.Contains(option.OptionId),
         (NumberCondition number, NumberAnswer given) => number.Comparison switch
@@ -77,15 +80,15 @@ public static class ProcedureEvaluator
     {
         TextAnswer text => !string.IsNullOrWhiteSpace(text.Value),
         ChoiceAnswer choice => !choice.OptionIds.IsDefaultOrEmpty,
+        FileAnswer file => file.FileId != Guid.Empty,
         _ => true,
     };
 
     private static AnswerFault? Check(ProcedureField field, ProcedureAnswer answer) => (field, answer) switch
     {
-        (TextField, TextAnswer text) => CheckLength(text, ProcedureLimits.LongestTextAnswer),
-        (BarcodeField, TextAnswer text) => CheckLength(text, ProcedureLimits.LongestBarcode),
-        (NumberField number, NumberAnswer given) => CheckNumber(number, given.Value),
-        (ScoreField score, NumberAnswer given) => CheckScore(score, given.Value),
+        (TextField, TextAnswer text) => CheckText(text, ProcedureLimits.LongestTextAnswer),
+        (BarcodeField, TextAnswer text) => CheckText(text, ProcedureLimits.LongestBarcode),
+        (NumberField or ScoreField, NumberAnswer given) => CheckNumber(NumberScale.Of(field)!, given.Value),
         (CheckboxField or YesNoField, BooleanAnswer) => null,
         (ChoiceField choice, ChoiceAnswer given) => CheckOptions(choice, given),
         (DateField, DateAnswer) => null,
@@ -94,27 +97,26 @@ public static class ProcedureEvaluator
         _ => AnswerFault.WrongType,
     };
 
-    private static AnswerFault? CheckLength(TextAnswer answer, int longest) =>
-        answer.Value.Length > longest ? AnswerFault.TooLong : null;
-
-    private static AnswerFault? CheckNumber(NumberField field, decimal value)
+    private static AnswerFault? CheckText(TextAnswer answer, int longest)
     {
-        if (value < field.Minimum || value > field.Maximum)
+        if (answer.Value.Length > longest)
         {
-            return AnswerFault.OutsideLimits;
+            return AnswerFault.TooLong;
         }
 
-        return field.FitsPrecision(value) ? null : AnswerFault.TooPrecise;
+        return answer.Value.Contains(ProcedureLimits.ForbiddenCharacter, StringComparison.Ordinal)
+            ? AnswerFault.ForbiddenCharacter
+            : null;
     }
 
-    private static AnswerFault? CheckScore(ScoreField field, decimal value)
+    private static AnswerFault? CheckNumber(NumberScale scale, decimal value)
     {
-        if (value < field.Minimum || value > field.Maximum)
+        if (!scale.IsWithinLimits(value))
         {
             return AnswerFault.OutsideLimits;
         }
 
-        return decimal.IsInteger(value) ? null : AnswerFault.TooPrecise;
+        return scale.FitsPrecision(value) ? null : AnswerFault.TooPrecise;
     }
 
     private static AnswerFault? CheckOptions(ChoiceField field, ChoiceAnswer answer)
@@ -143,4 +145,7 @@ public static class ProcedureEvaluator
 
         return answer.Bytes <= 0 || answer.Bytes > field.LargestBytes ? AnswerFault.WrongFileSize : null;
     }
+
+    /// <summary>A right answer of a visible field.</summary>
+    private sealed record CountedAnswer(ProcedureAnswer Answer, bool IsOutsideExpected);
 }
