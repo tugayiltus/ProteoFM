@@ -115,6 +115,30 @@ public sealed class MaintenanceOverlapTests(DatabaseFixture database) : Maintena
         Assert.Equal(HttpStatusCode.OK, (await MoveAsync(plan, period, period, Noon)).Status);
     }
 
+    /// <summary>The answer is the one for a day without a period, so nobody learns that hidden work is there.</summary>
+    [Fact]
+    public async Task APeriodOfAHiddenWorkTypeIsNotThereForThePlanner()
+    {
+        var (plan, _) = await PlanWithEarlyWorkAsync();
+        var limited = await SignInAsync("limited", Role.Planner);
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.work_type_grants (tenant_id, membership_id, work_type_id, created_at) "
+            + "SELECT tenant_id, $1, id, now() FROM org.work_types WHERE tenant_id = $2 AND key = 'calibration'",
+            limited.Member, Organization.Id);
+
+        // The first period has its work already, the second one is only promised.
+        foreach (var period in new[] { Today.AddDays(1), Today.AddDays(3) })
+        {
+            var version = (await limited.Client.ReadAsync($"maintenance-plans/{plan}")).GetProperty("version").GetInt32();
+            var refused = await limited.Client.PostAsync(
+                $"maintenance-plans/{plan}/occurrences/{Text(period)}/reschedule",
+                new { version, dueOn = Text(period), localMinute = Noon, reason = "The hall is closed." });
+
+            Assert.Equal((HttpStatusCode.NotFound, "not_found"), refused.Refusal);
+            Assert.Equal(HttpStatusCode.OK, (await MoveAsync(plan, period, period, Noon)).Status);
+        }
+    }
+
     /// <summary>Both requests wait at the same point, so none can finish before the other one began.</summary>
     [Fact]
     public async Task TwoPeoplePublishOneOfTwoConflictingPlansAtTheSameMoment()
