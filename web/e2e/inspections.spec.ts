@@ -43,7 +43,7 @@ test('on a phone the inspection is started from the work, filled in, signed and 
   await press(page, 'radio', 'Yes', 'Space');
   await page.getByRole('textbox', { name: /Where does it leak/ }).focus();
   await page.keyboard.type('At the seal');
-  await expect(page.getByRole('group', { name: 'Where does it leak?' }).getByText('Saved')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Where does it leak?' }).getByText('Saved', { exact: true })).toBeVisible();
   expect(api.sent(`PUT ${ONE}/answers/${CAUSE}`)).toHaveLength(1);
 
   // The signature is still missing, and the list leads there.
@@ -52,7 +52,7 @@ test('on a phone the inspection is started from the work, filled in, signed and 
   await expectUsable(page);
   await page.getByRole('button', { name: /^Signature of the technician/ }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('group', { name: 'Signature of the technician' })).toBeFocused();
+  await expect(page.getByRole('group', { name: 'Signature of the technician' }).getByRole('button', { name: 'Draw', exact: true })).toBeFocused();
   await press(page, 'button', 'Type the name');
   await page.getByRole('textbox', { name: /^Full name/ }).focus();
   await page.keyboard.type('Can Demir');

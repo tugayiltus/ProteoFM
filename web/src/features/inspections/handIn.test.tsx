@@ -32,7 +32,8 @@ test('what is missing stands in a list, and each entry leads to its question', a
   expect((await question('1.1 Does the pump leak?')).getByText('An answer is required.')).toBeInTheDocument();
   expect(api.sent(SUBMIT)).toEqual([]);
   await user.click(screen.getByRole('button', { name: /Signature of the technician/ }));
-  await waitFor(() => expect(screen.getByRole('group', { name: 'Signature of the technician' })).toHaveFocus());
+  const signing = await question('Signature of the technician');
+  await waitFor(() => expect(signing.getByRole('button', { name: 'Draw' })).toHaveFocus());
 });
 
 test('a complete inspection is handed in after a question, and is then only for reading', async () => {
