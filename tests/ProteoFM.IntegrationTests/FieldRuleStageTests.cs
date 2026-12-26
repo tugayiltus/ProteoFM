@@ -137,7 +137,13 @@ public sealed class FieldRuleStageTests(DatabaseFixture database) : FieldRuleTes
     {
         await RuleAsync(new
         {
-            id = First, stage = "HandIn", kind = "FinalMeasurement", quantity = "Pressure", unit = "Bar", least = 1, most = 6,
+            id = First,
+            stage = "HandIn",
+            kind = "FinalMeasurement",
+            quantity = "Pressure",
+            unit = "Bar",
+            least = 1,
+            most = 6,
         });
         var work = await GivenWorkAsync();
         Assert.Equal(HttpStatusCode.OK, (await StartAsync(work)).Status);

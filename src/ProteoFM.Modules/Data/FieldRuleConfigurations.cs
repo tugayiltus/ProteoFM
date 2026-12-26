@@ -119,7 +119,11 @@ internal sealed class FieldRuleReleaseConfiguration : IEntityTypeConfiguration<F
         builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
         builder.HasIndex(row => new
         {
-            row.TenantId, row.WorkOrderId, row.FieldRuleVersionId, row.ConditionId, row.GrantedBy,
+            row.TenantId,
+            row.WorkOrderId,
+            row.FieldRuleVersionId,
+            row.ConditionId,
+            row.GrantedBy,
         }).IsUnique();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })

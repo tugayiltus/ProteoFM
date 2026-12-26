@@ -73,7 +73,13 @@ public sealed class FieldRuleMeasurementTests(DatabaseFixture database) : FieldR
 
     private static object Limited(Guid id) => new
     {
-        id, stage = "HandIn", kind = "FinalMeasurement", quantity = "Pressure", unit = "Bar", least = 1, most = 6,
+        id,
+        stage = "HandIn",
+        kind = "FinalMeasurement",
+        quantity = "Pressure",
+        unit = "Bar",
+        least = 1,
+        most = 6,
     };
 
     private async Task<Guid> MeasuredWorkAsync(params object[] conditions)
