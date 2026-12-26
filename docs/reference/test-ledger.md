@@ -180,6 +180,22 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | A34-T: repeating the same request starts no second deletion | `PersonalDataTests.RepeatingARequestOrADecisionStartsNoSecondDeletion` | Written |
 | A34-T: the result and the pending fields are visible | `PersonalDataTests.ResultAndPendingFieldsAreVisible`, `personalData.test.tsx` | Written |
 
+## M1, maintenance plans
+
+The server part. The pages and their browser test follow, so the card stays planned below.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| 31 January, a short month, a leap year and the change to summer time | `MaintenanceScheduleTests`, `MaintenanceSweepTests.ThirtyFirstOfJanuaryAndTheShortMonthAfterItGiveOnePieceOfWorkEach` | Not run yet |
+| Each period gives one work order, also with two workers and after a restart | `MaintenanceSweepTests.EachPeriodMakesOnePieceOfWorkWithTheTermsOfThePlan`, `MaintenanceSweepTests.TwoWorkersMakeOnePieceOfWorkForEachPeriod`, `MaintenanceSweepTests.ASecondWorkerLeavesAPlanThatTheFirstOneHolds` | Not run yet |
+| After the season there is no new work, and the preview says the same | `MaintenanceSweepTests.AfterTheSeasonThereIsNoNewWorkAndThePreviewSaysTheSame` | Not run yet |
+| Missed periods are visible and do not come as a flood | `MaintenanceSweepTests.AfterAStandstillTheMissedPeriodsAreShownAndOnlyTheLastOneIsMade` | Not run yet |
+| A suspended plan makes no work, keeps the open work and goes on later | `MaintenanceSweepTests.ASuspendedPlanMakesNoWorkKeepsTheOpenWorkAndGoesOnLater` | Not run yet |
+| A moved period keeps its first target, and the later ones stay | `MaintenanceSweepTests.AMovedPeriodKeepsItsFirstTargetAndDoesNotMoveTheLaterOnes`, `MaintenanceSweepTests.MovingMadeWorkMovesItsTargetAndTellsTheTechnician` | Not run yet |
+| The second of two conflicting plans is not published | `MaintenancePlanTests.TheSecondOfTwoConflictingPlansIsNotPublishedUntilItGetsAnotherDate`, `MaintenancePlanTests.TwoPeoplePublishOneOfTwoConflictingPlansAtTheSameMoment` | Not run yet |
+| List, calendar and asset show the same periods | `MaintenancePlanTests.EveryViewShowsTheSamePeriods`, `MaintenanceSweepTests.TheAssetShowsItsLastAndItsNextMaintenance` | Not run yet |
+| Permissions, sites and organizations | `MaintenancePlanTests.OnlyPeopleWhoPlanWorkSeeAndChangePlans`, `MaintenancePlanTests.APlannerOfOneSiteSeesOnlyItsPlans`, `MaintenancePlanTests.AnotherOrganizationNeitherSeesNorUsesThePlan`, `IsolationCatalogTests` | Not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
