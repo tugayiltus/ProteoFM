@@ -72,7 +72,7 @@ public sealed class MeasurementLimit : ITenantOwned
 
     public required DateTimeOffset CreatedAt { get; init; }
 
-    internal bool IsBrokenBy(decimal value) => Operator switch
+    public bool IsBrokenBy(decimal value) => Operator switch
     {
         LimitOperator.Above => value > Upper,
         LimitOperator.AtOrAbove => value >= Upper,
