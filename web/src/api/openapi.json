@@ -26957,8 +26957,7 @@
           "FacilityAdmin",
           "Planner",
           "Technician",
-          "Requester",
-          null
+          "Requester"
         ]
       },
       "RoleChange": {

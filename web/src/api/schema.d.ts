@@ -7328,7 +7328,7 @@ export interface components {
             newPassword: string;
         };
         /** @enum {unknown} */
-        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester" | null;
+        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester";
         RoleChange: {
             /** Format: int32 */
             version: number;
