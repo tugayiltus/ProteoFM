@@ -1,0 +1,374 @@
+{
+  "code": "fire-extinguisher-check",
+  "version": 1,
+  "sector": "Offices",
+  "subSector": "office_building",
+  "equipmentKind": "fire_extinguisher",
+  "workKind": "inspection",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "e6e1164d-dcb9-511c-b87b-ef221527916e",
+        "title": "sectionPlace",
+        "number": "1",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "62ba007e-607c-516a-9d40-f28461d0a0a2",
+            "itemCode": "1.1",
+            "phase": "start",
+            "label": "isPresent",
+            "isRequired": true
+          },
+          {
+            "type": "singleChoice",
+            "id": "98989d10-440a-540d-9406-b8438f3c41f6",
+            "itemCode": "1.2",
+            "phase": "work",
+            "label": "access",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "62ba007e-607c-516a-9d40-f28461d0a0a2",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b9923df6-7266-5b5a-b557-36b7edb7d765",
+        "title": "sectionCheck",
+        "number": "2",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "c0954715-363c-5694-83cb-c34f9bca0607",
+            "itemCode": "2.1",
+            "phase": "work",
+            "label": "seal",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "62ba007e-607c-516a-9d40-f28461d0a0a2",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "b346b1ed-7ace-5710-9afa-f82c29c46938",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "body",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "62ba007e-607c-516a-9d40-f28461d0a0a2",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "4c3eb40b-e641-5ce9-b9ad-a024fd7e1440",
+            "itemCode": "2.3",
+            "phase": "work",
+            "label": "pressure",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "62ba007e-607c-516a-9d40-f28461d0a0a2",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "9dbc3715-ddef-5148-a6fd-a4bef44f24bf",
+                "label": "gaugeGreen"
+              },
+              {
+                "id": "d19d8695-ec45-5d0d-9bb7-cce02a249e2b",
+                "label": "gaugeOutside"
+              },
+              {
+                "id": "848ee073-ff5c-543f-a0c8-d980147242cd",
+                "label": "gaugeNone"
+              }
+            ]
+          },
+          {
+            "type": "date",
+            "id": "4099b785-25e1-57f0-907e-04bc9812d72f",
+            "itemCode": "2.4",
+            "phase": "work",
+            "label": "nextService",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "62ba007e-607c-516a-9d40-f28461d0a0a2",
+              "value": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "0ada7eb9-e9aa-5f67-ab27-02efeddd2457",
+        "title": "sectionClose",
+        "number": "3",
+        "fields": [
+          {
+            "type": "text",
+            "id": "1833f243-ddb7-5836-b078-ac25ccf18d23",
+            "itemCode": "3.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "62ba007e-607c-516a-9d40-f28461d0a0a2",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "98989d10-440a-540d-9406-b8438f3c41f6",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "c0954715-363c-5694-83cb-c34f9bca0607",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "b346b1ed-7ace-5710-9afa-f82c29c46938",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "4c3eb40b-e641-5ce9-b9ad-a024fd7e1440",
+                  "optionId": "d19d8695-ec45-5d0d-9bb7-cce02a249e2b"
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "1d65e6a4-c7f3-5b6b-b5cf-4ea592db4425",
+            "itemCode": "3.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "62ba007e-607c-516a-9d40-f28461d0a0a2",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "98989d10-440a-540d-9406-b8438f3c41f6",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "c0954715-363c-5694-83cb-c34f9bca0607",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "b346b1ed-7ace-5710-9afa-f82c29c46938",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "4c3eb40b-e641-5ce9-b9ad-a024fd7e1440",
+                  "optionId": "d19d8695-ec45-5d0d-9bb7-cce02a249e2b"
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "71bd639a-d89d-5845-9349-0c736034ef6b",
+            "itemCode": "3.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "94aaedd7-8bd8-5561-ab91-7c7817088675",
+            "itemCode": "3.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Fire extinguisher check",
+      "description": "A short look at one fire extinguisher between two services. It does not replace the service by a qualified person.",
+      "labels": {
+        "sectionPlace": "Place",
+        "isPresent": "Is the extinguisher in its place?",
+        "passed": "In order",
+        "failed": "Not in order",
+        "access": "Free access and visible sign",
+        "sectionCheck": "Check",
+        "seal": "Safety pin and seal",
+        "body": "Body, hose and nozzle without damage",
+        "gaugeGreen": "Green area",
+        "gaugeOutside": "Outside the green area",
+        "gaugeNone": "No gauge",
+        "pressure": "Position of the pressure gauge",
+        "nextService": "Date of the next service on the label",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Yangın söndürücü kontrolü",
+      "description": "Tek bir yangın söndürücüye iki bakım arasında yapılan kısa kontrol. Yetkili kişinin yaptığı bakımın yerine geçmez.",
+      "labels": {
+        "sectionPlace": "Yer",
+        "isPresent": "Söndürücü yerinde mi?",
+        "passed": "Uygun",
+        "failed": "Uygun değil",
+        "access": "Önü açık ve işareti görünür",
+        "sectionCheck": "Kontrol",
+        "seal": "Emniyet pimi ve mühür",
+        "body": "Gövde, hortum ve lans hasarsız",
+        "gaugeGreen": "Yeşil bölge",
+        "gaugeOutside": "Yeşil bölgenin dışında",
+        "gaugeNone": "Gösterge yok",
+        "pressure": "Basınç göstergesinin konumu",
+        "nextService": "Etiketteki sonraki bakım tarihi",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Sichtkontrolle Feuerlöscher",
+      "description": "Kurzer Blick auf einen Feuerlöscher zwischen zwei Wartungen. Er ersetzt nicht die Wartung durch eine befähigte Person.",
+      "labels": {
+        "sectionPlace": "Standort",
+        "isPresent": "Ist der Feuerlöscher an seinem Platz?",
+        "passed": "In Ordnung",
+        "failed": "Nicht in Ordnung",
+        "access": "Freier Zugang und sichtbares Schild",
+        "sectionCheck": "Prüfung",
+        "seal": "Sicherungsstift und Plombe",
+        "body": "Behälter, Schlauch und Düse unbeschädigt",
+        "gaugeGreen": "Grüner Bereich",
+        "gaugeOutside": "Außerhalb des grünen Bereichs",
+        "gaugeNone": "Kein Druckmesser",
+        "pressure": "Stellung des Druckmessers",
+        "nextService": "Datum der nächsten Wartung auf dem Etikett",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Contrôle d’un extincteur",
+      "description": "Un bref contrôle d’un extincteur entre deux entretiens. Il ne remplace pas l’entretien par une personne qualifiée.",
+      "labels": {
+        "sectionPlace": "Emplacement",
+        "isPresent": "L’extincteur est-il à sa place ?",
+        "passed": "Conforme",
+        "failed": "Non conforme",
+        "access": "Accès libre et panneau visible",
+        "sectionCheck": "Contrôle",
+        "seal": "Goupille et plombage",
+        "body": "Corps, tuyau et buse sans dommage",
+        "gaugeGreen": "Zone verte",
+        "gaugeOutside": "Hors de la zone verte",
+        "gaugeNone": "Pas de manomètre",
+        "pressure": "Position du manomètre",
+        "nextService": "Date du prochain entretien sur l’étiquette",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Revisión de extintor",
+      "description": "Una revisión breve de un extintor entre dos mantenimientos. No sustituye el mantenimiento por una persona cualificada.",
+      "labels": {
+        "sectionPlace": "Ubicación",
+        "isPresent": "¿Está el extintor en su sitio?",
+        "passed": "Correcto",
+        "failed": "Incorrecto",
+        "access": "Acceso libre y señal visible",
+        "sectionCheck": "Comprobación",
+        "seal": "Pasador y precinto",
+        "body": "Cuerpo, manguera y boquilla sin daños",
+        "gaugeGreen": "Zona verde",
+        "gaugeOutside": "Fuera de la zona verde",
+        "gaugeNone": "Sin manómetro",
+        "pressure": "Posición del manómetro",
+        "nextService": "Fecha del próximo mantenimiento en la etiqueta",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}

@@ -1,0 +1,304 @@
+{
+  "code": "emergency-light-test",
+  "version": 1,
+  "sector": "Education",
+  "subSector": "school",
+  "equipmentKind": "emergency_light",
+  "workKind": "inspection",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "0ee45d84-86a7-5951-85d4-1ca1982278be",
+        "title": "sectionPrepare",
+        "number": "1",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "ad54433f-5dbb-5eee-920e-dccef6100771",
+            "itemCode": "1.1",
+            "phase": "start",
+            "label": "isAnnounced",
+            "isRequired": true
+          },
+          {
+            "type": "singleChoice",
+            "id": "4fd6709c-617b-5056-9e7e-48e13f014fcc",
+            "itemCode": "1.2",
+            "phase": "start",
+            "label": "charging",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "8f2e7329-b592-5dd5-8e89-4fd3ea0465b7",
+        "title": "sectionTest",
+        "number": "2",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "e73960f8-16f1-5f90-85aa-f8d92d08271a",
+            "itemCode": "2.1",
+            "phase": "work",
+            "label": "comesOn",
+            "isRequired": true
+          },
+          {
+            "type": "number",
+            "id": "5a217b9d-3642-53bb-9c15-7954058c9de0",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "minutes",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "e73960f8-16f1-5f90-85aa-f8d92d08271a",
+              "value": true
+            },
+            "unit": "min",
+            "precision": 0,
+            "minimum": 0,
+            "maximum": 600
+          },
+          {
+            "type": "singleChoice",
+            "id": "cbbfb88c-82a2-50dd-9fd7-5ef4a53505a4",
+            "itemCode": "2.3",
+            "phase": "work",
+            "label": "brightness",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "e73960f8-16f1-5f90-85aa-f8d92d08271a",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "yesNo",
+            "id": "b0fba532-e523-5c62-8392-953ae80e409a",
+            "itemCode": "2.4",
+            "phase": "handOver",
+            "label": "isRestored",
+            "isRequired": true
+          }
+        ]
+      },
+      {
+        "id": "3df6ded7-c227-5360-b777-4a8b570c2083",
+        "title": "sectionClose",
+        "number": "3",
+        "fields": [
+          {
+            "type": "text",
+            "id": "8e57157f-6d09-5097-a0cc-6c36d26fcb14",
+            "itemCode": "3.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "4fd6709c-617b-5056-9e7e-48e13f014fcc",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "e73960f8-16f1-5f90-85aa-f8d92d08271a",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "cbbfb88c-82a2-50dd-9fd7-5ef4a53505a4",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "8f2291f4-9037-58b0-84cd-9228c823e4e5",
+            "itemCode": "3.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "4fd6709c-617b-5056-9e7e-48e13f014fcc",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "e73960f8-16f1-5f90-85aa-f8d92d08271a",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "cbbfb88c-82a2-50dd-9fd7-5ef4a53505a4",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "21cbf095-11ec-5f77-a953-eecfa609ce49",
+            "itemCode": "3.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "38e1d2e7-a3bf-5f6d-8a48-fd9ea6f8ba16",
+            "itemCode": "3.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Emergency light function test",
+      "description": "Tests whether an emergency light comes on without mains power and stays on.",
+      "labels": {
+        "sectionPrepare": "Preparation",
+        "isAnnounced": "Do the people in the area know about the test?",
+        "passed": "In order",
+        "failed": "Not in order",
+        "charging": "Charge indicator is on",
+        "sectionTest": "Test",
+        "comesOn": "Does the light come on when the mains power is off?",
+        "minutes": "How long did it stay on during the test?",
+        "brightness": "Even light, cover clean",
+        "isRestored": "Is the mains power back on and is the light charging?",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Acil aydınlatma çalışma testi",
+      "description": "Acil durum armatürünün şebeke olmadan yanıp yanmadığını ve yanık kalıp kalmadığını sınar.",
+      "labels": {
+        "sectionPrepare": "Hazırlık",
+        "isAnnounced": "Bölgedeki kişilerin testten haberi var mı?",
+        "passed": "Uygun",
+        "failed": "Uygun değil",
+        "charging": "Şarj göstergesi yanıyor",
+        "sectionTest": "Test",
+        "comesOn": "Şebeke kesilince lamba yanıyor mu?",
+        "minutes": "Test sırasında ne kadar yanık kaldı?",
+        "brightness": "Eşit ışık, kapak temiz",
+        "isRestored": "Şebeke geri verildi ve lamba şarj oluyor mu?",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Funktionstest Notbeleuchtung",
+      "description": "Prüft, ob eine Notleuchte ohne Netzstrom angeht und an bleibt.",
+      "labels": {
+        "sectionPrepare": "Vorbereitung",
+        "isAnnounced": "Wissen die Personen im Bereich vom Test?",
+        "passed": "In Ordnung",
+        "failed": "Nicht in Ordnung",
+        "charging": "Ladeanzeige leuchtet",
+        "sectionTest": "Test",
+        "comesOn": "Geht die Leuchte an, wenn der Netzstrom aus ist?",
+        "minutes": "Wie lange blieb sie während des Tests an?",
+        "brightness": "Gleichmäßiges Licht, Abdeckung sauber",
+        "isRestored": "Ist der Netzstrom wieder an und lädt die Leuchte?",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Essai de l’éclairage de secours",
+      "description": "Vérifie qu’un éclairage de secours s’allume sans réseau et reste allumé.",
+      "labels": {
+        "sectionPrepare": "Préparation",
+        "isAnnounced": "Les personnes de la zone sont-elles informées de l’essai ?",
+        "passed": "Conforme",
+        "failed": "Non conforme",
+        "charging": "Le témoin de charge est allumé",
+        "sectionTest": "Essai",
+        "comesOn": "La lampe s’allume-t-elle quand le réseau est coupé ?",
+        "minutes": "Combien de temps est-elle restée allumée pendant l’essai ?",
+        "brightness": "Lumière uniforme, capot propre",
+        "isRestored": "Le réseau est-il rétabli et la lampe se recharge-t-elle ?",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Prueba de la luz de emergencia",
+      "description": "Comprueba si una luz de emergencia se enciende sin red y permanece encendida.",
+      "labels": {
+        "sectionPrepare": "Preparación",
+        "isAnnounced": "¿Saben las personas de la zona que se hace la prueba?",
+        "passed": "Correcto",
+        "failed": "Incorrecto",
+        "charging": "El indicador de carga está encendido",
+        "sectionTest": "Prueba",
+        "comesOn": "¿Se enciende la luz cuando se corta la red?",
+        "minutes": "¿Cuánto tiempo permaneció encendida durante la prueba?",
+        "brightness": "Luz uniforme, cubierta limpia",
+        "isRestored": "¿Se ha restablecido la red y se está cargando la luz?",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}

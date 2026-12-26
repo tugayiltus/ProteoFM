@@ -1,0 +1,447 @@
+{
+  "code": "generator-test-run",
+  "version": 1,
+  "sector": "Industry",
+  "subSector": "factory",
+  "equipmentKind": "generator",
+  "workKind": "preventive",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "20c0cc07-7794-54b7-86d9-ca07fc25cd1c",
+        "title": "sectionBefore",
+        "number": "1",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "d27e1b2f-159c-574d-949b-1c27794184c9",
+            "itemCode": "1.1",
+            "phase": "start",
+            "label": "oil",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "0b86c67d-9d91-5ed7-a086-1389a4f40f63",
+            "itemCode": "1.2",
+            "phase": "start",
+            "label": "coolant",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "number",
+            "id": "d06012c8-b202-5eef-bb74-8ce18326a187",
+            "itemCode": "1.3",
+            "phase": "start",
+            "label": "fuel",
+            "isRequired": true,
+            "unit": "%",
+            "precision": 0,
+            "minimum": 0,
+            "maximum": 100,
+            "expected": {
+              "minimum": 50,
+              "maximum": 100
+            }
+          },
+          {
+            "type": "number",
+            "id": "fd1c94e9-d148-5bbf-b70f-7aec562ab9f2",
+            "itemCode": "1.4",
+            "phase": "start",
+            "label": "battery",
+            "isRequired": true,
+            "unit": "V",
+            "precision": 1,
+            "minimum": 0,
+            "maximum": 60
+          }
+        ]
+      },
+      {
+        "id": "b6770147-5988-5541-8ffe-b0b713a50989",
+        "title": "sectionRun",
+        "number": "2",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "cd23901b-7d8b-555d-ac6a-28fbabfde1e0",
+            "itemCode": "2.1",
+            "phase": "work",
+            "label": "starts",
+            "isRequired": true
+          },
+          {
+            "type": "number",
+            "id": "087006b7-b4ba-5958-aa60-2377fa2698b5",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "voltage",
+            "isRequired": true,
+            "unit": "V",
+            "precision": 0,
+            "minimum": 0,
+            "maximum": 1000,
+            "expected": {
+              "minimum": 380,
+              "maximum": 420
+            }
+          },
+          {
+            "type": "number",
+            "id": "a366f507-3bc5-5a6d-bd98-dae929b58704",
+            "itemCode": "2.3",
+            "phase": "work",
+            "label": "frequency",
+            "isRequired": true,
+            "unit": "Hz",
+            "precision": 1,
+            "minimum": 0,
+            "maximum": 70,
+            "expected": {
+              "minimum": 49,
+              "maximum": 51
+            }
+          },
+          {
+            "type": "number",
+            "id": "89e86315-ad54-50cd-a4ef-0f29058d9a8a",
+            "itemCode": "2.4",
+            "phase": "work",
+            "label": "runTime",
+            "isRequired": true,
+            "unit": "min",
+            "precision": 0,
+            "minimum": 0,
+            "maximum": 600
+          },
+          {
+            "type": "singleChoice",
+            "id": "f138d338-3e56-5e9c-bf38-606ea7f45e59",
+            "itemCode": "2.5",
+            "phase": "work",
+            "label": "leaks",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "d0e8b4a2-9fd7-510c-a4b8-be02ac26ecc5",
+        "title": "sectionAfter",
+        "number": "3",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "97105b9a-1943-57e2-ad87-45c32a525442",
+            "itemCode": "3.1",
+            "phase": "handOver",
+            "label": "isAutomatic",
+            "isRequired": true
+          },
+          {
+            "type": "number",
+            "id": "d290450d-b188-57f4-820c-96add8284de4",
+            "itemCode": "3.2",
+            "phase": "handOver",
+            "label": "hours",
+            "isRequired": true,
+            "unit": "h",
+            "precision": 1,
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        ]
+      },
+      {
+        "id": "c4766fcf-19e4-5505-aa8a-9f209eb8e89d",
+        "title": "sectionClose",
+        "number": "4",
+        "fields": [
+          {
+            "type": "text",
+            "id": "7e81a4de-07ae-5802-9870-be44c11e847d",
+            "itemCode": "4.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "d27e1b2f-159c-574d-949b-1c27794184c9",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "0b86c67d-9d91-5ed7-a086-1389a4f40f63",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "d06012c8-b202-5eef-bb74-8ce18326a187"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "cd23901b-7d8b-555d-ac6a-28fbabfde1e0",
+                  "value": false
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "087006b7-b4ba-5958-aa60-2377fa2698b5"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "a366f507-3bc5-5a6d-bd98-dae929b58704"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "f138d338-3e56-5e9c-bf38-606ea7f45e59",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "0a2c46a9-d052-5887-b08b-1390b9e6bf9a",
+            "itemCode": "4.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "d27e1b2f-159c-574d-949b-1c27794184c9",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "0b86c67d-9d91-5ed7-a086-1389a4f40f63",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "d06012c8-b202-5eef-bb74-8ce18326a187"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "cd23901b-7d8b-555d-ac6a-28fbabfde1e0",
+                  "value": false
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "087006b7-b4ba-5958-aa60-2377fa2698b5"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "a366f507-3bc5-5a6d-bd98-dae929b58704"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "f138d338-3e56-5e9c-bf38-606ea7f45e59",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "2f461c10-66b7-59f4-ab22-9d5153b72c73",
+            "itemCode": "4.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "9965fb0c-5555-531d-97b8-cb2f36b24c22",
+            "itemCode": "4.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Generator test run",
+      "description": "Levels before the start, readings during the run and the state in which the generator is left. Adapt the expected values to your generator.",
+      "labels": {
+        "sectionBefore": "Before the start",
+        "passed": "In order",
+        "failed": "Not in order",
+        "oil": "Oil level",
+        "coolant": "Coolant level",
+        "fuel": "Fuel level",
+        "battery": "Voltage of the starter battery",
+        "sectionRun": "During the run",
+        "starts": "Did it start at the first attempt?",
+        "voltage": "Output voltage between two phases",
+        "frequency": "Frequency",
+        "runTime": "Length of the run",
+        "leaks": "No leaks, no unusual noise",
+        "sectionAfter": "After the run",
+        "isAutomatic": "Is the switch back in automatic mode?",
+        "hours": "Reading of the hour meter",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Jeneratör deneme çalıştırması",
+      "description": "Çalıştırmadan önce seviyeler, çalışma sırasında ölçümler ve jeneratörün bırakıldığı durum. Beklenen değerleri kendi jeneratörünüze göre uyarlayın.",
+      "labels": {
+        "sectionBefore": "Çalıştırmadan önce",
+        "passed": "Uygun",
+        "failed": "Uygun değil",
+        "oil": "Yağ seviyesi",
+        "coolant": "Soğutma suyu seviyesi",
+        "fuel": "Yakıt seviyesi",
+        "battery": "Marş aküsünün gerilimi",
+        "sectionRun": "Çalışma sırasında",
+        "starts": "İlk denemede çalıştı mı?",
+        "voltage": "İki faz arasındaki çıkış gerilimi",
+        "frequency": "Frekans",
+        "runTime": "Çalışma süresi",
+        "leaks": "Sızıntı ve olağan dışı ses yok",
+        "sectionAfter": "Çalıştırmadan sonra",
+        "isAutomatic": "Anahtar yeniden otomatik konumda mı?",
+        "hours": "Çalışma saati sayacının değeri",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Probelauf Notstromaggregat",
+      "description": "Füllstände vor dem Start, Messwerte im Lauf und der Zustand, in dem das Aggregat bleibt. Passen Sie die erwarteten Werte an Ihr Aggregat an.",
+      "labels": {
+        "sectionBefore": "Vor dem Start",
+        "passed": "In Ordnung",
+        "failed": "Nicht in Ordnung",
+        "oil": "Ölstand",
+        "coolant": "Kühlmittelstand",
+        "fuel": "Kraftstoffstand",
+        "battery": "Spannung der Starterbatterie",
+        "sectionRun": "Während des Laufs",
+        "starts": "Ist es beim ersten Versuch angesprungen?",
+        "voltage": "Ausgangsspannung zwischen zwei Phasen",
+        "frequency": "Frequenz",
+        "runTime": "Dauer des Laufs",
+        "leaks": "Keine Lecks, keine ungewöhnlichen Geräusche",
+        "sectionAfter": "Nach dem Lauf",
+        "isAutomatic": "Steht der Schalter wieder auf Automatik?",
+        "hours": "Stand des Betriebsstundenzählers",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Essai d’un groupe électrogène",
+      "description": "Niveaux avant le démarrage, relevés en marche et état dans lequel le groupe est laissé. Adaptez les valeurs attendues à votre groupe.",
+      "labels": {
+        "sectionBefore": "Avant le démarrage",
+        "passed": "Conforme",
+        "failed": "Non conforme",
+        "oil": "Niveau d’huile",
+        "coolant": "Niveau du liquide de refroidissement",
+        "fuel": "Niveau de carburant",
+        "battery": "Tension de la batterie de démarrage",
+        "sectionRun": "En marche",
+        "starts": "A-t-il démarré du premier coup ?",
+        "voltage": "Tension de sortie entre deux phases",
+        "frequency": "Fréquence",
+        "runTime": "Durée de marche",
+        "leaks": "Pas de fuite ni de bruit inhabituel",
+        "sectionAfter": "Après l’essai",
+        "isAutomatic": "Le commutateur est-il revenu en mode automatique ?",
+        "hours": "Relevé du compteur horaire",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Prueba de marcha del grupo electrógeno",
+      "description": "Niveles antes del arranque, lecturas en marcha y estado en que queda el grupo. Adapte los valores esperados a su grupo.",
+      "labels": {
+        "sectionBefore": "Antes del arranque",
+        "passed": "Correcto",
+        "failed": "Incorrecto",
+        "oil": "Nivel de aceite",
+        "coolant": "Nivel de refrigerante",
+        "fuel": "Nivel de combustible",
+        "battery": "Tensión de la batería de arranque",
+        "sectionRun": "Durante la marcha",
+        "starts": "¿Arrancó al primer intento?",
+        "voltage": "Tensión de salida entre dos fases",
+        "frequency": "Frecuencia",
+        "runTime": "Duración de la marcha",
+        "leaks": "Sin fugas ni ruidos extraños",
+        "sectionAfter": "Después de la marcha",
+        "isAutomatic": "¿Está el selector de nuevo en automático?",
+        "hours": "Lectura del contador de horas",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}

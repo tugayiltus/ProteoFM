@@ -1,0 +1,424 @@
+{
+  "code": "electrical-panel-visual-check",
+  "version": 1,
+  "sector": "Industry",
+  "subSector": "factory",
+  "equipmentKind": "electrical_panel",
+  "workKind": "inspection",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "47aa4279-f0b8-5a82-a3e2-14290610a78c",
+        "title": "sectionSurroundings",
+        "number": "1",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "6625a102-53e9-514e-956a-a985fb323a4d",
+            "itemCode": "1.1",
+            "phase": "start",
+            "label": "freeAccess",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "e5c6d284-f71c-5b78-83d6-07d565b3efa1",
+            "itemCode": "1.2",
+            "phase": "start",
+            "label": "dry",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "0348509f-95da-5b2d-b421-5200abef7fbf",
+        "title": "sectionPanel",
+        "number": "2",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "460fa16c-b26a-5e36-af70-659fa7280da5",
+            "itemCode": "2.1",
+            "phase": "work",
+            "label": "cover",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "a42fd3c2-f136-51a2-b566-34dd3ee428ba",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "labels",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "multipleChoice",
+            "id": "209e9624-20af-5a76-85f0-e6539ad8764a",
+            "itemCode": "2.3",
+            "phase": "work",
+            "label": "signs",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "74c13ae8-170c-5b42-9e06-721ee2f310aa",
+                "label": "signsNothing"
+              },
+              {
+                "id": "c496a6d2-49bc-59af-aa70-1399e673d8d7",
+                "label": "signsHeat"
+              },
+              {
+                "id": "0069468c-107f-5231-a637-fb3856a24e94",
+                "label": "signsHum"
+              },
+              {
+                "id": "73eb40d0-ce70-579d-921f-8ba550891442",
+                "label": "signsBurnt"
+              }
+            ]
+          },
+          {
+            "type": "yesNo",
+            "id": "736cc00e-4597-5a8b-892a-b42e08b01536",
+            "itemCode": "2.4",
+            "phase": "work",
+            "label": "electricianCalled",
+            "instructions": "electricianCalledHelp",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "e5c6d284-f71c-5b78-83d6-07d565b3efa1",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "460fa16c-b26a-5e36-af70-659fa7280da5",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "209e9624-20af-5a76-85f0-e6539ad8764a",
+                  "optionId": "c496a6d2-49bc-59af-aa70-1399e673d8d7"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "209e9624-20af-5a76-85f0-e6539ad8764a",
+                  "optionId": "0069468c-107f-5231-a637-fb3856a24e94"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "209e9624-20af-5a76-85f0-e6539ad8764a",
+                  "optionId": "73eb40d0-ce70-579d-921f-8ba550891442"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "142fe4d5-469f-5f6f-b7ed-00ebf7a373b9",
+        "title": "sectionClose",
+        "number": "3",
+        "fields": [
+          {
+            "type": "text",
+            "id": "68ce5051-30d8-5839-a8f2-21b38729dd5d",
+            "itemCode": "3.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "6625a102-53e9-514e-956a-a985fb323a4d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "e5c6d284-f71c-5b78-83d6-07d565b3efa1",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "460fa16c-b26a-5e36-af70-659fa7280da5",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "a42fd3c2-f136-51a2-b566-34dd3ee428ba",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "209e9624-20af-5a76-85f0-e6539ad8764a",
+                  "optionId": "c496a6d2-49bc-59af-aa70-1399e673d8d7"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "209e9624-20af-5a76-85f0-e6539ad8764a",
+                  "optionId": "0069468c-107f-5231-a637-fb3856a24e94"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "209e9624-20af-5a76-85f0-e6539ad8764a",
+                  "optionId": "73eb40d0-ce70-579d-921f-8ba550891442"
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "1589cc75-ae16-5144-a8a9-144250db3f2b",
+            "itemCode": "3.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "6625a102-53e9-514e-956a-a985fb323a4d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "e5c6d284-f71c-5b78-83d6-07d565b3efa1",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "460fa16c-b26a-5e36-af70-659fa7280da5",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "a42fd3c2-f136-51a2-b566-34dd3ee428ba",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "209e9624-20af-5a76-85f0-e6539ad8764a",
+                  "optionId": "c496a6d2-49bc-59af-aa70-1399e673d8d7"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "209e9624-20af-5a76-85f0-e6539ad8764a",
+                  "optionId": "0069468c-107f-5231-a637-fb3856a24e94"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "209e9624-20af-5a76-85f0-e6539ad8764a",
+                  "optionId": "73eb40d0-ce70-579d-921f-8ba550891442"
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "d91806c2-ea16-5e08-84b3-ea8b0a036934",
+            "itemCode": "3.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "8bd78837-3183-5976-ac8c-2a0351dddef4",
+            "itemCode": "3.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Electrical panel visual check",
+      "description": "From outside, without a tool and without touching live parts. It does not replace measurements by a qualified electrician.",
+      "labels": {
+        "sectionSurroundings": "Surroundings",
+        "passed": "In order",
+        "failed": "Not in order",
+        "freeAccess": "Free space in front of the panel",
+        "dry": "Dry, no water nearby",
+        "sectionPanel": "Panel",
+        "cover": "Door and covers closed and whole",
+        "labels": "Labels and warning signs readable",
+        "signsNothing": "Nothing unusual",
+        "signsHeat": "Heat or discoloured parts",
+        "signsHum": "Loud humming or crackling",
+        "signsBurnt": "Burnt smell",
+        "signs": "What do you see, hear or smell?",
+        "electricianCalled": "Was an electrician called?",
+        "electricianCalledHelp": "Keep away from the panel until then.",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Elektrik panosu göz kontrolü",
+      "description": "Dışarıdan, alet kullanmadan ve gerilim altındaki parçalara dokunmadan. Yetkili elektrikçinin ölçümlerinin yerine geçmez.",
+      "labels": {
+        "sectionSurroundings": "Çevre",
+        "passed": "Uygun",
+        "failed": "Uygun değil",
+        "freeAccess": "Panonun önü boş",
+        "dry": "Kuru, yakınında su yok",
+        "sectionPanel": "Pano",
+        "cover": "Kapı ve kapaklar kapalı ve sağlam",
+        "labels": "Etiketler ve uyarı işaretleri okunuyor",
+        "signsNothing": "Olağan dışı bir şey yok",
+        "signsHeat": "Isınma veya renk değişimi",
+        "signsHum": "Yüksek uğultu veya çıtırtı",
+        "signsBurnt": "Yanık kokusu",
+        "signs": "Ne görüyor, duyuyor veya kokluyorsunuz?",
+        "electricianCalled": "Elektrikçi çağrıldı mı?",
+        "electricianCalledHelp": "O zamana kadar panodan uzak durun.",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Sichtkontrolle Schaltschrank",
+      "description": "Von außen, ohne Werkzeug und ohne Berühren spannungsführender Teile. Ersetzt keine Messung durch eine Elektrofachkraft.",
+      "labels": {
+        "sectionSurroundings": "Umgebung",
+        "passed": "In Ordnung",
+        "failed": "Nicht in Ordnung",
+        "freeAccess": "Freier Platz vor dem Schrank",
+        "dry": "Trocken, kein Wasser in der Nähe",
+        "sectionPanel": "Schrank",
+        "cover": "Tür und Abdeckungen geschlossen und ganz",
+        "labels": "Beschriftung und Warnschilder lesbar",
+        "signsNothing": "Nichts Ungewöhnliches",
+        "signsHeat": "Wärme oder verfärbte Teile",
+        "signsHum": "Lautes Brummen oder Knistern",
+        "signsBurnt": "Brandgeruch",
+        "signs": "Was sehen, hören oder riechen Sie?",
+        "electricianCalled": "Wurde eine Elektrofachkraft gerufen?",
+        "electricianCalledHelp": "Halten Sie bis dahin Abstand vom Schrank.",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Contrôle visuel d’une armoire électrique",
+      "description": "De l’extérieur, sans outil et sans toucher de pièce sous tension. Ne remplace pas les mesures par un électricien qualifié.",
+      "labels": {
+        "sectionSurroundings": "Environnement",
+        "passed": "Conforme",
+        "failed": "Non conforme",
+        "freeAccess": "Espace libre devant l’armoire",
+        "dry": "Au sec, pas d’eau à proximité",
+        "sectionPanel": "Armoire",
+        "cover": "Porte et capots fermés et intacts",
+        "labels": "Repères et panneaux d’avertissement lisibles",
+        "signsNothing": "Rien d’inhabituel",
+        "signsHeat": "Chaleur ou pièces décolorées",
+        "signsHum": "Fort bourdonnement ou crépitement",
+        "signsBurnt": "Odeur de brûlé",
+        "signs": "Que voyez-vous, entendez-vous ou sentez-vous ?",
+        "electricianCalled": "Un électricien a-t-il été appelé ?",
+        "electricianCalledHelp": "Restez à distance de l’armoire en attendant.",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Revisión visual del cuadro eléctrico",
+      "description": "Desde fuera, sin herramientas y sin tocar partes con tensión. No sustituye las mediciones de un electricista cualificado.",
+      "labels": {
+        "sectionSurroundings": "Entorno",
+        "passed": "Correcto",
+        "failed": "Incorrecto",
+        "freeAccess": "Espacio libre delante del cuadro",
+        "dry": "Seco, sin agua cerca",
+        "sectionPanel": "Cuadro",
+        "cover": "Puerta y tapas cerradas e intactas",
+        "labels": "Etiquetas y señales de aviso legibles",
+        "signsNothing": "Nada extraño",
+        "signsHeat": "Calor o piezas descoloridas",
+        "signsHum": "Zumbido fuerte o chisporroteo",
+        "signsBurnt": "Olor a quemado",
+        "signs": "¿Qué ve, oye o huele?",
+        "electricianCalled": "¿Se ha llamado a un electricista?",
+        "electricianCalledHelp": "Manténgase lejos del cuadro hasta entonces.",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}
