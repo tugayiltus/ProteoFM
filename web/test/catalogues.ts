@@ -22,10 +22,10 @@ const TYPICAL: Record<Locale, string> = {
 };
 const typical = new Map(LOCALES.map((locale) => [locale, new Set(TYPICAL[locale].split(' '))]));
 /** Letters that only Turkish has. */
-const TURKISH = /[ğışİĞŞ]/;
+const TURKISH = 'ğışİĞŞ';
 /** From this many words on, two languages do not share a text by chance. */
 const SENTENCE_WORDS = 4;
-// The small form of İ keeps its dot as a second sign, which would split the word.
+// The small form of the Turkish capital with a dot keeps its dot as a second sign, which would split the word.
 const wordsOf = (text: string) => text.toLowerCase().replaceAll('\u0307', '').match(/\p{L}+/gu) ?? [];
 
 function languageProblems(locale: Locale, key: string, text: string, catalogues: Record<Locale, Map<string, string>>): string[] {
@@ -40,7 +40,7 @@ function languageProblems(locale: Locale, key: string, text: string, catalogues:
     problems.push(`${key}: reads like ${foreign}`);
   }
 
-  if (locale !== 'tr' && TURKISH.test(text)) {
+  if (locale !== 'tr' && [...text].some((letter) => TURKISH.includes(letter))) {
     problems.push(`${key}: letters of Turkish`);
   }
 
