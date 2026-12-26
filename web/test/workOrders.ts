@@ -19,7 +19,7 @@ export const PUMP_CHECK: WorkOrderDetails = {
   department: null, createdByName: 'Ada Yılmaz', createdAt: '2026-12-24T09:00:00Z', decidedAt: null, requesterMessage: null, internalNote: null,
   cancelReason: null, holdReason: null, holdNote: null, solution: null, closureCode: null, submittedAt: null, reviewNote: null, postponedUntil: null, closedAt: null, sla: null,
   escalations: [], canEscalate: false,
-  evidence: { requiresPhoto: false, requiresClosureCode: false, leastMinutes: null }, files: [], canEdit: true, canCancel: true, canAssign: true,
+  evidence: { requiresPhoto: false, requiresClosureCode: false, leastMinutes: null }, files: [], form: null, canEdit: true, canCancel: true, canAssign: true,
   canPostpone: false, canClaim: false, canWork: false, canReview: false, version: 4,
 };
 /** Work that came from a request and has ended. */
