@@ -138,6 +138,22 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request_definition.too_many_files` | 409 | A form can have at most ten file fields. Remove some before you publish. | Every such field takes one photo, and a request takes at most ten. |
 | `request_routing.contradiction` | 409 | Two rules of the same rank fit the same requests but give different results. Change their order or their conditions. | Raised at the publication. `errors` names both rules as `rules.<id>`. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
+| `schedule.absent` | 409 | The person is not there at this time. Choose another time or person. | An absence covers a part of the time. |
+| `schedule.already_booked` | 409 | This work already has a time. Move it instead. |  |
+| `schedule.assignment_off` | 409 | The assignment help is off for this site. | The mode of the site is `Off`, so nobody can dispatch work there. |
+| `schedule.estimate_missing` | 422 | This work has no estimate. Add one first. | A booking without a length takes the estimate. |
+| `schedule.left_by_hand` | 409 | A person took this work back by hand. Assign it by hand. | Only a reason in the pool. No request gets it as an answer. |
+| `schedule.no_permission` | 409 | Nobody has the right to do this work here. | Nobody with the role of a technician may handle the work, or the chosen person may not. |
+| `schedule.no_skill` | 409 | The person does not have the skill that this work needs. | For the assistant it means that no candidate has the skill. |
+| `schedule.no_time` | 409 | Nobody who fits has enough free time in the next two weeks. |  |
+| `schedule.no_work_type` | 409 | The person does not do this type of work. | For the assistant it means that no candidate does this type. |
+| `schedule.outside_shift` | 409 | The time is not inside a shift of this person. | The whole booking has to lie in one shift. |
+| `schedule.overlap` | 409 | The person already has other work at this time. | The database also refuses the second of two bookings at the same moment. |
+| `schedule.policy_changed` | 409 | The rules for assigning work have changed. Load the preview again. | A dispatch names the version of the rules that the preview showed. |
+| `schedule.same_shift` | 409 | Choose another shift for the handover. | Inside of one shift, a booking is moved and not handed over. |
+| `schedule.shift_name_taken` | 409 | This site already has a shift with this name. |  |
+| `schedule.skill_name_taken` | 409 | A skill with this name already exists. |  |
+| `schedule.wrong_team` | 409 | This person is not in the team or department of the work. | A handover also names a new team when the work goes to its queue. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |

@@ -66,6 +66,8 @@ export const routePaths = [
   '/meters/new',
   '/meters/:id',
   '/meters/:id/edit',
+  '/workforce',
+  '/work-schedule',
   '/notifications',
   '/profile/notifications',
   '/field/my-jobs',

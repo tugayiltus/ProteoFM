@@ -9,6 +9,7 @@ import {
   BookOpenIcon,
   BuildingOffice2Icon,
   CalendarDaysIcon,
+  CalendarIcon,
   ChartBarIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
@@ -114,6 +115,8 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
     groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
+    groups[0]?.items.push({ href: '/work-schedule', text: 'workSchedule', icon: CalendarIcon });
+    groups[0]?.items.push({ href: '/workforce', text: 'workforce', icon: UsersIcon });
     groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
   }
 

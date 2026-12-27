@@ -24,6 +24,7 @@ using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.Workforce;
 using ProteoFM.Modules.WorkOrders.Guests;
 
 namespace ProteoFM.Modules.Data;
@@ -126,6 +127,24 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<MeterCrossing> MeterCrossings => Set<MeterCrossing>();
 
     public DbSet<MeterReadingTask> MeterReadingTasks => Set<MeterReadingTask>();
+
+    public DbSet<Shift> Shifts => Set<Shift>();
+
+    public DbSet<ShiftMember> ShiftMembers => Set<ShiftMember>();
+
+    public DbSet<Absence> Absences => Set<Absence>();
+
+    public DbSet<Skill> Skills => Set<Skill>();
+
+    public DbSet<WorkforceProfile> WorkforceProfiles => Set<WorkforceProfile>();
+
+    public DbSet<Booking> Bookings => Set<Booking>();
+
+    public DbSet<ShiftHandover> ShiftHandovers => Set<ShiftHandover>();
+
+    public DbSet<AssignmentPolicy> AssignmentPolicies => Set<AssignmentPolicy>();
+
+    public DbSet<AssignmentCheck> AssignmentChecks => Set<AssignmentCheck>();
 
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
 
@@ -344,6 +363,15 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<MeterRule>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MeterCrossing>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MeterReadingTask>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Shift>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ShiftMember>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Absence>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Skill>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkforceProfile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Booking>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ShiftHandover>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssignmentPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssignmentCheck>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TemplateFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);

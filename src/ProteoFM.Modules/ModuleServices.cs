@@ -36,6 +36,7 @@ using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.Workforce;
 using ProteoFM.Modules.WorkOrders.Guests;
 
 namespace ProteoFM.Modules;
@@ -189,7 +190,7 @@ public static class ModuleServices
             .AddScoped<LocationService>()
             .AddScoped<MemberService>()
             .AddScoped<PersonalDataClearing>()
-            .AddScoped<MembershipEnd>()
+            .AddScoped<MembershipEnd>().AddScoped<MemberAccessNotice>()
             .AddScoped<IdentityProof>()
             .AddScoped<PersonalDataRequestService>()
             .AddScoped<AccountExit>()
@@ -259,6 +260,7 @@ public static class ModuleServices
             .AddScoped<ReportExportService>()
             .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
+            .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<BookingKeeper>())
             .AddScoped<ExecutionService>()
             .AddScoped<RecurrenceService>()
             .AddScoped<ScheduledWork>()
@@ -277,6 +279,15 @@ public static class ModuleServices
             .AddScoped<WorkOrderService>()
             .AddScoped<DependentWork>()
             .AddScoped<AssignmentService>()
+            .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
+            .AddScoped<AssignmentAssistant>()
+            .AddScoped<ShiftService>()
+            .AddScoped<SkillService>()
+            .AddScoped<WorkforceService>()
+            .AddScoped<ScheduleReader>()
+            .AddScoped<BookingService>()
+            .AddScoped<AssignmentPolicyService>()
+            .AddScoped<DispatchService>()
             .AddScoped<BulkService>()
             .AddScoped<CommentService>()
             .AddScoped<NotificationService>()
@@ -338,6 +349,8 @@ public static class ModuleServices
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
             .AddScoped<MeterSettlement>().AddSingleton<MeterSweep>()
+            .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
+            .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>()
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>

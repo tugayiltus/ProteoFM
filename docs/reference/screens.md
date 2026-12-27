@@ -1082,6 +1082,36 @@ connection shows.
 - **Who:** `ViewAssets` reads and enters readings. Correction, reset and rules need `ManageWorkOrders`.
 - **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
 
+## `/work-schedule` Work schedule
+
+- **Views:** a day as a timeline with its hours, a week with a row for each day, and a month. Day and week have a column for
+  each person. The same work also stands by its state. The address keeps the view, the day and the filters, so nothing is lost
+  between the columns of people and the columns of states.
+- **Filters:** site, team, department and person. The type of work filters the open work.
+- **Load:** each shift shows its booked minutes and what is left, or how much is too much. An absence and work that the person may
+  not see also take time. A shift that goes on after midnight stands on the day on which it starts.
+- **Open work:** without a person, or with a person but without a time. When nobody fits, a warning says so and the reason
+  stands beside the work.
+- **Move:** by mouse, or from the menu of the work, also with the keyboard. Both open the same choice of person, time and length with the
+  load of the present and the new shift, before and after. A move never changes the state of the work. A failed or cancelled move
+  puts the work back, and the reason stands in the dialog. After the change of another person the current version can be loaded.
+- **Hand over:** to another shift, with a reason, a note and, if wanted, another team. Earlier handovers stand below.
+- **Take out:** the work goes back to the open work.
+- **Proposals:** for chosen open work, each with person, time, skills and load, or the reason why nobody fits. Nothing changes
+  before the person assigns, and each piece of work gets its own answer. Without the assignment help of the site there are none.
+- **Limits:** a page shows 25 people. The status view shows the people of the same page.
+- **Who:** `ManageWorkOrders`. The filters by team and department also need `ViewTeams`.
+- **Tests:** `workSchedule.test.tsx`, `schedule.test.ts`, `workforce.spec.ts`, `screens.spec.ts`.
+
+## `/workforce` Workforce
+
+- **People:** who can do work at the site, with skills, types of work and absences. An absence is removed after a question.
+- **Shifts:** start, end, days and members. A shift that ends before it starts goes on after midnight, and the page says so.
+- **Skills:** count in all sites and name the types of work that need them.
+- **Automatic assignment:** off, proposal or automatic, for each site. What a person assigned by hand stays.
+- **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`.
+- **Tests:** `workforce.test.tsx`, `screens.spec.ts`.
+
 ## `/field/my-jobs` My jobs
 
 - **Who:** the navigation shows it with `ViewWorkOrders`. It lists only the unfinished work assigned to the person.
