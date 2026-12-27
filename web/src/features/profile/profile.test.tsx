@@ -138,7 +138,7 @@ test('a view that could not be saved shows the stored choice again', async () =>
   await user.click(await screen.findByRole('combobox', { name: 'First day of the week' }));
   await user.click(await option('Saturday'));
 
-  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  await expectAlert('The request has failed. Try again.');
   expect(screen.getByRole('combobox', { name: 'First day of the week' })).toHaveTextContent('As usual in the language');
   expect(screen.queryByText('Your view is saved.')).toBeNull();
 });

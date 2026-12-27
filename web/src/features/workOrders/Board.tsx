@@ -7,7 +7,7 @@ import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useRef, useState, type RefObject } from 'react';
+import { useCallback, useRef, useState, type RefCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
@@ -25,7 +25,7 @@ const COLUMN_WIDTH = 230;
 
 /** One piece of work with what a person needs to choose the next one. */
 function WorkCard({ item, onMove, moveButton }: {
-  item: WorkOrderItem; onMove: (item: WorkOrderItem) => void; moveButton: RefObject<HTMLButtonElement | null> | undefined;
+  item: WorkOrderItem; onMove: (item: WorkOrderItem) => void; moveButton: RefCallback<HTMLButtonElement> | undefined;
 }) {
   const { t } = useTranslation();
   const { lasting } = useAmounts();
@@ -62,7 +62,7 @@ function WorkCard({ item, onMove, moveButton }: {
 
 function Column({ stage, address, filter, onMove, moved, moveButton }: {
   stage: WorkStage; address: ReturnType<typeof useAddressFilter>; filter: WorkFilter; onMove: (item: WorkOrderItem) => void;
-  moved: string | null; moveButton: RefObject<HTMLButtonElement | null>;
+  moved: string | null; moveButton: RefCallback<HTMLButtonElement>;
 }) {
   const { t } = useTranslation();
   const { timeZone } = useDates();
@@ -99,6 +99,12 @@ export function Board({ address, filter }: { address: ReturnType<typeof useAddre
   /** The work that was moved last. Its card can stand in another column afterwards, and still gets the focus back. */
   const [moved, setMoved] = useState<string | null>(null);
   const moveButton = useRef<HTMLButtonElement>(null);
+  // The columns are read one by one: the card can stand in the new column before it leaves the old one, and leaving must not take the new button away.
+  const keepMoveButton = useCallback((button: HTMLButtonElement | null) => {
+    if (button) {
+      moveButton.current = button;
+    }
+  }, []);
   useFocusAfter(open !== null, moveButton);
   return (
     <VStack gap={3}>
@@ -111,7 +117,7 @@ export function Board({ address, filter }: { address: ReturnType<typeof useAddre
             address={address}
             filter={filter}
             moved={moved}
-            moveButton={moveButton}
+            moveButton={keepMoveButton}
             onMove={(item) => {
               setMoved(item.id);
               setOpen(item);
