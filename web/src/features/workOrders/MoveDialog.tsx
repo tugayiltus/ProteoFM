@@ -44,7 +44,7 @@ export function MoveDialog({ item: { id, title, number }, onClose }: { item: Wor
               <ProblemBanner error={error} />
               {!data && !error && <Spinner label={t('common.loading')} />}
               {data && (
-                <HStack gap={2} vAlign="center">
+                <HStack gap={2} vAlign="center" wrap="wrap">
                   <Text ref={state} tabIndex={-1} role="status">{t('workBoard.state')}</Text>
                   <Badge variant={STATUS_COLORS[data.status]} label={t(`workStatus.${data.status}`)} />
                 </HStack>

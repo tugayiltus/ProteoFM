@@ -3,12 +3,12 @@ import { problem } from '../test/fakeApi';
 import { CREATED, LINK_CODE, PROOF_CODE } from '../test/joining';
 import { SITE } from '../test/locations';
 import { NORTH } from '../test/people';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ADD_LINK = `POST /orgs/${NORTH.id}/join-links`;
 
 test('a link is made on a phone and its QR code is drawn', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [ADD_LINK]: () => CREATED });
   await open(page, '/admin/join-requests', api);
   await page.getByRole('button', { name: 'Create a link' }).click();

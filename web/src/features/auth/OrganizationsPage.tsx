@@ -57,7 +57,9 @@ export default function OrganizationsPage() {
                   label={t('organizations.open', { name: organization.name })}
                   isLoading={change.isPending && target?.id === organization.id}
                   onClick={() => change.mutate(organization)}
-                />
+                >
+                  {t('common.open')}
+                </Button>
               )}
           />
         ))}

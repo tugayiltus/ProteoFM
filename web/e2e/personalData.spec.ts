@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { NORTH } from '../test/people';
 import { CLEARED, DATA_REQUESTS, GONE, OWN_APPROVED, OWN_OPEN } from '../test/personalData';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
-const SCREENS = [{ name: 'a desktop', width: 1280, height: 800 }, { name: 'a phone', width: 360, height: 740 }];
+const SCREENS = [{ name: 'a desktop', width: 1280, height: 800 }, { name: 'a phone', ...NARROW_SCREEN }];
 const LIST = `/orgs/${NORTH.id}/personal-data-requests`;
 
 for (const { name, ...size } of SCREENS) {

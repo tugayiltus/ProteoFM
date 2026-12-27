@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../test/alerts';
 import { FakeApi } from '../../test/fakeApi';
 import { openApp } from '../../test/openApp';
-import { account, administrator } from '../../test/people';
+import { account } from '../../test/people';
 import type { Permission } from '../api/session';
 import { isClosedPage } from './closedPages';
 
@@ -27,14 +27,16 @@ test('an entry of the menu is open, and a page below it stays with the decision 
   expect(isClosedPage(TECHNICIAN, '/work-orders/0199b3a0-0000-7000-8000-00000000e201')).toBe(false);
   // A technician asks for leave there.
   expect(isClosedPage(TECHNICIAN, '/workforce')).toBe(false);
-  expect(isClosedPage(administrator(), '/admin/members')).toBe(false);
+  expect(isClosedPage(may('ViewMembers'), '/admin/members')).toBe(false);
   expect(isClosedPage(TECHNICIAN, '/no-such-page')).toBe(false);
 });
 
-test('three lists stay open by a link for those who may read them on the server', () => {
+test('some pages stay open by a link for those who may read them on the server', () => {
   expect(isClosedPage(TECHNICIAN, '/admin/categories')).toBe(true);
   expect(isClosedPage(may('ViewAssets'), '/admin/categories')).toBe(false);
   expect(isClosedPage(may('ViewLocations'), '/admin/request-catalog')).toBe(false);
+  expect(isClosedPage(TECHNICIAN, '/scan')).toBe(true);
+  expect(isClosedPage(may('ViewLocations'), '/scan')).toBe(false);
   expect(isClosedPage(may('ViewAssets'), '/inspection-programs')).toBe(true);
   expect(isClosedPage(TECHNICIAN, '/inspection-programs')).toBe(false);
 });
