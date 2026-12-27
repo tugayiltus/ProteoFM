@@ -1987,6 +1987,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("location_id");
 
+                    b.Property<Guid?>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(205)
@@ -2054,7 +2058,11 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.HasIndex("TenantId", "CreatedBy")
                         .HasDatabaseName("ix_files_tenant_id_created_by")
-                        .HasFilter("purpose = 'Answer'");
+                        .HasFilter("purpose IN ('Answer', 'MessageDraft')");
+
+                    b.HasIndex("TenantId", "MessageId")
+                        .HasDatabaseName("ix_files_tenant_id_message_id")
+                        .HasFilter("message_id IS NOT NULL");
 
                     b.HasIndex("TenantId", "WorkOrderId")
                         .HasDatabaseName("ix_files_tenant_id_work_order_id");
@@ -2070,7 +2078,7 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.ToTable("files", "org", t =>
                         {
-                            t.HasCheckConstraint("ck_files_owner", "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL) AND num_nonnulls(location_id, owner_facility_id) = CASE purpose WHEN 'Location' THEN 1 ELSE 0 END");
+                            t.HasCheckConstraint("ck_files_owner", "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL) AND (purpose = 'Message') = (message_id IS NOT NULL) AND num_nonnulls(location_id, owner_facility_id) = CASE purpose WHEN 'Location' THEN 1 ELSE 0 END");
 
                             t.HasCheckConstraint("ck_files_preview", "preview_size IS NULL OR (preview_size > 0 AND content_type <> 'application/pdf')");
 
@@ -4852,6 +4860,191 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Messaging.Conversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<Guid?>("FirstMembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("first_membership_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset?>("LastMessageAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_message_at");
+
+                    b.Property<long>("LastSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_sequence");
+
+                    b.Property<Guid?>("SecondMembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("second_membership_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_conversations");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_conversations_tenant_id_id");
+
+                    b.HasIndex("TenantId", "DepartmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_conversations_tenant_id_department_id")
+                        .HasFilter("department_id IS NOT NULL");
+
+                    b.HasIndex("TenantId", "SecondMembershipId")
+                        .HasDatabaseName("ix_conversations_tenant_id_second_membership_id");
+
+                    b.HasIndex("TenantId", "FirstMembershipId", "SecondMembershipId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_conversations_tenant_id_first_membership_id_second_membersh")
+                        .HasFilter("first_membership_id IS NOT NULL");
+
+                    b.ToTable("conversations", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_conversations_kind", "(kind = 'Department') = (department_id IS NOT NULL) AND (kind = 'Direct') = (first_membership_id IS NOT NULL) AND (kind = 'Direct') = (second_membership_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_conversations_pair", "first_membership_id <> second_membership_id");
+
+                            t.HasCheckConstraint("ck_conversations_sequence", "last_sequence >= 0 AND (last_sequence > 0) = (last_message_at IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Messaging.ConversationMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.PrimitiveCollection<List<Guid>>("MentionedIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("mentioned_ids");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("text");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_messages");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_messages_tenant_id_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId")
+                        .HasDatabaseName("ix_messages_tenant_id_work_order_id");
+
+                    b.HasIndex("TenantId", "ConversationId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ix_messages_tenant_id_conversation_id_sequence");
+
+                    b.ToTable("messages", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_messages_sequence", "sequence > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Messaging.ConversationReceipt", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("IsMuted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_muted");
+
+                    b.Property<long>("ReadSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("read_sequence");
+
+                    b.HasKey("TenantId", "ConversationId", "UserId")
+                        .HasName("pk_conversation_receipts");
+
+                    b.HasIndex("TenantId", "UserId")
+                        .HasDatabaseName("ix_conversation_receipts_tenant_id_user_id");
+
+                    b.ToTable("conversation_receipts", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_conversation_receipts_sequence", "read_sequence >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Messaging.PersonPresence", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at");
+
+                    b.HasKey("TenantId", "UserId")
+                        .HasName("pk_presences");
+
+                    b.ToTable("presences", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Meters.Meter", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5278,6 +5471,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("control_plan_id");
 
+                    b.Property<Guid?>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -5331,6 +5528,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "ControlPlanId")
                         .HasDatabaseName("ix_notifications_tenant_id_control_plan_id");
 
+                    b.HasIndex("TenantId", "ConversationId")
+                        .HasDatabaseName("ix_notifications_tenant_id_conversation_id");
+
                     b.HasIndex("TenantId", "FindingId")
                         .HasDatabaseName("ix_notifications_tenant_id_finding_id");
 
@@ -5349,7 +5549,7 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.ToTable("notifications", "org", t =>
                         {
-                            t.HasCheckConstraint("ck_notifications_subject", "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_notifications_subject", "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id, conversation_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) AND (kind LIKE 'Message%') = (conversation_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)");
                         });
                 });
 
@@ -5371,9 +5571,47 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("email");
 
+                    b.Property<bool>("EmailComments")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("email_comments");
+
+                    b.Property<bool>("EmailMentions")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("email_mentions");
+
+                    b.Property<bool>("EmailMessages")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("email_messages");
+
+                    b.Property<bool>("EmailOverdue")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("email_overdue");
+
+                    b.Property<bool>("EmailStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("email_status");
+
                     b.Property<bool>("Mentions")
                         .HasColumnType("boolean")
                         .HasColumnName("mentions");
+
+                    b.Property<string>("Messages")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasDefaultValue("All")
+                        .HasColumnName("messages");
 
                     b.Property<bool>("Overdue")
                         .HasColumnType("boolean")
@@ -9449,6 +9687,13 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_files_locations_tenant_id_location_id");
 
+                    b.HasOne("ProteoFM.Modules.Messaging.ConversationMessage", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MessageId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_files_messages_tenant_id_message_id");
+
                     b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "OwnerFacilityId")
@@ -10288,6 +10533,90 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_maintenance_plan_revisions_work_types_tenant_id_work_type_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Messaging.Conversation", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversations_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Department", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DepartmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_conversations_departments_tenant_id_department_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FirstMembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_conversations_memberships_tenant_id_first_membership_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SecondMembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_conversations_memberships_tenant_id_second_membership_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Messaging.ConversationMessage", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_messages_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Messaging.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ConversationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_messages_conversations_tenant_id_conversation_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_messages_work_orders_tenant_id_work_order_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Messaging.ConversationReceipt", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_receipts_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Messaging.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ConversationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_receipts_conversations_tenant_id_conversation_");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Messaging.PersonPresence", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_presences_tenants_tenant_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Meters.Meter", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -10449,6 +10778,13 @@ namespace ProteoFM.Migrator.Migrations
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_notifications_control_plans_tenant_id_control_plan_id");
+
+                    b.HasOne("ProteoFM.Modules.Messaging.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ConversationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_notifications_conversations_tenant_id_conversation_id");
 
                     b.HasOne("ProteoFM.Modules.Findings.Finding", null)
                         .WithMany()
