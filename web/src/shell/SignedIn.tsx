@@ -6,6 +6,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAccount } from '../api/session';
 import { AppFrame } from './AppFrame';
 import { ProblemBanner } from './ProblemBanner';
+import { isVendorAddress, VENDOR_HOME, VendorFrame } from './VendorFrame';
 import { useLanguageOf } from './useLanguage';
 
 /** Lets only a signed-in person through, in the language of that person. */
@@ -33,6 +34,13 @@ export function SignedIn() {
           : <Spinner label={t('common.loading')} />}
       </Center>
     );
+  }
+
+  // A person of a vendor stays outside: every other address leads to the own jobs.
+  if (account.vendorId !== null) {
+    return isVendorAddress(pathname)
+      ? <VendorFrame account={account} languageError={languageError}><Outlet context={account} /></VendorFrame>
+      : <Navigate replace to={VENDOR_HOME} />;
   }
 
   return <AppFrame account={account} languageError={languageError}><Outlet context={account} /></AppFrame>;

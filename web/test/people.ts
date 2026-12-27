@@ -14,6 +14,7 @@ export function account(more: Partial<Account> = {}): Account {
     permissions: [],
     provider: null,
     logoId: null,
+    vendorId: null,
     ...more,
   };
 }
@@ -22,6 +23,7 @@ export function account(more: Partial<Account> = {}): Account {
 export const WHOLE_ORGANIZATION: Account['permissions'] = ([
   'ManageOrgSettings', 'ViewLocations', 'ManageLocations', 'ViewMembers', 'ManageMembers', 'AssignRoles', 'ManagePersonalData', 'ViewTeams', 'ManageTeams',
   'ViewAssets', 'ManageAssets', 'ManageLabels', 'ManageCategories', 'CreateRequests', 'ViewWorkOrders', 'ManageWorkOrders', 'ImportData',
+  'ViewVendors', 'ManageVendors',
 ] as const)
   .map((permission) => ({ permission, facilityIds: null }));
 
