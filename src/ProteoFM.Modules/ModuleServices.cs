@@ -32,6 +32,7 @@ using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
@@ -304,6 +305,10 @@ public static class ModuleServices
             .AddScoped<InspectionPdfService>()
             .AddScoped<ResultLinkService>()
             .AddScoped<SharedResultService>()
+            .AddScoped<HoldRuleService>()
+            .AddScoped<HoldOpening>()
+            .AddScoped<QualityHoldReader>()
+            .AddScoped<QualityHoldService>()
             .AddScoped<PrintPictures>()
             .AddScoped<InspectionStops>()
             .AddScoped<InspectionProgramReader>()

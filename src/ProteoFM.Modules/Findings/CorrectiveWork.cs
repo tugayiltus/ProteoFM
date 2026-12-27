@@ -36,12 +36,63 @@ public sealed class CorrectiveWork(
             AutomaticWork.CriticalOnly => finding.IsCriticalQuestion,
             _ => false,
         };
-        if (isWanted && !await IsSampleAsync(finding, cancellationToken)
+        if (isWanted)
+        {
+            await EnsureAsync(finding, rule!.ChangedBy, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Makes the corrective work when there is none yet. Without a type or a place in use, and for sample data, nothing is
+    /// made.
+    /// </summary>
+    /// <param name="finding">The finding.</param>
+    /// <param name="authorId">Who set the rule that asks for it.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
+    internal async Task EnsureAsync(Finding finding, Guid authorId, CancellationToken cancellationToken)
+    {
+        if (finding.CorrectiveWorkOrderId is null && !await IsSampleAsync(finding, cancellationToken)
             && await FindTypeAsync(cancellationToken) is { } type
             && await FindPlaceAsync(finding, cancellationToken) is { } place)
         {
-            await MakeAsync(finding, type, place, rule!.ChangedBy, actorUserId: null, cancellationToken);
+            await MakeAsync(finding, type, place, authorId, actorUserId: null, cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// The work that sets a held batch apart (ADR-0060). It stands where the finding stands and keeps the category of the
+    /// inspected work, so sensitive work stays with its teams.
+    /// </summary>
+    /// <returns>Null without a type or a place in use, and for sample data.</returns>
+    internal async Task<Guid?> MakeIsolationAsync(
+        Finding finding, string title, string description, Guid authorId, CancellationToken cancellationToken)
+    {
+        if (await IsSampleAsync(finding, cancellationToken) || await FindTypeAsync(cancellationToken) is not { } typeId
+            || await FindPlaceAsync(finding, cancellationToken) is not { } place)
+        {
+            return null;
+        }
+
+        var origin = await context.WorkOrders.AsNoTracking()
+            .SingleOrDefaultAsync(work => work.Id == finding.WorkOrderId, cancellationToken);
+        await context.ShareCategoryAsync(origin?.CategoryId, cancellationToken);
+        var isSensitive = await context.IsSensitiveAsync(origin?.CategoryId, cancellationToken);
+        var made = await works.MakeAsync(
+            new WorkTemplate(
+                finding.TenantId, AssetId: null, origin?.CategoryId, typeId, WorkPriority.VeryHigh, title, description,
+                EstimateMinutes: null, DueAt: null, AssigneeId: null, isSensitive ? origin!.TeamId : null,
+                DepartmentId: null, RecursFromId: null, authorId, KeepsCategory: true),
+            place, cancellationToken);
+        events.Audit("work_order.created", WorkOrder.Subject, made.Id, null, new { finding.InspectionId });
+        if (made.TeamId is null)
+        {
+            notifier.Notify(
+                made, $"isolation:{made.Id}", actorUserId: null,
+                (await notifier.PlannersOfAsync(made.FacilityId, cancellationToken))
+                    .Select(user => new NotificationTarget(user, NotificationKind.Submitted)));
+        }
+
+        return made.Id;
     }
 
     /// <summary>What a planner asks for. The work that is there stays the only one, also when it was cancelled.</summary>

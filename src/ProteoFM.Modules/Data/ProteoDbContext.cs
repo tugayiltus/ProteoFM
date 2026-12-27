@@ -22,6 +22,7 @@ using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
@@ -171,6 +172,14 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<ResultLink> ResultLinks => Set<ResultLink>();
 
     public DbSet<ResultLinkOpening> ResultLinkOpenings => Set<ResultLinkOpening>();
+
+    public DbSet<HoldRule> HoldRules => Set<HoldRule>();
+
+    public DbSet<QualityHold> QualityHolds => Set<QualityHold>();
+
+    public DbSet<QualityHoldIsolation> QualityHoldIsolations => Set<QualityHoldIsolation>();
+
+    public DbSet<QualityHoldDecision> QualityHoldDecisions => Set<QualityHoldDecision>();
 
     public DbSet<ControlPlan> ControlPlans => Set<ControlPlan>();
 
@@ -395,6 +404,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<FindingRule>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ResultLink>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ResultLinkOpening>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<HoldRule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<QualityHold>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<QualityHoldIsolation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<QualityHoldDecision>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
