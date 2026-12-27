@@ -325,6 +325,8 @@ erDiagram
   org_work_order_templates ||--o{ org_work_orders : ""
   org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
+  identity_memberships ||--o{ org_work_support_requests : ""
+  org_work_orders ||--o{ org_work_support_requests : ""
   identity_memberships ||--o{ org_work_type_grants : ""
   org_work_types ||--o{ org_work_type_grants : ""
   platform_tenants ||--o{ org_work_types : ""
@@ -3369,6 +3371,34 @@ API: read, add, change, delete. Worker: read, add, change.
 `tenant_id, facility_id, recurs_from_id` refers to `org.work_orders`.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.work_support_requests
+
+What a technician asked the planners for. It changes nothing about the work.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `membership_id` | uuid | no | Who had the work and asked. The request no longer counts once somebody else has the work. |
+| `attempted` | character varying(2000) | no |  |
+| `need` | character varying(1000) | no |  |
+| `state` | character varying(50) | no | At most one row of each work order is `Waiting`. |
+| `created_at` | timestamp with time zone | no |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `decided_by` | uuid | yes |  |
+| `decision_note` | character varying(1000) | yes |  |
+| `to_membership_id` | uuid | yes | Who got the work. Set exactly for an approved handover. |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, to_membership_id` refers to `identity.memberships`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
 
 ## org.work_type_grants
 
