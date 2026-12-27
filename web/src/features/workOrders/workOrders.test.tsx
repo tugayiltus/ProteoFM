@@ -90,14 +90,14 @@ test('an empty list of the own requests leads to the portal, and another empty l
   const server = () => work({ 'GET /me': me, [LIST]: () => ({ items: [], total: 0 }) });
 
   const own = await openApp('/work-orders?show=MyRequests', server());
-  const main = await screen.findByRole('main');
-  await within(main).findByRole('heading', { name: 'No work order matches this selection.' });
+  await screen.findByRole('heading', { name: 'No work order matches this selection.' });
+  const main = screen.getByRole('main');
   expect(within(main).getByRole('link', { name: 'My requests' })).toHaveAttribute('href', '/portal/requests');
   own.unmount();
 
   await openApp('/work-orders?show=MyTeams', server());
-  const other = await screen.findByRole('main');
-  await within(other).findByRole('heading', { name: 'No work order matches this selection.' });
+  await screen.findByRole('heading', { name: 'No work order matches this selection.' });
+  const other = screen.getByRole('main');
   expect(within(other).queryByRole('link', { name: 'My requests' })).not.toBeInTheDocument();
 });
 
