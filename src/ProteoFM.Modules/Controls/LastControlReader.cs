@@ -112,7 +112,7 @@ public sealed class LastControlReader(
         var names = await people.ReadUsersAsync(
             [.. corrections.Select(entry => entry.CorrectedBy).Distinct()], cancellationToken);
         var workIds = findings.Select(row => row.CorrectiveWorkOrderId).OfType<Guid>().ToList();
-        var works = (await context.WorkOrders.WithoutForeignSensitive(context, userId).AsNoTracking()
+        var works = (await context.WorkOrders.Within(context, userId).AsNoTracking()
             .Where(work => workIds.Contains(work.Id)).ToListAsync(cancellationToken))
             .ToDictionary(work => work.Id, NameOf);
         var ofFinding = corrections.ToLookup(entry => entry.FindingId);

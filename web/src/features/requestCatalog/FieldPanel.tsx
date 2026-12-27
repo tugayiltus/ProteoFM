@@ -1,13 +1,13 @@
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList';
 import { Heading } from '@astryxdesign/core/Heading';
-import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
+import { EditorNumberInput } from '../../shell/EditorNumberInput';
 import { MAX_FILE_SIZE } from '../files/files';
 import { ConditionEditor } from './ConditionEditor';
 import { OptionsEditor } from './OptionsEditor';
@@ -31,18 +31,18 @@ function NumberLimits({ field, onChange }: { field: Measured; onChange: (field: 
       {isOfType(field, 'number') && (
         <HStack gap={3} wrap="wrap">
           <TextInput label={t('categories.unit')} value={field.unit} onChange={(unit) => onChange({ ...field, unit: unit.slice(0, LONGEST.unit) })} />
-          <NumberInput
+          <EditorNumberInput
             label={t('requestCatalog.precision')} value={field.precision} min={0} max={MAX_PRECISION} isIntegerOnly
             onChange={(precision) => onChange({ ...field, precision })}
           />
         </HStack>
       )}
       <HStack gap={3} wrap="wrap">
-        <NumberInput
+        <EditorNumberInput
           label={t('requestCatalog.minimum')} value={minimum} isIntegerOnly={isIntegerOnly}
           onChange={(value) => onChange({ ...field, minimum: value })}
         />
-        <NumberInput
+        <EditorNumberInput
           label={t('requestCatalog.maximum')} value={maximum} isIntegerOnly={isIntegerOnly}
           onChange={(value) => onChange({ ...field, maximum: value })}
         />
@@ -55,11 +55,11 @@ function NumberLimits({ field, onChange }: { field: Measured; onChange: (field: 
       />
       {expected && (
         <HStack gap={3} wrap="wrap">
-          <NumberInput
+          <EditorNumberInput
             label={t('requestCatalog.expectedFrom')} value={expected.minimum} isIntegerOnly={isIntegerOnly}
             onChange={(value) => onChange({ ...field, expected: { ...expected, minimum: value } })}
           />
-          <NumberInput
+          <EditorNumberInput
             label={t('requestCatalog.expectedTo')} value={expected.maximum} isIntegerOnly={isIntegerOnly}
             onChange={(value) => onChange({ ...field, expected: { ...expected, maximum: value } })}
           />
@@ -80,7 +80,7 @@ function FileRules({ field, onChange }: { field: WithFile; onChange: (field: Wit
       <CheckboxList label={t('requestCatalog.fileTypes')} value={field.contentTypes} onChange={(contentTypes) => onChange({ ...field, contentTypes })}>
         {types.map((type) => <CheckboxListItem key={type} value={type} label={type.slice(type.indexOf('/') + 1).toUpperCase()} />)}
       </CheckboxList>
-      <NumberInput
+      <EditorNumberInput
         label={t('requestCatalog.largestFile')} value={field.largestBytes / MEGABYTE} min={1} max={MAX_FILE_SIZE / MEGABYTE} units="MB"
         onChange={(size) => onChange({ ...field, largestBytes: Math.round(size * MEGABYTE) })}
       />

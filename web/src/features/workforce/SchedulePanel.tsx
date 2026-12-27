@@ -16,6 +16,7 @@ import { PAGE_SIZE, type useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
 import { useFocusAfter } from '../../shell/useFocusAfter';
+import { useFirstDay } from '../../shell/usePreferences';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { dayOf } from '../../shell/zonedTime';
 import { oneOf } from '../assets/assets';
@@ -62,7 +63,7 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
   const by = oneOf(GROUPS, address.text('by')) ?? 'person';
   const kind = oneOf(POOL_KINDS, address.text('kind')) ?? 'Unassigned';
   const day = dayOf(address.text('day')) ?? today;
-  const { from, days, to } = daysOf(view, day);
+  const { from, days, to } = daysOf(view, day, useFirstDay());
   const filter: ScheduleFilter = { site, team: address.id('team'), department: address.id('department') };
   const workType = address.id('type');
   const { data, error } = useCapacity(filter, useDebounced(address.search), from, days, address.page);

@@ -7,6 +7,7 @@ import { api, unwrap } from '../../api/client';
 import { EditDialog } from '../../shell/EditDialog';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { useNumberEntries } from '../fieldRules/useNumberEntries';
 import { LINK_ROLES, useRefreshJoining, type CreatedJoinLink } from './joining';
 
 /** The limits of the server. */
@@ -27,10 +28,12 @@ export function CreateLinkDialog({ sites, onCreated, onClose }: Props) {
   const orgId = useSignedIn().organization.id;
   const refresh = useRefreshJoining();
   const formId = useId();
+  const { watch, requireReadable } = useNumberEntries();
   const form = useForm({
     initial: { facilityId: sites.length === 1 ? sites[0]?.value ?? '' : '', role: '', validDays: USUAL_DAYS, maxUses: USUAL_USES },
     required: ['facilityId', 'role'],
     submit: async (values) => {
+      requireReadable();
       const role = LINK_ROLES.find((name) => name === values.role) ?? 'Requester';
       const created = await unwrap(api.POST('/api/v1/orgs/{orgId}/join-links', {
         params: { path: { orgId } },
@@ -44,6 +47,7 @@ export function CreateLinkDialog({ sites, onCreated, onClose }: Props) {
     ...form.field(name),
     value: Number(form.values[name]),
     onChange: (value: number) => form.set(name, String(value)),
+    onEntryErrorChange: watch(name),
     min: 1,
     max,
     isIntegerOnly: true,

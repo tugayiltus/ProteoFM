@@ -27,6 +27,7 @@ import { AssetCompliance } from '../controls/AssetCompliance';
 import { PlaceCenter } from '../fieldRules/PlaceCenter';
 import { AssetMaintenance } from '../maintenance/AssetMaintenance';
 import { MeasurementsHere } from '../measurements/MeasurementsHere';
+import { partsOfAssetAddress } from '../parts/parts';
 import { downtimeAddress } from '../reliability/reliability';
 import { newRequestAddress } from '../requests/requests';
 import { newWorkOrderAddress } from '../workOrders/workOrders';
@@ -167,6 +168,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
           {isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId) && (
             <Button label={t('workOrders.new')} href={newWorkOrderAddress(id)} />
           )}
+          {isAllowedIn(account, 'ViewStock', asset.facilityId) && <Link href={partsOfAssetAddress(id)}>{t('parts.ofAsset')}</Link>}
           <Link href="/assets">{t('assets.all')}</Link>
         </>
       )}

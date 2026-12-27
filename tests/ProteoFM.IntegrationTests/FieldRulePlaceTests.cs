@@ -96,6 +96,39 @@ public sealed class FieldRulePlaceTests(DatabaseFixture database) : FieldRuleTes
         Assert.Equal(HttpStatusCode.OK, (await StartAsync(work)).Status);
     }
 
+    /// <summary>The place and its exceptions belong to the work, so they are hidden with it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task APlannerWhoMayNotSeeTheWorkDecidesNothingAboutItsPlace(bool isSensitive)
+    {
+        var (outsider, insider) = (await SignInAsync("outsider", Role.Planner), await SignInAsync("insider", Role.Planner));
+        var work = await PlacedWorkAsync();
+        var check = PlaceOf(await MeasureAsync(work, 295, 20)).GetProperty("id").GetGuid();
+        if (isSensitive)
+        {
+            var category = await Admin.PostAsync("request-categories", new { name = "Private", priority = "High" });
+            var team = await CreateTeamAsync(Technician.Member, insider.Member);
+            Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(category.Id, team)).Status);
+            await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = $2 WHERE id = $1", work, category.Id);
+        }
+        else
+        {
+            await LimitToAsync(outsider.Member, "calibration");
+        }
+
+        var release = $"{ConditionsOf(work)}/{First}/release";
+        var body = new { version = await WorkVersionAsync(work), reason = "The tablet is broken." };
+        Assert.Equal(NotFound, (await outsider.Client.GetAsync(ConditionsOf(work))).Refusal);
+        Assert.Equal(NotFound, (await ReviewAsync(outsider.Client, work, check, accept: true)).Refusal);
+        Assert.Equal(NotFound, (await outsider.Client.PostAsync(release, body)).Refusal);
+        Assert.Equal(NotFound, (await SendAsync(work, First, 100, 10, person: outsider.Client)).Refusal);
+        Assert.Equal(Unmet("place_uncertain"), (await StartAsync(work)).Refusal);
+
+        Assert.Equal(HttpStatusCode.OK, (await ReviewAsync(insider.Client, work, check, accept: true)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await StartAsync(work)).Status);
+    }
+
     [Fact]
     public async Task NobodyReviewsTheOwnPlaceAndNobodyReviewsAnOutsideOne()
     {

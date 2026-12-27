@@ -51,7 +51,7 @@ public sealed class QualityHoldReader(
         QualityHold row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
         AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId)
         || AccessRules.IsAllowed(grants, Permission.DecideQualityHolds, row.FacilityId)
-        || await context.WorkOrders.AnyAsync(
+        || await context.WorkOrders.WithinTypes(context, userId).AnyAsync(
             work => work.Id == row.IsolationWorkOrderId && context.Memberships.Any(
                 member => member.UserId == userId && member.Id == work.AssigneeId), cancellationToken);
 
@@ -116,8 +116,10 @@ public sealed class QualityHoldReader(
         var facilities = await context.Facilities.AsNoTracking().Where(facility => facilityIds.Contains(facility.Id))
             .ToDictionaryAsync(facility => facility.Id, cancellationToken);
         var workIds = rows.Select(row => row.IsolationWorkOrderId).OfType<Guid>().ToList();
-        var works = (await context.WorkOrders.AsNoTracking().Where(work => workIds.Contains(work.Id))
-            .ToListAsync(cancellationToken)).ToDictionary(work => work.Id);
+
+        // Sensitive work is named without its details. Work of a hidden type is not named at all.
+        var works = await context.WorkOrders.AsNoTracking().WithinTypes(context, userId)
+            .Where(work => workIds.Contains(work.Id)).ToDictionaryAsync(work => work.Id, cancellationToken);
         var openable = await workOrders.Visible(grants, userId).Where(work => workIds.Contains(work.Id))
             .Select(work => work.Id).ToListAsync(cancellationToken);
         var teamIds = works.Values.Select(work => work.TeamId).ToList();
@@ -131,7 +133,7 @@ public sealed class QualityHoldReader(
             var facility = facilities[row.FacilityId];
             items.Add(new QualityHoldItem(
                 row.Id, StateOf(decision), row.FacilityId, facility.Name, facility.TimeZone, row.InspectionId, row.Product,
-                row.Batch, row.IsolationWorkOrderId is { } workId ? Describe(works[workId]) : null, row.OpenedAt,
+                row.Batch, row.IsolationWorkOrderId is { } workId ? Describe(works.GetValueOrDefault(workId)) : null, row.OpenedAt,
                 isolation is null
                     ? null
                     : new HoldIsolationItem(
@@ -146,7 +148,7 @@ public sealed class QualityHoldReader(
 
         return items;
 
-        FindingWork Describe(WorkOrder work) => new(
+        FindingWork? Describe(WorkOrder? work) => work is null ? null : new(
             work.Number, work.Status, work.TeamId is { } team ? teams[team] : null,
             openable.Contains(work.Id) ? new FindingWorkDetails(work.Id, work.Title) : null);
     }

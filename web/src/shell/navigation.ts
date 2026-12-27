@@ -1,5 +1,6 @@
 import {
   AdjustmentsHorizontalIcon,
+  ArchiveBoxIcon,
   ArrowPathIcon,
   ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
@@ -9,6 +10,7 @@ import {
   BellIcon,
   BookOpenIcon,
   BuildingOffice2Icon,
+  BuildingStorefrontIcon,
   CalendarDaysIcon,
   CalendarIcon,
   ChartBarIcon,
@@ -58,6 +60,7 @@ import { CHECKS_ADDRESS } from '../features/controls/controls';
 import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
+import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import { HOLDS_ADDRESS } from '../features/quality/holds';
 import type en from '../i18n/locales/en.json';
@@ -106,6 +109,11 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ManageWorkOrders')) {
     groups[0]?.items.push({ href: '/field-service', text: 'fieldService', icon: TruckIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewStock')) {
+    groups[0]?.items.push({ href: PARTS_ADDRESS, text: 'parts', icon: ArchiveBoxIcon });
+    groups[0]?.items.push({ href: WAREHOUSES_ADDRESS, text: 'warehouses', icon: BuildingStorefrontIcon });
   }
 
   if (canReadProcedures(account)) {
@@ -159,6 +167,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/roles', text: 'roles', icon: IdentificationIcon });
     administration.push({ href: '/admin/invitations', text: 'invitations', icon: EnvelopeIcon });
     administration.push({ href: '/admin/join-requests', text: 'joinRequests', icon: QrCodeIcon });
+  }
+
+  if (isAllowed(account, 'ManageMembers')) {
+    administration.push({ href: '/admin/permissions', text: 'workTypeLimits', icon: AdjustmentsHorizontalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageLocations')) {

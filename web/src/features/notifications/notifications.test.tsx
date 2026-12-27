@@ -4,7 +4,8 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
-  APPROVED, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, HIDDEN, LATE_CLEANING, LATE_CORRECTION, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
+  APPROVED, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, HIDDEN, LATE_CLEANING, LATE_CORRECTION, LOW_STOCK, NOTIFICATIONS,
+  PREFERENCES, REFUSED_FILE,
 } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
@@ -58,6 +59,13 @@ test('a late cleaning round leads to that round', async () => {
 
   const late = await row('A cleaning round is late');
   expect(late.getByRole('link', { name: 'Laboratory cleaning' })).toHaveAttribute('href', `/cleaning/rounds/${LATE_CLEANING.cleaningRoundId}`);
+});
+
+test('low stock leads to the proposed order', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [LOW_STOCK], total: 1 } }));
+
+  const low = await row('A part runs low and an order is proposed');
+  expect(low.getByRole('link', { name: 'Shaft seal' })).toHaveAttribute('href', `/stock/proposals/${LOW_STOCK.proposalId}`);
 });
 
 test('work that the person may not see any more has no link', async () => {
@@ -130,6 +138,14 @@ test('a preference is saved at once, together with the others', async () => {
   expect(server.sent(SAVE)).toEqual([{ ...PREFERENCES, comments: false }]);
   expect(screen.getByRole('switch', { name: 'Mentions' })).toBeChecked();
   expect(screen.getByRole('switch', { name: 'Also by email' })).not.toBeChecked();
+});
+
+test('news about low stock is switched off on its own', async () => {
+  const server = signedIn({ [SAVED]: PREFERENCES, [SAVE]: (body) => body as object });
+  const { user } = await openApp('/profile/notifications', server);
+  await user.click(await screen.findByRole('switch', { name: 'Stock' }));
+
+  await waitFor(() => expect(server.sent(SAVE)).toEqual([{ ...PREFERENCES, stock: false }]));
 });
 
 test('a preference that was not saved goes back', async () => {

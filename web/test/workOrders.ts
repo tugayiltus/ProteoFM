@@ -33,7 +33,9 @@ export const DRIP: WorkOrderDetails = {
 export const workItem = (one: WorkOrderDetails): WorkOrderItem => ({
   id: one.id, number: one.number, isRequest: one.isRequest, status: one.status, priority: one.priority, title: one.title, place: one.place,
   asset: one.asset, assigneeName: one.assignee?.name ?? null, queueName: one.team?.name ?? one.department?.name ?? null, dueAt: one.dueAt,
-  timeZone: one.timeZone, createdAt: one.createdAt, facilityId: one.facilityId, isSample: one.isSample, version: one.version,
+  timeZone: one.timeZone, createdAt: one.createdAt, facilityId: one.facilityId, workType: one.workType, createdByName: one.createdByName,
+  estimateMinutes: one.estimateMinutes, source: null, remainingMinutes: one.dueAt && !['Closed', 'Rejected', 'Cancelled'].includes(one.status) ? 1500 : null,
+  isSample: one.isSample, version: one.version,
 });
 
 export const WORK_HISTORY: WorkOrderHistoryItem[] = [
@@ -107,6 +109,7 @@ export const sideRoutes = (path: string) => ({
   [`GET ${path}/comments`]: () => ({ items: COMMENTS, total: COMMENTS.length }),
   [`GET ${path}/recurrence`]: () => ONCE,
   [`GET ${path}/dependents`]: () => alone(path),
+  [`GET ${path}/parts`]: () => ({ parts: [], reservations: [], canPlan: false }),
   [`GET ${path.slice(0, path.indexOf('/work-orders'))}/findings`]: () => ({ items: [], total: 0 }),
   [`GET ${path.slice(0, path.indexOf('/work-orders'))}/compliance-documents`]: () => ({ items: [], total: 0 }),
   [`GET /orgs/${NORTH.id}/inspections`]: () => ({ items: [], total: 0 }),

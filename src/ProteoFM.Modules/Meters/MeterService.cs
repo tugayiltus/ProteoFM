@@ -215,6 +215,7 @@ public sealed class MeterService(
         }
 
         await assignments.RequireAsync(
-            new Assignment(null, terms.TeamId, null), facilityId, terms.CategoryId, cancellationToken);
+            new Assignment(null, terms.TeamId, null), facilityId, new WorkKind(terms.WorkTypeId, terms.CategoryId),
+            cancellationToken);
     }
 }

@@ -215,6 +215,57 @@ public sealed class QualityHoldTests(DatabaseFixture database) : FindingTestBase
             .GetProperty("total").GetInt32());
     }
 
+    /// <summary>The case is there for whoever sees its inspection. The works that hang on it are not named (ADR-0054).</summary>
+    [Fact]
+    public async Task ACaseDoesNotNameWorkOutsideTheLimitOfTheReader()
+    {
+        var hold = await HeldAsync();
+        var before = Assert.Single(ItemsOf(await Planner.Client.ReadAsync(Holds)));
+        Assert.Equal(JsonValueKind.Object, before.GetProperty("isolationWork").ValueKind);
+
+        await LimitToAsync(Planner.Member, "inspection");
+
+        var listed = Assert.Single(ItemsOf(await Planner.Client.ReadAsync(Holds)));
+        var details = await Planner.Client.ReadAsync($"{Holds}/{hold}");
+        var result = await Planner.Client.ReadAsync($"inspections/{before.GetProperty("inspectionId").GetGuid()}/result");
+        Assert.Equal(JsonValueKind.Null, listed.GetProperty("isolationWork").ValueKind);
+        Assert.Equal(JsonValueKind.Null, details.GetProperty("hold").GetProperty("isolationWork").ValueKind);
+        var finding = Assert.Single(details.GetProperty("findings").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, finding.GetProperty("correctiveWork").ValueKind);
+        var shown = Assert.Single(result.GetProperty("findings").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, shown.GetProperty("item").GetProperty("correctiveWork").ValueKind);
+        Assert.Equal(JsonValueKind.Object, Assert.Single(await QueueAsync()).GetProperty("isolationWork").ValueKind);
+    }
+
+    [Fact]
+    public async Task ACaseOfWorkOutsideTheLimitIsHidden()
+    {
+        var inspection = await OfWorkAsync(await RuledAsync());
+        await HandInAsync(inspection);
+        var hold = Assert.Single(ItemsOf(await Planner.Client.ReadAsync(Holds))).GetProperty("id").GetGuid();
+
+        await LimitToAsync(Planner.Member, "calibration");
+
+        Assert.Empty(ItemsOf(await Planner.Client.ReadAsync(Holds)));
+        Assert.Equal(HttpStatusCode.NotFound, (await Planner.Client.GetAsync($"{Holds}/{hold}")).Status);
+        Assert.Equal(HttpStatusCode.NotFound, (await ConfirmAsync(Planner.Client, hold)).Status);
+        Assert.Single(await QueueAsync());
+    }
+
+    /// <summary>The inspector still sees the case, because it came from their own inspection.</summary>
+    [Fact]
+    public async Task NobodyConfirmsAnIsolationWhoseWorkANewLimitHides()
+    {
+        var hold = await HeldAsync();
+        await AssignAsync(IsolationOf(Assert.Single(await QueueAsync())), Technician.Member);
+        Assert.True(Assert.Single(ItemsOf(await Technician.Client.ReadAsync(Holds))).GetProperty("mayConfirmIsolation").GetBoolean());
+
+        await LimitToAsync(Technician.Member, "inspection");
+
+        Assert.False(Assert.Single(ItemsOf(await Technician.Client.ReadAsync(Holds))).GetProperty("mayConfirmIsolation").GetBoolean());
+        Assert.Equal(Forbidden, (await ConfirmAsync(Technician.Client, hold)).Refusal);
+    }
+
     private static Guid WorkOf(JsonElement work) => work.GetProperty("details").GetProperty("workOrderId").GetGuid();
 
     private static Guid IsolationOf(JsonElement hold) => WorkOf(hold.GetProperty("isolationWork"));

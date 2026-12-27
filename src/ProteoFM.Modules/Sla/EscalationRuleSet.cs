@@ -13,7 +13,14 @@ public enum EscalationRecipient
 
 /// <param name="Percent">The part of the time for the resolution that has passed. More than 100 is after the target.</param>
 /// <param name="Recipients">At least one.</param>
-public sealed record EscalationLevel(int Percent, IReadOnlyList<EscalationRecipient> Recipients);
+/// <param name="Handover">Who gets the work at this moment, after the recipients were told. Empty leaves it.</param>
+public sealed record EscalationLevel(
+    int Percent, IReadOnlyList<EscalationRecipient> Recipients, EscalationTarget? Handover = null);
+
+/// <summary>Exactly one of both.</summary>
+/// <param name="TeamId">The team whose queue gets the work.</param>
+/// <param name="AssigneeId">The membership of the technician who gets the work.</param>
+public sealed record EscalationTarget(Guid? TeamId, Guid? AssigneeId);
 
 /// <summary>
 /// Up to three levels, for the organization or for one facility. The rules of a facility replace those of the

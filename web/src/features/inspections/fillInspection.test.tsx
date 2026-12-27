@@ -6,6 +6,10 @@ import { answered, DRY, INSPECTIONS, inspectionServer, LATE, LEAKING, OPEN } fro
 import { openApp } from '../../../test/openApp';
 import { account } from '../../../test/people';
 import { CAUSE, LEAKS, PRESSURE } from '../../../test/procedures';
+import { typeOver } from '../../../test/queries';
+import type { components } from '../../api/schema';
+
+type Schemas = components['schemas'];
 
 const TECHNICIAN = account({ permissions: [{ permission: 'ViewWorkOrders', facilityIds: null }] });
 const PAGE = `/inspections/${OPEN.id}`;
@@ -40,6 +44,59 @@ test('a typed text is sent once after a pause, and a mark says that a value is u
   await user.tab();
   expect((await pressure.findAllByText('Outside the expected range.')).length).toBeGreaterThan(0);
   expect(api.sent(`PUT ${ONE}/answers/${PRESSURE}`).at(-1)).toEqual({ version: 0, answer: { type: 'number', fieldId: PRESSURE, value: 9 } });
+});
+
+test('a text that is no day keeps the inspection open, and the day before it does not count as saved', async () => {
+  const definition: Schemas['ProcedureDefinition'] = {
+    sections: [{ id: 'service', title: 'Service', fields: [{ type: 'date', id: 'serviced', phase: 'Work', label: 'Last service' }] }],
+  };
+  const { routes } = inspectionServer({ definition, answers: [answered({ type: 'date', fieldId: 'serviced', value: '2027-01-02' })] });
+  const send = `PUT ${ONE}/answers/serviced`;
+  const api = apiOf(routes);
+  const { user } = await openApp(PAGE, api);
+  const service = await question('Last service');
+  const day = service.getByLabelText<HTMLInputElement>(/^Last service/);
+  const handIn = screen.getByRole('button', { name: 'Hand in the inspection' });
+  expect(handIn).not.toHaveAttribute('aria-disabled', 'true');
+  await typeOver(user, day, 'no day');
+  await waitFor(() => expect(handIn).toHaveAttribute('aria-disabled', 'true'));
+  expect(day).toBeInvalid();
+  expect(service.queryByText('Saved')).not.toBeInTheDocument();
+  await user.click(handIn);
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(api.sent(send)).toEqual([]);
+
+  await typeOver(user, day, '2027-01-03');
+  await waitFor(() => expect(api.sent(send)).toEqual([{ version: 1, answer: { type: 'date', fieldId: 'serviced', value: '2027-01-03' } }]));
+  await waitFor(() => expect(handIn).not.toHaveAttribute('aria-disabled', 'true'));
+});
+
+test('a text that is no number keeps the inspection open, and the number before it does not count as saved', async () => {
+  const definition: Schemas['ProcedureDefinition'] = {
+    sections: [{
+      id: 'service', title: 'Service',
+      fields: [{ type: 'number', id: 'hours', phase: 'Work', label: 'Hours of operation', unit: 'h', precision: 0, minimum: 0, maximum: 99 }],
+    }],
+  };
+  const { routes } = inspectionServer({ definition, answers: [answered({ type: 'number', fieldId: 'hours', value: 12 })] });
+  const send = `PUT ${ONE}/answers/hours`;
+  const api = apiOf(routes);
+  const { user } = await openApp(PAGE, api);
+  const operation = await question('Hours of operation');
+  const hours = operation.getByRole<HTMLInputElement>('spinbutton', { name: /^Hours of operation/ });
+  const handIn = screen.getByRole('button', { name: 'Hand in the inspection' });
+  expect(handIn).not.toHaveAttribute('aria-disabled', 'true');
+  await typeOver(user, hours, 'many');
+  await waitFor(() => expect(handIn).toHaveAttribute('aria-disabled', 'true'));
+  expect(hours).toBeInvalid();
+  expect(operation.queryByText('Saved')).not.toBeInTheDocument();
+  await user.click(handIn);
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(api.sent(send)).toEqual([]);
+
+  await typeOver(user, hours, '13');
+  await waitFor(() => expect(api.sent(send)).toEqual([{ version: 1, answer: { type: 'number', fieldId: 'hours', value: 13 } }]));
+  await waitFor(() => expect(handIn).not.toHaveAttribute('aria-disabled', 'true'));
 });
 
 test('without a network the notice stays, leaving asks, and the same key goes with the next attempt', async () => {

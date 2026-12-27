@@ -23,7 +23,9 @@ public enum QualityHoldState
 }
 
 /// <summary>A batch in the quality queue.</summary>
-/// <param name="IsolationWork">The work that sets the batch apart. Its state says nothing about the hold.</param>
+/// <param name="IsolationWork">
+/// The work that sets the batch apart. Its state says nothing about the hold. Empty when the reader may not see its type.
+/// </param>
 /// <param name="Isolation">Who confirmed that the batch stands apart. Empty until then.</param>
 /// <param name="Decision">Empty as long as the hold is open.</param>
 /// <param name="MayConfirmIsolation">Whether the reader can confirm the isolation now.</param>

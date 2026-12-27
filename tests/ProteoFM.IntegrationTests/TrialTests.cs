@@ -132,11 +132,13 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     /// <summary>Whoever opens another step after the end names it here, too.</summary>
     private static readonly string[] OpenSteps =
     [
-        "ApprovePersonalDataRequest", "DeactivateMember", "DeleteFile", "DisableAuthProvider", "EndAuthProviderSessions",
-        "HandOverAdministration", "MarkAllNotificationsRead", "MarkNotificationRead", "RejectJoinRequest",
-        "RejectLinkRequest", "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity",
-        "RemoveSamples", "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "RevokeResultLink", "SetMemberRoles",
+        "ApprovePersonalDataRequest", "CreateSavedFilter", "DeactivateMember", "DeleteFile", "DeleteSavedFilter",
+        "DisableAuthProvider", "EndAuthProviderSessions", "HandOverAdministration", "MarkAllNotificationsRead",
+        "MarkNotificationRead", "RejectJoinRequest", "RejectLinkRequest", "RejectPersonalDataRequest",
+        "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity", "RemoveSamples", "RevokeGuestLink",
+        "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "RevokeResultLink", "SetMemberRoles", "SetWorkTypeGrants",
         "StartTrial", "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateNotificationPreferences",
+        "UpdateSavedFilter", "UpdateUserPreferences",
     ];
 
     protected override IReadOnlyDictionary<string, string?> Settings =>
@@ -169,6 +171,39 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
 
         Assert.Equal(MigratorCli.Success, await ContinueAsync(Organization.Slug));
         Assert.Equal(HttpStatusCode.Created, (await CommentAsync(Admin, work)).Status);
+    }
+
+    /// <summary>The store can still be read, but nothing in it moves, and work holds no parts.</summary>
+    [Fact]
+    public async Task AfterTheEndNoStockMoves()
+    {
+        await StartAsync();
+        var work = await CreateWorkAsync();
+        var part = (await Admin.PostAsync("parts", new { sku = "BLT-8", name = "Bolt", unit = "Piece" }))
+            .Body.GetProperty("part").GetProperty("id").GetGuid();
+        var store = (await Admin.PostAsync(
+            "warehouses", new { facilityId = Organization.FacilityId, code = "MAIN", name = "Main" })).Id;
+        var bin = (await Admin.PostAsync($"warehouses/{store}/bins", new { code = "A-1" })).Id;
+        var received = await Admin.PostAsync("stock/receive", new { partId = part, binId = bin, quantity = 5 });
+        var held = (await Admin.PostAsync(
+            "stock/reserve", new { workOrderId = work, partId = part, binId = bin, quantity = 1 })).Id;
+        Admin = await PassTheEndAsync();
+
+        Assert.Equal(HttpStatusCode.OK, received.Status);
+        foreach (var (address, body) in new (string, object)[]
+                 {
+                     ("stock/receive", new { partId = part, binId = bin, quantity = 1 }),
+                     ("stock/count", new { partId = part, binId = bin, counted = 1, reason = "Counted." }),
+                     ("stock/reserve", new { workOrderId = work, partId = part, binId = bin, quantity = 1 }),
+                     ("stock/issue", new { reservationId = held, quantity = 1 }),
+                     ($"stock/reservations/{held}/release", new { }),
+                 })
+        {
+            Assert.Equal(Ended, (await Admin.PostAsync(address, body)).Refusal);
+        }
+
+        var row = (await Admin.ReadAsync("stock")).GetProperty("items")[0];
+        Assert.Equal((5m, 1m), (row.GetProperty("onHand").GetDecimal(), row.GetProperty("reserved").GetDecimal()));
     }
 
     /// <summary>The records do not exist, so an open step answers that it finds none. A closed one is refused earlier.</summary>
@@ -244,6 +279,7 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     {
         var path = endpoint.RoutePattern.RawText!.Split("{orgId:guid}/")[1].TrimEnd('/')
             .Replace("{id:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
+            .Replace("{memberId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{checkpoint:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{identityId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{domain}", "example.test", StringComparison.Ordinal);
@@ -254,6 +290,9 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
             "CreateCleaningProgram" => new { facilityId = Organization.FacilityId, terms = Round(), cleaning = Zone() },
             "ChangeCleaningProgram" => new { version = 1, terms = Round(), cleaning = Zone() },
             "CheckCleaningRound" => new { verdict = "Accepted", checkpointIds = Array.Empty<Guid>() },
+            "CreateSavedFilter" => new { name = "Mine", filter = new { } },
+            "UpdateSavedFilter" => new { version = 1, name = "Mine", filter = new { } },
+            "UpdateUserPreferences" => new { dateFormat = "Language", weekStart = "Language" },
             "SetMemberRoles" =>
                 new { version = 1, grants = new[] { new { role = "Technician", facilityId = Organization.FacilityId } } },
             "UpdateNotificationPreferences" =>
@@ -262,7 +301,7 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
         };
         return Assert.Single(endpoint.Metadata.GetRequiredMetadata<IHttpMethodMetadata>().HttpMethods) switch
         {
-            "DELETE" => Admin.DeleteAsync(path),
+            "DELETE" => Admin.DeleteAsync($"{path}?version=1"),
             "PUT" => Admin.PutAsync(path, body),
             _ => Admin.PostAsync(path, body),
         };

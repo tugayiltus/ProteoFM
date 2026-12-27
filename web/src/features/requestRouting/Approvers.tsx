@@ -1,11 +1,11 @@
 import { createReorderable } from '@astryxdesign/core';
 import { Heading } from '@astryxdesign/core/Heading';
 import { List, ListItem } from '@astryxdesign/core/List';
-import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import type { TextInputProps } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
+import { EditorNumberInput } from '../../shell/EditorNumberInput';
 import { PeoplePicker, type PersonItem } from '../members/PeoplePicker';
 import { moveTo } from '../requestCatalog/form';
 import { MAX_APPROVERS, type Rule } from './routing';
@@ -64,7 +64,7 @@ export function Approvers({ approvers, people, site, status, onChange }: Props) 
         </List>
       )}
       {rows.map(({ id, allowedMinutes }) => (
-        <NumberInput
+        <EditorNumberInput
           key={id}
           label={t('requestRouting.allowed', { name: personOf(id).name })}
           description={t('requestRouting.allowedHelp')}

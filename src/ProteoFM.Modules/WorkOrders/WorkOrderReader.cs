@@ -19,6 +19,9 @@ public enum WorkOrderGroup
     MyDepartments,
     MyRequests,
     CreatedByMe,
+
+    /// <summary>All of the others together. Work that belongs to several of them is there once.</summary>
+    AllMine,
 }
 
 /// <param name="Search">A part of the title or the description, or the number.</param>
@@ -28,21 +31,29 @@ public enum WorkOrderGroup
 /// <param name="IsRequest">True for work that came from the portal, false for work that was entered directly.</param>
 /// <param name="Measure">Only the work that a figure of the dashboard or of a report counts.</param>
 /// <param name="Period">Only work that was there on one of these days. Narrows completed and cancelled work further.</param>
+/// <param name="Source">Only work that came from there. A source that does not exist yet is refused.</param>
+/// <param name="Stage">Only work that has come this far, without samples.</param>
 public sealed record WorkOrderFilter(
     string? Search = null, WorkOrderStatus? Status = null, WorkPriority? Priority = null, Guid? FacilityId = null,
     Guid? AssetId = null, Guid? TeamId = null, Guid? DepartmentId = null, Guid? AssigneeId = null,
     Guid? WorkTypeId = null, Guid? CategoryId = null, DateTimeOffset? DueFrom = null, DateTimeOffset? DueTo = null,
     bool? Unassigned = null, bool? IsRequest = null, WorkOrderGroup? Group = null,
-    WorkMeasure? Measure = null, WorkPeriod? Period = null);
+    WorkMeasure? Measure = null, WorkPeriod? Period = null, WorkSource? Source = null, WorkStage? Stage = null);
 
 /// <param name="TimeZone">The time zone of the facility, in which the due date is shown.</param>
 /// <param name="DueAt">The date that a planner has set, otherwise the target of the policy.</param>
 /// <param name="QueueName">The team or the department that holds the work.</param>
+/// <param name="CreatedByName">Who entered the work or asked for it. Empty when the person is not a member any more.</param>
+/// <param name="Source">Empty when a person entered it.</param>
+/// <param name="RemainingMinutes">
+/// The time until it is due, below zero when it is late. Empty without a due date and for work that has ended.
+/// </param>
 /// <param name="IsSample">True for a record that came with the samples of a trial.</param>
 public sealed record WorkOrderItem(
     Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, WorkPriority Priority, string Title,
     IReadOnlyList<string> Place, AssetReference? Asset, string? AssigneeName, string? QueueName, DateTimeOffset? DueAt,
-    string TimeZone, DateTimeOffset CreatedAt, Guid FacilityId, int Version, bool IsSample);
+    string TimeZone, DateTimeOffset CreatedAt, Guid FacilityId, WorkTypeReference WorkType, string? CreatedByName,
+    int? EstimateMinutes, WorkSource? Source, int? RemainingMinutes, int Version, bool IsSample);
 
 /// <summary>A choice with the name that people know.</summary>
 public sealed record NamedReference(Guid Id, string Name);
@@ -228,6 +239,11 @@ public sealed class WorkOrderReader(
     internal async Task<IQueryable<WorkOrder>> QueryAsync(
         IReadOnlyCollection<Grant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
     {
+        if (filter.Source is { } source && !WorkLabels.Offered.Contains(source))
+        {
+            throw FieldChecks.NotSupported("source");
+        }
+
         var rows = Visible(grants, userId).AsNoTracking();
         if (filter.Measure != WorkMeasure.WaitingForApproval)
         {
@@ -235,13 +251,21 @@ public sealed class WorkOrderReader(
             rows = rows.Where(row => row.Status != WorkOrderStatus.PendingApproval);
         }
 
-        rows = Search(OfGroup(DueIn(Matching(rows, filter), filter), filter.Group, userId), filter.Search);
+        if (filter.Stage is { } stage)
+        {
+            var states = WorkLabels.StatesOf(stage);
+            rows = WorkMeasures.Worked(rows).Where(row => states.Contains(row.Status));
+        }
+
+        rows = OfSource(DueIn(Matching(rows, filter), filter), filter.Source);
+        rows = Search(OfGroup(rows, filter.Group, userId), filter.Search);
         return await measures.ApplyAsync(rows, filter.Measure, filter.Period, cancellationToken);
     }
 
     /// <summary>
     /// The work a person sees: all of the facilities they plan for, and elsewhere what is assigned to them and what
-    /// waits without a person in one of their queues. Work of a sensitive category is left out for all but its teams.
+    /// waits without a person in one of their queues. A limit by work type narrows both (ADR-0054), and work of a sensitive
+    /// category is left out for all but its teams.
     /// </summary>
     internal IQueryable<WorkOrder> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
@@ -253,15 +277,14 @@ public sealed class WorkOrderReader(
         var seesAll = seen.IsWholeOrganization;
         var seenIds = seen.FacilityIds ?? [];
         var mine = MembershipsOf(userId);
-        return context.WorkOrders.Where(row => plansAll || plannedIds.Contains(row.FacilityId)
+        return context.WorkOrders.Within(context, userId).Where(row => plansAll || plannedIds.Contains(row.FacilityId)
             || ((seesAll || seenIds.Contains(row.FacilityId))
                 && (mine.Any(id => id == row.AssigneeId)
                     || (row.Status == WorkOrderStatus.Open
                         && (context.TeamMembers.Any(member =>
                                 member.TeamId == row.TeamId && mine.Contains(member.MembershipId))
                             || context.DepartmentMembers.Any(member =>
-                                member.DepartmentId == row.DepartmentId && mine.Contains(member.MembershipId)))))))
-            .WithoutForeignSensitive(context, userId);
+                                member.DepartmentId == row.DepartmentId && mine.Contains(member.MembershipId)))))));
     }
 
     /// <summary>As <see cref="Visible"/>, but whoever has no right to see work anywhere sees none instead of a refusal.</summary>
@@ -271,11 +294,11 @@ public sealed class WorkOrderReader(
             : Visible(grants, userId);
 
     /// <summary>The work that a member's teams and departments hold, whatever its state and whoever does it.</summary>
-    internal IQueryable<WorkOrder> InQueuesOf(Guid membershipId, Guid userId) => context.WorkOrders.Where(row =>
-        context.TeamMembers.Any(member => member.TeamId == row.TeamId && member.MembershipId == membershipId)
+    internal IQueryable<WorkOrder> InQueuesOf(Guid userId, Guid membershipId) => context.WorkOrders
+        .Within(context, userId).Where(row => context.TeamMembers.Any(member =>
+            member.TeamId == row.TeamId && member.MembershipId == membershipId)
         || context.DepartmentMembers.Any(member =>
-            member.DepartmentId == row.DepartmentId && member.MembershipId == membershipId))
-        .WithoutForeignSensitive(context, userId);
+            member.DepartmentId == row.DepartmentId && member.MembershipId == membershipId));
 
     internal async Task<WorkOrder> FindAsync(
         IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
@@ -340,7 +363,7 @@ public sealed class WorkOrderReader(
             : [];
         var claims = WorkOrderRules.Allows(row.Status, WorkOrderAction.Claim)
             && AssignmentRules.IsTechnician(grants, row.FacilityId)
-            && await InQueuesOf(await MembershipsOf(userId).SingleAsync(cancellationToken), userId)
+            && await InQueuesOf(userId, await MembershipsOf(userId).SingleAsync(cancellationToken))
                 .AnyAsync(work => work.Id == row.Id, cancellationToken);
         var reviews = plans
             && (WorkOrderRules.Allows(row.Status, WorkOrderAction.Close)
@@ -450,6 +473,15 @@ public sealed class WorkOrderReader(
             : measures.WithDue(rows).Where(row => (filter.DueFrom == null || row.DueAt >= filter.DueFrom)
                 && (filter.DueTo == null || row.DueAt < filter.DueTo)).Select(row => row.Work);
 
+    /// <summary>A template goes before a finding, so that each piece of work has one source.</summary>
+    private IQueryable<WorkOrder> OfSource(IQueryable<WorkOrder> rows, WorkSource? source) => source switch
+    {
+        WorkSource.Template => rows.Where(row => row.TemplateId != null),
+        WorkSource.Event => rows.Where(row => row.TemplateId == null
+            && context.Findings.Any(finding => finding.CorrectiveWorkOrderId == row.Id)),
+        _ => rows,
+    };
+
     private IQueryable<WorkOrder> OfGroup(IQueryable<WorkOrder> rows, WorkOrderGroup? group, Guid userId)
     {
         var mine = MembershipsOf(userId);
@@ -463,6 +495,11 @@ public sealed class WorkOrderReader(
                 member.DepartmentId == row.DepartmentId && mine.Contains(member.MembershipId))),
             WorkOrderGroup.MyRequests => rows.Where(row => row.IsRequest && row.CreatedBy == userId),
             WorkOrderGroup.CreatedByMe => rows.Where(row => !row.IsRequest && row.CreatedBy == userId),
+            WorkOrderGroup.AllMine => rows.Where(row => row.CreatedBy == userId || mine.Any(id => id == row.AssigneeId)
+                || context.TeamMembers.Any(member =>
+                    member.TeamId == row.TeamId && mine.Contains(member.MembershipId))
+                || context.DepartmentMembers.Any(member =>
+                    member.DepartmentId == row.DepartmentId && mine.Contains(member.MembershipId))),
             _ => throw new ArgumentOutOfRangeException(nameof(group), group, null),
         };
     }
@@ -493,8 +530,25 @@ public sealed class WorkOrderReader(
             [.. rows.Select(row => row.LocationId ?? row.FacilityId).Distinct()], cancellationToken);
         var ids = rows.Select(row => row.Id).ToList();
         var due = await measures.WithDue(context.WorkOrders.Where(row => ids.Contains(row.Id)))
-            .Select(row => new { row.Work.Id, row.DueAt })
-            .ToDictionaryAsync(row => row.Id, row => row.DueAt, cancellationToken);
+            .Select(row => new { row.Work.Id, row.DueAt, row.StoppedAt })
+            .ToDictionaryAsync(row => row.Id, cancellationToken);
+        var typeIds = rows.Select(row => row.WorkTypeId).ToList();
+        var types = await context.WorkTypes.Where(row => typeIds.Contains(row.Id))
+            .Select(row => new WorkTypeReference(row.Id, row.Key, row.Name))
+            .ToDictionaryAsync(row => row.Id, cancellationToken);
+        var creatorIds = rows.Select(row => row.CreatedBy).ToList();
+        var creators = await context.MemberProfiles.Where(row => creatorIds.Contains(row.UserId))
+            .ToDictionaryAsync(row => row.UserId, row => row.DisplayName, cancellationToken);
+        var fromFindings = (await context.Findings
+            .Where(row => row.CorrectiveWorkOrderId != null && ids.Contains(row.CorrectiveWorkOrderId.Value))
+            .Select(row => row.CorrectiveWorkOrderId).ToListAsync(cancellationToken)).ToHashSet();
+        var now = clock.GetUtcNow();
+        // Rounded down, so that work is late here from the same moment on as in the figure of the late work.
+        int? RemainingOf(WorkOrder row) => due[row.Id] is { DueAt: { } dueAt } times && WorkMeasures.IsOpen(row.Status)
+            ? (int)Math.Floor((dueAt - (times.StoppedAt ?? now)).TotalMinutes)
+            : null;
+        WorkSource? SourceOf(WorkOrder row) => row.TemplateId is not null ? WorkSource.Template
+            : fromFindings.Contains(row.Id) ? WorkSource.Event : null;
         return
         [
             .. rows.Select(row => new WorkOrderItem(
@@ -504,8 +558,9 @@ public sealed class WorkOrderReader(
                 row.AssigneeId is { } assigneeId ? members.GetValueOrDefault(assigneeId) : null,
                 row.TeamId is { } teamId ? teams[teamId]
                     : row.DepartmentId is { } departmentId ? departments[departmentId] : null,
-                due[row.Id], zones[row.FacilityId], row.CreatedAt, row.FacilityId, row.Version,
-                row.SampleSetId != null)),
+                due[row.Id].DueAt, zones[row.FacilityId], row.CreatedAt, row.FacilityId, types[row.WorkTypeId],
+                creators.GetValueOrDefault(row.CreatedBy), row.EstimateMinutes, SourceOf(row), RemainingOf(row),
+                row.Version, row.SampleSetId != null)),
         ];
     }
 }

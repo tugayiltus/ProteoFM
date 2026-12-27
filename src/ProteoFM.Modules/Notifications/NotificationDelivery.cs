@@ -44,7 +44,7 @@ public sealed class NotificationDelivery(
             foreach (var kind in reasons.Where(preferences.Allows))
             {
                 if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, request.ControlPlanId,
-                    request.CertificateId, request.RoundId, kind, cancellationToken))
+                    request.CertificateId, request.RoundId, request.ProposalId, kind, cancellationToken))
                 {
                     Add(message, request, user, kind, preferences.Email);
                     break;
@@ -72,7 +72,10 @@ public sealed class NotificationDelivery(
         || (request.RoundId is { } roundId && await context.Facilities.AnyAsync(
             row => row.SampleSetId != null
                 && context.CleaningRounds.Any(round => round.RoundId == roundId && round.FacilityId == row.Id),
-            cancellationToken));
+            cancellationToken))
+        || (request.ProposalId is { } proposalId && await context.StockProposals.AnyAsync(
+            row => row.Id == proposalId && context.Facilities.Any(
+                facility => facility.Id == row.FacilityId && facility.SampleSetId != null), cancellationToken));
 
     private void Add(OutboxMessage message, NotificationRequest request, Guid user, NotificationKind kind, bool byMail)
     {
@@ -87,6 +90,7 @@ public sealed class NotificationDelivery(
             ControlPlanId = request.ControlPlanId,
             CertificateId = request.CertificateId,
             RoundId = request.RoundId,
+            ProposalId = request.ProposalId,
             Kind = kind,
             EventKey = request.EventKey,
             ActorId = request.ActorId,

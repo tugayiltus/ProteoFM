@@ -22,17 +22,18 @@ import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
 import { onMaintenance } from '../test/maintenance';
 import { onMeasurements } from '../test/measurements';
-import { MEMBERS } from '../test/members';
+import { LIMITED_MEMBERS, MEMBERS } from '../test/members';
 import { onMeters } from '../test/meters';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
+import { onParts, STOCK_RIGHTS } from '../test/parts';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { LEAKS, procedureServer } from '../test/procedures';
 import { onQuality } from '../test/quality';
 import { reliabilityAnswers } from '../test/reliability';
-import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
+import { ACTIVITIES, DASHBOARD, OVERVIEW, REPORT } from '../test/reports';
 import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
@@ -68,7 +69,7 @@ export const picture = () => new Response(
 
 /** An organization with data on every page. */
 export function server(locale = 'en') {
-  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [...WHOLE_ORGANIZATION, { permission: 'ViewReports', facilityIds: null }] });
+  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [...WHOLE_ORGANIZATION, ...STOCK_RIGHTS, { permission: 'ViewReports', facilityIds: null }] });
   const api = new FakeApi({
     'GET /me': { ...person, user: { ...person.user, locale } },
     'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
@@ -81,6 +82,7 @@ export function server(locale = 'en') {
     [`GET ${PROVIDERS}`]: () => [OIDC, LDAP],
     [`GET ${LOCATIONS}/tree`]: () => TREE,
     [`GET /orgs/${NORTH.id}/members`]: () => ({ items: MEMBERS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/work-type-grants`]: () => ({ items: LIMITED_MEMBERS, total: 60 }),
     [`GET /orgs/${NORTH.id}/departments`]: () => ({ items: DEPARTMENTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: 60 }),
     [`GET /orgs/${NORTH.id}/asset-categories`]: () => ({ items: CATEGORIES, total: 60 }),
@@ -195,6 +197,7 @@ export function server(locale = 'en') {
   });
   api.on({
     [`GET /orgs/${NORTH.id}/dashboard`]: () => DASHBOARD,
+    [`GET /orgs/${NORTH.id}/dashboard/overview`]: () => OVERVIEW,
     [`GET /orgs/${NORTH.id}/activities`]: () => ({ items: ACTIVITIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/reports/work-orders`]: () => ({ ...REPORT, rows: { ...REPORT.rows, total: 60 } }),
   });
@@ -216,7 +219,7 @@ export function server(locale = 'en') {
     });
   }
   return onQuality(onMeasurements(
-    onControls(onFindings(onFieldService(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api))))))))),
+    onParts(onControls(onFindings(onFieldService(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
   ));
 }
 
@@ -246,10 +249,19 @@ export async function open(page: Page, path: string, api: FakeApi) {
 }
 
 export async function expectAccessible(page: Page) {
-  // A dialog that still fades in has paler colors than the finished one. Endless animations never finish.
+  // A dialog that still fades in has paler colors than the finished one, and so has a button that was closed until an
+  // answer came. The change starts with a later frame, so the page is still only when two frames pass without one.
+  // Endless animations never finish.
   await page.evaluate(async () => {
-    const ending = document.getAnimations().filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
-    await Promise.allSettled(ending.map((animation) => animation.finished));
+    const twoFrames = () => new Promise((drawn) => { requestAnimationFrame(() => requestAnimationFrame(drawn)); });
+    const ending = () => document.getAnimations().filter((animation) => (
+      animation.playState !== 'finished' && animation.effect?.getComputedTiming().endTime !== Infinity
+    ));
+    await twoFrames();
+    for (let running = ending(); running.length > 0; running = ending()) {
+      await Promise.allSettled(running.map((animation) => animation.finished));
+      await twoFrames();
+    }
   });
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
   expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ html, failureSummary }) => ({ html, failureSummary })) }))).toEqual([]);

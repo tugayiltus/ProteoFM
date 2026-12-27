@@ -60,8 +60,7 @@ public sealed class ScheduledWork(
     {
         await context.ShareCategoryAsync(template.CategoryId, cancellationToken);
         var isSensitive = await context.IsSensitiveAsync(template.CategoryId, cancellationToken);
-        var assigneeId = await assignments.TechniciansOf(place.FacilityId)
-            .WhoMayHandle(context, template.CategoryId, place.FacilityId)
+        var assigneeId = await assignments.TechniciansOf(place.FacilityId, new(template.WorkTypeId, template.CategoryId))
             .Where(member => member.Id == template.AssigneeId).Select(member => (Guid?)member.Id)
             .SingleOrDefaultAsync(cancellationToken);
         var teamId = await context.Teams

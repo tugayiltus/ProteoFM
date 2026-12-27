@@ -27,6 +27,7 @@ import { PlaceCenter } from '../fieldRules/PlaceCenter';
 import { MeasurementsHere } from '../measurements/MeasurementsHere';
 import { newRequestAtAddress } from '../requests/requests';
 import { newWorkOrderAtAddress } from '../workOrders/workOrders';
+import { CopyLocation } from './CopyLocation';
 import { LocationForm, type LocationValues } from './LocationForm';
 import { AssetsHere, Below, History, LocationFiles, WorkHere } from './LocationSections';
 import { ListLink, WaitingForLocation } from './WaitingForLocation';
@@ -197,6 +198,8 @@ function OneLocation({ location }: { location: LocationDetails }) {
   const address = useAddressFilter();
   const { id, name, kind, isActive, isSample, facilityId } = location;
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
+  // A copy of a site is a new site, and only somebody with rights in the whole organization adds one.
+  const mayCopy = kind === 'Facility' ? isAllowed(account, 'ManageLocations') : mayChange;
   const seesAssets = isAllowedIn(account, 'ViewAssets', facilityId);
   const isShown = {
     assets: seesAssets,
@@ -217,6 +220,7 @@ function OneLocation({ location }: { location: LocationDetails }) {
       actions={(
         <>
           {mayChange && isActive && <Button label={t('locations.addBelow')} href={newLocationAddress(id)} />}
+          {mayCopy && <CopyLocation location={location} />}
           {isActive && isAllowedIn(account, 'CreateRequests', facilityId) && <Button label={t('requests.report')} href={newRequestAtAddress(id)} />}
           {isActive && isAllowedIn(account, 'ManageWorkOrders', facilityId) && <Button label={t('workOrders.new')} href={newWorkOrderAtAddress(id)} />}
           <Button label={t('labels.label')} href={locationLabelAddress(id)} />

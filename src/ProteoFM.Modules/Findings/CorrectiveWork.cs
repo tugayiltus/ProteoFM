@@ -86,7 +86,7 @@ public sealed class CorrectiveWork(
         {
             notifier.Notify(
                 made, $"isolation:{made.Id}", actorUserId: null,
-                (await notifier.PlannersOfAsync(made.FacilityId, cancellationToken))
+                (await notifier.PlannersOfAsync(made, cancellationToken))
                     .Select(user => new NotificationTarget(user, NotificationKind.Submitted)));
         }
 
@@ -113,6 +113,7 @@ public sealed class CorrectiveWork(
         }
 
         var type = await FindTypeAsync(cancellationToken) ?? throw FindingRefusals.NoWorkType();
+        await context.RequireWorkTypeAsync(userId, type, cancellationToken);
         var place = await FindPlaceAsync(finding, cancellationToken) ?? throw FindingRefusals.WrongTarget("facilityId");
         if (finding.OriginWorkOrderId is null && finding.LocationId is { } locationId
             && await context.CleaningProgramOfAsync(finding.InspectionId, cancellationToken) is { } programId)
@@ -158,7 +159,7 @@ public sealed class CorrectiveWork(
             // The team of the measurement does not work in this site any more, so a planner has to find another one.
             notifier.Notify(
                 made, $"alarm:{made.Id}", actorUserId: null,
-                (await notifier.PlannersOfAsync(made.FacilityId, cancellationToken))
+                (await notifier.PlannersOfAsync(made, cancellationToken))
                     .Select(user => new NotificationTarget(user, NotificationKind.Submitted)));
         }
 

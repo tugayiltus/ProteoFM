@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 
 namespace ProteoFM.IntegrationTests;
@@ -259,6 +260,31 @@ public sealed class MeasurementAlarmTests(DatabaseFixture database) : Measuremen
         Assert.True(IsEmpty((await Technician.ReadAsync($"measurements/{measurement}")).GetProperty("alarm"), "work"));
         Assert.Empty(ItemsOf(await Technician.ReadAsync($"measurements?workOrderId={work}")));
     }
+
+    [Fact]
+    public async Task WorkOutsideTheLimitOfAPersonIsNotShownWithItsMeasurement()
+    {
+        var measurement = await AddLimitedAsync();
+        await MeasureAsync(measurement, 251);
+        var work = WorkOf(Assert.Single(await AlarmsAsync(measurement, Technician)));
+        await MeasureAsync(measurement, 252, work: work);
+        Assert.Single(await NamedAsync());
+
+        await LimitToAsync(Member, "calibration");
+
+        Assert.Empty(await NamedAsync());
+        Assert.True(IsEmpty(Assert.Single(await AlarmsAsync(measurement, Technician)), "work"));
+        Assert.True(IsEmpty((await Technician.ReadAsync($"measurements/{measurement}")).GetProperty("alarm"), "work"));
+        Assert.Empty(ItemsOf(await Technician.ReadAsync($"measurements?workOrderId={work}")));
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "measurement.wrong_work"),
+            (await SendAsync(measurement, 253, work: work)).Refusal);
+        Assert.Equal(work, WorkOf(Assert.Single(await AlarmsAsync(measurement))));
+
+        async Task<IEnumerable<JsonElement>> NamedAsync() =>
+            ItemsOf(await Technician.ReadAsync($"measurements/{measurement}/readings")).Where(row => !IsEmpty(row, "work"));
+    }
+
     private Task<HeldOrganization> HoldAsync(Guid measurement) => HeldOrganization.HoldRecordAsync(
         Database, Organization, "SELECT 1 FROM org.meters WHERE id = $1 FOR UPDATE", measurement);
 }

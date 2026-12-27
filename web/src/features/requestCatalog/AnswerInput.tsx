@@ -7,6 +7,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
+import { usePartErrors } from '../../shell/usePartErrors';
 import { DayInput } from '../assets/DayInput';
 import { LARGEST_LATITUDE, LARGEST_LONGITUDE, type Answer, type FieldState } from './answers';
 import { isOfType, LONGEST, type FormField } from './form';
@@ -22,11 +23,14 @@ interface Props {
   /** What the server has found at this field. */
   refusal?: string | undefined;
   onAnswer: (answer: Answer | null) => void;
+  /** Tells whether a date, a number or a place holds a text that cannot be read. The answer before it stays then. */
+  onEntryErrorChange?: ((error: object | null) => void) | undefined;
 }
 
 /** The input for one field. It fits the kind of the field, and its rules come from the state. */
-export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refusal, onAnswer }: Props) {
+export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refusal, onAnswer, onEntryErrorChange }: Props) {
   const { t } = useTranslation();
+  const watchPart = usePartErrors(onEntryErrorChange);
   const fault = state.fault && (state.fault !== 'Missing' || isChecked) ? t(`requestCatalog.answerFaults.${state.fault}`) : refusal;
   const status = fault ? { type: 'error' as const, message: fault } : undefined;
   const { label } = field;
@@ -40,6 +44,7 @@ export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refus
         value={answer.number ?? null}
         hasClear
         {...(isOfType(field, 'number') ? field.unit && { units: field.unit } : { isIntegerOnly: true })}
+        {...(onEntryErrorChange && { onEntryErrorChange })}
         onChange={(number) => onAnswer(number === null ? null : { number })}
       />
     );
@@ -85,6 +90,7 @@ export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refus
         label={label}
         {...(description && { description })}
         input={{ value: answer.date ?? '', isRequired: state.isRequired, status, onChange: (date) => onAnswer(date ? { date } : null) }}
+        {...(onEntryErrorChange && { onEntryErrorChange })}
       />
     );
   }
@@ -98,11 +104,11 @@ export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refus
         {description && <Text type="supporting" color="secondary">{description}</Text>}
         <NumberInput
           {...input} hasClear label={t('requestCatalog.latitude')} min={-LARGEST_LATITUDE} max={LARGEST_LATITUDE}
-          value={place.latitude} onChange={(latitude) => onAnswer({ ...place, latitude })}
+          value={place.latitude} onChange={(latitude) => onAnswer({ ...place, latitude })} onEntryErrorChange={watchPart('latitude')}
         />
         <NumberInput
           {...input} hasClear label={t('requestCatalog.longitude')} min={-LARGEST_LONGITUDE} max={LARGEST_LONGITUDE}
-          value={place.longitude} onChange={(longitude) => onAnswer({ ...place, longitude })}
+          value={place.longitude} onChange={(longitude) => onAnswer({ ...place, longitude })} onEntryErrorChange={watchPart('longitude')}
         />
       </VStack>
     );

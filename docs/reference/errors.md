@@ -116,6 +116,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `onboarding.limit_reached` | 409 | You have opened several organizations recently. Try again in some weeks. | `Onboarding__MostOrganizationsPerPerson` within `Onboarding__PersonWindowDays` is used up. |
 | `onboarding.other_person` | 403 | Another person had started a registration in this browser. It has ended here. Go on with your own account. | The browser held the registration of somebody else beside a session. The answer deletes that registration, so the next request is for the signed-in person. |
 | `organization.not_found` | 404 | This organization does not exist. | Also the answer when the person is not a member. |
+| `part.code_taken` | 409 | This SKU or barcode is already in use. | The SKU or the barcode of a part is unique in the organization. |
+| `part.inactive` | 409 | This part is out of use. Choose another one. | A part out of use comes in no more and is held for no work. What is left can still go out. |
+| `part.link_exists` | 409 | This link already exists. | The two parts, or the part and the asset, are linked already. |
+| `part.unit_in_use` | 409 | This part is already in use, so its unit cannot change. | The unit of a part stays once it has stock, a movement or a need. |
 | `provider.domain_has_default` | 409 | Another connection is already the default for this domain. |  |
 | `provider.duplicate` | 409 | A connection with this name already exists. |  |
 | `provider.not_tested` | 409 | Run a successful test first. | The current revision has not passed a test. |
@@ -152,6 +156,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `result_link.not_handed_in` | 409 | Hand in the inspection first. | Only the result of a finished inspection can be shared. |
 | `result_link.sensitive` | 409 | This work is sensitive, so its result cannot be shared. | Work of a sensitive category stays with its teams, and nobody outside reads about it. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
+| `saved_filter.name_taken` | 409 | You already have a filter with this name. | A name is unique for each person. |
+| `saved_filter.limit_reached` | 409 | You can keep 50 filters. Remove one first. | The limit counts for each person. |
 | `schedule.absent` | 409 | The person is not there at this time. Choose another time or person. | An absence covers a part of the time. |
 | `schedule.already_booked` | 409 | This work already has a time. Move it instead. |  |
 | `schedule.assignment_off` | 409 | The assignment help is off for this site. | The mode of the site is `Off`, so nobody can dispatch work there. |
@@ -171,6 +177,12 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
+| `stock.below_reserved` | 409 | Work holds more than this quantity. Release a reservation first. | A count cannot go below what is held for work. Release a reservation first. |
+| `stock.not_enough` | 409 | There is not enough available in this bin. | The bin has less available than asked for. What is reserved is not available. |
+| `stock.not_reserved` | 409 | This is more than what is still reserved. | An issue takes at most what is left of its reservation. |
+| `stock.proposal_decided` | 409 | Somebody has already decided about this proposal. Load it again. | A proposed order is accepted or dismissed once. |
+| `stock.reservation_closed` | 409 | This reservation has ended. | The reservation was used up or released. |
+| `stock.return_too_large` | 409 | This is more than what was issued and has not come back yet. | All returns of one issue together are never more than what was issued. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
 | `team.inactive` | 409 | This team is inactive. Activate it first. | An inactive team takes no new members and no new leader. |
 | `team.leader_not_member` | 409 | The leader has to be a member of the team. |  |
@@ -181,6 +193,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `trial.unavailable` | 503 | This server offers no trial. | The setting `Trial__Enabled` is off, which is the default. |
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
 | `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`, or a copy names another version of a ready form than the application has. Load it again. |
+| `warehouse.code_taken` | 409 | This code is already in use. | The code of a store is unique at its facility, the code of a bin in its store. |
+| `warehouse.inactive` | 409 | This store or bin is out of use. Choose another one. | Nothing comes into a store or a bin that is out of use. |
+| `warehouse.not_empty` | 409 | There is still stock here. Move it away first. | A store or a bin with stock stays in use. Move the stock away first. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
 | `work_order_template.circle` | 409 | These templates would open each other in a circle. Choose another one. | A template would open itself, directly or over others. Inactive templates count too. |
 | `work_order.template_overwrites` | 409 | The template would replace values of this work. Check them and confirm. | A template fills work that has other values, and nobody confirmed it. `errors` names the fields. Nothing is changed. |
@@ -265,6 +280,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.dependent_open` | 422 | Work for another team is needed first and is not finished yet. | Required work for another team has to be closed, rejected or cancelled before the main work is delivered. |
 | `work_order.has_main` | 409 | This work already belongs to other work. | Work has at most one main work, so that its costs count once. |
 | `work_order.inspection_open` | 422 | The inspection of this work is still open. Hand it in first. | Work is delivered while an inspection of it is open. The inspection is handed in or cancelled first. |
+| `work_type_grant.not_allowed` | 403 | Your access does not include this kind of work. | An administrator limited the person to other kinds (ADR-0054). Work of a hidden kind that is there already answers `not_found`. |
+| `work_type_grant.own_limit` | 403 | Another administrator has to change your own limit. | Nobody narrows or lifts their own limit, also no administrator (ADR-0054). |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |

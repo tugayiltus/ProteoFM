@@ -77,8 +77,9 @@ public sealed class FindingReader(
 
     /// <summary>
     /// All findings of the facilities that a person plans for. Elsewhere those that name them, whose corrective work they
-    /// have, or that they wrote down or handed in, and those of the inspections that they see. Those of
-    /// sensitive work are left out, see <see cref="SensitiveFindings"/>.
+    /// have, or that they wrote down or handed in, and those of the inspections that they see. Those of sensitive work are
+    /// left out, see <see cref="SensitiveFindings"/>. A limit by work type hides the findings of hidden work too, but never a
+    /// duty from its person.
     /// </summary>
     internal IQueryable<Finding> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
@@ -90,10 +91,14 @@ public sealed class FindingReader(
         var seenIds = seen.FacilityIds ?? [];
         var mine = MembershipsOf(userId);
         var inspected = inspections.Visible(grants, userId);
-        return context.Findings.WithoutForeignSensitive(context, userId).Where(row => plansAll || plannedIds.Contains(row.FacilityId)
+        var known = context.WorkOrders.Within(context, userId);
+        var duties = context.WorkOrders.WithinTypes(context, userId);
+        return context.Findings.WithoutForeignSensitive(context, userId).Where(row =>
+            ((plansAll || plannedIds.Contains(row.FacilityId))
+                && (row.WorkOrderId == null || known.Any(work => work.Id == row.WorkOrderId)))
             || ((seesAll || seenIds.Contains(row.FacilityId))
                 && (mine.Any(id => id == row.ResponsibleId) || row.CreatedBy == userId
-                    || context.WorkOrders.Any(
+                    || duties.Any(
                         work => work.Id == row.CorrectiveWorkOrderId && mine.Any(id => id == work.AssigneeId))
                     || inspected.Any(inspection => inspection.Id == row.InspectionId))));
     }
@@ -229,8 +234,10 @@ public sealed class FindingReader(
         CancellationToken cancellationToken)
     {
         var workIds = rows.SelectMany(row => new[] { row.WorkOrderId, row.CorrectiveWorkOrderId }).OfType<Guid>().ToList();
-        var works = (await context.WorkOrders.AsNoTracking().Where(work => workIds.Contains(work.Id))
-            .ToListAsync(cancellationToken)).ToDictionary(work => work.Id);
+
+        // Sensitive work is named without its details. Work of a hidden type is not named at all.
+        var works = await context.WorkOrders.AsNoTracking().WithinTypes(context, userId)
+            .Where(work => workIds.Contains(work.Id)).ToDictionaryAsync(work => work.Id, cancellationToken);
         var openable = await workOrders.Visible(grants, userId).Where(work => workIds.Contains(work.Id))
             .Select(work => work.Id).ToListAsync(cancellationToken);
         var teamIds = works.Values.Select(work => work.TeamId).ToList();
@@ -253,12 +260,12 @@ public sealed class FindingReader(
                 row.Id, row.State, row.Severity, row.IsCriticalQuestion, FindingRules.IsOverdue(row, now), row.Title,
                 row.FacilityId, [.. paths[row.LocationId ?? row.FacilityId].Select(step => step.Name)],
                 row.AssetId is { } assetId ? assets[assetId] : null, row.InspectionId,
-                row.WorkOrderId is { } workId ? Describe(works[workId]) : null,
-                row.CorrectiveWorkOrderId is { } orderId ? Describe(works[orderId]) : null, row.ResponsibleId,
+                row.WorkOrderId is { } workId ? Describe(works.GetValueOrDefault(workId)) : null,
+                row.CorrectiveWorkOrderId is { } orderId ? Describe(works.GetValueOrDefault(orderId)) : null, row.ResponsibleId,
                 NameOf(names, row.ResponsibleId), row.DueAt, zones[row.FacilityId], row.CreatedAt, row.CorrectedAt, row.ClosedAt, row.Version)),
         ];
 
-        FindingWork Describe(WorkOrder work) => new(
+        FindingWork? Describe(WorkOrder? work) => work is null ? null : new(
             work.Number, work.Status, work.TeamId is { } team ? teams[team] : null,
             openable.Contains(work.Id) ? new FindingWorkDetails(work.Id, work.Title) : null);
     }

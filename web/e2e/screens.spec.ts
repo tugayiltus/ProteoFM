@@ -18,6 +18,7 @@ import { COLD_STORE, PRESSURE } from '../test/measurements';
 import { BORA } from '../test/members';
 import { CYCLES, HEAT } from '../test/meters';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
+import { CATALOG, DISMISSED, MAIN_STORE, PROPOSAL, SMALL_SEAL } from '../test/parts';
 import { NORTH } from '../test/people';
 import { PUMP_ROUND } from '../test/procedures';
 import { HOLD_LIST } from '../test/quality';
@@ -48,6 +49,7 @@ const PRIVATE = [
   ...['below', 'assets', 'openWork', 'pastWork', 'files', 'history'].map((tab) => `/locations/${BUILDING.id}?tab=${tab}`),
   ...[SITE, BUILDING, ROOM].map(({ id }) => `/locations/${id}/label`),
   `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/admin/members', '/admin/members?role=Planner&page=2', '/admin/roles',
+  '/admin/permissions', `/admin/permissions?type=${INSPECTION.id}&limit=limited&page=2`,
   '/admin/departments', '/admin/departments?search=el&state=active', '/admin/teams', '/admin/teams?page=2',
   '/assets', '/assets?search=pump&status=Running&criticality=High&state=active&page=2', '/assets/critical', '/assets/new',
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}?tab=service`, `/assets/${BOOSTER.id}?tab=parts`,
@@ -74,7 +76,7 @@ const PRIVATE = [
   ...[WAITING_ROUND, FINISHED_ROUND, MISSED_ROUND].map(({ id }) => `/inspection-rounds/${id}`),
   '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`, `/inspection-programs/${MORNING.id}/edit`,
   '/reports/inspections', `/reports/inspections?by=Program&program=${MORNING.id}&count=inspections&from=2027-01-04&to=2027-01-17`,
-  '/work-orders', '/work-orders?show=MyTeams&dueFrom=2027-01-04&page=2',
+  '/work-orders', '/work-orders?show=MyTeams&dueFrom=2027-01-04&page=2', '/work-orders?view=board&priority=High', '/work-orders?week=2027-01-04',
   `/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`, '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`, `/work-orders/new?location=${BUILDING.id}`,
   `/work-orders/new?template=${FILTER_CHANGE.id}&location=${BUILDING.id}`,
   `/work-orders/${PUMP_CHECK.id}`, `/work-orders/${PUMP_CHECK.id}/edit`, `/work-orders/${DRIP.id}`,
@@ -101,6 +103,10 @@ const PRIVATE = [
   '/measurements', '/measurements?search=cold&alarm=yes&from=2026-12-01', '/measurements/new', `/measurements/new?location=${BUILDING.id}`,
   ...[COLD_STORE, PRESSURE].map(({ measurement }) => `/measurements/${measurement.id}`), `/measurements/${COLD_STORE.measurement.id}/edit`,
   `/assets/${BOOSTER.id}?tab=measurements`, `/locations/${BUILDING.id}?tab=measurements`,
+  ...['', '?view=cards', '?view=groups&by=Warehouse', '?category=Seals&state=active&page=2', '/new', ...CATALOG.map(({ id }) => `/${id}`)].map((part) => `/parts${part}`),
+  ...['stock', 'movements', 'files'].map((tab) => `/parts/${SMALL_SEAL.id}?tab=${tab}`), `/parts/${SMALL_SEAL.id}/edit`,
+  '/warehouses', ...['stock', 'movements', 'reservations', 'bins'].map((tab) => `/warehouses/${MAIN_STORE.id}?tab=${tab}`),
+  '/stock/proposals', '/stock/proposals?decision=Open', ...[PROPOSAL, DISMISSED].map(({ id }) => `/stock/proposals/${id}`), '/stock/slow?days=365',
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/cleaning', `/reports/cleaning?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/cleaning?from=2027-01-17&to=2027-01-04',
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,

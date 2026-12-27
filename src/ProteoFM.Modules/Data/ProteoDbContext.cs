@@ -22,6 +22,7 @@ using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Quality;
@@ -98,6 +99,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<DowntimeCorrection> DowntimeCorrections => Set<DowntimeCorrection>();
 
     public DbSet<WorkType> WorkTypes => Set<WorkType>();
+
+    public DbSet<WorkTypeGrant> WorkTypeGrants => Set<WorkTypeGrant>();
+
+    public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
+
+    public DbSet<SavedFilter> SavedFilters => Set<SavedFilter>();
 
     public DbSet<WorkOrderTemplate> WorkOrderTemplates => Set<WorkOrderTemplate>();
 
@@ -239,6 +246,26 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
     public DbSet<WorkOrderDependency> WorkOrderDependencies => Set<WorkOrderDependency>();
+
+    public DbSet<Part> Parts => Set<Part>();
+
+    public DbSet<PartEquivalent> PartEquivalents => Set<PartEquivalent>();
+
+    public DbSet<PartAsset> PartAssets => Set<PartAsset>();
+
+    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+
+    public DbSet<Bin> Bins => Set<Bin>();
+
+    public DbSet<StockBalance> StockBalances => Set<StockBalance>();
+
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+
+    public DbSet<PartNeed> PartNeeds => Set<PartNeed>();
+
+    public DbSet<StockReservation> StockReservations => Set<StockReservation>();
+
+    public DbSet<StockProposal> StockProposals => Set<StockProposal>();
 
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
@@ -404,6 +431,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<GuestLink>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<GuestRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkTypeGrant>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<UserPreference>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SavedFilter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Recurrence>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MaintenancePlan>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -485,5 +515,15 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<SlaPeriod>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<EscalationRuleSet>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Escalation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Part>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PartEquivalent>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PartAsset>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Warehouse>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Bin>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StockBalance>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StockMovement>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PartNeed>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StockReservation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StockProposal>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

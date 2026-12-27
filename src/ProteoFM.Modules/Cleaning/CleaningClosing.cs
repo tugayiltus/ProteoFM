@@ -35,7 +35,7 @@ public sealed class CleaningClosing(ProteoDbContext context, InspectionRoundMake
             maker.Repeat(program, cleaning, leftOut, CleaningRepeat.MakeUp, userId, now);
         }
 
-        var planners = await notifier.PlannersOfAsync(round.FacilityId, cancellationToken);
+        var planners = await notifier.PlannersOfAsync(round.FacilityId, default, cancellationToken);
         notifier.NotifyAboutRound(
             round.Id, $"cleaning_left_out:{round.Id}", userId,
             planners.Select(user => new NotificationTarget(user, NotificationKind.CleaningPlaceLeftOut)));

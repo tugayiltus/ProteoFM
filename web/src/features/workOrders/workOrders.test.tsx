@@ -82,6 +82,24 @@ test('work without a person is a choice of its own', async () => {
   expect(asked.has('group')).toBe(false);
 });
 
+test('an empty list of the own requests leads to the portal, and another empty list does not', async () => {
+  const me = account({
+    permissions: (['ViewWorkOrders', 'CreateRequests'] as const).map((permission) => ({ permission, facilityIds: [SITE.id] })),
+  });
+  const server = () => work({ 'GET /me': me, [LIST]: () => ({ items: [], total: 0 }) });
+
+  const own = await openApp('/work-orders?show=MyRequests', server());
+  await screen.findByRole('heading', { name: 'No work order matches this selection.' });
+  const main = screen.getByRole('main');
+  expect(within(main).getByRole('link', { name: 'My requests' })).toHaveAttribute('href', '/portal/requests');
+  own.unmount();
+
+  await openApp('/work-orders?show=MyTeams', server());
+  await screen.findByRole('heading', { name: 'No work order matches this selection.' });
+  const other = screen.getByRole('main');
+  expect(within(other).queryByRole('link', { name: 'My requests' })).not.toBeInTheDocument();
+});
+
 test('a filter that the address invents is left out', async () => {
   const server = work();
   await openApp('/work-orders?site=main&team=7&type=pump&show=Everybody&status=PendingApproval&dueFrom=2027-02-31&measure=Everything&today=no&from=2027-02-31', server);

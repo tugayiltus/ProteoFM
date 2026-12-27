@@ -34,6 +34,7 @@ export default function PreferencesPage() {
             {choice('mentions')}
             {choice('overdue')}
             {choice('status')}
+            {choice('stock')}
           </SettingsGroup>
           <SettingsGroup title={t('preferences.ways')} help={t('preferences.waysHelp')}>
             {choice('email')}

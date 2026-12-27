@@ -6,6 +6,7 @@ using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Workforce;
@@ -48,6 +49,7 @@ public sealed class WorkOrderService(
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
     WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences, BookingKeeper bookings,
     ProcedureVersions versions, InspectionService inspections, FieldRuleGate fieldRules, LastControls lastControls,
+    StockLedger stock,
     TimeProvider clock)
 {
     internal const int LongestEstimate = 7 * 24 * 60;
@@ -76,7 +78,8 @@ public sealed class WorkOrderService(
 
             var place = await places.FindAsync(work.FacilityId, work.LocationId, work.AssetId, token);
             await RequireCatalogAsync(active, work.FacilityId, work.CategoryId, work.WorkTypeId, current: null, token);
-            await assignments.RequireAsync(assignment, work.FacilityId, work.CategoryId, token);
+            await context.RequireWorkTypeAsync(active.UserId, work.WorkTypeId, token);
+            await assignments.RequireAsync(assignment, work.FacilityId, new(work.WorkTypeId, work.CategoryId), token);
             var procedureVersionId = await versions.ForNewWorkAsync(work.TemplateId, work.Procedure, token);
             var id = Guid.CreateVersion7();
             var fieldRuleVersionId = await fieldRules.CreateAsync(
@@ -139,6 +142,12 @@ public sealed class WorkOrderService(
 
             var place = await places.FindAsync(row, change.LocationId, change.AssetId, token);
             await RequireCatalogAsync(active, row.FacilityId, change.CategoryId, change.WorkTypeId, row, token);
+            await context.RequireWorkTypeAsync(active.UserId, change.WorkTypeId, token);
+            if (change.WorkTypeId != row.WorkTypeId)
+            {
+                await assignments.RequireTypeAsync(row.AssigneeId, change.WorkTypeId, token);
+            }
+
             row.LocationId = place;
             row.AssetId = change.AssetId;
             row.CategoryId = change.CategoryId;
@@ -175,6 +184,7 @@ public sealed class WorkOrderService(
             await timer.StopAsync(id, token);
             await inspections.CancelForWorkAsync(row, active.UserId, token);
             await lastControls.CancelForWorkAsync(row, row.CancelReason, active.UserId, token);
+            await stock.ReleaseForWorkAsync(id, active.UserId, token);
             events.Audit("work_order.cancelled", WorkOrder.Subject, id, active.UserId);
             await notifier.NotifyAssigneeAsync(row, NotificationKind.Cancelled, active.UserId, token);
         }, cancellationToken);
@@ -256,8 +266,8 @@ public sealed class WorkOrderService(
             if (current is not null)
             {
                 await assignments.RequireAsync(
-                    new Assignment(current.AssigneeId, current.TeamId, current.DepartmentId), facilityId, categoryId,
-                    cancellationToken);
+                    new Assignment(current.AssigneeId, current.TeamId, current.DepartmentId), facilityId,
+                    new(null, categoryId), cancellationToken);
             }
         }
         else if (await context.IsSensitiveAsync(current?.CategoryId, cancellationToken))

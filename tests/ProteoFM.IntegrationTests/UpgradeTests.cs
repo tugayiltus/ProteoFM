@@ -66,6 +66,10 @@ public sealed class UpgradeTests(DatabaseFixture database)
         GoForthAndBackAsync("ProcedureOrigins", "RequestCatalog");
 
     [Fact]
+    public Task TheOperationsMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Results", "Operations");
+
+    [Fact]
     public Task TheMetersMigrationLeavesNothingBehindAndRunsAgain() =>
         GoForthAndBackAsync("Findings", "Meters");
 
@@ -800,6 +804,60 @@ public sealed class UpgradeTests(DatabaseFixture database)
         }
 
         await context.Database.MigrateAsync("Measurements", Token);
+    }
+
+    [Fact]
+    public Task ThePartsMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Operations", "Parts");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileSomethingNeedsParts()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Parts", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddPart =
+            """
+            INSERT INTO org.parts (id, tenant_id, sku, normalized_sku, name, unit, properties, is_active, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 'P', 'P', 'P', 'Piece', '[]', false, now(), 1)
+            """;
+        const string AddStore =
+            """
+            INSERT INTO org.warehouses (id, tenant_id, facility_id, code, name, is_active, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'S', 'S', false, now(), 1)
+            """;
+        const string AddKeeper =
+            """
+            INSERT INTO identity.role_assignments (id, tenant_id, membership_id, facility_id, role, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'StoreKeeper', now())
+            """;
+        const string AddInvitation =
+            """
+            INSERT INTO identity.invitation_grants (id, tenant_id, invitation_id, facility_id, role)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'StoreKeeper')
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.parts", AddPart, "parts or stores"),
+            ("org.warehouses", AddStore, "parts or stores"),
+            ("identity.role_assignments", AddKeeper, "store keepers"),
+            ("identity.invitation_grants", AddInvitation, "store keepers"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(() => context.Database.MigrateAsync("Operations", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Operations", Token);
     }
 
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>

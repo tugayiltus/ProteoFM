@@ -17,15 +17,16 @@ namespace ProteoFM.Modules.Notifications;
 /// Who caused it. Null for the system, for somebody who is not a member any more, and for a decision about a request.
 /// </param>
 /// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
-/// <param name="Title">The title of the work, the finding, the control or the certificate, the name of the zone of a round, or the name of a refused file as long as its record exists.</param>
+/// <param name="Title">The title of the work, the finding, the control or the certificate, the name of the zone of a round, the name of the part, or the name of a refused file as long as its record exists.</param>
 /// <param name="FindingId">The finding, when the notification is about one that the person may see.</param>
 /// <param name="ControlPlanId">The same for a control plan.</param>
 /// <param name="CertificateId">The same for a certificate.</param>
 /// <param name="CleaningRoundId">The round of cleaning, when the notification is about one that the person may see.</param>
+/// <param name="ProposalId">The proposed order, when the notification is about low stock that the person may see.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
     DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ControlPlanId = null,
-    Guid? CertificateId = null, Guid? CleaningRoundId = null);
+    Guid? CertificateId = null, Guid? CleaningRoundId = null, Guid? ProposalId = null);
 
 public sealed record UnreadCount(int Count);
 
@@ -98,12 +99,12 @@ public sealed class NotificationService(
             await context.Database.ExecuteSqlAsync(
                 $"""
                 INSERT INTO org.notification_preferences
-                    (tenant_id, user_id, comments, mentions, overdue, status, email)
+                    (tenant_id, user_id, comments, mentions, overdue, status, email, stock)
                 VALUES ({active.TenantId}, {active.UserId}, {preferences.Comments}, {preferences.Mentions},
-                    {preferences.Overdue}, {preferences.Status}, {preferences.Email})
+                    {preferences.Overdue}, {preferences.Status}, {preferences.Email}, {preferences.Stock})
                 ON CONFLICT (tenant_id, user_id) DO UPDATE SET comments = excluded.comments,
                     mentions = excluded.mentions, overdue = excluded.overdue, status = excluded.status,
-                    email = excluded.email
+                    email = excluded.email, stock = excluded.stock
                 """, token);
             return preferences;
         }, cancellationToken);
@@ -159,6 +160,7 @@ public sealed class NotificationService(
                     context.Locations, cleaning => cleaning.ZoneId, place => place.Id,
                     (cleaning, place) => new { cleaning.RoundId, place.Name })
                 .ToDictionaryAsync(row => row.RoundId, row => row.Name, cancellationToken);
+        var proposals = await DescribeProposalsAsync(rows, grants, cancellationToken);
         var actorIds = rows.Select(row => row.ActorId).ToList();
         var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
@@ -174,19 +176,38 @@ public sealed class NotificationService(
                 var roundId = row.RoundId is { } one && zones.ContainsKey(one) ? row.RoundId : null;
                 var controlPlanId = row.ControlPlanId is { } plan && controls.ContainsKey(plan) ? row.ControlPlanId : null;
                 var certificateId = row.CertificateId is { } paper && certificates.ContainsKey(paper) ? row.CertificateId : null;
+                var proposalId = row.ProposalId is { } low && proposals.ContainsKey(low) ? row.ProposalId : null;
                 var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
                     : findingId is { } known ? found[known]
                     : controlPlanId is { } control ? controls[control]
                     : certificateId is { } certificate ? certificates[certificate]
-                    : roundId is { } seen ? zones[seen] : subject?.Title;
+                    : roundId is { } seen ? zones[seen]
+                    : proposalId is { } shown ? proposals[shown] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
                 var actor = (subject is not null || findingId is not null || roundId is not null) && !isForRequester && row.ActorId is { } actorId
                     ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
-                    findingId, controlPlanId, certificateId, roundId);
+                    findingId, controlPlanId, certificateId, roundId, proposalId);
             }),
         ];
+    }
+
+    /// <summary>The names of the parts, for the proposals of the facilities whose stock the person sees.</summary>
+    private async Task<Dictionary<Guid, string>> DescribeProposalsAsync(
+        List<Notification> rows, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+    {
+        if (AccessRules.ScopeOf(grants, Permission.ViewStock) is not { } scope)
+        {
+            return [];
+        }
+
+        var ids = rows.Select(row => row.ProposalId).ToList();
+        return await context.StockProposals
+            .Where(row => ids.Contains(row.Id)
+                && (scope.FacilityIds == null || scope.FacilityIds.Contains(row.FacilityId)))
+            .Select(row => new { row.Id, Name = context.Parts.First(part => part.Id == row.PartId).Name })
+            .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
     }
 }

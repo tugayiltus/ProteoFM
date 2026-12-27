@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -118,6 +119,21 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
         Assert.NotNull(WorkOf(after, 1));
         Assert.NotEqual(WorkOf(after, 0), WorkOf(after, 1));
         Assert.Null(WorkOf(after, 2));
+    }
+
+    [Fact]
+    public async Task AFollowUpOutsideTheLimitOfTheReaderIsHidden()
+    {
+        var limited = await SignInAsync("limited", Role.Planner);
+        var round = await StartedCleaningAsync();
+        await CleanAsync(round, 0, isClean: false);
+        var address = $"{CleaningRounds}/{IdOf(round)}";
+        Assert.NotNull(WorkOf(await limited.Client.ReadAsync(address)));
+
+        await LimitToAsync(limited.Member, "calibration");
+
+        Assert.Null(WorkOf(await limited.Client.ReadAsync(address)));
+        Assert.NotNull(WorkOf(await CleaningAsync(round)));
     }
 
     /// <summary>Whether work follows is decided without the reader, and who reads the round sees only work of their own teams.</summary>

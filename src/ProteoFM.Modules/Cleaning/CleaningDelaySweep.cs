@@ -60,7 +60,7 @@ public sealed partial class CleaningDelaySweep(
                     await services.GetRequiredService<InspectionRoundMaker>().MakeUpAsync(row, now, token);
                 }
 
-                var users = await notifier.PlannersOfAsync(row.FacilityId, token);
+                var users = await notifier.PlannersOfAsync(row.FacilityId, default, token);
                 users.AddRange(await ResponsibleOfAsync(context, row.RoundId, token));
                 notifier.NotifyAboutRound(
                     row.RoundId, $"cleaning_late:{row.RoundId}", actorUserId: null,

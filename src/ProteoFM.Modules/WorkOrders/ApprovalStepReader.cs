@@ -68,13 +68,13 @@ public sealed class ApprovalStepReader(ProteoDbContext context, WorkOrderAccess 
             move => move.Record.StepId,
             move => new ApprovalStepTransfer(
                 NameOf(move.Record.FromId), NameOf(move.Record.ToId), move.ActorName, move.OccurredAt, move.Record.Reason));
-        var placeOf = requests.ToDictionary(row => row.Id, row => (row.FacilityId, row.CategoryId));
+        var placeOf = requests.ToDictionary(row => row.Id, row => (row.FacilityId, Kind: WorkKind.Of(row)));
 
         // One question for each pair, because a page mostly holds many requests of few categories.
-        var deciders = new Dictionary<(Guid FacilityId, Guid? CategoryId), HashSet<Guid>>();
+        var deciders = new Dictionary<(Guid FacilityId, WorkKind Kind), HashSet<Guid>>();
         foreach (var place in steps.Select(step => placeOf[step.WorkOrderId]).Distinct())
         {
-            deciders[place] = await people.DecidersOf(place.FacilityId, place.CategoryId)
+            deciders[place] = await people.DecidersOf(place.FacilityId, place.Kind)
                 .Where(member => approverIds.Contains(member.Id)).Select(member => member.Id)
                 .ToHashSetAsync(cancellationToken);
         }

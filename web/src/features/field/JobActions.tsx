@@ -1,7 +1,7 @@
 import { Button } from '@astryxdesign/core/Button';
 import { HStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { StepAnswer } from '../workOrders/StepAnswer';
@@ -16,12 +16,17 @@ const EXPLANATIONS: Partial<Record<WorkOrderStatus, 'fieldWork.waits' | 'fieldWo
 };
 
 /** Only what is possible now. The buttons are large, because they are pressed with one hand. */
-export function JobActions({ workOrder, isCurrent }: { workOrder: WorkOrderDetails; isCurrent: boolean }) {
+export function JobActions({ workOrder, isCurrent, focusTarget }: {
+  workOrder: WorkOrderDetails;
+  isCurrent: boolean;
+  /** What gets the focus after a step, where it is not the title of the page. */
+  focusTarget?: RefObject<HTMLElement | null>;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<'hold' | 'submit' | null>(null);
   const step = useStep(workOrder);
   const { data: times, error: timesError } = useTimeEntries(workOrder.id);
-  useFocusAfter(open !== null || step.pending !== null);
+  useFocusAfter(open !== null || step.pending !== null, focusTarget);
   const { canWork, status } = workOrder;
   const isWorking = status === 'InProgress';
   // Without the list of times nobody knows, and the server refuses a second timer.

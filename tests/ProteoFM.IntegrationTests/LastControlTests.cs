@@ -323,6 +323,42 @@ public sealed class LastControlTests(DatabaseFixture database, MailFixture mail)
     }
 
     [Fact]
+    public async Task TheControlFollowsTheLimitOfItsWork()
+    {
+        var (work, control) = await OpenedAsync();
+        var inspection = await GiveAsync(control);
+        string[] addresses = [$"work-orders/{work}/last-controls", $"{Inspections}/{inspection}"];
+        foreach (var address in addresses)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await Planner.Client.GetAsync(address)).Status);
+        }
+
+        Assert.Single(ItemsOf(await Planner.Client.ReadAsync("last-controls")));
+
+        await LimitToAsync(Planner.Member, "calibration");
+
+        foreach (var address in addresses)
+        {
+            Assert.Equal(NotFound, (await Planner.Client.GetAsync(address)).Refusal);
+        }
+
+        Assert.Empty(ItemsOf(await Planner.Client.ReadAsync("last-controls")));
+        Assert.Equal(NotFound, (await TryGiveAsync(control, controller.Member)).Refusal);
+        Assert.Single(ItemsOf(await Admin.ReadAsync("last-controls")));
+    }
+
+    [Fact]
+    public async Task NobodyOutsideTheLimitGetsAControl()
+    {
+        var (_, control) = await OpenedAsync();
+        await LimitToAsync(controller.Member, "calibration");
+
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "control.wrong_target"),
+            (await TryGiveAsync(control, controller.Member)).Refusal);
+    }
+
+    [Fact]
     public async Task NobodyOutsideTheTeamsSeesTheControlItsFindingOrItsResult()
     {
         var handler = await SignInAsync("handler", Role.Planner);
