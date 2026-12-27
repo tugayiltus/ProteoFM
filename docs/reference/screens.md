@@ -1162,6 +1162,7 @@ connection shows.
   each person. The same work also stands by its state. The address keeps the view, the day and the filters, so nothing is lost
   between the columns of people and the columns of states.
 - **Filters:** site, team, department and person. The type of work filters the open work.
+- **First day:** the week and the month begin on the first day of the profile.
 - **Load:** each shift shows its booked minutes and what is left, or how much is too much. An absence and work that the person may
   not see also take time. A shift that goes on after midnight stands on the day on which it starts.
 - **Open work:** without a person, or with a person but without a time. When nobody fits, a warning says so and the reason
