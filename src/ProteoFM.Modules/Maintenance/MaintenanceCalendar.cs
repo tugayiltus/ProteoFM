@@ -7,6 +7,13 @@ using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Maintenance;
 
+/// <summary>A period of a plan that has no work order yet.</summary>
+/// <param name="IsVisible">False when the person who asks does not see the plan. Then nothing but the time may be shown.</param>
+internal sealed record ComingMaintenance(
+    Guid PlanId, DateOnly PeriodOn, string Title, WorkPriority Priority, DateTimeOffset DueAt, int EstimateMinutes,
+    Guid? AssigneeId, Guid FacilityId, Guid? LocationId, Guid? CategoryId, Guid WorkTypeId, Guid? TeamId,
+    Guid? DepartmentId, bool IsVisible) : IAssignableWork;
+
 /// <summary>
 /// Shows the periods of the plans. The week, the month, the list, the numbers and the asset all come from here, so they
 /// show the same periods. Coming periods are counted from the schedule and have no record.
@@ -118,6 +125,54 @@ public sealed class MaintenanceCalendar(
             return new AssetMaintenance(shown.Max(row => row.LastDoneAt), shown.Min(row => row.NextDueAt), shown);
         }, cancellationToken);
 
+    /// <summary>
+    /// The coming periods without a work order that somebody has by a plan, and those that nobody has in the sites of
+    /// the scope. The plans of this person in other sites are among them, without being visible.
+    /// </summary>
+    /// <param name="until">Does not belong to the time.</param>
+    /// <returns>All periods in the order of their targets.</returns>
+    internal async Task<IReadOnlyList<ComingMaintenance>> ReadComingAsync(
+        AccessScope scope, Guid userId, Guid membershipId, DateTimeOffset from, DateTimeOffset until,
+        CancellationToken cancellationToken)
+    {
+        var isEverywhere = scope.IsWholeOrganization;
+        var sites = scope.FacilityIds ?? [];
+        var places = await (
+            from plan in context.MaintenancePlans.AsNoTracking()
+            join revision in context.CurrentRevisions() on plan.Id equals revision.PlanId
+            join asset in context.Assets on plan.AssetId equals asset.Id
+            where plan.SuspendedAt == null && asset.SampleSetId == null
+                && (revision.AssigneeId == membershipId
+                    || (revision.AssigneeId == null && (isEverywhere || sites.Contains(asset.FacilityId))))
+            select new { Plan = plan, asset.FacilityId, asset.LocationId })
+            .ToDictionaryAsync(row => row.Plan.Id, cancellationToken);
+        var ids = places.Keys.ToList();
+        var visible = await plans.Within(scope).Where(row => ids.Contains(row.Id)).Select(row => row.Id)
+            .ToHashSetAsync(cancellationToken);
+        // The days of a plan begin up to a day earlier or later than those of UTC.
+        var first = DateOnly.FromDateTime(from.UtcDateTime).AddDays(-1);
+        var last = DateOnly.FromDateTime(until.UtcDateTime).AddDays(1);
+        var stored = await Recorded(ids, userId)
+            .Where(row => (row.Occurrence.PeriodOn >= first && row.Occurrence.PeriodOn <= last)
+                || (row.Occurrence.DueAt >= from && row.Occurrence.DueAt < until))
+            .ToListAsync(cancellationToken);
+        var made = stored.Where(row => row.Occurrence.WorkOrderId is not null)
+            .Select(row => (row.Occurrence.PlanId, row.Occurrence.PeriodOn)).ToHashSet();
+        return
+        [
+            .. (await JoinAsync(
+                [.. places.Values.Select(row => row.Plan)], stored, first, last, cancellationToken, isLimited: false))
+                .Where(row => row.Status is MaintenanceStatus.Coming && row.DueAt >= from && row.DueAt < until
+                    && !made.Contains((row.Plan.Id, row.PeriodOn)))
+                .OrderBy(row => row.DueAt).ThenBy(row => row.Plan.Id).ThenBy(row => row.PeriodOn)
+                .Select(row => new ComingMaintenance(
+                    row.Plan.Id, row.PeriodOn, row.Revision.Title, row.Revision.Priority, row.DueAt,
+                    row.Revision.EstimateMinutes, row.Revision.AssigneeId, places[row.Plan.Id].FacilityId,
+                    places[row.Plan.Id].LocationId, row.Revision.CategoryId, row.Revision.WorkTypeId, row.Revision.TeamId,
+                    row.Revision.DepartmentId, visible.Contains(row.Plan.Id))),
+        ];
+    }
+
     private static DateTimeOffset? Earliest(DateTimeOffset? one, DateTimeOffset? other) =>
         one is null || other < one ? other : one;
 
@@ -179,8 +234,10 @@ public sealed class MaintenanceCalendar(
     /// reads, so what has a record is never promised too.
     /// </summary>
     /// <param name="stored">Read after the plans. Holds at least every record of a period from the first to the last day.</param>
+    /// <param name="isLimited">False when the caller bounds the days, and must not fail because of many plans.</param>
     private async Task<List<Row>> JoinAsync(
-        List<MaintenancePlan> found, List<Stored> stored, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+        List<MaintenancePlan> found, List<Stored> stored, DateOnly from, DateOnly to, CancellationToken cancellationToken,
+        bool isLimited = true)
     {
         var now = clock.GetUtcNow();
         var ids = found.ConvertAll(row => row.Id);
@@ -198,11 +255,11 @@ public sealed class MaintenanceCalendar(
             if (current.TryGetValue(plan.Id, out var revision))
             {
                 rows.AddRange(new MaintenancePeriods(plan, known[plan.Id]).Coming(revision.ToSchedule(), from)
-                    .TakeWhile(period => period.On <= to).Take(MostPeriods + 1 - rows.Count)
+                    .TakeWhile(period => period.On <= to).Take(isLimited ? MostPeriods + 1 - rows.Count : int.MaxValue)
                     .Select(period => Row.Of(plan, revision, MaintenancePeriods.Record(period, revision), null, false, now)));
             }
 
-            if (rows.Count > MostPeriods)
+            if (isLimited && rows.Count > MostPeriods)
             {
                 RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["to"] = ["maintenance.too_many_periods"] });
             }

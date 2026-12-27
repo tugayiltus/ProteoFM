@@ -24,6 +24,7 @@ using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.Data;
 
@@ -1214,9 +1215,10 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
     {
         builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
             "ck_notifications_subject",
-            "num_nonnulls(work_order_id, file_id, finding_id) = 1 "
+            "num_nonnulls(work_order_id, file_id, finding_id, leave_request_id) = 1 "
             + "AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
-            + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL)"));
+            + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) "
+            + "AND (kind LIKE 'Leave%') = (leave_request_id IS NOT NULL)"));
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.EventKey).HasMaxLength(Lengths.Key);
         builder.HasIndex(row => new { row.TenantId, row.EventKey, row.UserId }).IsUnique();
@@ -1228,6 +1230,10 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
         builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FindingId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<LeaveRequest>().WithMany().HasForeignKey(row => new { row.TenantId, row.LeaveRequestId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            // Whoever clears the data of a person cannot reach the notifications of other people.
+            .IsRequired(false).OnDelete(DeleteBehavior.Cascade);
     }
 }
 

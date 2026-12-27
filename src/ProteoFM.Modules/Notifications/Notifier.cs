@@ -13,10 +13,10 @@ public sealed record NotificationTarget(Guid UserId, NotificationKind Kind);
 /// <summary>What the outbox carries: identifiers only.</summary>
 internal sealed record NotificationRequest(
     int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
-    Guid? FileId = null, Guid? FindingId = null);
+    Guid? FileId = null, Guid? FindingId = null, Guid? LeaveRequestId = null);
 
 /// <summary>
-/// The way to tell people about work, findings and their files, for the API and the worker. Rights and preferences are checked when the event is
+/// The way to tell people about work, findings, their files and leaves, for the API and the worker. Rights and preferences are checked when the event is
 /// delivered, so a caller names everybody whom it concerns.
 /// </summary>
 public sealed class Notifier(ProteoDbContext context, EventRecorder events)
@@ -48,6 +48,12 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
         Guid findingId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
         Request(new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], FindingId: findingId));
+
+    /// <summary>The same for a leave. The text names neither a reason nor the work that is in the way.</summary>
+    internal void NotifyAboutLeave(
+        Guid leaveId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], LeaveRequestId: leaveId));
 
     /// <summary>Tells the person who added a file that it stays closed for good.</summary>
     internal void NotifyFileClosed(Guid fileId, Guid addedBy, NotificationKind kind)

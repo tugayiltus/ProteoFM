@@ -18,7 +18,7 @@ internal sealed class PersonRules(
     IReadOnlyDictionary<Guid, HashSet<Guid>> above)
 {
     /// <summary>The first condition that the person does not fulfil during the whole time, as a code, or null.</summary>
-    public string? RefusalOf(WorkOrder work, Guid personId, TimeSlot slot) =>
+    public string? RefusalOf(IAssignableWork work, Guid personId, TimeSlot slot) =>
         !Serves(personId, work.LocationId) ? ScheduleRefusals.NoZone
         : !DoesWorkType(personId, work.WorkTypeId) ? ScheduleRefusals.NoWorkType
         : !HasSkills(personId, work.WorkTypeId) ? ScheduleRefusals.NoSkill

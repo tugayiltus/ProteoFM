@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
@@ -28,7 +29,7 @@ public sealed record LeaveItem(
 public sealed class LeaveService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, BookingRules rules,
     LeaveImpactReader impact, PersonDirectory people, IdempotencyGuard idempotency, EventRecorder events,
-    TimeProvider clock)
+    Notifier notifier, TimeProvider clock)
 {
     private const string Subject = "leave_request";
     private const int LongestDays = 366;
@@ -85,6 +86,10 @@ public sealed class LeaveService(
             };
             context.Add(leave);
             events.Audit("leave_request.created", Subject, leave.Id, active.UserId);
+            notifier.NotifyAboutLeave(
+                leave.Id, $"leave_requested:{leave.Id}", active.UserId,
+                (await PlannersOfAsync(membershipId, active.UserId, token))
+                    .Select(user => new NotificationTarget(user, NotificationKind.LeaveRequested)));
             idempotency.Complete(key, $"{collection}/{leave.Id}");
             await context.SaveOrRejectAsync("version.conflict", token);
             return (await DescribeAsync([leave], token))[0];
@@ -150,6 +155,7 @@ public sealed class LeaveService(
             await rules.HoldPersonAsync(leave.MembershipId, token);
             await context.Entry(leave).ReloadAsync(token);
             RequireVersion(leave, decision.Version);
+            await RequireOtherPlannerAsync(active, leave.MembershipId, token);
             var now = clock.GetUtcNow();
             var period = await PeriodOfAsync(leave.MembershipId, leave.FirstDay, leave.LastDay, token);
             if (leave.Status is not LeaveStatus.Waiting || (decision.IsApproved && period.EndsAt <= now))
@@ -182,6 +188,12 @@ public sealed class LeaveService(
             leave.DecidedAt = now;
             events.Audit(
                 decision.IsApproved ? "leave_request.approved" : "leave_request.rejected", Subject, id, active.UserId);
+            var asker = await context.Memberships.Where(member => member.Id == leave.MembershipId)
+                .Select(member => member.UserId).SingleAsync(token);
+            notifier.NotifyAboutLeave(
+                id, $"leave_decided:{id}", active.UserId,
+                [new NotificationTarget(
+                    asker, decision.IsApproved ? NotificationKind.LeaveApproved : NotificationKind.LeaveRejected)]);
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
             return await impact.ReadAsync(
@@ -242,6 +254,45 @@ public sealed class LeaveService(
         context.Memberships.Where(member => member.UserId == active.UserId).Select(member => member.Id)
             .SingleAsync(cancellationToken);
 
+    /// <summary>Two people look at a leave, unless nobody else can decide about it.</summary>
+    private async Task RequireOtherPlannerAsync(
+        ActiveSession active, Guid membershipId, CancellationToken cancellationToken)
+    {
+        if (await OwnIdAsync(active, cancellationToken) == membershipId
+            && (await PlannersOfAsync(membershipId, active.UserId, cancellationToken)).Count > 0)
+        {
+            throw ScheduleRefusals.Refuse(ScheduleRefusals.OwnLeave);
+        }
+    }
+
+    /// <summary>
+    /// The other active planners of the sites where the person works. For a site without another planner, everybody else
+    /// who may manage work there.
+    /// </summary>
+    private async Task<IReadOnlyList<Guid>> PlannersOfAsync(
+        Guid membershipId, Guid exceptUserId, CancellationToken cancellationToken)
+    {
+        var sites = await SitesOf(membershipId).Select(site => site.Id).ToListAsync(cancellationToken);
+        var roles = AccessRules.RolesWith(Permission.ManageWorkOrders);
+        var holders = await (
+            from grant in context.RoleAssignments
+            join member in context.Memberships on grant.MembershipId equals member.Id
+            where member.IsActive && member.UserId != exceptUserId && roles.Contains(grant.Role)
+            select new { member.UserId, grant.Role, grant.FacilityId }).ToListAsync(cancellationToken);
+        return
+        [
+            .. sites.SelectMany(id =>
+            {
+                var here = holders.FindAll(row => row.FacilityId is null || row.FacilityId == id);
+                return here.Exists(row => row.Role == Role.Planner) ? here.FindAll(row => row.Role == Role.Planner) : here;
+            }).Select(row => row.UserId).Distinct(),
+        ];
+    }
+
+    private IQueryable<Facility> SitesOf(Guid membershipId) =>
+        context.Facilities.Where(site => context.RoleAssignments.Any(grant => grant.MembershipId == membershipId
+            && grant.Role == Role.Technician && (grant.FacilityId == null || grant.FacilityId == site.Id)));
+
     private async Task<LeaveRequest> FindForPlannerAsync(
         IReadOnlyCollection<Grant> grants, Guid id, CancellationToken cancellationToken)
     {
@@ -260,10 +311,7 @@ public sealed class LeaveService(
     private async Task<TimeSlot> PeriodOfAsync(
         Guid membershipId, DateOnly first, DateOnly last, CancellationToken cancellationToken)
     {
-        var names = await context.Facilities
-            .Where(site => context.RoleAssignments.Any(grant => grant.MembershipId == membershipId
-                && grant.Role == Role.Technician && (grant.FacilityId == null || grant.FacilityId == site.Id)))
-            .Select(site => site.TimeZone).Distinct().ToListAsync(cancellationToken);
+        var names = await SitesOf(membershipId).Select(site => site.TimeZone).Distinct().ToListAsync(cancellationToken);
         List<TimeZoneInfo> zones = names.Count == 0
             ? [TimeZoneInfo.Utc]
             : names.ConvertAll(TimeZoneInfo.FindSystemTimeZoneById);

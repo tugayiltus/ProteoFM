@@ -1778,17 +1778,20 @@ internal static class RowLevelSecurity
             ON org.leave_requests TO proteofm_api;
         GRANT UPDATE (needs_qualification) ON org.skills TO proteofm_api;
 
-        GRANT SELECT ON org.service_zones, org.service_zone_places, org.service_zone_members, org.qualifications
-            TO proteofm_worker;
+        GRANT SELECT ON org.service_zones, org.service_zone_places, org.service_zone_members, org.qualifications,
+            org.leave_requests TO proteofm_worker;
         -- The worker takes the document away when the scan refuses it.
         GRANT UPDATE (file_id) ON org.qualifications TO proteofm_worker;
         """;
 
     public const string RegionalPlanningDown =
         """
-        -- The version before does not know this purpose. The owner sees rows only while the rules do not bind it.
+        -- The version before does not know this purpose and these kinds. The owner sees rows only while the rules do not bind it.
         ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
         DELETE FROM org.files WHERE purpose = 'Qualification';
         ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE kind LIKE 'Leave%';
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
         """;
 }

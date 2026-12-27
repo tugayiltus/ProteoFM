@@ -89,7 +89,7 @@ public sealed class AssignmentAssistant(
         ShiftTimes.FirstStart(time.Shifts.SelectMany(shift => time.FreeIn(shift, closed)), minutes, now);
 
     /// <summary>Who may do the work by right. Work in a queue goes only to people of that queue.</summary>
-    internal IQueryable<Membership> CandidatesFor(WorkOrder work)
+    internal IQueryable<Membership> CandidatesFor(IAssignableWork work)
     {
         var people = assignments.TechniciansFor(work);
         if (work.TeamId is { } teamId)

@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Workforce;
 
 /// <summary>Work that somebody else may have to do.</summary>
 /// <param name="Time">The booked time. For work without one the time at which it is due.</param>
-internal sealed record CoverNeed(WorkOrder Work, TimeSlot Time, bool IsBooked);
+internal sealed record CoverNeed(IAssignableWork Work, TimeSlot Time, bool IsBooked);
 
 /// <param name="IsAble">Whether the person who leaves fulfils the conditions of the work.</param>
 /// <param name="Deputies">Who else can do it, the person with the least booked time first.</param>
@@ -64,11 +65,13 @@ public sealed class DeputyFinder(
         return new TimeSlot(start, start.AddMinutes(work.EstimateMinutes ?? 1));
     }
 
+    internal static TimeSlot DueTimeOf(ComingMaintenance row) => new(row.DueAt, row.DueAt.AddMinutes(row.EstimateMinutes));
+
     private static bool HasTime(PersonTime time, CoverNeed need) => need.IsBooked
         ? BookingRules.RefusalOf(time, time.Shifts.FirstOrDefault(row => row.Time.Contains(need.Time)), need.Time) is null
         : !time.Absences.Any(need.Time.Overlaps);
 
     /// <summary>Everything that decides who may have the work by right.</summary>
-    private static (Guid? Team, Guid? Department, Guid? Category) QueueOf(WorkOrder work) =>
+    private static (Guid? Team, Guid? Department, Guid? Category) QueueOf(IAssignableWork work) =>
         (work.TeamId, work.DepartmentId, work.CategoryId);
 }

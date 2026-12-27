@@ -26,7 +26,7 @@ public sealed class AssignmentRules(ProteoDbContext context)
             && (grant.FacilityId == null || grant.FacilityId == facilityId)));
 
     /// <summary>The members who can do this work. In a sensitive category these are only the ones of its teams.</summary>
-    internal IQueryable<Membership> TechniciansFor(WorkOrder work) =>
+    internal IQueryable<Membership> TechniciansFor(IAssignableWork work) =>
         TechniciansOf(work.FacilityId).WhoMayHandle(context, work.CategoryId, work.FacilityId);
 
     internal async Task RequireAsync(

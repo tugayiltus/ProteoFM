@@ -32,5 +32,8 @@ internal static class ScheduleRefusals
     /// <summary>Somebody has decided about the leave, or it is over.</summary>
     public const string LeaveClosed = "schedule.leave_closed";
 
+    /// <summary>Somebody else can decide about the leave of this planner.</summary>
+    public const string OwnLeave = "schedule.own_leave";
+
     public static RejectedException Refuse(string code) => new(RejectionKind.Conflict, code);
 }

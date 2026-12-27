@@ -55,6 +55,9 @@ public sealed class MailOptions
     /// <summary>Creates a link to a finding. The page checks the rights of whoever opens it.</summary>
     public string CreateFindingLink(Guid id) => CreateAddress($"/findings/{id}");
 
+    /// <summary>Creates a link to the leaves: the own ones, or those that wait for a decision.</summary>
+    public string CreateLeaveLink(bool isOwn) => CreateAddress(isOwn ? "/workforce?tab=own" : "/workforce?tab=leave");
+
     /// <summary>Creates a link to a request in the portal of the person who asked.</summary>
     public string CreateRequestLink(Guid id) => CreateAddress($"/portal/requests/{id}");
 

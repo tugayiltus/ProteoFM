@@ -158,6 +158,7 @@ internal sealed class LeaveRequestConfiguration : IEntityTypeConfiguration<Leave
         });
         builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.HasIndex(row => new { row.TenantId, row.MembershipId, row.FirstDay });
         builder.HasIndex(row => new { row.TenantId, row.AbsenceId }).IsUnique();
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
