@@ -27,6 +27,8 @@ interface Props<F extends Field = Field> {
   language?: string | undefined;
   onAnswer: (answer: Answer | null) => void;
   onEntry: (entry: Entry) => void;
+  /** Tells whether a date holds a text that is no day. The answer before it stays then. */
+  onEntryErrorChange?: (error: object | null) => void;
 }
 
 const HIGHEST_LATITUDE = 90;
@@ -86,7 +88,7 @@ export function AnswerField(props: Props) {
 }
 
 function Question(props: Props) {
-  const { field, state, answer, isChecked, language, onAnswer } = props;
+  const { field, state, answer, isChecked, language, onAnswer, onEntryErrorChange } = props;
   const { t } = useTranslation();
   const statusOf = (): Common['status'] => {
     if (state.fault && (state.fault !== 'Missing' || isChecked)) {
@@ -168,6 +170,7 @@ function Question(props: Props) {
           value: isAnswer(answer, 'date') ? answer.value : '',
           onChange: (value) => onAnswer(value ? { type: 'date', fieldId, value } : null),
         }}
+        {...(onEntryErrorChange && { onEntryErrorChange })}
       />
     );
   }

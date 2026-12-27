@@ -17,6 +17,7 @@ import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import type { AttributeItem, CategoryItem } from '../categories/categories';
 import { placesIn, type LocationItem } from '../locations/locations';
+import { refused, useWrongEntries } from '../maintenance/schedule';
 import type { PersonItem } from '../members/PeoplePicker';
 import { AttributeField } from './AttributeFields';
 import { CategoryPicker } from './CategoryPicker';
@@ -74,31 +75,39 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
     ...Object.fromEntries([...start.attributes, ...start.otherAttributes]
       .map(({ definitionId, value }) => [attributeName(definitionId), value])) as Record<AttributeName, string>,
   }));
+  const wrong = useWrongEntries();
   const form = useForm<FieldName>({
     initial,
     required: ['name', 'code', 'categoryId', 'facilityId', ...fields.filter(({ isRequired }) => isRequired).map(({ id }) => attributeName(id))],
-    submit: (values) => onSave({
-      code: values.code.trim(),
-      name: values.name.trim(),
-      categoryId: values.categoryId,
-      brand: values.brand.trim() || null,
-      model: values.model.trim() || null,
-      serialNumber: values.serialNumber.trim() || null,
-      locationId: values.locationId || null,
-      parentId: values.parentId || null,
-      criticality: oneOf(CRITICALITIES, values.criticality) ?? start.criticality,
-      installedOn: values.installedOn || null,
-      warrantyStartsOn: values.warrantyStartsOn || null,
-      warrantyEndsOn: values.warrantyEndsOn || null,
-      departmentId: values.departmentId || null,
-      responsibleId: values.responsibleId || null,
-      maintainerId: values.maintainerId || null,
-      inspectorId: values.inspectorId || null,
-      attributes: fields.flatMap(({ id, unit }) => {
-        const value = values[attributeName(id)]?.trim();
-        return value ? [{ definitionId: id, value, unit }] : [];
-      }),
-    }, values.facilityId),
+    submit: async (values) => {
+      const names = wrong.names();
+      if (names.length > 0) {
+        throw refused(Object.fromEntries(names.map((one) => [one, ['invalid']])));
+      }
+
+      await onSave({
+        code: values.code.trim(),
+        name: values.name.trim(),
+        categoryId: values.categoryId,
+        brand: values.brand.trim() || null,
+        model: values.model.trim() || null,
+        serialNumber: values.serialNumber.trim() || null,
+        locationId: values.locationId || null,
+        parentId: values.parentId || null,
+        criticality: oneOf(CRITICALITIES, values.criticality) ?? start.criticality,
+        installedOn: values.installedOn || null,
+        warrantyStartsOn: values.warrantyStartsOn || null,
+        warrantyEndsOn: values.warrantyEndsOn || null,
+        departmentId: values.departmentId || null,
+        responsibleId: values.responsibleId || null,
+        maintainerId: values.maintainerId || null,
+        inspectorId: values.inspectorId || null,
+        attributes: fields.flatMap(({ id, unit }) => {
+          const value = values[attributeName(id)]?.trim();
+          return value ? [{ definitionId: id, value, unit }] : [];
+        }),
+      }, values.facilityId);
+    },
   });
   const site = form.values.facilityId;
   const sites = tree.filter(({ id, kind, isActive }) => kind === 'Facility' && isActive && isAllowedIn(account, 'ManageAssets', id));
@@ -203,12 +212,19 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
                 </List>
               </Banner>
             )}
-            {fields.map((attribute) => <AttributeField key={attribute.id} attribute={attribute} input={form.field(attributeName(attribute.id))} />)}
+            {fields.map((attribute) => (
+              <AttributeField
+                key={attribute.id}
+                attribute={attribute}
+                input={form.field(attributeName(attribute.id))}
+                onEntryErrorChange={wrong.watch(attributeName(attribute.id))}
+              />
+            ))}
           </SettingsGroup>
           <SettingsGroup title={t('assets.service')} help={t('assets.serviceHelp')}>
-            <DayInput label={t('assets.installedOn')} input={form.field('installedOn')} />
-            <DayInput label={t('assets.warrantyStartsOn')} input={form.field('warrantyStartsOn')} />
-            <DayInput label={t('assets.warrantyEndsOn')} input={form.field('warrantyEndsOn')} />
+            <DayInput label={t('assets.installedOn')} input={form.field('installedOn')} onEntryErrorChange={wrong.watch('installedOn')} />
+            <DayInput label={t('assets.warrantyStartsOn')} input={form.field('warrantyStartsOn')} onEntryErrorChange={wrong.watch('warrantyStartsOn')} />
+            <DayInput label={t('assets.warrantyEndsOn')} input={form.field('warrantyEndsOn')} onEntryErrorChange={wrong.watch('warrantyEndsOn')} />
           </SettingsGroup>
         </VStack>
       </form>

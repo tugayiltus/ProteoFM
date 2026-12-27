@@ -8,10 +8,10 @@ import { chosenFile } from '../../../test/files';
 import { BUILDING, OTHER_SITE, SITE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, memberOfTwo, NORTH, SOUTH } from '../../../test/people';
-import { chooseEntry, listOf } from '../../../test/queries';
+import { chooseEntry, listOf, typeOver } from '../../../test/queries';
 import {
-  CATALOG_ROUTE, DEVICE, FAULT_TYPE, FILES_ROUTE, form, formRoute, NO_POWER, onCatalog, OTHER_FAULT, POS_FORM, POS_REQUEST, POS_SERVICE, published, READER_PHOTO,
-  RIDE_SERVICE, SUPPORT, TRANSPORT, UPLOADED_ID,
+  CATALOG_ROUTE, DEVICE, FAULT_TYPE, FILES_ROUTE, form, formRoute, NEEDED_ON, NO_POWER, onCatalog, OTHER_FAULT, POS_FORM, POS_REQUEST, POS_SERVICE, published,
+  READER_PHOTO, RIDE_SERVICE, SUPPORT, TRANSPORT, UPLOADED_ID,
 } from '../../../test/requestCatalog';
 import { SCANNED } from '../../../test/requests';
 import { WATER } from '../../../test/workCatalog';
@@ -144,6 +144,27 @@ test('missing answers are named at their field before anything is sent', async (
   expect(await box(/^Device number/)).toHaveAccessibleDescription(/An answer is required\./);
   expect(await box(/^Description/)).toHaveFocus();
   expect(server.sent(CREATE)).toEqual([]);
+});
+
+test('a text that is no day stops the form, so the day before it is not sent', async () => {
+  const server = portal({ [formRoute(POS_SERVICE)]: () => published(POS_SERVICE, form('Device', NEEDED_ON)) });
+  const app = await openApp(NEW, server);
+  await choosePlace(app);
+  await chooseService(app);
+  await app.user.type(await box(/^Description/), 'It stays dark.');
+  const day = await screen.findByLabelText<HTMLInputElement>(/^Needed on/);
+  await typeOver(app.user, day, '2027-01-20');
+  await typeOver(app.user, day, 'no day');
+  await press(app, 'Continue');
+  await waitFor(() => expect(day).toHaveAccessibleDescription(/Check this value\./));
+  expect(day).toBeInvalid();
+  expect(screen.queryByRole('heading', { name: 'Check your request' })).not.toBeInTheDocument();
+  expect(server.sent(CREATE)).toEqual([]);
+
+  await typeOver(app.user, day, '2027-01-21');
+  await check(app);
+  await press(app, 'Send the request');
+  await waitFor(() => expect(server.sent(CREATE)).toEqual([expect.objectContaining({ answers: [{ fieldId: NEEDED_ON.id, date: '2027-01-21' }] })]));
 });
 
 test('a service is found by a word and by its category', async () => {

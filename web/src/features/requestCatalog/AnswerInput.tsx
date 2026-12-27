@@ -22,10 +22,12 @@ interface Props {
   /** What the server has found at this field. */
   refusal?: string | undefined;
   onAnswer: (answer: Answer | null) => void;
+  /** Tells whether a date holds a text that is no day. The answer before it stays then. */
+  onEntryErrorChange?: ((error: object | null) => void) | undefined;
 }
 
 /** The input for one field. It fits the kind of the field, and its rules come from the state. */
-export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refusal, onAnswer }: Props) {
+export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refusal, onAnswer, onEntryErrorChange }: Props) {
   const { t } = useTranslation();
   const fault = state.fault && (state.fault !== 'Missing' || isChecked) ? t(`requestCatalog.answerFaults.${state.fault}`) : refusal;
   const status = fault ? { type: 'error' as const, message: fault } : undefined;
@@ -85,6 +87,7 @@ export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refus
         label={label}
         {...(description && { description })}
         input={{ value: answer.date ?? '', isRequired: state.isRequired, status, onChange: (date) => onAnswer(date ? { date } : null) }}
+        {...(onEntryErrorChange && { onEntryErrorChange })}
       />
     );
   }
