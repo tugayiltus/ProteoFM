@@ -43,6 +43,32 @@ public sealed class EscalationHandoverTests(DatabaseFixture database) : SlaTestB
             "SELECT count(*) FROM org.time_entries WHERE work_order_id = $1 AND ended_at IS NULL", id));
     }
 
+    /// <summary>The worker ends the time of the earlier person, and that time is a cost like any other.</summary>
+    [Fact]
+    public async Task TheTimeUpToTheHandoverIsACost()
+    {
+        await PublishAsync();
+        var rate = await Admin.PostAsync("cost-rates", new
+        {
+            hourlyRate = 300,
+            currency = "TRY",
+            startsOn = "2020-01-01",
+            facilityId = Organization.FacilityId,
+        });
+        Assert.Equal(HttpStatusCode.Created, rate.Status);
+        var team = await CreateTeamAsync();
+        await PromiseAsync(new { teamId = team });
+        var id = await CreateAsync(Member);
+        await MoveAsync(Technician, id, "start", version => new { version });
+
+        // The target is four hours, and the only level comes after two of them.
+        await AtAsync(Now.AddMinutes(140));
+
+        Assert.Equal((team, null), await HolderAsync(id));
+        Assert.Equal(700m, await Organization.ExecuteAsync(
+            "SELECT amount FROM org.cost_entries WHERE work_order_id = $1", id));
+    }
+
     [Fact]
     public async Task APersonGetsTheWorkAndHearsOfIt()
     {

@@ -1813,7 +1813,7 @@ API: read, add, change. Worker: read.
 
 The cost of work and assets. Every source counts once, and rows are only added.
 
-API: read, add. Worker: nothing.
+API: read, add. Worker: read, add.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1867,7 +1867,7 @@ API: read, add. Worker: nothing.
 
 What an hour of work costs from a day on. A new rate is a new row, so counted time keeps its amount.
 
-API: read, add. Worker: nothing.
+API: read, add. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -5146,7 +5146,7 @@ API: read, add, delete. Worker: read, delete.
 
 Work that was given to a vendor. A work order has at most one open job.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
