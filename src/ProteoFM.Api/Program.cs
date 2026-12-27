@@ -167,6 +167,7 @@ organization.MapRequests();
 organization.MapGuestLinks();
 organization.MapApprovals();
 organization.MapWorkOrders();
+organization.MapSupportRequests();
 organization.MapInspections();
 organization.MapFieldRules();
 organization.MapInspectionRounds();

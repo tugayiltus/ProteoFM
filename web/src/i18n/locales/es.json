@@ -1091,6 +1091,8 @@
     "schedule_shift_name_taken": "Este centro ya tiene un turno con este nombre.",
     "schedule_skill_name_taken": "Ya existe una habilidad con este nombre.",
     "schedule_wrong_team": "Esta persona no está en el equipo o el departamento de este trabajo.",
+    "support_request_decided": "Ya se decidió sobre esta petición, o el trabajo está ahora con otra persona.",
+    "support_request_waiting": "Ya hay una petición para este trabajo que espera una decisión.",
     "service_call_wrong_point": "Este lugar no está en el mapa. Revise los dos números.",
     "visit_already_planned": "Este tiempo ya pertenece a una visita.",
     "visit_has_arrived": "Esta visita ya ha empezado. Primero tiene que terminar.",
@@ -1782,6 +1784,9 @@
     "scheduled": "Tiempo reservado",
     "bookingMoved": "Reserva movida",
     "handedOver": "Entregado a otro turno",
+    "supportRequested": "Pidió ayuda",
+    "supportApproved": "Aceptó la petición de ayuda",
+    "supportRefused": "Rechazó la petición de ayuda",
     "unscheduled": "Reserva liberada",
     "assignedAutomatically": "Asignado automáticamente",
     "callTaken": "Llamada registrada",
@@ -1996,7 +2001,9 @@
       "FindingEscalated": "Una corrección necesita atención",
       "FindingReopened": "Una corrección no fue suficiente y se necesita de nuevo",
       "CleaningRoundLate": "Una ronda de limpieza va con retraso",
-      "CleaningPlaceLeftOut": "Una ronda de limpieza terminó sin limpiar todos los lugares"
+      "CleaningPlaceLeftOut": "Una ronda de limpieza terminó sin limpiar todos los lugares",
+      "SupportRequested": "Alguien pide ayuda o un traspaso",
+      "SupportDecided": "Se decidió sobre su petición de ayuda o traspaso"
     }
   },
   "preferences": {

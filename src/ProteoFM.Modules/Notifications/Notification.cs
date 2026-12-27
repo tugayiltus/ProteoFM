@@ -63,6 +63,12 @@ public enum NotificationKind
 
     /// <summary>A certificate of an asset ends soon.</summary>
     CertificateEnding,
+
+    /// <summary>A technician asks for help, or that somebody else takes the work over.</summary>
+    SupportRequested,
+
+    /// <summary>A planner has decided about that request.</summary>
+    SupportDecided,
 }
 
 /// <summary>

@@ -548,6 +548,35 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "AND note = 'Felt dizzy.'", other));
     }
 
+    /// <summary>The words of a request for support go with the person who asked. Those of somebody else stay.</summary>
+    [Fact]
+    public async Task ClearingTakesTheWordsOutOfTheSupportRequestsOfThePerson()
+    {
+        const string Insert =
+            "INSERT INTO org.work_support_requests (id, tenant_id, work_order_id, kind, membership_id, attempted, need, "
+            + "state, created_at, decided_at, decided_by, decision_note) VALUES (gen_random_uuid(), $1, $2, 'Support', "
+            + "$3, 'My back hurts.', 'A strong person.', 'Refused', now(), now(), gen_random_uuid(), 'Rest today.')";
+        var member = await leftAdmin.MemberAsync(email);
+        var other = await leftAdmin.MemberAsync(left.AdminEmail);
+        foreach (var person in new[] { member, other })
+        {
+            await left.ExecuteAsync(Insert, left.Id, await CreateWorkAsync(member), person);
+        }
+
+        var browser = await OpenAsync(left, email);
+        var request = await AskAsync(browser);
+        await SendAsync(browser, Leave, Proof);
+
+        var approved = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        const string Count = "SELECT count(*) FROM org.work_support_requests WHERE membership_id = $1 AND ";
+        Assert.Equal(1L, await left.ExecuteAsync(
+            $"{Count} attempted LIKE '#%' AND need LIKE '#%' AND decision_note LIKE '#%'", member));
+        Assert.Equal(1L, await left.ExecuteAsync(
+            $"{Count} attempted = 'My back hurts.' AND need = 'A strong person.' AND decision_note = 'Rest today.'", other));
+    }
+
     /// <summary>The time is over, nobody arrived, and nobody gave it back before the person was cleared.</summary>
     [Fact]
     public async Task ClearingLeavesNoOldBookingToHandOver()

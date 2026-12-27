@@ -167,6 +167,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
+| `support_request.decided` | 409 | This request was already decided, or the work is with somebody else now. | Somebody decided first, or the work went to somebody else on another way. |
+| `support_request.waiting` | 409 | A request for this work already waits for a decision. | One request of each piece of work waits at a time. |
 | `team.inactive` | 409 | This team is inactive. Activate it first. | An inactive team takes no new members and no new leader. |
 | `team.leader_not_member` | 409 | The leader has to be a member of the team. |  |
 | `team.name_taken` | 409 | A team of this site already has this name. | A name is unique in its site. |

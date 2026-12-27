@@ -145,3 +145,33 @@ internal sealed class AssignmentCheckConfiguration : IEntityTypeConfiguration<As
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class WorkSupportRequestConfiguration : IEntityTypeConfiguration<WorkSupportRequest>
+{
+    public void Configure(EntityTypeBuilder<WorkSupportRequest> builder)
+    {
+        builder.ToTable("work_support_requests", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint(
+                "ck_work_support_requests_decision",
+                "(state IN ('Approved', 'Refused')) = (decided_at IS NOT NULL) "
+                + "AND (decided_at IS NULL) = (decided_by IS NULL)");
+            table.HasCheckConstraint(
+                "ck_work_support_requests_next",
+                "(to_membership_id IS NOT NULL) = (kind = 'Handover' AND state = 'Approved')");
+        });
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Attempted).HasMaxLength(Lengths.Comment);
+        builder.Property(row => row.Need).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.DecisionNote).HasMaxLength(Lengths.Reason);
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId, row.CreatedAt });
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId }).IsUnique().HasFilter("state = 'Waiting'");
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.ToMembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+    }
+}

@@ -1083,6 +1083,8 @@
     "schedule_shift_name_taken": "This site already has a shift with this name.",
     "schedule_skill_name_taken": "A skill with this name already exists.",
     "schedule_wrong_team": "This person is not in the team or department of the work.",
+    "support_request_decided": "This request was already decided, or the work is with somebody else now.",
+    "support_request_waiting": "A request for this work already waits for a decision.",
     "service_call_wrong_point": "This place is not on the map. Check the two numbers.",
     "visit_already_planned": "This time already belongs to a visit.",
     "visit_has_arrived": "This visit has already begun. It has to end first.",
@@ -1767,6 +1769,9 @@
     "scheduled": "Time booked",
     "bookingMoved": "Booking moved",
     "handedOver": "Handed over to another shift",
+    "supportRequested": "Asked for support",
+    "supportApproved": "Agreed to the request for support",
+    "supportRefused": "Refused the request for support",
     "unscheduled": "Booking given back",
     "assignedAutomatically": "Assigned automatically",
     "callTaken": "Call taken",
@@ -1973,7 +1978,9 @@
       "FindingEscalated": "A correction needs attention",
       "FindingReopened": "A correction was not enough and is needed again",
       "CleaningRoundLate": "A cleaning round is late",
-      "CleaningPlaceLeftOut": "A cleaning round ended without all of its places"
+      "CleaningPlaceLeftOut": "A cleaning round ended without all of its places",
+      "SupportRequested": "Somebody asks for support or a handover",
+      "SupportDecided": "Your request for support or a handover was decided"
     }
   },
   "preferences": {

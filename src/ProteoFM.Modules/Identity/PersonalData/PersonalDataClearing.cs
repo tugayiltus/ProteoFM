@@ -166,6 +166,10 @@ public sealed class PersonalDataClearing(
                 row => row.SetProperty(item => item.Reason, neutral)
                     .SetProperty(item => item.Note, item => item.Note == null ? null : neutral),
                 cancellationToken);
+        await context.WorkSupportRequests.Where(row => row.MembershipId == member.Id).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.Attempted, neutral).SetProperty(item => item.Need, neutral)
+                .SetProperty(item => item.DecisionNote, item => item.DecisionNote == null ? null : neutral),
+            cancellationToken);
     }
 
     /// <summary>

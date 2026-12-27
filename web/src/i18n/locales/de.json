@@ -1083,6 +1083,8 @@
     "schedule_shift_name_taken": "Dieser Standort hat schon eine Schicht mit diesem Namen.",
     "schedule_skill_name_taken": "Eine Fähigkeit mit diesem Namen gibt es schon.",
     "schedule_wrong_team": "Diese Person gehört nicht zum Team oder zur Abteilung dieser Arbeit.",
+    "support_request_decided": "Über diese Anfrage wurde schon entschieden, oder die Arbeit liegt jetzt bei jemand anderem.",
+    "support_request_waiting": "Für diese Arbeit wartet schon eine Anfrage auf eine Entscheidung.",
     "service_call_wrong_point": "Dieser Ort liegt nicht auf der Karte. Prüfen Sie die beiden Zahlen.",
     "visit_already_planned": "Diese Zeit gehört bereits zu einem Besuch.",
     "visit_has_arrived": "Dieser Besuch hat bereits begonnen. Er muss zuerst enden.",
@@ -1767,6 +1769,9 @@
     "scheduled": "Zeit gebucht",
     "bookingMoved": "Buchung verschoben",
     "handedOver": "An eine andere Schicht übergeben",
+    "supportRequested": "Um Hilfe gebeten",
+    "supportApproved": "Der Bitte um Hilfe zugestimmt",
+    "supportRefused": "Die Bitte um Hilfe abgelehnt",
     "unscheduled": "Buchung zurückgegeben",
     "assignedAutomatically": "Automatisch zugewiesen",
     "callTaken": "Anruf aufgenommen",
@@ -1973,7 +1978,9 @@
       "FindingEscalated": "Eine Korrektur braucht Aufmerksamkeit",
       "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig",
       "CleaningRoundLate": "Ein Reinigungsrundgang ist verspätet",
-      "CleaningPlaceLeftOut": "Ein Reinigungsrundgang endete, ohne dass alle Orte gereinigt wurden"
+      "CleaningPlaceLeftOut": "Ein Reinigungsrundgang endete, ohne dass alle Orte gereinigt wurden",
+      "SupportRequested": "Jemand bittet um Hilfe oder eine Übergabe",
+      "SupportDecided": "Über Ihre Bitte um Hilfe oder Übergabe wurde entschieden"
     }
   },
   "preferences": {

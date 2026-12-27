@@ -1083,6 +1083,8 @@
     "schedule_shift_name_taken": "Bu tesiste bu adda bir vardiya zaten var.",
     "schedule_skill_name_taken": "Bu adda bir beceri zaten var.",
     "schedule_wrong_team": "Bu kişi, işin ekibinde veya departmanında değil.",
+    "support_request_decided": "Bu talep zaten karara bağlandı ya da iş artık başkasında.",
+    "support_request_waiting": "Bu iş için karar bekleyen bir talep zaten var.",
     "service_call_wrong_point": "Bu yer haritada yok. İki sayıyı kontrol edin.",
     "visit_already_planned": "Bu zaman zaten bir ziyarete ait.",
     "visit_has_arrived": "Bu ziyaret zaten başladı. Önce bitmesi gerekiyor.",
@@ -1767,6 +1769,9 @@
     "scheduled": "Zaman ayrıldı",
     "bookingMoved": "Ayrılan zaman taşındı",
     "handedOver": "Başka vardiyaya devredildi",
+    "supportRequested": "Destek istedi",
+    "supportApproved": "Destek talebini onayladı",
+    "supportRefused": "Destek talebini reddetti",
     "unscheduled": "Ayrılan zaman geri verildi",
     "assignedAutomatically": "Otomatik atandı",
     "callTaken": "Çağrı alındı",
@@ -1973,7 +1978,9 @@
       "FindingEscalated": "Bir düzeltme ilgi bekliyor",
       "FindingReopened": "Bir düzeltme yeterli olmadı ve yeniden gerekiyor",
       "CleaningRoundLate": "Bir temizlik turu gecikti",
-      "CleaningPlaceLeftOut": "Bir temizlik turu bazı yerler temizlenmeden bitti"
+      "CleaningPlaceLeftOut": "Bir temizlik turu bazı yerler temizlenmeden bitti",
+      "SupportRequested": "Biri destek veya devir istiyor",
+      "SupportDecided": "Destek veya devir talebiniz karara bağlandı"
     }
   },
   "preferences": {

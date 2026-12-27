@@ -541,6 +541,10 @@ internal static class IsolationSeed
                 now()
             FROM work, booking former, booking present
             WHERE former.released_at IS NOT NULL AND present.released_at IS NULL),
+        support_request AS (
+            INSERT INTO org.work_support_requests (tenant_id, id, work_order_id, kind, membership_id, attempted, need,
+                state, created_at)
+            SELECT $1, gen_random_uuid(), work.id, 'Support', {Member}, 'A', 'N', 'Waiting', now() FROM work),
         policy AS (
             INSERT INTO org.assignment_policies (tenant_id, facility_id, mode, next_run_at, version)
             VALUES ($1, {Site}, 'Automatic', '2099-01-01Z', 1)),

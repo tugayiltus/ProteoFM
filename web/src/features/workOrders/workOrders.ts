@@ -60,6 +60,8 @@ const ACTIONS = {
   'work_order.scheduled': 'scheduled', 'work_order.booking_moved': 'bookingMoved',
   'work_order.handed_over': 'handedOver', 'work_order.unscheduled': 'unscheduled',
   'work_order.assigned_automatically': 'assignedAutomatically',
+  'work_order.support_requested': 'supportRequested', 'work_order.support_approved': 'supportApproved',
+  'work_order.support_refused': 'supportRefused',
   'work_order.call_taken': 'callTaken', 'work_order.visit_planned': 'visitPlanned',
   'work_order.visit_arrived': 'visitArrived', 'work_order.visit_finished': 'visitFinished',
   'work_order.visit_closed': 'visitClosed',

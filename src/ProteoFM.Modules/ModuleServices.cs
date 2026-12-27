@@ -295,6 +295,7 @@ public static class ModuleServices
             .AddScoped<WorkforceService>()
             .AddScoped<ScheduleReader>()
             .AddScoped<BookingService>()
+            .AddScoped<SupportRequestService>()
             .AddScoped<AssignmentPolicyService>()
             .AddScoped<DispatchService>()
             .AddScoped<ServiceCallService>()

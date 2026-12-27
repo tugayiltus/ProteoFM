@@ -1091,6 +1091,8 @@
     "schedule_shift_name_taken": "Ce site a déjà un poste avec ce nom.",
     "schedule_skill_name_taken": "Une compétence avec ce nom existe déjà.",
     "schedule_wrong_team": "Cette personne n’est pas dans l’équipe ou le service de ce travail.",
+    "support_request_decided": "Cette demande a déjà reçu une décision, ou le travail est maintenant chez quelqu’un d’autre.",
+    "support_request_waiting": "Une demande pour ce travail attend déjà une décision.",
     "service_call_wrong_point": "Ce lieu n’est pas sur la carte. Vérifiez les deux nombres.",
     "visit_already_planned": "Ce créneau appartient déjà à une visite.",
     "visit_has_arrived": "Cette visite a déjà commencé. Elle doit d’abord se terminer.",
@@ -1782,6 +1784,9 @@
     "scheduled": "Temps réservé",
     "bookingMoved": "Réservation déplacée",
     "handedOver": "Transmis à une autre équipe",
+    "supportRequested": "A demandé de l’aide",
+    "supportApproved": "A accepté la demande d’aide",
+    "supportRefused": "A refusé la demande d’aide",
     "unscheduled": "Réservation libérée",
     "assignedAutomatically": "Attribué automatiquement",
     "callTaken": "Appel enregistré",
@@ -1996,7 +2001,9 @@
       "FindingEscalated": "Une correction demande votre attention",
       "FindingReopened": "Une correction n'a pas suffi et doit être refaite",
       "CleaningRoundLate": "Une ronde de nettoyage est en retard",
-      "CleaningPlaceLeftOut": "Une ronde de nettoyage s’est terminée sans que tous les lieux soient nettoyés"
+      "CleaningPlaceLeftOut": "Une ronde de nettoyage s’est terminée sans que tous les lieux soient nettoyés",
+      "SupportRequested": "Quelqu’un demande de l’aide ou une reprise du travail",
+      "SupportDecided": "Votre demande d’aide ou de reprise a reçu une décision"
     }
   },
   "preferences": {

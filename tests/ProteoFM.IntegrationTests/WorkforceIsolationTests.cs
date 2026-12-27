@@ -17,6 +17,7 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Schedule
     [
         "org.shifts", "org.shift_members", "org.skills", "org.workforce_profiles", "org.absences", "org.bookings",
         "org.shift_handovers", "org.assignment_policies", "org.assignment_checks",
+        "org.work_support_requests",
     ];
 
     [Fact]
@@ -43,6 +44,9 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Schedule
         await SetProfileAsync(Member, [await AddSkillAsync()]);
         await BookAsync(await AddWorkAsync(), Member, At(Tomorrow, Noon));
         await SetModeAsync("Proposal");
+        await Technician.PostAsync(
+            $"work-orders/{await CreateWorkAsync(Member)}/support-requests",
+            new { kind = "Support", attempted = "Two seals.", need = "A second person." });
         var other = await TestOrganization.CreateAsync(Database);
 
         foreach (var table in Tables)
@@ -50,7 +54,10 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Schedule
             Assert.Equal(0L, await CountForAsync(other.Id, table));
         }
 
-        foreach (var table in new[] { "org.shifts", "org.skills", "org.bookings", "org.assignment_policies" })
+        foreach (var table in new[]
+        {
+            "org.shifts", "org.skills", "org.bookings", "org.assignment_policies", "org.work_support_requests",
+        })
         {
             Assert.Equal(1L, await CountForAsync(Organization.Id, table));
         }
@@ -69,6 +76,8 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Schedule
     [InlineData("UPDATE org.shift_handovers SET reason = 'x' WHERE tenant_id = $1")]
     [InlineData("DELETE FROM org.shift_handovers WHERE tenant_id = $1")]
     [InlineData("DELETE FROM org.bookings WHERE tenant_id = $1")]
+    [InlineData("UPDATE org.work_support_requests SET membership_id = membership_id WHERE tenant_id = $1")]
+    [InlineData("DELETE FROM org.work_support_requests WHERE tenant_id = $1")]
     public async Task RecordsStay(string sql)
     {
         var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(Organization.Id, sql));
