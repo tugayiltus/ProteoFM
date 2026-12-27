@@ -125,6 +125,22 @@ public sealed class PostponeTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheHistoryNamesWhoCouldNotKeepThePostponedWork()
+    {
+        var id = await CreateAsync(member);
+        await PostponeAsync(admin, id, TimeSpan.FromHours(1));
+        await organization.ExecuteAsync("DELETE FROM identity.role_assignments WHERE membership_id = $1", member);
+
+        api.Clock.Advance(TimeSpan.FromHours(1));
+        await SweepAsync();
+
+        Assert.Equal("Open", (await ReadAsync(id)).GetProperty("status").GetString());
+        Assert.Equal(member.ToString(), await organization.ExecuteAsync(
+            "SELECT details->>'fromId' FROM platform.audit_events WHERE subject_id = $1 "
+            + "AND action = 'work_order.postponement_ended'", id));
+    }
+
+    [Fact]
     public async Task TwoWorkersBringEachWorkBackOnce()
     {
         var ids = new List<Guid>();

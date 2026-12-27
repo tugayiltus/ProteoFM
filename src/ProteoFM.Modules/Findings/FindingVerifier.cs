@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
@@ -17,7 +18,7 @@ public sealed record FindingReopening([property: JsonRequired] int Version, stri
 /// <summary>Closes a finding after a second person has seen the correction, and opens it again.</summary>
 public sealed class FindingVerifier(
     ProteoDbContext context, EventRecorder events, FindingReader reader, FindingWriter writer, FindingNotifier notifier,
-    TimeProvider clock)
+    LastControls lastControls, TimeProvider clock)
 {
     public Task<FindingDetails> VerifyAsync(
         ActiveSession active, Guid id, FindingVerdict verdict, WriteKey? key, string location,
@@ -51,7 +52,11 @@ public sealed class FindingVerifier(
             row.State = verdict.Passed ? FindingState.Closed : FindingState.Reopened;
             events.Audit(
                 verdict.Passed ? "finding.verified" : "finding.verification_failed", Finding.Subject, id, active.UserId);
-            if (!verdict.Passed)
+            if (verdict.Passed)
+            {
+                await lastControls.RepeatAsync(row, active.UserId, token);
+            }
+            else
             {
                 await OweAgainAsync(row, active.UserId, token);
             }

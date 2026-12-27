@@ -64,6 +64,42 @@ test('the page begins with the open findings and shows who is responsible and wh
   expect(api.asked(`GET ${FINDINGS}`)[0]).toContain('state=Open');
 });
 
+test('a finding from a measurement shows the value, the limits and the last value, with a link to the work', async () => {
+  const measured: FindingDetails = {
+    ...LEAKING, canSeeInspection: false, item: { ...LEAKING.item, inspectionId: null, title: 'Inlet' },
+    measurement: {
+      quantity: 'Pressure', unit: 'Bar', least: 1, most: 6, value: 6.1, measuredAt: '2026-12-24T09:00:00Z',
+      latest: { value: 5, measuredAt: '2026-12-24T10:00:00Z', isOutside: false },
+    },
+  };
+  await openApp(`/findings/${measured.id}`, serverOf(measured, {
+    [`GET ${FINDINGS}/${measured.id}/history`]: () => items([{ ...FINDING_HISTORY[0], action: 'finding.measured_inside', toName: null }]),
+  }));
+  expect(await screen.findByText('Measurement outside of the limit')).toBeInTheDocument();
+  expect(screen.getByText(/^6\.1 bar, /)).toBeInTheDocument();
+  expect(screen.getByText('Pressure in bar · from 1 · up to 6')).toBeInTheDocument();
+  expect(screen.getByText(/^Measured again: 5 bar, /)).toBeInTheDocument();
+  expect(screen.getByText('Within the limits')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: `${PUMP_CHECK.number} ${PUMP_CHECK.title}` })).toHaveAttribute('href', `/work-orders/${PUMP_CHECK.id}`);
+  expect(await screen.findByText('Measured again within the limits')).toBeInTheDocument();
+});
+
+test('a value that is still outside is named in words', async () => {
+  const measurement: FindingDetails['measurement'] = {
+    quantity: 'Acidity', unit: 'Ph', least: null, most: 8, value: 9, measuredAt: '2026-12-24T09:00:00Z',
+    latest: { value: 8.5, measuredAt: '2026-12-24T10:00:00Z', isOutside: true },
+  };
+  await openApp(`/findings/${LEAKING.id}`, serverOf({ ...LEAKING, measurement }));
+  expect(await screen.findByText('Still outside of the limits')).toBeInTheDocument();
+  expect(screen.getByText('Acidity in pH · up to 8')).toBeInTheDocument();
+});
+
+test('a finding from an inspection shows no measurement', async () => {
+  await openApp(`/findings/${LEAKING.id}`, serverOf(LEAKING));
+  expect(await screen.findByText('Found during')).toBeInTheDocument();
+  expect(screen.queryByText('Measurement outside of the limit')).not.toBeInTheDocument();
+});
+
 test('each queue is asked for by itself, for a site and a program', async () => {
   const api = server();
   const { user, address } = await openApp(`/findings?site=${SITE.id}&program=${PROGRAM.id}`, api);
@@ -118,6 +154,14 @@ test('a late finding keeps its due time while only the severity changes', async 
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await expectClosed();
   expect(api.sent(assign)).toEqual([{ version: 3, severity: 'Low', responsibleId: CAN.id, dueAt }]);
+});
+
+test('a finding whose place has open work already says that it is closed by hand', async () => {
+  const followed = { ...LEAKING, canCreateOrder: false, canCorrect: true, isFollowedElsewhere: true };
+  await openApp(`/findings/${LEAKING.id}`, serverOf(followed));
+  expect(await screen.findByText(/^An earlier report of this place already has open work/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Create corrective work' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Record the correction' })).toBeInTheDocument();
 });
 
 test('corrective work is ordered once, and after a lost answer the same request goes again', async () => {

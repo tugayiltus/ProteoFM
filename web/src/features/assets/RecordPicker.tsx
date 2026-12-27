@@ -57,7 +57,8 @@ export function ParentPicker(props: SiteProps) {
   return <AssetPicker {...props} label={t('assets.parent')} placeholder={t('assets.noParent')} />;
 }
 
-export function DepartmentPicker(props: Props) {
+/** Finds an active department. The label says whose it is where a form asks for more than one. */
+export function DepartmentPicker({ label, ...props }: Props & { label?: string; isRequired?: boolean }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const find = useMemo(() => async (search: string) => {
@@ -65,5 +66,5 @@ export function DepartmentPicker(props: Props) {
     const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/departments', { params: { path: { orgId }, query } }));
     return items.map(({ id, path, name }) => ({ id, label: fullName(path, name) }));
   }, [orgId]);
-  return <RecordPicker {...props} label={t('departments.department')} placeholder={t('assets.noDepartment')} none={t('departments.none')} find={find} />;
+  return <RecordPicker {...props} label={label ?? t('departments.department')} placeholder={t('assets.noDepartment')} none={t('departments.none')} find={find} />;
 }

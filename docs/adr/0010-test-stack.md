@@ -55,3 +55,9 @@ Without a part, `tools/verify.sh` still runs everything on one machine.
 Limits by work type (ADR-0054) are tested against the real database, with one test that reads the same work through every
 reader before and after the limit. The board and the week strip have component tests for the keyboard and for texts next to
 colours, and one browser test for a move.
+
+## Amendment 2026-12-27
+
+Six machines share the integration tests, as `integration-1` to `integration-6`. With the cards of phase F2 a part of four took
+up to 60 minutes, which is the limit of a job, and two runs were cancelled there without a failed test. The rules of the
+amendment before stay the same.

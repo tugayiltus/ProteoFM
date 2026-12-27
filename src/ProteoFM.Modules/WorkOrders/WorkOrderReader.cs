@@ -287,6 +287,12 @@ public sealed class WorkOrderReader(
                                 member.DepartmentId == row.DepartmentId && mine.Contains(member.MembershipId)))))));
     }
 
+    /// <summary>As <see cref="Visible"/>, but whoever has no right to see work anywhere sees none instead of a refusal.</summary>
+    internal IQueryable<WorkOrder> VisibleOrNone(IReadOnlyCollection<Grant> grants, Guid userId) =>
+        AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is null
+            ? context.WorkOrders.Where(row => false)
+            : Visible(grants, userId);
+
     /// <summary>The work that a member's teams and departments hold, whatever its state and whoever does it.</summary>
     internal IQueryable<WorkOrder> InQueuesOf(Guid userId, Guid membershipId) => context.WorkOrders
         .Within(context, userId).Where(row => context.TeamMembers.Any(member =>

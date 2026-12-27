@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
@@ -124,8 +125,10 @@ public sealed class ComplianceDocumentReader(
             limit => context.Memberships.Any(member => member.Id == limit.MembershipId && member.UserId == userId));
         var openWorks = context.WorkOrders.Within(context, userId);
         var openFindings = context.Findings.WithoutForeignSensitive(context, userId);
+        var openControls = context.LastControlsKnownTo(userId);
         var hiddenForms = context.Inspections.Where(
-            form => form.WorkOrderId != null && !openWorks.Any(work => work.Id == form.WorkOrderId));
+            form => (form.WorkOrderId != null && !openWorks.Any(work => work.Id == form.WorkOrderId))
+                || (form.LastControlId != null && !openControls.Any(control => control.Id == form.LastControlId)));
         var hiddenFindings = context.Findings.Where(finding => !openFindings.Any(open => open.Id == finding.Id));
         var seenForms = inspections.Visible(grants, userId);
         var seenFindings = findings.Visible(grants, userId);

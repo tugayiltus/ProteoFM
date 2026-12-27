@@ -1,7 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { BOOSTER, SCRAPPED } from '../test/assets';
+import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
+import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
+import { OUTSIDE, RESTING, VESSEL, YEARLY } from '../test/controls';
 import { problem } from '../test/fakeApi';
+import { CAN_ON_SITE, HIDDEN_VISIT, MY_VISIT } from '../test/fieldService';
 import { FINDING_LIST, PROGRAM } from '../test/findings';
 import { HEATING_PUMP } from '../test/gallery';
 import { GUEST_CODE, TRACKING_KEY } from '../test/guests';
@@ -12,6 +15,7 @@ import { REVOKED_CODE } from '../test/labels';
 import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, SUSPENDED_PLAN } from '../test/maintenance';
 import { BORA } from '../test/members';
+import { CYCLES, HEAT } from '../test/meters';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
 import { NORTH } from '../test/people';
 import { PUMP_ROUND } from '../test/procedures';
@@ -45,14 +49,14 @@ const PRIVATE = [
   '/assets', '/assets?search=pump&status=Running&criticality=High&state=active&page=2', '/assets/critical', '/assets/new',
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}?tab=service`, `/assets/${BOOSTER.id}?tab=parts`,
   `/assets/${BOOSTER.id}?tab=files`, `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
-  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, '/scan', `/q/${REVOKED_CODE}`,
+  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${MOTOR.id}/downtime`, '/reports/critical-assets', '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/request-catalog', '/admin/request-catalog?search=pos&state=active&page=2', '/admin/request-catalog?tab=categories',
   ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
   ...['', '/preview', '/versions/2'].map((part) => `/admin/request-routing${part}`),
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
   `/admin/work-types/${CLEANING.id}/rules`,
-  '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2',
+  '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2', '/admin/failure-modes', '/admin/failure-modes?state=inactive&page=2',
   '/admin/templates', '/admin/templates?state=inactive&page=2',
   '/procedures', '/procedures?state=Archived&page=2', `/procedures/${PUMP_ROUND.id}`, `/procedures/${PUMP_ROUND.id}/edit`,
   `/procedures/${PUMP_ROUND.id}/preview`, `/procedures/${PUMP_ROUND.id}/preview?version=1`, '/forms',
@@ -75,7 +79,22 @@ const PRIVATE = [
   ...[ACTIVE_PLAN, SUSPENDED_PLAN, DRAFT_PLAN].map(({ id }) => `/maintenance/plans/${id}`), `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/${MOVED_PERIOD.periodOn}`,
   ...['week', 'month', 'list'].map((view) => `/maintenance/calendar?view=${view}&day=2027-01-20`), `/assets/${BOOSTER.id}?tab=maintenance`,
+  '/meters', '/meters?search=pump&overdue=yes', '/meters/new', `/meters/new?asset=${BOOSTER.id}`,
+  ...[CYCLES, HEAT].map(({ meter }) => `/meters/${meter.id}`), `/meters/${CYCLES.meter.id}/edit`,
+  ...['day', 'week', 'month'].map((view) => `/work-schedule?view=${view}&day=2027-01-20`), '/work-schedule?by=status&day=2027-01-20',
+  ...['people', 'shifts', 'skills', 'assignment'].map((tab) => `/workforce?tab=${tab}`),
+  '/cleaning/rounds', `/cleaning/rounds?show=mine&status=Late&site=${SITE.id}&program=${MORNING_CLEANING.id}&page=2`,
+  ...[WAITING_CLEANING, MAKE_UP, MISSED_CLEANING].map(({ id }) => `/cleaning/rounds/${id}`),
+  '/cleaning/programs', '/cleaning/programs/new', `/cleaning/programs/new?site=${SITE.id}`,
+  `/cleaning/programs/${MORNING_CLEANING.id}`, `/cleaning/programs/${MORNING_CLEANING.id}/edit`,
+  '/field-service', `/field-service?source=Phone&priority=High&site=${SITE.id}&page=2`, '/field-service?tab=day&day=2027-01-20',
+  '/field-service?tab=mine', '/field-service?tab=mine&view=Past', '/field-service/calls/new', `/field-service/calls/${PUMP_CHECK.id}`,
+  ...[MY_VISIT, CAN_ON_SITE, HIDDEN_VISIT].map(({ id }) => `/field-service/visits/${id}`),
+  '/checks', '/checks?type=SafetyTest&state=Overdue&mine=true&page=2', `/checks?view=certificates&site=${SITE.id}`, '/checks?view=certificates&ending=true',
+  '/checks?view=measurements&outside=true', '/checks?view=lastControls', ...[YEARLY, OUTSIDE, RESTING].map(({ id }) => `/checks/controls/${id}`),
+  `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
+  '/reports/cleaning', `/reports/cleaning?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/cleaning?from=2027-01-17&to=2027-01-04',
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,

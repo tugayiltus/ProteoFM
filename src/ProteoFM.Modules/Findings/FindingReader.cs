@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
@@ -112,12 +113,13 @@ public sealed class FindingReader(
 
     /// <summary>
     /// Whether somebody had no part in the correction: neither responsible, nor the one who handed it over in any round, nor
-    /// a worker of the corrective work.
+    /// a worker of the corrective work. Whoever measured the value of the finding is no second person either.
     /// </summary>
     internal async Task<bool> IsIndependentAsync(Finding row, Guid userId, CancellationToken cancellationToken)
     {
         var mine = MembershipsOf(userId);
         return !await IsResponsibleAsync(row, userId, cancellationToken)
+            && !await context.HasMeasuredAsync(row.Id, userId, cancellationToken)
             && !await context.FindingCorrections.AnyAsync(
                 entry => entry.FindingId == row.Id && entry.CorrectedBy == userId, cancellationToken)
             && !await context.WorkOrders.AnyAsync(
@@ -144,6 +146,8 @@ public sealed class FindingReader(
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
         var isOwed = FindingRules.Owed.Contains(row.State);
+        var needsOrder = isOwed && row.CorrectiveWorkOrderId is null;
+        var isFollowed = needsOrder && await context.HasFollowUpAsync(row, cancellationToken);
         return new FindingDetails(
             row.Id, row.Version, item, row.Description, names.GetValueOrDefault(row.CreatedBy),
             [.. corrections.Select(entry => new FindingCorrectionItem(
@@ -154,11 +158,12 @@ public sealed class FindingReader(
                 entry.DecidedAt))],
             row.InspectionId is { } inspectionId
                 && await inspections.Visible(grants, userId).AnyAsync(seen => seen.Id == inspectionId, cancellationToken),
-            plans && isOwed, plans && isOwed && row.CorrectiveWorkOrderId is null,
+            plans && isOwed, plans && needsOrder && !isFollowed,
             isOwed && (plans || await IsResponsibleAsync(row, userId, cancellationToken)),
             plans && row.State == FindingState.AwaitingVerification
                 && await IsIndependentAsync(row, userId, cancellationToken),
-            plans && row.State == FindingState.Closed);
+            plans && row.State == FindingState.Closed, isFollowed,
+            await context.ReadMeasurementAsync(row.Id, cancellationToken));
     }
 
     private static string? NameOf(Dictionary<Guid, string> names, Guid? member) =>

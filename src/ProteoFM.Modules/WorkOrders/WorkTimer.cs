@@ -25,15 +25,20 @@ public sealed class WorkTimer(ProteoDbContext context, TimeProvider clock) : IMe
         (int)Math.Round((endedAt - startedAt).TotalMinutes, MidpointRounding.AwayFromZero);
 
     /// <summary>The database refuses a second running timer of the same person.</summary>
-    internal void Start(WorkOrder work, Guid userId) => context.Add(new TimeEntry
+    internal TimeEntry Start(WorkOrder work, Guid userId)
     {
-        Id = Guid.CreateVersion7(),
-        TenantId = work.TenantId,
-        WorkOrderId = work.Id,
-        UserId = userId,
-        Kind = TimeEntryKind.Timer,
-        StartedAt = clock.GetUtcNow(),
-    });
+        var entry = new TimeEntry
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = work.TenantId,
+            WorkOrderId = work.Id,
+            UserId = userId,
+            Kind = TimeEntryKind.Timer,
+            StartedAt = clock.GetUtcNow(),
+        };
+        context.Add(entry);
+        return entry;
+    }
 
     /// <summary>Whoever may no longer see a type does not go on collecting time for it.</summary>
     internal async Task StopOutsideAsync(

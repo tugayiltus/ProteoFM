@@ -38,7 +38,7 @@ public sealed class Finding : ITenantOwned
 
     public required Guid FacilityId { get; init; }
 
-    /// <summary>The inspection with the failed item. Empty when a person wrote the finding down.</summary>
+    /// <summary>The inspection with the failed item. Empty when it comes from a measurement or a person.</summary>
     public Guid? InspectionId { get; init; }
 
     /// <summary>The question that failed. Set together with the inspection.</summary>
@@ -55,7 +55,7 @@ public sealed class Finding : ITenantOwned
     /// <summary>The procedure calls the question critical. The severity then stays critical.</summary>
     public bool IsCriticalQuestion { get; init; }
 
-    /// <summary>The question that failed, or what the person called it.</summary>
+    /// <summary>The question that failed, what was measured, or what the person called it.</summary>
     public required string Title { get; init; }
 
     public string? Description { get; init; }
@@ -66,6 +66,12 @@ public sealed class Finding : ITenantOwned
 
     /// <summary>The one work order that corrects it. It stays also when that work was cancelled.</summary>
     public Guid? CorrectiveWorkOrderId { get; set; }
+
+    /// <summary>
+    /// For a finding of a cleaning round: the work about the same matter whose category counts for new work. It is stored with the
+    /// report, or with the first work of the matter when there was none yet, and stays. Empty for the finding of that first work.
+    /// </summary>
+    public Guid? OriginWorkOrderId { get; set; }
 
     /// <summary>The membership of the person who sees to the correction.</summary>
     public Guid? ResponsibleId { get; set; }

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Phones;
@@ -14,7 +15,8 @@ namespace ProteoFM.Modules.Identity.PersonalData;
 /// organizations stay. From then on the organization sees a neutral name instead of the person.
 /// </summary>
 public sealed class PersonalDataClearing(
-    ProteoDbContext context, EventRecorder events, PhoneCodes phoneCodes, TimeProvider clock)
+    ProteoDbContext context, EventRecorder events, PhoneCodes phoneCodes, VisitCloser visitCloser,
+    TimeProvider clock)
 {
     private const int NeutralDigits = 8;
 
@@ -41,7 +43,7 @@ public sealed class PersonalDataClearing(
             return;
         }
 
-        await ClearCopiesAsync(member, cancellationToken);
+        await ClearCopiesAsync(member, actorId, cancellationToken);
         var now = clock.GetUtcNow();
         member.PersonalDataClearedAt = now;
         member.Version++;
@@ -62,7 +64,18 @@ public sealed class PersonalDataClearing(
     /// <summary>The same name as in the view of the members, for the copies that stand in other tables.</summary>
     internal static string NeutralName(Guid id) => $"#{id.ToString()[^NeutralDigits..]}";
 
-    private async Task ClearCopiesAsync(Membership member, CancellationToken cancellationToken)
+    /// <summary>
+    /// What stands in place of words about a person who was cleared, or null for everybody else. The caller holds the work,
+    /// which the clearing locks too.
+    /// </summary>
+    internal static async Task<string?> FindNeutralWordsAsync(
+        ProteoDbContext context, Guid membershipId, CancellationToken cancellationToken) =>
+        await context.Memberships.AnyAsync(
+            row => row.Id == membershipId && row.PersonalDataClearedAt != null, cancellationToken)
+            ? NeutralName(membershipId)
+            : null;
+
+    private async Task ClearCopiesAsync(Membership member, Guid actorId, CancellationToken cancellationToken)
     {
         var neutral = NeutralName(member.Id);
         var (email, phone) = await context.MemberProfiles.Where(row => row.UserId == member.UserId)
@@ -108,6 +121,13 @@ public sealed class PersonalDataClearing(
                 cancellationToken);
         await context.ExternalIdentities.Where(row => row.UserId == member.UserId)
             .ExecuteDeleteAsync(cancellationToken);
+        // When somebody works, is away and what they can do says nothing any more. The bookings stay with the work.
+        await context.ShiftMembers.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
+        await context.Absences.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
+        await context.WorkforceProfiles.Where(row => row.MembershipId == member.Id)
+            .ExecuteDeleteAsync(cancellationToken);
+        await visitCloser.CloseClearedAsync(member.Id, actorId, cancellationToken);
+        await ClearFieldServiceAsync(member, phones, neutral, cancellationToken);
         foreach (var own in await context.PersonalDataRequests
             .Where(row => row.UserId == member.UserId && row.Details != null).ToListAsync(cancellationToken))
         {
@@ -119,6 +139,33 @@ public sealed class PersonalDataClearing(
             events,
             await context.UnusedAnswerFilesOf(member.UserId).Select(row => row.Id).ToArrayAsync(cancellationToken),
             cancellationToken);
+    }
+
+    /// <summary>
+    /// Takes the person out of the calls with one of their numbers, and deletes where they were. A shared number goes
+    /// away for everybody, because nothing says which of them called.
+    /// </summary>
+    private async Task ClearFieldServiceAsync(
+        Membership member, List<string> phones, string neutral, CancellationToken cancellationToken)
+    {
+        await context.ServiceCalls.Where(row => phones.Contains(row.CallerPhone!)).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.CallerName, neutral)
+                .SetProperty(item => item.CallerPhone, (string?)null),
+            cancellationToken);
+        var visits = context.Visits.Where(visit => context.Bookings.Any(
+            booking => booking.Id == visit.BookingId && booking.MembershipId == member.Id));
+        await context.VisitPositions.Where(row => visits.Any(visit => visit.Id == row.VisitId))
+            .ExecuteDeleteAsync(cancellationToken);
+        // A reason like an illness says something about the person. The words go, and that somebody wrote them stays.
+        await visits.Where(row => row.CloseReason != null).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.CloseReason, neutral), cancellationToken);
+        await visits.Where(row => row.Note != null).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.Note, neutral), cancellationToken);
+        await context.ShiftHandovers.Where(row => row.FromMembershipId == member.Id || row.ToMembershipId == member.Id)
+            .ExecuteUpdateAsync(
+                row => row.SetProperty(item => item.Reason, neutral)
+                    .SetProperty(item => item.Note, item => item.Note == null ? null : neutral),
+                cancellationToken);
     }
 
     /// <summary>

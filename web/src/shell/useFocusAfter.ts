@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
 /** A dialog whose button is gone leaves the focus on the part of the page around it, which has neither a role nor a name. */
-const NAMELESS_PART = 'div[tabindex="-1"]:not([role])';
+const NAMELESS_PART = ':is(div, td)[tabindex="-1"]:not([role])';
 
 const isLost = (element: Element | null) => element === null || element === document.body || element.matches(NAMELESS_PART);
 

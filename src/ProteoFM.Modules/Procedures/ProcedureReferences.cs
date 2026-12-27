@@ -13,6 +13,9 @@ public sealed record KnownFile(string ContentType, FileScanState ScanState);
 public sealed record KnownReferences(
     IReadOnlyDictionary<Guid, KnownFile> Files, IReadOnlySet<Guid> MemberIds, IReadOnlySet<Guid> AssetIds)
 {
+    /// <summary>The published procedures in use.</summary>
+    public IReadOnlySet<Guid> ProcedureIds { get; init; } = new HashSet<Guid>();
+
     public static KnownReferences None { get; } =
         new(new Dictionary<Guid, KnownFile>(), new HashSet<Guid>(), new HashSet<Guid>());
 }
