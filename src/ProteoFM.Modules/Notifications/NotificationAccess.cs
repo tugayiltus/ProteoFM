@@ -84,7 +84,8 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
 
     internal async Task<NotificationPreferences> PreferencesOfAsync(Guid userId, CancellationToken cancellationToken) =>
         await context.NotificationPreferences.Where(row => row.UserId == userId)
-            .Select(row => new NotificationPreferences(row.Comments, row.Mentions, row.Overdue, row.Status, row.Email))
+            .Select(row => new NotificationPreferences(
+                row.Comments, row.Mentions, row.Overdue, row.Status, row.Email, row.Stock))
             .SingleOrDefaultAsync(cancellationToken) ?? NotificationPreferences.Default;
 
     /// <summary>Nobody hears of a proposal that somebody has decided about already.</summary>

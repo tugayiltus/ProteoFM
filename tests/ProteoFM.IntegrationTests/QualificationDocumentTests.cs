@@ -48,12 +48,14 @@ public sealed class QualificationDocumentTests(DatabaseFixture database, Storage
 
         var second = (await SendAsync(Admin, path, Pdf, Harmless)).GetProperty("fileId").GetGuid();
         await DeliverAsync();
+        await CleanUpAsync();
 
         Assert.Equal([KeyOf(second)], await Storage.ListAsync(Organization.Id));
         Assert.Equal(NotFound, (await Admin.GetAsync($"files/{first}/content")).Refusal);
 
         Assert.Equal(HttpStatusCode.OK, (await Admin.DeleteAsync(path)).Status);
         await DeliverAsync();
+        await CleanUpAsync();
 
         Assert.Empty(await Storage.ListAsync(Organization.Id));
         Assert.Equal(0L, await ReadAsync("SELECT count(*) FROM org.files WHERE id = $1", second));
