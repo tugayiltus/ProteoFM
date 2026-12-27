@@ -132,11 +132,13 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     /// <summary>Whoever opens another step after the end names it here, too.</summary>
     private static readonly string[] OpenSteps =
     [
-        "ApprovePersonalDataRequest", "DeactivateMember", "DeleteFile", "DisableAuthProvider", "EndAuthProviderSessions",
+        "ApprovePersonalDataRequest", "CancelVendorJob", "ClearVendorContact", "DeactivateMember", "DeactivateVendor",
+        "DeleteFile", "DisableAuthProvider", "EndAuthProviderSessions", "EndVendorAccess", "EndVendorContract",
         "HandOverAdministration", "MarkAllNotificationsRead", "MarkNotificationRead", "RejectJoinRequest",
         "RejectLinkRequest", "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity",
         "RemoveSamples", "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "SetMemberRoles", "StartTrial",
-        "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateNotificationPreferences",
+        "StopSharingWithVendor", "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateNotificationPreferences",
+        "WithdrawVendorDocument",
     ];
 
     protected override IReadOnlyDictionary<string, string?> Settings =>
@@ -279,10 +281,15 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
             .Replace("{id:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{checkpoint:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{identityId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
+            .Replace("{documentId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
+            .Replace("{contractId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
+            .Replace("{accessId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
+            .Replace("{fileId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{domain}", "example.test", StringComparison.Ordinal);
         object body = name switch
         {
-            "ApprovePersonalDataRequest" or "RejectPersonalDataRequest" or "SuspendMaintenancePlan" =>
+            "ApprovePersonalDataRequest" or "RejectPersonalDataRequest" or "SuspendMaintenancePlan"
+                or "CancelVendorJob" or "EndVendorContract" =>
                 new { version = 1, reason = "The trial is over." },
             "CreateCleaningProgram" => new { facilityId = Organization.FacilityId, terms = Round(), cleaning = Zone() },
             "ChangeCleaningProgram" => new { version = 1, terms = Round(), cleaning = Zone() },
