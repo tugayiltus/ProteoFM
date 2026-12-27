@@ -55,3 +55,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0049](0049-a-guest-follows-a-request-with-a-random-key.md) | A guest sends a request through an opened link and follows it with a random key | accepted | 2026-12-26 |
 | [0052](0052-bookings-lie-in-shifts-and-the-assistant-follows-fixed-rules.md) | Bookings lie in shifts, and the assistant follows fixed rules | accepted | 2026-12-26 |
 | [0056](0056-a-visit-stands-beside-the-work-and-keeps-one-position-per-action.md) | A visit stands beside the work and keeps one position per action | accepted | 2026-12-27 |
+| [0061](0061-zones-and-valid-qualifications-limit-candidates-and-leave-moves-no-work.md) | Zones and valid qualifications limit the candidates, and leave moves no work | accepted | 2026-12-27 |
