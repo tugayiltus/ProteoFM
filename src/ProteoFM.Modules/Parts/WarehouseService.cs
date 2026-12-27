@@ -94,6 +94,11 @@ public sealed class WarehouseService(
                 throw NotEmpty();
             }
 
+            if (!row.IsActive && change.IsActive)
+            {
+                await CheckStockAsync(id, token);
+            }
+
             row.Code = change.Code.Trim();
             row.Name = change.Name.Trim();
             row.IsActive = change.IsActive;
@@ -188,6 +193,21 @@ public sealed class WarehouseService(
             await idempotency.EnterAsync(key, token);
             return await change(scope, token);
         }, cancellationToken);
+
+    /// <summary>
+    /// Nothing is proposed for a store that is out of use, so its parts are compared when it comes back. The caller holds the
+    /// store.
+    /// </summary>
+    private async Task CheckStockAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        foreach (var balance in await context.StockBalances.FromSql(
+            $"SELECT * FROM org.stock_balances WHERE warehouse_id = {id} ORDER BY part_id, bin_id FOR UPDATE")
+            .ToListAsync(cancellationToken))
+        {
+            balance.CheckDueAt ??= now;
+        }
+    }
 
     private async Task<Warehouse> LockAsync(AccessScope scope, Guid id, CancellationToken cancellationToken)
     {

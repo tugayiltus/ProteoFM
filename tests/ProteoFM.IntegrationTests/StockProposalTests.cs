@@ -86,6 +86,25 @@ public sealed class StockProposalTests(DatabaseFixture database, MailFixture mai
         Assert.Empty(await ProposalsAsync());
     }
 
+    /// <summary>A store that is out of use needs nothing. What it lacks is proposed as soon as it is used again.</summary>
+    [Fact]
+    public async Task AStoreThatComesBackIsComparedAgain()
+    {
+        var store = await AddWarehouseAsync("SIDE");
+        var bin = await AddBinAsync(store, "B-1");
+        await ReceiveAsync(part, bin, 3);
+        await CountAsync(bin, 0);
+        await UseAsync(store, isActive: false, version: 1);
+        await SweepAsync();
+        Assert.Empty(await ProposalsAsync());
+
+        await UseAsync(store, isActive: true, version: 2);
+        await SweepAsync();
+
+        var row = Assert.Single(await ProposalsAsync());
+        Assert.Equal((store, 20m), (row.GetProperty("warehouseId").GetGuid(), NumberOf(row, "quantity")));
+    }
+
     /// <summary>What work holds is not available any more, although it still lies in the bin.</summary>
     [Fact]
     public async Task WhatIsReservedCountsAsGone()
@@ -226,6 +245,19 @@ public sealed class StockProposalTests(DatabaseFixture database, MailFixture mai
         Assert.Equal(NotFound, (await AcceptAsync(far, id, version: 1)).Refusal);
         Assert.Equal(HttpStatusCode.Forbidden, (await requester.GetAsync("stock/proposals")).Status);
         Assert.Equal("Open", TextOf(await Admin.ReadAsync($"stock/proposals/{id}"), "state"));
+    }
+
+    private async Task CountAsync(Guid bin, decimal counted)
+    {
+        var answer = await Admin.PostAsync(
+            "stock/count", new { partId = part, binId = bin, counted, reason = "Everything is gone." });
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
+    }
+
+    private async Task UseAsync(Guid store, bool isActive, int version)
+    {
+        var answer = await Admin.PutAsync($"warehouses/{store}", new { code = "SIDE", name = "Side", isActive, version });
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
     }
 
     private async Task<Guid> ProposeAsync()
