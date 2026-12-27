@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { APPROVED, COMMENTED, HIDDEN, LATE_CORRECTION, NOTIFICATIONS, PREFERENCES, REFUSED_FILE } from '../../../test/notifications';
+import { APPROVED, COMMENTED, HIDDEN, LATE_CORRECTION, LOW_STOCK, NOTIFICATIONS, PREFERENCES, REFUSED_FILE } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 
@@ -39,6 +39,13 @@ test('a late correction leads to its finding', async () => {
 
   const late = await row('A correction is overdue');
   expect(late.getByRole('link', { name: 'The seal leaks' })).toHaveAttribute('href', `/findings/${LATE_CORRECTION.findingId}`);
+});
+
+test('low stock leads to the proposed order', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [LOW_STOCK], total: 1 } }));
+
+  const low = await row('A part runs low and an order is proposed');
+  expect(low.getByRole('link', { name: 'Shaft seal' })).toHaveAttribute('href', `/stock/proposals/${LOW_STOCK.proposalId}`);
 });
 
 test('work that the person may not see any more has no link', async () => {

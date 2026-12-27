@@ -30,6 +30,11 @@ export const LATE_CORRECTION: NotificationItem = {
   id: id('f105'), kind: 'FindingOverdue', actorName: null, workOrderId: PUMP_CHECK.id, findingId: id('c101'), number: null, title: 'The seal leaks',
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
+/** About an order that somebody has to decide. There is no work behind it. */
+export const LOW_STOCK: NotificationItem = {
+  id: id('f106'), kind: 'StockLow', actorName: null, workOrderId: null, proposalId: id('b601'), number: null, title: 'Shaft seal',
+  createdAt: '2026-12-26T10:00:00Z', readAt: null,
+};
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
 
 export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, stock: true, email: false };
