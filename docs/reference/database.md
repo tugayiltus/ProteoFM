@@ -56,6 +56,8 @@ erDiagram
   identity_sample_sets ||--o{ org_assets : ""
   org_work_orders ||--o{ org_assignment_checks : ""
   org_facilities ||--o{ org_assignment_policies : ""
+  platform_tenants ||--o{ org_bins : ""
+  org_warehouses ||--o{ org_bins : ""
   identity_memberships ||--o{ org_bookings : ""
   org_shifts ||--o{ org_bookings : ""
   org_work_orders ||--o{ org_bookings : ""
@@ -129,6 +131,7 @@ erDiagram
   org_assets ||--o{ org_files : ""
   org_facilities ||--o{ org_files : ""
   org_locations ||--o{ org_files : ""
+  org_parts ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
   org_work_orders ||--o{ org_files : ""
   org_findings ||--o{ org_finding_corrections : ""
@@ -233,8 +236,18 @@ erDiagram
   org_cleaning_rounds ||--o{ org_notifications : ""
   org_control_plans ||--o{ org_notifications : ""
   org_findings ||--o{ org_notifications : ""
+  org_stock_proposals ||--o{ org_notifications : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
+  org_assets ||--o{ org_part_assets : ""
+  org_parts ||--o{ org_part_assets : ""
+  platform_tenants ||--o{ org_part_assets : ""
+  org_parts ||--o{ org_part_equivalents : ""
+  platform_tenants ||--o{ org_part_equivalents : ""
+  org_parts ||--o{ org_part_needs : ""
+  platform_tenants ||--o{ org_part_needs : ""
+  org_work_orders ||--o{ org_part_needs : ""
+  platform_tenants ||--o{ org_parts : ""
   org_assets ||--o{ org_place_centers : ""
   org_facilities ||--o{ org_place_centers : ""
   platform_tenants ||--o{ org_place_centers : ""
@@ -284,6 +297,19 @@ erDiagram
   org_facilities ||--o{ org_sla_policies : ""
   platform_tenants ||--o{ org_sla_policies : ""
   org_work_calendars ||--o{ org_sla_policies : ""
+  org_bins ||--o{ org_stock_balances : ""
+  org_parts ||--o{ org_stock_balances : ""
+  platform_tenants ||--o{ org_stock_balances : ""
+  org_stock_balances ||--o{ org_stock_movements : ""
+  org_stock_movements ||--o{ org_stock_movements : ""
+  platform_tenants ||--o{ org_stock_movements : ""
+  org_work_orders ||--o{ org_stock_movements : ""
+  org_parts ||--o{ org_stock_proposals : ""
+  platform_tenants ||--o{ org_stock_proposals : ""
+  org_warehouses ||--o{ org_stock_proposals : ""
+  org_stock_balances ||--o{ org_stock_reservations : ""
+  platform_tenants ||--o{ org_stock_reservations : ""
+  org_work_orders ||--o{ org_stock_reservations : ""
   identity_memberships ||--o{ org_team_members : ""
   org_teams ||--o{ org_team_members : ""
   org_facilities ||--o{ org_teams : ""
@@ -296,6 +322,8 @@ erDiagram
   org_work_orders ||--o{ org_time_entries : ""
   org_visits ||--o{ org_visit_positions : ""
   org_bookings ||--o{ org_visits : ""
+  org_facilities ||--o{ org_warehouses : ""
+  platform_tenants ||--o{ org_warehouses : ""
   platform_tenants ||--o{ org_work_calendars : ""
   platform_tenants ||--o{ org_work_order_comments : ""
   org_work_orders ||--o{ org_work_order_comments : ""
@@ -980,6 +1008,27 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, facility_id` refers to `org.facilities`.
 
+## org.bins
+
+The shelves and drawers of a warehouse.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no | The facility of the warehouse, kept so that the relations below it cannot leave the site. |
+| `warehouse_id` | uuid | no |  |
+| `code` | character varying(50) | no |  |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, facility_id, warehouse_id` refers to `org.warehouses`.
+
 ## org.bookings
 
 The time of a person for a piece of work. The database refuses two that overlap and that nobody took back.
@@ -1620,12 +1669,15 @@ API: read, add, change, delete. Worker: read, change, delete.
 | `preview_size` | bigint | yes | The bytes of the preview of an image. Empty for a document, and for an image from before this was written down. |
 | `location_id` | uuid | yes | The building, floor or area. For the purpose `Location` exactly this or `owner_facility_id` is set. |
 | `owner_facility_id` | uuid | yes | The facility that has the file itself. Empty for every other file, also for one of a location inside. |
+| `part_id` | uuid | yes | The part of a photo. Set exactly when the purpose is a part. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
 `tenant_id, owner_facility_id` refers to `org.facilities`.
 
 `tenant_id, location_id` refers to `org.locations`.
+
+`tenant_id, part_id` refers to `org.parts`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -2430,6 +2482,7 @@ API: read, add, change. Worker: read.
 | `overdue` | boolean | no | Reminders, and promised times that come near or are over. |
 | `status` | boolean | no |  |
 | `email` | boolean | no | Whether each notification also goes out by mail. |
+| `stock` | boolean | no | Parts that run low. On for every row from before this choice existed. |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -2455,6 +2508,7 @@ API: read, change. Worker: read, add.
 | `round_id` | uuid | yes |  |
 | `certificate_id` | uuid | yes | Set exactly when the event is about a certificate. |
 | `control_plan_id` | uuid | yes | Set exactly when the event is about a control. |
+| `proposal_id` | uuid | yes | The proposed order. Set exactly when the notification is about low stock. |
 
 `tenant_id, certificate_id` refers to `org.certificates`.
 
@@ -2464,9 +2518,104 @@ API: read, change. Worker: read, add.
 
 `tenant_id, finding_id` refers to `org.findings`.
 
+`tenant_id, proposal_id` refers to `org.stock_proposals`.
+
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.part_assets
+
+The assets that use a part.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `part_id` (key) | uuid | no |  |
+| `asset_id` (key) | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.part_equivalents
+
+Other parts that can stand in for a part, with the reason. People read it; nothing is exchanged by itself.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `part_id` (key) | uuid | no |  |
+| `equivalent_id` (key) | uuid | no |  |
+| `reason` | character varying(1000) | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, equivalent_id` refers to `org.parts`.
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.part_needs
+
+What work needs of a part. It takes nothing from any bin.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `work_order_id` (key) | uuid | no |  |
+| `part_id` (key) | uuid | no |  |
+| `quantity` | numeric(14,3) | no | Zero when the work does not need the part any more. |
+| `changed_by` | uuid | no |  |
+| `changed_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.parts
+
+The catalogue of spare parts and consumables. It belongs to the organization; the stock is held per bin.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `sku` | character varying(50) | no |  |
+| `normalized_sku` | character varying(50) | no | The SKU in capitals. It makes two parts that differ only in the case of their letters impossible. |
+| `name` | character varying(200) | no |  |
+| `category` | character varying(200) | yes |  |
+| `barcode` | character varying(200) | yes | What a scanner reads. A scan only looks the part up. |
+| `unit` | character varying(50) | no | What a quantity counts. The application says which units can be divided. It stays once the ledger has a line. |
+| `properties` | jsonb | no | Technical properties as pairs of a short name and a value. |
+| `supplier_code` | character varying(200) | yes |  |
+| `supplier_name` | character varying(200) | yes | Plain text. There are no records of suppliers yet. |
+| `lead_time_days` | integer | yes |  |
+| `minimum_stock` | numeric(14,3) | yes | What should always be there. The three levels hold for each warehouse. |
+| `maximum_stock` | numeric(14,3) | yes | The target that a proposed order fills up to. |
+| `reorder_point` | numeric(14,3) | yes | Below it the worker proposes an order. Empty when nobody wants proposals. |
+| `unit_cost` | numeric(14,4) | yes | The present cost of a unit. Only shown to people with the right to see costs. |
+| `currency` | character varying(3) | yes |  |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.place_centers
 
@@ -2966,6 +3115,122 @@ API: read, add, change, delete. Worker: read.
 
 `tenant_id, calendar_series_id` refers to `org.work_calendars`.
 
+## org.stock_balances
+
+What there is of a part in a bin. It changes only together with a line of the ledger or with a reservation.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `part_id` | uuid | no |  |
+| `bin_id` | uuid | no |  |
+| `warehouse_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `on_hand` | numeric(14,3) | no |  |
+| `reserved` | numeric(14,3) | no | What the open reservations hold. It is still in the bin, and never more than there is. |
+| `check_due_at` | timestamp with time zone | yes | Since when the worker should compare the warehouse with the reorder point. Empty when it has done so. |
+
+`tenant_id, facility_id, warehouse_id, bin_id` refers to `org.bins`.
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.stock_movements
+
+The ledger of stock. It is only added to; a correction is a new line.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `part_id` | uuid | no |  |
+| `bin_id` | uuid | no |  |
+| `warehouse_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `quantity` | numeric(14,3) | no | What the bin gained, negative when something left it. |
+| `on_hand_after` | numeric(14,3) | no | What was in the bin afterwards. |
+| `reason` | character varying(1000) | yes | Required for the difference of a count. |
+| `transfer_id` | uuid | yes | The same for both lines of a transfer, which are written in one transaction. |
+| `returns_id` | uuid | yes | The issue that a return brings back. All returns of an issue together never exceed it. |
+| `work_order_id` | uuid | yes | The work that used the part. Set for an issue and its returns. |
+| `unit_cost` | numeric(14,4) | yes | The cost of a unit as the catalogue had it at this moment. |
+| `currency` | character varying(3) | yes |  |
+| `moved_by` | uuid | no | The person. The name comes from the profile, so clearing personal data keeps the ledger. |
+| `moved_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, warehouse_id, bin_id, part_id` refers to `org.stock_balances`.
+
+`tenant_id, facility_id, part_id, returns_id` refers to `org.stock_movements`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
+
+## org.stock_proposals
+
+Drafts of orders that the worker made for low stock. Nothing is sent. There is one open draft per part and warehouse.
+
+API: read, change. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `part_id` | uuid | no |  |
+| `warehouse_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `state` | character varying(50) | no |  |
+| `quantity` | numeric(14,3) | no |  |
+| `on_hand` | numeric(14,3) | no |  |
+| `reserved` | numeric(14,3) | no |  |
+| `open_orders` | numeric(14,3) | no | What was already on its way. Always zero until there are orders. |
+| `target` | numeric(14,3) | no | The largest stock of the part at that moment. |
+| `created_at` | timestamp with time zone | no |  |
+| `decided_by` | uuid | yes |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `reason` | character varying(1000) | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, facility_id, warehouse_id` refers to `org.warehouses`.
+
+## org.stock_reservations
+
+Keeps a quantity in one bin for one work order, until it is issued or released.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `part_id` | uuid | no |  |
+| `bin_id` | uuid | no |  |
+| `warehouse_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `quantity` | numeric(14,3) | no |  |
+| `remaining` | numeric(14,3) | no | What it still holds. The balance has the sum of all of them. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `closed_at` | timestamp with time zone | yes | When nothing was left of it. Finished work releases its reservations in the same transaction. |
+
+`tenant_id, facility_id, warehouse_id, bin_id, part_id` refers to `org.stock_balances`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
+
 ## org.team_members
 
 Which members belong to a team. A person can belong to several.
@@ -3091,6 +3356,27 @@ API: read, add, change. Worker: nothing.
 | `version` | integer | no |  |
 
 `tenant_id, booking_id` refers to `org.bookings`.
+
+## org.warehouses
+
+The stores of the facilities. A store stays at its facility.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `code` | character varying(50) | no |  |
+| `name` | character varying(200) | no |  |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.work_calendars
 
