@@ -19,11 +19,13 @@ public sealed class NotificationPreferencesTests
         Always.Append(NotificationKind.MessageReceived).Append(NotificationKind.MessageMentioned).Order(),
         Enum.GetValues<NotificationKind>().Where(Silent.Allows).Order());
 
+    /// <summary>A part that runs low has no choice of its own for mail. It is turned off together with its notification.</summary>
     [Fact]
     public void MailAboutMessagesFollowsItsOwnChoice()
     {
         var silent = new MailPreferences(false, false, false, false, Messages: false);
-        Assert.Equal(Always.Order(), Enum.GetValues<NotificationKind>().Where(silent.Allows).Order());
+        Assert.Equal(
+            Always.Append(NotificationKind.StockLow).Order(), Enum.GetValues<NotificationKind>().Where(silent.Allows).Order());
         Assert.True((silent with { Messages = true }).Allows(NotificationKind.MessageReceived));
     }
 }
