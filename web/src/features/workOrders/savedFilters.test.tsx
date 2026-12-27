@@ -76,7 +76,8 @@ test('the filters of the page are kept under a name, and the page then shows tha
   expect(server.sent(`POST ${FILTERS}`)).toEqual([
     { name: 'My urgent work', filter: { group: 'MyTeams', priority: 'High', facilityId: SITE.id } },
   ]);
-  expect(await choice()).toHaveTextContent('My urgent work');
+  // The address changes a moment before the choice does.
+  await waitFor(async () => expect(await choice()).toHaveTextContent('My urgent work'));
 });
 
 test('without a filter there is nothing to save, and days of a target are named as not saved', async () => {
