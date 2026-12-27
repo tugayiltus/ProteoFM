@@ -56,6 +56,76 @@ public sealed class ProtectedTextTests
         Assert.False(kept.StandsIn("PMP-1 and PMP-1 at 15 bar, valve."));
     }
 
+    [Theory]
+    [InlineData("Release at 3 mm, then set 12 bar.")]
+    [InlineData("Set 12 bar and\nrelease at 3 mm!")]
+    public void TheSameValuesInAnotherOrderAreAccepted(string text) =>
+        Assert.True(new ProtectedText("Set 12 bar, release at 3 mm.", [], []).StandsIn(text));
+
+    [Theory]
+    [InlineData("Set -12 bar.")]
+    [InlineData("Set −12 bar.")]
+    [InlineData("Set –12 bar.")]
+    [InlineData("Set ~12 bar.")]
+    [InlineData("Set >= 12 bar.")]
+    [InlineData("Set 1.12 bar.")]
+    [InlineData("Set .12 bar.")]
+    [InlineData("Set 112 bar.")]
+    [InlineData("Set 120 bar.")]
+    [InlineData("Set 12.5 bar.")]
+    [InlineData("Set 12½ bar.")]
+    [InlineData("Set 1.2 bar.")]
+    [InlineData("Set 12 bar and 12 bar.")]
+    [InlineData("Set 12 bar in 3 steps.")]
+    [InlineData("Set 12 mbar.")]
+    [InlineData("Set 12 barg.")]
+    [InlineData("Set 12 kPa.")]
+    [InlineData("Set 12.")]
+    [InlineData("Set bar.")]
+    [InlineData("Set 12 bar kPa.")]
+    public void AChangedValueIsRefused(string text) =>
+        Assert.False(new ProtectedText("Set 12 bar.", [], []).StandsIn(text));
+
+    [Theory]
+    [InlineData("Hold 1.5 mm.", "Hold 1,5 mm.")]
+    [InlineData("Hold 1.5 mm.", "Hold 15 mm.")]
+    [InlineData("Hold 1.5 mm.", "Hold 1. 5 mm.")]
+    [InlineData("Hold -5 °C.", "Hold 5 °C.")]
+    [InlineData("Hold -5 °C.", "Hold --5 °C.")]
+    [InlineData("Take 5 µg.", "Take 5 mg.")]
+    [InlineData("Take 5 μm.", "Take 5 μg.")]
+    [InlineData("Take 5 kΩ.", "Take 5 Ω.")]
+    public void ANumberWrittenInAnotherWayIsRefused(string text, string changed)
+    {
+        var kept = new ProtectedText(text, [], []);
+
+        Assert.True(kept.StandsIn(text));
+        Assert.False(kept.StandsIn(changed));
+    }
+
+    [Theory]
+    [InlineData("Set -[0].")]
+    [InlineData("Set − [0].")]
+    [InlineData("Set 1[0].")]
+    [InlineData("Set 1.[0].")]
+    [InlineData("Set [0]½.")]
+    [InlineData("Set [0] kPa.")]
+    public void ASignOrADigitBesideAMarkIsRefused(string translated) =>
+        Assert.Null(new ProtectedText("Set 12 bar.", [], []).Restore(translated));
+
+    [Fact]
+    public void AWordOfTheGlossaryMayBeACodeOrHaveADigit()
+    {
+        var kept = new ProtectedText(
+            "Pano 3 bar, PMP-1, kademe iki.", [],
+            [KeyValuePair.Create("pano", "MDB-A"), KeyValuePair.Create("kademe iki", "stage 2")]);
+
+        Assert.Equal("MDB-A 3 bar, PMP-1, stage 2.", kept.Restore("[0] [1], [2], [3]."));
+        Assert.True(kept.StandsIn("At stage 2 of the MDB-A: PMP-1 and 3 bar."));
+        Assert.False(kept.StandsIn("MDB-A, MDB-A: PMP-1 and 3 bar."));
+        Assert.False(kept.StandsIn("MDB-A: PMP-1 and 2 bar, stage 2."));
+    }
+
     [Fact]
     public void ATextWithoutWordsNeedsNoProvider()
     {
