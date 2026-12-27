@@ -531,6 +531,25 @@ The server says for every record whether it is a sample, and the pages show it a
 | Isolation | `FieldRuleIsolationTests`, `IsolationCatalogTests` | Written |
 | Camera, microphone and place only for the own address | `tools/test-deployment.sh` | Written |
 
+## S1, parts and stores
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| S1-T: only one of two requests gets the last unit | `WorkPartTests.OnlyOneOfTwoReservationsHoldsTheLastUnit`, `StockLedgerTests.OnlyOneOfTwoTransfersTakesTheLastUnit` | Written, not run yet |
+| S1-T: a transfer whose second line fails undoes the first | `StockLedgerTests.ATransferWhoseSecondLineFailsLeavesNothing` | Written, not run yet |
+| S1-T: a repeated return does not raise the stock | `WorkPartTests.ARepeatedReturnCountsOnce`, `WorkPartTests.TwoReturnsAtTheSameMomentNeverExceedTheIssue` | Written, not run yet |
+| S1-E: a repeated low stock makes one open proposal | `StockProposalTests.ALowStockIsProposedOnceHoweverOftenItIsReported`, `StockProposalTests.TwoWorkersAtTheSameMomentProposeOnce` | Written, not run yet |
+| S1-E: an open order that meets the target leaves no second draft | `StockProposalTests.AnOpenOrderThatCoversTheTargetLeavesNothingToPropose` | Written, not run yet |
+| U17: transfer between stores | `StockLedgerTests.ATransferWritesTwoLinesWithOneNumber`, `stock.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| U18: a proposed order is decided by a person, and nothing is sent | `StockProposalTests.AProposalIsAcceptedOnce`, `StockProposalTests.OnlyWhoeverReceivesGoodsThereDecides`, `stock.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| U19: needed, reserved and used belong to the work | `WorkPartTests.NeededReservedAndUsedAreThreeFacts`, `workParts.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| E10-T: two parts that look alike can be told apart | `PartCatalogTests.TwoPartsThatLookAlikeCanBeToldApart`, `parts.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| E10-T: a scan alone moves nothing | `StockLedgerTests.AScanNeverMovesStock`, `parts.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| E10-T: whoever may only look changes no quantity | `StockLedgerTests.EachRoleMovesOnlyWhatItMay`, `parts.test.tsx`, `stock.test.tsx` | Written, not run yet |
+| A count that differs needs a reason | `StockLedgerTests.ACountWithADifferenceNeedsAReason`, `stock.test.tsx` | Written, not run yet |
+| The stock never tells of hidden sensitive work | `WorkPartTests.TheStockNeverTellsOfHiddenSensitiveWork`, `StockReportTests.TheLedgerInAFileNeverTellsOfHiddenSensitiveWork`, `StockReportTests.SlowPartsNeverTellOfHiddenSensitiveWork`, `stock.test.tsx` | Written, not run yet |
+| A store that fails does not hold up the comparison of the others | `FailingRecordTests.AStoreIsComparedBehindStoresThatFail` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -559,7 +578,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | G7 (F2) | Work permits | G7-T | Planned |
 | G8 (F2) | Environmental duties | G8-T | Planned |
 | G9 (F2) | Continuous location during a shift | G9-T | Planned |
-| S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Planned |
+| S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Written |
 | S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Planned |
 | S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Planned |
 | S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Planned |
