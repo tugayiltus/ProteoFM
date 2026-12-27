@@ -71,6 +71,34 @@ test('a text that is no day keeps the inspection open, and the day before it doe
   await waitFor(() => expect(handIn).not.toHaveAttribute('aria-disabled', 'true'));
 });
 
+test('a text that is no number keeps the inspection open, and the number before it does not count as saved', async () => {
+  const definition: Schemas['ProcedureDefinition'] = {
+    sections: [{
+      id: 'service', title: 'Service',
+      fields: [{ type: 'number', id: 'hours', phase: 'Work', label: 'Hours of operation', unit: 'h', precision: 0, minimum: 0, maximum: 99 }],
+    }],
+  };
+  const { routes } = inspectionServer({ definition, answers: [answered({ type: 'number', fieldId: 'hours', value: 12 })] });
+  const send = `PUT ${ONE}/answers/hours`;
+  const api = apiOf(routes);
+  const { user } = await openApp(PAGE, api);
+  const operation = await question('Hours of operation');
+  const hours = operation.getByRole<HTMLInputElement>('spinbutton', { name: /^Hours of operation/ });
+  const handIn = screen.getByRole('button', { name: 'Hand in the inspection' });
+  expect(handIn).not.toHaveAttribute('aria-disabled', 'true');
+  await typeOver(user, hours, 'many');
+  await waitFor(() => expect(handIn).toHaveAttribute('aria-disabled', 'true'));
+  expect(hours).toBeInvalid();
+  expect(operation.queryByText('Saved')).not.toBeInTheDocument();
+  await user.click(handIn);
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(api.sent(send)).toEqual([]);
+
+  await typeOver(user, hours, '13');
+  await waitFor(() => expect(api.sent(send)).toEqual([{ version: 1, answer: { type: 'number', fieldId: 'hours', value: 13 } }]));
+  await waitFor(() => expect(handIn).not.toHaveAttribute('aria-disabled', 'true'));
+});
+
 test('without a network the notice stays, leaving asks, and the same key goes with the next attempt', async () => {
   const { routes } = inspectionServer();
   const api = apiOf({ ...routes, [ANSWER]: LOST });

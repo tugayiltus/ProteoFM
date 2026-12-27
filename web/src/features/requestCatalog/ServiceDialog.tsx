@@ -11,6 +11,7 @@ import { EditDialog } from '../../shell/EditDialog';
 import { useForm } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
 import { fullName } from '../departments/departments';
+import { useNumberEntries } from '../fieldRules/useNumberEntries';
 import { useLocationTree } from '../locations/locations';
 import { CategorySelector } from './CategorySelector';
 import { useAllDepartments, useRefreshServices, type ServiceItem } from './catalog';
@@ -33,6 +34,7 @@ export function ServiceDialog({ service, onSaved, onClose }: Props) {
   const [start] = useState(service);
   const { data: tree } = useLocationTree();
   const { data: departments } = useAllDepartments();
+  const { watch, requireReadable } = useNumberEntries();
   const form = useForm({
     initial: {
       categoryId: start?.categoryId ?? '',
@@ -45,6 +47,7 @@ export function ServiceDialog({ service, onSaved, onClose }: Props) {
     },
     required: ['categoryId', 'title'],
     submit: async (values) => {
+      requireReadable();
       const body = {
         categoryId: values.categoryId,
         title: values.title.trim(),
@@ -103,6 +106,7 @@ export function ServiceDialog({ service, onSaved, onClose }: Props) {
             description={t('requestCatalog.positionHelp')}
             value={Number(form.values.position)}
             onChange={(value) => form.set('position', String(value))}
+            onEntryErrorChange={watch('position')}
             min={0}
             max={LARGEST_POSITION}
             isIntegerOnly

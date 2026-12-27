@@ -35,6 +35,8 @@ export const READER_PHOTO: Field = {
   ...START, id: id('f304'), type: 'photo', label: 'Photo of the reader', contentTypes: ['image/jpeg', 'image/png'], largestBytes: 5_000_000,
 };
 export const NEEDED_ON: Field = { ...START, id: id('f305'), type: 'date', label: 'Needed on' };
+export const SHELF: Field = { ...START, id: id('f306'), type: 'number', label: 'Shelf', unit: '', precision: 0, minimum: 0, maximum: 99 };
+export const FOUND_AT: Field = { ...START, id: id('f307'), type: 'place', label: 'Found at' };
 export const POS_FORM = form('Device', DEVICE, FAULT_TYPE, FAULT_TEXT, READER_PHOTO);
 
 export const PICKUP: Field = { ...START, id: id('f401'), type: 'text', label: 'Pickup', isRequired: true };

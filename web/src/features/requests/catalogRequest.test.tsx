@@ -10,8 +10,8 @@ import { openApp } from '../../../test/openApp';
 import { account, memberOfTwo, NORTH, SOUTH } from '../../../test/people';
 import { chooseEntry, listOf, typeOver } from '../../../test/queries';
 import {
-  CATALOG_ROUTE, DEVICE, FAULT_TYPE, FILES_ROUTE, form, formRoute, NEEDED_ON, NO_POWER, onCatalog, OTHER_FAULT, POS_FORM, POS_REQUEST, POS_SERVICE, published,
-  READER_PHOTO, RIDE_SERVICE, SUPPORT, TRANSPORT, UPLOADED_ID,
+  CATALOG_ROUTE, DEVICE, FAULT_TYPE, FILES_ROUTE, form, FOUND_AT, formRoute, NEEDED_ON, NO_POWER, onCatalog, OTHER_FAULT, POS_FORM, POS_REQUEST, POS_SERVICE,
+  published, READER_PHOTO, RIDE_SERVICE, SHELF, SUPPORT, TRANSPORT, UPLOADED_ID,
 } from '../../../test/requestCatalog';
 import { SCANNED } from '../../../test/requests';
 import { WATER } from '../../../test/workCatalog';
@@ -165,6 +165,52 @@ test('a text that is no day stops the form, so the day before it is not sent', a
   await check(app);
   await press(app, 'Send the request');
   await waitFor(() => expect(server.sent(CREATE)).toEqual([expect.objectContaining({ answers: [{ fieldId: NEEDED_ON.id, date: '2027-01-21' }] })]));
+});
+
+test('a text that is no number stops the form, so the number before it is not sent', async () => {
+  const server = portal({ [formRoute(POS_SERVICE)]: () => published(POS_SERVICE, form('Device', SHELF)) });
+  const app = await openApp(NEW, server);
+  await choosePlace(app);
+  await chooseService(app);
+  await app.user.type(await box(/^Description/), 'It stays dark.');
+  const shelf = await screen.findByRole<HTMLInputElement>('spinbutton', { name: /^Shelf/ });
+  await typeOver(app.user, shelf, '4');
+  await typeOver(app.user, shelf, 'many');
+  await press(app, 'Continue');
+  await waitFor(() => expect(shelf).toHaveAccessibleDescription(/Check this value\./));
+  expect(shelf).toBeInvalid();
+  expect(screen.queryByRole('heading', { name: 'Check your request' })).not.toBeInTheDocument();
+  expect(server.sent(CREATE)).toEqual([]);
+
+  await typeOver(app.user, shelf, '5');
+  await check(app);
+  await press(app, 'Send the request');
+  await waitFor(() => expect(server.sent(CREATE)).toEqual([expect.objectContaining({ answers: [{ fieldId: SHELF.id, number: 5 }] })]));
+});
+
+test('a place stops the form as long as one of its two numbers cannot be read', async () => {
+  const server = portal({ [formRoute(POS_SERVICE)]: () => published(POS_SERVICE, form('Device', FOUND_AT)) });
+  const app = await openApp(NEW, server);
+  await choosePlace(app);
+  await chooseService(app);
+  await app.user.type(await box(/^Description/), 'It stays dark.');
+  const latitude = await screen.findByRole<HTMLInputElement>('spinbutton', { name: /^Latitude/ });
+  const longitude = screen.getByRole<HTMLInputElement>('spinbutton', { name: /^Longitude/ });
+  await typeOver(app.user, latitude, '41');
+  await typeOver(app.user, longitude, '29');
+  await typeOver(app.user, longitude, 'east');
+  // The other number is right, and that says nothing about this one.
+  await typeOver(app.user, latitude, '42');
+  await press(app, 'Continue');
+  await waitFor(() => expect(longitude).toHaveAccessibleDescription(/Check this value\./));
+  expect(longitude).toBeInvalid();
+  expect(screen.queryByRole('heading', { name: 'Check your request' })).not.toBeInTheDocument();
+  expect(server.sent(CREATE)).toEqual([]);
+
+  await typeOver(app.user, longitude, '30');
+  await check(app);
+  await press(app, 'Send the request');
+  await waitFor(() => expect(server.sent(CREATE)).toEqual([expect.objectContaining({ answers: [{ fieldId: FOUND_AT.id, latitude: 42, longitude: 30 }] })]));
 });
 
 test('a service is found by a word and by its category', async () => {
