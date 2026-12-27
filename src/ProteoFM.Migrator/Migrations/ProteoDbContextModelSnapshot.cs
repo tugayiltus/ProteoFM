@@ -1301,6 +1301,443 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.EnvironmentDuties.EnvironmentBreach", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("DocumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("document_id");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<Guid>("FindingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("finding_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("ObligationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("obligation_id");
+
+                    b.Property<Guid?>("PeriodId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("period_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_environment_breaches");
+
+                    b.HasIndex("TenantId", "DocumentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_environment_breaches_tenant_id_document_id");
+
+                    b.HasIndex("TenantId", "FindingId")
+                        .HasDatabaseName("ix_environment_breaches_tenant_id_finding_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "FindingId")
+                        .HasDatabaseName("ix_environment_breaches_tenant_id_facility_id_finding_id");
+
+                    b.HasIndex("TenantId", "PeriodId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ix_environment_breaches_tenant_id_period_id_kind");
+
+                    b.HasIndex("TenantId", "FacilityId", "ObligationId", "DocumentId")
+                        .HasDatabaseName("ix_environment_breaches_tenant_id_facility_id_obligation_id_do");
+
+                    b.HasIndex("TenantId", "FacilityId", "ObligationId", "PeriodId")
+                        .HasDatabaseName("ix_environment_breaches_tenant_id_facility_id_obligation_id_pe");
+
+                    b.ToTable("environment_breaches", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_environment_breaches_subject", "num_nonnulls(period_id, document_id) = 1 AND (kind = 'RenewalLapsed') = (document_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.EnvironmentDuties.EnvironmentDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DocumentNumber")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("document_number");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<Guid?>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("ObligationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("obligation_id");
+
+                    b.Property<DateTimeOffset?>("RemindedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reminded_at");
+
+                    b.Property<Guid?>("RenewsId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("renews_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly?>("ValidUntil")
+                        .HasColumnType("date")
+                        .HasColumnName("valid_until");
+
+                    b.HasKey("Id")
+                        .HasName("pk_environment_documents");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "ObligationId", "Id")
+                        .HasName("ak_environment_documents_tenant_id_facility_id_obligation_id_id");
+
+                    b.HasIndex("TenantId", "FileId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_environment_documents_tenant_id_file_id");
+
+                    b.HasIndex("TenantId", "RenewsId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_environment_documents_tenant_id_renews_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "ObligationId", "RenewsId")
+                        .HasDatabaseName("ix_environment_documents_tenant_id_facility_id_obligation_id_r");
+
+                    b.ToTable("environment_documents", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.EnvironmentDuties.EnvironmentObligation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("ends_on");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<Guid>("FieldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("field_id");
+
+                    b.Property<int>("GraceDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("grace_days");
+
+                    b.Property<string>("Medium")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("medium");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset?>("NextLookAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_look_at");
+
+                    b.Property<int>("PeriodEvery")
+                        .HasColumnType("integer")
+                        .HasColumnName("period_every");
+
+                    b.Property<string>("PeriodUnit")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("period_unit");
+
+                    b.Property<Guid>("ProcedureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_id");
+
+                    b.Property<Guid?>("ResponsibleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("responsible_id");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("source");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("starts_on");
+
+                    b.Property<Guid?>("TeamId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("team_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("unit");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_environment_obligations");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_environment_obligations_tenant_id_id");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_environment_obligations_tenant_id_facility_id_id");
+
+                    b.HasIndex("NextLookAt")
+                        .HasDatabaseName("ix_environment_obligations_next_look_at")
+                        .HasFilter("next_look_at IS NOT NULL");
+
+                    b.HasIndex("TenantId", "ProcedureId")
+                        .HasDatabaseName("ix_environment_obligations_tenant_id_procedure_id");
+
+                    b.HasIndex("TenantId", "ResponsibleId")
+                        .HasDatabaseName("ix_environment_obligations_tenant_id_responsible_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "TeamId")
+                        .HasDatabaseName("ix_environment_obligations_tenant_id_facility_id_team_id");
+
+                    b.ToTable("environment_obligations", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_environment_obligations_end", "ends_on >= starts_on");
+
+                            t.HasCheckConstraint("ck_environment_obligations_owner", "num_nonnulls(responsible_id, team_id) = 1");
+
+                            t.HasCheckConstraint("ck_environment_obligations_period", "period_every > 0 AND grace_days >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.EnvironmentDuties.EnvironmentPeriod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<DateOnly>("FirstDay")
+                        .HasColumnType("date")
+                        .HasColumnName("first_day");
+
+                    b.Property<DateOnly>("LastDay")
+                        .HasColumnType("date")
+                        .HasColumnName("last_day");
+
+                    b.Property<Guid>("ObligationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("obligation_id");
+
+                    b.Property<string>("Outcome")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("outcome");
+
+                    b.Property<DateTimeOffset?>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid?>("RecordedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("ThresholdId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("threshold_id");
+
+                    b.Property<decimal?>("Value")
+                        .HasColumnType("numeric")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_environment_periods");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_environment_periods_tenant_id_facility_id_id");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "ObligationId", "Id")
+                        .HasName("ak_environment_periods_tenant_id_facility_id_obligation_id_id");
+
+                    b.HasIndex("TenantId", "ObligationId", "FirstDay")
+                        .IsUnique()
+                        .HasDatabaseName("ix_environment_periods_tenant_id_obligation_id_first_day");
+
+                    b.HasIndex("TenantId", "FacilityId", "ObligationId", "ThresholdId")
+                        .HasDatabaseName("ix_environment_periods_tenant_id_facility_id_obligation_id_thr");
+
+                    b.ToTable("environment_periods", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_environment_periods_days", "first_day <= last_day");
+
+                            t.HasCheckConstraint("ck_environment_periods_result", "num_nonnulls(value, outcome, recorded_at, recorded_by) IN (0, 4) AND (threshold_id IS NOT NULL) = (outcome IS NOT NULL AND outcome <> 'Unjudged')");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.EnvironmentDuties.EnvironmentThreshold", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Basis")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("basis");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<decimal?>("Least")
+                        .HasColumnType("numeric")
+                        .HasColumnName("least");
+
+                    b.Property<decimal?>("Most")
+                        .HasColumnType("numeric")
+                        .HasColumnName("most");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<Guid>("ObligationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("obligation_id");
+
+                    b.Property<string>("RefusalReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("refusal_reason");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("WrittenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("written_at");
+
+                    b.Property<Guid>("WrittenBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("written_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_environment_thresholds");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "ObligationId", "Id")
+                        .HasName("ak_environment_thresholds_tenant_id_facility_id_obligation_id_");
+
+                    b.HasIndex("TenantId", "ObligationId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_environment_thresholds_tenant_id_obligation_id_number");
+
+                    b.HasIndex(new[] { "ObligationId" }, "ux_environment_thresholds_draft")
+                        .IsUnique()
+                        .HasDatabaseName("ix_environment_thresholds_obligation_id")
+                        .HasFilter("state = 'Draft'");
+
+                    b.ToTable("environment_thresholds", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_environment_thresholds_decider", "decided_by <> written_by");
+
+                            t.HasCheckConstraint("ck_environment_thresholds_decision", "num_nonnulls(decided_by, decided_at) = CASE state WHEN 'Draft' THEN 0 ELSE 2 END AND (state = 'Refused') = (refusal_reason IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_environment_thresholds_limits", "num_nonnulls(least, most) > 0 AND (least <= most) IS NOT FALSE");
+
+                            t.HasCheckConstraint("ck_environment_thresholds_number", "number > 0");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldProof", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3696,6 +4133,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("due_at");
 
+                    b.Property<Guid?>("EnvironmentPeriodId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("environment_period_id");
+
                     b.Property<Guid>("FacilityId")
                         .HasColumnType("uuid")
                         .HasColumnName("facility_id");
@@ -3781,6 +4222,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "WorkOrderId")
                         .HasDatabaseName("ix_inspections_tenant_id_work_order_id");
 
+                    b.HasIndex("TenantId", "FacilityId", "EnvironmentPeriodId")
+                        .HasDatabaseName("ix_inspections_tenant_id_facility_id_environment_period_id");
+
                     b.HasIndex("TenantId", "FacilityId", "LastControlId")
                         .HasDatabaseName("ix_inspections_tenant_id_facility_id_last_control_id");
 
@@ -3801,6 +4245,11 @@ namespace ProteoFM.Migrator.Migrations
                         .HasDatabaseName("ix_inspections_round_checkpoint_id")
                         .HasFilter("status <> 'Cancelled'");
 
+                    b.HasIndex(new[] { "EnvironmentPeriodId" }, "ix_inspections_one_of_environment_period")
+                        .IsUnique()
+                        .HasDatabaseName("ix_inspections_environment_period_id")
+                        .HasFilter("status <> 'Cancelled'");
+
                     b.HasIndex(new[] { "LastControlId" }, "ix_inspections_one_of_last_control")
                         .IsUnique()
                         .HasDatabaseName("ix_inspections_last_control_id")
@@ -3814,6 +4263,8 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("inspections", "org", t =>
                         {
                             t.HasCheckConstraint("ck_inspections_cancelled", "(status = 'Cancelled') = (cancelled_at IS NOT NULL) AND (status = 'Cancelled') = (cancel_reason IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_inspections_environment_period", "environment_period_id IS NULL OR num_nonnulls(work_order_id, round_checkpoint_id, last_control_id, location_id, asset_id) = 0");
 
                             t.HasCheckConstraint("ck_inspections_handed_in", "(status = 'HandedIn') = (handed_in_at IS NOT NULL) AND (status = 'HandedIn') = (handed_in_by IS NOT NULL) AND (status = 'HandedIn') = (is_nonconforming IS NOT NULL) AND (status = 'HandedIn' OR score IS NULL) AND (status <> 'HandedIn' OR (started_at IS NOT NULL AND handed_in_at >= started_at))");
 
@@ -5310,6 +5761,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("EnvironmentObligationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("environment_obligation_id");
+
                     b.Property<string>("EventKey")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -5367,6 +5822,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "ControlPlanId")
                         .HasDatabaseName("ix_notifications_tenant_id_control_plan_id");
 
+                    b.HasIndex("TenantId", "EnvironmentObligationId")
+                        .HasDatabaseName("ix_notifications_tenant_id_environment_obligation_id");
+
                     b.HasIndex("TenantId", "FindingId")
                         .HasDatabaseName("ix_notifications_tenant_id_finding_id");
 
@@ -5391,7 +5849,7 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.ToTable("notifications", "org", t =>
                         {
-                            t.HasCheckConstraint("ck_notifications_subject", "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id, patrol_round_id, incident_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) AND (kind LIKE 'Patrol%') = (patrol_round_id IS NOT NULL) AND (kind LIKE 'Incident%') = (incident_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_notifications_subject", "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id, patrol_round_id, incident_id, environment_obligation_id) = 1 AND (kind LIKE 'Environment%') = (environment_obligation_id IS NOT NULL) AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) AND (kind LIKE 'Patrol%') = (patrol_round_id IS NOT NULL) AND (kind LIKE 'Incident%') = (incident_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)");
                         });
                 });
 
@@ -10332,6 +10790,161 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_last_controls_work_orders_tenant_id_facility_id_work_order_");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.EnvironmentDuties.EnvironmentBreach", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_breaches_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Findings.Finding", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "FindingId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_breaches_findings_tenant_id_facility_id_finding");
+
+                    b.HasOne("ProteoFM.Modules.EnvironmentDuties.EnvironmentObligation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ObligationId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_breaches_environment_obligations_tenant_id_faci");
+
+                    b.HasOne("ProteoFM.Modules.EnvironmentDuties.EnvironmentDocument", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ObligationId", "DocumentId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "ObligationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_environment_breaches_environment_documents_tenant_id_facili");
+
+                    b.HasOne("ProteoFM.Modules.EnvironmentDuties.EnvironmentPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ObligationId", "PeriodId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "ObligationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_environment_breaches_environment_periods_tenant_id_facility");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.EnvironmentDuties.EnvironmentDocument", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_documents_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FileId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_environment_documents_files_tenant_id_file_id");
+
+                    b.HasOne("ProteoFM.Modules.EnvironmentDuties.EnvironmentObligation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ObligationId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_documents_environment_obligations_tenant_id_fac");
+
+                    b.HasOne("ProteoFM.Modules.EnvironmentDuties.EnvironmentDocument", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ObligationId", "RenewsId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "ObligationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_environment_documents_environment_documents_tenant_id_facil");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.EnvironmentDuties.EnvironmentObligation", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_obligations_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_obligations_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.Procedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_obligations_procedures_tenant_id_procedure_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ResponsibleId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_environment_obligations_memberships_tenant_id_responsible_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "TeamId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_environment_obligations_teams_tenant_id_facility_id_team_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.EnvironmentDuties.EnvironmentPeriod", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_periods_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.EnvironmentDuties.EnvironmentObligation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ObligationId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_periods_environment_obligations_tenant_id_facil");
+
+                    b.HasOne("ProteoFM.Modules.EnvironmentDuties.EnvironmentThreshold", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ObligationId", "ThresholdId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "ObligationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_environment_periods_environment_thresholds_tenant_id_facili");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.EnvironmentDuties.EnvironmentThreshold", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_thresholds_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.EnvironmentDuties.EnvironmentObligation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ObligationId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_environment_thresholds_environment_obligations_tenant_id_fa");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldProof", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -11032,6 +11645,13 @@ namespace ProteoFM.Migrator.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_inspections_published_procedures_tenant_id_procedure_versio");
 
+                    b.HasOne("ProteoFM.Modules.EnvironmentDuties.EnvironmentPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "EnvironmentPeriodId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_inspections_environment_periods_tenant_id_facility_id_envir");
+
                     b.HasOne("ProteoFM.Modules.Controls.LastControl", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "FacilityId", "LastControlId")
@@ -11592,6 +12212,13 @@ namespace ProteoFM.Migrator.Migrations
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_notifications_control_plans_tenant_id_control_plan_id");
+
+                    b.HasOne("ProteoFM.Modules.EnvironmentDuties.EnvironmentObligation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "EnvironmentObligationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_notifications_environment_obligations_tenant_id_environment");
 
                     b.HasOne("ProteoFM.Modules.Findings.Finding", null)
                         .WithMany()
