@@ -194,14 +194,15 @@ connection shows.
 ## `/locations/:id` One location, with `new` as the id a new location
 
 - **Shows:** the open section stands in the address (`?tab=`): the details, the locations directly below, the assets, the
-  open and the past work, the files and the history of the location itself. Assets and work count everything below the
+  measurements, the open and the past work, the files and the history of the location itself. Assets and work count everything below the
   location too, and never a neighbor. The work is only what the person may open.
-- **Who:** `ViewLocations` in the site. The section with assets needs `ViewAssets`. Changing the details and adding or
+- **Who:** `ViewLocations` in the site. The sections with assets and measurements need `ViewAssets`, and a
+  site has no measurements of its own. Changing the details and adding or
   deleting files need `ManageLocations`.
 - **New work:** a request with `CreateRequests` and a work order with `ManageWorkOrders`, both with this place filled in.
 - **Inactive:** the page says so and keeps every section, because the history stays. It offers no new request or work order.
 - **Not there yet:** maintenance plans (card M1), approved instructions and the binding of procedures to a location (after
-  M1 and M2), and the last measurements (M6). The page shows no empty place for them.
+  M1 and M2). The page shows no empty place for them.
 - **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
@@ -262,7 +263,7 @@ connection shows.
 
 ## `/assets/:id` One asset
 
-- **Sections:** technical data, service and warranty, parts, maintenance, files, history. The open one stands in the address.
+- **Sections:** technical data, service and warranty, parts, maintenance, measurements, files, history. The open one stands in the address.
 - **Maintenance:** the last and the next maintenance, and the plans of the asset. People with `ManageWorkOrders` in the site
   start a new plan here, and suspend and resume one.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
@@ -1049,6 +1050,38 @@ connection shows.
   begins the next period of use. Sent again after a lost connection, it counts once.
 - **Who:** `ViewAssets` reads and enters readings. Correction, reset and rules need `ManageWorkOrders`.
 - **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
+
+## `/measurements` Measurements
+
+- **Shows:** name, what is measured, the present value with its unit, the place, the team and the next reading. An open alarm,
+  a late reading, readings that wait for a decision, and out of use are words.
+- **Filters:** a text, the site, what is measured, the team, the days of the readings, only open alarms and only late readings.
+  All of them stand in the address. The same table is a section of an asset and of a building, floor or area.
+- **Who:** `ViewAssets`. The button for a new measurement needs `ManageWorkOrders`.
+- **Tests:** `measurements.test.tsx`, `screens.spec.ts`.
+
+## `/measurements/new`, `/measurements/:id/edit` Measurement form
+
+- **Asks for:** an asset or a location, name, what is measured, unit and decimals, the measuring device, the time between
+  readings, the next reading, and the subject, type and team of the work that asks for a late reading. `?asset=<id>` or
+  `?location=<id>` fills in the place. Place, kind and unit stay as they are after the first save.
+- **Device that the person cannot see:** the form does not name it, and saving keeps it.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `measurements.test.tsx`, `screens.spec.ts`.
+
+## `/measurements/:id` Measurement
+
+- **Shows:** the open alarm with its work, the present value, the limits of now, the next reading and the device. Below them are
+  the chart, the readings, the alarms and the versions of the limits.
+- **Chart:** the last 90 days, or a chosen time. A cross is a reading outside its limits, and a dashed line is a limit during its
+  own time. The line has a gap where two readings are missing. The page also says the number outside in words.
+- **Reading:** fits a phone. More decimals than allowed are refused, and nothing is rounded. A reading with a device out of use
+  waits for a decision, and does not count before it.
+- **Decision and limits:** accepting and refusing need a reason. New limits are a new version, and the old ones stay.
+- **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
+- **Not there yet:** a reading does not wait because the calibration of its device has ended (after M5). The page of a work
+  order has no link to its measurement.
+- **Tests:** `measurements.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
 
 ## `/field/my-jobs` My jobs
 
