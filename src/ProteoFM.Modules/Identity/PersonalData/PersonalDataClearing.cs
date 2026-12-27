@@ -112,6 +112,11 @@ public sealed class PersonalDataClearing(
                 .SetProperty(item => item.Phone, (string?)null)
                 .SetProperty(item => item.Version, item => item.Version + 1),
             cancellationToken);
+        // What the person wrote stays with the work. A copy of it in another language does not.
+        await context.Translations.Where(row =>
+                context.WorkOrders.Any(work => work.Id == row.SourceId && work.CreatedBy == member.UserId)
+                || context.Comments.Any(comment => comment.Id == row.SourceId && comment.AuthorId == member.UserId))
+            .ExecuteDeleteAsync(cancellationToken);
         // The outcome stays, because the work was allowed with it. The measurement says where the person was.
         await context.PlaceChecks.Where(row => row.CheckedBy == member.UserId && row.MeasuredAt != null)
             .ExecuteUpdateAsync(

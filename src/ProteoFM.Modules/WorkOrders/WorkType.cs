@@ -8,12 +8,15 @@ public sealed class WorkType : ITenantOwned
     /// <summary>The type that every request starts with.</summary>
     public const string ServiceRequest = "service_request";
 
+    /// <summary>What happened to people. Its texts do not leave the installation without a permission of the organization.</summary>
+    public const string SafetyIncident = "safety_incident";
+
     /// <summary>Every organization has each of them once.</summary>
     public static readonly IReadOnlyList<string> SystemKeys =
     [
         "preventive", "corrective", "predictive", "calibration", "inspection", "compliance", "emergency",
         ServiceRequest, "project_task", "order_task", "general", "downtime", "condition_monitoring",
-        "safety_incident", "periodic",
+        SafetyIncident, "periodic",
     ];
 
     public required Guid Id { get; init; }

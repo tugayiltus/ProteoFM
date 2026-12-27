@@ -121,6 +121,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.shift_handovers.created_by", // History.
         "org.skills.work_type_ids", // Checked when the skill is saved. A type that is gone needs nothing.
         "org.time_entries.user_id", // History.
+        "org.translation_glossaries.published_by", // History. It outlives the person.
+        "org.translations.part_id", // The source, or a section or field in a definition. Nobody looks for a record with it.
+        "org.translations.reviewed_by", // History. It outlives the person.
+        "org.translations.source_id", // Its kind says which table. Each reading asks for the right to the source.
         "org.user_preferences.user_id", // The person. The rows open only for that person.
         "org.visits.closed_by", // History.
         "org.visits.created_by", // History.

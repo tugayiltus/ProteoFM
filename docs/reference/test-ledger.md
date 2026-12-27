@@ -615,6 +615,22 @@ has no record yet (ADR-0051).
 | Rules, trial, versions, history, own roles and names of states in the web app | `workflows.test.tsx`, `ownRoles.test.tsx`, `workflows.spec.ts`, `screens.spec.ts` | Written |
 | Isolation, and a trial that is over is read-only | `IsolationCatalogTests`, `TrialReadOnlyTests` | Written |
 
+## G10, translation of content
+
+`Written` means that the tests are written and wait for their first green run. The pages come later.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| G10-T: work written in Turkish appears in English to an English reader, and the original stays | `TranslationTests.WorkWrittenInTurkishIsReadInEnglish` | Written |
+| G10-T: a changed source or glossary makes the old translation invalid | `TranslationTests.AChangedSourceMakesTheOldTranslationInvalid`, `TranslationTests.ANewGlossaryVersionTranslatesAgain` | Written |
+| G10-T: part codes, names, units and numbers stay as they are | `ProtectedTextTests`, `TranslationTests.CodesNamesUnitsAndNumbersStayAndDoNotLeave`, `TranslationTests.ATranslationThatLostANumberIsRefused` | Written |
+| G10-T: who loses the right to the source loses the translation | `TranslationTests.ALostRightClosesTheStoredTranslationToo` | Written |
+| G10-T: a safety instruction in translation counts only after a person approved exactly that version | `TranslationSafetyTests.ASafetyInstructionCountsOnlyAfterAPersonApprovedIt`, `TranslationSafetyTests.AnApprovalIsForExactlyOneSourceVersion` | Written |
+| Sensitive categories, incidents and hidden work are not sent without a permission | `TranslationSafetyTests.ASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnIncidentIsSentOnlyWithThePermission`, `TranslationSafetyTests.WorkThatALimitHidesIsSentOnlyWithThePermission` | Written |
+| A failure keeps the original, ends after three calls and can be tried again | `TranslationTests.AFailureKeepsTheOriginalAndCanBeTriedAgain` | Written |
+| The address passes the guard for outbound calls, and the key never comes back | `TranslationSettingsTests.TheAddressPassesTheGuardForOutboundCalls`, `TranslationSettingsTests.TheKeyIsEncryptedAndNeverComesBack`, `LibreTranslateProviderTests` | Written |
+| Clearing a person and removing samples also remove the translations | `PersonalDataTests.ClearingRemovesTheTranslationsOfWhatThePersonWrote`, `TranslationSafetyTests.RemovedSamplesLeaveNoTranslation` | Written |
+
 ## M8, workforce and work schedule
 
 The state changes to Passed with the first green run.
@@ -721,7 +737,7 @@ The tests are written and have not run yet.
 | WB6 (F3) | Operation reports | WB6-T, A23-T | Planned |
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
 | S7 (F3) | Own roles, states and rules | S7-T | Written |
-| G10 (F3) | Automatic translation of content | G10-T | Planned |
+| G10 (F3) | Automatic translation of content | G10-T | Written |
 | N3 (F3) | Free trial | N3-T | Passed |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | Planned |
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |

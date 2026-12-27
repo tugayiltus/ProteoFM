@@ -1,0 +1,112 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.Translations;
+
+/// <summary>Asks the provider for one translation. This is the only place from which a text leaves the installation.</summary>
+public sealed partial class TranslationDelivery(
+    ProteoDbContext context, TranslationSources sources, TranslationProtection protection, TranslationSecrets secrets,
+    IEnumerable<ITranslationProvider> providers, ILogger<TranslationDelivery> logger) : IOutboxConsumer
+{
+    public const string RequestedEvent = "translation.requested";
+    internal const string Unavailable = "translation.unavailable";
+    internal const string ChangedTerms = "translation.changed_terms";
+
+    /// <summary>After this many calls the reader learns that it failed, and can ask again.</summary>
+    internal const int MostCalls = 3;
+
+    public string Name => "translation-delivery";
+
+    public string EventType => RequestedEvent;
+
+    public async Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        var id = JsonSerializer.Deserialize<TranslationRequested>(message.Payload, JsonSerializerOptions.Web)!.TranslationId;
+        if (await context.Translations.SingleOrDefaultAsync(
+            translation => translation.Id == id && translation.State == TranslationState.Waiting, cancellationToken) is not { } row)
+        {
+            return;
+        }
+
+        var settings = await context.TranslationSettings.AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+        var source = await sources.LoadAsync(row.Kind, row.SourceId, cancellationToken);
+        var part = source?.Parts.SingleOrDefault(candidate => candidate.PartId == row.PartId);
+        var glossary = await context.ReadGlossaryAsync(cancellationToken);
+
+        // Much can change between the question and the answer. What nobody would read any more is not sent.
+        if (settings is not { IsOn: true, Address: { } address } || part is null
+            || (source!.IsSensitive && !settings.SendsSensitive) || !settings.TargetLanguages.Contains(row.Language)
+            || glossary.Number != row.GlossaryNumber || !part.Hash.AsSpan().SequenceEqual(row.SourceHash))
+        {
+            context.Remove(row);
+            return;
+        }
+
+        var texts = await protection.ProtectAsync(part, row.Language, glossary.Terms, cancellationToken);
+        row.Version++;
+        try
+        {
+            var answer = await TranslateAsync(row, settings, address, texts, cancellationToken);
+            row.State = answer is null ? TranslationState.Failed : TranslationState.Machine;
+            row.Code = answer is null ? ChangedTerms : null;
+            row.Texts = answer is null ? null : JsonSerializer.Serialize(answer);
+        }
+        catch (Exception error) when (error is HttpRequestException or CryptographicException
+            || (error is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            if (error is not DestinationNotApprovedException && message.Attempts < MostCalls)
+            {
+                throw;
+            }
+
+            // The answer of a server can repeat the text, so only the kind of the error is written down.
+            LogFailure(row.Id, error.GetType().Name);
+            row.State = TranslationState.Failed;
+            row.Code = Unavailable;
+        }
+    }
+
+    /// <returns>Null when the translation lost something that had to stay.</returns>
+    private async Task<SortedDictionary<string, string>?> TranslateAsync(
+        Translation row, TranslationSettings settings, string address, IReadOnlyDictionary<string, ProtectedText> texts,
+        CancellationToken cancellationToken)
+    {
+        var worded = texts.Where(text => text.Value.HasWords).ToList();
+        var key = settings.ProtectedKey is { } stored ? secrets.Unprotect(row.TenantId, address, stored) : null;
+        IReadOnlyList<string> answers = worded.Count == 0
+            ? []
+            : await providers.Single(provider => provider.Kind == settings.Provider).TranslateAsync(
+                new TranslationCall(
+                    new Uri(address), key, settings.SourceLanguage, row.Language,
+                    [.. worded.Select(text => text.Value.Masked)]),
+                cancellationToken);
+        var translated = worded.Select(text => text.Key).Zip(answers).ToDictionary(pair => pair.First, pair => pair.Second);
+        var result = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (name, text) in texts)
+        {
+            if (text.Restore(translated.GetValueOrDefault(name, text.Masked)) is not { } restored)
+            {
+                return null;
+            }
+
+            result.Add(name, restored);
+        }
+
+        return result;
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Translation {TranslationId} failed: {Error}.")]
+    private partial void LogFailure(Guid translationId, string error);
+}
+
+/// <summary>The payload of the event. It names the record only, never a text.</summary>
+internal sealed record TranslationRequested(int Schema, Guid TranslationId)
+{
+    public const int CurrentSchema = 1;
+}

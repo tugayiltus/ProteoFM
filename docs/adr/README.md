@@ -62,3 +62,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0056](0056-a-visit-stands-beside-the-work-and-keeps-one-position-per-action.md) | A visit stands beside the work and keeps one position per action | accepted | 2026-12-27 |
 | [0058](0058-a-measurement-outside-its-limits-becomes-a-finding.md) | A measurement outside its limits becomes a finding | accepted | 2026-12-27 |
 | [0065](0065-own-roles-names-of-states-and-rules-with-versions.md) | Own roles, names of states, and rules with versions | accepted | 2026-12-27 |
+| [0070](0070-translations-are-a-cache-beside-the-source.md) | Translations are a cache beside the source, and critical texts need a person | accepted | 2026-12-27 |

@@ -581,6 +581,20 @@ internal static class IsolationSeed
             'automation.not_in_force', now()
         FROM rule_version, (SELECT id FROM org.work_orders WHERE tenant_id = $1 LIMIT 1) AS work
         """,
+        """
+        WITH settings AS (
+            INSERT INTO org.translation_settings (tenant_id, is_on, source_language, target_languages, provider, address,
+                protected_key, needs_review, sends_sensitive, version)
+            VALUES ($1, false, 'tr', '{en}', 'LibreTranslate', 'https://translate.example.test', '\x00', false, false, 1)),
+        glossary AS (
+            INSERT INTO org.translation_glossaries (tenant_id, number, terms, published_by, published_at)
+            VALUES ($1, 1, '[]', gen_random_uuid(), now()))
+        INSERT INTO org.translations (tenant_id, id, kind, source_id, part_id, source_hash, language, glossary_number, state,
+            texts, reviewed_by, reviewed_at, created_at, version)
+        SELECT $1, gen_random_uuid(), 'Work', id, id, sha256('text'), 'en', 1, 'Reviewed', '{}', gen_random_uuid(), now(),
+            now(), 1
+        FROM org.work_orders WHERE tenant_id = $1
+        """,
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

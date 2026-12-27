@@ -636,6 +636,31 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "AND measured_at IS NULL AND accuracy_meters IS NULL AND distance_meters IS NULL", work));
     }
 
+    [Fact]
+    public async Task ClearingRemovesTheTranslationsOfWhatThePersonWrote()
+    {
+        var person = await OpenAsync(left, email);
+        var others = await CreateWorkAsync(await leftAdmin.MemberAsync(email));
+        await left.ExecuteAsync(
+            "INSERT INTO org.work_order_comments (tenant_id, id, work_order_id, author_id, text, mentioned_ids, created_at) "
+            + "SELECT $1, gen_random_uuid(), $2, id, 'Call me at home.', '{}', now() FROM identity.users WHERE email = $3",
+            left.Id, others, email);
+        await left.ExecuteAsync(
+            "INSERT INTO org.translations (id, tenant_id, kind, source_id, part_id, source_hash, language, glossary_number, "
+            + "state, created_at, version) SELECT gen_random_uuid(), $1, source.kind, source.id, source.id, "
+            + "sha256('x'), 'en', 0, 'Waiting', now(), 1 FROM (SELECT 'Work' AS kind, id FROM org.work_orders WHERE id = $2 "
+            + "UNION ALL SELECT 'Comment', id FROM org.work_order_comments WHERE work_order_id = $2) AS source",
+            left.Id, others);
+        var request = await AskAsync(person);
+        await leftAdmin.PostAsync($"{Admin}/{request.Id}/approve", new { reason = "Because.", version = 1 });
+
+        await SendAsync(person, Leave, Proof);
+
+        // The work was written by somebody else.
+        Assert.Equal("Work", await left.ExecuteAsync(
+            "SELECT string_agg(kind, ',') FROM org.translations WHERE tenant_id = $1", left.Id));
+    }
+
     [Theory]
     [InlineData(Leave)]
     [InlineData(Close)]
