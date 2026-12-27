@@ -132,6 +132,45 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             FROM org.stock_balances WHERE facility_id = $2
             """,
             "fk_stock_movements_work_orders_tenant_id_facility_id_work_orde"),
+        ["bin of a reservation"] = new(
+            "org.bins",
+            """
+            INSERT INTO org.stock_reservations (tenant_id, id, work_order_id, part_id, bin_id, warehouse_id, facility_id,
+                quantity, remaining, created_by, created_at)
+            SELECT $1, gen_random_uuid(), work.id, balance.part_id, $3, balance.warehouse_id, $2, 1, 1, gen_random_uuid(), now()
+            FROM org.stock_balances balance JOIN org.work_orders work ON work.facility_id = balance.facility_id
+            WHERE balance.facility_id = $2 LIMIT 1
+            """,
+            "fk_stock_reservations_stock_balances_tenant_id_facility_id_war"),
+        ["bin of a stock movement"] = new(
+            "org.bins",
+            """
+            INSERT INTO org.stock_movements (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, kind, quantity,
+                on_hand_after, moved_by, moved_at)
+            SELECT $1, gen_random_uuid(), part_id, $3, warehouse_id, $2, 'Receipt', 1, 1, gen_random_uuid(), now()
+            FROM org.stock_balances WHERE facility_id = $2
+            """,
+            "fk_stock_movements_stock_balances_tenant_id_facility_id_wareho"),
+        ["issue of a return"] = new(
+            "org.stock_movements",
+            """
+            INSERT INTO org.stock_movements (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, kind, quantity,
+                on_hand_after, returns_id, work_order_id, moved_by, moved_at)
+            SELECT $1, gen_random_uuid(), balance.part_id, balance.bin_id, balance.warehouse_id, $2, 'Return', 1, 1, $3,
+                work.id, gen_random_uuid(), now()
+            FROM org.stock_balances balance JOIN org.work_orders work ON work.facility_id = balance.facility_id
+            WHERE balance.facility_id = $2 LIMIT 1
+            """,
+            "fk_stock_movements_stock_movements_tenant_id_facility_id_part_"),
+        ["warehouse of a proposed order"] = new(
+            "org.warehouses",
+            """
+            INSERT INTO org.stock_proposals (tenant_id, id, part_id, warehouse_id, facility_id, state, quantity, on_hand,
+                reserved, open_orders, target, created_at, version)
+            SELECT $1, gen_random_uuid(), id, $3, $2, 'Open', 1, 0, 0, 0, 1, now(), 1 FROM org.parts WHERE sku = 'other'
+            """,
+            "fk_stock_proposals_warehouses_tenant_id_facility_id_warehouse_",
+            IsOfWorker: true),
     };
 
     private const string NewCheckpoint =
@@ -144,7 +183,8 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         LIMIT 1
         """;
 
-    private sealed record Relation(string Table, string Statement, string SiteGuard, string? OrganizationGuard = null);
+    private sealed record Relation(
+        string Table, string Statement, string SiteGuard, string? OrganizationGuard = null, bool IsOfWorker = false);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -154,19 +194,19 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
     [MemberData(nameof(Names))]
     public async Task ARelationStaysInsideItsOrganizationAndItsSite(string name)
     {
-        var (table, statement, siteGuard, organizationGuard) = Relations[name];
+        var (table, statement, siteGuard, organizationGuard, isOfWorker) = Relations[name];
         var own = await TestOrganization.CreateAsync(database);
         var other = await TestOrganization.CreateAsync(database);
         await FillAsync(own);
         await FillAsync(other);
 
-        Assert.Null(await TryAsync(own, statement, await TargetAsync(own, table, own.FacilityId)));
+        Assert.Null(await TryAsync(own, statement, await TargetAsync(own, table, own.FacilityId), isOfWorker));
         Assert.Equal(
             (PostgresErrorCodes.ForeignKeyViolation, siteGuard),
-            await TryAsync(own, statement, await TargetAsync(own, table, await SecondSiteAsync(own))));
+            await TryAsync(own, statement, await TargetAsync(own, table, await SecondSiteAsync(own)), isOfWorker));
         Assert.Equal(
             (PostgresErrorCodes.ForeignKeyViolation, organizationGuard ?? siteGuard),
-            await TryAsync(own, statement, await TargetAsync(other, table, other.FacilityId)));
+            await TryAsync(own, statement, await TargetAsync(other, table, other.FacilityId), isOfWorker));
     }
 
     /// <summary>A policy without a site is for the whole organization.</summary>
@@ -346,7 +386,19 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
                 SELECT $1, gen_random_uuid(), id, 'S', 'S', true, now(), 1 FROM site RETURNING id, facility_id),
             bin AS (
                 INSERT INTO org.bins (tenant_id, id, facility_id, warehouse_id, code, is_active, created_at, version)
-                SELECT $1, gen_random_uuid(), facility_id, id, 'S', true, now(), 1 FROM warehouse),
+                SELECT $1, gen_random_uuid(), facility_id, id, 'S', true, now(), 1 FROM warehouse
+                RETURNING id, warehouse_id, facility_id),
+            balance AS (
+                INSERT INTO org.stock_balances (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, on_hand, reserved)
+                SELECT $1, gen_random_uuid(), part.id, bin.id, bin.warehouse_id, bin.facility_id, 1, 0
+                FROM bin, org.parts part WHERE part.tenant_id = $1 AND part.sku = 'part'
+                RETURNING part_id, bin_id, warehouse_id, facility_id),
+            movement AS (
+                INSERT INTO org.stock_movements (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, kind, quantity,
+                    on_hand_after, moved_by, moved_at)
+                SELECT $1, gen_random_uuid(), part_id, bin_id, warehouse_id, facility_id, 'Receipt', 1, 1,
+                    gen_random_uuid(), now()
+                FROM balance),
             link AS (
                 INSERT INTO identity.join_links (tenant_id, id, facility_id, role, code_hash, created_at, expires_at,
                     max_uses, uses, version)
@@ -374,14 +426,16 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
     }
 
     /// <summary>
-    /// Runs the statement with the role of the API and takes it back, so that no attempt meets the record of another one.
+    /// Runs the statement with the role that writes such records and takes it back, so that no attempt meets the record of another one.
     /// The answer is the error of the database and the rule behind it, if there is one.
     /// </summary>
-    private async Task<(string State, string? Rule)?> TryAsync(TestOrganization organization, string statement, Guid target)
+    private async Task<(string State, string? Rule)?> TryAsync(
+        TestOrganization organization, string statement, Guid target, bool isOfWorker = false)
     {
         var person = (Guid)(await organization.ExecuteAsync(
             "SELECT user_id FROM identity.memberships WHERE tenant_id = $1", organization.Id))!;
-        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var connection = await DatabaseFixture.OpenAsync(
+            isOfWorker ? database.WorkerConnection : database.ApiConnection);
         await using var transaction = await connection.BeginTransactionAsync(Token);
         await using (var choose = new NpgsqlCommand(
             "SELECT set_config('app.tenant_id', $1, true), set_config('app.user_id', $2, true)", connection, transaction))
