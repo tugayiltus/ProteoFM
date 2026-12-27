@@ -191,6 +191,8 @@ erDiagram
   org_procedure_versions ||--o{ org_last_controls : ""
   platform_tenants ||--o{ org_last_controls : ""
   org_work_orders ||--o{ org_last_controls : ""
+  org_absences ||--o{ org_leave_requests : ""
+  identity_memberships ||--o{ org_leave_requests : ""
   org_facilities ||--o{ org_location_labels : ""
   org_locations ||--o{ org_location_labels : ""
   org_facilities ||--o{ org_locations : ""
@@ -233,6 +235,7 @@ erDiagram
   org_cleaning_rounds ||--o{ org_notifications : ""
   org_control_plans ||--o{ org_notifications : ""
   org_findings ||--o{ org_notifications : ""
+  org_leave_requests ||--o{ org_notifications : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
   org_assets ||--o{ org_place_centers : ""
@@ -252,6 +255,9 @@ erDiagram
   org_asset_categories ||--o{ org_procedures : ""
   platform_tenants ||--o{ org_procedures : ""
   org_work_types ||--o{ org_procedures : ""
+  org_files ||--o{ org_qualifications : ""
+  identity_memberships ||--o{ org_qualifications : ""
+  org_skills ||--o{ org_qualifications : ""
   org_request_definition_versions ||--o{ org_request_answer_sets : ""
   org_work_orders ||--o{ org_request_answer_sets : ""
   identity_memberships ||--o{ org_request_approval_steps : ""
@@ -269,6 +275,12 @@ erDiagram
   platform_tenants ||--o{ org_request_routings : ""
   org_departments ||--o{ org_service_calls : ""
   org_work_orders ||--o{ org_service_calls : ""
+  identity_memberships ||--o{ org_service_zone_members : ""
+  org_service_zones ||--o{ org_service_zone_members : ""
+  org_facilities ||--o{ org_service_zone_places : ""
+  org_locations ||--o{ org_service_zone_places : ""
+  org_service_zones ||--o{ org_service_zone_places : ""
+  platform_tenants ||--o{ org_service_zones : ""
   org_bookings ||--o{ org_shift_handovers : ""
   identity_memberships ||--o{ org_shift_handovers : ""
   org_work_orders ||--o{ org_shift_handovers : ""
@@ -1605,7 +1617,7 @@ API: read, add, change, delete. Worker: read, change, delete.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure`, `Inspection`, `Logo` or `Answer`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. An answer waits for its request, and becomes a file of it. |
+| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure`, `Inspection`, `Logo`, `Qualification` or `Answer`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. An answer waits for its request, and becomes a file of it. |
 | `asset_id` | uuid | yes | Set exactly when the purpose is `Asset`. |
 | `name` | character varying(205) | no |  |
 | `content_type` | character varying(50) | no |  |
@@ -2105,6 +2117,30 @@ API: read, add, change. Worker: read, add.
 
 `tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
 
+## org.leave_requests
+
+The wish of a person not to work on some days. It holds no reason and no balance, and a waiting one changes nothing in the plan.
+
+API: read, add, change, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `first_day` | date | no |  |
+| `last_day` | date | no | The last day. It belongs to the leave. |
+| `status` | character varying(50) | no |  |
+| `absence_id` | uuid | yes | The absence that the approval made. Set exactly while the leave is approved. |
+| `decided_by` | uuid | yes | The user who decided. It has no foreign key, like in the audit log. |
+| `decided_at` | timestamp with time zone | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, absence_id` refers to `org.absences`.
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
 ## org.location_labels
 
 Printed codes that lead to a location. A code gives no right.
@@ -2444,7 +2480,7 @@ API: read, change. Worker: read, add.
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
 | `user_id` | uuid | no |  |
-| `work_order_id` | uuid | yes | Empty exactly when the event is about a file, a finding, a control or a certificate. |
+| `work_order_id` | uuid | yes | Empty exactly when the event is about a file, a finding, a leave, a control or a certificate. |
 | `kind` | character varying(50) | no | Why the person is told. It decides about the text, the preference and the link. |
 | `event_key` | character varying(200) | no | Names the event. Unique for each person, so a second delivery adds nothing. |
 | `actor_id` | uuid | yes | The user who caused the event. Empty for the system. |
@@ -2455,6 +2491,7 @@ API: read, change. Worker: read, add.
 | `round_id` | uuid | yes |  |
 | `certificate_id` | uuid | yes | Set exactly when the event is about a certificate. |
 | `control_plan_id` | uuid | yes | Set exactly when the event is about a control. |
+| `leave_request_id` | uuid | yes | Set exactly when the event is about a leave. The notification goes with the leave. |
 
 `tenant_id, certificate_id` refers to `org.certificates`.
 
@@ -2463,6 +2500,8 @@ API: read, change. Worker: read, add.
 `tenant_id, control_plan_id` refers to `org.control_plans`.
 
 `tenant_id, finding_id` refers to `org.findings`.
+
+`tenant_id, leave_request_id` refers to `org.leave_requests`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -2610,6 +2649,30 @@ API: read, add, change. Worker: nothing.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.qualifications
+
+The proof that a person has a skill. A renewal is a new row.
+
+API: read, add, change, delete. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `skill_id` | uuid | no |  |
+| `valid_from` | date | no | The first day, in the time zone of the site where the work is. |
+| `valid_until` | date | yes | The last day. Empty when the qualification does not end. |
+| `file_id` | uuid | yes | The document. Empty while nobody has added one. |
+| `created_by` | uuid | no | The user who added it. It has no foreign key, like in the audit log. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, skill_id` refers to `org.skills`.
 
 ## org.request_answer_sets
 
@@ -2819,6 +2882,59 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.service_zone_members
+
+The people who serve a zone.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `service_zone_id` (key) | uuid | no |  |
+| `membership_id` (key) | uuid | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, service_zone_id` refers to `org.service_zones`.
+
+## org.service_zone_places
+
+The sites and locations that belong to a zone.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `service_zone_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `location_id` | uuid | yes | A location, which brings everything below it along. Empty for the whole site. |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id, service_zone_id` refers to `org.service_zones`.
+
+## org.service_zones
+
+A named area. Work inside an active zone goes only to the people of the zone.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `is_active` | boolean | no | A zone out of use limits nobody. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.shift_handovers
 
 Work that went from one shift to another, with the person before and after.
@@ -2903,6 +3019,7 @@ API: read, add, change. Worker: read.
 | `is_active` | boolean | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `needs_qualification` | boolean | no | Set when a person needs a valid row in `org.qualifications` during the whole booking. |
 
 `tenant_id` refers to `platform.tenants`.
 

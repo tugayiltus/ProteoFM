@@ -5716,6 +5716,214 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/workforce/affected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAffectedWork"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/workforce/mine/qualifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListOwnQualifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/workforce/{id}/qualifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListQualifications"];
+        put?: never;
+        post: operations["AddQualification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/workforce/{id}/qualifications/{qualificationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["RemoveQualification"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/workforce/{id}/qualifications/{qualificationId}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SetQualificationDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/service-zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListServiceZones"];
+        put?: never;
+        post: operations["CreateServiceZone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/service-zones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeServiceZone"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/service-zones/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetServiceZoneMembers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/leave-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListLeaveRequests"];
+        put?: never;
+        post: operations["AskForLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/leave-requests/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListOwnLeaveRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/leave-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/leave-requests/{id}/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetLeaveImpact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/leave-requests/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DecideLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-schedule/capacity": {
         parameters: {
             query?: never;
@@ -6422,6 +6630,23 @@ export interface components {
         };
         /** @enum {unknown} */
         ActivitySubject: "WorkOrder" | "Asset";
+        AffectedWork: {
+            work: components["schemas"]["CapacityWork"];
+            /** Format: uuid */
+            assigneeId: string;
+            assigneeName: string;
+            reason: string;
+            /** Format: uuid */
+            bookingId: null | string;
+            /** Format: int32 */
+            bookingVersion: null | number;
+            /** Format: date-time */
+            startsAt: null | string;
+            /** Format: date-time */
+            endsAt: null | string;
+            /** Format: date-time */
+            dueAt: null | string;
+        };
         AnsweredField: {
             /** Format: uuid */
             fieldId: string;
@@ -7479,6 +7704,11 @@ export interface components {
             diagnosis: string;
             reason: string;
             isRequired: boolean;
+        };
+        Deputy: {
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         DirectorySignInRequest: {
             login: string;
@@ -8659,6 +8889,74 @@ export interface components {
             /** Format: uuid */
             leaderId?: null | string;
         };
+        LeaveCancellation: {
+            /** Format: int32 */
+            version: number;
+        };
+        LeaveConflict: {
+            /** Format: uuid */
+            bookingId: null | string;
+            /** Format: int32 */
+            bookingVersion: null | number;
+            /** Format: date-time */
+            startsAt: null | string;
+            /** Format: date-time */
+            endsAt: null | string;
+            /** Format: date-time */
+            dueAt: null | string;
+            work: null | components["schemas"]["CapacityWork"];
+            maintenance: null | components["schemas"]["LeaveMaintenance"];
+            /** Format: uuid */
+            assigneeId: null | string;
+            isCritical: boolean;
+            deputies: components["schemas"]["Deputy"][];
+            /** Format: int32 */
+            deputyCount: number;
+        };
+        LeaveDecision: {
+            /** Format: int32 */
+            version: number;
+            isApproved: boolean;
+        };
+        LeaveImpact: {
+            leave: components["schemas"]["LeaveItem"];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            critical: number;
+            isComplete: boolean;
+            conflicts: components["schemas"]["LeaveConflict"][];
+        };
+        LeaveItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            membershipId: string;
+            name: string;
+            /** Format: date */
+            firstDay: string;
+            /** Format: date */
+            lastDay: string;
+            status: components["schemas"]["LeaveStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        LeaveMaintenance: {
+            /** Format: uuid */
+            planId: string;
+            /** Format: date */
+            periodOn: string;
+            title: string;
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: uuid */
+            facilityId: string;
+        };
+        /** @enum {unknown} */
+        LeaveStatus: "Waiting" | "Approved" | "Rejected" | "Cancelled";
         LinkDirectoryRequest: {
             password: string;
             code: null | string;
@@ -9391,6 +9689,12 @@ export interface components {
             /** Format: int32 */
             maxUses: number;
         };
+        NewLeaveRequest: {
+            /** Format: date */
+            firstDay: string;
+            /** Format: date */
+            lastDay: string;
+        };
         NewLocation: {
             kind: components["schemas"]["LocationKind"];
             /** Format: uuid */
@@ -9455,6 +9759,14 @@ export interface components {
             settings: components["schemas"]["ProviderSettings"];
             secret: null | string;
         };
+        NewQualification: {
+            /** Format: uuid */
+            skillId: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil?: null | string;
+        };
         NewRequest: {
             /** Format: uuid */
             facilityId: string;
@@ -9506,6 +9818,10 @@ export interface components {
             placeNote: null | string;
             point: null | components["schemas"]["MapPoint"];
         };
+        NewServiceZone: {
+            name: string;
+            places: components["schemas"]["ZonePlace"][];
+        };
         NewShift: {
             /** Format: uuid */
             facilityId: string;
@@ -9519,6 +9835,8 @@ export interface components {
         NewSkill: {
             name: string;
             workTypeIds: string[];
+            /** @default false */
+            needsQualification: boolean;
         };
         NewTeam: {
             /** Format: uuid */
@@ -9597,15 +9915,25 @@ export interface components {
             certificateId?: null | string;
             /** Format: uuid */
             cleaningRoundId?: null | string;
+            leave?: null | components["schemas"]["NotifiedLeave"];
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "ControlDue" | "CertificateEnding";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
             overdue: boolean;
             status: boolean;
             email: boolean;
+        };
+        NotifiedLeave: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date */
+            firstDay: string;
+            /** Format: date */
+            lastDay: string;
         };
         /** @enum {unknown} */
         NumberComparison: "Equal" | "Less" | "LessOrEqual" | "Greater" | "GreaterOrEqual";
@@ -9684,6 +10012,11 @@ export interface components {
         };
         PageOfActivityItem: {
             items: components["schemas"]["ActivityItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfAffectedWork: {
+            items: components["schemas"]["AffectedWork"][];
             /** Format: int32 */
             total: number;
         };
@@ -9867,6 +10200,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfLeaveItem: {
+            items: components["schemas"]["LeaveItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfLocationHistoryItem: {
             items: components["schemas"]["LocationHistoryItem"][];
             /** Format: int32 */
@@ -9979,6 +10317,11 @@ export interface components {
         };
         PageOfServiceCallItem: {
             items: components["schemas"]["ServiceCallItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfServiceZoneItem: {
+            items: components["schemas"]["ServiceZoneItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -11113,6 +11456,20 @@ export interface components {
             /** Format: date-time */
             publishedAt: string;
         };
+        QualificationItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            skillId: string;
+            skillName: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: uuid */
+            fileId: null | string;
+            fileName: null | string;
+        };
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
@@ -11474,6 +11831,23 @@ export interface components {
             /** Format: int32 */
             lateMinutes: null | number;
         };
+        ServiceZoneChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+            places: components["schemas"]["ZonePlace"][];
+            isActive: boolean;
+        };
+        ServiceZoneItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            isActive: boolean;
+            places: components["schemas"]["ZonePlace"][];
+            members: components["schemas"]["PersonItem"][];
+            /** Format: int32 */
+            version: number;
+        };
         SetDomainRequest: {
             isDefault: boolean;
         };
@@ -11562,6 +11936,7 @@ export interface components {
             name: string;
             workTypeIds: string[];
             isActive: boolean;
+            needsQualification?: null | boolean;
         };
         SkillItem: {
             /** Format: uuid */
@@ -11571,6 +11946,7 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             version: number;
+            needsQualification: boolean;
         };
         SlaAttainment: {
             /** Format: int32 */
@@ -11747,6 +12123,9 @@ export interface components {
             distanceKilometers: null | number;
             /** Format: int32 */
             positionAgeMinutes: null | number;
+            positionSource: null | components["schemas"]["VisitStep"];
+            /** Format: date-time */
+            positionAt: null | string;
         };
         /** @enum {unknown} */
         VisitClosing: "ByPlanner" | "AccessLost" | null;
@@ -11797,7 +12176,7 @@ export interface components {
         /** @enum {unknown} */
         VisitState: "Planned" | "Arrived" | "Finished" | "Cancelled" | "Closed";
         /** @enum {unknown} */
-        VisitStep: "Arrive" | "Finish";
+        VisitStep: "Arrive" | "Finish" | null;
         /** @enum {unknown} */
         VisitView: "Open" | "Past";
         VisitWork: {
@@ -12154,6 +12533,12 @@ export interface components {
             id: string;
             key: null | string;
             name: null | string;
+        };
+        ZonePlace: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            locationId?: null | string;
         };
     };
     responses: never;
@@ -23159,6 +23544,420 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkforcePerson"];
+                };
+            };
+        };
+    };
+    ListAffectedWork: {
+        parameters: {
+            query: {
+                facilityId: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfAffectedWork"];
+                };
+            };
+        };
+    };
+    ListOwnQualifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationItem"][];
+                };
+            };
+        };
+    };
+    ListQualifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationItem"][];
+                };
+            };
+        };
+    };
+    AddQualification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewQualification"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationItem"][];
+                };
+            };
+        };
+    };
+    RemoveQualification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                qualificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationItem"][];
+                };
+            };
+        };
+    };
+    SetQualificationDocument: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                qualificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationItem"][];
+                };
+            };
+        };
+    };
+    ListServiceZones: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                isActive?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfServiceZoneItem"];
+                };
+            };
+        };
+    };
+    CreateServiceZone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewServiceZone"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceZoneItem"];
+                };
+            };
+        };
+    };
+    ChangeServiceZone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceZoneChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceZoneItem"];
+                };
+            };
+        };
+    };
+    SetServiceZoneMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberSelection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceZoneItem"];
+                };
+            };
+        };
+    };
+    ListLeaveRequests: {
+        parameters: {
+            query: {
+                facilityId: string;
+                status?: components["schemas"]["LeaveStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfLeaveItem"];
+                };
+            };
+        };
+    };
+    AskForLeave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewLeaveRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveItem"];
+                };
+            };
+        };
+    };
+    ListOwnLeaveRequests: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfLeaveItem"];
+                };
+            };
+        };
+    };
+    CancelLeave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveItem"];
+                };
+            };
+        };
+    };
+    GetLeaveImpact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveImpact"];
+                };
+            };
+        };
+    };
+    DecideLeave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveImpact"];
                 };
             };
         };
