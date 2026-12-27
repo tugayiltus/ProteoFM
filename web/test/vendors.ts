@@ -11,7 +11,7 @@ import { PUMP_CHECK } from './workOrders';
 type Schemas = components['schemas'];
 
 const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
-const page = <T>(items: T[], total = items.length) => ({ items, total });
+export const page = <T>(items: T[], total = items.length) => ({ items, total });
 
 export const VENDORS = `/orgs/${NORTH.id}/vendors`;
 export const JOBS_OF_WORK = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/vendor-jobs`;
@@ -140,9 +140,9 @@ export function onVendors(api: FakeApi) {
       [`GET ${VENDORS}/${vendor.id}`]: () => vendor,
       [`GET ${VENDORS}/${vendor.id}/overview`]: () => OVERVIEW,
       [`GET ${VENDORS}/${vendor.id}/jobs`]: () => page(isFirst ? [JOB_LINE] : []),
-      [`GET ${VENDORS}/${vendor.id}/documents`]: () => (isFirst ? [INSURANCE, CERTIFICATE] : []),
-      [`GET ${VENDORS}/${vendor.id}/contracts`]: () => (isFirst ? [YEARLY, OLD_CONTRACT] : []),
-      [`GET ${VENDORS}/${vendor.id}/accesses`]: () => (isFirst ? [LEO, INVITED_PERSON] : []),
+      [`GET ${VENDORS}/${vendor.id}/documents`]: () => page(isFirst ? [INSURANCE, CERTIFICATE] : []),
+      [`GET ${VENDORS}/${vendor.id}/contracts`]: () => page(isFirst ? [YEARLY, OLD_CONTRACT] : []),
+      [`GET ${VENDORS}/${vendor.id}/accesses`]: () => page(isFirst ? [LEO, INVITED_PERSON] : []),
     });
   }
   return api;
