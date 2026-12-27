@@ -56,6 +56,11 @@ export const NEW_INCIDENT: NotificationItem = {
   id: id('f110'), kind: 'IncidentReported', actorName: null, workOrderId: null, incidentId: OPEN_INCIDENT.id, number: null, title: null,
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
+/** About a permit. It leads to its work and names neither the permit nor a person. */
+export const WAITING_PERMIT: NotificationItem = {
+  id: id('f111'), kind: 'WorkPermitSubmitted', actorName: null, workOrderId: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title,
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
 
 export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, email: false };

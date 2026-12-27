@@ -26,6 +26,7 @@ import {
   EnvelopeIcon,
   ExclamationTriangleIcon,
   FingerPrintIcon,
+  FireIcon,
   HandRaisedIcon,
   HomeIcon,
   IdentificationIcon,
@@ -102,6 +103,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
+    groups[0]?.items.push({ href: '/work-permits', text: 'workPermits', icon: FireIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
     groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
     groups[0]?.items.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });
@@ -205,6 +207,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/closure-codes', text: 'closureCodes', icon: CheckBadgeIcon });
     administration.push({ href: '/admin/failure-modes', text: 'failureModes', icon: ExclamationTriangleIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
+    administration.push({ href: '/admin/work-permit-types', text: 'workPermitTypes', icon: FireIcon });
     administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });
   }
 

@@ -70,6 +70,8 @@ const ACTIONS = {
   'work_order.call_taken': 'callTaken', 'work_order.visit_planned': 'visitPlanned',
   'work_order.visit_arrived': 'visitArrived', 'work_order.visit_finished': 'visitFinished',
   'work_order.visit_closed': 'visitClosed',
+  'work_order.permit_stopped': 'permitStopped', 'work_order.permits_required': 'permitsRequired',
+  'work_order.permits_kept': 'permitsKept', 'work_order.permits_lifted': 'permitsLifted',
   'work_order.condition_recorded': 'conditionRecorded', 'work_order.condition_released': 'conditionReleased',
   'work_order.place_checked': 'placeChecked', 'work_order.place_reviewed': 'placeReviewed',
   'work_order.threshold_exceeded': 'thresholdExceeded', 'work_order.field_rules_changed': 'fieldRulesChanged',

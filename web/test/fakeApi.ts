@@ -14,12 +14,16 @@ const API = '/api/v1';
 export const problem = (status: number, code: string, more: object = {}, headers: Record<string, string> = {}) =>
   Response.json({ status, code, ...more }, { status, headers });
 
-/** What a server answers when nobody wrote a field rule, no place has a center and no work needs a last control or support. */
+/** What a server answers when nobody wrote a field rule, no place has a center and no work needs a last control, support or a permit. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/last-controls$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/support-requests$/, []],
+  [
+    /^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/permits$/,
+    { needs: [], lifted: [], permits: [], canRequest: false, canRequire: false, canLift: false },
+  ],
   [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
 ];
 
