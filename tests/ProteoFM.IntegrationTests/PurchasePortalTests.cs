@@ -20,7 +20,7 @@ public sealed class PurchasePortalTests(DatabaseFixture database) : PurchaseTest
 
         await SucceedAsync(MoveOrderAsync(Buyer.Client, order, "send"));
         Assert.Equal(order, IdOf(Assert.Single(ItemsOf(await vendor.ReadAsync(PortalOrders)))));
-        Assert.Equal(WrongStatus, (await AnswerAsync(vendor, order, "Shipped")).Refusal);
+        Assert.Equal(WrongStatus, (await AnswerAsync(vendor, order, "Shipped", Text(Today.AddDays(2)))).Refusal);
         await SucceedAsync(AnswerAsync(vendor, order, "Accepted"));
         await SucceedAsync(AnswerAsync(vendor, order, "Shipped", Text(Today.AddDays(2))));
         await SucceedAsync(ReceiveAsync(order, 4));
@@ -96,7 +96,7 @@ public sealed class PurchasePortalTests(DatabaseFixture database) : PurchaseTest
     {
         var vendor = await OpenPortalAsync(Supplier, "seller", opensOrders: true);
         var order = await SendOrderAsync(LineOf(10));
-        await SucceedAsync(AnswerAsync(vendor, order, "Declined"));
+        await SucceedAsync(AnswerAsync(vendor, order, "Declined", text: "Out of stock."));
         Assert.Equal("Declined", await StateOfAsync(order));
 
         await SucceedAsync(MoveOrderAsync(Buyer.Client, order, "revise"));
@@ -118,8 +118,9 @@ public sealed class PurchasePortalTests(DatabaseFixture database) : PurchaseTest
                 opensOrders,
             }), HttpStatusCode.Created)).Id);
 
-    private async Task<Answer> AnswerAsync(OrganizationClient person, Guid order, string kind, string? expectedOn = null) =>
+    private async Task<Answer> AnswerAsync(
+        OrganizationClient person, Guid order, string kind, string? expectedOn = null, string? text = null) =>
         await person.PostAsync(
             $"{PortalOrders}/{order}/updates",
-            new { version = await VersionOfAsync("purchase_orders", order), kind, expectedOn });
+            new { version = await VersionOfAsync("purchase_orders", order), kind, expectedOn, text });
 }

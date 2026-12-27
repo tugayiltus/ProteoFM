@@ -145,6 +145,8 @@
     "import_vendor_missing": "No hay ningún proveedor activo con este código en el sitio.",
     "import_part_missing": "No hay ninguna pieza activa con este número.",
     "import_wrong_number": "Escriba el número con cifras y un punto, por ejemplo 12.50.",
+    "purchase_more_than_ordered": "Es más de lo que el pedido todavía espera.",
+    "purchase_more_than_received": "Es más de lo que queda de esta recepción.",
     "translation_changed_terms": "Falta aquí un código, un nombre, una unidad o un número, o ha cambiado. Escríbalo exactamente como en el original."
   },
   "nav": {

@@ -50,7 +50,7 @@ test('an order shows its lines, its own codes and its totals to the cent', async
 
 test('a vendor accepts, ships, and ships again after a partial delivery', async () => {
   let now: Order = SENT_ORDER;
-  const server = portal(() => now, { [ANSWER]: ({ body }) => {
+  const server = portal(() => now, { [ANSWER]: (body) => {
     const { kind, text, expectedOn } = body as { kind: 'Accepted' | 'Shipped'; text: string | null; expectedOn: string | null };
     now = {
       ...now, version: now.version + 1, state: kind === 'Accepted' ? 'Accepted' : now.state,
@@ -60,7 +60,8 @@ test('a vendor accepts, ships, and ships again after a partial delivery', async 
   } });
   const app = await openApp(PAGE, server);
   const first = await answerDialog(app);
-  await app.user.type(first.getByLabelText(/^Expected delivery/), '2027-01-04{Enter}');
+  await app.user.type(first.getByLabelText(/^Expected delivery/), '2027-01-04');
+  await app.user.tab();
   await app.user.click(first.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(await screen.findByText(/^Delivery expected on /)).toBeVisible();
@@ -69,12 +70,17 @@ test('a vendor accepts, ships, and ships again after a partial delivery', async 
   now = { ...now, state: 'PartlyReceived', version: 14, lines: now.lines.map((line) => ({ ...line, received: 4 })) };
   const second = await answerDialog(app);
   await app.user.type(second.getByLabelText(/^Message/), 'The rest left today.');
+  // Whoever ships says when it arrives.
+  await app.user.click(second.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(second.getByLabelText(/^Expected delivery/)).toBeInvalid());
+  await app.user.type(second.getByLabelText(/^Expected delivery/), '2027-01-06');
+  await app.user.tab();
   await app.user.click(second.getByRole('button', { name: 'Save' }));
   expect(await screen.findByText('The rest left today.')).toBeVisible();
   expect(screen.getByText('4 pcs received')).toBeVisible();
   expect(server.sent(ANSWER)).toEqual([
     { version: 11, kind: 'Accepted', text: null, expectedOn: '2027-01-04' },
-    { version: 12, kind: 'Shipped', text: 'The rest left today.', expectedOn: null },
+    { version: 12, kind: 'Shipped', text: 'The rest left today.', expectedOn: '2027-01-06' },
   ]);
 });
 

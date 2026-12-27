@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
 import { BOOSTER } from '../../../test/assets';
 import {
   COST_LINES, COST_SUMMARY, COSTS, CRANE, MANAGING_COSTS, onCosts, READING_COSTS, SUMMARY, SUMMARY_WITHOUT_LABOUR,
@@ -32,7 +33,7 @@ const sums = async () => within(await screen.findByRole('table', { name: 'Sums b
 
 /** Fills in a cost of 250 for a crane, which only the kind and the amount can still change. */
 async function describeCrane({ user }: App, dialog: Awaited<ReturnType<typeof dialogOf>>, amount: string) {
-  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Site/ }), SITE.name);
   const kind = dialog.getByRole('combobox', { name: /^Kind of cost/ });
   await user.click(kind);
   await user.click(await listOf(kind).findByRole('option', { name: 'Other cost', hidden: true }));
@@ -175,11 +176,11 @@ test('only an entered line that still counts can be taken back, and only for a r
 });
 
 test('a refusal of the server stays in the dialog', async () => {
-  const app = await openApp('/costs', costs({ [`POST ${COSTS}/${CRANE.id}/reverse`]: () => problem(403, 'permission.denied') }));
+  const app = await openApp('/costs', costs({ [`POST ${COSTS}/${CRANE.id}/reverse`]: () => problem(403, 'auth.forbidden') }));
   await press(app, 'Take back TRY 250.00');
   const dialog = await dialogOf('Take back a cost');
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Paid twice');
   await app.user.click(dialog.getByRole('button', { name: 'Take back a cost' }));
-  expect(await dialog.findByRole('alert')).toBeVisible();
+  await expectAlert('You are not allowed to do this.');
   expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveValue('Paid twice');
 });
