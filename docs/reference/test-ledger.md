@@ -696,6 +696,33 @@ The tests are written and have not run yet.
 | Clearing a person keeps the movements of stock without the name | `PersonalDataTests.ClearingKeepsTheMovementsOfStockWithoutTheName` | Written, not run yet |
 | A store that fails does not hold up the comparison of the others | `FailingRecordTests.AStoreIsComparedBehindStoresThatFail` | Written, not run yet |
 
+## D4, regional planning, qualifications and leave
+
+The state changes to Passed with the first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| D4-T: the nearest technician whose qualification ends before the work is not assigned automatically | `RegionalPlanningTests.WhoseQualificationEndsBeforeTheWorkIsNotAssignedAutomatically`, `RegionalPlanningTests.AQualificationThatEndsBeforeTheNextFreeTimeDoesNotCount`, `FieldDayTests.TheNearestPersonWithoutAValidQualificationIsNotProposed`, `QualificationTests.TheQualificationHasToBeValidForTheWholeBooking` | Written, not run yet |
+| D4-T: a booking of a person who is busy at the same time conflicts | `QualificationTests.APersonWhoIsBusyAtTheSameTimeGetsNoSecondBooking` | Written, not run yet |
+| D4-T: a changed right or leave gives no work to somebody else unseen | `AffectedWorkTests.AChangeLeavesTheWorkWithThePersonAndNamesIt`, `AffectedWorkTests.WorkOfAPersonWithoutTheRightWaitsForThePlanner`, `RegionalPlanningTests.WorkOfAPersonWhoLostTheQualificationIsNotHandedOver` | Written, not run yet |
+| D4-T: the planner gets the list of affected work and can assign it again | `AffectedWorkTests.AChangeLeavesTheWorkWithThePersonAndNamesIt`, `AffectedWorkTests.OnlyAPlannerOfTheSiteReadsTheList`, `leave.test.tsx`, `leave.spec.ts` | Written, not run yet |
+| D4: only the people of a zone get its work | `ServiceZoneTests`, `zones.test.tsx`, `RegionalPlanningTests.TheFreerPersonOfAnotherZoneIsNotChosen`, `RegionalPlanningTests.WorkInAZoneWithoutPeopleStaysAndSaysWhy` | Written, not run yet |
+| D4: a distance names its source and its time | `FieldDayTests.TheDistanceSortsPeopleWhoAreFreeAtTheSameTime`, `calls.test.tsx` | Written, not run yet |
+| D4: the document of a qualification is open to the person and the planners only | `QualificationDocumentTests`, `QualificationTests.ATechnicianReadsOnlyTheOwnQualifications`, `qualifications.test.tsx` | Written, not run yet |
+| A04-T: the leave of the only qualified person shows the critical work | `LeaveRequestTests.WhenTheOnlyQualifiedPersonAsksTheCriticalWorkIsVisible`, `LeaveRequestTests.ADeputyIsFreeQualifiedAndNotAwayAtTheTime`, `leave.test.tsx`, `leave.spec.ts` | Written, not run yet |
+| A04: the look at a leave shows the coming maintenance, without the name of a plan of another site | `LeaveMaintenanceTests` | Written, not run yet |
+| A04: planners hear of a request and the person of the decision, without a reason or the work | `LeaveNotificationTests`, `notifications.test.tsx` | Written, not run yet |
+| A04: another planner decides about the leave of a planner, while there is one | `LeaveRequestTests.APlannerDecidesAboutTheOwnLeaveOnlyWhenNobodyElseCan` | Written, not run yet |
+| A04: a planner cannot go around that with their own absence | `LeaveRequestTests.APlannerWritesTheOwnAbsenceOnlyWhenNobodyElseCan`, `APlannerTakesBackTheOwnApprovedLeaveWithoutAnother`, `leave.test.tsx` | Written, not run yet |
+| A04: a look at a year of many plans is limited and says so | `LeaveMaintenanceTests.ALongLeaveReadsTheMostUrgentAndTheFirstPeriodsAndSaysSo`, `ManyRecordsEndTheLookEarlierAndPromiseNothingWrong`, `leave.test.tsx` | Written, not run yet |
+| A04-T: a waiting leave does not change the shift | `LeaveRequestTests.AWaitingRequestDoesNotChangeTheShift` | Written, not run yet |
+| A04-T: the approval looks at the assigned work again | `LeaveRequestTests.TheApprovalLooksAtTheWorkAgainAndMovesNothing`, `leave.test.tsx`, `leave.spec.ts` | Written, not run yet |
+| A04-T: cancelling gives the time back | `LeaveRequestTests.CancellingGivesTheTimeBack`, `leave.test.tsx` | Written, not run yet |
+| A04: clearing a person removes the leave, the zones and the qualifications | `PersonalDataTests.ClearingForgetsTheLeaveTheZonesAndTheQualifications` | Written, not run yet |
+| D4 with M10: a limit by work type and a zone hold together for a booking and for the candidates | `ServiceZoneTests.ALimitByWorkTypeAndAZoneHoldTogether` | Written |
+| D4 with M10: affected work and deputies follow the type, and a planner reads only the own types | `AffectedWorkTests.ALaterLimitByWorkTypeAffectsOnlyTheWorkOfOtherTypes`, `LeaveRequestTests.ADeputyWithALimitTakesOnlyWorkOfItsTypes` | Written |
+| A04 with M10: work and maintenance outside the limit of the planner are a time without a name | `LeaveRequestTests.APlannerWithALimitReadsOtherWorkAsATimeWithoutAContent`, `LeaveMaintenanceTests.MaintenanceOutsideTheLimitOfThePlannerIsATimeWithoutAName` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -718,7 +745,7 @@ The tests are written and have not run yet.
 | M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Passed |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Passed |
 | M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Tests are written and not run yet |
-| D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |
+| D4 (F2) | Regional planning and skills | D4-T, A04-T | Tests are written and not run yet, see the table of D4 |
 | WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Planned |
 | G6 (F2) | Physical security | G6-T | Planned |
 | G7 (F2) | Work permits | G7-T | Planned |

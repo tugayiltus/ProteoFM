@@ -1,4 +1,3 @@
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -7,11 +6,12 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
+import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
-import { isClockTime, onlyInstantOf } from '../../shell/zonedTime';
+import { onlyInstantOf } from '../../shell/zonedTime';
 import { useOrgId } from '../assets/assets';
 import { numberInput, refused, useWrongEntries } from '../maintenance/schedule';
 import { AssetChoice, type Target } from './AssetChoice';
@@ -83,11 +83,11 @@ export function CalibrationDialog({ target: known, onClose }: { target?: Target 
           <NumberInput {...number('referenceValue')} label={t('checks.referenceValue')} />
           <NumberInput {...number('tolerance')} label={t('checks.tolerance')} description={t('checks.toleranceHelp')} />
           <NumberInput {...number('measuredValue')} label={t('checks.measuredValue')} />
-          <DateTimeInput
+          <DateAndTimeInput
             label={t('checks.measuredAt')}
             description={t('checks.measuredAtHelp', { zone: timeZone })}
-            value={isClockTime(time) ? time : undefined}
-            onChange={(next) => set('measuredAt', next ?? '')}
+            value={time}
+            onChange={(next) => set('measuredAt', next)}
             onEntryErrorChange={wrong.watch('measuredAt')}
             isRequired
             hasClear

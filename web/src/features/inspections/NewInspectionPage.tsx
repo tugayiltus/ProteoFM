@@ -1,5 +1,4 @@
 import { Button } from '@astryxdesign/core/Button';
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
@@ -9,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ApiError } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
+import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -17,7 +17,7 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { isClockTime, onlyInstantOf } from '../../shell/zonedTime';
+import { onlyInstantOf } from '../../shell/zonedTime';
 import { AssetPicker, RecordPicker } from '../assets/RecordPicker';
 import type { Entry } from '../assets/assets';
 import { placesIn, useLocationTree, type LocationItem } from '../locations/locations';
@@ -152,11 +152,11 @@ function NewInspectionForm({ tree, site: firstSite }: { tree: LocationItem[]; si
                   isRequired
                 />
               )}
-              <DateTimeInput
+              <DateAndTimeInput
                 label={t('workOrders.due')}
                 {...(zone && { description: t('workOrders.dueHelp', { zone }) })}
-                value={isClockTime(due) ? due : undefined}
-                onChange={(next) => form.set('dueAt', next ?? '')}
+                value={due}
+                onChange={(next) => form.set('dueAt', next)}
                 onEntryErrorChange={(error) => {
                   isWrongTime.current = error !== null;
                 }}

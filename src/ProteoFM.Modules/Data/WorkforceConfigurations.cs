@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
@@ -49,6 +50,7 @@ internal sealed class AbsenceConfiguration : IEntityTypeConfiguration<Absence>
     {
         builder.ToTable("absences", Schemas.Organization, table =>
             table.HasCheckConstraint("ck_absences_period", "starts_at < ends_at"));
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.HasIndex(row => new { row.TenantId, row.MembershipId, row.EndsAt });
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
@@ -60,6 +62,7 @@ internal sealed class SkillConfiguration : IEntityTypeConfiguration<Skill>
     public void Configure(EntityTypeBuilder<Skill> builder)
     {
         builder.ToTable("skills", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
@@ -75,6 +78,92 @@ internal sealed class WorkforceProfileConfiguration : IEntityTypeConfiguration<W
         builder.HasKey(row => new { row.TenantId, row.MembershipId });
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class QualificationConfiguration : IEntityTypeConfiguration<Qualification>
+{
+    public void Configure(EntityTypeBuilder<Qualification> builder)
+    {
+        builder.ToTable("qualifications", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_qualifications_validity", "valid_from <= valid_until"));
+        builder.HasIndex(row => new { row.TenantId, row.MembershipId, row.SkillId });
+        builder.HasIndex(row => new { row.TenantId, row.FileId }).IsUnique();
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Skill>().WithMany().HasForeignKey(row => new { row.TenantId, row.SkillId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<StoredFile>().WithMany().HasForeignKey(row => new { row.TenantId, row.FileId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ServiceZoneConfiguration : IEntityTypeConfiguration<ServiceZone>
+{
+    public void Configure(EntityTypeBuilder<ServiceZone> builder)
+    {
+        builder.ToTable("service_zones", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ServiceZonePlaceConfiguration : IEntityTypeConfiguration<ServiceZonePlace>
+{
+    public void Configure(EntityTypeBuilder<ServiceZonePlace> builder)
+    {
+        builder.ToTable("service_zone_places", Schemas.Organization);
+        // The whole site is one place, so it also stands only once in a zone.
+        builder.HasIndex(row => new { row.TenantId, row.ServiceZoneId, row.FacilityId, row.LocationId }).IsUnique()
+            .AreNullsDistinct(false);
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.LocationId });
+        builder.HasOne<ServiceZone>().WithMany().HasForeignKey(row => new { row.TenantId, row.ServiceZoneId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Location>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.LocationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ServiceZoneMemberConfiguration : IEntityTypeConfiguration<ServiceZoneMember>
+{
+    public void Configure(EntityTypeBuilder<ServiceZoneMember> builder)
+    {
+        builder.ToTable("service_zone_members", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.ServiceZoneId, row.MembershipId });
+        builder.HasIndex(row => new { row.TenantId, row.MembershipId });
+        builder.HasOne<ServiceZone>().WithMany().HasForeignKey(row => new { row.TenantId, row.ServiceZoneId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class LeaveRequestConfiguration : IEntityTypeConfiguration<LeaveRequest>
+{
+    public void Configure(EntityTypeBuilder<LeaveRequest> builder)
+    {
+        builder.ToTable("leave_requests", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_leave_requests_days", "first_day <= last_day");
+            table.HasCheckConstraint(
+                "ck_leave_requests_absence", "(status = 'Approved') = (absence_id IS NOT NULL)");
+        });
+        builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.HasIndex(row => new { row.TenantId, row.MembershipId, row.FirstDay });
+        builder.HasIndex(row => new { row.TenantId, row.AbsenceId }).IsUnique();
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Absence>().WithMany().HasForeignKey(row => new { row.TenantId, row.AbsenceId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

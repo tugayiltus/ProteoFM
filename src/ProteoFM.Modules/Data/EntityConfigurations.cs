@@ -28,6 +28,7 @@ using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.Data;
 
@@ -1300,10 +1301,11 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
     {
         builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
             "ck_notifications_subject",
-            "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id, "
+            "num_nonnulls(work_order_id, file_id, finding_id, leave_request_id, round_id, control_plan_id, certificate_id, "
             + "proposal_id) = 1 "
             + "AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
             + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) "
+            + "AND (kind LIKE 'Leave%') = (leave_request_id IS NOT NULL) "
             + "AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) "
             + "AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) "
             + "AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL) "
@@ -1319,6 +1321,10 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
         builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FindingId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<LeaveRequest>().WithMany().HasForeignKey(row => new { row.TenantId, row.LeaveRequestId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            // Whoever clears the data of a person cannot reach the notifications of other people.
+            .IsRequired(false).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<CleaningRound>().WithMany().HasForeignKey(row => new { row.TenantId, row.RoundId })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<ControlPlan>().WithMany().HasForeignKey(row => new { row.TenantId, row.ControlPlanId })

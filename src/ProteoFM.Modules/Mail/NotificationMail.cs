@@ -1,15 +1,18 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Mail;
 
 /// <summary>Sends a notification by mail, if its person may still see the work and still wants mail.</summary>
 public sealed class NotificationMail(
-    ProteoDbContext context, NotificationAccess access, SmtpMailSender sender, IOptions<MailOptions> options)
+    ProteoDbContext context, NotificationAccess access, PersonDirectory people, SmtpMailSender sender,
+    IOptions<MailOptions> options)
     : IOutboxConsumer
 {
     public string Name => "notification-mail";
@@ -26,9 +29,23 @@ public sealed class NotificationMail(
         var person = await context.MemberProfiles.Where(profile => profile.UserId == row.UserId)
             .Select(profile => new { profile.Email, profile.Locale }).SingleOrDefaultAsync(cancellationToken);
         if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind)
-            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.ControlPlanId,
-                row.CertificateId, row.RoundId, row.ProposalId, row.Kind, cancellationToken))
+            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.LeaveRequestId,
+                row.ControlPlanId, row.CertificateId, row.RoundId, row.ProposalId, row.Kind, cancellationToken))
         {
+            return;
+        }
+
+        if (row.LeaveRequestId is { } leaveId)
+        {
+            var leave = await context.LeaveRequests.AsNoTracking().SingleAsync(one => one.Id == leaveId, cancellationToken);
+            var days = string.Create(
+                CultureInfo.InvariantCulture, $"{leave.FirstDay:yyyy-MM-dd} – {leave.LastDay:yyyy-MM-dd}");
+            var name = row.Kind is NotificationKind.LeaveRequested
+                ? (await people.ReadAsync([leave.MembershipId], cancellationToken))[0].Name
+                : null;
+            await SendWithoutNumberAsync(
+                message, address, person.Locale, row.Kind, name is null ? days : $"{name}, {days}",
+                options.Value.CreateLeaveLink(isOwn: name is null), cancellationToken);
             return;
         }
 
@@ -110,7 +127,7 @@ public sealed class NotificationMail(
             options.Value.CreateNotificationsLink());
     }
 
-    /// <summary>For a file, a finding, a round, a control or low stock, which have no number.</summary>
+    /// <summary>For a file, a finding, a round, a control, a leave or low stock, which have no number.</summary>
     private async Task SendWithoutNumberAsync(
         OutboxMessage message, string address, string? locale, NotificationKind kind, string name,
         string link, CancellationToken cancellationToken)

@@ -28,6 +28,9 @@ public enum FilePurpose
 
     /// <summary>A photo that tells a part apart from similar ones.</summary>
     Part,
+
+    /// <summary>Proves the skill of a person. Which one stands in <see cref="Workforce.Qualification"/>.</summary>
+    Qualification,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>

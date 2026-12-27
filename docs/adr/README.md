@@ -64,3 +64,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0058](0058-a-measurement-outside-its-limits-becomes-a-finding.md) | A measurement outside its limits becomes a finding | accepted | 2026-12-27 |
 | [0059](0059-ledger-of-stock.md) | Ledger of stock | accepted | 2026-12-27 |
 | [0060](0060-a-result-shows-three-values-and-a-held-batch-waits-for-a-decision.md) | A result shows three separate values, and a held batch waits for a decision of its own | accepted | 2026-12-27 |
+| [0061](0061-zones-and-valid-qualifications-limit-candidates-and-leave-moves-no-work.md) | Zones and valid qualifications limit the candidates, and leave moves no work | accepted | 2026-12-27 |

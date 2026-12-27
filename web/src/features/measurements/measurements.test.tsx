@@ -12,6 +12,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 import { NIGHT, TEAMS } from '../../../test/teams';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { INSPECTION, WORK_TYPES } from '../../../test/workCatalog';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -241,6 +242,16 @@ test('new limits begin with those of now, and are sent as a new version', async 
   ]);
 });
 
+test('new limits are not sent while the time of their start cannot be read', async () => {
+  const server = measurements();
+  const app = await openApp(pageOf(COLD_STORE), server);
+  await press(app, 'Set new limits');
+  await enterNoTime(app.user, screen.getByRole('textbox', { name: /^Valid from/ }));
+  await save(app);
+  await expectUnreadRefused();
+  expect(server.sent(`POST ${ONE}/limits`)).toEqual([]);
+});
+
 test('a limit on one side asks for one value, and an alarm without work needs no subject', async () => {
   const route = `POST ${MEASUREMENTS}/${PRESSURE.measurement.id}/limits`;
   const server = measurements({ [route]: () => PRESSURE });
@@ -307,6 +318,15 @@ test('an edited measurement keeps its device and the time that nobody changed, a
 
   await press(app, 'Load the current version');
   await waitFor(() => expect(screen.getByRole('spinbutton', { name: /^Time between readings/ })).toHaveValue('7'));
+});
+
+test('a measurement is not saved while the time of the next reading cannot be read', async () => {
+  const server = measurements();
+  const app = await openApp(`${pageOf(COLD_STORE)}/edit`, server);
+  await enterNoTime(app.user, await screen.findByRole('textbox', { name: /^Next reading/ }));
+  await press(app, 'Save');
+  await expectUnreadRefused();
+  expect(server.sent(`PUT ${ONE}`)).toEqual([]);
 });
 
 test('a measurement out of use shows its history but takes no reading and no limits', async () => {

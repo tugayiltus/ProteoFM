@@ -8,6 +8,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CAN, ECE } from '../../../test/workOrders';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -101,6 +102,17 @@ test('a technician begins an inspection for themself, without the library and wi
     facilityId: SITE.id, locationId: null, assetId: null, procedure: { procedureId: PUMP_ROUND.id, number: 2 }, dueAt: null,
   }]);
   expect(api.asked(`GET ${PROCEDURES}`)).toEqual([]);
+});
+
+test('an inspection is not created while its due time cannot be read', async () => {
+  const api = server();
+  const { user } = await openApp(`/inspections/new?site=${SITE.id}`, api);
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Procedure/ }), 'PMP-1 Pump round');
+  await chooseEntry(user, screen.getByRole('combobox', { name: /^Filled in by/ }), ECE.name);
+  await enterNoTime(user, screen.getByRole('textbox', { name: /^Due/ }));
+  await user.click(screen.getByRole('button', { name: 'Create the inspection' }));
+  await expectUnreadRefused();
+  expect(api.sent(CREATE)).toEqual([]);
 });
 
 test('a row names the person and leads to the inspection', async () => {

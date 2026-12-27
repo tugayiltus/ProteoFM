@@ -97,6 +97,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.inspection_rounds.created_by", // History.
         "org.inspections.created_by", // History.
         "org.inspections.handed_in_by", // History.
+        "org.leave_requests.decided_by", // History.
         "org.maintenance_moves.moved_by", // History.
         "org.maintenance_plan_revisions.created_by", // History.
         "org.maintenance_plan_revisions.published_by", // History.
@@ -119,6 +120,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.place_checks.condition_id", // Stands inside the version of the rules. It is only compared.
         "org.place_checks.reviewed_by", // History.
         "org.place_checks.target_id", // An asset or a location that may be gone. It is only compared.
+        "org.qualifications.created_by", // History.
         "org.quality_hold_decisions.decided_by", // History. Only the name is shown.
         "org.quality_hold_isolations.confirmed_by", // The same.
         "org.request_definitions.department_ids", // Checked when they are written, and only compared after that.

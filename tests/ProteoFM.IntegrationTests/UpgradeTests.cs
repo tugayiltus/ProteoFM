@@ -860,6 +860,40 @@ public sealed class UpgradeTests(DatabaseFixture database)
         await context.Database.MigrateAsync("Operations", Token);
     }
 
+    [Fact]
+    public async Task TheRegionalPlanningMigrationTakesItsNotificationsAwayAndRunsAgain()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Parts", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        var before = await DescribeAsync(connection);
+        await context.Database.MigrateAsync("RegionalPlanning", Token);
+        var after = await DescribeAsync(connection);
+        // Only the kinds matter here, so the work and the leave that they name are left out.
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.notifications (tenant_id, id, user_id, work_order_id, leave_request_id, kind, event_key,
+                created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), NULL, 'Assigned', 'E',
+                now()),
+                (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), NULL, gen_random_uuid(), 'LeaveRequested', 'L',
+                now())
+            """);
+
+        await context.Database.MigrateAsync("Parts", Token);
+
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.notifications WHERE kind = 'Assigned'"));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.notifications"));
+        await ExecuteAsync(connection, "DELETE FROM org.notifications");
+        await context.Database.MigrateAsync("RegionalPlanning", Token);
+        Assert.NotEqual(before, after);
+        Assert.Equal(after, await DescribeAsync(connection));
+    }
+
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {

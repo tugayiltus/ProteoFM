@@ -566,8 +566,28 @@ internal static class IsolationSeed
             INSERT INTO org.absences (tenant_id, id, membership_id, starts_at, ends_at, created_at)
             VALUES ($1, gen_random_uuid(), {Member}, '2099-02-01Z', '2099-02-02Z', now())),
         skill AS (
-            INSERT INTO org.skills (tenant_id, id, name, work_type_ids, is_active, created_at, version)
-            VALUES ($1, gen_random_uuid(), 'K', ARRAY[]::uuid[], true, now(), 1) RETURNING id),
+            INSERT INTO org.skills (tenant_id, id, name, work_type_ids, needs_qualification, is_active, created_at,
+                version)
+            VALUES ($1, gen_random_uuid(), 'K', ARRAY[]::uuid[], true, true, now(), 1) RETURNING id),
+        qualification AS (
+            INSERT INTO org.qualifications (tenant_id, id, membership_id, skill_id, valid_from, created_by, created_at)
+            SELECT $1, gen_random_uuid(), {Member}, id, '2026-01-01', gen_random_uuid(), now() FROM skill),
+        leave_request AS (
+            INSERT INTO org.leave_requests (tenant_id, id, membership_id, first_day, last_day, status, created_at, version)
+            VALUES ($1, gen_random_uuid(), {Member}, '2099-02-01', '2099-02-02', 'Waiting', now(), 1)
+            RETURNING id),
+        leave_notification AS (
+            INSERT INTO org.notifications (tenant_id, id, user_id, leave_request_id, kind, event_key, created_at)
+            SELECT $1, gen_random_uuid(), {Person}, id, 'LeaveRequested', 'L', now() FROM leave_request),
+        zone AS (
+            INSERT INTO org.service_zones (tenant_id, id, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'Z', true, now(), 1) RETURNING id),
+        zone_place AS (
+            INSERT INTO org.service_zone_places (tenant_id, id, service_zone_id, facility_id)
+            SELECT $1, gen_random_uuid(), id, {Site} FROM zone),
+        zone_member AS (
+            INSERT INTO org.service_zone_members (tenant_id, service_zone_id, membership_id)
+            SELECT $1, id, {Member} FROM zone),
         profile AS (
             INSERT INTO org.workforce_profiles (tenant_id, membership_id, skill_ids, work_type_ids, version)
             SELECT $1, {Member}, ARRAY[id], ARRAY[]::uuid[], 1 FROM skill),

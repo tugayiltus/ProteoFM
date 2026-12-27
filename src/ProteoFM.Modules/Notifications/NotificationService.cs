@@ -4,8 +4,10 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
+using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.Notifications;
 
@@ -18,6 +20,7 @@ namespace ProteoFM.Modules.Notifications;
 /// </param>
 /// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
 /// <param name="Title">The title of the work, the finding, the control or the certificate, the name of the zone of a round, the name of the part, or the name of a refused file as long as its record exists.</param>
+/// <param name="Leave">The leave, when the notification is about one that the person may see. The title is empty then.</param>
 /// <param name="FindingId">The finding, when the notification is about one that the person may see.</param>
 /// <param name="ControlPlanId">The same for a control plan.</param>
 /// <param name="CertificateId">The same for a certificate.</param>
@@ -26,7 +29,12 @@ namespace ProteoFM.Modules.Notifications;
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
     DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ControlPlanId = null,
-    Guid? CertificateId = null, Guid? CleaningRoundId = null, Guid? ProposalId = null);
+    Guid? CertificateId = null, Guid? CleaningRoundId = null, Guid? ProposalId = null,
+    NotifiedLeave? Leave = null);
+
+/// <param name="Name">Who asked for the leave.</param>
+/// <param name="LastDay">Belongs to the leave.</param>
+public sealed record NotifiedLeave(Guid Id, string Name, DateOnly FirstDay, DateOnly LastDay);
 
 public sealed record UnreadCount(int Count);
 
@@ -34,7 +42,7 @@ public sealed record UnreadCount(int Count);
 public sealed class NotificationService(
     ProteoDbContext context, OrganizationAccess organization, WorkOrderReader workOrders, NotificationAccess access,
     FindingReader findings, ControlPlanReader reminders, CertificateReader papers, InspectionRoundReader rounds,
-    TimeProvider clock)
+    PersonDirectory people, TimeProvider clock)
 {
     /// <summary>The latest first.</summary>
     public Task<Page<NotificationItem>> ListAsync(
@@ -140,6 +148,8 @@ public sealed class NotificationService(
             ? []
             : await findings.Visible(grants, userId).Where(row => findingIds.Contains(row.Id))
                 .ToDictionaryAsync(row => row.Id, row => row.Title, cancellationToken);
+        var leaves = await ReadLeavesAsync(
+            [.. rows.Select(row => row.LeaveRequestId).OfType<Guid>().Distinct()], grants, userId, cancellationToken);
         var planIds = rows.Select(row => row.ControlPlanId).ToList();
         var assetScope = AccessRules.ScopeOf(grants, Permission.ViewAssets);
         var controls = assetScope is null
@@ -185,13 +195,37 @@ public sealed class NotificationService(
                     : proposalId is { } shown ? proposals[shown] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
-                var actor = (subject is not null || findingId is not null || roundId is not null) && !isForRequester && row.ActorId is { } actorId
+                var leave = row.LeaveRequestId is { } leaveId ? leaves.GetValueOrDefault(leaveId) : null;
+                var actor = (subject is not null || findingId is not null || roundId is not null || leave is not null)
+                    && !isForRequester && row.ActorId is { } actorId
                     ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
-                    findingId, controlPlanId, certificateId, roundId, proposalId);
+                    findingId, controlPlanId, certificateId, roundId, proposalId, leave);
             }),
         ];
+    }
+
+    /// <summary>The own leaves, and those of the technicians whom the person plans.</summary>
+    private async Task<Dictionary<Guid, NotifiedLeave>> ReadLeavesAsync(
+        List<Guid> ids, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = context.LeaveRequests.AsNoTracking().Where(row => ids.Contains(row.Id));
+        var own = context.Memberships.Where(member => member.UserId == userId);
+        var seen = AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is { } scope
+            ? own.Select(member => member.Id)
+                .Union(WorkforceService.TechniciansIn(context, scope).Select(member => member.Id))
+            : own.Select(member => member.Id);
+        var found = await rows.Where(row => seen.Contains(row.MembershipId)).ToListAsync(cancellationToken);
+        var names = (await people.ReadAsync([.. found.Select(row => row.MembershipId).Distinct()], cancellationToken))
+            .ToDictionary(row => row.Id, row => row.Name);
+        return found.ToDictionary(
+            row => row.Id, row => new NotifiedLeave(row.Id, names[row.MembershipId], row.FirstDay, row.LastDay));
     }
 
     /// <summary>The names of the parts, for the proposals of the facilities whose stock the person sees.</summary>

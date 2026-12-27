@@ -8,7 +8,7 @@ namespace ProteoFM.Modules.Notifications;
 internal sealed record NotificationMailRequest(int Schema, Guid NotificationId);
 
 /// <summary>
-/// Turns an event into one notification for each person who may still see the work or the finding, or added the file, and wants to know. The mail is an
+/// Turns an event into one notification for each person who may still see the work, the finding or the leave, or added the file, and wants to know. The mail is an
 /// event of its own, so a mail server that is down does not hold back the notification.
 /// </summary>
 public sealed class NotificationDelivery(
@@ -43,8 +43,8 @@ public sealed class NotificationDelivery(
             var preferences = await access.PreferencesOfAsync(user, cancellationToken);
             foreach (var kind in reasons.Where(preferences.Allows))
             {
-                if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, request.ControlPlanId,
-                    request.CertificateId, request.RoundId, request.ProposalId, kind, cancellationToken))
+                if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, request.LeaveRequestId,
+                    request.ControlPlanId, request.CertificateId, request.RoundId, request.ProposalId, kind, cancellationToken))
                 {
                     Add(message, request, user, kind, preferences.Email);
                     break;
@@ -87,6 +87,7 @@ public sealed class NotificationDelivery(
             WorkOrderId = request.WorkOrderId,
             FileId = request.FileId,
             FindingId = request.FindingId,
+            LeaveRequestId = request.LeaveRequestId,
             ControlPlanId = request.ControlPlanId,
             CertificateId = request.CertificateId,
             RoundId = request.RoundId,

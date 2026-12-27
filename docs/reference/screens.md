@@ -1346,10 +1346,23 @@ connection shows.
 
 - **People:** who can do work at the site, with skills, types of work and absences. An absence is removed after a question.
 - **Shifts:** start, end, days and members. A shift that ends before it starts goes on after midnight, and the page says so.
-- **Skills:** count in all sites and name the types of work that need them.
+- **Qualifications:** in the menu of a person: what the person has proof of, from which day to which, with one document.
+  A renewal is a new entry. A day that cannot be read is refused, so it never counts as "no end".
+- **Skills:** count in all sites and name the types of work that need them. A skill can need a qualification.
+- **Service zones:** sites and places with their people. A place of another site is added after that site was chosen above the
+  list. A zone that reaches into a site that the person does not plan is only shown.
+- **Leave:** the requests of the site. The look at one shows the planned work and maintenance of these days, the critical work,
+  and who could do it instead. The page says when this list is not complete. After an approval the dialog stays open, so that the
+  work can be assigned again.
+- **Affected work:** planned work whose person cannot do it any more, with the reason. Nothing changes hands by itself: the
+  button opens the dialog for a person and a time.
 - **Automatic assignment:** off, proposal or automatic, for each site. What a person assigned by hand stays.
-- **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`.
-- **Tests:** `workforce.test.tsx`, `screens.spec.ts`.
+- **My leave and qualifications:** the person asks for days, sees the decision and cancels. The page asks for no reason. Only a
+  technician can ask, and the server refuses everybody else.
+- **Own absence:** when another planner has to decide, the refusal links to the own leave.
+- **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`. The own part needs only `ViewWorkOrders`, and who plans
+  nothing sees nothing else.
+- **Tests:** `workforce.test.tsx`, `zones.test.tsx`, `qualifications.test.tsx`, `leave.test.tsx`, `leave.spec.ts`, `screens.spec.ts`.
 
 ## `/cleaning/rounds` Cleaning rounds
 

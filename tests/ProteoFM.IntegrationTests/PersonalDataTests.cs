@@ -413,6 +413,54 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
     }
 
     [Fact]
+    public async Task ClearingForgetsTheLeaveTheZonesAndTheQualifications()
+    {
+        var member = await leftAdmin.MemberAsync(email);
+        await left.ExecuteAsync(
+            "WITH absence AS (INSERT INTO org.absences (tenant_id, id, membership_id, starts_at, ends_at, created_at) "
+            + "VALUES ($1, gen_random_uuid(), $2, now(), now() + interval '1 day', now()) RETURNING id), "
+            + "zone AS (INSERT INTO org.service_zones (tenant_id, id, name, is_active, created_at, version) "
+            + "VALUES ($1, gen_random_uuid(), 'East', true, now(), 1) RETURNING id), "
+            + "zone_member AS (INSERT INTO org.service_zone_members (tenant_id, service_zone_id, membership_id) "
+            + "SELECT $1, id, $2 FROM zone), "
+            + "skill AS (INSERT INTO org.skills (tenant_id, id, name, work_type_ids, needs_qualification, is_active, "
+            + "created_at, version) VALUES ($1, gen_random_uuid(), 'K', '{}', true, true, now(), 1) RETURNING id), "
+            + "file AS (INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at) "
+            + "VALUES ($1, gen_random_uuid(), 'Qualification', 'proof.pdf', 'application/pdf', 1, gen_random_uuid(), "
+            + "now()) RETURNING id), "
+            + "qualification AS (INSERT INTO org.qualifications (tenant_id, id, membership_id, skill_id, valid_from, "
+            + "file_id, created_by, created_at) SELECT $1, gen_random_uuid(), $2, skill.id, current_date, file.id, "
+            + "gen_random_uuid(), now() FROM skill, file) "
+            + "INSERT INTO org.leave_requests (tenant_id, id, membership_id, first_day, last_day, status, absence_id, "
+            + "created_at, version) SELECT $1, gen_random_uuid(), $2, current_date, current_date, 'Approved', id, now(), 1 "
+            + "FROM absence",
+            left.Id, member);
+        // A notification of somebody else about the leave does not stand in the way.
+        await left.ExecuteAsync(
+            "INSERT INTO org.notifications (tenant_id, id, user_id, leave_request_id, kind, event_key, created_at) "
+            + "SELECT $1, gen_random_uuid(), gen_random_uuid(), id, 'LeaveRequested', 'L', now() "
+            + "FROM org.leave_requests WHERE tenant_id = $1",
+            left.Id);
+        var person = await OpenAsync(left, email);
+        var request = await AskAsync(person);
+        await SendAsync(person, Leave, Proof);
+
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(leftAdmin, request.Id, "approve", 1)).Status);
+
+        foreach (var table in new[] { "service_zone_members", "leave_requests", "absences", "qualifications" })
+        {
+            Assert.Equal(0L, await left.ExecuteAsync(
+                $"SELECT count(*) FROM org.{table} WHERE tenant_id = $1", left.Id));
+        }
+
+        // The document goes too, first the record and then the content.
+        Assert.Equal(0L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.files WHERE tenant_id = $1 AND purpose = 'Qualification'", left.Id));
+        Assert.Equal(1L, await left.ExecuteAsync(
+            "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND type = 'file.deleted'", left.Id));
+    }
+
+    [Fact]
     public async Task ClearingTakesThePersonOutOfCallsAndForgetsWhereTheyWere()
     {
         const string Phone = "+12025550143";

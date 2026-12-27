@@ -150,6 +150,16 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkforceProfile> WorkforceProfiles => Set<WorkforceProfile>();
 
+    public DbSet<Qualification> Qualifications => Set<Qualification>();
+
+    public DbSet<ServiceZone> ServiceZones => Set<ServiceZone>();
+
+    public DbSet<ServiceZonePlace> ServiceZonePlaces => Set<ServiceZonePlace>();
+
+    public DbSet<ServiceZoneMember> ServiceZoneMembers => Set<ServiceZoneMember>();
+
+    public DbSet<LeaveRequest> LeaveRequests => Set<LeaveRequest>();
+
     public DbSet<Booking> Bookings => Set<Booking>();
 
     public DbSet<ShiftHandover> ShiftHandovers => Set<ShiftHandover>();
@@ -450,6 +460,11 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Absence>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Skill>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkforceProfile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Qualification>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ServiceZone>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ServiceZonePlace>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ServiceZoneMember>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<LeaveRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Booking>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ShiftHandover>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssignmentPolicy>().HasQueryFilter(row => row.TenantId == TenantId);

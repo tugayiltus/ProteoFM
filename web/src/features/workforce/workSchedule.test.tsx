@@ -9,6 +9,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { listOf } from '../../../test/queries';
 import { NIGHT, TEAMS } from '../../../test/teams';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, ECE } from '../../../test/workOrders';
 import {
@@ -164,6 +165,30 @@ test('the keyboard moves work to another person and date and shows the load befo
   expect(screen.getByText('Check the pump was moved.')).toBeInTheDocument();
 });
 
+test('work is not moved while its length is no number, and the length before it is not sent', async () => {
+  const server = schedule({ [MOVE]: () => PUMP_BOOKING });
+  const app = await openApp(WEEK, server);
+  await board();
+  await choose(app.user, 'Check the pump', 'Move');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Move' }));
+  await app.user.type(dialog.getByLabelText(/^Length/), 'many');
+  await app.user.click(dialog.getByRole('button', { name: 'Move' }));
+  await waitFor(() => expect(dialog.getByLabelText(/^Length/)).toBeInvalid());
+  expect(server.sent(MOVE)).toEqual([]);
+});
+
+test('work is not moved while its start cannot be read, and the start before it is not sent', async () => {
+  const server = schedule();
+  const app = await openApp(WEEK, server);
+  await board();
+  await choose(app.user, 'Check the pump', 'Move');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Move' }));
+  await enterNoTime(app.user, dialog.getByRole('textbox', { name: /^Start/ }));
+  await app.user.click(dialog.getByRole('button', { name: 'Move' }));
+  await expectUnreadRefused();
+  expect(server.sent(MOVE)).toEqual([]);
+});
+
 test('a refused time is told before anybody saves', async () => {
   const app = await openApp(WEEK, schedule({ [`POST ${BOOKINGS}/preview`]: { ...PREVIEW, refusal: 'schedule.overlap' } }));
   await board();
@@ -302,6 +327,19 @@ test('a handover needs a reason and shows the earlier ones', async () => {
   expect(server.sent(route)[0]).toMatchObject({
     version: 7, membershipId: CAN.id, minutes: 45, teamId: null, reason: 'My shift ends.', note: 'The key is in the office.',
   });
+});
+
+test('work is not handed over while its start cannot be read', async () => {
+  const server = schedule();
+  const app = await openApp(WEEK, server);
+  await board();
+  await choose(app.user, 'Check the pump', 'Hand over');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Hand over' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'My shift ends.');
+  await enterNoTime(app.user, dialog.getByRole('textbox', { name: /^Start/ }));
+  await app.user.click(dialog.getByRole('button', { name: 'Hand over' }));
+  await expectUnreadRefused();
+  expect(server.sent(`POST ${BOOKINGS}/${PUMP_BOOKING.id}/handover`)).toEqual([]);
 });
 
 test('work can be taken out of the schedule', async () => {

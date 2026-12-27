@@ -11,7 +11,7 @@ function LastPlace({ position, timeZone }: { position: FieldPerson['lastPosition
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   const { span, point, meters } = useMeasures();
-  if (!position) {
+  if (!position?.step) {
     return <Text color="secondary">{t('fieldService.noPosition')}</Text>;
   }
 

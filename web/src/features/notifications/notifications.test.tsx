@@ -4,8 +4,8 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
-  APPROVED, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, HIDDEN, LATE_CLEANING, LATE_CORRECTION, LOW_STOCK, NOTIFICATIONS,
-  PREFERENCES, REFUSED_FILE,
+  APPROVED, ASKED_LEAVE, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, GRANTED_LEAVE, HIDDEN, LATE_CLEANING, LATE_CORRECTION,
+  LOW_STOCK, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
 } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
@@ -59,6 +59,16 @@ test('a late cleaning round leads to that round', async () => {
 
   const late = await row('A cleaning round is late');
   expect(late.getByRole('link', { name: 'Laboratory cleaning' })).toHaveAttribute('href', `/cleaning/rounds/${LATE_CLEANING.cleaningRoundId}`);
+});
+
+test('a leave leads the planner to the requests and the person who asked to the own ones', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [ASKED_LEAVE, GRANTED_LEAVE], total: 2 } }));
+
+  const days = 'Jan 20, 2027 to Jan 22, 2027';
+  const asked = await row('Somebody asks for leave');
+  expect(asked.getByRole('link', { name: days })).toHaveAttribute('href', '/workforce?tab=leave');
+  const granted = await row('Your leave was approved');
+  expect(granted.getByRole('link', { name: days })).toHaveAttribute('href', '/workforce?tab=own');
 });
 
 test('low stock leads to the proposed order', async () => {
