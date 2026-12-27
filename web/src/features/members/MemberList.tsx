@@ -80,7 +80,7 @@ export function MemberList({ label, renderActions }: { label: string; renderActi
             key: 'grants',
             header: t('members.roles'),
             width: proportional(2, { minWidth: ROLES_WIDTH }),
-            renderCell: ({ grants }) => <RoleLines grants={grants} siteName={siteName} />,
+            renderCell: ({ grants, ownRoles }) => <RoleLines grants={grants} ownRoles={ownRoles ?? []} siteName={siteName} />,
           },
           {
             key: 'actions',

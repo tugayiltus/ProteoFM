@@ -7,6 +7,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 
 export type MemberItem = components['schemas']['MemberItem'];
 export type Grant = components['schemas']['Grant'];
+export type OwnRole = components['schemas']['OwnRoleGrant'];
 export type Role = components['schemas']['Role'];
 export type SiteRole = Exclude<Role, 'OrgAdmin'>;
 
