@@ -576,6 +576,14 @@ connection shows.
 - **Refused:** a draft with faults. The page leads to the editor.
 - **Tests:** `procedurePreview.test.tsx`, `stepContents.test.tsx`, `procedures.spec.ts`.
 
+## `/procedures/:id/hold-rule` Hold batches back
+
+- **Who:** `ManageCategories` for the whole organization. The page of a published procedure leads there.
+- **Fields:** when an inspection holds a batch back, the question that names the batch, the question that names the product, and
+  the title of the isolation work. Only text and barcode questions of the published version can be chosen.
+- A question that a newer version does not have any more has to be chosen again. Without such a question the page says what to do.
+- When two people change the rule, the second one loads the current version. **Tests:** `quality.test.tsx`, `screens.spec.ts`.
+
 ## `/ready-forms`
 
 - **Who:** as `/procedures`.
@@ -727,6 +735,15 @@ connection shows.
 - The key stands behind the `#`. The number of the work order opens nothing.
 - **Refused:** an unknown key. **Tests:** `guestRequest.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestRequestTests`.
 
+## `/guest/results` Result of an inspection for a recipient
+
+- **Who:** everybody who holds the address of a link from the result page. **API:** `POST /guest/results/open` and `/print`.
+- Shows the same three values, gaps, findings and answers as `/inspections/:id/result`, in the zone of the site. No internal
+  instruction and no picture stands on the page: the PDF has the pictures and the signatures, in a language that is chosen.
+- The code stands behind the `#`, so no address of a request holds it. The page is read once, because every reading is recorded.
+- **Refused:** an unknown, ended or withdrawn link, always with the same sentence. An address without its code asks nothing.
+- **Tests:** `results.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `ResultLinkTests`.
+
 ## `/join` and `/join/request` Ask to join
 
 - **Who:** everybody who holds the link. **API:** `POST /join/preview`, `POST /join/account`, `POST /join/request`.
@@ -818,6 +835,31 @@ connection shows.
 - A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
 - **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
   `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
+
+## `/inspections/:id/result` Result of an inspection
+
+- **Who:** everybody who may open the inspection. The way there stands on `/inspections/:id` once the form is handed in.
+- **Three values that stand apart:** how many of the questions that apply have an answer, the conformity score, and whether a
+  critical item failed. A full form never hides a critical failure.
+- **Gaps:** every question without an answer with its reason, also the optional ones, and the questions that do not apply with the
+  reason of the person. An entry leads to its question.
+- **Also here:** work, place, asset, responsible people, times, duration, what was done, findings with their corrections and
+  corrective work, the answers with files and signatures, and the PDF.
+- **Links for recipients:** with `ManageWorkOrders` at the site. Name, email address and 1 to 90 days. The address is shown once,
+  and the application sends no message. The list shows every opening, and a link can be withdrawn at any time.
+- A notice says that the page decides nothing about the safety of a product. Nothing here speaks of another system.
+- **Tests:** `results.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `InspectionResultPageTests`, `ResultLinkTests`.
+
+## `/quality-holds` Held batches, `/quality-holds/:id` One held batch
+
+- **Who:** the navigation shows it with `ViewWorkOrders`. The server decides which batches a person sees.
+- **List:** the batches that wait, the oldest first. The state and the site stand in the address (`status`, `site`).
+- **One batch:** product, batch, site, the result of the inspection, the findings, and the work that sets the batch apart.
+- **Isolation:** a person confirms the place. The end of the work confirms nothing and releases nothing.
+- **Decision:** needs `DecideQualityHolds` at the site and a reason, and it is final. Nothing is chosen at first, and a release
+  waits until the isolation is confirmed. A batch can be rejected before that.
+- A notice says that the application does not decide that a product is safe, and the list says that it blocks nothing elsewhere.
+- **Tests:** `quality.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `QualityHoldTests`.
 
 ## `/inspection-rounds` Inspection rounds
 
