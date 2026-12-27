@@ -55,9 +55,10 @@ public sealed class MailOptions
     /// <summary>Creates a link to a finding. The page checks the rights of whoever opens it.</summary>
     public string CreateFindingLink(Guid id) => CreateAddress($"/findings/{id}");
 
-    /// <summary>Creates a link to a round of cleaning. The page checks the rights of whoever opens it.</summary>
+    /// <summary>Creates a link to a conversation. The page checks the rights of whoever opens it.</summary>
     public string CreateConversationLink(Guid id) => CreateAddress($"/messages/{id}");
 
+    /// <summary>Creates a link to a round of cleaning. The page checks the rights of whoever opens it.</summary>
     public string CreateCleaningRoundLink(Guid id) => CreateAddress($"/cleaning/rounds/{id}");
 
     /// <summary>Creates a link to a request in the portal of the person who asked.</summary>

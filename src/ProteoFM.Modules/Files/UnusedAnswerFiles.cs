@@ -11,8 +11,8 @@ internal static class UnusedAnswerFiles
     public static readonly TimeSpan Lifetime = TimeSpan.FromDays(1);
 
     /// <summary>
-    /// Deletes the records that are still unused at this moment. A file that a request or a message takes at the same time stays, and
-    /// so does its content. The caller saves the events.
+    /// Deletes the records that are still unused at this moment. A file that a request or a message takes at the same time
+    /// stays, and so does its content. The caller saves the events.
     /// </summary>
     /// <returns>The number of deleted records.</returns>
     public static async Task<int> RemoveUnusedAnswersAsync(

@@ -2014,4 +2014,79 @@ internal static class RowLevelSecurity
         ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
         ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
         """;
+
+    /// <summary>
+    /// A message is only added. The worker finds out who takes part in a conversation and who has muted it, and has no right
+    /// on the messages, so no text can reach a mail. A file waits for its message like the photo of a form for its request.
+    /// </summary>
+    public const string Messages =
+        """
+        ALTER TABLE org.conversations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.conversations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.conversations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (last_sequence, last_message_at) ON org.conversations TO proteofm_api;
+        GRANT SELECT ON org.conversations TO proteofm_worker;
+
+        ALTER TABLE org.messages ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.messages FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.messages USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.messages TO proteofm_api;
+
+        ALTER TABLE org.conversation_receipts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.conversation_receipts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.conversation_receipts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE, UPDATE (read_sequence, is_muted) ON org.conversation_receipts TO proteofm_api;
+        GRANT SELECT ON org.conversation_receipts TO proteofm_worker;
+        GRANT SELECT (is_active) ON org.departments TO proteofm_worker;
+
+        ALTER TABLE org.presences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.presences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.presences USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE, UPDATE (last_seen_at) ON org.presences TO proteofm_api;
+
+        GRANT UPDATE (messages, email_comments, email_mentions, email_overdue, email_status, email_messages)
+            ON org.notification_preferences TO proteofm_api;
+
+        DROP POLICY only_answer_files_change ON org.files;
+        CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (purpose IN ('Answer', 'MessageDraft')) WITH CHECK (purpose IN ('Request', 'Message'));
+        GRANT UPDATE (message_id) ON org.files TO proteofm_api;
+        DROP POLICY worker_unused_answers ON org.files;
+        CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND purpose IN ('Answer', 'MessageDraft')
+                AND created_at < now() - interval '1 day');
+        """;
+
+    /// <summary>
+    /// The version before knows no messages, so the way back stops while there is one, before it takes anything away. A file
+    /// without its message goes, and so do the notifications about a conversation.
+    /// </summary>
+    public const string MessagesDown =
+        """
+        ALTER TABLE org.messages NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.messages) THEN
+                RAISE EXCEPTION 'There are messages. The version before cannot keep them.';
+            END IF;
+        END $$;
+        DROP POLICY worker_unused_answers ON org.files;
+        CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND purpose = 'Answer' AND created_at < now() - interval '1 day');
+        REVOKE UPDATE (message_id) ON org.files FROM proteofm_api;
+        DROP POLICY only_answer_files_change ON org.files;
+        CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (purpose = 'Answer') WITH CHECK (purpose = 'Request');
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.files WHERE purpose = 'MessageDraft';
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE conversation_id IS NOT NULL;
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        REVOKE SELECT (is_active) ON org.departments FROM proteofm_worker;
+        """;
 }

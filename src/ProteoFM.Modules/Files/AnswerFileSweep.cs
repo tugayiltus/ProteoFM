@@ -7,8 +7,8 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.Files;
 
 /// <summary>
-/// Deletes the files for requests and messages that nobody has sent within a day. The next upload of the same person does it too, but
-/// not everybody comes back. Several workers can run it at once.
+/// Deletes the files for requests and messages that nobody has sent within a day. The next upload of the same person does it
+/// too, but not everybody comes back. Several workers can run it at once.
 /// </summary>
 public sealed partial class AnswerFileSweep(
     IServiceScopeFactory scopes, TimeProvider clock, ILogger<AnswerFileSweep> logger)
