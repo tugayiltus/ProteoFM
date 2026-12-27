@@ -3801,6 +3801,117 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.ResultLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_hash");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<Guid>("InspectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inspection_id");
+
+                    b.Property<string>("RecipientEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("recipient_email");
+
+                    b.Property<string>("RecipientName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("recipient_name");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_result_links");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_result_links_tenant_id_id");
+
+                    b.HasIndex("CodeHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_result_links_code_hash");
+
+                    b.HasIndex("TenantId", "FacilityId", "InspectionId", "CreatedAt")
+                        .HasDatabaseName("ix_result_links_tenant_id_facility_id_inspection_id_created_at");
+
+                    b.ToTable("result_links", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_result_links_end", "expires_at > created_at");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.ResultLinkOpening", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LinkId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("link_id");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_result_link_openings");
+
+                    b.HasIndex("TenantId", "LinkId", "OpenedAt")
+                        .HasDatabaseName("ix_result_link_openings_tenant_id_link_id_opened_at");
+
+                    b.ToTable("result_link_openings", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Locations.Location", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6026,6 +6137,189 @@ namespace ProteoFM.Migrator.Migrations
                         .HasDatabaseName("ix_procedure_version_files_tenant_id_procedure_id_version_id");
 
                     b.ToTable("procedure_version_files", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Quality.HoldRule", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("ProcedureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_id");
+
+                    b.Property<Guid>("BatchFieldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_field_id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid>("ChangedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("changed_by");
+
+                    b.Property<string>("IsolationTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("isolation_title");
+
+                    b.Property<Guid?>("ProductFieldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_field_id");
+
+                    b.Property<string>("Trigger")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("trigger");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("TenantId", "ProcedureId")
+                        .HasName("pk_hold_rules");
+
+                    b.ToTable("hold_rules", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Quality.QualityHold", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Batch")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("batch");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<Guid>("InspectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inspection_id");
+
+                    b.Property<Guid?>("IsolationWorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("isolation_work_order_id");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<string>("Product")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("product");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_quality_holds");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_quality_holds_tenant_id_id");
+
+                    b.HasIndex("TenantId", "InspectionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_quality_holds_tenant_id_inspection_id");
+
+                    b.HasIndex("TenantId", "IsolationWorkOrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_quality_holds_tenant_id_isolation_work_order_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "InspectionId")
+                        .HasDatabaseName("ix_quality_holds_tenant_id_facility_id_inspection_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "IsolationWorkOrderId")
+                        .HasDatabaseName("ix_quality_holds_tenant_id_facility_id_isolation_work_order_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "OpenedAt")
+                        .HasDatabaseName("ix_quality_holds_tenant_id_facility_id_opened_at");
+
+                    b.ToTable("quality_holds", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Quality.QualityHoldDecision", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("HoldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hold_id");
+
+                    b.Property<DateTimeOffset>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("TenantId", "HoldId")
+                        .HasName("pk_quality_hold_decisions");
+
+                    b.ToTable("quality_hold_decisions", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Quality.QualityHoldIsolation", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("HoldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hold_id");
+
+                    b.Property<DateTimeOffset>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<Guid>("ConfirmedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("confirmed_by");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Place")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("place");
+
+                    b.HasKey("TenantId", "HoldId")
+                        .HasName("pk_quality_hold_isolations");
+
+                    b.ToTable("quality_hold_isolations", "org");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Sla.Escalation", b =>
@@ -9054,6 +9348,42 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_inspection_round_checkpoints_inspection_rounds_tenant_id_fa");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.ResultLink", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_result_links_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Inspections.Inspection", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "InspectionId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_result_links_inspections_tenant_id_facility_id_inspection_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.ResultLinkOpening", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_result_link_openings_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Inspections.ResultLink", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "LinkId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_result_link_openings_result_links_tenant_id_link_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Locations.Location", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
@@ -9765,6 +10095,85 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_procedure_version_files_procedure_versions_tenant_id_proced");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Quality.HoldRule", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_hold_rules_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.Procedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_hold_rules_procedures_tenant_id_procedure_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Quality.QualityHold", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quality_holds_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Inspections.Inspection", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "InspectionId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quality_holds_inspections_tenant_id_facility_id_inspection_");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "IsolationWorkOrderId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_quality_holds_work_orders_tenant_id_facility_id_isolation_w");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Quality.QualityHoldDecision", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quality_hold_decisions_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Quality.QualityHold", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "HoldId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quality_hold_decisions_quality_holds_tenant_id_hold_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Quality.QualityHoldIsolation", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quality_hold_isolations_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Quality.QualityHold", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "HoldId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quality_hold_isolations_quality_holds_tenant_id_hold_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Sla.Escalation", b =>
