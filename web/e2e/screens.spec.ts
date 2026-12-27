@@ -11,6 +11,7 @@ import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
 import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, SUSPENDED_PLAN } from '../test/maintenance';
+import { COLD_STORE, PRESSURE } from '../test/measurements';
 import { BORA } from '../test/members';
 import { CYCLES, HEAT } from '../test/meters';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
@@ -77,6 +78,9 @@ const PRIVATE = [
   ...['week', 'month', 'list'].map((view) => `/maintenance/calendar?view=${view}&day=2027-01-20`), `/assets/${BOOSTER.id}?tab=maintenance`,
   '/meters', '/meters?search=pump&overdue=yes', '/meters/new', `/meters/new?asset=${BOOSTER.id}`,
   ...[CYCLES, HEAT].map(({ meter }) => `/meters/${meter.id}`), `/meters/${CYCLES.meter.id}/edit`,
+  '/measurements', '/measurements?search=cold&alarm=yes&from=2026-12-01', '/measurements/new', `/measurements/new?location=${BUILDING.id}`,
+  ...[COLD_STORE, PRESSURE].map(({ measurement }) => `/measurements/${measurement.id}`), `/measurements/${COLD_STORE.measurement.id}/edit`,
+  `/assets/${BOOSTER.id}?tab=measurements`, `/locations/${BUILDING.id}?tab=measurements`,
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
