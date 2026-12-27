@@ -164,6 +164,18 @@ test('the keyboard moves work to another person and date and shows the load befo
   expect(screen.getByText('Check the pump was moved.')).toBeInTheDocument();
 });
 
+test('work is not moved while its length is no number, and the length before it is not sent', async () => {
+  const server = schedule({ [MOVE]: () => PUMP_BOOKING });
+  const app = await openApp(WEEK, server);
+  await board();
+  await choose(app.user, 'Check the pump', 'Move');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Move' }));
+  await app.user.type(dialog.getByLabelText(/^Length/), 'many');
+  await app.user.click(dialog.getByRole('button', { name: 'Move' }));
+  await waitFor(() => expect(dialog.getByLabelText(/^Length/)).toBeInvalid());
+  expect(server.sent(MOVE)).toEqual([]);
+});
+
 test('a refused time is told before anybody saves', async () => {
   const app = await openApp(WEEK, schedule({ [`POST ${BOOKINGS}/preview`]: { ...PREVIEW, refusal: 'schedule.overlap' } }));
   await board();

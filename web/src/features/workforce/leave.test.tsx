@@ -149,6 +149,18 @@ test('a technician sees only the own part and asks for leave without a reason', 
   expect(await screen.findByText(/^Your request waits for a decision/)).toBeInTheDocument();
 });
 
+test('leave is not asked for while a day cannot be read, and the day before it is not sent', async () => {
+  const route = `POST ${LEAVES}`;
+  const server = technician({ [`GET ${OWN_LEAVES}`]: () => ({ items: [], total: 0 }), [route]: () => CAN_LEAVE });
+  const { user } = await openApp('/workforce', server);
+  await user.type(await screen.findByLabelText(/^First day/), '2027-01-20{Enter}');
+  await user.type(screen.getByLabelText(/^Last day/), '2027-01-22{Enter}');
+  await user.type(screen.getByLabelText(/^Last day/), 'soon{Enter}');
+  await user.click(screen.getByRole('button', { name: 'Ask for leave' }));
+  await waitFor(() => expect(screen.getByLabelText(/^Last day/)).toBeInvalid());
+  expect(server.sent(route)).toEqual([]);
+});
+
 test('an own leave is cancelled after a question', async () => {
   const route = `POST ${LEAVES}/${CAN_LEAVE.id}/cancel`;
   const server = technician({ [route]: () => ({ ...CAN_LEAVE, status: 'Cancelled', version: 2 }) });
