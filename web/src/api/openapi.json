@@ -36151,56 +36151,6 @@
           "EveryFailure"
         ]
       },
-      "BinChange": {
-        "required": [
-          "code",
-          "isActive",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "BinItem": {
-        "required": [
-          "id",
-          "warehouseId",
-          "code",
-          "isActive",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "warehouseId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "AutomationRuleChange": {
         "required": [
           "name",
@@ -36309,6 +36259,56 @@
           },
           "title": {
             "type": "string"
+          }
+        }
+      },
+      "BinChange": {
+        "required": [
+          "code",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "BinItem": {
+        "required": [
+          "id",
+          "warehouseId",
+          "code",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -48170,17 +48170,6 @@
           }
         }
       },
-      "NewBin": {
-        "required": [
-          "code"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          }
-        }
-      },
       "NewAutomationRule": {
         "required": [
           "name",
@@ -48193,6 +48182,17 @@
           },
           "definition": {
             "$ref": "#/components/schemas/RuleDefinition"
+          }
+        }
+      },
+      "NewBin": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
           }
         }
       },
@@ -68158,6 +68158,12 @@
       "name": "WorkTypeGrantEndpoints"
     },
     {
+      "name": "RoleProfileEndpoints"
+    },
+    {
+      "name": "AutomationEndpoints"
+    },
+    {
       "name": "UserPreferenceEndpoints"
     },
     {
@@ -68348,12 +68354,6 @@
     },
     {
       "name": "SettingsEndpoints"
-    },
-    {
-      "name": "RoleProfileEndpoints"
-    },
-    {
-      "name": "AutomationEndpoints"
     }
   ]
 }

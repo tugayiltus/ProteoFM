@@ -9609,22 +9609,6 @@ export interface components {
         AuthProviderKind: "Ldap" | "Oidc";
         /** @enum {unknown} */
         AutomaticWork: "Never" | "CriticalOnly" | "EveryFailure";
-        BinChange: {
-            code: string;
-            isActive: boolean;
-            /** Format: int32 */
-            version: number;
-        };
-        BinItem: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            warehouseId: string;
-            code: string;
-            isActive: boolean;
-            /** Format: int32 */
-            version: number;
-        };
         AutomationRuleChange: {
             name: string;
             definition: components["schemas"]["RuleDefinition"];
@@ -9658,6 +9642,22 @@ export interface components {
             id: string;
             number: string;
             title: string;
+        };
+        BinChange: {
+            code: string;
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        BinItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            warehouseId: string;
+            code: string;
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
         };
         BookingHandover: {
             /** Format: int32 */
@@ -12775,12 +12775,12 @@ export interface components {
             toFacilityId: string;
             reason: string;
         };
-        NewBin: {
-            code: string;
-        };
         NewAutomationRule: {
             name: string;
             definition: components["schemas"]["RuleDefinition"];
+        };
+        NewBin: {
+            code: string;
         };
         NewBooking: {
             /** Format: uuid */
