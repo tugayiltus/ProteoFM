@@ -64,6 +64,8 @@ const FINISHED = inspectionServer({ item: FAILED, answers: [answered(LEAKING)], 
 /** A small drawing that stands for every picture. */
 /** The narrowest screen that every page has to fit on. */
 export const NARROW_SCREEN = { width: 320, height: 740 };
+/** From this width on, the menu stands at the side of the page. */
+const MENU_AT_THE_SIDE = 768;
 
 export const picture = () => new Response(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="teal"/></svg>',
@@ -272,6 +274,11 @@ export async function expectAccessible(page: Page) {
 
 /** The page and the open dialog must not scroll sideways, and neither must the areas in them. A wide table scrolls in its own frame. */
 export async function expectNoSidewaysScroll(page: Page) {
+  // The menu at the side leaves a moment after the window became narrow. Until then it takes most of the width.
+  const width = page.viewportSize()?.width;
+  if (width !== undefined && width < MENU_AT_THE_SIDE) {
+    await expect(page.locator('.astryx-app-shell-sidenav')).toHaveCount(0);
+  }
   const wide = await page.evaluate(() => {
     const root = document.documentElement;
     const found = root.scrollWidth > root.clientWidth ? [`page: ${root.scrollWidth} of ${root.clientWidth}`] : [];
