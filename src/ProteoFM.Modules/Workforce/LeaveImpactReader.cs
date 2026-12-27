@@ -34,7 +34,7 @@ public sealed record LeaveConflict(
 
 /// <param name="Total">All conflicts, also those that are left out of the list.</param>
 /// <param name="Critical">How many of all conflicts are critical.</param>
-/// <param name="IsComplete">False when there is so much coming maintenance that only the first periods were looked at.</param>
+/// <param name="IsComplete">False when there is so much coming maintenance that only the most urgent and the first periods were read.</param>
 /// <param name="Conflicts">The critical ones first, then by time.</param>
 public sealed record LeaveImpact(
     LeaveItem Leave, int Total, int Critical, bool IsComplete, IReadOnlyList<LeaveConflict> Conflicts);
@@ -47,7 +47,7 @@ public sealed class LeaveImpactReader(
     private const int MostConflicts = 200;
     private const int MostDeputies = 5;
 
-    /// <summary>Of how many coming periods the deputies are looked for.</summary>
+    /// <summary>How many coming periods are read, and get a look for deputies.</summary>
     private const int MostPeriods = 2_000;
 
     internal async Task<LeaveImpact> ReadAsync(
@@ -60,12 +60,12 @@ public sealed class LeaveImpactReader(
         var open = period with { StartsAt = period.StartsAt > now ? period.StartsAt : now };
         var coming = open.StartsAt < open.EndsAt
             ? await calendar.ReadComingAsync(
-                scope, active.UserId, leave.MembershipId, open.StartsAt, open.EndsAt, cancellationToken)
-            : [];
+                scope, leave.MembershipId, open.StartsAt, open.EndsAt, MostPeriods, cancellationToken)
+            : new ComingPeriods([], true);
         List<Conflict> found =
         [
             .. await FindWorkAsync(active, grants, scope, leave.MembershipId, period, open, cancellationToken),
-            .. await FindMaintenanceAsync([.. coming.Take(MostPeriods)], leave.MembershipId, cancellationToken),
+            .. await FindMaintenanceAsync([.. coming.Rows], leave.MembershipId, cancellationToken),
         ];
         var shown = found.OrderByDescending(row => row.IsCritical)
             .ThenBy(row => row.Booking?.StartsAt ?? row.Work?.DueAt ?? row.Maintenance?.DueAt)
@@ -74,7 +74,7 @@ public sealed class LeaveImpactReader(
             [.. shown.SelectMany(row => row.Deputies.Take(MostDeputies)).Distinct()], cancellationToken))
             .ToDictionary(row => row.Id, row => row.Name);
         return new LeaveImpact(
-            leave, found.Count, found.Count(row => row.IsCritical), coming.Count <= MostPeriods,
+            leave, found.Count, found.Count(row => row.IsCritical), coming.IsComplete,
             [.. shown.Select(row => new LeaveConflict(
                 row.Booking?.Id, row.Booking?.Version, row.Booking?.StartsAt, row.Booking?.EndsAt,
                 row.Work?.DueAt ?? row.Maintenance?.DueAt, row.Work is { } work ? CapacityWork.Of(work) : null,

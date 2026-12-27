@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
@@ -11,6 +12,12 @@ namespace ProteoFM.IntegrationTests;
 [Collection(nameof(RunsAlone))]
 public sealed class LeaveMaintenanceTests(DatabaseFixture database) : PlanningTestBase(database)
 {
+    /// <summary>The longest leave.</summary>
+    private const int YearOfDays = 366;
+
+    /// <summary>How many coming periods one look reads.</summary>
+    private const int MostPeriods = 2_000;
+
     [Fact]
     public async Task TheMaintenanceOfThePersonIsInTheLookUntilItIsWork()
     {
@@ -103,6 +110,57 @@ public sealed class LeaveMaintenanceTests(DatabaseFixture database) : PlanningTe
             ["maintenance", "work", "bookingId"],
             name => Assert.Equal(JsonValueKind.Null, conflict.GetProperty(name).ValueKind));
         Assert.Empty(DeputiesOf(conflict));
+    }
+
+    /// <summary>
+    /// Seven daily plans have more periods in a year than one look reads. The very urgent ones are read all the same,
+    /// also those at the end of the year.
+    /// </summary>
+    [Fact]
+    public async Task ALongLeaveReadsTheMostUrgentAndTheFirstPeriodsAndSaysSo()
+    {
+        var second = await SignInAsync("second", Role.Technician);
+        await SetProfileAsync(second.Member, [], WorkType);
+        var special = await Admin.PostAsync("work-types", new { name = "Pressure test" });
+        Assert.Equal(HttpStatusCode.Created, special.Status);
+        await CopyPlanAsync(await PlanAsync(Daily()), count: 6, "UTC");
+        var urgent = await PlanAsync(
+            Daily() with { WorkTypeId = special.Id, Unit = "Month", Priority = "VeryHigh" }, await AddAssetAsync("P-2"));
+        var last = Tomorrow.AddDays(YearOfDays - 1);
+        var leave = await AskForLeaveAsync(Technician, Tomorrow, last);
+
+        var impact = await ReadImpactAsync(leave.Id);
+
+        Assert.False(impact.GetProperty("isComplete").GetBoolean());
+        var months = Enumerable.Range(0, 13).Select(month => Tomorrow.AddMonths(month)).Where(day => day <= last).ToList();
+        Assert.Equal((MostPeriods, months.Count), TotalsOf(impact));
+        Assert.Equal(
+            months.Select(day => (urgent, (string?)Text(day))), ConflictsOf(impact).Take(months.Count).Select(PeriodOf));
+        Assert.Equal(Text(Tomorrow), PeriodOf(ConflictsOf(impact)[months.Count]).Day);
+
+        // The decision has the same answer.
+        Assert.False((await ApproveAsync(leave)).GetProperty("isComplete").GetBoolean());
+    }
+
+    /// <summary>With too many records, a period that has one must not look as if it still came.</summary>
+    [Fact]
+    public async Task ManyRecordsEndTheLookEarlierAndPromiseNothingWrong()
+    {
+        await CopyPlanAsync(await PlanAsync(Daily()), count: 6, "UTC");
+        await Organization.ExecuteAsync(
+            """
+            INSERT INTO org.maintenance_occurrences
+                (id, tenant_id, plan_id, revision_id, period_on, first_due_at, due_at, state)
+            SELECT gen_random_uuid(), tenant_id, plan_id, id, $2::date + day, $3 + day * interval '1 day',
+                $3 + day * interval '1 day', 'Missed'
+            FROM org.maintenance_plan_revisions, generate_series(0, $4) AS day WHERE tenant_id = $1
+            """, Organization.Id, Tomorrow, At(Tomorrow), YearOfDays);
+        var leave = await AskForLeaveAsync(Technician, Tomorrow, Tomorrow.AddDays(YearOfDays - 1));
+
+        var impact = await ReadImpactAsync(leave.Id);
+
+        Assert.Equal((0, 0), TotalsOf(impact));
+        Assert.False(impact.GetProperty("isComplete").GetBoolean());
     }
 
     private static (Guid Plan, string? Day) PeriodOf(JsonElement conflict)
