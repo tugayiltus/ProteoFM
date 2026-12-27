@@ -2,7 +2,6 @@ using System.Net;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
-using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Meters;
 
 namespace ProteoFM.IntegrationTests;
@@ -10,10 +9,6 @@ namespace ProteoFM.IntegrationTests;
 public sealed class MeasurementReviewTests(DatabaseFixture database) : MeasurementTestBase(database)
 {
     private static readonly (HttpStatusCode, string) NotWaiting = (HttpStatusCode.Conflict, "measurement.not_waiting");
-
-    private readonly EndedCalibration calibration = new();
-
-    protected override IReadOnlyList<IDeviceCheck> DeviceChecks => [calibration];
 
     [Theory]
     [InlineData("operating_status = 'Faulty'")]
@@ -34,12 +29,50 @@ public sealed class MeasurementReviewTests(DatabaseFixture database) : Measureme
     public async Task AReadingAfterTheEndOfTheCalibrationWaits()
     {
         var (measurement, device) = await AddWithDeviceAsync();
-        calibration.EndedFor = device;
+        await CalibrateByAsync(device, Today.AddDays(-2));
 
         var recorded = await MeasureAsync(measurement, 251);
 
         Assert.Equal("CalibrationEnded", TextOf(recorded, "reviewReason"));
         await AssertWaitsAsync(measurement, ReadingOf(recorded));
+    }
+
+    [Fact]
+    public async Task TheCalibrationHoldsUntilTheEndOfItsLastDayAtTheSite()
+    {
+        var (measurement, device) = await AddWithDeviceAsync();
+        var last = Today.AddDays(-3);
+        await CalibrateByAsync(device, last);
+
+        // The site is three hours ahead of UTC, so its day ends at 21:00.
+        Assert.True(IsEmpty(await MeasureAsync(measurement, 240, At(last, 20 * 60)), "reviewReason"));
+        Assert.Equal(
+            "CalibrationEnded", TextOf(await MeasureAsync(measurement, 241, At(last, 22 * 60)), "reviewReason"));
+    }
+
+    [Fact]
+    public async Task OnlyACalibrationThatPassedEndsTheWaitingAndNotForReadingsBeforeIt()
+    {
+        var (measurement, device) = await AddWithDeviceAsync();
+        var control = await CalibrateByAsync(device, Today.AddDays(-9));
+
+        await RecordCalibrationAsync(control, Today.AddDays(-4), "Failed");
+        Assert.Equal(
+            "CalibrationEnded", TextOf(await MeasureAsync(measurement, 240, At(Today.AddDays(-3))), "reviewReason"));
+
+        await RecordCalibrationAsync(control, Today.AddDays(-2), "Passed");
+        Assert.Equal(
+            "CalibrationEnded", TextOf(await MeasureAsync(measurement, 241, At(Today.AddDays(-5))), "reviewReason"));
+        Assert.True(IsEmpty(await MeasureAsync(measurement, 242), "reviewReason"));
+    }
+
+    [Fact]
+    public async Task OtherControlsOfTheDeviceSayNothingAboutItsCalibration()
+    {
+        var (measurement, device) = await AddWithDeviceAsync();
+        await CalibrateByAsync(device, Today.AddDays(-2), "SafetyTest");
+
+        Assert.True(IsEmpty(await MeasureAsync(measurement, 240), "reviewReason"));
     }
 
     [Fact]
@@ -218,13 +251,27 @@ public sealed class MeasurementReviewTests(DatabaseFixture database) : Measureme
         Assert.Equal(1, item.GetProperty("waitingReadings").GetInt32());
     }
 
-    /// <summary>Stands in for the calibrations, which are another part of the product.</summary>
-    private sealed class EndedCalibration : IDeviceCheck
+    /// <summary>Plans the yearly calibration of a device.</summary>
+    private async Task<Guid> CalibrateByAsync(Guid device, DateOnly due, string type = "Calibration")
     {
-        public Guid? EndedFor { get; set; }
+        var created = await Planner.PostAsync("controls", new
+        {
+            assetId = device,
+            terms = new
+            {
+                title = "Compare the device", type, outsideBody = "Laboratory", unit = "Month", every = 12,
+                nextDueOn = Text(due), reminderDays = 7,
+            },
+        });
+        Assert.True(created.Status == HttpStatusCode.Created, $"control: {created.Status} {created.Body}");
+        return created.Id;
+    }
 
-        public Task<ReviewReason?> FindReasonAsync(
-            Guid deviceId, DateTimeOffset observedAt, CancellationToken cancellationToken) =>
-            Task.FromResult<ReviewReason?>(deviceId == EndedFor ? ReviewReason.CalibrationEnded : null);
+    private async Task RecordCalibrationAsync(Guid control, DateOnly day, string outcome)
+    {
+        var version = (await Planner.ReadAsync($"controls/{control}")).GetProperty("version").GetInt32();
+        var recorded = await Planner.PostAsync(
+            $"controls/{control}/records", new { version, performedOn = Text(day), outcome });
+        Assert.True(recorded.Status == HttpStatusCode.OK, $"{outcome}: {recorded.Status} {recorded.Body}");
     }
 }

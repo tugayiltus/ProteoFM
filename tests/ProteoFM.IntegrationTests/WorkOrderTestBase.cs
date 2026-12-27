@@ -2,7 +2,6 @@ using System.Net;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
-using ProteoFM.Modules.Measurements;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -28,12 +27,9 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
     /// <summary>More settings of the server, for a test that needs another service.</summary>
     protected virtual IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>();
 
-    /// <summary>More checks of measuring devices, for a test that needs another reason to doubt one.</summary>
-    protected virtual IReadOnlyList<IDeviceCheck> DeviceChecks => [];
-
     public virtual async ValueTask InitializeAsync()
     {
-        Api = new ApiHost(database, keys) { Settings = Settings, DeviceChecks = DeviceChecks };
+        Api = new ApiHost(database, keys) { Settings = Settings };
         Organization = await TestOrganization.CreateAsync(database);
         Admin = new OrganizationClient(await Api.SignInAsync(Organization), Organization);
         WorkType = (Guid)(await Organization.ExecuteAsync(

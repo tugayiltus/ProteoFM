@@ -283,6 +283,7 @@ public static class ModuleServices
             .AddScoped<MeterService>()
             .AddScoped<MeterReadingService>()
             .AddScoped<IDeviceCheck, DeviceInUseCheck>()
+            .AddScoped<IDeviceCheck, CalibrationCheck>()
             .AddScoped<MeasurementSettlement>()
             .AddScoped<MeasurementReader>()
             .AddScoped<MeasurementChart>()

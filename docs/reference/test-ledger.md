@@ -657,7 +657,7 @@ The state changes to Passed with the first green run.
 | G5 (F2) | Cleaning rounds | G5-T | Tests are written and not run yet, see the table of G5 |
 | M5 (F2) | Examination and calibration | M5-T, A16-T | Tests are written and not run yet, see the table of M5 |
 | M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Written |
-| D2 (F2) | Measurements, reading tasks and alarms | D2-T | Written. The check of an ended calibration waits for M5 |
+| D2 (F2) | Measurements, reading tasks and alarms | D2-T | Written |
 | D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Written |
 | M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Written |

@@ -1264,11 +1264,10 @@ connection shows.
 - **Chart:** the last 90 days, or a chosen time. A cross is a reading outside its limits, and a dashed line is a limit during its
   own time. The line has a gap where two readings are missing. The page also says the number outside in words.
 - **Reading:** fits a phone. More decimals than allowed are refused, and nothing is rounded. A reading with a device out of use
-  waits for a decision, and does not count before it.
+  or after the end of its calibration waits for a decision, and does not count before it.
 - **Decision and limits:** accepting and refusing need a reason. New limits are a new version, and the old ones stay.
 - **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
-- **Not there yet:** a reading does not wait because the calibration of its device has ended (after M5). The page of a work
-  order has no link to its measurement.
+- **Not there yet:** the page of a work order has no link to its measurement.
 - **Tests:** `measurements.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
 
 ## `/field/my-jobs` My jobs
