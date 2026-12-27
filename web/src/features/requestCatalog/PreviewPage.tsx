@@ -23,7 +23,7 @@ import { faultOf, hasContent, toRequestAnswer, type Answers } from './answers';
 import { draftAddress, serviceAddress, useAllDepartments, useDraft, useService, type ServiceDraft, type ServiceItem } from './catalog';
 import { allFields, type FormDefinition } from './form';
 
-const ROLES = ['Requester', 'Technician', 'Planner', 'FacilityAdmin', 'OrgAdmin'] as const;
+const ROLES = ['Requester', 'Technician', 'StoreKeeper', 'Planner', 'FacilityAdmin', 'OrgAdmin'] as const;
 type Role = (typeof ROLES)[number];
 /** The width of a common phone, in pixels. */
 const PHONE_WIDTH = 390;

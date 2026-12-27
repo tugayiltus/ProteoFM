@@ -4,6 +4,7 @@ import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFirstDay } from '../../shell/usePreferences';
 import { weekFrom, weeksOfMonth } from '../maintenance/days';
 import { timeAt } from '../maintenance/maintenance';
 import { useDayNames } from '../maintenance/useDayNames';
@@ -126,7 +127,7 @@ function MonthDay({ people, day, timeZone, actions, dayLink }: Props & { dayLink
 export function MonthBoard({ day: from, dayLink, ...props }: Props & { dayLink: (day: string) => string }) {
   const { t } = useTranslation();
   const { weekday } = useDayNames();
-  const weeks = weeksOfMonth(from).map((days) => ({ key: days[0] ?? '', days }));
+  const weeks = weeksOfMonth(from, useFirstDay()).map((days) => ({ key: days[0] ?? '', days }));
   return (
     <Table<(typeof weeks)[number] & Record<string, unknown>>
       aria-label={t('schedule.monthBoard')}

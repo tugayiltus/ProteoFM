@@ -92,7 +92,7 @@ public sealed class ApprovalSteps(
         }
 
         step.EscalatedAt = now;
-        var users = await people.DecidersOf(request.FacilityId, request.CategoryId).Select(member => member.UserId)
+        var users = await people.DecidersOf(request.FacilityId, WorkKind.Of(request)).Select(member => member.UserId)
             .ToListAsync(cancellationToken);
         notifier.Notify(
             request, $"step_late:{step.Id}:{due.UtcTicks}", actorUserId: null,
@@ -112,7 +112,7 @@ public sealed class ApprovalSteps(
         step.OpenedAt = now;
         step.DueAt = step.AllowedMinutes is { } minutes ? now.AddMinutes(minutes) : null;
         step.EscalatedAt = null;
-        var deciders = people.DecidersOf(request.FacilityId, request.CategoryId);
+        var deciders = people.DecidersOf(request.FacilityId, WorkKind.Of(request));
         var users = await deciders.Where(member => member.Id == step.ApproverId).Select(member => member.UserId)
             .ToListAsync(cancellationToken);
         if (users.Count == 0)

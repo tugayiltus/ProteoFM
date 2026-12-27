@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
@@ -10,7 +11,8 @@ namespace ProteoFM.Modules.Sla;
 /// Keeps the period of a piece of work in step with its state. The caller has locked the work and saves both together.
 /// </summary>
 public sealed class SlaClock(
-    ProteoDbContext context, TenantContext tenant, EventRecorder events, Notifier notifier, TimeProvider clock)
+    ProteoDbContext context, TenantContext tenant, EventRecorder events, Notifier notifier, AssignmentRules rules,
+    WorkTimer timer, TimeProvider clock)
 {
     /// <summary>
     /// Begins the clock. Without a published policy the work has no targets, also not later. A sample has none either:
@@ -103,10 +105,50 @@ public sealed class SlaClock(
             context.Add(escalation);
             await notifier.NotifyEscalationAsync(work, escalation, cancellationToken);
             events.Audit("work_order.escalated", WorkOrder.Subject, work.Id, null, new { level = period.EscalatedLevel });
-            period.NextEscalationAt = NextEscalation(period, work, policy, calendar);
+            if (level.Handover is { } target && await HandOverAsync(work, target, cancellationToken))
+            {
+                Follow(period, work, policy, calendar);
+            }
+            else
+            {
+                period.NextEscalationAt = NextEscalation(period, work, policy, calendar);
+            }
         }
 
         return period.EscalatedLevel > before;
+    }
+
+    /// <summary>
+    /// Gives the work to the team or the person that a level names. The rules may be old, so the state of the work and
+    /// the rights of the target are read at this moment. The caller has locked the work, so one worker does it once.
+    /// </summary>
+    /// <returns>False when the work stays where it is: it is there already, or the target may not have it now.</returns>
+    private async Task<bool> HandOverAsync(
+        WorkOrder work, EscalationTarget target, CancellationToken cancellationToken)
+    {
+        var isThere = target.AssigneeId is { } person ? work.AssigneeId == person : work.TeamId == target.TeamId;
+        if (isThere || !WorkOrderRules.Allows(work.Status, WorkOrderAction.Assign)
+            || !await rules.AllowsAsync(
+                new Assignment(target.AssigneeId, target.TeamId, null), work.FacilityId, WorkKind.Of(work),
+                cancellationToken))
+        {
+            return false;
+        }
+
+        var move = new AssignmentRecord(work.AssigneeId, target.AssigneeId);
+        if (target.TeamId is { } teamId)
+        {
+            work.TeamId = teamId;
+            work.DepartmentId = null;
+        }
+
+        work.AssigneeId = target.AssigneeId;
+        work.Status = WorkOrderRules.StatusFor(target.AssigneeId);
+        await timer.StopAsync(work.Id, cancellationToken);
+        await notifier.NotifyAssigneeAsync(work, NotificationKind.Assigned, null, cancellationToken);
+        work.Version++;
+        events.Audit("work_order.assigned", WorkOrder.Subject, work.Id, null, move);
+        return true;
     }
 
     private async Task<(SlaPeriod Period, SlaPolicy Policy, CalendarVersion Calendar)?> FindAsync(

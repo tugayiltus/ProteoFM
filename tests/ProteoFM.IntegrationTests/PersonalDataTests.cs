@@ -512,6 +512,33 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "AND caller_name = 'Robin Reed'", second, Other));
     }
 
+    /// <summary>The ledger of stock is never rewritten. A movement stays, and says a neutral name instead of the person.</summary>
+    [Fact]
+    public async Task ClearingKeepsTheMovementsOfStockWithoutTheName()
+    {
+        await left.GrantAsync(await leftAdmin.MemberAsync(email), left.FacilityId, Role.StoreKeeper);
+        var created = await leftAdmin.PostAsync("parts", new { sku = "BLT-8", name = "Bolt", unit = "Piece" });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        var part = created.Body.GetProperty("part").GetProperty("id").GetGuid();
+        var store = await leftAdmin.PostAsync(
+            "warehouses", new { facilityId = left.FacilityId, code = "MAIN", name = "Main store" });
+        var bin = await leftAdmin.PostAsync($"warehouses/{store.Id}/bins", new { code = "A-1" });
+        var browser = await OpenAsync(left, email);
+        var received = await new OrganizationClient(browser, left).PostAsync(
+            "stock/receive", new { partId = part, binId = bin.Id, quantity = 5, reason = "First delivery." });
+        Assert.Equal(HttpStatusCode.OK, received.Status);
+        var request = await AskAsync(browser);
+        await SendAsync(browser, Leave, Proof);
+
+        var approved = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        var line = Assert.Single(ItemsOf(await leftAdmin.ReadAsync("stock/movements")));
+        Assert.StartsWith("#", Text(line, "movedBy"), StringComparison.Ordinal);
+        Assert.Equal(
+            (Text(approved.Body, "displayName"), "First delivery."), (Text(line, "movedBy"), Text(line, "reason")));
+    }
+
     /// <summary>A reason may name an illness. The visit stays closed by a planner, and the visits of others keep theirs.</summary>
     [Fact]
     public async Task ClearingTakesTheWordsOutOfTheVisitsOfThePerson()

@@ -15,6 +15,8 @@ internal static class ReportEndpoints
         organization.MapGet("/work-orders/summary", ReadSummaryAsync).WithName("GetWorkOrderSummary");
         organization.MapGet("/activities", ListActivitiesAsync).WithName("ListActivities");
         organization.MapGet("/dashboard", ReadDashboardAsync).WithName("GetDashboard");
+        organization.MapGet("/dashboard/overview", ReadOverviewAsync).WithName("GetWorkOverview");
+        organization.MapGet("/work-orders/week", ReadWeekAsync).WithName("GetWorkWeek");
         organization.MapGet("/reports/work-orders", ReadReportAsync).WithName("GetWorkOrderReport");
         organization.MapGet("/reports/work-orders/export", ExportAsync).WithName("ExportWorkOrderReport")
             .Produces<Stream>(StatusCodes.Status200OK, ReportExportService.CsvType, ReportExportService.XlsxType);
@@ -45,6 +47,26 @@ internal static class ReportEndpoints
         TypedResults.Ok(await service.ReadAsync(
             http.GetSession(), facilityId, WorkPeriod.Read(today, from, to), cancellationToken));
 
+    private static async Task<Ok<WorkOverview>> ReadOverviewAsync(
+        HttpContext http, WorkOverviewService service, CancellationToken cancellationToken, Guid? facilityId = null,
+        bool? today = null, DateOnly? from = null, DateOnly? to = null) =>
+        TypedResults.Ok(await service.ReadAsync(
+            http.GetSession(), facilityId, WorkPeriod.Read(today, from, to), cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<WorkDay>>> ReadWeekAsync(
+        DateOnly from, HttpContext http, WorkOverviewService service, CancellationToken cancellationToken,
+        WorkOrderGroup? group = null, Guid? facilityId = null, Guid? assetId = null, Guid? assigneeId = null,
+        Guid? teamId = null, Guid? departmentId = null, Guid? categoryId = null, Guid? workTypeId = null)
+    {
+        QueryValues.Check(("group", group));
+        return TypedResults.Ok(await service.ReadWeekAsync(
+            http.GetSession(),
+            new WorkOrderFilter(
+                FacilityId: facilityId, AssetId: assetId, AssigneeId: assigneeId, TeamId: teamId,
+                DepartmentId: departmentId, CategoryId: categoryId, WorkTypeId: workTypeId, Group: group),
+            from, cancellationToken));
+    }
+
     private static async Task<Ok<WorkOrderReport>> ReadReportAsync(
         HttpContext http, WorkOrderReportService service, CancellationToken cancellationToken, Guid? facilityId = null,
         Guid? teamId = null, Guid? assigneeId = null, Guid? workTypeId = null, WorkOrderStatus? status = null,
@@ -55,7 +77,6 @@ internal static class ReportEndpoints
             FilterOf(facilityId, teamId, assigneeId, workTypeId, status, priority, measure, today, from, to),
             new PageRequest(page, pageSize), cancellationToken));
 
-    /// <summary>Never kept by the browser, so every download asks for the rights again.</summary>
     private static async Task<FileContentHttpResult> ExportAsync(
         ExportFormat format, HttpContext http, ReportExportService service, CancellationToken cancellationToken,
         string? language = null, Guid? facilityId = null, Guid? teamId = null, Guid? assigneeId = null,
@@ -67,9 +88,7 @@ internal static class ReportEndpoints
             http.GetSession(),
             FilterOf(facilityId, teamId, assigneeId, workTypeId, status, priority, measure, today, from, to), format,
             language, cancellationToken);
-        http.Response.Headers.CacheControl = "private, no-store";
-        http.Response.Headers.XContentTypeOptions = "nosniff";
-        return TypedResults.File(file.Content, file.ContentType, file.Name);
+        return http.Download(file);
     }
 
     /// <summary>Whole weeks, from the one with the first day to the one with the last day.</summary>

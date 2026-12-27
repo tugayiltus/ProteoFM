@@ -289,6 +289,8 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         var member = await FirstAsync(owner, "identity.memberships");
         var type = await FirstAsync(owner, "org.work_types");
         var inspection = await FirstAsync(owner, "org.inspections");
+        var link = await FirstAsync(owner, "org.result_links");
+        var hold = await FirstAsync(owner, "org.quality_holds");
         var document = $"compliance-documents/{await FirstAsync(owner, "org.compliance_documents")}";
         var before = await StateAsync();
         using var browser = await SignInStrangerAsync(role);
@@ -310,6 +312,16 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
                 await client.PostAsync($"{finding}/create-order", new { }),
                 await client.PostAsync($"{finding}/verify", new { version = 1, passed = true, reason = "N" }),
                 await client.PostAsync($"{finding}/reopen", new { version = 1, reason = "N" }),
+                await client.GetAsync($"inspections/{inspection}/result"),
+                await client.GetAsync($"inspections/{inspection}/result-links"),
+                await client.PostAsync(
+                    $"inspections/{inspection}/result-links",
+                    new { recipientName = "N", recipientEmail = "n@example.test", validDays = 7 }),
+                await client.GetAsync($"result-links/{link}/openings"),
+                await client.PostAsync($"result-links/{link}/revoke", new { version = 1 }),
+                await client.GetAsync($"quality-holds/{hold}"),
+                await client.PostAsync($"quality-holds/{hold}/confirm-isolation", new { place = "N" }),
+                await client.PostAsync($"quality-holds/{hold}/decide", new { outcome = "Released", reason = "N" }),
                 await client.GetAsync($"work-orders/{work}/dependents"),
                 await client.PostAsync(
                     $"work-orders/{work}/dependents",
@@ -709,6 +721,8 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
             UNION ALL SELECT l::text FROM org.work_order_template_follow_ups l WHERE tenant_id = $1
             UNION ALL SELECT d::text FROM org.procedures d WHERE tenant_id = $1
             UNION ALL SELECT v::text FROM org.procedure_versions v WHERE tenant_id = $1
+            UNION ALL SELECT l::text FROM org.result_links l WHERE tenant_id = $1
+            UNION ALL SELECT h::text FROM org.quality_holds h WHERE tenant_id = $1
             UNION ALL SELECT f::text FROM org.findings f WHERE tenant_id = $1
             UNION ALL SELECT n::text FROM org.finding_corrections n WHERE tenant_id = $1
             UNION ALL SELECT o::text FROM org.finding_verifications o WHERE tenant_id = $1

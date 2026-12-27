@@ -52,6 +52,11 @@ export const ASKED_LEAVE: NotificationItem = {
 };
 /** The person who asked reads the decision beside the own leave. */
 export const GRANTED_LEAVE: NotificationItem = { ...ASKED_LEAVE, id: id('f110'), kind: 'LeaveApproved', actorName: null };
+/** About an order that somebody has to decide. There is no work behind it. */
+export const LOW_STOCK: NotificationItem = {
+  id: id('f111'), kind: 'StockLow', actorName: null, workOrderId: null, proposalId: id('b601'), number: null, title: 'Shaft seal',
+  createdAt: '2026-12-26T10:00:00Z', readAt: null,
+};
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
 
-export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, email: false };
+export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, stock: true, email: false };

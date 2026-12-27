@@ -18,7 +18,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     [
         "org.assignment_policies", "org.certificates", "org.cleaning_rounds", "org.control_plans", "org.file_deletions",
         "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
-        "org.place_checks", "org.request_approval_steps", "org.sla_periods", "org.work_order_recurrences",
+        "org.place_checks", "org.request_approval_steps", "org.sla_periods", "org.stock_balances",
+        "org.work_order_recurrences",
         "org.work_orders", "platform.outbox",
     ];
 
@@ -29,7 +30,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     private const string Registrations = "identity.registrations";
 
     /// <summary>The API reaches only the rows of the signed-in person there. The general rule holds for the worker.</summary>
-    private static readonly string[] Personal = ["org.notification_preferences", "org.notifications"];
+    private static readonly string[] Personal =
+        ["org.notification_preferences", "org.notifications", "org.saved_filters", "org.user_preferences"];
 
     /// <summary>The tables without a tenant_id. Each has a reason; every other table belongs to organizations.</summary>
     private static readonly string[] Shared =
@@ -55,16 +57,16 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
         "org.bookings.created_by", // History. Empty when the assistant made the booking.
-        "org.cleaning_checks.checked_by", // History.
-        "org.cleaning_confirmations.confirmed_by", // History.
-        "org.compliance_documents.approved_by", // History.
         "org.calibrations.created_by", // History.
         "org.certificate_versions.created_by", // History.
         "org.certificates.created_by", // History.
-        "org.control_plans.created_by", // History.
-        "org.control_records.recorded_by", // History.
+        "org.cleaning_checks.checked_by", // History.
+        "org.cleaning_confirmations.confirmed_by", // History.
+        "org.compliance_documents.approved_by", // History.
         "org.compliance_documents.finding_ids", // The snapshot names them. They only hide a document, never open one.
         "org.compliance_documents.form_ids", // The same for the forms.
+        "org.control_plans.created_by", // History.
+        "org.control_records.recorded_by", // History.
         "org.downtime_corrections.corrected_by", // History. It outlives the person.
         "org.downtimes.ended_by", // History. It outlives the person.
         "org.downtimes.recorded_by", // History. It outlives the person.
@@ -82,6 +84,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.findings.created_by", // History.
         "org.findings.field_id", // Stands inside the version that the inspection asks.
         "org.guest_links.definition_ids", // Checked when they are written, and only compared after that.
+        "org.hold_rules.batch_field_id", // Stands inside the version that the inspection asks.
+        "org.hold_rules.changed_by", // History.
+        "org.hold_rules.product_field_id", // Stands inside the version that the inspection asks.
         "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
         "org.inspection_answers.answered_by", // History.
         "org.inspection_answers.field_id", // Stands inside the version that the inspection asks.
@@ -98,6 +103,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.maintenance_plan_revisions.published_by", // History.
         "org.maintenance_plans.created_by", // History.
         "org.maintenance_plans.suspended_by", // History. Only the name is shown.
+        "org.measurement_limits.created_by", // History. Only the name is shown.
+        "org.measurement_reviews.decided_by", // The same.
         "org.meter_readings.recorded_by", // History. Only the name is shown.
         "org.meter_rules.changed_by", // The work of the rule names this person.
         "org.meter_rules.created_by", // History.
@@ -107,18 +114,29 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.notifications.actor_id", // History. Only the name is shown, and only of a member.
         "org.notifications.file_id", // May outlive the file. Only the name is shown, and only of an own file.
         "org.notifications.user_id", // The person. The rows open only for that person.
+        "org.part_equivalents.created_by", // History.
+        "org.part_needs.changed_by", // History.
         "org.place_checks.checked_by", // History.
         "org.place_checks.condition_id", // Stands inside the version of the rules. It is only compared.
         "org.place_checks.reviewed_by", // History.
         "org.place_checks.target_id", // An asset or a location that may be gone. It is only compared.
         "org.qualifications.created_by", // History.
+        "org.quality_hold_decisions.decided_by", // History. Only the name is shown.
+        "org.quality_hold_isolations.confirmed_by", // The same.
         "org.request_definitions.department_ids", // Checked when they are written, and only compared after that.
         "org.request_definitions.facility_ids", // Checked when they are written, and only compared after that.
         "org.request_routes.rule_id", // A rule inside the published version. It is only looked up there.
+        "org.result_links.created_by", // History. Only the name is shown.
+        "org.saved_filters.user_id", // The person. The rows open only for that person.
         "org.service_calls.created_by", // History.
         "org.shift_handovers.created_by", // History.
         "org.skills.work_type_ids", // Checked when the skill is saved. A type that is gone needs nothing.
+        "org.stock_movements.moved_by", // History. The ledger outlives the person.
+        "org.stock_movements.transfer_id", // Joins the two lines of a transfer. There is no table of transfers.
+        "org.stock_proposals.decided_by", // History.
+        "org.stock_reservations.created_by", // History.
         "org.time_entries.user_id", // History.
+        "org.user_preferences.user_id", // The person. The rows open only for that person.
         "org.visits.closed_by", // History.
         "org.visits.created_by", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
@@ -312,6 +330,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             user_id = platform.current_user_id());
         CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker USING (tenant_id =
             platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_only_locks ON org.parts AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
         CREATE POLICY worker_measured ON org.place_checks FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND measured_at IS NOT NULL);
         CREATE POLICY only_open_steps_change ON org.request_approval_steps AS RESTRICTIVE FOR UPDATE USING
@@ -319,8 +339,18 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY worker_late_steps ON org.request_approval_steps FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND due_at IS NOT NULL AND decided_at IS NULL AND escalated_at IS
             NULL);
+        CREATE POLICY result_link_by_code ON org.result_links FOR SELECT TO proteofm_api USING (code_hash =
+            decode(nullif(current_setting('app.result_code_hash', true), ''), 'hex'));
+        CREATE POLICY only_open_ones_change ON org.result_links AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (revoked_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_only_locks ON org.request_categories AS RESTRICTIVE FOR UPDATE TO proteofm_worker
             USING (true) WITH CHECK (false);
+        CREATE POLICY own_rows ON org.saved_filters TO proteofm_api USING (tenant_id = platform.current_tenant_id()
+            AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
+            user_id = platform.current_user_id());
+        CREATE POLICY own_rows ON org.user_preferences TO proteofm_api USING (tenant_id = platform.current_tenant_id()
+            AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
+            user_id = platform.current_user_id());
         CREATE POLICY only_samples_go ON org.sla_periods AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = sla_periods.tenant_id
                 AND w.id = sla_periods.work_order_id AND w.sample_set_id IS NOT NULL));
@@ -331,8 +361,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY only_drafts_change ON org.sla_policies AS RESTRICTIVE FOR UPDATE USING (published_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY only_drafts_go ON org.sla_policies AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);
+        CREATE POLICY worker_due ON org.stock_balances FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND check_due_at IS NOT NULL);
+        CREATE POLICY only_open_ones_change ON org.stock_proposals AS RESTRICTIVE FOR UPDATE TO proteofm_api USING
+            (state = 'Open') WITH CHECK (true);
         CREATE POLICY new_ones_have_a_finding ON org.threshold_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (finding_id IS NOT NULL);
+        CREATE POLICY worker_only_locks ON org.warehouses AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
         CREATE POLICY only_drafts_change ON org.work_calendars AS RESTRICTIVE FOR UPDATE USING (published_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY only_drafts_go ON org.work_calendars AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);

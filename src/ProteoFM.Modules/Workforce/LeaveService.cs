@@ -118,7 +118,7 @@ public sealed class LeaveService(
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, (scope, token) =>
         {
             WorkforceService.RequireScope(scope, facilityId);
-            var technicians = assignments.TechniciansOf(facilityId);
+            var technicians = assignments.TechniciansOf(facilityId, default);
             return PageAsync(
                 context.LeaveRequests.AsNoTracking()
                     .Where(row => (status == null || row.Status == status)

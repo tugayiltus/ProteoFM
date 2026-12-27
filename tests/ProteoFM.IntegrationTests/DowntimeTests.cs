@@ -165,6 +165,26 @@ public sealed class DowntimeTests(DatabaseFixture database) : DowntimeTestBase(d
     }
 
     [Fact]
+    public async Task ADowntimeDoesNotNameWorkOutsideTheLimit()
+    {
+        var limited = await SignInAsync("limited", Role.Planner);
+        var work = await AddWorkOnAsync(Pump, Member);
+        var recorded = await RecordAsync(new Dictionary<string, object?>(Stop(Now.AddHours(-2), Now.AddHours(-1)))
+        {
+            ["workOrderId"] = work,
+        });
+        var address = $"{DowntimesOf(Pump)}/{recorded.Id}";
+        Assert.Contains(work.ToString(), (await limited.Client.ReadAsync(address)).GetRawText(), StringComparison.Ordinal);
+
+        await LimitToAsync(limited.Member, "calibration");
+
+        var hidden = await limited.Client.ReadAsync(address);
+        Assert.Equal(JsonValueKind.Null, ValuesOf(hidden).GetProperty("work").ValueKind);
+        Assert.DoesNotContain(work.ToString(), hidden.GetRawText(), StringComparison.Ordinal);
+        Assert.Contains(work.ToString(), (await Planner.ReadAsync(address)).GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ATechnicianDoesNotCorrectAndARequesterDoesNotEvenRecord()
     {
         var recorded = await RecordAsync(Stop(Now.AddHours(-5), Now.AddHours(-4)));

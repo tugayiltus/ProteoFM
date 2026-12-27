@@ -21,19 +21,23 @@ import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
 import { onMaintenance } from '../test/maintenance';
-import { MEMBERS } from '../test/members';
+import { onMeasurements } from '../test/measurements';
+import { LIMITED_MEMBERS, MEMBERS } from '../test/members';
 import { onMeters } from '../test/meters';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
+import { onParts, STOCK_RIGHTS } from '../test/parts';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { LEAKS, procedureServer } from '../test/procedures';
+import { onQuality } from '../test/quality';
 import { reliabilityAnswers } from '../test/reliability';
-import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
+import { ACTIVITIES, DASHBOARD, OVERVIEW, REPORT } from '../test/reports';
 import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
+import { onResults } from '../test/results';
 import { inspectionRounds } from '../test/rounds';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
@@ -65,7 +69,7 @@ export const picture = () => new Response(
 
 /** An organization with data on every page. */
 export function server(locale = 'en') {
-  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [...WHOLE_ORGANIZATION, { permission: 'ViewReports', facilityIds: null }] });
+  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [...WHOLE_ORGANIZATION, ...STOCK_RIGHTS, { permission: 'ViewReports', facilityIds: null }] });
   const api = new FakeApi({
     'GET /me': { ...person, user: { ...person.user, locale } },
     'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
@@ -78,6 +82,7 @@ export function server(locale = 'en') {
     [`GET ${PROVIDERS}`]: () => [OIDC, LDAP],
     [`GET ${LOCATIONS}/tree`]: () => TREE,
     [`GET /orgs/${NORTH.id}/members`]: () => ({ items: MEMBERS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/work-type-grants`]: () => ({ items: LIMITED_MEMBERS, total: 60 }),
     [`GET /orgs/${NORTH.id}/departments`]: () => ({ items: DEPARTMENTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: 60 }),
     [`GET /orgs/${NORTH.id}/asset-categories`]: () => ({ items: CATEGORIES, total: 60 }),
@@ -185,13 +190,14 @@ export function server(locale = 'en') {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
     }
   }
-  api.on({
+  onResults(api).on({
     ...FILLED.routes,
     ...FINISHED.routes,
     [`GET ${INSPECTIONS}`]: (_body, _path, query) => (query?.has('workOrderId') ? { items: [], total: 0 } : { items: [OPEN, LATE, FAILED], total: 60 }),
   });
   api.on({
     [`GET /orgs/${NORTH.id}/dashboard`]: () => DASHBOARD,
+    [`GET /orgs/${NORTH.id}/dashboard/overview`]: () => OVERVIEW,
     [`GET /orgs/${NORTH.id}/activities`]: () => ({ items: ACTIVITIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/reports/work-orders`]: () => ({ ...REPORT, rows: { ...REPORT.rows, total: 60 } }),
   });
@@ -212,7 +218,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onControls(onFieldService(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))))))));
+  return onQuality(onMeasurements(
+    onParts(onControls(onFindings(onFieldService(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
+  ));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

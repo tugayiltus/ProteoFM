@@ -6,9 +6,11 @@ import { alertText, expectAlert } from '../../../test/alerts';
 import { FOR_ALL, FOR_SITE, RULE_SETS } from '../../../test/escalations';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
+import { BORA } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
 import { listOf, rowOf } from '../../../test/queries';
+import { NIGHT, TEAMS } from '../../../test/teams';
 import { readPercent } from './escalations';
 
 const LIST = `/orgs/${NORTH.id}/escalation-rule-sets`;
@@ -145,4 +147,61 @@ test('nothing can be added when every scope has rules', async () => {
   await openApp(PAGE, server({ [`GET ${LIST}`]: () => ({ items, total: items.length }) }));
   await rowOf(ALL);
   expect(screen.getByRole('button', { name: 'Add rules' })).toHaveAttribute('aria-disabled', 'true');
+});
+
+const TO_TEAM = { teamId: NIGHT.id, assigneeId: null };
+const TO_PERSON = { teamId: null, assigneeId: BORA.id };
+const targets = {
+  [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: TEAMS.length }),
+  [`GET /orgs/${NORTH.id}/members`]: () => ({ items: [BORA], total: 1 }),
+};
+
+async function chooseIn(user: UserEvent, selector: HTMLElement, option: string) {
+  await user.click(selector);
+  await user.click(await listOf(selector).findByRole('option', { name: option, hidden: true }));
+}
+
+test('the list says to whom a level hands the work over', async () => {
+  const levels = [{ percent: 80, recipients: ['Planner'], handover: TO_TEAM }, { percent: 100, recipients: ['Planner'], handover: TO_PERSON }];
+  await openApp(PAGE, server({ ...targets, [`GET ${LIST}`]: () => ({ items: [{ ...FOR_ALL, levels }], total: 1 }) }));
+  const all = await rowOf(ALL);
+  expect(await all.findByText(`Level 1: then hands the work over to ${NIGHT.name}`)).toBeInTheDocument();
+  expect(await all.findByText(`Level 2: then hands the work over to ${BORA.displayName}`)).toBeInTheDocument();
+});
+
+test('one level gives the work to a team and another one to a person', async () => {
+  const change = `PUT ${LIST}/${FOR_ALL.id}`;
+  const api = server({ ...targets, [change]: () => FOR_ALL });
+  const { user } = await openApp(PAGE, api);
+  await choose(user, ALL, 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: `Edit rules for ${ALL}` }));
+  await chooseIn(user, dialog.getByRole('combobox', { name: /^Level 1: hand the work over to/ }), 'A team');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  const team = dialog.getByRole('combobox', { name: /^Level 1: team/ });
+  await waitFor(() => expect(team).toHaveAccessibleDescription(/Fill in this field/));
+  expect(api.sent(change)).toEqual([]);
+  await chooseIn(user, team, NIGHT.name);
+  // A team that is closed cannot get work.
+  expect(listOf(team).queryByRole('option', { name: 'Lifts', hidden: true })).not.toBeInTheDocument();
+  await chooseIn(user, dialog.getByRole('combobox', { name: /^Level 2: hand the work over to/ }), 'A person');
+  await user.click(await dialog.findByRole('button', { name: `Choose ${BORA.displayName}` }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(api.sent(change)).toEqual([{
+    version: FOR_ALL.version,
+    levels: [{ ...FOR_ALL.levels[0], handover: TO_TEAM }, { ...FOR_ALL.levels[1], handover: TO_PERSON }],
+  }]));
+});
+
+test('a target stays when only a percentage changes', async () => {
+  const kept = { ...FOR_SITE, levels: [{ percent: 150, recipients: ['OrgAdmin'], handover: TO_TEAM }] };
+  const change = `PUT ${LIST}/${FOR_SITE.id}`;
+  const api = server({ ...targets, [`GET ${LIST}`]: () => ({ items: [kept], total: 1 }), [change]: () => kept });
+  const { user } = await openApp(PAGE, api);
+  await choose(user, SITE.name, 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: `Edit rules for ${SITE.name}` }));
+  const percent = dialog.getByRole('textbox', { name: /^Level 1: percent of the time/ });
+  await user.clear(percent);
+  await user.type(percent, '120');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(api.sent(change)).toEqual([{ version: 5, levels: [{ percent: 120, recipients: ['OrgAdmin'], handover: TO_TEAM }] }]));
 });

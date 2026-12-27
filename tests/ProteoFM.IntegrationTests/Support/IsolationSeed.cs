@@ -131,6 +131,15 @@ internal static class IsolationSeed
                 created_at, version)
             SELECT $1, gen_random_uuid(), 1, id, '[]', '{}', now(), 1 FROM calendar RETURNING id),
         counter AS (INSERT INTO org.work_order_counters (tenant_id, year, last) VALUES ($1, 2026, 1)),
+        type_grant AS (
+            INSERT INTO org.work_type_grants (tenant_id, membership_id, work_type_id)
+            SELECT $1, {Member}, id FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'),
+        viewing AS (
+            INSERT INTO org.user_preferences (tenant_id, user_id, date_format, week_start)
+            VALUES ($1, {Person}, 'Language', 'Monday')),
+        saved_filter AS (
+            INSERT INTO org.saved_filters (tenant_id, id, user_id, name, filter, created_at, version)
+            VALUES ($1, gen_random_uuid(), {Person}, 'F', '{}', now(), 1)),
         rules AS (
             INSERT INTO org.escalation_rule_sets (tenant_id, id, levels, created_at, version)
             VALUES ($1, gen_random_uuid(), '[]', now(), 1)),
@@ -231,6 +240,21 @@ internal static class IsolationSeed
         crossing AS (
             INSERT INTO org.meter_crossings (tenant_id, id, rule_id, period, reading_id, work_order_id, crossed_at)
             SELECT $1, gen_random_uuid(), meter_rule.id, 1, reading.id, work.id, now() FROM meter_rule, reading, work),
+        definition AS (
+            INSERT INTO org.measurement_definitions (tenant_id, meter_id, kind, decimals, reviews_invalid_device)
+            SELECT $1, id, 'K', 0, true FROM meter),
+        measured_limit AS (
+            INSERT INTO org.measurement_limits (tenant_id, id, meter_id, number, valid_from, operator, upper, makes_work,
+                created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 1, now(), 'Above', 1, false, gen_random_uuid(), now() FROM meter
+            RETURNING id),
+        alarm AS (
+            INSERT INTO org.measurement_alarms (tenant_id, id, meter_id, limit_id, reading_id, started_at, opened_at)
+            SELECT $1, gen_random_uuid(), meter.id, measured_limit.id, reading.id, now(), now()
+            FROM meter, measured_limit, reading),
+        review AS (
+            INSERT INTO org.measurement_reviews (tenant_id, reading_id, is_accepted, reason, decided_by, decided_at)
+            SELECT $1, id, true, 'R', gen_random_uuid(), now() FROM reading),
         reading_task AS (
             INSERT INTO org.meter_reading_tasks (tenant_id, id, meter_id, work_order_id, asked_at)
             SELECT $1, gen_random_uuid(), meter.id, work.id, now() FROM meter, work),
@@ -503,6 +527,34 @@ internal static class IsolationSeed
         """,
 
         $"""
+        WITH link AS (
+            INSERT INTO org.result_links (tenant_id, id, facility_id, inspection_id, recipient_name, recipient_email, code_hash,
+                created_by, created_at, expires_at, version)
+            SELECT $1, gen_random_uuid(), facility_id, id, 'R', 'r@example.test', sha256($1::text::bytea), {Person}, now(),
+                now() + interval '7 days', 1
+            FROM org.inspections WHERE tenant_id = $1 RETURNING id)
+        INSERT INTO org.result_link_openings (tenant_id, id, link_id, kind, opened_at)
+        SELECT $1, gen_random_uuid(), id, 'View', now() FROM link
+        """,
+        $"""
+        INSERT INTO org.hold_rules (tenant_id, procedure_id, trigger, batch_field_id, isolation_title, changed_by, changed_at,
+            version)
+        SELECT $1, id, 'CriticalOnly', gen_random_uuid(), 'I', {Person}, now(), 1
+        FROM org.procedures WHERE tenant_id = $1 LIMIT 1
+        """,
+        $"""
+        WITH hold AS (
+            INSERT INTO org.quality_holds (tenant_id, id, facility_id, inspection_id, batch, opened_at)
+            SELECT $1, gen_random_uuid(), facility_id, id, 'B', now() FROM org.inspections WHERE tenant_id = $1
+            RETURNING id),
+        isolation AS (
+            INSERT INTO org.quality_hold_isolations (tenant_id, hold_id, place, confirmed_by, confirmed_at)
+            SELECT $1, id, 'P', {Person}, now() FROM hold)
+        INSERT INTO org.quality_hold_decisions (tenant_id, hold_id, outcome, reason, decided_by, decided_at)
+        SELECT $1, id, 'Rejected', 'R', {Person}, now() FROM hold
+        """,
+
+        $"""
         WITH shift AS (
             INSERT INTO org.shifts (tenant_id, id, facility_id, name, start_minute, end_minute, weekdays, is_active,
                 created_at, version)
@@ -568,6 +620,52 @@ internal static class IsolationSeed
             SELECT $1, id, 'Arrive', 52.5, 13.4, now() FROM visit)
         INSERT INTO org.assignment_checks (tenant_id, work_order_id, code, checked_at)
         SELECT $1, id, 'schedule.no_time', now() FROM work
+        """,
+
+        $$"""
+        WITH part AS (
+            INSERT INTO org.parts (tenant_id, id, sku, normalized_sku, name, unit, properties, is_active, created_at,
+                version)
+            VALUES ($1, gen_random_uuid(), 'part', 'PART', 'P', 'Piece', '[]', true, now(), 1) RETURNING id),
+        other AS (
+            INSERT INTO org.parts (tenant_id, id, sku, normalized_sku, name, unit, properties, is_active, created_at,
+                version)
+            VALUES ($1, gen_random_uuid(), 'other', 'OTHER', 'O', 'Piece', '[]', true, now(), 1) RETURNING id),
+        equivalent AS (
+            INSERT INTO org.part_equivalents (tenant_id, part_id, equivalent_id, reason, created_by, created_at)
+            SELECT $1, part.id, other.id, 'R', {{Person}}, now() FROM part, other),
+        used AS (
+            INSERT INTO org.part_assets (tenant_id, part_id, asset_id, created_at)
+            SELECT $1, part.id, (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1), now() FROM part),
+        warehouse AS (
+            INSERT INTO org.warehouses (tenant_id, id, facility_id, code, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), {{Site}}, 'W', 'W', true, now(), 1) RETURNING id),
+        bin AS (
+            INSERT INTO org.bins (tenant_id, id, facility_id, warehouse_id, code, is_active, created_at, version)
+            SELECT $1, gen_random_uuid(), {{Site}}, id, 'B', true, now(), 1 FROM warehouse RETURNING id),
+        balance AS (
+            INSERT INTO org.stock_balances (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, on_hand, reserved,
+                check_due_at)
+            SELECT $1, gen_random_uuid(), part.id, bin.id, warehouse.id, {{Site}}, 2, 1, '2099-01-01Z'
+            FROM part, bin, warehouse RETURNING part_id, bin_id, warehouse_id),
+        movement AS (
+            INSERT INTO org.stock_movements (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, kind, quantity,
+                on_hand_after, moved_by, moved_at)
+            SELECT $1, gen_random_uuid(), part_id, bin_id, warehouse_id, {{Site}}, 'Receipt', 2, 2, {{Person}}, now()
+            FROM balance),
+        work AS (
+            SELECT id FROM org.work_orders WHERE tenant_id = $1 AND facility_id = {{Site}} ORDER BY id LIMIT 1),
+        need AS (
+            INSERT INTO org.part_needs (tenant_id, work_order_id, part_id, quantity, changed_by, changed_at, version)
+            SELECT $1, work.id, part.id, 1, {{Person}}, now(), 1 FROM work, part),
+        reservation AS (
+            INSERT INTO org.stock_reservations (tenant_id, id, work_order_id, part_id, bin_id, warehouse_id, facility_id,
+                quantity, remaining, created_by, created_at)
+            SELECT $1, gen_random_uuid(), work.id, part_id, bin_id, warehouse_id, {{Site}}, 1, 1, {{Person}}, now()
+            FROM work, balance)
+        INSERT INTO org.stock_proposals (tenant_id, id, part_id, warehouse_id, facility_id, state, quantity, on_hand,
+            reserved, open_orders, target, created_at, version)
+        SELECT $1, gen_random_uuid(), part_id, warehouse_id, {{Site}}, 'Open', 1, 2, 1, 0, 2, now(), 1 FROM balance
         """,
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.

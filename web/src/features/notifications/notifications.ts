@@ -6,6 +6,7 @@ import { useOrgId } from '../assets/assets';
 import { roundAddress } from '../cleaning/rounds';
 import { certificateAddress, controlAddress } from '../controls/controls';
 import { findingAddress } from '../findings/findings';
+import { proposalAddress } from '../parts/parts';
 import { requestAddress } from '../requests/requests';
 import { LEAVE_ADDRESS, OWN_ADDRESS } from '../workforce/workforce';
 
@@ -17,7 +18,7 @@ const preferencesKey = (orgId: string) => ['orgs', orgId, 'notification-preferen
 
 /** Where a notification leads. A person who asked for the work reads it in the portal. */
 export function notificationAddress({
-  kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId, leave,
+  kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId, proposalId, leave,
 }: NotificationItem): string | null {
   if (leave) {
     return kind === 'LeaveRequested' ? LEAVE_ADDRESS : OWN_ADDRESS;
@@ -37,6 +38,10 @@ export function notificationAddress({
 
   if (certificateId) {
     return certificateAddress(certificateId);
+  }
+
+  if (proposalId) {
+    return proposalAddress(proposalId);
   }
 
   if (!workOrderId) {

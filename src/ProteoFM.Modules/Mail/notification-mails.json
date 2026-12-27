@@ -26,6 +26,7 @@
       "CleaningRoundLate": "A cleaning round is late",
       "CleaningPlaceLeftOut": "A cleaning round ended without all of its places",
       "ApprovalRequested": "A request waits for your decision",
+      "StockLow": "A part runs low and an order is proposed",
       "LeaveRequested": "A technician asks for leave",
       "LeaveApproved": "Your leave was approved",
       "LeaveRejected": "Your leave was rejected"
@@ -59,6 +60,7 @@
       "CleaningRoundLate": "Ein Reinigungsrundgang ist verspätet",
       "CleaningPlaceLeftOut": "Ein Reinigungsrundgang endete, ohne dass alle Orte gereinigt wurden",
       "ApprovalRequested": "Eine Anfrage wartet auf Ihre Entscheidung",
+      "StockLow": "Ein Teil wird knapp, eine Bestellung wird vorgeschlagen",
       "LeaveRequested": "Ein Techniker bittet um Urlaub",
       "LeaveApproved": "Ihr Urlaub wurde genehmigt",
       "LeaveRejected": "Ihr Urlaub wurde abgelehnt"
@@ -92,6 +94,7 @@
       "CleaningRoundLate": "Une ronde de nettoyage est en retard",
       "CleaningPlaceLeftOut": "Une ronde de nettoyage s'est terminée sans que tous les lieux soient nettoyés",
       "ApprovalRequested": "Une demande attend votre décision",
+      "StockLow": "Une pièce vient à manquer, une commande est proposée",
       "LeaveRequested": "Un technicien demande un congé",
       "LeaveApproved": "Votre congé a été approuvé",
       "LeaveRejected": "Votre congé a été refusé"
@@ -125,6 +128,7 @@
       "CleaningRoundLate": "Una ronda de limpieza va con retraso",
       "CleaningPlaceLeftOut": "Una ronda de limpieza terminó sin limpiar todos los lugares",
       "ApprovalRequested": "Una solicitud espera su decisión",
+      "StockLow": "Una pieza se está agotando y se propone un pedido",
       "LeaveRequested": "Un técnico solicita vacaciones",
       "LeaveApproved": "Sus vacaciones fueron aprobadas",
       "LeaveRejected": "Sus vacaciones fueron rechazadas"
@@ -158,6 +162,7 @@
       "CleaningRoundLate": "Bir temizlik turu gecikti",
       "CleaningPlaceLeftOut": "Bir temizlik turu bazı yerler temizlenmeden bitti",
       "ApprovalRequested": "Bir talep kararınızı bekliyor",
+      "StockLow": "Bir parça azalıyor, bir sipariş öneriliyor",
       "LeaveRequested": "Bir teknisyen izin istiyor",
       "LeaveApproved": "İzniniz onaylandı",
       "LeaveRejected": "İzniniz reddedildi"

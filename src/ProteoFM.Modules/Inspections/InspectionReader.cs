@@ -74,29 +74,34 @@ public sealed class InspectionReader(
     }
 
     /// <summary>
-    /// All inspections of the facilities that a person plans for, and elsewhere those that they fill. The form of work in a
-    /// sensitive category is left out for all but its teams, like the work itself.
+    /// All inspections of the facilities that a person plans for, and elsewhere those that they fill. The form of work follows
+    /// the work itself: it is left out with a type or a sensitive category that is hidden from the person.
     /// </summary>
     internal IQueryable<Inspection> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
         var seen = InspectionSight.Of(grants);
         var mine = context.MembershipsOf(userId);
-        var works = context.WorkOrders.WithoutForeignSensitive(context, userId);
-        var controls = context.LastControlsKnownTo(userId);
-        return context.Inspections.Where(row => (row.WorkOrderId == null || works.Any(work => work.Id == row.WorkOrderId))
-            && (row.LastControlId == null || controls.Any(control => control.Id == row.LastControlId))
-            && (seen.PlansAll || seen.PlannedIds.Contains(row.FacilityId)
+        return Within(userId).Where(row => seen.PlansAll || seen.PlannedIds.Contains(row.FacilityId)
             || ((seen.SeesAll || seen.SeenIds.Contains(row.FacilityId))
                 && (mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
-                    work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId))))));
+                    work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId)))));
     }
 
     /// <summary>Those that name the person, and those of work that is assigned to them now.</summary>
     internal IQueryable<Inspection> FilledBy(Guid userId)
     {
         var mine = context.MembershipsOf(userId);
-        return context.Inspections.Where(row => mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
+        return Within(userId).Where(row => mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
             work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId)));
+    }
+
+    private IQueryable<Inspection> Within(Guid userId)
+    {
+        var seen = context.WorkOrders.Within(context, userId);
+        var controls = context.LastControlsKnownTo(userId);
+        return context.Inspections.Where(
+            row => (row.WorkOrderId == null || seen.Any(work => work.Id == row.WorkOrderId))
+                && (row.LastControlId == null || controls.Any(control => control.Id == row.LastControlId)));
     }
 
     internal async Task<Inspection> FindAsync(

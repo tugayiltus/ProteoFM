@@ -92,20 +92,22 @@ function Visit({ visit }: { visit: VisitItem }) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const [outcome, setOutcome] = useState<StepOutcome | null>(null);
-  const [isSending, setIsSending] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [isClosed, setIsClosed] = useState(false);
-  // The button of a step goes away with the step, and so does the one that ends the visit.
-  useFocusAfter(isSending || isClosing);
+  useFocusAfter(isClosing);
   const { work: seen, state, isMine, keptPositions } = visit;
   const step = isMine && seen ? NEXT_STEP[state] : undefined;
   const canClose = !isMine && state === 'Arrived' && seen !== null && isAllowedIn(account, 'ManageWorkOrders', seen.work.facilityId);
+  // The button of a step goes away with the step, a moment after the answer, and so does the one that ends the visit.
+  useFocusAfter(step === 'Arrive');
+  useFocusAfter(step === 'Finish');
+  useFocusAfter(canClose);
   return (
     <VStack gap={6}>
       {outcome && <StepOutcomeBanners outcome={outcome} />}
       {isClosed && <Done text={t('common.saved')} />}
       {!seen && <Text>{t('fieldService.hiddenWorkHelp')}</Text>}
-      {step && <VisitStepForm key={step} visit={visit} step={step} onSending={setIsSending} onDone={setOutcome} />}
+      {step && <VisitStepForm key={step} visit={visit} step={step} onDone={setOutcome} />}
       {canClose && <HStack><Button label={t('fieldService.closeVisit')} onClick={() => setIsClosing(true)} /></HStack>}
       <Facts visit={visit} />
       <Where visit={visit} />

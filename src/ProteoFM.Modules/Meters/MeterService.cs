@@ -12,7 +12,7 @@ public sealed class MeterService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, AssignmentRules assignments, MeterReader reader,
     MeterWriter writer, MeterSettlement settlement, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
-    private const int LongestUnit = 20;
+    internal const int LongestUnit = 20;
 
     public Task<MeterDetails> CreateAsync(
         ActiveSession active, NewMeter request, WriteKey? key, string collection, CancellationToken cancellationToken)
@@ -29,7 +29,8 @@ public sealed class MeterService(
             var scope = AccessRules.ScopeOf(
                 await context.HoldGrantsAsync(active, token), Permission.ManageWorkOrders)
                 ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
-            await RequireReadersAsync(request.Terms, await RequireAssetAsync(scope, request.AssetId, token), token);
+            await context.RequireReadersAsync(
+                request.Terms, await RequireAssetAsync(scope, request.AssetId, token), token);
             var due = request.Terms.NextReadingAt.ToUniversalTime();
             var meter = new Meter
             {
@@ -70,18 +71,11 @@ public sealed class MeterService(
                 // A meter of an asset out of use can still be taken out of use.
                 if (change.IsActive)
                 {
-                    await RequireReadersAsync(change.Terms, await RequireAssetAsync(scope, meter.AssetId, token), token);
-                    meter.ReadingWorkTypeId = change.Terms.ReadingWorkTypeId;
-                    meter.ReadingTeamId = change.Terms.ReadingTeamId;
+                    await context.RequireReadersAsync(
+                        change.Terms, await RequireAssetAsync(scope, meter.AssetId, token), token);
                 }
 
-                meter.Name = change.Terms.Name.Trim();
-                meter.IntervalDays = change.Terms.IntervalDays;
-                meter.ReadingTitle = change.Terms.ReadingTitle.Trim();
-                meter.NextReadingAt = change.Terms.NextReadingAt.ToUniversalTime();
-                meter.IsActive = change.IsActive;
-                meter.ChangedBy = active.UserId;
-                meter.AskAt = change.IsActive ? meter.NextReadingAt : null;
+                change.Terms.WriteTo(meter, change.IsActive, active.UserId);
                 events.Audit("meter.changed", MeterSettlement.Subject, id, active.UserId);
             }, cancellationToken);
     }
@@ -198,27 +192,12 @@ public sealed class MeterService(
 
     /// <summary>A sample is refused, because the work of its meter would be real (ADR-0039).</summary>
     /// <returns>The site of the asset.</returns>
-    private async Task<Guid> RequireAssetAsync(AccessScope scope, Guid assetId, CancellationToken cancellationToken)
+    private async Task<Guid> RequireAssetAsync(AccessScope scope, Guid? assetId, CancellationToken cancellationToken)
     {
         var asset = await assets.Within(scope).Where(row => row.Id == assetId && row.IsActive)
             .Select(row => new { row.FacilityId, IsSample = row.SampleSetId != null })
             .SingleOrDefaultAsync(cancellationToken) ?? throw WorkOrderRefusals.WrongTarget("assetId");
         return asset.IsSample ? throw WorkOrderRefusals.SampleNotAllowed() : asset.FacilityId;
-    }
-
-    private async Task RequireReadersAsync(MeterTerms terms, Guid facilityId, CancellationToken cancellationToken)
-    {
-        if (!await context.WorkTypes.AnyAsync(
-            row => row.Id == terms.ReadingWorkTypeId && row.IsActive, cancellationToken))
-        {
-            throw WorkOrderRefusals.WrongTarget("readingWorkTypeId");
-        }
-
-        if (!await context.Teams.AnyAsync(
-            row => row.Id == terms.ReadingTeamId && row.FacilityId == facilityId && row.IsActive, cancellationToken))
-        {
-            throw WorkOrderRefusals.WrongTarget("readingTeamId");
-        }
     }
 
     /// <summary>Everybody who sees the asset sees the rule, so it never carries a sensitive category.</summary>
@@ -236,6 +215,7 @@ public sealed class MeterService(
         }
 
         await assignments.RequireAsync(
-            new Assignment(null, terms.TeamId, null), facilityId, terms.CategoryId, cancellationToken);
+            new Assignment(null, terms.TeamId, null), facilityId, new WorkKind(terms.WorkTypeId, terms.CategoryId),
+            cancellationToken);
     }
 }

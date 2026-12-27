@@ -9,7 +9,8 @@ public sealed class WorkCatalogTests(DatabaseFixture database) : IDisposable
 {
     private static readonly string[] SystemKeys =
     [
-        "calibration", "compliance", "corrective", "emergency", "inspection", "predictive", "preventive",
+        "calibration", "compliance", "condition_monitoring", "corrective", "downtime", "emergency", "general",
+        "inspection", "order_task", "periodic", "predictive", "preventive", "project_task", "safety_incident",
         "service_request",
     ];
 

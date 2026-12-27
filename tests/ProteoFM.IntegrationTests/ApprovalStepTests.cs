@@ -349,6 +349,42 @@ public sealed class ApprovalStepTests(DatabaseFixture database) : RoutingTestBas
         Assert.Single(await ListAsync(next.Client, "waitingForMe=true"));
     }
 
+    /// <summary>The request is hidden from an approver with a limit, so the others are asked and can pass the step on.</summary>
+    [Fact]
+    public async Task AStepOfAnApproverWhoMayNotSeeRequestsAsksTheOthers()
+    {
+        var (first, limited) = (await SignInAsync("first", Role.Planner), await SignInAsync("limited", Role.Planner));
+        var next = await SignInAsync("next", Role.Planner);
+        var request = await SendForAsync(Approver(first.Member), Approver(limited.Member));
+        await LimitToAsync(limited.Member, "calibration");
+
+        await DecideStepAsync(first.Client, request, 1, "approve");
+        var step = await ApprovalStepAsync(request, 2);
+        var row = Assert.Single(await ListAsync(next.Client, "waitingForMe=true"));
+
+        Assert.Equal(1L, await CountQuestionsAsync(step, next.Member));
+        Assert.Equal(0L, await CountQuestionsAsync(step, limited.Member));
+        Assert.False(row.GetProperty("steps")[1].GetProperty("mayDecide").GetBoolean());
+        Assert.Empty(await ListAsync(limited.Client, "waitingForMe=true"));
+        Assert.Equal(NotFound, (await DecideStepAsync(limited.Client, request, 2, "approve")).Refusal);
+        Assert.Equal(HttpStatusCode.OK, (await DecideStepAsync(next.Client, request, 2, "pass-on", next.Member)).Status);
+    }
+
+    [Fact]
+    public async Task APersonWhoMayNotSeeRequestsIsNotOfferedAsApprover()
+    {
+        var (first, limited) = (await SignInAsync("first", Role.Planner), await SignInAsync("limited", Role.Planner));
+        var request = await SendForAsync(Approver(first.Member));
+        await LimitToAsync(limited.Member, "calibration");
+
+        var offered = ItemsOf(await first.Client.ReadAsync($"work-orders/{request}/approvers"))
+            .Select(row => row.GetProperty("id").GetGuid()).ToList();
+
+        Assert.Contains(first.Member, offered);
+        Assert.DoesNotContain(limited.Member, offered);
+        Assert.Equal(WrongTarget, (await DecideStepAsync(first.Client, request, 1, "pass-on", limited.Member)).Refusal);
+    }
+
     [Fact]
     public async Task AStepWhoseApproverLosesTheRightLaterWaitsForThoseWhoCanPassItOn()
     {

@@ -85,7 +85,7 @@ public sealed class ScheduleReader(
         }
 
         RequireFacility(grants, filter.FacilityId);
-        var members = assignments.TechniciansOf(filter.FacilityId);
+        var members = assignments.TechniciansOf(filter.FacilityId, default);
         if (filter.TeamId is { } teamId)
         {
             members = members.Where(member => context.TeamMembers.Any(

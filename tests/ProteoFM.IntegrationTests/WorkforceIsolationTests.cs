@@ -67,9 +67,9 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Planning
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
     }
 
-    /// <summary>A handover is a record. Nobody writes it again.</summary>
+    /// <summary>A handover is a record. Only the clearing of personal data takes its words away, and nobody writes the rest again.</summary>
     [Theory]
-    [InlineData("UPDATE org.shift_handovers SET reason = 'x' WHERE tenant_id = $1")]
+    [InlineData("UPDATE org.shift_handovers SET created_at = now() WHERE tenant_id = $1")]
     [InlineData("DELETE FROM org.shift_handovers WHERE tenant_id = $1")]
     [InlineData("DELETE FROM org.bookings WHERE tenant_id = $1")]
     public async Task RecordsStay(string sql)

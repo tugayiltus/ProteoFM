@@ -4,8 +4,8 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
-  APPROVED, ASKED_LEAVE, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, GRANTED_LEAVE, HIDDEN, LATE_CLEANING, LATE_CORRECTION, NOTIFICATIONS, PREFERENCES,
-  REFUSED_FILE,
+  APPROVED, ASKED_LEAVE, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, GRANTED_LEAVE, HIDDEN, LATE_CLEANING, LATE_CORRECTION,
+  LOW_STOCK, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
 } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
@@ -69,6 +69,13 @@ test('a leave leads the planner to the requests and the person who asked to the 
   expect(asked.getByRole('link', { name: days })).toHaveAttribute('href', '/workforce?tab=leave');
   const granted = await row('Your leave was approved');
   expect(granted.getByRole('link', { name: days })).toHaveAttribute('href', '/workforce?tab=own');
+});
+
+test('low stock leads to the proposed order', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [LOW_STOCK], total: 1 } }));
+
+  const low = await row('A part runs low and an order is proposed');
+  expect(low.getByRole('link', { name: 'Shaft seal' })).toHaveAttribute('href', `/stock/proposals/${LOW_STOCK.proposalId}`);
 });
 
 test('work that the person may not see any more has no link', async () => {
@@ -141,6 +148,14 @@ test('a preference is saved at once, together with the others', async () => {
   expect(server.sent(SAVE)).toEqual([{ ...PREFERENCES, comments: false }]);
   expect(screen.getByRole('switch', { name: 'Mentions' })).toBeChecked();
   expect(screen.getByRole('switch', { name: 'Also by email' })).not.toBeChecked();
+});
+
+test('news about low stock is switched off on its own', async () => {
+  const server = signedIn({ [SAVED]: PREFERENCES, [SAVE]: (body) => body as object });
+  const { user } = await openApp('/profile/notifications', server);
+  await user.click(await screen.findByRole('switch', { name: 'Stock' }));
+
+  await waitFor(() => expect(server.sent(SAVE)).toEqual([{ ...PREFERENCES, stock: false }]));
 });
 
 test('a preference that was not saved goes back', async () => {

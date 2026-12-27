@@ -38,7 +38,7 @@ public sealed class ProcedureGalleryTests
     [Fact]
     public void ThereAreFormsWithCodesOfTheirOwn()
     {
-        Assert.InRange(Gallery.Forms.Count, 10, 12);
+        Assert.InRange(Gallery.Forms.Count, 10, 13);
         Assert.Equal(Gallery.Forms.Count, Gallery.Forms.Select(form => form.Code).Distinct().Count());
         Assert.All(Gallery.Forms, form =>
         {

@@ -2,7 +2,7 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Why somebody is told about a piece of work, a file, a finding, a leave, a round of cleaning or a control.</summary>
+/// <summary>Why somebody is told about a piece of work, a file, a finding, a leave, a round of cleaning, a control or a low stock.</summary>
 public enum NotificationKind
 {
     Assigned,
@@ -72,6 +72,9 @@ public enum NotificationKind
 
     /// <summary>A certificate of an asset ends soon.</summary>
     CertificateEnding,
+
+    /// <summary>A store has less of a part than it should, and an order is proposed.</summary>
+    StockLow,
 }
 
 /// <summary>
@@ -86,7 +89,7 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    /// <summary>Null exactly when the notification is about a file, a finding, a leave, a round of cleaning, a control or a certificate.</summary>
+    /// <summary>Null exactly when the notification is about a file, a finding, a leave, a round of cleaning, a control, a certificate or low stock.</summary>
     public required Guid? WorkOrderId { get; init; }
 
     /// <summary>The refused file. Its record can be gone.</summary>
@@ -102,6 +105,9 @@ public sealed class Notification : ITenantOwned
 
     /// <summary>The round of cleaning.</summary>
     public Guid? RoundId { get; init; }
+
+    /// <summary>The proposed order. Set exactly when the notification is about low stock.</summary>
+    public Guid? ProposalId { get; init; }
 
     public required NotificationKind Kind { get; init; }
 

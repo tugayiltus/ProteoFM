@@ -54,9 +54,11 @@ public sealed class HeldOrganization : IAsyncDisposable
     }
 
     /// <summary>Waits until a request is blocked and makes the held change visible.</summary>
-    public async Task CommitWhenBlockedAsync()
+    /// <param name="meanwhile">What happens while the request waits.</param>
+    public async Task CommitWhenBlockedAsync(Action? meanwhile = null)
     {
         await WaitForBlockedRequestAsync();
+        meanwhile?.Invoke();
         await transaction.CommitAsync(Token);
     }
 
@@ -97,7 +99,8 @@ public sealed class HeldOrganization : IAsyncDisposable
         await command.ExecuteNonQueryAsync(Token);
     }
 
-    private async Task WaitForBlockedRequestAsync()
+    /// <summary>Waits until a request is blocked, and keeps holding.</summary>
+    public async Task WaitForBlockedRequestAsync()
     {
         await using var command = new NpgsqlCommand(
             "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))",
