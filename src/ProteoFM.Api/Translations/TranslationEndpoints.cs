@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Locations;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Translations;
 
 namespace ProteoFM.Api.Translations;
@@ -13,7 +14,7 @@ internal static class TranslationEndpoints
         organization.MapPut("/settings/translations", UpdateSettingsAsync).WithName("UpdateTranslationSettings");
         organization.MapGet("/settings/translations/glossary", ReadGlossaryAsync).WithName("GetTranslationGlossary");
         organization.MapPost("/settings/translations/glossary", PublishGlossaryAsync).WithName("PublishTranslationGlossary");
-        organization.MapPost("/translations/read", ReadAsync).WithName("ReadTranslations");
+        organization.MapPost("/translations/read", ReadAsync).WithName("ReadTranslations").AllowAfterTrial();
         organization.MapPost("/translations/{translationId:guid}/retry", RetryAsync).WithName("RetryTranslation");
         organization.MapGet("/translations/review", ListForReviewAsync).WithName("ListTranslationsForReview");
         organization.MapPost("/translations/{translationId:guid}/approve", ApproveAsync).WithName("ApproveTranslation");

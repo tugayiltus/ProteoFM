@@ -138,6 +138,23 @@ public sealed class TranslationSafetyTests(DatabaseFixture database, MailFixture
     }
 
     [Fact]
+    public async Task ThePublishedFormNamesTheInstructionThatIsTranslated()
+    {
+        await TurnOnAsync();
+        var (tech, instruction) = await InstructionAsync();
+        var work = await Organization.ExecuteAsync(
+            "SELECT id FROM org.work_orders WHERE tenant_id = $1 AND procedure_version_id = $2", Organization.Id, instruction);
+        var procedure = await Organization.ExecuteAsync(
+            "SELECT procedure_id FROM org.procedure_versions WHERE tenant_id = $1 AND id = $2", Organization.Id, instruction);
+
+        var inWork = (await tech.ReadAsync($"work-orders/{work}/procedure")).GetProperty("versionId").GetGuid();
+        var inEditor = (await Admin.ReadAsync($"procedures/{procedure}/versions/1")).GetProperty("versionId").GetGuid();
+
+        Assert.Equal((instruction, instruction), (inWork, inEditor));
+        Assert.NotEmpty(await ReadAsync(tech, "Instruction", inWork));
+    }
+
+    [Fact]
     public async Task ASafetyInstructionCountsOnlyAfterAPersonApprovedIt()
     {
         await TurnOnAsync();

@@ -52,6 +52,7 @@ These readings of the requirement are part of the decision:
 - Answers, signatures and other evidence are no source kind. They are never translated.
 - A name counts as a whole, as it is written in its record. Shorter forms belong into the glossary.
 - Mails keep the original title.
+- After the end of a trial that leaves people reading only (ADR-0039), they may still ask for a translation. It changes no source.
 
 ## Alternatives Considered
 

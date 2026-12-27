@@ -132,11 +132,12 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     /// <summary>Whoever opens another step after the end names it here, too.</summary>
     private static readonly string[] OpenSteps =
     [
-        "ApprovePersonalDataRequest", "DeactivateMember", "DeleteFile", "DisableAuthProvider", "EndAuthProviderSessions",
-        "HandOverAdministration", "MarkAllNotificationsRead", "MarkNotificationRead", "RejectJoinRequest",
-        "RejectLinkRequest", "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity",
-        "RemoveSamples", "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "SetMemberRoleProfiles",
-        "SetMemberRoles", "SetWorkTypeGrants", "StartTrial", "StopWorkOrderRecurrence", "SuspendMaintenancePlan",
+        "ApprovePersonalDataRequest", "DeactivateMember", "DeleteFile", "DisableAuthProvider",
+        "EndAuthProviderSessions", "HandOverAdministration", "MarkAllNotificationsRead", "MarkNotificationRead",
+        "ReadTranslations", "RejectJoinRequest", "RejectLinkRequest", "RejectPersonalDataRequest",
+        "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity", "RemoveSamples", "RevokeGuestLink",
+        "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "SetMemberRoleProfiles", "SetMemberRoles",
+        "SetWorkTypeGrants", "StartTrial", "StopWorkOrderRecurrence", "SuspendMaintenancePlan",
         "UpdateNotificationPreferences",
     ];
 
@@ -156,6 +157,11 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
         Assert.Equal(Ended, (await Admin.PostAsync(
             "locations", new { kind = "Facility", code = "N", name = "N", timeZone = "UTC" })).Refusal);
         Assert.Equal(Ended, (await Admin.PostAsync("samples", new { })).Refusal);
+
+        // Whoever may still read the work may also ask for it in another language.
+        var read = await Admin.PostAsync("translations/read", new { items = new[] { new { kind = "Work", id = work } } });
+        Assert.Equal(HttpStatusCode.OK, read.Status);
+        Assert.Equal("Pump leaks", TextOf(Assert.Single(read.Body.EnumerateArray()).GetProperty("original"), "title"));
 
         // Steps that take nothing from anybody stay open.
         Assert.Equal(HttpStatusCode.OK, (await Admin.PutAsync("notification-preferences", new
@@ -255,6 +261,7 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
             "CreateCleaningProgram" => new { facilityId = Organization.FacilityId, terms = Round(), cleaning = Zone() },
             "ChangeCleaningProgram" => new { version = 1, terms = Round(), cleaning = Zone() },
             "CheckCleaningRound" => new { verdict = "Accepted", checkpointIds = Array.Empty<Guid>() },
+            "ReadTranslations" => new { items = new[] { new { kind = "Work", id = Guid.NewGuid() } } },
             "SetMemberRoles" =>
                 new { version = 1, grants = new[] { new { role = "Technician", facilityId = Organization.FacilityId } } },
             "UpdateNotificationPreferences" =>

@@ -61,7 +61,7 @@ internal static class ProcedureQueries
                 row => row.FileId == file.Id && row.VersionId == version.Id))
             .OrderBy(file => file.CreatedAt).ThenBy(file => file.Id)).ToListAsync(cancellationToken);
         return new PublishedProcedureDetail(
-            version.Number, version.Title, version.Description, version.PublishedAt, ProcedureJson.Read(version.Definition),
-            files);
+            version.Id, version.Number, version.Title, version.Description, version.PublishedAt,
+            ProcedureJson.Read(version.Definition), files);
     }
 }
