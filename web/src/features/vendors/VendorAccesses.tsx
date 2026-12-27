@@ -41,8 +41,7 @@ function AccessDialog({ vendorId, edited, onClose }: { vendorId: string; edited:
     initial: { email: edited?.email ?? '', validUntil: start, jobIds: joined(edited?.jobIds ?? []) },
     required: edited ? ['validUntil', 'jobIds'] : ['email', 'validUntil', 'jobIds'],
     submit: async (values) => {
-      // An unchanged time goes back as it came, because the field knows no seconds.
-      const validUntil = edited && values.validUntil === start ? edited.validUntil : moment.instantOf('validUntil', values.validUntil);
+      const validUntil = moment.instantOf('validUntil', values.validUntil, edited ? { clock: start, instant: edited.validUntil } : undefined);
       const open = new Set((jobs.data ?? []).map(({ id }) => id));
       const jobIds = listOf(values.jobIds).filter((id) => !jobs.data || open.has(id));
       await (edited

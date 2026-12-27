@@ -9,6 +9,7 @@ import { openApp } from '../../../test/openApp';
 import { onParts } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { chooseAction, listOf, rowOf } from '../../../test/queries';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CERTIFICATE, INSURANCE, JOB_LINE, LEO, onVendors, OTHER_OFFER, PUMP_CARE, SUBMITTED, VENDORS, YEARLY } from '../../../test/vendors';
 
 const ONE = `${VENDORS}/${PUMP_CARE.id}`;
@@ -282,6 +283,18 @@ test('a text that is no day never saves the end before it', async () => {
   await save(app, dialog);
 
   expect(await dialog.findByText(WRONG_VALUE)).toBeInTheDocument();
+  expect(server.sent(`PUT ${ONE}/accesses/${LEO.id}`)).toEqual([]);
+});
+
+test('a text that is no time never saves the end before it', async () => {
+  const server = vendors();
+  const app = await openApp(ACCESSES, server);
+  await press(app, 'Change the access of Leo Brandt');
+  const dialog = await dialogOf('Change access');
+  await enterNoTime(app.user, dialog.getByRole('textbox', { name: /^Access until/ }));
+  await save(app, dialog);
+
+  await expectUnreadRefused();
   expect(server.sent(`PUT ${ONE}/accesses/${LEO.id}`)).toEqual([]);
 });
 

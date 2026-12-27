@@ -1,11 +1,10 @@
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { VStack } from '@astryxdesign/core/Stack';
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import type { Form } from '../../shell/useForm';
-import { isClockTime } from '../../shell/zonedTime';
 import type { useMoment } from './useMoment';
 
 type Field = ReturnType<Form<string>['field']>;
@@ -45,11 +44,11 @@ export function MomentField({ label, help, field, moment }: { label: string; hel
   const { t } = useTranslation();
   const { value, status } = field;
   return (
-    <DateTimeInput
+    <DateAndTimeInput
       label={label}
       description={[help, t('vendors.zone', { zone: moment.timeZone })].filter(Boolean).join(' ')}
-      value={isClockTime(value) ? value : undefined}
-      onChange={(next) => field.onChange(next ?? '')}
+      value={value}
+      onChange={field.onChange}
       onEntryErrorChange={moment.watch}
       isRequired={field.isRequired}
       hasClear
