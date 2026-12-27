@@ -16,7 +16,10 @@
     "saved": "Değişiklikleriniz kaydedildi.",
     "reload": "Güncel sürümü yükle",
     "add": "Ekle",
-    "choose": "Seç"
+    "choose": "Seç",
+    "open": "Aç",
+    "join": "Katıl",
+    "disconnect": "Bağlantısını kes"
   },
   "language": {
     "label": "Dil",
@@ -2968,7 +2971,7 @@
     "notThere": "Bu iş şu an “{{column}}” sütununa geçemez. Şu adımlar olur:",
     "moveStep": "{{column}}: {{step}}",
     "cannotAssign": "Bu işi şu an atayamazsınız.",
-    "assignOne": "Ata: {{title}}",
+    "assignOne": "İşi ata: {{title}}",
     "columnsBy": "Sütunlar",
     "groups": {
       "state": "Duruma göre",

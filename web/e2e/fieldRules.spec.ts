@@ -4,9 +4,8 @@ import { conditionAnswers, DEVICE_PLACE, LIVE_PICTURE, NEAR_SITE, openCondition,
 import { PHOTO } from '../test/files';
 import { NORTH } from '../test/people';
 import { JOB } from '../test/workOrders';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
-const PHONE = { width: 360, height: 740 };
 const WORK = `/orgs/${NORTH.id}/work-orders/${JOB.id}`;
 const PAGE = `/field/my-jobs/${JOB.id}`;
 const FILES = `POST ${WORK}/files`;
@@ -62,7 +61,7 @@ const expectUsable = async (page: Page) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
 });
 
 test('on a phone a refused camera is never a success', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NORTH } from '../test/people';
 import { CAN, COMMENTS, ECE, FORTNIGHTLY, LATE, PUMP_CHECK } from '../test/workOrders';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ONE = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}`;
 const PAGE = `/work-orders/${PUMP_CHECK.id}`;
@@ -17,7 +17,7 @@ const press = async (page: Page, button: ReturnType<Page['getByRole']>) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
 });
 
 test('on a phone a comment is written with the keyboard only', async ({ page }) => {

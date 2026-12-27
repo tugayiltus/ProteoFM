@@ -43,7 +43,9 @@ public sealed partial class VendorEndpointTests(DatabaseFixture database) : Vend
         var tried = 0;
         foreach (var endpoint in Endpoints())
         {
-            if (IsOpen(endpoint) || endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+            // The health checks tell only whether the server is up, and ask nobody who they are.
+            if (IsOpen(endpoint) || endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null
+                || endpoint.RoutePattern.RawText is "/health/live" or "/health/ready")
             {
                 continue;
             }

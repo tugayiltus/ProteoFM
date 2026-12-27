@@ -3,9 +3,8 @@ import { problem } from '../test/fakeApi';
 import { NORTH } from '../test/people';
 import { CLOSURE_CODES } from '../test/workCatalog';
 import { BY_HAND, JOB, workItem } from '../test/workOrders';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
-const PHONE = { width: 360, height: 740 };
 const WORK = `/orgs/${NORTH.id}/work-orders`;
 const PAGE = `/field/my-jobs/${JOB.id}`;
 const UNCONFIRMED = /^It is not certain that this was saved/;
@@ -23,7 +22,7 @@ const expectUsable = async (page: Page) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
 });
 
 test('on a phone the list leads to the work, with the keyboard only', async ({ page }) => {
@@ -156,7 +155,7 @@ test('a phone without a connection says so instead of loading for ever', async (
 });
 
 test.describe('with a mobile browser', () => {
-  test.use({ viewport: PHONE, isMobile: true, hasTouch: true });
+  test.use({ viewport: NARROW_SCREEN, isMobile: true, hasTouch: true });
 
   test('the work is found, started and paused by touch only', async ({ page }) => {
     const path = `${WORK}/${JOB.id}`;

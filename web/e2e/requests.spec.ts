@@ -4,14 +4,13 @@ import { SITE } from '../test/locations';
 import { NORTH } from '../test/people';
 import { LEAK, WAITING } from '../test/requests';
 import { WATER } from '../test/workCatalog';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
-const PHONE = { width: 360, height: 740 };
 const REQUESTS = `POST /orgs/${NORTH.id}/requests`;
 const REJECT = `POST /orgs/${NORTH.id}/work-orders/${WAITING.id}/reject`;
 
 test('on a phone a scanned asset is reported, and the photo page follows', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [REQUESTS]: () => Response.json(LEAK, { status: 201 }) });
   await open(page, `/portal/requests/new?asset=${BOOSTER.id}`, api);
 
@@ -31,7 +30,7 @@ test('on a phone a scanned asset is reported, and the photo page follows', async
 });
 
 test('on a phone a request is rejected with the keyboard only', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [REJECT]: () => ({ id: WAITING.id, number: WAITING.number, status: 'Rejected', version: 2 }) });
   await open(page, '/operations/approvals', api);
   await page.getByRole('button', { name: `Decide on ${WAITING.title}` }).focus();
