@@ -33,7 +33,7 @@ public enum OperatingStatusSource
     Measured,
 }
 
-/// <summary>A thing that is looked after. It never leaves its facility.</summary>
+/// <summary>A thing that is looked after. It leaves its facility only through a transfer.</summary>
 public sealed class Asset : ITenantOwned, ISampleMarked
 {
     public required Guid Id { get; init; }

@@ -270,6 +270,8 @@ public static class ModuleServices
             .AddScoped<StockExportService>()
             .AddScoped<CostRecorder>().AddScoped<CostReader>().AddScoped<CostService>().AddScoped<RateService>()
             .AddScoped<BudgetService>().AddScoped<CostExportService>()
+            .AddScoped<AssetLife>().AddScoped<AssetLifeService>()
+            .AddScoped<DepreciationService>()
             .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<BookingKeeper>())
