@@ -54,7 +54,7 @@ function Candidates({ workOrderId, timeZone, onChoose }: { workOrderId: string; 
                     </Text>
                   </VStack>
                 )}
-                endContent={<Button label={t('fieldService.choose', { name })} onClick={() => onChoose(candidate)} />}
+                endContent={<Button label={t('fieldService.choose', { name })} onClick={() => onChoose(candidate)}>{t('common.choose')}</Button>}
               />
             );
           })}

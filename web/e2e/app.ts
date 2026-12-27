@@ -62,6 +62,9 @@ const FINISHED = inspectionServer({ item: FAILED, answers: [answered(LEAKING)], 
 } });
 
 /** A small drawing that stands for every picture. */
+/** The narrowest screen that every page has to fit on. */
+export const NARROW_SCREEN = { width: 320, height: 740 };
+
 export const picture = () => new Response(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="teal"/></svg>',
   { headers: { 'Content-Type': 'image/svg+xml' } },

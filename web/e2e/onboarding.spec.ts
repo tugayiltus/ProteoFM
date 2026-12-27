@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { problem } from '../test/fakeApi';
 import { founder, INVITED, OPENED, REGISTRATION_CODE } from '../test/onboarding';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
-const WIDTHS = [{ name: 'a phone', width: 360, height: 740 }, { name: 'a desktop', width: 1280, height: 800 }];
+const WIDTHS = [{ name: 'a phone', ...NARROW_SCREEN }, { name: 'a desktop', width: 1280, height: 800 }];
 
 for (const { name, ...size } of WIDTHS) {
   test(`a founder registers, opens one organization and loads the page again on ${name}`, async ({ page }) => {
@@ -35,7 +35,9 @@ for (const { name, ...size } of WIDTHS) {
     await expectAccessible(page);
     await expectNoSidewaysScroll(page);
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('button', { name: 'Join East Hotel' })).toBeVisible();
+    const join = page.getByRole('button', { name: 'Join East Hotel' });
+    await join.scrollIntoViewIfNeeded();
+    await expect(join).toBeInViewport({ ratio: 1 });
     await page.getByRole('textbox', { name: /^Name of the organization/ }).fill('West Clinic');
     await page.getByRole('combobox', { name: /^Field of work/ }).click();
     await page.getByRole('option', { name: 'Healthcare' }).click();

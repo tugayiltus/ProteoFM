@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { CATEGORIES, DRIVE, POWER, PUMP } from '../test/categories';
 import { NORTH } from '../test/people';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const FIELDS = `PUT /orgs/${NORTH.id}/asset-categories/${PUMP.id}/attributes`;
 const sent = ({ id: _id, isActive: _isActive, ...attribute }: typeof POWER) => attribute;
@@ -37,7 +37,7 @@ test('a field is added with the keyboard only', async ({ page }) => {
 });
 
 test('the fields fit a phone, and the focus stays in the dialog after a removal', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [FIELDS]: () => PUMP });
   await open(page, '/admin/categories', api);
   await page.getByRole('button', { name: 'Actions for Pumps' }).click();

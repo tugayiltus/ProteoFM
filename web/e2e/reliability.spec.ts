@@ -2,14 +2,13 @@ import { expect, test } from '@playwright/test';
 import { BOOSTER, MOTOR } from '../test/assets';
 import { NORTH } from '../test/people';
 import { STANDING } from '../test/reliability';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
-const PHONE = { width: 360, height: 740 };
 const DOWNTIMES = `/orgs/${NORTH.id}/assets/${BOOSTER.id}/downtimes`;
 const PAGE = `/assets/${BOOSTER.id}/downtime`;
 
 test('on a phone a downtime is recorded with the keyboard, and the dialog is accessible', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [`POST ${DOWNTIMES}`]: () => STANDING });
   await open(page, PAGE, api);
   await page.getByRole('button', { name: 'Record a downtime' }).focus();
