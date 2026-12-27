@@ -116,6 +116,21 @@ erDiagram
   org_departments ||--o{ org_conversations : ""
   identity_memberships ||--o{ org_conversations : ""
   platform_tenants ||--o{ org_conversations : ""
+  org_assets ||--o{ org_cost_entries : ""
+  org_cost_entries ||--o{ org_cost_entries : ""
+  org_cost_rates ||--o{ org_cost_entries : ""
+  org_departments ||--o{ org_cost_entries : ""
+  org_facilities ||--o{ org_cost_entries : ""
+  org_stock_movements ||--o{ org_cost_entries : ""
+  platform_tenants ||--o{ org_cost_entries : ""
+  org_time_entries ||--o{ org_cost_entries : ""
+  org_vendor_jobs ||--o{ org_cost_entries : ""
+  org_vendors ||--o{ org_cost_entries : ""
+  org_work_orders ||--o{ org_cost_entries : ""
+  org_facilities ||--o{ org_cost_rates : ""
+  identity_memberships ||--o{ org_cost_rates : ""
+  org_skills ||--o{ org_cost_rates : ""
+  platform_tenants ||--o{ org_cost_rates : ""
   org_departments ||--o{ org_department_members : ""
   identity_memberships ||--o{ org_department_members : ""
   org_departments ||--o{ org_departments : ""
@@ -1674,6 +1689,87 @@ API: read, add, change. Worker: read.
 `tenant_id, first_membership_id` refers to `identity.memberships`.
 
 `tenant_id, second_membership_id` refers to `identity.memberships`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.cost_entries
+
+The cost of work and assets. Every source counts once, and rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no | The site where the cost arose. It stays when the asset moves. |
+| `asset_id` | uuid | yes |  |
+| `work_order_id` | uuid | yes |  |
+| `department_id` | uuid | yes |  |
+| `kind` | character varying(50) | no |  |
+| `cost_on` | date | no | The day at the site. A line that takes back another one has the day of that line. |
+| `amount` | numeric(16,2) | no | Below zero for returned parts and for a line that takes back another one. |
+| `currency` | character varying(3) | no |  |
+| `minutes` | integer | yes |  |
+| `quantity` | numeric(14,3) | yes |  |
+| `unit_price` | numeric(14,4) | yes |  |
+| `time_entry_id` | uuid | yes | The time that the line counts. Set exactly for labour. |
+| `rate_id` | uuid | yes | The rate that priced the time. Only whoever may read this rate sees the line. |
+| `part_id` | uuid | yes |  |
+| `movement_id` | uuid | yes | The movement in the ledger of the stock. Set exactly for parts. |
+| `vendor_id` | uuid | yes |  |
+| `vendor_job_id` | uuid | yes | The job of a vendor. It is paid once until its line is taken back. |
+| `reverses_id` | uuid | yes | The line that this one takes back. |
+| `description` | character varying(1000) | yes |  |
+| `entered_by` | uuid | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, facility_id, reverses_id` refers to `org.cost_entries`.
+
+`tenant_id, rate_id` refers to `org.cost_rates`.
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, part_id, movement_id` refers to `org.stock_movements`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id, time_entry_id` refers to `org.time_entries`.
+
+`tenant_id, vendor_id, vendor_job_id` refers to `org.vendor_jobs`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
+
+## org.cost_rates
+
+What an hour of work costs from a day on. A new rate is a new row, so counted time keeps its amount.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `membership_id` | uuid | yes | The person. Exactly one of person, skill and site is set. The person comes first, then the skill, then the site. |
+| `skill_id` | uuid | yes |  |
+| `facility_id` | uuid | yes |  |
+| `hourly_rate` | numeric(16,4) | no |  |
+| `currency` | character varying(3) | no |  |
+| `starts_on` | date | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, skill_id` refers to `org.skills`.
 
 `tenant_id` refers to `platform.tenants`.
 

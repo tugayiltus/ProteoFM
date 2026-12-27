@@ -10134,6 +10134,43 @@ export interface components {
         };
         /** @enum {unknown} */
         ControlType: "LegalInspection" | "SafetyTest" | "FunctionTest" | "Calibration" | "Other";
+        ConversationItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ConversationKind"];
+            name: string;
+            /** Format: uuid */
+            personId: null | string;
+            /** Format: uuid */
+            departmentId: null | string;
+            canWrite: boolean;
+            /** Format: int64 */
+            lastSequence: number;
+            /** Format: date-time */
+            lastMessageAt: null | string;
+            /** Format: int64 */
+            readSequence: number;
+            /** Format: int32 */
+            unreadCount: number;
+            isMuted: boolean;
+        };
+        /** @enum {unknown} */
+        ConversationKind: "Direct" | "Department";
+        ConversationPerson: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            isOnline: boolean;
+            /** Format: date-time */
+            lastSeenAt: null | string;
+            duty: components["schemas"]["Duty"];
+        };
+        ConversationTarget: {
+            /** Format: uuid */
+            personId?: null | string;
+            /** Format: uuid */
+            departmentId?: null | string;
+        };
         CostItem: {
             /** Format: uuid */
             id: string;
@@ -10206,43 +10243,6 @@ export interface components {
             other: number;
             /** Format: double */
             total: number;
-        };
-        ConversationItem: {
-            /** Format: uuid */
-            id: string;
-            kind: components["schemas"]["ConversationKind"];
-            name: string;
-            /** Format: uuid */
-            personId: null | string;
-            /** Format: uuid */
-            departmentId: null | string;
-            canWrite: boolean;
-            /** Format: int64 */
-            lastSequence: number;
-            /** Format: date-time */
-            lastMessageAt: null | string;
-            /** Format: int64 */
-            readSequence: number;
-            /** Format: int32 */
-            unreadCount: number;
-            isMuted: boolean;
-        };
-        /** @enum {unknown} */
-        ConversationKind: "Direct" | "Department";
-        ConversationPerson: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            isOnline: boolean;
-            /** Format: date-time */
-            lastSeenAt: null | string;
-            duty: components["schemas"]["Duty"];
-        };
-        ConversationTarget: {
-            /** Format: uuid */
-            personId?: null | string;
-            /** Format: uuid */
-            departmentId?: null | string;
         };
         CreatedGuestLink: {
             link: components["schemas"]["GuestLinkItem"];
@@ -12872,14 +12872,6 @@ export interface components {
             settings: components["schemas"]["ProviderSettings"];
             secret: null | string;
         };
-        NewQualification: {
-            /** Format: uuid */
-            skillId: string;
-            /** Format: date */
-            validFrom: string;
-            /** Format: date */
-            validUntil?: null | string;
-        };
         NewPurchaseOrder: {
             /** Format: uuid */
             facilityId: string;
@@ -12960,6 +12952,14 @@ export interface components {
             receiptLineId: string;
             /** Format: double */
             quantity: number;
+        };
+        NewQualification: {
+            /** Format: uuid */
+            skillId: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil?: null | string;
         };
         NewQuoteLine: {
             /** Format: uuid */
@@ -13073,11 +13073,6 @@ export interface components {
             /** @default false */
             needsQualification: boolean;
         };
-        NewSupportRequest: {
-            kind: components["schemas"]["SupportKind"];
-            attempted: string;
-            need: string;
-        };
         NewSupplierOffer: {
             /** Format: uuid */
             vendorId: string;
@@ -13088,6 +13083,11 @@ export interface components {
             /** Format: date */
             validUntil: string;
             lines: components["schemas"]["NewQuoteLine"][];
+        };
+        NewSupportRequest: {
+            kind: components["schemas"]["SupportKind"];
+            attempted: string;
+            need: string;
         };
         NewTeam: {
             /** Format: uuid */
@@ -13707,11 +13707,6 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
-        PageOfQualityHoldItem: {
-            items: components["schemas"]["QualityHoldItem"][];
-            /** Format: int32 */
-            total: number;
-        };
         PageOfPurchaseOrderItem: {
             items: components["schemas"]["PurchaseOrderItem"][];
             /** Format: int32 */
@@ -13724,6 +13719,11 @@ export interface components {
         };
         PageOfPurchaseRequestItem: {
             items: components["schemas"]["PurchaseRequestItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfQualityHoldItem: {
+            items: components["schemas"]["QualityHoldItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -15167,58 +15167,6 @@ export interface components {
             /** Format: date-time */
             publishedAt: string;
         };
-        QualificationItem: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            skillId: string;
-            skillName: string;
-            /** Format: date */
-            validFrom: string;
-            /** Format: date */
-            validUntil: null | string;
-            /** Format: uuid */
-            fileId: null | string;
-            fileName: null | string;
-        };
-        QualityHoldDetails: {
-            hold: components["schemas"]["QualityHoldItem"];
-            findings: components["schemas"]["FindingItem"][];
-            notice?: null | string;
-        };
-        QualityHoldItem: {
-            /** Format: uuid */
-            id: string;
-            state: components["schemas"]["QualityHoldState"];
-            /** Format: uuid */
-            facilityId: string;
-            facilityName: string;
-            timeZone: string;
-            /** Format: uuid */
-            inspectionId: string;
-            product: null | string;
-            batch: null | string;
-            isolationWork: null | components["schemas"]["FindingWork"];
-            /** Format: date-time */
-            openedAt: string;
-            isolation: null | components["schemas"]["HoldIsolationItem"];
-            decision: null | components["schemas"]["HoldDecisionItem"];
-            mayConfirmIsolation: boolean;
-            mayDecide: boolean;
-        };
-        /** @enum {unknown} */
-        QualityHoldState: "Open" | "Released" | "Rejected";
-        ReadMark: {
-            /** Format: int64 */
-            sequence: number;
-        };
-        RecordedMeasurement: {
-            /** Format: uuid */
-            readingId: string;
-            isRepeated: boolean;
-            reviewReason: null | components["schemas"]["ReviewReason"];
-            details: components["schemas"]["MeasurementDetails"];
-        };
         PurchaseComparison: {
             /** Format: uuid */
             partId: string;
@@ -15481,6 +15429,47 @@ export interface components {
         PurchaseUpdateKind: "Accepted" | "Declined" | "Shipped";
         /** @enum {unknown} */
         PurchaseUpdateSource: "Portal" | "Organization";
+        QualificationItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            skillId: string;
+            skillName: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: uuid */
+            fileId: null | string;
+            fileName: null | string;
+        };
+        QualityHoldDetails: {
+            hold: components["schemas"]["QualityHoldItem"];
+            findings: components["schemas"]["FindingItem"][];
+            notice?: null | string;
+        };
+        QualityHoldItem: {
+            /** Format: uuid */
+            id: string;
+            state: components["schemas"]["QualityHoldState"];
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            timeZone: string;
+            /** Format: uuid */
+            inspectionId: string;
+            product: null | string;
+            batch: null | string;
+            isolationWork: null | components["schemas"]["FindingWork"];
+            /** Format: date-time */
+            openedAt: string;
+            isolation: null | components["schemas"]["HoldIsolationItem"];
+            decision: null | components["schemas"]["HoldDecisionItem"];
+            mayConfirmIsolation: boolean;
+            mayDecide: boolean;
+        };
+        /** @enum {unknown} */
+        QualityHoldState: "Open" | "Released" | "Rejected";
         QuoteLineItem: {
             /** Format: uuid */
             id: string;
@@ -15509,6 +15498,17 @@ export interface components {
             isCurrent: boolean;
             /** Format: date-time */
             createdAt: string;
+        };
+        ReadMark: {
+            /** Format: int64 */
+            sequence: number;
+        };
+        RecordedMeasurement: {
+            /** Format: uuid */
+            readingId: string;
+            isRepeated: boolean;
+            reviewReason: null | components["schemas"]["ReviewReason"];
+            details: components["schemas"]["MeasurementDetails"];
         };
         RecoveryCodesResponse: {
             recoveryCodes: string[];
@@ -15957,8 +15957,6 @@ export interface components {
             /** Format: int32 */
             withRecordedTime: number;
         };
-        /** @enum {unknown} */
-        SerialChoice: "Keep" | "Replace" | "Clear" | null;
         SavedFilterChange: {
             /** Format: int32 */
             version: number;
@@ -16004,6 +16002,8 @@ export interface components {
             to?: null | string;
             column?: null | components["schemas"]["WorkColumn"];
         };
+        /** @enum {unknown} */
+        SerialChoice: "Keep" | "Replace" | "Clear" | null;
         ServiceCallDetails: {
             work: components["schemas"]["WorkOrderDetails"];
             source: components["schemas"]["CallSource"];
@@ -16367,6 +16367,25 @@ export interface components {
         };
         /** Format: binary */
         Stream: string;
+        SupplierOfferItem: {
+            /** Format: uuid */
+            id: string;
+            vendor: components["schemas"]["NamedReference"];
+            /** Format: int32 */
+            catalogNumber: null | number;
+            reference: null | string;
+            currency: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string;
+            obstacle: null | components["schemas"]["OfferObstacle"];
+            /** Format: date-time */
+            withdrawnAt: null | string;
+            lines: components["schemas"]["QuoteLineItem"][];
+            /** Format: int32 */
+            version: number;
+        };
         SupportApproval: {
             /** Format: int32 */
             version: number;
@@ -16397,25 +16416,6 @@ export interface components {
         };
         /** @enum {unknown} */
         SupportState: "Waiting" | "Approved" | "Refused" | "Lapsed";
-        SupplierOfferItem: {
-            /** Format: uuid */
-            id: string;
-            vendor: components["schemas"]["NamedReference"];
-            /** Format: int32 */
-            catalogNumber: null | number;
-            reference: null | string;
-            currency: string;
-            /** Format: date */
-            validFrom: string;
-            /** Format: date */
-            validUntil: string;
-            obstacle: null | components["schemas"]["OfferObstacle"];
-            /** Format: date-time */
-            withdrawnAt: null | string;
-            lines: components["schemas"]["QuoteLineItem"][];
-            /** Format: int32 */
-            version: number;
-        };
         SwitchOrganizationRequest: {
             /** Format: uuid */
             organizationId: string;
