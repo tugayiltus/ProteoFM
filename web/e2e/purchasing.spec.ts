@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { SITE } from '../test/locations';
 import { SMALL_SEAL } from '../test/parts';
 import { administrator } from '../test/people';
-import { ASKING, onPurchases, PURCHASE_NEEDS, REQUESTS, SHORTAGE, WORK_REQUEST } from '../test/purchasing';
+import { APPROVING, ASKING, COMPARISONS, onPurchases, PURCHASE_NEEDS, REQUESTS, SHORTAGE, WORK_REQUEST } from '../test/purchasing';
 import { PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -44,4 +45,18 @@ test('a technician asks for a missing part on a phone with the keyboard only', a
   await expect(page.getByRole('button', { name: 'Ask for SEAL-25' })).toHaveCount(0);
   expect(api.sent(route)).toMatchObject([{ workOrderId: PUMP_CHECK.id, partId: SMALL_SEAL.id, quantity: 4 }]);
   await expectUsable(page);
+});
+
+test('a purchaser compares a pack with single parts on a phone', async ({ page }) => {
+  const api = onPurchases(server()).on({ 'GET /me': administrator({ permissions: APPROVING }) });
+  await open(page, `/purchasing/comparison?site=${SITE.id}&part=${SMALL_SEAL.id}&quantity=10`, api);
+  const offers = page.getByRole('table', { name: 'Offers of the vendors' });
+  await expect(offers.getByText('TRY 90.00', { exact: true })).toBeVisible();
+  await expect(offers.getByText('Expired, cannot be ordered')).toBeVisible();
+  await expectUsable(page);
+
+  await page.getByRole('spinbutton', { name: /^Quantity/ }).fill('25');
+  await press(page, page.getByRole('button', { name: 'Compare' }));
+  await expect(page).toHaveURL(/quantity=25/);
+  await expect.poll(() => api.asked(`GET ${COMPARISONS}`).at(-1)).toContain('quantity=25');
 });

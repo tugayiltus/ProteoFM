@@ -12,6 +12,9 @@ import { workOrderRoot } from '../workOrders/workOrders';
 type Schemas = components['schemas'];
 export type PurchaseNeed = Schemas['PurchaseNeed'];
 export type PurchaseQueue = Schemas['PurchaseQueueItem'];
+export type ComparedOffer = Schemas['ComparedOffer'];
+export type SupplierOffer = Schemas['SupplierOfferItem'];
+export type PurchasePrice = Schemas['PurchasePrice'];
 export type PurchaseRequest = Schemas['PurchaseRequestItem'];
 
 export const REQUEST_STATES = ['Open', 'Ordered', 'Cancelled'] as const satisfies readonly Schemas['PurchaseRequestState'][];
@@ -20,6 +23,9 @@ export const REQUEST_COLORS = { Open: 'warning', Ordered: 'info', Cancelled: 'ne
 
 export const PURCHASING_ADDRESS = '/purchasing';
 export const QUEUES_ADDRESS = `${PURCHASING_ADDRESS}/queues`;
+export const COMPARISON_ADDRESS = `${PURCHASING_ADDRESS}/comparison`;
+export const OFFERS_ADDRESS = `${PURCHASING_ADDRESS}/offers`;
+export const NEW_OFFER_ADDRESS = `${OFFERS_ADDRESS}/new`;
 export const requestsOfPartAddress = (partId: string) => `${PURCHASING_ADDRESS}?part=${partId}`;
 export const requestsOfWorkAddress = (workOrderId: string) => `${PURCHASING_ADDRESS}?work=${workOrderId}`;
 
@@ -68,6 +74,27 @@ export function usePurchaseRequests(filter: RequestFilter, page: number) {
   });
 }
 
+/** The valid offers for a quantity of a part, the best one first. */
+export function useComparison(query: { facilityId: string; partId: string; quantity: number } | null) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...root(orgId), 'comparison', query],
+    enabled: query !== null,
+    queryFn: ({ signal }) => (query === null
+      ? null
+      : unwrap(api.GET('/api/v1/orgs/{orgId}/purchase-comparisons', { params: { path: { orgId }, query }, signal }))),
+  });
+}
+
+export function useSupplierOffers(filter: { vendorId: string | null; partId: string | null; isWithdrawn: boolean }, page: number) {
+  const orgId = useOrgId();
+  const query = { ...given(filter), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'offers', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/supplier-offers', { params: { path: { orgId }, query }, signal })),
+  });
+}
+
 /** What the work still lacks. It stands beside the parts of the work, so a change of those reads it again. */
 export function usePurchaseNeeds(id: string) {
   const orgId = useOrgId();
@@ -103,6 +130,12 @@ export function usePurchaseChanges() {
     )),
     request: (body: Schemas['NewPurchaseRequest']) => send('request', body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/purchase-requests', { params: all, headers, body }))
+    )),
+    addOffer: (body: Schemas['NewSupplierOffer']) => send('add offer', body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/supplier-offers', { params: all, headers, body }))
+    )),
+    withdrawOffer: (id: string, version: number) => send(`withdraw offer ${id}`, { version }, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/supplier-offers/{id}/withdraw', { params: one(id), headers, body: { version } }))
     )),
     cancelRequest: (id: string, body: Schemas['PurchaseRequestCancellation']) => send(`cancel request ${id}`, body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/purchase-requests/{id}/cancel', { params: one(id), headers, body }))

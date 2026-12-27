@@ -150,6 +150,7 @@ for (const path of [...PUBLIC, ...PRIVATE]) {
 /** The pages of the purchases, for a person who may do everything there. */
 const PURCHASES = [
   '/purchasing', '/purchasing?state=Open&page=2', `/purchasing?part=${SMALL_SEAL.id}`, '/purchasing/queues',
+  `/purchasing/comparison?site=${SITE.id}&part=${SMALL_SEAL.id}&quantity=10`, '/purchasing/offers', '/purchasing/offers/new',
 ];
 
 for (const path of PURCHASES) {

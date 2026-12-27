@@ -696,9 +696,9 @@ answer of the vendor.
 | S3-T: a repeat of the first receipt leaves four in stock | `PurchaseReceiptTests.ARepeatedReceiptBooksOnce`, `PurchaseReceiptTests.TwoReceiptsAtTheSameMomentBookOnce` | Written, not run yet |
 | S3-T: more than ordered and the own approval are refused | `PurchaseReceiptTests.MoreThanOrderedIsRefused`, `PurchaseOrderTests.NobodyApprovesTheOwnOrder` | Written, not run yet |
 | S3-T: the rest is cancelled for a reason | `PurchaseReceiptTests.TheRestIsCancelledForAReason` | Written, not run yet |
-| S3-E: a pack of ten for 900 and a single one for 95 show 90 and 95 | `PurchaseOfferTests.PacksAndSinglesAreComparedByTheUnit` | Written, not run yet |
-| S3-E: an expired offer cannot be chosen | `PurchaseOfferTests.AnExpiredOfferCannotBeChosen` | Written, not run yet |
-| S3-E: without a rate, different currencies are not ranked | `PurchaseOfferTests.DifferentCurrenciesAreNotRanked` | Written, not run yet |
+| S3-E: a pack of ten for 900 and a single one for 95 show 90 and 95 | `PurchaseOfferTests.PacksAndSinglesAreComparedByTheUnit`, `offers.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
+| S3-E: an expired offer cannot be chosen | `PurchaseOfferTests.AnExpiredOfferCannotBeChosen`, `offers.test.tsx` | Written, not run yet |
+| S3-E: without a rate, different currencies are not ranked | `PurchaseOfferTests.DifferentCurrenciesAreNotRanked`, `offers.test.tsx` | Written, not run yet |
 | A10-T: a technician with the right to request cannot publish an order | `PurchaseRequestTests.ATechnicianRequestsButPublishesNoOrder` | Written, not run yet |
 | A10-T: the purchaser of maintenance sees only the own queue | `PurchaseRequestTests.APurchaserSeesOnlyTheOwnQueue`, `requests.test.tsx` | Written, not run yet |
 | A10-T: the same shortage is not bought twice | `PurchaseRequestTests.TheSameShortageIsNotBoughtTwice`, `PurchaseRequestTests.TwoRequestsAtTheSameMomentBuyOnce`, `PurchaseRequestTests.OneOrderTakesARequest`, `requests.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
@@ -706,6 +706,7 @@ answer of the vendor.
 | E12-T: an old version receives nothing | `PurchaseReceiptTests.AnOldVersionReceivesNothing` | Written, not run yet |
 | E12-T: totals with and without tax agree to the cent | `PurchaseMoneyTests.TotalsWithAndWithoutTaxAgreeToTheCent`, `PurchaseOrderTests.TheTotalsOfAnOrderAreTheSumOfItsLines` | Written, not run yet |
 | A technician asks for a missing part from the work order, and an accepted proposal leads to its request | `requests.test.tsx`, `stock.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
+| A purchaser adds an offer with several prices, and an imported price list leads to the offers | `offers.test.tsx`, `imports.test.tsx` | Written, not run yet |
 | The role of the purchaser can be given and tried in the preview of a service | `members.test.tsx`, `requestCatalog.test.tsx` | Written, not run yet |
 
 ## Planned cards

@@ -38,8 +38,10 @@ export function NumberField({ label, description, field, numbers, units, isInteg
 }
 
 /** Finds a part that is in use, by its name, SKU, barcode or the code of its supplier. */
-export function PartPicker({ value, onChange, status, exceptId }: {
+export function PartPicker({ value, onChange, status, exceptId, isRequired = true }: {
   value: PartEntry | null; onChange: (part: PartEntry | null) => void; status: Field['status']; exceptId?: string;
+  /** A list can be narrowed to a part, but need not be. */
+  isRequired?: boolean;
 }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
@@ -57,7 +59,7 @@ export function PartPicker({ value, onChange, status, exceptId }: {
       value={value}
       onChange={onChange}
       status={status}
-      isRequired
+      isRequired={isRequired}
     />
   );
 }

@@ -4,7 +4,7 @@ import { SITE } from './locations';
 import { ADA } from './members';
 import { LARGE_SEAL, MAIN_STORE, SMALL_SEAL } from './parts';
 import { NORTH } from './people';
-import { PUMP_CARE } from './vendors';
+import { FLOW_WORKS, onVendors, PUMP_CARE } from './vendors';
 import { HEATING, WATER } from './workCatalog';
 import { PUMP_CHECK } from './workOrders';
 
@@ -15,6 +15,8 @@ const page = <T>(items: T[], total = items.length) => ({ items, total });
 
 export const REQUESTS = `/orgs/${NORTH.id}/purchase-requests`;
 export const QUEUES = `/orgs/${NORTH.id}/purchase-queues`;
+export const COMPARISONS = `/orgs/${NORTH.id}/purchase-comparisons`;
+export const OFFERS = `/orgs/${NORTH.id}/supplier-offers`;
 export const PURCHASE_NEEDS = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/purchase-needs`;
 
 const rights = (...permissions: Schemas['Permission'][]) => permissions.map((permission) => ({ permission, facilityIds: null }));
@@ -54,11 +56,39 @@ export const BOUGHT: Schemas['PurchaseNeed'] = {
   ...SHORTAGE, partId: LARGE_SEAL.id, sku: LARGE_SEAL.sku, needed: 2, covered: 0, requested: 2, missing: 0, proposedVendor: null,
 };
 
+/** Ten in a pack for 900. One of them costs 90. */
+export const PACK_OFFER: Schemas['ComparedOffer'] = {
+  rank: 1, obstacle: null, quoteLineId: id('c401'), offerId: id('c301'), reference: 'Q-10', vendor: { id: PUMP_CARE.id, name: PUMP_CARE.name },
+  vendorCode: 'PC-25', currency: 'TRY', packSize: 10, packPrice: 900, discountPercent: 0, taxPercent: 20, carriage: 0, deliveryDays: 3,
+  validFrom: '2026-12-01', validUntil: '2027-01-31', packs: 1, orderedQuantity: 10, unitPrice: 90, net: 900, tax: 180, gross: 1080,
+};
+export const SINGLE_OFFER: Schemas['ComparedOffer'] = {
+  ...PACK_OFFER, rank: 2, quoteLineId: id('c402'), offerId: id('c302'), reference: null, vendor: { id: FLOW_WORKS.id, name: FLOW_WORKS.name },
+  vendorCode: 'FW-S25', packSize: 1, packPrice: 95, packs: 10, unitPrice: 95, net: 950, tax: 190, gross: 1140, deliveryDays: null,
+};
+export const EXPIRED_OFFER: Schemas['ComparedOffer'] = {
+  ...SINGLE_OFFER, rank: null, obstacle: 'Expired', quoteLineId: id('c403'), offerId: id('c303'), vendorCode: 'FW-OLD', packPrice: 50, unitPrice: 50,
+  net: 500, tax: 100, gross: 600, validUntil: '2026-12-20',
+};
+export const COMPARED: Schemas['PurchaseComparison'] = {
+  partId: SMALL_SEAL.id, facilityId: SITE.id, quantity: 10, isRanked: true, offers: [PACK_OFFER, SINGLE_OFFER, EXPIRED_OFFER],
+};
+export const PUMP_OFFER: Schemas['SupplierOfferItem'] = {
+  id: PACK_OFFER.offerId, vendor: PACK_OFFER.vendor, catalogNumber: null, reference: 'Q-10', currency: 'TRY', validFrom: PACK_OFFER.validFrom,
+  validUntil: PACK_OFFER.validUntil, obstacle: null, withdrawnAt: null, version: 1,
+  lines: [{
+    id: PACK_OFFER.quoteLineId, partId: SMALL_SEAL.id, sku: SMALL_SEAL.sku, partName: SMALL_SEAL.name, unit: SMALL_SEAL.unit,
+    price: { packSize: 10, packPrice: 900, discountPercent: 0, taxPercent: 20, carriage: 0, deliveryDays: 3, vendorCode: 'PC-25' },
+  }],
+};
+
 /** Answers everything that the pages of the purchases ask for. */
 export function onPurchases(api: FakeApi) {
-  return api.on({
+  return onVendors(api).on({
     [`GET ${QUEUES}`]: () => page([MAINTENANCE_QUEUE, GENERAL_QUEUE]),
     [`GET ${REQUESTS}`]: () => page([WORK_REQUEST, STOCK_REQUEST], 60),
+    [`GET ${COMPARISONS}`]: () => COMPARED,
+    [`GET ${OFFERS}`]: () => page([PUMP_OFFER], 60),
     [`GET ${PURCHASE_NEEDS}`]: () => [SHORTAGE, BOUGHT],
   });
 }

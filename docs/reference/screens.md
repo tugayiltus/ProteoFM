@@ -384,6 +384,34 @@ connection shows.
 - **API:** `GET /purchase-queues`, `POST /purchase-queues`, `PUT /purchase-queues/{id}`.
 - **Tests:** `requests.test.tsx`, `screens.spec.ts`, `PurchaseRequestTests`.
 
+## `/purchasing/comparison` Compare prices
+
+- **Who:** `ManagePurchases` or `ApprovePurchases` for the site.
+- **Question:** site, part and quantity. They stand in the address, so that a colleague can open the same comparison.
+- **List:** the best price of one unit first, with discount and carriage and without tax. Packs, totals, tax, delivery time and
+  the days of the offer stand beside it. The server counts every amount.
+- **Not to be ordered:** an offer that has expired or is not valid yet has no rank and says why.
+- **Currencies:** there are no exchange rates. Offers in different currencies are not ranked, and the page says so.
+- **API:** `GET /purchase-comparisons`.
+- **Tests:** `offers.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOfferTests`.
+
+## `/purchasing/offers` Offers of the vendors
+
+- **Who:** `ManagePurchases`.
+- **List:** vendor, number, days and prices. Vendor, part, withdrawn offers and page stand in the address.
+- **Withdraw:** nobody can order from the offer any more. Orders that were made from it stay as they are.
+- **Import:** the link appears with `ImportData`. The result of an imported price list leads back to this page.
+- **API:** `GET /supplier-offers`, `POST /supplier-offers/{id}/withdraw`.
+- **Tests:** `offers.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOfferTests`.
+
+## `/purchasing/offers/new` Add an offer
+
+- **Who:** `ManagePurchases`.
+- **Form:** vendor, number, currency, first and last day, and one or more lines with part, pack, price, discount, tax,
+  carriage, delivery time and the code at the vendor. An error of the server stands beside the field of its line.
+- **API:** `POST /supplier-offers`.
+- **Tests:** `offers.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOfferTests`.
+
 ## `/vendors` Vendors
 
 - **Who:** the navigation shows it with `ViewVendors` in at least one site. Adding a vendor needs `ManageVendors`.

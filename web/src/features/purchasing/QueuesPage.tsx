@@ -2,7 +2,6 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
@@ -25,7 +24,8 @@ import { ChoicesField } from '../vendors/LinkFields';
 import { joined, listOf } from '../vendors/choices';
 import { useAllRequestCategories } from '../workCatalog/workCatalog';
 import { PurchaseDialog } from './PurchaseDialog';
-import { PURCHASING_ADDRESS, QUEUE_KINDS, usePurchaseChanges, usePurchaseQueues, type PurchaseQueue } from './purchasing';
+import { PurchasingLinks } from './PurchasingLinks';
+import { QUEUE_KINDS, usePurchaseChanges, usePurchaseQueues, type PurchaseQueue } from './purchasing';
 
 /** One queue. It stays in its site. */
 function QueueDialog({ edited, onClose }: { edited: PurchaseQueue | null; onClose: () => void }) {
@@ -115,7 +115,7 @@ export default function QueuesPage() {
   useFocusAfter(open !== null);
   const siteOf = (id: string) => tree.data?.find((item) => item.id === id)?.name;
   return (
-    <Page title={t('purchases.queues')} actions={<Link href={PURCHASING_ADDRESS}>{t('purchases.requests')}</Link>}>
+    <Page title={t('purchases.queues')} actions={<PurchasingLinks />}>
       <Text color="secondary">{t('purchases.queuesHelp')}</Text>
       <ProblemBanner error={error ?? tree.error} />
       {!data && !error && <Spinner label={t('common.loading')} />}

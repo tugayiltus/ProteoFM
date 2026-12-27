@@ -18,10 +18,11 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
 import { PartName, WorkName } from '../parts/PartName';
 import { useAmounts } from '../parts/useAmounts';
+import { PurchasingLinks } from './PurchasingLinks';
 import { ReasonDialog } from './ReasonDialog';
 import { RequestDialog } from './RequestDialog';
 import {
-  PURCHASING_ADDRESS, QUEUES_ADDRESS, REQUEST_COLORS, REQUEST_STATES, usePurchaseChanges, usePurchaseQueues, usePurchaseRequests,
+  PURCHASING_ADDRESS, REQUEST_COLORS, REQUEST_STATES, usePurchaseChanges, usePurchaseQueues, usePurchaseRequests,
   type PurchaseRequest,
 } from './purchasing';
 
@@ -63,7 +64,7 @@ export default function RequestsPage() {
   const close = () => setOpen(null);
   useFocusAfter(open !== null);
   return (
-    <Page title={t('purchases.requests')} actions={<Link href={QUEUES_ADDRESS}>{t('purchases.queues')}</Link>}>
+    <Page title={t('purchases.requests')} actions={<PurchasingLinks />}>
       <Text color="secondary">{t('purchases.requestsHelp')}</Text>
       {!error && <ProblemBanner error={queues.error} />}
       {isAllowedSomewhere(account, 'RequestPurchases') && (
