@@ -18,6 +18,7 @@ import { BORA } from '../test/members';
 import { CYCLES, HEAT } from '../test/meters';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
 import { NORTH } from '../test/people';
+import { DRAFT_PERMIT, HOT_WORK, OWN_PERMIT, REVIEWED_PERMIT, SUSPENDED_PERMIT } from '../test/permits';
 import { PUMP_ROUND } from '../test/procedures';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
@@ -58,7 +59,7 @@ const PRIVATE = [
   ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
   ...['', '/preview', '/versions/2'].map((part) => `/admin/request-routing${part}`),
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
-  `/admin/work-types/${CLEANING.id}/rules`,
+  `/admin/work-types/${CLEANING.id}/rules`, '/admin/work-permit-types', `/admin/work-permit-types/${HOT_WORK.id}`,
   '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2', '/admin/failure-modes', '/admin/failure-modes?state=inactive&page=2',
   '/admin/templates', '/admin/templates?state=inactive&page=2',
   '/procedures', '/procedures?state=Archived&page=2', `/procedures/${PUMP_ROUND.id}`, `/procedures/${PUMP_ROUND.id}/edit`,
@@ -76,6 +77,8 @@ const PRIVATE = [
   `/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`, '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`, `/work-orders/new?location=${BUILDING.id}`,
   `/work-orders/new?template=${FILTER_CHANGE.id}&location=${BUILDING.id}`,
   `/work-orders/${PUMP_CHECK.id}`, `/work-orders/${PUMP_CHECK.id}/edit`, `/work-orders/${DRIP.id}`,
+  '/work-permits', `/work-permits?search=pump&status=Suspended&type=${HOT_WORK.id}&site=${SITE.id}&page=2`,
+  ...[REVIEWED_PERMIT, DRAFT_PERMIT, OWN_PERMIT, SUSPENDED_PERMIT].map(({ item }) => `/work-permits/${item.id}`),
   '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,
   '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule',
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,
