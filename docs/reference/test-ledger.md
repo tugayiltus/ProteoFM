@@ -542,6 +542,57 @@ The server says for every record whether it is a sample, and the pages show it a
 | Isolation | `FieldRuleIsolationTests`, `IsolationCatalogTests` | Written |
 | Camera, microphone and place only for the own address | `tools/test-deployment.sh` | Written |
 
+## M7, downtime and reliability
+
+`Written` means that the tests are written and wait for their first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M7-T: a downtime past midnight is cut to the range, also on a day of a clock change | `ReliabilityTests.ADowntimePastMidnightIsCutToTheDaysOfTheSite`, `ReliabilityFiguresTests.TimeOutsideOfTheRangeIsCut` | Written |
+| M7-T: time that downtimes share is not counted twice | `ReliabilityTests.OverlappingDowntimesCountOnce`, `ReliabilityFiguresTests.TimeThatDowntimesShareCountsOnce` | Written |
+| M7-T: the repair time of the dashboard stays the same | `ReliabilityTests.ADowntimeDoesNotChangeTheRepairTime`, `DashboardTests.TheRepairTimeRunsFromTheBeginningToTheDelivery` | Written |
+| A17-T: maintenance on a running machine adds no downtime | `ReliabilityTests.MaintenanceOnARunningMachineAddsNoDowntime`, `OperatingStateTests.WorkAndDowntimesDoNotChangeTheState` | Written |
+| A17-T: an asset without the day of commissioning has an unknown age | `ReliabilityTests.TheAgeIsUnknownWithoutTheDayOfCommissioning` | Written |
+| The same request twice counts once, and an asset has one open downtime also for requests at the same moment | `DowntimeTests.ARepeatedRequestCountsOnce`, `DowntimeTests.AnAssetHasOneOpenDowntimeAlsoForRequestsAtTheSameMoment` | Written |
+| A planner corrects with a reason, a technician does not, and the history keeps both | `DowntimeTests.APlannerCorrectsWithAReasonAndTheHistoryKeepsBoth`, `DowntimeTests.ATechnicianDoesNotCorrectAndARequesterDoesNotEvenRecord` | Written |
+| The operating state keeps its start, its source and its reason | `OperatingStateTests.AStateKeepsItsStartItsSourceAndItsReason` | Written |
+| Without a record there is no figure | `ReliabilityTests.WithoutARecordThereIsNoFigure`, `reliability.test.tsx` | Written |
+| The times of running and standing are a chart and a table | `stretches.test.ts`, `reliability.test.tsx`, `reliability.spec.ts` | Written |
+| Downtimes are recorded, ended and corrected, and failure modes are kept, in the web app | `reliability.test.tsx`, `reliability.spec.ts`, `screens.spec.ts` | Written |
+| The range begins with the day of commissioning and ends when the asset was taken out of use | `ReliabilityTests.NothingCountsBeforeTheDayOfCommissioning`, `ReliabilityTests.NothingCountsAfterAnAssetWasTakenOutOfUse` | Written |
+| A correction that ends a downtime names who ended it | `DowntimeTests.ACorrectionThatEndsADowntimeNamesWhoEndedIt` | Written |
+| Sensitive work is neither counted nor named for people who do not handle it | `ReliabilityTests.ThePlannedMaintenanceLeavesOutSensitiveWorkOfOthers`, `DowntimeTests.ADowntimeDoesNotNameSensitiveWorkToOthers` | Written |
+| The downtimes stay in reach without the figures, and a refused operating state keeps what was written | `reliability.test.tsx` | Written |
+| Organizations stay apart, and a trial that is over is read-only | `DowntimeIsolationTests`, `DowntimeTests.AnotherOrganizationNeitherSeesNorChangesADowntime`, `DowntimeTrialTests.ATrialThatIsOverReadsAndRecordsNothing` | Written |
+
+The link from a downtime to a corrective action is a connection point without code and without a test: a corrective action
+has no record yet (ADR-0051).
+
+## M8, workforce and work schedule
+
+The state changes to Passed with the first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M8-T: of two overlapping bookings for one person only one is stored | `BookingTests.OfTwoOverlappingBookingsAtTheSameMomentOneIsStored`, `WorkforceIsolationTests.TheDatabaseRefusesASecondBookingAtTheSameTime` | Written, not run yet |
+| M8-T: a proposal does not change the present assignment | `DispatchTests.AProposalChangesNothing`, `workSchedule.test.tsx` | Written, not run yet |
+| M8-T: postponed and cancelled work gives its time back | `CapacityTests.PostponedAndCancelledWorkGivesItsTimeBack` | Written, not run yet |
+| M8: work of a person who is no longer a technician goes back to the pool | `CapacityTests.WorkOfAPersonWhoIsNoLongerATechnicianGoesBackToThePool`, `CapacityTests.ARoleThatEndsInOneSiteLeavesTheTimeInTheOther` | Written, not run yet |
+| M8-E: a freer person without the skill is not chosen, and the order of candidates is always the same | `AutomaticAssignmentTests.TheFreerPersonWithoutTheSkillIsNotChosen`, `CandidateOrderTests` | Written, not run yet |
+| M8-E: without a candidate the work stays open and a warning is visible | `AutomaticAssignmentTests.WithoutACandidateTheWorkStaysAndSaysWhy`, `workSchedule.test.tsx` | Written, not run yet |
+| M8-E: what a person assigned by hand is not changed | `AutomaticAssignmentTests.WhatAPersonDecidedStays` | Written, not run yet |
+| A08-T: a night shift that passes midnight is one shift | `ShiftTimesTests.AShiftThatPassesMidnightIsOneShift`, `CapacityTests.ANightShiftIsOneShift`, `schedule.test.ts`, `workSchedule.test.tsx` | Written, not run yet |
+| A08-T: a team that does not fit is refused, and state and recorded times stay | `ShiftHandoverTests.ATeamThatDoesNotFitIsRefused`, `ShiftHandoverTests.TheRecordAndItsTimesStay` | Written, not run yet |
+| A08: a handover needs a reason, and the load of both shifts is shown before | `ShiftHandoverTests.AHandoverNeedsAReasonAndAnotherShift`, `workSchedule.test.tsx` | Written, not run yet |
+| A32-T: of two moves the first stays, and the other person sees the current row | `BookingTests.OfTwoMovesTheFirstStays`, `workSchedule.test.tsx` | Written, not run yet |
+| A32-T: a failed move goes back with its reason | `workSchedule.test.tsx`, `workforce.spec.ts` | Written, not run yet |
+| A32: work is moved with the keyboard only, at 320 px, and its state stays | `BookingTests.AMoveDoesNotChangeTheStateOfTheWork`, `workforce.spec.ts` | Written, not run yet |
+| E04-T: one conflict does not stop the others, and its reason stays | `DispatchTests.OneConflictDoesNotStopTheOthers`, `workSchedule.test.tsx`, `workforce.spec.ts` | Written, not run yet |
+| E04-T: a repeat does nothing twice | `DispatchTests.ARepeatChangesNothingTwice` | Written, not run yet |
+| U01, U02: work moves in the calendar, and the filters stay between people and states | `CapacityTests.TheFiltersNameTheTeamTheDepartmentAndThePerson`, `workSchedule.test.tsx` | Written, not run yet |
+| M8: sensitive work shows in no pool and no calendar outside of its teams, only their people get it, and a booking ends when its person may not have the work | `SensitiveScheduleTests` | Written, not run yet |
+| People, shifts, skills and the assignment help of a site are kept on their page | `WorkforceTests`, `workforce.test.tsx` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -557,11 +608,11 @@ The server says for every record whether it is a sample, and the pages show it a
 | M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Tests are written and not run yet, see the table of M4 |
 | G5 (F2) | Cleaning rounds | G5-T | Tests are written and not run yet, see the table of G5 |
 | M5 (F2) | Examination and calibration | M5-T, A16-T | Planned |
-| M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Planned |
+| M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Written |
 | D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
 | D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
-| M7 (F2) | Downtime and reliability | M7-T, A17-T | Planned |
-| M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Planned |
+| M7 (F2) | Downtime and reliability | M7-T, A17-T | Written |
+| M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Written |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Planned |
 | M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Planned |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |

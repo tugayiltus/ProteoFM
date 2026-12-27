@@ -20,6 +20,19 @@ public enum OperatingStatus
     InMaintenance,
 }
 
+/// <summary>How somebody knows the operating state.</summary>
+public enum OperatingStatusSource
+{
+    /// <summary>The person saw it on site.</summary>
+    Observed,
+
+    /// <summary>Somebody else told the person.</summary>
+    Reported,
+
+    /// <summary>A display or an instrument showed it.</summary>
+    Measured,
+}
+
 /// <summary>A thing that is looked after. It never leaves its facility.</summary>
 public sealed class Asset : ITenantOwned, ISampleMarked
 {
@@ -49,7 +62,14 @@ public sealed class Asset : ITenantOwned, ISampleMarked
 
     public Criticality Criticality { get; set; }
 
+    /// <summary>What it does at the moment. The state of its work is another thing, and no downtime comes from here.</summary>
     public OperatingStatus OperatingStatus { get; set; }
+
+    public DateTimeOffset? OperatingStatusSince { get; set; }
+
+    public OperatingStatusSource? OperatingStatusSource { get; set; }
+
+    public string? OperatingStatusReason { get; set; }
 
     /// <summary>A calendar day without a time zone, like the two days of the warranty.</summary>
     public DateOnly? InstalledOn { get; set; }

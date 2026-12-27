@@ -1028,6 +1028,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/reliability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssetReliability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/critical-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCriticalAssetReliability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/approvals": {
         parameters: {
             query?: never;
@@ -2798,6 +2830,118 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ActivateClosureCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListFailureModes"];
+        put?: never;
+        post: operations["CreateFailureMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateFailureMode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateFailureMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateFailureMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListDowntimes"];
+        put?: never;
+        post: operations["RecordDowntime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDowntime"];
+        put: operations["CorrectDowntime"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EndDowntime"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4980,6 +5124,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/meters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMeters"];
+        put?: never;
+        post: operations["CreateMeter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMeter"];
+        put: operations["ChangeMeter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMeterHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecordMeterReading"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/readings/{readingId}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CorrectMeterReading"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ResetMeter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddMeterRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/rules/{ruleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeMeterRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -5492,6 +5764,8 @@ export interface components {
             inspectorId?: null | string;
             attributes?: components["schemas"]["AttributeValue"][];
         };
+        /** @enum {unknown} */
+        AssetCondition: "Running" | "PlannedStop" | "UnplannedStop";
         AssetDetails: {
             /** Format: uuid */
             id: string;
@@ -5505,12 +5779,17 @@ export interface components {
             serialNumber: null | string;
             /** Format: uuid */
             facilityId: string;
+            timeZone: string;
             /** Format: uuid */
             locationId: null | string;
             path: string[];
             parent: null | components["schemas"]["AssetReference"];
             criticality: components["schemas"]["Criticality"];
             operatingStatus: components["schemas"]["OperatingStatus"];
+            /** Format: date-time */
+            operatingStatusSince: null | string;
+            operatingStatusSource: null | components["schemas"]["OperatingStatusSource"];
+            operatingStatusReason: null | string;
             /** Format: date */
             installedOn: null | string;
             /** Format: date */
@@ -5585,6 +5864,35 @@ export interface components {
             code: string;
             name: string;
             isSample: boolean;
+        };
+        AssetReliability: {
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            timeZone: string;
+            /** Format: date-time */
+            observedFrom: null | string;
+            /** Format: date-time */
+            observedTo: null | string;
+            isRecorded: boolean;
+            /** Format: double */
+            standingHours: null | number;
+            /** Format: double */
+            unplannedHours: null | number;
+            /** Format: int32 */
+            failures: null | number;
+            /** Format: double */
+            hoursBetweenFailures: null | number;
+            maintenance: components["schemas"]["PlannedMaintenance"];
+            /** Format: date */
+            commissionedOn: null | string;
+            /** Format: int32 */
+            ageInDays: null | number;
+        };
+        AssetReliabilityDetails: {
+            figures: components["schemas"]["AssetReliability"];
+            stretches: components["schemas"]["ConditionStretch"][];
         };
         Assignment: {
             /** Format: uuid */
@@ -5951,6 +6259,13 @@ export interface components {
             version: number;
             reason: string;
         };
+        ConditionStretch: {
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            condition: components["schemas"]["AssetCondition"];
+        };
         ConfirmEmailRequest: {
             organization: string;
             /** Format: uuid */
@@ -5996,6 +6311,12 @@ export interface components {
             code: string;
             name: string;
             operatingStatus: components["schemas"]["OperatingStatus"];
+        };
+        CriticalAssetReliability: {
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            figures: components["schemas"]["AssetReliability"];
         };
         CriticalAssetSummary: {
             /** Format: int32 */
@@ -6073,6 +6394,91 @@ export interface components {
         DiscoverProvidersResponse: {
             providers: components["schemas"]["ProviderChoice"][];
         };
+        DowntimeCorrectionInput: {
+            /** Format: int32 */
+            version: number;
+            correctionReason: string;
+            isPlanned: boolean;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt?: null | string;
+            /** Format: uuid */
+            failureModeId?: null | string;
+            reason: string;
+            effect?: null | string;
+            rootCause?: null | string;
+            /** Format: uuid */
+            workOrderId?: null | string;
+        };
+        DowntimeCorrectionItem: {
+            before: components["schemas"]["DowntimeValues"];
+            reason: string;
+            correctedByName: null | string;
+            /** Format: date-time */
+            correctedAt: string;
+        };
+        DowntimeDetails: {
+            downtime: components["schemas"]["DowntimeItem"];
+            corrections: components["schemas"]["DowntimeCorrectionItem"][];
+        };
+        DowntimeEnd: {
+            /** Format: int32 */
+            version: number;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: uuid */
+            failureModeId?: null | string;
+            effect?: null | string;
+            rootCause?: null | string;
+        };
+        DowntimeInput: {
+            isPlanned: boolean;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt?: null | string;
+            /** Format: uuid */
+            failureModeId?: null | string;
+            reason: string;
+            effect?: null | string;
+            rootCause?: null | string;
+            /** Format: uuid */
+            workOrderId?: null | string;
+        };
+        DowntimeItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            assetId: string;
+            values: components["schemas"]["DowntimeValues"];
+            recordedByName: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+            endedByName: null | string;
+            isCorrected: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        DowntimeValues: {
+            isPlanned: boolean;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
+            failureMode: null | components["schemas"]["FailureModeReference"];
+            reason: string;
+            effect: null | string;
+            rootCause: null | string;
+            work: null | components["schemas"]["DowntimeWork"];
+        };
+        DowntimeWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            status: components["schemas"]["WorkOrderStatus"];
+        };
         EnableMfaRequest: {
             code: string;
         };
@@ -6138,6 +6544,24 @@ export interface components {
         };
         /** @enum {unknown} */
         ExportFormat: "Csv" | "Xlsx";
+        FailureModeChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+        };
+        FailureModeItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        FailureModeReference: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         FieldCondition: {
             /** Format: uuid */
             id: string;
@@ -7340,6 +7764,152 @@ export interface components {
             version: number;
             memberIds: string[];
         };
+        MeterChange: {
+            /** Format: int32 */
+            version: number;
+            isActive: boolean;
+            terms: components["schemas"]["MeterTerms"];
+        };
+        /** @enum {unknown} */
+        MeterCondition: "Above" | "Below" | "Equal" | "EveryUse";
+        MeterCorrection: {
+            /** Format: double */
+            value: number;
+            reason: string;
+        };
+        MeterDetails: {
+            meter: components["schemas"]["MeterItem"];
+            /** Format: int32 */
+            version: number;
+            /** Format: int32 */
+            intervalDays: number;
+            readingTitle: string;
+            readingWorkType: components["schemas"]["WorkTypeReference"];
+            readingTeam: components["schemas"]["NamedReference"];
+            readingWork: null | components["schemas"]["MeterWork"];
+            rules: components["schemas"]["MeterRuleDetails"][];
+        };
+        MeterHistoryItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["MeterReadingKind"];
+            /** Format: int32 */
+            epoch: number;
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            observedAt: string;
+            /** Format: date-time */
+            recordedAt: string;
+            recordedBy: null | string;
+            work: null | components["schemas"]["MeterWork"];
+            /** Format: uuid */
+            correctsId: null | string;
+            /** Format: uuid */
+            correctedById: null | string;
+            reason: null | string;
+        };
+        MeterItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit: string;
+            kind: components["schemas"]["MeterKind"];
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            isActive: boolean;
+            present: null | components["schemas"]["MeterValue"];
+            /** Format: date-time */
+            nextReadingAt: string;
+            isOverdue: boolean;
+        };
+        /** @enum {unknown} */
+        MeterKind: "Counter" | "Gauge";
+        /** @enum {unknown} */
+        MeterReadingKind: "Reading" | "Reset";
+        MeterReset: {
+            /** Format: int32 */
+            version: number;
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            observedAt: null | string;
+            reason: string;
+        };
+        MeterRuleChange: {
+            /** Format: int32 */
+            version: number;
+            isActive: boolean;
+            terms: components["schemas"]["MeterRuleTerms"];
+        };
+        MeterRuleDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            condition: components["schemas"]["MeterCondition"];
+            /** Format: double */
+            threshold: number;
+            isActive: boolean;
+            title: string;
+            description: string;
+            workType: components["schemas"]["WorkTypeReference"];
+            category: null | components["schemas"]["NamedReference"];
+            priority: components["schemas"]["WorkPriority"];
+            team: components["schemas"]["NamedReference"];
+            use: null | components["schemas"]["MeterUseState"];
+            openWork: null | components["schemas"]["MeterWork"];
+        };
+        MeterRuleTerms: {
+            /** Format: double */
+            threshold: number;
+            /** Format: double */
+            startValue: null | number;
+            title: string;
+            description: string;
+            /** Format: uuid */
+            workTypeId: string;
+            /** Format: uuid */
+            categoryId: null | string;
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: uuid */
+            teamId: string;
+        };
+        MeterTerms: {
+            name: string;
+            /** Format: int32 */
+            intervalDays: number;
+            /** Format: date-time */
+            nextReadingAt: string;
+            readingTitle: string;
+            /** Format: uuid */
+            readingWorkTypeId: string;
+            /** Format: uuid */
+            readingTeamId: string;
+        };
+        MeterUseState: {
+            /** Format: double */
+            lastValue: number;
+            /** Format: date-time */
+            lastAt: null | string;
+            /** Format: double */
+            target: number;
+            /** Format: double */
+            remaining: null | number;
+        };
+        MeterValue: {
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            observedAt: string;
+        };
+        MeterWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["WorkOrderStatus"];
+        };
         MfaSetup: {
             key: string;
             uri: string;
@@ -7441,6 +8011,9 @@ export interface components {
             facilityId: null | string;
             levels: components["schemas"]["EscalationLevel"][];
         };
+        NewFailureMode: {
+            name: string;
+        };
         NewFieldProof: {
             /** Format: uuid */
             fileId?: null | string;
@@ -7525,6 +8098,26 @@ export interface components {
             /** Format: uuid */
             assetId: string;
             terms: components["schemas"]["MaintenanceTerms"];
+        };
+        NewMeter: {
+            /** Format: uuid */
+            assetId: string;
+            unit: string;
+            kind: components["schemas"]["MeterKind"];
+            terms: components["schemas"]["MeterTerms"];
+        };
+        NewMeterReading: {
+            /** Format: double */
+            value: number;
+            unit: string;
+            /** Format: date-time */
+            observedAt: null | string;
+            /** Format: uuid */
+            workOrderId: null | string;
+        };
+        NewMeterRule: {
+            condition: components["schemas"]["MeterCondition"];
+            terms: components["schemas"]["MeterRuleTerms"];
         };
         NewOrganization: {
             name: string;
@@ -7704,7 +8297,13 @@ export interface components {
             /** Format: int32 */
             version: number;
             status: components["schemas"]["OperatingStatus"];
+            /** Format: date-time */
+            since?: null | string;
+            source?: null | components["schemas"]["OperatingStatusSource"];
+            reason?: null | string;
         };
+        /** @enum {unknown} */
+        OperatingStatusSource: "Observed" | "Reported" | "Measured" | null;
         OrganizationSettings: {
             name: string;
             slug: string;
@@ -7814,13 +8413,28 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfCriticalAssetReliability: {
+            items: components["schemas"]["CriticalAssetReliability"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfDepartmentItem: {
             items: components["schemas"]["DepartmentItem"][];
             /** Format: int32 */
             total: number;
         };
+        PageOfDowntimeItem: {
+            items: components["schemas"]["DowntimeItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfEscalationRuleSetItem: {
             items: components["schemas"]["EscalationRuleSetItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfFailureModeItem: {
+            items: components["schemas"]["FailureModeItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -7916,6 +8530,16 @@ export interface components {
         };
         PageOfMemberItem: {
             items: components["schemas"]["MemberItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMeterHistoryItem: {
+            items: components["schemas"]["MeterHistoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMeterItem: {
+            items: components["schemas"]["MeterItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -8156,6 +8780,14 @@ export interface components {
         };
         /** @enum {unknown} */
         PlaceTarget: "Facility" | "Asset" | null;
+        PlannedMaintenance: {
+            /** Format: int32 */
+            due: number;
+            /** Format: int32 */
+            done: number;
+            /** Format: double */
+            share: null | number;
+        };
         PolicyDraftChange: {
             /** Format: int32 */
             version: number;
@@ -11537,6 +12169,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionScope"][];
+                };
+            };
+        };
+    };
+    GetAssetReliability: {
+        parameters: {
+            query?: {
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetReliabilityDetails"];
+                };
+            };
+        };
+    };
+    ListCriticalAssetReliability: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfCriticalAssetReliability"];
                 };
             };
         };
@@ -15030,6 +15718,273 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClosureCodeItem"];
+                };
+            };
+        };
+    };
+    ListFailureModes: {
+        parameters: {
+            query?: {
+                search?: string;
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFailureModeItem"];
+                };
+            };
+        };
+    };
+    CreateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewFailureMode"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    UpdateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FailureModeChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    DeactivateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    ActivateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    ListDowntimes: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfDowntimeItem"];
+                };
+            };
+        };
+    };
+    RecordDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DowntimeInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeItem"];
+                };
+            };
+        };
+    };
+    GetDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeDetails"];
+                };
+            };
+        };
+    };
+    CorrectDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DowntimeCorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeItem"];
+                };
+            };
+        };
+    };
+    EndDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DowntimeEnd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeItem"];
                 };
             };
         };
@@ -19373,6 +20328,274 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MaintenanceCount"][];
+                };
+            };
+        };
+    };
+    ListMeters: {
+        parameters: {
+            query?: {
+                search?: string;
+                facilityId?: string;
+                assetId?: string;
+                overdue?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMeterItem"];
+                };
+            };
+        };
+    };
+    CreateMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMeter"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    GetMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ChangeMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ListMeterHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMeterHistoryItem"];
+                };
+            };
+        };
+    };
+    RecordMeterReading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMeterReading"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    CorrectMeterReading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                readingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterCorrection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ResetMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterReset"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    AddMeterRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMeterRule"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ChangeMeterRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterRuleChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
                 };
             };
         };

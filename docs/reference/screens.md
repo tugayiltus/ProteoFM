@@ -276,6 +276,21 @@ connection shows.
 - **Tests:** `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
+## `/assets/:id/downtime` Downtime of one asset
+
+- **Who:** everybody with `ViewAssets` in the site reads it. `ViewWorkOrders` in the site records and ends a downtime,
+  `ManageAssets` corrects one. A sample asset is read-only.
+- **Figures:** standing time, unplanned standing time, failures, mean time between failures, planned maintenance done and age.
+  The period stands in the address, and its days are days of the site. A figure without records says that it is unknown,
+  never that it is zero. The age counts only from the day of commissioning.
+- **Chart:** the times of running and standing in two rows, and the same times as a table.
+- **Operating state:** what the asset does now, since when, how that is known and why. It is changed on the page of the asset.
+  It changes no downtime and no work, and work on a running asset adds no downtime.
+- **Record:** start, end, planned or not, failure mode, reason, effect, root cause and the work on the asset. Without an end
+  the downtime is still going on, and an asset has at most one of these.
+- **Correct:** needs a reason. The values before stay in the details.
+- **Tests:** `reliability.test.tsx`, `stretches.test.ts`, `reliability.spec.ts`, `screens.spec.ts`.
+
 ## `/locations/:id/label` Label of a location
 
 - **Shows and prints:** the same as the label of an asset. One valid label, and a question before a new one or a revocation.
@@ -463,6 +478,14 @@ connection shows.
 - **Inactive:** nobody can choose the code any more. Delivered work keeps it.
 - **Refused:** a name in use, also by an inactive code.
 - **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
+
+## `/admin/failure-modes`
+
+- **Who:** the navigation shows it with `ManageCategories`. Everybody with `ViewAssets` reads the list.
+- **Use:** the way in which an asset broke is chosen with an unplanned downtime.
+- **Inactive:** nobody can choose the failure mode any more. Recorded downtimes keep it.
+- **Refused:** a name in use, also by an inactive failure mode.
+- **Tests:** `reliability.test.tsx`, `screens.spec.ts`.
 
 ## `/admin/work-types`
 
@@ -959,6 +982,15 @@ connection shows.
 - **Too large:** above the limit of the server nothing is saved, and the page asks for a shorter period or more filters.
 - **Tests:** `report.test.tsx`, `reports.spec.ts`, `screens.spec.ts`.
 
+## `/reports/critical-assets` Reliability of critical assets
+
+- **Who:** the page of the critical assets leads here with `ViewReports`. The report covers the sites in which the person
+  has this right.
+- **Filters:** period and site stand in the address. Without a period the figures cover the last 30 days.
+- **Content:** the figures of each critical asset in use side by side. What is unknown says so. The name leads to the
+  downtimes of the asset.
+- **Tests:** `reliability.test.tsx`, `screens.spec.ts`.
+
 ## `/activity` Recent activity
 
 - **Who:** the profile menu shows it with `ViewWorkOrders` or `ViewAssets`. The list holds only what the person can see.
@@ -1023,6 +1055,63 @@ connection shows.
 - **Limits:** a board shows at most 500 periods and asks for a filter above that. The list covers at most 366 days.
 - **Who:** `ManageWorkOrders`.
 - **Tests:** `calendar.test.tsx`, `days.test.ts`, `maintenance.spec.ts`, `screens.spec.ts`.
+
+## `/meters` Meters
+
+- **Shows:** name, asset, present value with its unit and the next reading, the late ones first. A late reading, a meter
+  without a reading and one out of use are words.
+- **Filters:** a text, the site, only late readings, and one asset. The tab "Maintenance" of an asset leads to its meters.
+- **Who:** `ViewAssets`. The button for a new meter needs `ManageWorkOrders`.
+- **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
+
+## `/meters/new`, `/meters/:id/edit` Meter form
+
+- **Asks for:** asset, name, kind and unit, the time between readings, the next reading, and the subject, type and team of the
+  work that asks for a late reading. Asset, kind and unit stay as they are after the first save.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `meters.test.tsx`, `screens.spec.ts`.
+
+## `/meters/:id` Meter
+
+- **Shows:** the present value, the next reading, the open work that asks for one, the rules and the history.
+- **Rules:** above, below, equal, or every amount of use. A rule by use shows the reading at the last maintenance, the next
+  target and what is left until then, or by how much it is passed.
+- **History:** a chart and a table of the same lines. A corrected value stays in the table with its correction, and is not in
+  the chart. A reset begins a new line in the chart.
+- **Reading:** fits a phone. The present time is filled in, and a late reading gets its own time. Read during a maintenance, it
+  begins the next period of use. Sent again after a lost connection, it counts once.
+- **Who:** `ViewAssets` reads and enters readings. Correction, reset and rules need `ManageWorkOrders`.
+- **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
+
+## `/work-schedule` Work schedule
+
+- **Views:** a day as a timeline with its hours, a week with a row for each day, and a month. Day and week have a column for
+  each person. The same work also stands by its state. The address keeps the view, the day and the filters, so nothing is lost
+  between the columns of people and the columns of states.
+- **Filters:** site, team, department and person. The type of work filters the open work.
+- **Load:** each shift shows its booked minutes and what is left, or how much is too much. An absence and work that the person may
+  not see also take time. A shift that goes on after midnight stands on the day on which it starts.
+- **Open work:** without a person, or with a person but without a time. When nobody fits, a warning says so and the reason
+  stands beside the work.
+- **Move:** by mouse, or from the menu of the work, also with the keyboard. Both open the same choice of person, time and length with the
+  load of the present and the new shift, before and after. A move never changes the state of the work. A failed or cancelled move
+  puts the work back, and the reason stands in the dialog. After the change of another person the current version can be loaded.
+- **Hand over:** to another shift, with a reason, a note and, if wanted, another team. Earlier handovers stand below.
+- **Take out:** the work goes back to the open work.
+- **Proposals:** for chosen open work, each with person, time, skills and load, or the reason why nobody fits. Nothing changes
+  before the person assigns, and each piece of work gets its own answer. Without the assignment help of the site there are none.
+- **Limits:** a page shows 25 people. The status view shows the people of the same page.
+- **Who:** `ManageWorkOrders`. The filters by team and department also need `ViewTeams`.
+- **Tests:** `workSchedule.test.tsx`, `schedule.test.ts`, `workforce.spec.ts`, `screens.spec.ts`.
+
+## `/workforce` Workforce
+
+- **People:** who can do work at the site, with skills, types of work and absences. An absence is removed after a question.
+- **Shifts:** start, end, days and members. A shift that ends before it starts goes on after midnight, and the page says so.
+- **Skills:** count in all sites and name the types of work that need them.
+- **Automatic assignment:** off, proposal or automatic, for each site. What a person assigned by hand stays.
+- **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`.
+- **Tests:** `workforce.test.tsx`, `screens.spec.ts`.
 
 ## `/cleaning/rounds` Cleaning rounds
 

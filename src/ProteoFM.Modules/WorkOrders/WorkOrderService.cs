@@ -7,6 +7,7 @@ using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -44,7 +45,7 @@ public sealed record WorkOrderCancellation([property: JsonRequired] int Version,
 public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
-    WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences,
+    WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences, BookingKeeper bookings,
     ProcedureVersions versions, InspectionService inspections, FieldRuleGate fieldRules, TimeProvider clock)
 {
     internal const int LongestEstimate = 7 * 24 * 60;
@@ -212,6 +213,7 @@ public sealed class WorkOrderService(
 
             await change(row, token);
             await slaClock.FollowAsync(row, token);
+            await bookings.FollowAsync(row, token);
             await recurrences.FollowAsync(row, token);
             row.Version++;
             idempotency.Complete(key, location);

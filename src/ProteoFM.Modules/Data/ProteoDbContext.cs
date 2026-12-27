@@ -15,14 +15,17 @@ using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.Workforce;
 using ProteoFM.Modules.WorkOrders.Guests;
 
 namespace ProteoFM.Modules.Data;
@@ -84,6 +87,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<ClosureCode> ClosureCodes => Set<ClosureCode>();
 
+    public DbSet<FailureMode> FailureModes => Set<FailureMode>();
+
+    public DbSet<Downtime> Downtimes => Set<Downtime>();
+
+    public DbSet<DowntimeCorrection> DowntimeCorrections => Set<DowntimeCorrection>();
+
     public DbSet<WorkType> WorkTypes => Set<WorkType>();
 
     public DbSet<WorkOrderTemplate> WorkOrderTemplates => Set<WorkOrderTemplate>();
@@ -109,6 +118,34 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<MaintenanceOccurrence> MaintenanceOccurrences => Set<MaintenanceOccurrence>();
 
     public DbSet<MaintenanceMove> MaintenanceMoves => Set<MaintenanceMove>();
+
+    public DbSet<Meter> Meters => Set<Meter>();
+
+    public DbSet<MeterReading> MeterReadings => Set<MeterReading>();
+
+    public DbSet<MeterRule> MeterRules => Set<MeterRule>();
+
+    public DbSet<MeterCrossing> MeterCrossings => Set<MeterCrossing>();
+
+    public DbSet<MeterReadingTask> MeterReadingTasks => Set<MeterReadingTask>();
+
+    public DbSet<Shift> Shifts => Set<Shift>();
+
+    public DbSet<ShiftMember> ShiftMembers => Set<ShiftMember>();
+
+    public DbSet<Absence> Absences => Set<Absence>();
+
+    public DbSet<Skill> Skills => Set<Skill>();
+
+    public DbSet<WorkforceProfile> WorkforceProfiles => Set<WorkforceProfile>();
+
+    public DbSet<Booking> Bookings => Set<Booking>();
+
+    public DbSet<ShiftHandover> ShiftHandovers => Set<ShiftHandover>();
+
+    public DbSet<AssignmentPolicy> AssignmentPolicies => Set<AssignmentPolicy>();
+
+    public DbSet<AssignmentCheck> AssignmentChecks => Set<AssignmentCheck>();
 
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
 
@@ -332,6 +369,20 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<MaintenancePlanRevision>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MaintenanceOccurrence>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MaintenanceMove>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Meter>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeterReading>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeterRule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeterCrossing>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeterReadingTask>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Shift>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ShiftMember>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Absence>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Skill>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkforceProfile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Booking>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ShiftHandover>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssignmentPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssignmentCheck>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TemplateFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -366,6 +417,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FailureMode>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Downtime>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<DowntimeCorrection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SlaPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SlaPeriod>().HasQueryFilter(row => row.TenantId == TenantId);

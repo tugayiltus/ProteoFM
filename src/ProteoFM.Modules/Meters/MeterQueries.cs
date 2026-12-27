@@ -1,0 +1,102 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Modules.Meters;
+
+internal static class MeterQueries
+{
+    /// <summary>The lines of the history that count. A corrected one does not.</summary>
+    public static IQueryable<MeterReading> CountingReadings(this ProteoDbContext context, Guid meterId) =>
+        context.MeterReadings.Where(row => row.MeterId == meterId
+            && !context.MeterReadings.Any(other => other.CorrectsId == row.Id));
+
+    /// <summary>The work of the sites in this scope, without the work of sensitive categories that others handle.</summary>
+    public static IQueryable<WorkOrder> SeenWork(this ProteoDbContext context, AccessScope scope, Guid userId)
+    {
+        var seesAll = scope.IsWholeOrganization;
+        var sites = scope.FacilityIds ?? [];
+        return context.WorkOrders.Where(row => seesAll || sites.Contains(row.FacilityId))
+            .WithoutForeignSensitive(context, userId);
+    }
+
+    /// <summary>The work during which somebody can still read a meter.</summary>
+    public static IQueryable<WorkOrder> Unfinished(this IQueryable<WorkOrder> rows) => rows.Where(row =>
+        row.Status != WorkOrderStatus.Closed && row.Status != WorkOrderStatus.Cancelled
+        && row.Status != WorkOrderStatus.Rejected);
+
+    /// <summary>
+    /// The latest one first, by the time at which it was read. Two readings of one moment: the higher one of a counter,
+    /// the one that was recorded last of a gauge.
+    /// </summary>
+    public static IOrderedQueryable<MeterReading> LatestFirst(this IQueryable<MeterReading> readings, MeterKind kind)
+    {
+        var byTime = readings.OrderByDescending(row => row.Epoch).ThenByDescending(row => row.ObservedAt);
+        return (kind == MeterKind.Counter ? byTime.ThenByDescending(row => row.Value) : byTime)
+            .ThenByDescending(row => row.RecordedAt).ThenByDescending(row => row.Id);
+    }
+
+    public static Task<MeterReading?> FindPresentAsync(
+        this ProteoDbContext context, Meter meter, CancellationToken cancellationToken) =>
+        context.CountingReadings(meter.Id).AsNoTracking().LatestFirst(meter.Kind).FirstOrDefaultAsync(cancellationToken);
+
+    public static async Task<MeterUse> ReadUseAsync(
+        this ProteoDbContext context, Guid meterId, CancellationToken cancellationToken)
+    {
+        var rows = await context.CountingReadings(meterId).GroupBy(row => row.Epoch)
+            .Select(group => new
+            {
+                Number = group.Key,
+                Start = group.Min(row => row.Kind == MeterReadingKind.Reset ? row.Value : (decimal?)null),
+                Last = group.Max(row => row.Value),
+            }).ToListAsync(cancellationToken);
+        return new MeterUse(rows.ConvertAll(row => new MeterEpoch(row.Number, row.Start ?? 0, row.Last)));
+    }
+
+    /// <summary>The crossings of the rules with the state of their work.</summary>
+    public static async Task<ILookup<Guid, CrossingState>> ReadCrossingsAsync(
+        this ProteoDbContext context, IReadOnlyCollection<Guid> ruleIds, CancellationToken cancellationToken) =>
+        (await (
+            from crossing in context.MeterCrossings
+            join work in context.WorkOrders on crossing.WorkOrderId equals work.Id
+            where ruleIds.Contains(crossing.RuleId)
+            select new
+            {
+                crossing.RuleId,
+                State = new CrossingState(
+                    crossing.Period, crossing.CrossedAt, crossing.EndedAt, work.Id, work.Status, work.SubmittedAt),
+            }).ToListAsync(cancellationToken)).ToLookup(row => row.RuleId, row => row.State);
+
+    /// <summary>
+    /// The counter when the maintenance was really finished: the last reading of the work itself, or the last one before
+    /// the work was delivered.
+    /// </summary>
+    public static async Task<MeterReading?> FindAtCompletionAsync(
+        this ProteoDbContext context, Meter meter, CrossingState done, CancellationToken cancellationToken) =>
+        await context.CountingReadings(meter.Id).AsNoTracking().Where(row => row.WorkOrderId == done.WorkOrderId)
+            .LatestFirst(meter.Kind).FirstOrDefaultAsync(cancellationToken)
+        ?? await context.CountingReadings(meter.Id).AsNoTracking().Where(row => row.ObservedAt <= done.SubmittedAt)
+            .LatestFirst(meter.Kind).FirstOrDefaultAsync(cancellationToken);
+
+    /// <summary>The last maintenance of a rule by use, and the use at which the next one is due.</summary>
+    public static async Task<MeterTarget> ReadTargetAsync(
+        this ProteoDbContext context, Meter meter, MeterRule rule, MeterUse use, IReadOnlyCollection<CrossingState> crossings,
+        CancellationToken cancellationToken)
+    {
+        var progress = MeterProgress.Of(rule.StartSetAt, crossings);
+        var reading = progress.Done is { } done
+            ? await context.FindAtCompletionAsync(meter, done, cancellationToken) : null;
+        var (epoch, value) = reading is null
+            ? (rule.StartEpoch, rule.StartValue ?? throw new InvalidOperationException("A rule by use has a start."))
+            : (reading.Epoch, reading.Value);
+        return new MeterTarget(
+            progress, value, reading?.ObservedAt, progress.TargetAfter(use.TotalOf(epoch, value), rule.Threshold));
+    }
+}
+
+/// <param name="Progress">Which maintenance is done, open or called off.</param>
+/// <param name="LastValue">What the counter showed at the last maintenance.</param>
+/// <param name="LastAt">When it was read. Null for a start that a planner named.</param>
+/// <param name="Total">The use over all resets at which the next maintenance is due.</param>
+internal sealed record MeterTarget(MeterProgress Progress, decimal LastValue, DateTimeOffset? LastAt, decimal Total);

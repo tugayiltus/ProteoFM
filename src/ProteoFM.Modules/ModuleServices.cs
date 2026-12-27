@@ -25,16 +25,19 @@ using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.Workforce;
 using ProteoFM.Modules.WorkOrders.Guests;
 
 namespace ProteoFM.Modules;
@@ -188,7 +191,7 @@ public static class ModuleServices
             .AddScoped<LocationService>()
             .AddScoped<MemberService>()
             .AddScoped<PersonalDataClearing>()
-            .AddScoped<MembershipEnd>()
+            .AddScoped<MembershipEnd>().AddScoped<MemberAccessNotice>()
             .AddScoped<IdentityProof>()
             .AddScoped<PersonalDataRequestService>()
             .AddScoped<AccountExit>()
@@ -224,6 +227,10 @@ public static class ModuleServices
             .AddScoped<RequestRoutingService>()
             .AddScoped<RequestRouter>()
             .AddScoped<ClosureCodeService>()
+            .AddScoped<FailureModeService>()
+            .AddScoped<DowntimeReader>()
+            .AddScoped<DowntimeService>()
+            .AddScoped<ReliabilityService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
             .AddScoped<PostponeService>()
@@ -254,6 +261,7 @@ public static class ModuleServices
             .AddScoped<ReportExportService>()
             .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
+            .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<BookingKeeper>())
             .AddScoped<ExecutionService>()
             .AddScoped<RecurrenceService>()
             .AddScoped<ScheduledWork>()
@@ -264,9 +272,23 @@ public static class ModuleServices
             .AddScoped<MaintenanceCalendar>()
             .AddScoped<MaintenancePlanService>()
             .AddScoped<MaintenanceRescheduling>()
+            .AddScoped<MeterSettlement>()
+            .AddScoped<MeterReader>()
+            .AddScoped<MeterWriter>()
+            .AddScoped<MeterService>()
+            .AddScoped<MeterReadingService>()
             .AddScoped<WorkOrderService>()
             .AddScoped<DependentWork>()
             .AddScoped<AssignmentService>()
+            .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
+            .AddScoped<AssignmentAssistant>()
+            .AddScoped<ShiftService>()
+            .AddScoped<SkillService>()
+            .AddScoped<WorkforceService>()
+            .AddScoped<ScheduleReader>()
+            .AddScoped<BookingService>()
+            .AddScoped<AssignmentPolicyService>()
+            .AddScoped<DispatchService>()
             .AddScoped<BulkService>()
             .AddScoped<CommentService>()
             .AddScoped<NotificationService>()
@@ -335,6 +357,9 @@ public static class ModuleServices
             .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
+            .AddScoped<MeterSettlement>().AddSingleton<MeterSweep>()
+            .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
+            .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>()
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
             .AddSingleton<CleaningDelaySweep>();
 
