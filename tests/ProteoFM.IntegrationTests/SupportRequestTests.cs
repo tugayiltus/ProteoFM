@@ -81,9 +81,9 @@ public sealed class SupportRequestTests(DatabaseFixture database) : PlanningTest
         Assert.Equal(version, after.GetProperty("version").GetInt32());
         Assert.Equal(Member, AssigneeOf(after));
         Assert.Equal(1, await CountAsync("org.time_entries", "ended_at IS NULL"));
+        Assert.Equal(Decided, (await ApproveAsync(work, asked.Id, (await SignInAsync("next", Role.Technician)).Member)).Refusal);
         await ActAsync(Technician, work, "submit", version => new { version, solution = "New seal." });
         Assert.Empty(await ListAsync());
-        Assert.Equal(Decided, (await ApproveAsync(work, asked.Id, (await SignInAsync("next", Role.Technician)).Member)).Refusal);
     }
 
     [Fact]

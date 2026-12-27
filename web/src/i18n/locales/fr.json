@@ -2840,7 +2840,7 @@
     "notThere": "Ce travail ne peut pas passer à « {{column}} » maintenant. Ces étapes sont possibles :",
     "moveStep": "{{column}} : {{step}}",
     "cannotAssign": "Vous ne pouvez pas attribuer ce travail maintenant.",
-    "assignOne": "Attribuer {{title}}",
+    "assignOne": "Attribuer le travail : {{title}}",
     "columnsBy": "Colonnes",
     "groups": {
       "state": "Par état",
