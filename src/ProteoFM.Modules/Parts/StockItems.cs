@@ -12,6 +12,7 @@ public sealed record StockItem(
 /// <summary>One line of the ledger.</summary>
 /// <param name="Quantity">What the bin gained. Negative when something left it.</param>
 /// <param name="Returned">What came back of an issue. Zero for every other line.</param>
+/// <param name="WorkOrderId">Null as well for work that the person does not see.</param>
 /// <param name="MovedBy">Null for somebody whose personal data was cleared.</param>
 public sealed record StockMovementItem(
     Guid Id, StockMovementKind Kind, Guid PartId, string Sku, string PartName, PartUnit Unit, Guid BinId, string BinCode,

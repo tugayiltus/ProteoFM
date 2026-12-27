@@ -3,6 +3,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Parts;
 
@@ -13,24 +14,52 @@ public sealed record StockView(AccessScope Stock, AccessScope? Costs)
     public bool SeesCatalogueCosts => Costs is not null;
 
     public bool SeesCostsAt(Guid facilityId) => Costs?.Includes(facilityId) == true;
+
+    /// <summary>The rights of the person, for the work behind the stock. Without them nobody sees any work.</summary>
+    internal IReadOnlyCollection<Grant> Grants { get; init; } = [];
+
+    internal Guid UserId { get; init; }
+
+    /// <summary>What a person sees. Somebody without the right to look at stock sees none.</summary>
+    internal static StockView Of(IReadOnlyCollection<Grant> grants, Guid userId) => new(
+        AccessRules.ScopeOf(grants, Permission.ViewStock) ?? new AccessScope([]),
+        AccessRules.ScopeOf(grants, Permission.ViewStockCosts))
+    {
+        Grants = grants,
+        UserId = userId,
+    };
 }
 
 /// <summary>Reads parts and stock. Quantities never leave the facilities that the person sees.</summary>
-public sealed class StockReader(ProteoDbContext context, OrganizationAccess access)
+public sealed class StockReader(ProteoDbContext context, OrganizationAccess access, WorkOrderReader workOrders)
 {
     internal static readonly StockView Everything = new(new AccessScope(null), new AccessScope(null));
 
     public Task<T> ReadAsync<T>(
         ActiveSession active, Func<StockView, CancellationToken, Task<T>> read, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(read);
-        return access.ExecuteForMemberAsync(active, (grants, token) =>
-        {
-            var stock = AccessRules.ScopeOf(grants, Permission.ViewStock)
-                ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
-            return read(new StockView(stock, AccessRules.ScopeOf(grants, Permission.ViewStockCosts)), token);
-        }, cancellationToken);
+        return access.ExecuteForMemberAsync(
+            active,
+            (grants, token) => AccessRules.ScopeOf(grants, Permission.ViewStock) is null
+                ? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden")
+                : read(StockView.Of(grants, active.UserId), token),
+            cancellationToken);
     }
+
+    /// <summary>The work that the person sees. Only of this work the stock tells the number.</summary>
+    internal IQueryable<WorkOrder> KnownWork(StockView view) =>
+        AccessRules.ScopeOf(view.Grants, Permission.ViewWorkOrders) is null
+            ? context.WorkOrders.Where(_ => false)
+            : workOrders.Visible(view.Grants, view.UserId);
+
+    /// <summary>
+    /// The work whose use of stock the person can hear of. Whoever hands parts out sees what is held in the store without
+    /// seeing the work, but nothing at all tells of sensitive work that is not theirs.
+    /// </summary>
+    internal IQueryable<WorkOrder> UnhiddenWork(StockView view) =>
+        context.WorkOrders.WithoutForeignSensitive(context, view.UserId);
 
     internal IQueryable<StockBalance> Balances(AccessScope scope)
     {

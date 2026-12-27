@@ -5,6 +5,7 @@ using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 
@@ -45,7 +46,8 @@ public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
     WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences,
-    ProcedureVersions versions, InspectionService inspections, FieldRuleGate fieldRules, TimeProvider clock)
+    ProcedureVersions versions, InspectionService inspections, FieldRuleGate fieldRules, StockLedger stock,
+    TimeProvider clock)
 {
     internal const int LongestEstimate = 7 * 24 * 60;
 
@@ -163,6 +165,7 @@ public sealed class WorkOrderService(
             row.PostponedUntil = null;
             await timer.StopAsync(id, token);
             await inspections.CancelForWorkAsync(row, active.UserId, token);
+            await stock.ReleaseForWorkAsync(id, active.UserId, token);
             events.Audit("work_order.cancelled", WorkOrder.Subject, id, active.UserId);
             await notifier.NotifyAssigneeAsync(row, NotificationKind.Cancelled, active.UserId, token);
         }, cancellationToken);

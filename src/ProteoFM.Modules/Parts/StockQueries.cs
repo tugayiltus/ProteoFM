@@ -46,13 +46,17 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock)
         var facilities = view.Stock.FacilityIds;
         var from = filter.From?.ToUniversalTime();
         var until = filter.Until?.ToUniversalTime();
+        var known = stock.KnownWork(view);
+        var unhidden = stock.UnhiddenWork(view);
         return context.StockMovements.Where(row =>
             (facilities == null || facilities.Contains(row.FacilityId))
             && (filter.PartId == null || row.PartId == filter.PartId)
             && (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
             && (filter.WarehouseId == null || row.WarehouseId == filter.WarehouseId)
             && (filter.BinId == null || row.BinId == filter.BinId)
-            && (filter.WorkOrderId == null || row.WorkOrderId == filter.WorkOrderId)
+            && (row.WorkOrderId == null || unhidden.Any(work => work.Id == row.WorkOrderId))
+            && (filter.WorkOrderId == null
+                || (row.WorkOrderId == filter.WorkOrderId && known.Any(work => work.Id == row.WorkOrderId)))
             && (filter.Kind == null || row.Kind == filter.Kind)
             && (from == null || row.MovedAt >= from) && (until == null || row.MovedAt < until));
     }
@@ -75,10 +79,11 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock)
             view.SeesCostsAt(row.FacilityId) ? row : row with { UnitCost = null, Currency = null })];
     }
 
-    /// <summary>The lines of the ledger, the latest first.</summary>
+    /// <summary>The lines of the ledger, the latest first. They name only the work that the person sees.</summary>
     internal async Task<List<StockMovementItem>> ReadAsync(
         IQueryable<StockMovement> rows, StockView view, int offset, int size, CancellationToken cancellationToken)
     {
+        var known = stock.KnownWork(view);
         var found = await (
             from row in rows
             join part in context.Parts on row.PartId equals part.Id
@@ -94,7 +99,7 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock)
                 Bin = bin.Code,
                 Store = store.Name,
                 Returned = context.StockMovements.Where(back => back.ReturnsId == row.Id).Sum(back => back.Quantity),
-                Work = context.WorkOrders.Where(work => work.Id == row.WorkOrderId)
+                Work = known.Where(work => work.Id == row.WorkOrderId)
                     .Select(work => new { work.Year, work.Sequence }).FirstOrDefault(),
                 Person = context.MemberProfiles.Where(profile => profile.UserId == row.MovedBy)
                     .Select(profile => profile.DisplayName).FirstOrDefault(),
@@ -106,7 +111,7 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock)
             return new StockMovementItem(
                 line.Id, line.Kind, line.PartId, row.Sku, row.PartName, row.Unit, line.BinId, row.Bin, line.WarehouseId,
                 row.Store, line.FacilityId, line.Quantity, line.OnHandAfter, row.Returned, line.Reason, line.TransferId,
-                line.ReturnsId, line.WorkOrderId,
+                line.ReturnsId, row.Work is null ? null : line.WorkOrderId,
                 row.Work is { } work
                     ? string.Create(CultureInfo.InvariantCulture, $"{work.Year}-{work.Sequence:D5}")
                     : null,
@@ -116,12 +121,10 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock)
 
     /// <summary>What a write answers: the bin as it is now, and the line it wrote.</summary>
     internal async Task<StockChange> DescribeAsync(
-        IReadOnlyCollection<Grant> grants, StockBalance balance, StockMovement? movement,
+        IReadOnlyCollection<Grant> grants, Guid userId, StockBalance balance, StockMovement? movement,
         CancellationToken cancellationToken)
     {
-        var view = new StockView(
-            AccessRules.ScopeOf(grants, Permission.ViewStock) ?? new AccessScope([]),
-            AccessRules.ScopeOf(grants, Permission.ViewStockCosts));
+        var view = StockView.Of(grants, userId);
         var item = await ReadAsync(
             context.StockBalances.Where(row => row.Id == balance.Id), view, 0, 1, cancellationToken);
         var lines = movement is null

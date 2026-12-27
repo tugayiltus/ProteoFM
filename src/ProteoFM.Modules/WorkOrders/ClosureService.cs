@@ -5,6 +5,7 @@ using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 
@@ -18,19 +19,20 @@ public sealed record WorkOrderReturn([property: JsonRequired] int Version, strin
 /// <summary>Decides about delivered work. Nobody decides about work in which they had a part.</summary>
 public sealed class ClosureService(
     WorkOrderService workOrders, WorkOrderReader reader, AssignmentRules rules, ComplianceRecorder records,
-    EventRecorder events, SlaClock slaClock, Notifier notifier, TimeProvider clock)
+    EventRecorder events, SlaClock slaClock, Notifier notifier, StockLedger stock, TimeProvider clock)
 {
     public Task<WorkOrderDetails> CloseAsync(
         ActiveSession active, Guid id, WorkOrderStep step, WriteKey? key, string location,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(step);
-        return ReviewAsync(active, id, step.Version, WorkOrderAction.Close, key, location, (row, token) =>
+        return ReviewAsync(active, id, step.Version, WorkOrderAction.Close, key, location, async (row, token) =>
         {
             row.Status = WorkOrderStatus.Closed;
             row.ClosedAt = clock.GetUtcNow();
             Record(row, "work_order.closed", "asset.work_closed", active.UserId);
-            return notifier.NotifyAssigneeAsync(row, NotificationKind.Closed, active.UserId, token);
+            await stock.ReleaseForWorkAsync(id, active.UserId, token);
+            await notifier.NotifyAssigneeAsync(row, NotificationKind.Closed, active.UserId, token);
         }, cancellationToken, (row, grants, token) => records.RecordAsync(row, grants, active.UserId, token));
     }
 

@@ -312,6 +312,7 @@ public static class ModuleServices
             .AddScoped<StockLedger>()
             .AddScoped<StockQueries>()
             .AddScoped<StockService>()
+            .AddScoped<WorkPartService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()

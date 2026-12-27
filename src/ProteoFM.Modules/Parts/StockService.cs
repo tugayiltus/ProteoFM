@@ -156,6 +156,6 @@ public sealed class StockService(
             var (balance, movement) = await move(scope, token);
             idempotency.Complete(key, location);
             await context.SaveChangesAsync(token);
-            return await queries.DescribeAsync(grants, balance, movement, token);
+            return await queries.DescribeAsync(grants, active.UserId, balance, movement, token);
         }, cancellationToken);
 }
