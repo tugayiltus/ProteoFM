@@ -623,13 +623,15 @@ has no record yet (ADR-0051).
 | --- | --- | --- |
 | G10-T: work written in Turkish appears in English to an English reader, and the original stays | `TranslationTests.WorkWrittenInTurkishIsReadInEnglish` | Written |
 | G10-T: a changed source or glossary makes the old translation invalid | `TranslationTests.AChangedSourceMakesTheOldTranslationInvalid`, `TranslationTests.ANewGlossaryVersionTranslatesAgain` | Written |
-| G10-T: part codes, names, units and numbers stay as they are | `ProtectedTextTests`, `TranslationTests.CodesNamesUnitsAndNumbersStayAndDoNotLeave`, `TranslationTests.ATranslationThatLostANumberIsRefused` | Written |
+| G10-T: part codes, names, units and numbers stay as they are | `ProtectedTextTests`, `TranslationTests.CodesNamesUnitsAndNumbersStayAndDoNotLeave`, `TranslationTests.ATranslationThatLostANumberIsRefused`, `TranslationTests.ASignThatTheServerPutsBeforeANumberIsRefused` | Written |
 | G10-T: who loses the right to the source loses the translation | `TranslationTests.ALostRightClosesTheStoredTranslationToo` | Written |
 | G10-T: a safety instruction in translation counts only after a person approved exactly that version | `TranslationSafetyTests.ASafetyInstructionCountsOnlyAfterAPersonApprovedIt`, `TranslationSafetyTests.AnApprovalIsForExactlyOneSourceVersion` | Written |
 | Sensitive categories, incidents and hidden work are not sent without a permission | `TranslationSafetyTests.ASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnIncidentIsSentOnlyWithThePermission`, `TranslationSafetyTests.WorkThatALimitHidesIsSentOnlyWithThePermission` | Written |
 | A failure keeps the original, ends after three calls and can be tried again | `TranslationTests.AFailureKeepsTheOriginalAndCanBeTriedAgain` | Written |
 | The address passes the guard for outbound calls, and the key never comes back | `TranslationSettingsTests.TheAddressPassesTheGuardForOutboundCalls`, `TranslationSettingsTests.TheKeyIsEncryptedAndNeverComesBack`, `LibreTranslateProviderTests` | Written |
-| Clearing a person and removing samples also remove the translations | `PersonalDataTests.ClearingRemovesTheTranslationsOfWhatThePersonWrote`, `TranslationSafetyTests.RemovedSamplesLeaveNoTranslation` | Written |
+| Clearing a person and removing samples also remove the translations | `PersonalDataTests.ClearingRemovesTheTranslationsOfWhatThePersonWrote`, `PersonalDataTests.ClearingRemovesTheTranslationsOfAnEarlierRound`, `TranslationSafetyTests.RemovedSamplesLeaveNoTranslation` | Written |
+| What is deleted or changed during the call is not stored | `TranslationTests.WhatChangesDuringTheCallIsNotStored`, `TranslationTests.ADeletedTranslationIsNotSent` | Written |
+| One sensitive use keeps an instruction or a template inside | `TranslationSafetyTests.AnInstructionOfASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnInstructionThatBecomesSensitiveWhileItWaitsIsNotSent`, `TranslationSafetyTests.EachUseForAnIncidentKeepsTheInstruction`, `TranslationSafetyTests.ALastControlIsAsSensitiveAsTheWorkThatAsksForIt`, `TranslationSafetyTests.ATemplateOfSensitiveWorkIsSentOnlyWithThePermission` | Written |
 
 ## M8, workforce and work schedule
 

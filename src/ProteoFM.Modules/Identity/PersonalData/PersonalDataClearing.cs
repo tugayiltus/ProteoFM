@@ -112,11 +112,6 @@ public sealed class PersonalDataClearing(
                 .SetProperty(item => item.Phone, (string?)null)
                 .SetProperty(item => item.Version, item => item.Version + 1),
             cancellationToken);
-        // What the person wrote stays with the work. A copy of it in another language does not.
-        await context.Translations.Where(row =>
-                context.WorkOrders.Any(work => work.Id == row.SourceId && work.CreatedBy == member.UserId)
-                || context.Comments.Any(comment => comment.Id == row.SourceId && comment.AuthorId == member.UserId))
-            .ExecuteDeleteAsync(cancellationToken);
         // The outcome stays, because the work was allowed with it. The measurement says where the person was.
         await context.PlaceChecks.Where(row => row.CheckedBy == member.UserId && row.MeasuredAt != null)
             .ExecuteUpdateAsync(
@@ -144,6 +139,23 @@ public sealed class PersonalDataClearing(
             events,
             await context.UnusedAnswerFilesOf(member.UserId).Select(row => row.Id).ToArrayAsync(cancellationToken),
             cancellationToken);
+        await ClearTranslationsAsync(member.UserId, cancellationToken);
+    }
+
+    /// <summary>
+    /// What the person wrote stays with the work. The copies in other languages can be made again, so they go for all work
+    /// that the person had a part in, with every comment on it. The audit events keep whoever handed in an earlier round.
+    /// Comes last, because the worker also holds the work before the translation.
+    /// </summary>
+    private async Task ClearTranslationsAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var works = context.WorkOrders.Where(work => work.CreatedBy == userId || work.SubmittedBy == userId
+            || context.Comments.Any(comment => comment.WorkOrderId == work.Id && comment.AuthorId == userId)
+            || context.AuditEvents.Any(audit => audit.SubjectId == work.Id && audit.SubjectType == WorkOrder.Subject
+                && audit.ActorUserId == userId)).Select(work => work.Id);
+        await context.Translations.Where(row => works.Contains(row.SourceId) || context.Comments.Any(
+                comment => comment.Id == row.SourceId && works.Contains(comment.WorkOrderId)))
+            .ExecuteDeleteAsync(cancellationToken);
     }
 
     /// <summary>

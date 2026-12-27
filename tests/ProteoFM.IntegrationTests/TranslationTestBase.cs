@@ -118,10 +118,14 @@ public sealed class FakeTranslationProvider : ITranslationProvider
     /// <summary>Changes the answer, or fails.</summary>
     public Func<string, string> Answer { get; set; } = text => $"In English: {text}";
 
-    public Task<IReadOnlyList<string>> TranslateAsync(TranslationCall order, CancellationToken cancellationToken)
+    /// <summary>What somebody else does while the server thinks.</summary>
+    public Func<Task> Meanwhile { get; set; } = () => Task.CompletedTask;
+
+    public async Task<IReadOnlyList<string>> TranslateAsync(TranslationCall order, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(order);
         Calls.Add(order);
-        return Task.FromResult<IReadOnlyList<string>>([.. order.Texts.Select(Answer)]);
+        await Meanwhile();
+        return [.. order.Texts.Select(Answer)];
     }
 }

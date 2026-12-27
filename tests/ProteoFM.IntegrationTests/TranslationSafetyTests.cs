@@ -53,6 +53,79 @@ public sealed class TranslationSafetyTests(DatabaseFixture database, MailFixture
     }
 
     [Fact]
+    public async Task AnInstructionOfASensitiveCategoryIsSentOnlyWithThePermission()
+    {
+        await TurnOnAsync();
+        var (_, instruction) = await InstructionAsync();
+        await PutIntoSensitiveCategoryAsync("procedure_version_id", instruction);
+
+        await AssertInstructionIsKeptThenSentAsync(instruction);
+    }
+
+    [Fact]
+    public async Task AnInstructionThatBecomesSensitiveWhileItWaitsIsNotSent()
+    {
+        await TurnOnAsync();
+        var (_, instruction) = await InstructionAsync();
+        Assert.All(await ReadAsync(Admin, "Instruction", instruction), part => Assert.Null(CodeOf(part)));
+        Assert.Equal(4, await CountAsync());
+        await PutIntoSensitiveCategoryAsync("procedure_version_id", instruction);
+
+        await DeliverAsync();
+
+        Assert.Empty(Provider.Calls);
+        Assert.Equal(0, await CountAsync());
+    }
+
+    [Theory]
+    [InlineData("UPDATE org.work_order_templates SET work_type_id = $2 WHERE procedure_id = $1")]
+    [InlineData("UPDATE org.work_orders SET work_type_id = $2 FROM org.procedure_versions v "
+        + "WHERE v.id = procedure_version_id AND v.procedure_id = $1")]
+    [InlineData("UPDATE org.procedures SET work_type_id = $2 WHERE id = $1")]
+    public async Task EachUseForAnIncidentKeepsTheInstruction(string change)
+    {
+        await TurnOnAsync();
+        var (_, instruction) = await InstructionAsync();
+        var procedure = await ProcedureOfAsync(instruction);
+        await SaveTemplateAsync("Weekly round", ("procedureId", procedure));
+        await Organization.ExecuteAsync(change, procedure, await TypeAsync("safety_incident"));
+
+        await AssertInstructionIsKeptThenSentAsync(instruction);
+    }
+
+    [Fact]
+    public async Task ALastControlIsAsSensitiveAsTheWorkThatAsksForIt()
+    {
+        await TurnOnAsync();
+        var (_, instruction) = await InstructionAsync();
+        var control = await PublishedAsync("Is the cover closed?");
+        await Organization.ExecuteAsync(
+            "UPDATE org.procedure_versions SET definition = definition || jsonb_build_object('lastControlProcedureId', $2::text) "
+            + "WHERE id = $1", instruction, control.ToString());
+        await Organization.ExecuteAsync(
+            "UPDATE org.procedures SET work_type_id = $2 WHERE id = $1",
+            await ProcedureOfAsync(instruction), await TypeAsync("safety_incident"));
+
+        await AssertInstructionIsKeptThenSentAsync((Guid)(await Organization.ExecuteAsync(
+            "SELECT id FROM org.procedure_versions WHERE procedure_id = $1", control))!);
+    }
+
+    [Fact]
+    public async Task ATemplateOfSensitiveWorkIsSentOnlyWithThePermission()
+    {
+        await TurnOnAsync();
+        var template = (await SaveTemplateAsync("Weekly round")).Id;
+        var work = await CreateWorkAsync();
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET template_id = $2 WHERE id = $1", work, template);
+        await PutIntoSensitiveCategoryAsync("template_id", template);
+
+        var kept = await TranslateAsync(Admin, "Template", template);
+
+        Assert.Equal(("Original", "translation.sensitive"), (State(kept), CodeOf(kept)));
+        Assert.Empty(Provider.Calls);
+    }
+
+    [Fact]
     public async Task AWithdrawnPermissionHidesTheStoredTranslation()
     {
         await TurnOnAsync(("sendsSensitive", true));
@@ -178,6 +251,34 @@ public sealed class TranslationSafetyTests(DatabaseFixture database, MailFixture
         Assert.Equal("Machine", State(await TranslateAsync(person, "Work", work)));
         Assert.Single(Provider.Calls);
     }
+
+    private async Task AssertInstructionIsKeptThenSentAsync(Guid instruction)
+    {
+        await ReadAsync(Admin, "Instruction", instruction);
+        await DeliverAsync();
+        Assert.Empty(Provider.Calls);
+        Assert.All(
+            await ReadAsync(Admin, "Instruction", instruction),
+            part => Assert.Equal(("Original", "translation.sensitive"), (State(part), CodeOf(part))));
+
+        await TurnOnAsync(("sendsSensitive", true));
+        await ReadAsync(Admin, "Instruction", instruction);
+        await DeliverAsync();
+        Assert.Equal(4, Provider.Calls.Count);
+    }
+
+    /// <summary>Moves the work with this procedure or template into a category that only its teams see.</summary>
+    private async Task PutIntoSensitiveCategoryAsync(string column, Guid id)
+    {
+        var request = await RequestAsync((await SignInAsync("requester", Role.Requester)).Client);
+        var category = (Guid)(await Organization.ExecuteAsync(
+            "SELECT category_id FROM org.work_orders WHERE id = $1", request))!;
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(category, await CreateTeamAsync())).Status);
+        await Organization.ExecuteAsync($"UPDATE org.work_orders SET category_id = $2 WHERE {column} = $1", id, category);
+    }
+
+    private async Task<Guid> ProcedureOfAsync(Guid instruction) => (Guid)(await Organization.ExecuteAsync(
+        "SELECT procedure_id FROM org.procedure_versions WHERE id = $1", instruction))!;
 
     /// <summary>A technician with work, and the version of the procedure that belongs to it.</summary>
     private async Task<(OrganizationClient Tech, Guid Instruction)> InstructionAsync()

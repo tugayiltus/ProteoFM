@@ -640,25 +640,45 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
     public async Task ClearingRemovesTheTranslationsOfWhatThePersonWrote()
     {
         var person = await OpenAsync(left, email);
-        var others = await CreateWorkAsync(await leftAdmin.MemberAsync(email));
+        var commented = await CreateWorkAsync(await leftAdmin.MemberAsync(email));
+        var untouched = await CreateWorkAsync(await leftAdmin.AddMemberAsync("next", Role.Technician));
         await left.ExecuteAsync(
             "INSERT INTO org.work_order_comments (tenant_id, id, work_order_id, author_id, text, mentioned_ids, created_at) "
             + "SELECT $1, gen_random_uuid(), $2, id, 'Call me at home.', '{}', now() FROM identity.users WHERE email = $3",
-            left.Id, others, email);
-        await left.ExecuteAsync(
-            "INSERT INTO org.translations (id, tenant_id, kind, source_id, part_id, source_hash, language, glossary_number, "
-            + "state, created_at, version) SELECT gen_random_uuid(), $1, source.kind, source.id, source.id, "
-            + "sha256('x'), 'en', 0, 'Waiting', now(), 1 FROM (SELECT 'Work' AS kind, id FROM org.work_orders WHERE id = $2 "
-            + "UNION ALL SELECT 'Comment', id FROM org.work_order_comments WHERE work_order_id = $2) AS source",
-            left.Id, others);
-        var request = await AskAsync(person);
-        await leftAdmin.PostAsync($"{Admin}/{request.Id}/approve", new { reason = "Because.", version = 1 });
+            left.Id, commented, email);
+        await StoreTranslationsAsync();
+        Assert.Equal(5L, await CountTranslationsAsync());
 
-        await SendAsync(person, Leave, Proof);
+        await ClearAsync(person);
 
-        // The work was written by somebody else.
-        Assert.Equal("Work", await left.ExecuteAsync(
-            "SELECT string_agg(kind, ',') FROM org.translations WHERE tenant_id = $1", left.Id));
+        // The person had no part in the other work.
+        Assert.Equal(2L, await CountTranslationsAsync());
+        Assert.Equal(2L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.translations WHERE source_id = $1", untouched));
+    }
+
+    [Fact]
+    public async Task ClearingRemovesTheTranslationsOfAnEarlierRound()
+    {
+        var person = await OpenAsync(left, email);
+        var work = await CreateWorkAsync(await leftAdmin.MemberAsync(email));
+        var first = new OrganizationClient(person, left);
+        await StepAsync(first, work, "start");
+        await StepAsync(first, work, "submit", solution: "I used my own key.");
+        await StepAsync(leftAdmin, work, "return", reason: "It still leaks.");
+        var next = await leftAdmin.AddMemberAsync("next", Role.Technician);
+        await left.ExecuteAsync("UPDATE org.work_orders SET assignee_id = $2 WHERE id = $1", work, next);
+        var second = new OrganizationClient(
+            await OpenAsync(left, (string)(await left.ExecuteAsync(
+                "SELECT u.email FROM identity.users u JOIN identity.memberships m ON m.user_id = u.id WHERE m.id = $1", next))!),
+            left);
+        await StepAsync(second, work, "submit", solution: "New seal.");
+        await StoreTranslationsAsync();
+        Assert.Equal(2L, await CountTranslationsAsync());
+
+        await ClearAsync(person);
+
+        Assert.Equal(0L, await CountTranslationsAsync());
     }
 
     [Theory]
@@ -947,6 +967,39 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
     private async Task<long> CountAccountsAsync(string address) => (long)(await left.ExecuteAsync(
         "SELECT count(*) FROM identity.users WHERE $1 IN (email, display_name, user_name, normalized_email) "
         + "OR upper($1) IN (normalized_email, normalized_user_name)", address))!;
+
+    private async Task ClearAsync(BrowserClient person)
+    {
+        var request = await AskAsync(person);
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(leftAdmin, request.Id, "approve", 1)).Status);
+        await SendAsync(person, Leave, Proof);
+        Assert.Equal(1L, await CountAuditAsync(left, "personal_data.cleared"));
+    }
+
+    private async Task StepAsync(
+        OrganizationClient who, Guid work, string action, string? solution = null, string? reason = null)
+    {
+        var version = await left.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", work);
+        object body = (solution, reason) switch
+        {
+            ({ } text, _) => new { version, solution = text },
+            (_, { } text) => new { version, reason = text },
+            _ => new { version },
+        };
+        var answer = await who.PostAsync($"work-orders/{work}/{action}", body);
+        Assert.True(answer.Status == HttpStatusCode.OK, $"{action}: {answer.Status} {answer.Body}");
+    }
+
+    /// <summary>One that waits for the worker for all work, its report and its comments.</summary>
+    private Task<object?> StoreTranslationsAsync() => left.ExecuteAsync(
+        "INSERT INTO org.translations (id, tenant_id, kind, source_id, part_id, source_hash, language, glossary_number, "
+        + "state, created_at, version) SELECT gen_random_uuid(), $1, source.kind, source.id, source.id, "
+        + "sha256('x'), 'en', 0, 'Waiting', now(), 1 FROM (SELECT 'Work' AS kind, id FROM org.work_orders WHERE tenant_id = $1 "
+        + "UNION ALL SELECT 'Report', id FROM org.work_orders WHERE tenant_id = $1 "
+        + "UNION ALL SELECT 'Comment', id FROM org.work_order_comments WHERE tenant_id = $1) AS source", left.Id);
+
+    private async Task<long> CountTranslationsAsync() => (long)(await left.ExecuteAsync(
+        "SELECT count(*) FROM org.translations WHERE tenant_id = $1", left.Id))!;
 
     private async Task<Guid> CreateWorkAsync(Guid assignee)
     {

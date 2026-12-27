@@ -272,4 +272,47 @@ public sealed class TranslationTests(DatabaseFixture database, MailFixture mail)
 
         Assert.Equal(HttpStatusCode.BadRequest, (await Admin.PostAsync("translations/read", new { items })).Status);
     }
+
+    [Theory]
+    [InlineData("DELETE FROM org.translations WHERE source_id = $1")]
+    [InlineData("UPDATE org.work_orders SET solution = 'New belt' WHERE id = $1")]
+    [InlineData("UPDATE org.work_orders SET submitted_by = gen_random_uuid() WHERE id = $1")]
+    public async Task WhatChangesDuringTheCallIsNotStored(string change)
+    {
+        await TurnOnAsync();
+        var work = await CreateWorkAsync();
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET solution = 'New lamp' WHERE id = $1", work);
+        Provider.Meanwhile = () => Organization.ExecuteAsync(change, work);
+
+        await ReadAsync(Admin, "Report", work);
+        await DeliverAsync();
+
+        Assert.Single(Provider.Calls);
+        Assert.Equal(0, await CountAsync());
+        Assert.Equal(0L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND processed_at IS NULL", Organization.Id));
+    }
+
+    [Fact]
+    public async Task ADeletedTranslationIsNotSent()
+    {
+        await TurnOnAsync();
+        await ReadAsync(Admin, "Work", await CreateWorkAsync());
+        await Organization.ExecuteAsync("DELETE FROM org.translations WHERE tenant_id = $1", Organization.Id);
+
+        await DeliverAsync();
+
+        Assert.Empty(Provider.Calls);
+        Assert.Equal(0, await CountAsync());
+    }
+
+    [Fact]
+    public async Task ASignThatTheServerPutsBeforeANumberIsRefused()
+    {
+        await TurnOnAsync();
+        var work = await SaveWorkAsync(("title", "Pompa 12 bar"));
+        Provider.Answer = text => text.Replace("[", "-[", StringComparison.Ordinal);
+
+        Assert.Equal("Failed", State(await TranslateAsync(Admin, "Work", work)));
+    }
 }

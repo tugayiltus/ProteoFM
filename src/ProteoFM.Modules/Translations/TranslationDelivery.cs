@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Translations;
 
@@ -34,28 +35,18 @@ public sealed partial class TranslationDelivery(
             return;
         }
 
-        var settings = await context.TranslationSettings.AsNoTracking().SingleOrDefaultAsync(cancellationToken);
-        var source = await sources.LoadAsync(row.Kind, row.SourceId, cancellationToken);
-        var part = source?.Parts.SingleOrDefault(candidate => candidate.PartId == row.PartId);
-        var glossary = await context.ReadGlossaryAsync(cancellationToken);
-
-        // Much can change between the question and the answer. What nobody would read any more is not sent.
-        if (settings is not { IsOn: true, Address: { } address } || part is null
-            || (source!.IsSensitive && !settings.SendsSensitive) || !settings.TargetLanguages.Contains(row.Language)
-            || glossary.Number != row.GlossaryNumber || !part.Hash.AsSpan().SequenceEqual(row.SourceHash))
+        if (await FindReadyAsync(row, cancellationToken) is not { } ready)
         {
             context.Remove(row);
             return;
         }
 
-        var texts = await protection.ProtectAsync(part, row.Language, glossary.Terms, cancellationToken);
-        row.Version++;
+        var texts = await protection.ProtectAsync(ready.Part, row.Language, ready.Terms, cancellationToken);
+        SortedDictionary<string, string>? answer = null;
+        var code = ChangedTerms;
         try
         {
-            var answer = await TranslateAsync(row, settings, address, texts, cancellationToken);
-            row.State = answer is null ? TranslationState.Failed : TranslationState.Machine;
-            row.Code = answer is null ? ChangedTerms : null;
-            row.Texts = answer is null ? null : JsonSerializer.Serialize(answer);
+            answer = await TranslateAsync(row, ready.Settings, ready.Address, texts, cancellationToken);
         }
         catch (Exception error) when (error is HttpRequestException or CryptographicException
             || (error is OperationCanceledException && !cancellationToken.IsCancellationRequested))
@@ -67,9 +58,58 @@ public sealed partial class TranslationDelivery(
 
             // The answer of a server can repeat the text, so only the kind of the error is written down.
             LogFailure(row.Id, error.GetType().Name);
-            row.State = TranslationState.Failed;
-            row.Code = Unavailable;
+            code = Unavailable;
         }
+
+        if (!await HoldAsync(row, ready.Source.WorkOrderId, cancellationToken))
+        {
+            context.Entry(row).State = EntityState.Detached;
+            return;
+        }
+
+        // The call takes a while. What was written, handed in or forbidden meanwhile makes the answer worthless.
+        if (await FindReadyAsync(row, cancellationToken) is not { } now || now.Source.AuthorId != ready.Source.AuthorId)
+        {
+            context.Remove(row);
+            return;
+        }
+
+        row.Version++;
+        row.State = answer is null ? TranslationState.Failed : TranslationState.Machine;
+        row.Code = answer is null ? code : null;
+        row.Texts = answer is null ? null : JsonSerializer.Serialize(answer);
+    }
+
+    /// <summary>
+    /// Much can change between the question and the answer. What nobody would read any more is neither sent nor stored.
+    /// </summary>
+    private async Task<Ready?> FindReadyAsync(Translation row, CancellationToken cancellationToken)
+    {
+        var settings = await context.TranslationSettings.AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+        var source = await sources.LoadAsync(row.Kind, row.SourceId, cancellationToken);
+        var part = source?.Parts.SingleOrDefault(candidate => candidate.PartId == row.PartId);
+        var glossary = await context.ReadGlossaryAsync(cancellationToken);
+        return settings is not { IsOn: true, Address: { } address } || part is null
+            || (source!.IsSensitive && !settings.SendsSensitive) || !settings.TargetLanguages.Contains(row.Language)
+            || glossary.Number != row.GlossaryNumber || !part.Hash.AsSpan().SequenceEqual(row.SourceHash)
+            ? null
+            : new Ready(settings, address, source, part, glossary.Terms);
+    }
+
+    /// <summary>
+    /// Holds the work and then the translation until the result is stored, in the order of the clearing of a person.
+    /// </summary>
+    /// <returns>False when somebody deleted the translation during the call.</returns>
+    private async Task<bool> HoldAsync(Translation row, Guid? workOrderId, CancellationToken cancellationToken)
+    {
+        if (workOrderId is { } work)
+        {
+            await context.LockWorkOrderAsync(work, cancellationToken);
+        }
+
+        var held = await context.Database.SqlQuery<Guid>(
+            $"SELECT id AS \"Value\" FROM org.translations WHERE id = {row.Id} FOR UPDATE").ToListAsync(cancellationToken);
+        return held.Count > 0;
     }
 
     /// <returns>Null when the translation lost something that had to stay.</returns>
@@ -103,6 +143,9 @@ public sealed partial class TranslationDelivery(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Translation {TranslationId} failed: {Error}.")]
     private partial void LogFailure(Guid translationId, string error);
+
+    private sealed record Ready(
+        TranslationSettings Settings, string Address, SourceText Source, SourcePart Part, IReadOnlyList<GlossaryTerm> Terms);
 }
 
 /// <summary>The payload of the event. It names the record only, never a text.</summary>
