@@ -659,6 +659,9 @@ The state changes to Passed with the first green run.
 | E13-T: without mail the history in the application stays | `MessageNotificationTests.WithoutMailTheNotificationStaysInTheApp` | Written, not run yet |
 | E13: the duty comes from shifts and absences, not from the connection | `MessageLiveTests.TheDutyDoesNotFollowTheConnection` | Written, not run yet |
 | S5: the text stands in no mail, no event and no log | `MessageNotificationTests.TheTextStandsInNoMailNoEventAndNoLog` | Written, not run yet |
+| S5: a photo, a sound or a document goes with a message and opens after the scan, only for the conversation | `MessageFileTests` | Written, not run yet |
+| S5: every person chooses which messages they hear of, and mutes a conversation | `MessageNotificationTests.ThePersonChoosesWhichMessagesTheyHearOf`, `MessageNotificationTests.AMutedConversationIsSilent` | Written, not run yet |
+| S5: messages stay without the name after personal data was cleared | `MessagePersonalDataTests` | Written, not run yet |
 
 ## Planned cards
 
