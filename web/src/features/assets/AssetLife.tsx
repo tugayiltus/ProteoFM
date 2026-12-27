@@ -13,14 +13,14 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { CostTotals } from '../costs/CostTotals';
 import { COSTS_ADDRESS } from '../costs/costs';
-import { useAmounts } from '../parts/useAmounts';
 import { useMeters } from '../meters/meters';
+import { useAmounts } from '../meters/useAmounts';
 import { AssetEventTable } from './AssetEventTable';
 import { BackInUseDialog } from './BackInUseDialog';
 import { DepreciationForm } from './DepreciationForm';
 import { NewEventDialog } from './NewEventDialog';
 import { TransferDialog } from './TransferDialog';
-import { useAssetEvents } from './assetLife';
+import { useAssetEvents } from './assetEvents';
 import type { AssetDetails } from './assets';
 import { TRANSFERS_ADDRESS } from './transfers';
 

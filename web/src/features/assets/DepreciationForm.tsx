@@ -16,7 +16,7 @@ import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
 import { useMoney } from '../purchasing/useMoney';
 import { DayInput } from './DayInput';
-import { DEPRECIATION_METHODS, DEPRECIATION_PERIODS, useAssetLife, type DepreciationScenario } from './assetLife';
+import { DEPRECIATION_METHODS, DEPRECIATION_PERIODS, useAssetLife, type DepreciationScenario } from './assetEvents';
 import { oneOf, type AssetDetails } from './assets';
 
 type Step = DepreciationScenario['steps'][number];

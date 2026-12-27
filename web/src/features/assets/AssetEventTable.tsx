@@ -4,7 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
 import { useMoney } from '../purchasing/useMoney';
-import type { AssetEventItem } from './assetLife';
+import type { AssetEventItem } from './assetEvents';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 180;

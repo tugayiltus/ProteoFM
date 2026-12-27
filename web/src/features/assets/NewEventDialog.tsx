@@ -11,7 +11,7 @@ import { useNumbers } from '../parts/useNumbers';
 import { VendorPicker } from '../purchasing/VendorPicker';
 import { VendorDialog } from '../vendors/VendorDialog';
 import { DayInput } from './DayInput';
-import { AGREEMENTS, ENTERED_EVENTS, useAssetLife } from './assetLife';
+import { AGREEMENTS, ENTERED_EVENTS, useAssetLife } from './assetEvents';
 import { oneOf, useRefreshAssets, type AssetDetails, type Entry } from './assets';
 
 /** A step in the life of the asset. An installation and a warranty also change the days on its card. */

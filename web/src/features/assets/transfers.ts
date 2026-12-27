@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
-import { useSendAsset } from './assetLife';
+import { useSendAsset } from './assetEvents';
 import { assetRoot, useOrgId } from './assets';
 
 type Schemas = components['schemas'];

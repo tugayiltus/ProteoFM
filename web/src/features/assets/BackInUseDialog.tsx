@@ -3,7 +3,7 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { useTranslation } from 'react-i18next';
 import { useForm } from '../../shell/useForm';
 import { VendorDialog } from '../vendors/VendorDialog';
-import { useAssetLife } from './assetLife';
+import { useAssetLife } from './assetEvents';
 import { useRefreshAssets, type AssetDetails } from './assets';
 
 /** Puts a retired asset back into use at the place where it was. */
