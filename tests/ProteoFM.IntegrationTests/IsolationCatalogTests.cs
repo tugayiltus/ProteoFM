@@ -18,8 +18,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     [
         "org.assignment_policies", "org.certificates", "org.cleaning_rounds", "org.control_plans", "org.file_deletions",
         "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
-        "org.place_checks", "org.request_approval_steps", "org.sla_periods", "org.work_order_recurrences",
-        "org.work_orders", "platform.outbox",
+        "org.patrol_rounds", "org.place_checks", "org.request_approval_steps", "org.security_incidents",
+        "org.security_visitors", "org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox",
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
@@ -107,6 +107,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.notifications.actor_id", // History. Only the name is shown, and only of a member.
         "org.notifications.file_id", // May outlive the file. Only the name is shown, and only of an own file.
         "org.notifications.user_id", // The person. The rows open only for that person.
+        "org.patrol_visits.visited_by", // History.
         "org.place_checks.checked_by", // History.
         "org.place_checks.condition_id", // Stands inside the version of the rules. It is only compared.
         "org.place_checks.reviewed_by", // History.
@@ -115,6 +116,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.request_definitions.facility_ids", // Checked when they are written, and only compared after that.
         "org.request_routes.rule_id", // A rule inside the published version. It is only looked up there.
         "org.saved_filters.user_id", // The person. The rows open only for that person.
+        "org.security_handovers.from_user_id", // History.
+        "org.security_handovers.to_user_id", // Checked when the shift is offered and again when it is accepted.
+        "org.security_incident_entries.created_by", // History.
+        "org.security_incident_files.created_by", // History.
+        "org.security_incidents.holder_id", // The person who recorded it or accepted the shift. Only the name is shown.
+        "org.security_incidents.reported_by", // History.
+        "org.security_visitors.host_user_id", // Checked when the visitor arrives. Only the name is shown.
+        "org.security_visitors.recorded_by", // History.
         "org.service_calls.created_by", // History.
         "org.shift_handovers.created_by", // History.
         "org.skills.work_type_ids", // Checked when the skill is saved. A type that is gone needs nothing.
@@ -314,6 +323,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             user_id = platform.current_user_id());
         CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker USING (tenant_id =
             platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.patrol_rounds FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND notice_at IS NOT NULL);
         CREATE POLICY worker_measured ON org.place_checks FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND measured_at IS NOT NULL);
         CREATE POLICY only_open_steps_change ON org.request_approval_steps AS RESTRICTIVE FOR UPDATE USING
@@ -326,6 +337,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY own_rows ON org.saved_filters TO proteofm_api USING (tenant_id = platform.current_tenant_id()
             AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
             user_id = platform.current_user_id());
+        CREATE POLICY new_ones_wait ON org.security_handovers AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (accepted_at IS NULL AND withdrawn_at IS NULL);
+        CREATE POLICY new_ones_are_open ON org.security_incidents AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Open' AND first_response_at IS NULL);
+        CREATE POLICY worker_due ON org.security_incidents FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        CREATE POLICY worker_due ON org.security_visitors FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL);
         CREATE POLICY own_rows ON org.user_preferences TO proteofm_api USING (tenant_id = platform.current_tenant_id()
             AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
             user_id = platform.current_user_id());
