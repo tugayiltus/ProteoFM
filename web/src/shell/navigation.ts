@@ -1,4 +1,5 @@
 import {
+  AdjustmentsHorizontalIcon,
   ArrowPathIcon,
   ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
@@ -33,15 +34,18 @@ import {
   LockClosedIcon,
   MapIcon,
   MapPinIcon,
+  PauseCircleIcon,
   PresentationChartBarIcon,
   PresentationChartLineIcon,
   QrCodeIcon,
   QueueListIcon,
   RectangleGroupIcon,
+  ScaleIcon,
   ShieldCheckIcon,
   SparklesIcon,
   TableCellsIcon,
   TagIcon,
+  TruckIcon,
   UserCircleIcon,
   UserGroupIcon,
   UsersIcon,
@@ -50,10 +54,12 @@ import {
 import { isTrialOffered, type Entitlement } from '../api/entitlement';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import { REPORT_ADDRESS } from '../features/cleaning/report';
+import { CHECKS_ADDRESS } from '../features/controls/controls';
 import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
+import { HOLDS_ADDRESS } from '../features/quality/holds';
 import type en from '../i18n/locales/en.json';
 
 export interface NavigationItem { href: string; text: keyof typeof en.nav; icon: typeof HomeIcon }
@@ -85,15 +91,21 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/assets', text: 'assets', icon: CubeIcon });
+    groups[0]?.items.push({ href: CHECKS_ADDRESS, text: 'checks', icon: ScaleIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
     groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
+    groups[0]?.items.push({ href: HOLDS_ADDRESS, text: 'qualityHolds', icon: PauseCircleIcon });
     groups[0]?.items.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });
     groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
     groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ManageWorkOrders')) {
+    groups[0]?.items.push({ href: '/field-service', text: 'fieldService', icon: TruckIcon });
   }
 
   if (canReadProcedures(account)) {
@@ -127,6 +139,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
+    groups[0]?.items.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {

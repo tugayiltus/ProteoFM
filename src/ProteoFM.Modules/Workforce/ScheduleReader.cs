@@ -64,57 +64,64 @@ public sealed class ScheduleReader(
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(filter);
         ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(
+            active, (grants, token) => ReadCapacityAsync(active, grants, filter, page, token), cancellationToken);
+    }
+
+    /// <summary>The same inside a transaction that is already open.</summary>
+    /// <param name="dayField">What the caller calls the first day.</param>
+    internal async Task<Capacity> ReadCapacityAsync(
+        ActiveSession active, IReadOnlyCollection<Grant> grants, CapacityFilter filter, PageRequest page,
+        CancellationToken cancellationToken, string dayField = "from")
+    {
         var days = filter.Days ?? 1;
         if (days is < 1 or > LongestView)
         {
             throw FieldChecks.NotSupported("days");
         }
 
-        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        RequireFacility(grants, filter.FacilityId);
+        var members = assignments.TechniciansOf(filter.FacilityId);
+        if (filter.TeamId is { } teamId)
         {
-            RequireFacility(grants, filter.FacilityId);
-            var members = assignments.TechniciansOf(filter.FacilityId);
-            if (filter.TeamId is { } teamId)
-            {
-                members = members.Where(member => context.TeamMembers.Any(
-                    row => row.TeamId == teamId && row.MembershipId == member.Id));
-            }
+            members = members.Where(member => context.TeamMembers.Any(
+                row => row.TeamId == teamId && row.MembershipId == member.Id));
+        }
 
-            if (filter.DepartmentId is { } departmentId)
-            {
-                members = members.Where(member => context.DepartmentMembers.Any(
-                    row => row.DepartmentId == departmentId && row.MembershipId == member.Id));
-            }
+        if (filter.DepartmentId is { } departmentId)
+        {
+            members = members.Where(member => context.DepartmentMembers.Any(
+                row => row.DepartmentId == departmentId && row.MembershipId == member.Id));
+        }
 
-            var rows = workforce.Named(members, filter.Search, active.Language);
-            var people = await rows.Skip(page.Offset).Take(page.Size).ToListAsync(token);
-            var zone = await times.ZoneOfAsync(filter.FacilityId, token);
-            var now = clock.GetUtcNow();
-            var from = filter.From ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
-            // A year on each side, so that the arithmetic of the days stays possible.
-            if (from < DateOnly.FromDateTime(now.UtcDateTime).AddYears(-5)
-                || from > DateOnly.FromDateTime(now.UtcDateTime).AddYears(5))
-            {
-                throw FieldChecks.NotSupported("from");
-            }
+        var rows = workforce.Named(members, filter.Search, active.Language);
+        var people = await rows.Skip(page.Offset).Take(page.Size).ToListAsync(cancellationToken);
+        var zone = await times.ZoneOfAsync(filter.FacilityId, cancellationToken);
+        var now = clock.GetUtcNow();
+        var from = filter.From ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
+        // A year on each side, so that the arithmetic of the days stays possible.
+        if (from < DateOnly.FromDateTime(now.UtcDateTime).AddYears(-5)
+            || from > DateOnly.FromDateTime(now.UtcDateTime).AddYears(5))
+        {
+            throw FieldChecks.NotSupported(dayField);
+        }
 
-            var ids = people.ConvertAll(row => row.Id);
-            var found = await times.ReadAsync(filter.FacilityId, ids, from, from.AddDays(days - 1), zone, token);
-            var begin = WorkingTime.ToUtc(from, 0, zone);
-            var end = WorkingTime.ToUtc(from.AddDays(days), 0, zone);
-            var absences = (await context.Absences.AsNoTracking()
-                .Where(row => ids.Contains(row.MembershipId) && row.EndsAt > begin && row.StartsAt < end)
-                .OrderBy(row => row.StartsAt).ToListAsync(token)).ToLookup(row => row.MembershipId);
-            var bookings = await ReadBookingsAsync(active, grants, ids, begin, end, token);
-            return new Capacity(
-                zone.Id, from, days,
-                [.. people.Select(person => new PersonCapacity(
-                    person.Id, person.Name,
-                    [.. found[person.Id].Shifts.Select(shift => found[person.Id].LoadOf(shift, now))],
-                    [.. absences[person.Id].Select(row => new AbsenceItem(row.Id, row.StartsAt, row.EndsAt))],
-                    [.. bookings[person.Id]]))],
-                await rows.CountAsync(token));
-        }, cancellationToken);
+        var ids = people.ConvertAll(row => row.Id);
+        var found = await times.ReadAsync(filter.FacilityId, ids, from, from.AddDays(days - 1), zone, cancellationToken);
+        var begin = WorkingTime.ToUtc(from, 0, zone);
+        var end = WorkingTime.ToUtc(from.AddDays(days), 0, zone);
+        var absences = (await context.Absences.AsNoTracking()
+            .Where(row => ids.Contains(row.MembershipId) && row.EndsAt > begin && row.StartsAt < end)
+            .OrderBy(row => row.StartsAt).ToListAsync(cancellationToken)).ToLookup(row => row.MembershipId);
+        var bookings = await ReadBookingsAsync(active, grants, ids, begin, end, cancellationToken);
+        return new Capacity(
+            zone.Id, from, days,
+            [.. people.Select(person => new PersonCapacity(
+                person.Id, person.Name,
+                [.. found[person.Id].Shifts.Select(shift => found[person.Id].LoadOf(shift, now))],
+                [.. absences[person.Id].Select(row => new AbsenceItem(row.Id, row.StartsAt, row.EndsAt))],
+                [.. bookings[person.Id]]))],
+            await rows.CountAsync(cancellationToken));
     }
 
     public Task<Page<PoolItem>> ReadPoolAsync(
@@ -157,7 +164,7 @@ public sealed class ScheduleReader(
         }, cancellationToken);
     }
 
-    private static void RequireFacility(IReadOnlyCollection<Grant> grants, Guid facilityId)
+    internal static void RequireFacility(IReadOnlyCollection<Grant> grants, Guid facilityId)
     {
         if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId))
         {

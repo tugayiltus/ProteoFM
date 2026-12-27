@@ -53,8 +53,16 @@ public static class ProcedurePublishing
         [
             .. ownFaults.Concat(ContentTypeFaults(definition, storedContentTypes))
                 .Concat(ProcedureReferences.FieldsOf(definition).SelectMany(field => ReferenceFaults(field, known)))
-                .Concat(storageFaults).Distinct(),
+                .Concat(LastControlFaults(definition, known)).Concat(storageFaults).Distinct(),
         ];
+    }
+
+    private static IEnumerable<ProcedureFault> LastControlFaults(ProcedureDefinition definition, KnownReferences known)
+    {
+        if (definition.LastControlProcedureId is { } control && !known.ProcedureIds.Contains(control))
+        {
+            yield return new ProcedureFault(ProcedureFaultKind.UnknownLastControl);
+        }
     }
 
     /// <summary>An empty id is a fault of the definition already.</summary>

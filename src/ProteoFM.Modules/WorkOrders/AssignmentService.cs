@@ -66,11 +66,18 @@ public sealed class AssignmentService(
 
     public Task<WorkOrderDetails> AssignAsync(
         ActiveSession active, Guid id, AssignmentChange change, WriteKey? key, string location,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) =>
+        AssignAsync(active, id, change, key, location, (_, _) => Task.CompletedTask, cancellationToken);
+
+    /// <param name="check">Refuses the work for a reason of the caller, or adds to the change.</param>
+    internal Task<WorkOrderDetails> AssignAsync(
+        ActiveSession active, Guid id, AssignmentChange change, WriteKey? key, string location,
+        Func<WorkOrder, CancellationToken, Task> check, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(change);
         return workOrders.ChangeAsync(active, id, change.Version, WorkOrderAction.Assign, key, location, async (row, token) =>
         {
+            await check(row, token);
             await rules.RequireAsync(
                 new Assignment(change.AssigneeId, change.TeamId, change.DepartmentId), row.FacilityId, row.CategoryId,
                 token);

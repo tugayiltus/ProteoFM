@@ -26,7 +26,8 @@ public sealed class NotificationMail(
         var person = await context.MemberProfiles.Where(profile => profile.UserId == row.UserId)
             .Select(profile => new { profile.Email, profile.Locale }).SingleOrDefaultAsync(cancellationToken);
         if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind)
-            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.RoundId, row.Kind, cancellationToken))
+            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.ControlPlanId,
+                row.CertificateId, row.RoundId, row.Kind, cancellationToken))
         {
             return;
         }
@@ -78,13 +79,29 @@ public sealed class NotificationMail(
                 options.Value.CreateCleaningRoundLink(roundId));
         }
 
+        if (row.ControlPlanId is { } planId)
+        {
+            return (
+                await context.ControlPlans.Where(plan => plan.Id == planId).Select(plan => plan.Title)
+                    .SingleAsync(cancellationToken),
+                options.Value.CreateNotificationsLink());
+        }
+
+        if (row.CertificateId is { } certificateId)
+        {
+            return (
+                await context.Certificates.Where(paper => paper.Id == certificateId).Select(paper => paper.Name)
+                    .SingleAsync(cancellationToken),
+                options.Value.CreateNotificationsLink());
+        }
+
         return (
             await context.Files.Where(file => file.Id == row.FileId).Select(file => file.Name)
                 .SingleOrDefaultAsync(cancellationToken),
             options.Value.CreateNotificationsLink());
     }
 
-    /// <summary>For a file, a finding or a round, which have no number.</summary>
+    /// <summary>For a file, a finding, a round or a control, which have no number.</summary>
     private async Task SendWithoutNumberAsync(
         OutboxMessage message, string address, string? locale, NotificationKind kind, string name,
         string link, CancellationToken cancellationToken)

@@ -12,14 +12,21 @@ public enum MeterKind
     Gauge,
 }
 
-/// <summary>What is measured on one asset. Its site is the present site of the asset.</summary>
+/// <summary>
+/// What is measured on one asset. Its site is the present site of the asset. A gauge with a definition is a measurement
+/// that has to stay inside limits, and it can also stand at a location (ADR-0057).
+/// </summary>
 public sealed class Meter : ITenantOwned
 {
     public required Guid Id { get; init; }
 
     public required Guid TenantId { get; init; }
 
-    public required Guid AssetId { get; init; }
+    /// <summary>Empty exactly for a measurement at a location.</summary>
+    public Guid? AssetId { get; init; }
+
+    /// <summary>Only for a measurement: the building, floor or area.</summary>
+    public Guid? LocationId { get; init; }
 
     public required string Name { get; set; }
 
@@ -67,6 +74,16 @@ public enum MeterReadingKind
     Reset,
 }
 
+/// <summary>Why a reading waits until a planner has looked at it.</summary>
+public enum ReviewReason
+{
+    /// <summary>The measuring device was not in use, or it did not work.</summary>
+    DeviceOutOfUse,
+
+    /// <summary>The calibration of the measuring device had ended.</summary>
+    CalibrationEnded,
+}
+
 /// <summary>One line of the history. It is only added. A correction is a new line that takes the place of another one.</summary>
 public sealed class MeterReading : ITenantOwned
 {
@@ -98,6 +115,18 @@ public sealed class MeterReading : ITenantOwned
 
     /// <summary>Set exactly for a correction and a reset.</summary>
     public string? Reason { get; init; }
+
+    /// <summary>The system that sent it. Empty for a reading that a person typed in.</summary>
+    public string? Origin { get; init; }
+
+    /// <summary>The identifier that the system gave. Both together exist once in the organization, for every kind of meter.</summary>
+    public string? ExternalId { get; init; }
+
+    /// <summary>The device of the measurement at that time.</summary>
+    public Guid? DeviceId { get; init; }
+
+    /// <summary>Set when it does not count before a planner accepts it.</summary>
+    public ReviewReason? ReviewReason { get; init; }
 }
 
 public enum MeterCondition

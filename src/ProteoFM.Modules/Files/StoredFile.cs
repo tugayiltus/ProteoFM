@@ -22,6 +22,9 @@ public enum FilePurpose
     /// one of <see cref="Request"/>.
     /// </summary>
     Answer,
+
+    /// <summary>The paper of a certificate. Which version has it stands in <see cref="Controls.CertificateVersion"/>.</summary>
+    Certificate,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>

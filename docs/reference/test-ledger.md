@@ -398,6 +398,35 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | G5: a place of a cleaning round leads back to that round | `CleaningRoundTests.APlaceSaysThatItsRoundIsOneOfCleaning`, `rounds.test.tsx`, `cleaning.spec.ts` | Written, not run yet |
 | G5: the report counts planned, done and repeated cleaning by zone and shift | `CleaningReportTests.EachZoneAndShiftCountsPlannedDoneAndCleanedAgain`, `cleaning/report.test.tsx`, `cleaning.spec.ts` | Written, not run yet |
 | G5: a follow-up stays at the site of its program and its work | `CrossingRelationTests.ARelationStaysInsideItsOrganizationAndItsSite`, `IsolationCatalogTests.ARelationKeepsTheOrganizationAndTheSite` | Written, not run yet |
+| M5-T: closing maintenance does not stop a control | `ControlPlanTests.ClosingMaintenanceNeitherEndsNorMovesAControl` | Written, not run yet |
+| M5-T: no record of a control promises official conformity | `ControlPlanTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
+| M5-T: at its end the old certificate stays in the history | `CertificateTests.AnOldVersionStaysAfterItsEnd`, `CertificateTests.AVersionCannotBeChangedOrDeleted` | Written, not run yet |
+| M5-T: no record of a certificate promises official conformity | `CertificateTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
+| M5-T: no record of a calibration promises official conformity | `CalibrationTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
+| M5: a wrong measurement opens one finding | `CalibrationTests.AValueOutsideOpensOneFindingAlsoWhenItIsRepeated`, `CalibrationTests.TheSameMeasurementAtTheSameMomentOpensOneFinding` | Written, not run yet |
+| M5: what ends soon looks at the newest version | `CertificateTests.WhatEndsSoonLooksAtTheNewestVersion` | Written, not run yet |
+| M5: only a control that passed moves the due day | `ControlPlanTests.OnlyAControlThatPassedMovesTheDueDay` | Written, not run yet |
+| M5: a control has one inspector, who works at the site | `ControlPlanTests.AControlHasExactlyOneInspector`, `ControlPlanTests.TheInspectorWorksAtTheSiteOfTheAsset` | Written, not run yet |
+| M5: the inspector and the planners are reminded once | `ControlPlanTests.TheInspectorAndThePlannersAreRemindedOnce` | Written, not run yet |
+| M5: the planners are reminded once of a certificate that ends soon, and a renewal starts it again | `CertificateReminderTests` | Written, not run yet |
+| M5: a day is a day at the site of the asset | `ControlPlanTests.TheDayIsTheOneOfTheSite`, `CertificateReminderTests.TheDayIsTheOneOfTheSite` | Written, not run yet |
+| M5: an asset out of use sends no reminder and keeps its due day | `ControlPlanTests.AnAssetOutOfUseIsNotRemindedOfButKeepsItsDueDay`, `CertificateReminderTests.AnAssetOutOfUseIsNotRemindedOfUntilItIsBack` | Written, not run yet |
+| M5: a repeated upload of a certificate is answered as repeated | `CertificateTests.ARepeatedUploadIsAnsweredAsRepeated` | Written, not run yet |
+| M5-T: the pages of controls and certificates say that a record is no guarantee | `controls.test.tsx` | Written, not run yet |
+| M5-T: the page of a certificate keeps the ended version with its document | `controls.test.tsx` | Written, not run yet |
+| M5: a control is found and recorded on a phone, and a measurement leads to its finding | `controls.spec.ts` | Written, not run yet |
+| M5: the card of an asset shows its controls, certificates and measurements | `connections.test.tsx`, `controls.spec.ts` | Written, not run yet |
+| A16: a finish that the field rules refuse asks for no control | `LastControlTests.AFinishThatTheFieldRulesRefuseAsksForNoControl` | Written, not run yet |
+| A16-T: the same finish does not open two controls | `LastControlTests.TheSameFinishOpensOneControlWhenItArrivesTwice`, `LastControlTests.TwoWorkersOpenOneControl` | Written, not run yet |
+| A16-T: the failed control, the preventive action and the new control stand in one history | `LastControlTests.TheFailureThePreventionAndTheNewControlStandInOneHistory`, `LastControlTests.ACorrectionOfAFailedControlNeedsAPreventiveAction` | Written, not run yet |
+| A16-T: a failed control never becomes a passed one | `LastControlTests.AFailedControlStaysFailedAfterItsCorrection` | Written, not run yet |
+| A16: a version of a procedure asks for its last control | `ProcedurePublishingTests.TheProcedureOfTheLastControlHasToBePublished`, `ProcedureJsonTests.TheLastControlIsWrittenOnlyWhereItIsAskedFor`, `LastControlTests.TheControlAsksTheNewestVersionAtTheFinish` | Written, not run yet |
+| A16: whoever had a part in the work does not make its last control | `LastControlTests.WhoeverHadAPartInTheWorkCannotMakeTheControl`, `LastControlTests.WhoeverHadTheWorkBeforeCannotMakeTheControl`, `LastControlTests.WhoeverCorrectedOrVerifiedAFindingOfTheWorkCannotMakeTheControl` | Written, not run yet |
+| A16: returned work takes its control along, and the next finish asks again | `LastControlTests.ReturnedWorkTakesItsControlAlongAndTheNextFinishAsksAgain`, `LastControlTests.AFinishThatIsOverOpensNoControl` | Written, not run yet |
+| A16: the last control of sensitive work stays with its teams | `LastControlTests.TheControlOfSensitiveWorkStaysWithItsTeams`, `LastControlTests.NobodyOutsideTheTeamsSeesTheControlItsFindingOrItsResult` | Written, not run yet |
+| M5-T: no record of a last control promises official conformity | `LastControlTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
+| A16-T: the failed control, what prevents it and the repeated control stand together on the page of the work | `connections.test.tsx`, `controls.spec.ts` | Written, not run yet |
+| A16: the form of the last control is chosen in the draft, and a conflict about it is shown | `procedureEditor.test.tsx`, `procedureDraft.test.ts` | Written, not run yet |
 
 ## D1, work by location
 
@@ -522,6 +551,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | WB3-T: at a border of 300 m, 100 m is accepted, 450 m refused, and 295 m with ±20 m uncertain | `PlaceDistanceTests.TheCircleOfAccuracyDecidesAtTheBorder`, `FieldRulePlaceTests.TheServerDecidesAboutTheBorder`, `conditions.test.tsx`, `fieldRules.spec.ts` | Written |
 | WB3-T: a refused camera is never a success | `FieldRuleEvidenceTests.OnlyAPictureFromTheCameraIsALivePictureAndItsSourceIsNotProven`, `conditions.test.tsx`, `fieldRules.spec.ts` | Written |
 | WB3-T: work is not closed until the unit of pressure, temperature or acidity is confirmed | `FieldRuleMeasurementTests.EveryQuantityWaitsForItsConfirmedUnit`, `FieldRuleStageTests.WorkCannotBeClosedUntilTheUnitIsConfirmed`, `conditions.test.tsx` | Written |
+| WB3-T: a measurement outside of its limits becomes one finding for each condition, and whoever measured never verifies it | `MeasurementFindingTests.EveryConditionHasOneFindingAlsoAtTheSameTime`, `MeasurementFindingTests.WhoeverMeasuredNeverVerifies`, `MeasurementFindingTests.AValueInsideTheLimitsIsNotedAndClosesNothing`, `findings.test.tsx` | Written |
 | WB3-T: nobody takes the rules off the own work by changing its type | `FieldRuleExceptionTests.NobodyTakesTheRulesOffTheOwnWorkByChangingItsType`, `FieldRuleExceptionTests.AnotherTypeBringsItsRulesAndTheHistoryNamesThem` | Written |
 | WB3-T: a check of the place counts only for the asset it was measured at | `FieldRulePlaceTests.ACheckCountsOnlyForTheAssetItWasMeasuredAt` | Written |
 | WB3-T: a signature is no evidence of the work | `FieldRuleEvidenceTests.ASignatureIsNoEvidence`, `FieldRuleEvidenceTests.ASignatureIsNotThePhotoOfTheCategory`, `FieldRuleEvidenceTests.OneFileIsNotTheLivePictureAndTheSignature` | Written |
@@ -593,6 +623,24 @@ The state changes to Passed with the first green run.
 | M8: sensitive work shows in no pool and no calendar outside of its teams, only their people get it, and a booking ends when its person may not have the work | `SensitiveScheduleTests` | Written, not run yet |
 | People, shifts, skills and the assignment help of a site are kept on their page | `WorkforceTests`, `workforce.test.tsx` | Written, not run yet |
 
+## M9, field service
+
+The state changes to Passed with the first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M9-T: a refused place does not block the record of the service | `VisitTests.AVisitWithoutAPositionArrivesAndFinishes`, `visits.test.tsx`, `fieldService.spec.ts` | Written, not run yet |
+| M9-T: the call centre sees only the sites that it may see | `ServiceCallTests.ThePlannerOfOneSiteSeesOnlyItsCalls`, `FieldServiceIsolationTests.TheApiOfAnotherOrganizationKnowsNeitherTheCallNorTheVisit`, `calls.test.tsx` | Written, not run yet |
+| M9-T: the end of a visit does not skip the approval of the work | `VisitTests.FinishingAVisitLeavesTheWorkAndItsReviewAlone`, `visits.test.tsx` | Written, not run yet |
+| M9-E: the way from the list into work and back keeps filter and page | `calls.test.tsx`, `visits.test.tsx` | Written, not run yet |
+| M9-E: reopened work does not reset the old timer | `CallCentreTests.ReopeningKeepsTheOldTime`, `CallCentreTests.TheDispatcherHoldsAndContinuesWithoutTouchingTheOldTime`, `calls.test.tsx` | Written, not run yet |
+| M9-E: no list, report or file shows a telephone number | `CallCentreTests.TheTelephoneNumberStandsInNoListReportOrExport`, `ServiceCallTests.OnlyThePlannerReadsTheTelephoneNumber`, `calls.test.tsx` | Written, not run yet |
+| E05-T: the list works without a place and without a map service | `FieldDayTests.TheDayWorksWithoutAPositionAndAMap`, `visits.test.tsx` | Written, not run yet |
+| E05-T: an old place is never shown as the present one | `FieldDayTests.AnOldPositionSaysHowOldItIs`, `visits.test.tsx` | Written, not run yet |
+| E05-T: no tracking starts by itself | `VisitTests.EachActionKeepsAtMostOnePosition`, `FieldServiceIsolationTests.ASecondPositionForAnActionIsRefused`, `visits.test.tsx` | Written, not run yet |
+| M9: work gets a person and a time with the keyboard | `visits.test.tsx`, `fieldService.spec.ts` | Written, not run yet |
+| M9: a visit that nobody can finish ends with a reason | `VisitClosingTests.APlannerEndsTheVisitOfSomebodyWhoIsGone`, `visits.test.tsx` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -607,13 +655,13 @@ The state changes to Passed with the first green run.
 | WB3 (F2) | Field rules by type of work | WB3-T | Planned |
 | M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Tests are written and not run yet, see the table of M4 |
 | G5 (F2) | Cleaning rounds | G5-T | Tests are written and not run yet, see the table of G5 |
-| M5 (F2) | Examination and calibration | M5-T, A16-T | Planned |
+| M5 (F2) | Examination and calibration | M5-T, A16-T | Tests are written and not run yet, see the table of M5 |
 | M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Written |
-| D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
-| D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
+| D2 (F2) | Measurements, reading tasks and alarms | D2-T | Written |
+| D3 (F2) | Inspection results and quality records | D3-T, A12-T | Written |
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Written |
 | M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Written |
-| M9 (F2) | Field service | M9-T, M9-E, E05-T | Planned |
+| M9 (F2) | Field service | M9-T, M9-E, E05-T | Tests are written and not run yet, see the table of M9 |
 | M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Planned |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |
 | WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Planned |

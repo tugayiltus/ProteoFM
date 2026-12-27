@@ -1865,4 +1865,273 @@ internal static class RowLevelSecurity
         REVOKE UPDATE (origin_work_order_id) ON org.findings FROM proteofm_api;
         REVOKE SELECT (tenant_id, round_checkpoint_id, status) ON org.inspections FROM proteofm_worker;
         """;
+
+    /// <summary>
+    /// A new row about an exceeded limit always names its finding. Rows from before have none, and nobody can add one.
+    /// </summary>
+    public const string ThresholdFindings =
+        """
+        CREATE POLICY new_ones_have_a_finding ON org.threshold_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (finding_id IS NOT NULL);
+        """;
+
+    /// <summary>
+    /// The version before cannot say which finding came from which measurement. So the way back stops while a row names one,
+    /// before it takes anything away. The owner sees the rows only while the rules do not bind it.
+    /// </summary>
+    public const string ThresholdFindingsDown =
+        """
+        ALTER TABLE org.threshold_follow_ups NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.threshold_follow_ups WHERE finding_id IS NOT NULL) THEN
+                RAISE EXCEPTION 'There are findings from measurements. The version before cannot keep the tie.';
+            END IF;
+        END $$;
+        ALTER TABLE org.threshold_follow_ups FORCE ROW LEVEL SECURITY;
+        DROP POLICY new_ones_have_a_finding ON org.threshold_follow_ups;
+        """;
+
+    /// <summary>
+    /// Calls and visits. A stored call changes only when a person is cleared, and a position is deleted with that person.
+    /// The worker has no right here, because no job reads who called or where somebody was.
+    /// </summary>
+    public const string FieldService =
+        """
+        ALTER TABLE org.service_calls ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_calls FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_calls USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.visits ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.visits FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.visits USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.visit_positions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.visit_positions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.visit_positions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        GRANT SELECT, INSERT, UPDATE (caller_name, caller_phone) ON org.service_calls TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (
+            booking_id, arrived_at, finished_at, note, closed_at, closed_by, closing, close_reason, version)
+            ON org.visits TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE ON org.visit_positions TO proteofm_api;
+        -- Only the clearing of personal data changes a handover.
+        GRANT UPDATE (reason, note) ON org.shift_handovers TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The worker finds the control plans and certificates that are due for a reminder before it knows their organization, and
+    /// works on each one inside it. What a control found is only added.
+    /// </summary>
+    public const string Controls =
+        """
+        ALTER TABLE org.control_plans ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.control_plans FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.control_plans USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.control_plans FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (title, type, inspector_id, outside_body, standard, unit, every, next_due_on,
+            reminder_days, is_active, next_notice_at, version) ON org.control_plans TO proteofm_api;
+        GRANT SELECT, UPDATE (next_notice_at) ON org.control_plans TO proteofm_worker;
+
+        ALTER TABLE org.control_records ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.control_records FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.control_records USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.control_records TO proteofm_api;
+
+        ALTER TABLE org.certificates ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.certificates FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.certificates USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.certificates FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (next_notice_at, version) ON org.certificates TO proteofm_api;
+        GRANT SELECT, UPDATE (next_notice_at) ON org.certificates TO proteofm_worker;
+
+        ALTER TABLE org.certificate_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.certificate_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.certificate_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_without_a_file ON org.certificate_versions AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (file_id IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (file_id) ON org.certificate_versions TO proteofm_api;
+        GRANT SELECT (tenant_id, id, certificate_id, valid_until, file_id), UPDATE (file_id)
+            ON org.certificate_versions TO proteofm_worker;
+
+        ALTER TABLE org.calibrations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.calibrations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.calibrations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.calibrations TO proteofm_api;
+
+        ALTER TABLE org.last_controls ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.last_controls FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.last_controls USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_ones_change ON org.last_controls AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (cancelled_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (cancelled_at, cancel_reason, version) ON org.last_controls TO proteofm_api;
+        GRANT SELECT, INSERT ON org.last_controls TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The version before knows no controls, certificates and calibrations, and would lose from a procedure that it asks for a
+    /// last control. So the way back stops while there is one, before it takes anything away. A notification about a control cannot be there without its plan, and a file of a certificate not
+    /// without the certificate.
+    /// </summary>
+    public const string ControlsDown =
+        """
+        ALTER TABLE org.control_plans NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.certificates NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.calibrations NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.last_controls NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.control_plans) THEN
+                RAISE EXCEPTION 'There are control plans. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.certificates) THEN
+                RAISE EXCEPTION 'There are certificates. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.calibrations) THEN
+                RAISE EXCEPTION 'There are calibrations. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.last_controls) THEN
+                RAISE EXCEPTION 'There are last controls. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.procedures WHERE draft @? '$.lastControlProcedureId')
+                OR EXISTS (SELECT 1 FROM org.procedure_versions WHERE definition @? '$.lastControlProcedureId') THEN
+                RAISE EXCEPTION 'There are procedures that ask for a last control. The version before cannot keep that.';
+            END IF;
+        END $$;
+        ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// The limits, the alarms and the decisions about readings are history: rows are added, and an alarm only gets its end. The worker
+    /// asks for a reading like for every other meter, so it needs none of these tables.
+    /// </summary>
+    public const string Measurements =
+        """
+        ALTER TABLE org.measurement_definitions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_definitions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_definitions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (decimals, device_id, reviews_invalid_device) ON org.measurement_definitions TO proteofm_api;
+
+        ALTER TABLE org.measurement_limits ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_limits FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_limits USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.measurement_limits TO proteofm_api;
+
+        ALTER TABLE org.measurement_alarms ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_alarms FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_alarms USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (ending_reading_id, ended_at) ON org.measurement_alarms TO proteofm_api;
+
+        ALTER TABLE org.measurement_reviews ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_reviews FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_reviews USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.measurement_reviews TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows only meters of an asset, and takes every reading as a good one of its meter. So the way back stops while
+    /// there is a measurement or a reading that another system sent, before it takes anything away.
+    /// </summary>
+    public const string MeasurementsDown =
+        """
+        ALTER TABLE org.measurement_definitions NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_readings NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.measurement_definitions) THEN
+                RAISE EXCEPTION 'There are measurements. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.meter_readings WHERE origin IS NOT NULL) THEN
+                RAISE EXCEPTION 'There are readings of another system. The version before cannot keep their names.';
+            END IF;
+        END $$;
+        ALTER TABLE org.meter_readings FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// A recipient without an account finds a link by the hash of its code, before the organization is known. A link can only be
+    /// withdrawn. What was opened, held, isolated and decided is only added, so a decision about a batch stays as it was.
+    /// </summary>
+    public const string Results =
+        """
+        ALTER TABLE org.result_links ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.result_links FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.result_links USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY result_link_by_code ON org.result_links FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.result_code_hash', true), ''), 'hex'));
+        CREATE POLICY only_open_ones_change ON org.result_links AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (revoked_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (revoked_at, version) ON org.result_links TO proteofm_api;
+
+        ALTER TABLE org.result_link_openings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.result_link_openings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.result_link_openings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.result_link_openings TO proteofm_api;
+
+        ALTER TABLE org.hold_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.hold_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.hold_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT,
+            UPDATE (trigger, batch_field_id, product_field_id, isolation_title, changed_by, changed_at, version)
+            ON org.hold_rules TO proteofm_api;
+
+        ALTER TABLE org.quality_holds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_holds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_holds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_holds TO proteofm_api;
+
+        ALTER TABLE org.quality_hold_isolations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_hold_isolations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_hold_isolations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_hold_isolations TO proteofm_api;
+
+        ALTER TABLE org.quality_hold_decisions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_hold_decisions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_hold_decisions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_hold_decisions TO proteofm_api;
+        """;
+
+    /// <summary>The version before would forget that a batch is held, so the way back stops while it could lose something.</summary>
+    public const string ResultsDown =
+        """
+        ALTER TABLE org.result_links NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.hold_rules NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_holds NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.result_links) THEN
+                RAISE EXCEPTION 'There are links to results. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.quality_holds) THEN
+                RAISE EXCEPTION 'There are held batches. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.hold_rules) THEN
+                RAISE EXCEPTION 'There are rules that hold batches. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
 }

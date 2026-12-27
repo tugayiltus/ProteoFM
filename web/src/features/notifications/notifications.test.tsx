@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
-  APPROVED, COMMENTED, HIDDEN, LATE_CLEANING, LATE_CORRECTION, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
+  APPROVED, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, HIDDEN, LATE_CLEANING, LATE_CORRECTION, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
 } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
@@ -41,6 +41,16 @@ test('a late correction leads to its finding', async () => {
 
   const late = await row('A correction is overdue');
   expect(late.getByRole('link', { name: 'The seal leaks' })).toHaveAttribute('href', `/findings/${LATE_CORRECTION.findingId}`);
+});
+
+test('a control that is due and a certificate that ends lead to their pages', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [DUE_CONTROL, ENDING_CERTIFICATE], total: 2 } }));
+
+  const control = await row('A control is due soon');
+  expect(control.getByRole('link', { name: 'Yearly pressure test' })).toHaveAttribute('href', `/checks/controls/${DUE_CONTROL.controlPlanId}`);
+  const certificate = await row('A certificate ends soon');
+  expect(certificate.getByRole('link', { name: 'Pressure vessel certificate' }))
+    .toHaveAttribute('href', `/checks/certificates/${ENDING_CERTIFICATE.certificateId}`);
 });
 
 test('a late cleaning round leads to that round', async () => {

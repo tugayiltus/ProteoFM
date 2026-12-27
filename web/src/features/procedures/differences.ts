@@ -9,7 +9,8 @@ export type Part = (typeof PARTS)[number];
 
 export interface Difference {
   id: string;
-  what: 'section' | 'field';
+  /** The last control belongs to the whole form, so it has no name and no parts. */
+  what: 'section' | 'field' | 'lastControl';
   /** Where it is found: only in the own draft, only in the saved one, or in both with other content. */
   kind: 'onlyMine' | 'onlyTheirs' | 'changed';
   name: string;
@@ -66,6 +67,14 @@ const placed = ({ sections }: Definition) => new Map<string, Placed>(
   sections.flatMap((section) => section.fields.map((field): [string, Placed] => [field.id, { field, section }])),
 );
 
+const kindOf = (mine: string | null | undefined, theirs: string | null | undefined): Difference['kind'] => {
+  if (mine && theirs) {
+    return 'changed';
+  }
+
+  return mine ? 'onlyMine' : 'onlyTheirs';
+};
+
 /** What is different between the own draft and the saved one, in the order of the own draft. */
 export function differencesOf(mine: Definition, theirs: Definition): Difference[] {
   const theirSections = new Map(theirs.sections.map((section) => [section.id, section]));
@@ -77,6 +86,10 @@ export function differencesOf(mine: Definition, theirs: Definition): Difference[
   const add = (what: Difference['what'], kind: Difference['kind'], id: string, name: string, parts: Part[] = []) => {
     found.push({ id, what, kind, name, parts });
   };
+
+  if ((mine.lastControlProcedureId ?? null) !== (theirs.lastControlProcedureId ?? null)) {
+    add('lastControl', kindOf(mine.lastControlProcedureId, theirs.lastControlProcedureId), '', '');
+  }
 
   for (const section of mine.sections) {
     const other = theirSections.get(section.id);

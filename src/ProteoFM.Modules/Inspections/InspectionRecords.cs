@@ -57,12 +57,13 @@ public sealed record InspectedWork(Guid Id, string Number, string Title);
 /// Whether it counts as conforming now. Empty until the hand-in. No while a critical finding of it is not verified.
 /// </param>
 /// <param name="RoundId">The round that it belongs to.</param>
+/// <param name="LastControlOf">The finished work that it looks at once more.</param>
 /// <param name="IsCleaningRound">Whether that round is one of cleaning, which has a page of its own.</param>
 public sealed record InspectionItem(
     Guid Id, InspectionStatus Status, bool IsLate, BoundProcedure Procedure, InspectedWork? Work, Guid FacilityId,
     IReadOnlyList<string> Path, AssetReference? Asset, string? AssigneeName, DateTimeOffset? DueAt, string TimeZone,
     DateTimeOffset? StartedAt, DateTimeOffset? HandedInAt, decimal? Score, bool? IsNonconforming,
-    bool? IsConforming, int Version, Guid? RoundId, bool IsCleaningRound);
+    bool? IsConforming, int Version, Guid? RoundId, InspectedWork? LastControlOf, bool IsCleaningRound);
 
 /// <summary>The present answer of one field.</summary>
 /// <param name="Version">How often it was changed. The next change names it.</param>

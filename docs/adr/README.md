@@ -57,3 +57,8 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0051](0051-a-downtime-counts-once-and-only-inside-its-range.md) | A downtime counts once, and only inside its range | accepted | 2026-12-26 |
 | [0052](0052-bookings-lie-in-shifts-and-the-assistant-follows-fixed-rules.md) | Bookings lie in shifts, and the assistant follows fixed rules | accepted | 2026-12-26 |
 | [0053](0053-cleaning-rounds-stand-on-the-rounds-of-inspections.md) | Cleaning rounds stand on the rounds of inspections | accepted | 2026-12-26 |
+| [0055](0055-controls-certificates-calibrations-and-the-last-control.md) | A control runs beside maintenance, and only a new control changes a failed one | accepted | 2026-12-26 |
+| [0056](0056-a-visit-stands-beside-the-work-and-keeps-one-position-per-action.md) | A visit stands beside the work and keeps one position per action | accepted | 2026-12-27 |
+| [0057](0057-a-measurement-is-a-gauge-with-limits-and-one-open-alarm.md) | A measurement is a gauge with limits and at most one open alarm | accepted | 2026-12-27 |
+| [0058](0058-a-measurement-outside-its-limits-becomes-a-finding.md) | A measurement outside its limits becomes a finding | accepted | 2026-12-27 |
+| [0060](0060-a-result-shows-three-values-and-a-held-batch-waits-for-a-decision.md) | A result shows three separate values, and a held batch waits for a decision of its own | accepted | 2026-12-27 |

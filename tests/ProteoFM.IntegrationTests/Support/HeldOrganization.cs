@@ -54,9 +54,11 @@ public sealed class HeldOrganization : IAsyncDisposable
     }
 
     /// <summary>Waits until a request is blocked and makes the held change visible.</summary>
-    public async Task CommitWhenBlockedAsync()
+    /// <param name="meanwhile">What happens while the request waits.</param>
+    public async Task CommitWhenBlockedAsync(Action? meanwhile = null)
     {
         await WaitForBlockedRequestAsync();
+        meanwhile?.Invoke();
         await transaction.CommitAsync(Token);
     }
 

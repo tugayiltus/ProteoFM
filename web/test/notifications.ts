@@ -31,9 +31,18 @@ export const LATE_CORRECTION: NotificationItem = {
   id: id('f105'), kind: 'FindingOverdue', actorName: null, workOrderId: PUMP_CHECK.id, findingId: id('c101'), number: null, title: 'The seal leaks',
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
+/** The day of a control comes near. It leads to the plan of the control. */
+export const DUE_CONTROL: NotificationItem = {
+  id: id('f106'), kind: 'ControlDue', actorName: null, workOrderId: null, controlPlanId: id('d101'), number: null, title: 'Yearly pressure test',
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
+export const ENDING_CERTIFICATE: NotificationItem = {
+  id: id('f107'), kind: 'CertificateEnding', actorName: null, workOrderId: null, certificateId: id('d201'), number: null, title: 'Pressure vessel certificate',
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
 /** About a round of cleaning, which has no work behind it. */
 export const LATE_CLEANING: NotificationItem = {
-  id: id('f106'), kind: 'CleaningRoundLate', actorName: null, workOrderId: null, cleaningRoundId: WAITING_CLEANING.id, number: null, title: 'Laboratory cleaning',
+  id: id('f108'), kind: 'CleaningRoundLate', actorName: null, workOrderId: null, cleaningRoundId: WAITING_CLEANING.id, number: null, title: 'Laboratory cleaning',
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];

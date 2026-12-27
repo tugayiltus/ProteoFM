@@ -31,6 +31,7 @@ public sealed class AccessRulesTests
         { Permission.ManageSla, "OrgAdmin" },
         { Permission.ViewReports, "OrgAdmin FacilityAdmin Planner" },
         { Permission.ManagePersonalData, "OrgAdmin" },
+        { Permission.DecideQualityHolds, "OrgAdmin FacilityAdmin" },
     };
 
     [Fact]

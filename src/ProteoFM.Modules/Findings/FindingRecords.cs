@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Findings;
@@ -80,11 +81,24 @@ public sealed record FindingVerificationItem(
 /// People correct and verify it by hand.
 /// </param>
 /// <param name="CanSeeInspection">The finding comes from an inspection that the person may open, with its records.</param>
+/// <param name="Measurement">Null when the finding does not come from a measurement.</param>
 public sealed record FindingDetails(
     Guid Id, int Version, FindingItem Item, string? Description, string? CreatedByName,
     IReadOnlyList<FindingCorrectionItem> Corrections, IReadOnlyList<FindingVerificationItem> Verifications,
     bool CanSeeInspection, bool CanAssign, bool CanCreateOrder, bool CanCorrect, bool CanVerify, bool CanReopen,
-    bool IsFollowedElsewhere);
+    bool IsFollowedElsewhere, FindingMeasurement? Measurement);
+
+/// <summary>The measurement outside the limits that the finding comes from. Values are never converted.</summary>
+/// <param name="Least">A lower value is outside. Null without this limit.</param>
+/// <param name="Most">A higher value is outside. Null without this limit.</param>
+/// <param name="Value">The first value outside the limits.</param>
+/// <param name="Latest">Null when nobody measured again.</param>
+public sealed record FindingMeasurement(
+    MeasuredQuantity Quantity, MeasuredUnit Unit, decimal? Least, decimal? Most, decimal Value,
+    DateTimeOffset MeasuredAt, LaterMeasurement? Latest);
+
+/// <summary>The last value for the same condition. It changes nothing in the state of the finding.</summary>
+public sealed record LaterMeasurement(decimal Value, DateTimeOffset MeasuredAt, bool IsOutside);
 
 /// <summary>One event in the life of a finding. A name is null when the person is not a member any more.</summary>
 /// <param name="ToName">Who became responsible.</param>

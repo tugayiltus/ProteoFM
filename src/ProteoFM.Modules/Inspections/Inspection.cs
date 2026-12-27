@@ -35,6 +35,9 @@ public sealed class Inspection : ITenantOwned
     /// <summary>The stop of a round that opened it. It then stands alone, with the place and the person of the stop.</summary>
     public Guid? RoundCheckpointId { get; init; }
 
+    /// <summary>The last control of finished work that it fills. It then stands alone, with the place of the work.</summary>
+    public Guid? LastControlId { get; init; }
+
     public Guid? LocationId { get; set; }
 
     public Guid? AssetId { get; set; }

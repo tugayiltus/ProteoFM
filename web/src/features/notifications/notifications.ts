@@ -4,6 +4,7 @@ import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
 import { roundAddress } from '../cleaning/rounds';
+import { certificateAddress, controlAddress } from '../controls/controls';
 import { findingAddress } from '../findings/findings';
 import { requestAddress } from '../requests/requests';
 
@@ -14,13 +15,21 @@ const notificationRoot = (orgId: string) => ['orgs', orgId, 'notifications'] as 
 const preferencesKey = (orgId: string) => ['orgs', orgId, 'notification-preferences'] as const;
 
 /** Where a notification leads. A person who asked for the work reads it in the portal. */
-export function notificationAddress({ kind, workOrderId, findingId, cleaningRoundId }: NotificationItem): string | null {
+export function notificationAddress({ kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId }: NotificationItem): string | null {
   if (cleaningRoundId) {
     return roundAddress(cleaningRoundId);
   }
 
   if (findingId) {
     return findingAddress(findingId);
+  }
+
+  if (controlPlanId) {
+    return controlAddress(controlPlanId);
+  }
+
+  if (certificateId) {
+    return certificateAddress(certificateId);
   }
 
   if (!workOrderId) {

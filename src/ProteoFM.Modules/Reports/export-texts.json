@@ -33,7 +33,10 @@
       "WorkType": "Kind of work",
       "Status": "Status",
       "Priority": "Priority",
-      "Measure": "Figure"
+      "Measure": "Figure",
+      "Source": "Source",
+      "CallerDepartment": "Asking department",
+      "Search": "Search"
     },
     "measures": {
       "Open": "Open",
@@ -74,6 +77,34 @@
       "compliance": "Compliance",
       "emergency": "Emergency",
       "service_request": "Service request"
+    },
+    "callSheet": "Calls",
+    "callColumns": [
+      "Number",
+      "Source",
+      "Status",
+      "Priority",
+      "Kind of work",
+      "Title",
+      "Site",
+      "Place",
+      "Team or department",
+      "Person",
+      "Opened by",
+      "Asking department",
+      "Caller",
+      "Document number",
+      "Time zone",
+      "Created",
+      "Due",
+      "Delay (minutes)"
+    ],
+    "sources": {
+      "Phone": "Telephone",
+      "Email": "E-mail",
+      "InPerson": "In person",
+      "Department": "Another department",
+      "Portal": "Portal"
     }
   },
   "de": {
@@ -110,7 +141,10 @@
       "WorkType": "Art der Arbeit",
       "Status": "Status",
       "Priority": "Priorität",
-      "Measure": "Kennzahl"
+      "Measure": "Kennzahl",
+      "Source": "Quelle",
+      "CallerDepartment": "Anfragende Abteilung",
+      "Search": "Suche"
     },
     "measures": {
       "Open": "Offen",
@@ -151,6 +185,34 @@
       "compliance": "Vorschriften",
       "emergency": "Notfall",
       "service_request": "Serviceanfrage"
+    },
+    "callSheet": "Meldungen",
+    "callColumns": [
+      "Nummer",
+      "Quelle",
+      "Status",
+      "Priorität",
+      "Art der Arbeit",
+      "Titel",
+      "Standort",
+      "Ort",
+      "Team oder Abteilung",
+      "Person",
+      "Eröffnet von",
+      "Anfragende Abteilung",
+      "Anrufer",
+      "Dokumentnummer",
+      "Zeitzone",
+      "Erstellt",
+      "Fällig",
+      "Verzug (Minuten)"
+    ],
+    "sources": {
+      "Phone": "Telefon",
+      "Email": "E-Mail",
+      "InPerson": "Persönlich",
+      "Department": "Andere Abteilung",
+      "Portal": "Portal"
     }
   },
   "es": {
@@ -187,7 +249,10 @@
       "WorkType": "Tipo de trabajo",
       "Status": "Estado",
       "Priority": "Prioridad",
-      "Measure": "Indicador"
+      "Measure": "Indicador",
+      "Source": "Origen",
+      "CallerDepartment": "Departamento solicitante",
+      "Search": "Búsqueda"
     },
     "measures": {
       "Open": "Abierto",
@@ -228,6 +293,34 @@
       "compliance": "Normativa",
       "emergency": "Emergencia",
       "service_request": "Solicitud de servicio"
+    },
+    "callSheet": "Llamadas",
+    "callColumns": [
+      "Número",
+      "Origen",
+      "Estado",
+      "Prioridad",
+      "Tipo de trabajo",
+      "Título",
+      "Sede",
+      "Lugar",
+      "Equipo o departamento",
+      "Persona",
+      "Abierto por",
+      "Departamento solicitante",
+      "Persona que llama",
+      "Número de documento",
+      "Zona horaria",
+      "Creado",
+      "Vence",
+      "Retraso (minutos)"
+    ],
+    "sources": {
+      "Phone": "Teléfono",
+      "Email": "Correo electrónico",
+      "InPerson": "En persona",
+      "Department": "Otro departamento",
+      "Portal": "Portal"
     }
   },
   "fr": {
@@ -264,7 +357,10 @@
       "WorkType": "Type de travail",
       "Status": "Statut",
       "Priority": "Priorité",
-      "Measure": "Indicateur"
+      "Measure": "Indicateur",
+      "Source": "Origine",
+      "CallerDepartment": "Service demandeur",
+      "Search": "Recherche"
     },
     "measures": {
       "Open": "Ouvert",
@@ -305,6 +401,34 @@
       "compliance": "Conformité",
       "emergency": "Urgence",
       "service_request": "Demande de service"
+    },
+    "callSheet": "Appels",
+    "callColumns": [
+      "Numéro",
+      "Origine",
+      "Statut",
+      "Priorité",
+      "Type de travail",
+      "Titre",
+      "Site",
+      "Lieu",
+      "Équipe ou service",
+      "Personne",
+      "Ouvert par",
+      "Service demandeur",
+      "Appelant",
+      "Numéro de document",
+      "Fuseau horaire",
+      "Créé",
+      "Échéance",
+      "Retard (minutes)"
+    ],
+    "sources": {
+      "Phone": "Téléphone",
+      "Email": "E-mail",
+      "InPerson": "En personne",
+      "Department": "Autre service",
+      "Portal": "Portail"
     }
   },
   "tr": {
@@ -341,7 +465,10 @@
       "WorkType": "İş türü",
       "Status": "Durum",
       "Priority": "Öncelik",
-      "Measure": "Gösterge"
+      "Measure": "Gösterge",
+      "Source": "Kaynak",
+      "CallerDepartment": "Talep eden bölüm",
+      "Search": "Arama"
     },
     "measures": {
       "Open": "Açık",
@@ -382,6 +509,34 @@
       "compliance": "Uygunluk",
       "emergency": "Acil",
       "service_request": "Hizmet talebi"
+    },
+    "callSheet": "Çağrılar",
+    "callColumns": [
+      "Numara",
+      "Kaynak",
+      "Durum",
+      "Öncelik",
+      "İş türü",
+      "Başlık",
+      "Tesis",
+      "Yer",
+      "Ekip veya bölüm",
+      "Kişi",
+      "Açan",
+      "Talep eden bölüm",
+      "Arayan",
+      "Belge numarası",
+      "Saat dilimi",
+      "Oluşturuldu",
+      "Son tarih",
+      "Gecikme (dakika)"
+    ],
+    "sources": {
+      "Phone": "Telefon",
+      "Email": "E-posta",
+      "InPerson": "Yüz yüze",
+      "Department": "Başka bölüm",
+      "Portal": "Portal"
     }
   }
 }

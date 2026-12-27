@@ -24,6 +24,9 @@ public enum Permission
 
     /// <summary>Reads and decides what people ask about their own data.</summary>
     ManagePersonalData,
+
+    /// <summary>Decides whether a held batch is released or rejected.</summary>
+    DecideQualityHolds,
 }
 
 /// <summary>A role at one facility, or in the whole organization when there is no facility.</summary>
@@ -41,6 +44,7 @@ public static class AccessRules
             Permission.ViewLocations, Permission.ManageLocations, Permission.ViewAssets, Permission.ManageAssets,
             Permission.ManageLabels, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
+            Permission.DecideQualityHolds,
         ],
         [Role.Planner] =
         [

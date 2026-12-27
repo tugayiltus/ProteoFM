@@ -81,6 +81,20 @@ public sealed class ProcedurePublishingTests
         Assert.Empty(Refused(KnownReferences.None, Text(1) with { ResponsibleRole = Role.Technician }));
     }
 
+    /// <summary>The result of a draft says it as well, so nobody finds out only at the end.</summary>
+    [Fact]
+    public void TheProcedureOfTheLastControlHasToBePublished()
+    {
+        var definition = Define(Text(1)) with { LastControlProcedureId = Id(830) };
+        var known = KnownReferences.None with { ProcedureIds = new HashSet<Guid> { Id(830) } };
+
+        var fault = Assert.Single(ProcedurePublishing.FindFaults(definition, Stored, KnownReferences.None, out _));
+        Assert.Equal((ProcedureFaultKind.UnknownLastControl, (Guid?)null), (fault.Kind, fault.FieldId));
+        Assert.False(ProcedurePublishing.TryPublish(Id(500), 1, definition, Stored, KnownReferences.None, out _, out _));
+        Assert.True(ProcedurePublishing.TryPublish(Id(500), 1, definition, Stored, known, out var version, out _));
+        Assert.Equal(Id(830), ProcedureJson.Read(ProcedureJson.Write(version.Procedure)).LastControlProcedureId);
+    }
+
     /// <summary>What nobody looks up is no reference, so a version would keep a file without knowing it.</summary>
     [Fact]
     public void EveryFileOfAStepIsAReference() => Assert.Equal(
