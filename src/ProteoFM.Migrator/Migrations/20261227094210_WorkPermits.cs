@@ -52,11 +52,15 @@ namespace ProteoFM.Migrator.Migrations
                     category_id = table.Column<Guid>(type: "uuid", nullable: true),
                     work_order_id = table.Column<Guid>(type: "uuid", nullable: true),
                     created_by = table.Column<Guid>(type: "uuid", nullable: false),
-                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    lifted_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    lifted_by = table.Column<Guid>(type: "uuid", nullable: true),
+                    lift_reason = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_work_permit_requirements", x => x.id);
+                    table.CheckConstraint("ck_work_permit_requirements_lift", "num_nonnulls(lifted_at, lifted_by, lift_reason) = 0 OR (work_order_id IS NOT NULL AND num_nonnulls(lifted_at, lifted_by, lift_reason) = 3)");
                     table.CheckConstraint("ck_work_permit_requirements_target", "num_nonnulls(work_type_id, category_id, work_order_id) = 1");
                     table.ForeignKey(
                         name: "fk_work_permit_requirements_request_categories_tenant_id_categ",
@@ -176,6 +180,7 @@ namespace ProteoFM.Migrator.Migrations
                     table.PrimaryKey("pk_work_permits", x => x.id);
                     table.UniqueConstraint("ak_work_permits_tenant_id_id", x => new { x.tenant_id, x.id });
                     table.CheckConstraint("ck_work_permits_approval", "state NOT IN ('Approved', 'Active', 'HandedBack', 'Closed', 'Renewed') OR decided_by IS NOT NULL");
+                    table.CheckConstraint("ck_work_permits_close", "closed_by <> applicant_id AND closed_by <> handed_back_by");
                     table.CheckConstraint("ck_work_permits_decision", "reviewed_by <> applicant_id AND decided_by <> applicant_id");
                     table.CheckConstraint("ck_work_permits_period", "valid_from < valid_until");
                     table.CheckConstraint("ck_work_permits_start", "state NOT IN ('Active', 'HandedBack', 'Closed') OR started_at IS NOT NULL");
@@ -310,7 +315,8 @@ namespace ProteoFM.Migrator.Migrations
                 schema: "org",
                 table: "work_permit_requirements",
                 columns: new[] { "tenant_id", "permit_type_id", "work_order_id" },
-                unique: true);
+                unique: true,
+                filter: "lifted_at IS NULL");
 
             migrationBuilder.CreateIndex(
                 name: "ix_work_permit_requirements_tenant_id_permit_type_id_work_type",

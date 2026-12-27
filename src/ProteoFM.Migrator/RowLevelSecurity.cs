@@ -2251,7 +2251,10 @@ internal static class RowLevelSecurity
         ALTER TABLE org.work_permit_requirements FORCE ROW LEVEL SECURITY;
         CREATE POLICY tenant_rows ON org.work_permit_requirements USING (tenant_id = platform.current_tenant_id())
             WITH CHECK (tenant_id = platform.current_tenant_id());
-        GRANT SELECT, INSERT, DELETE ON org.work_permit_requirements TO proteofm_api;
+        CREATE POLICY needs_of_work_stay ON org.work_permit_requirements AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (work_order_id IS NULL);
+        GRANT SELECT, INSERT, DELETE, UPDATE (lifted_at, lifted_by, lift_reason) ON org.work_permit_requirements
+            TO proteofm_api;
         GRANT SELECT ON org.work_permit_requirements TO proteofm_worker;
 
         ALTER TABLE org.work_permits ENABLE ROW LEVEL SECURITY;

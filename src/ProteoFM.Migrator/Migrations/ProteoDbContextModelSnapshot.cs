@@ -9221,6 +9221,8 @@ namespace ProteoFM.Migrator.Migrations
                         {
                             t.HasCheckConstraint("ck_work_permits_approval", "state NOT IN ('Approved', 'Active', 'HandedBack', 'Closed', 'Renewed') OR decided_by IS NOT NULL");
 
+                            t.HasCheckConstraint("ck_work_permits_close", "closed_by <> applicant_id AND closed_by <> handed_back_by");
+
                             t.HasCheckConstraint("ck_work_permits_decision", "reviewed_by <> applicant_id AND decided_by <> applicant_id");
 
                             t.HasCheckConstraint("ck_work_permits_period", "valid_from < valid_until");
@@ -9271,6 +9273,19 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<string>("LiftReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("lift_reason");
+
+                    b.Property<DateTimeOffset?>("LiftedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lifted_at");
+
+                    b.Property<Guid?>("LiftedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lifted_by");
+
                     b.Property<Guid>("PermitTypeId")
                         .HasColumnType("uuid")
                         .HasColumnName("permit_type_id");
@@ -9305,7 +9320,8 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.HasIndex("TenantId", "PermitTypeId", "WorkOrderId")
                         .IsUnique()
-                        .HasDatabaseName("ix_work_permit_requirements_tenant_id_permit_type_id_work_orde");
+                        .HasDatabaseName("ix_work_permit_requirements_tenant_id_permit_type_id_work_orde")
+                        .HasFilter("lifted_at IS NULL");
 
                     b.HasIndex("TenantId", "PermitTypeId", "WorkTypeId")
                         .IsUnique()
@@ -9313,6 +9329,8 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.ToTable("work_permit_requirements", "org", t =>
                         {
+                            t.HasCheckConstraint("ck_work_permit_requirements_lift", "num_nonnulls(lifted_at, lifted_by, lift_reason) = 0 OR (work_order_id IS NOT NULL AND num_nonnulls(lifted_at, lifted_by, lift_reason) = 3)");
+
                             t.HasCheckConstraint("ck_work_permit_requirements_target", "num_nonnulls(work_type_id, category_id, work_order_id) = 1");
                         });
                 });
