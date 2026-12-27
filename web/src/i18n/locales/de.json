@@ -970,6 +970,13 @@
     "comment_too_many_mentions": "Erwähnen Sie höchstens 20 Personen.",
     "comment_wrong_mention": "Nur Personen, die diese Arbeit sehen können, können erwähnt werden. Wählen Sie neu.",
     "escalation_rule_set_exists": "Für diesen Bereich gibt es schon Regeln.",
+    "quality_hold_already_isolated": "Es wurde bereits bestätigt, dass diese Charge getrennt steht.",
+    "quality_hold_decided": "Über diese Charge wurde bereits entschieden.",
+    "quality_hold_not_isolated": "Bestätigen Sie zuerst, dass die Charge getrennt steht.",
+    "result_link_closed": "Dieser Link wurde bereits zurückgezogen.",
+    "result_link_invalid": "Dieser Link ist nicht gültig. Bitten Sie die Person, die ihn geschickt hat, um einen neuen.",
+    "result_link_not_handed_in": "Geben Sie die Prüfung zuerst ab.",
+    "result_link_sensitive": "Diese Arbeit ist vertraulich, deshalb kann ihr Ergebnis nicht geteilt werden.",
     "sample_not_allowed": "Das ist ein Beispiel. Es sendet nichts, wiederholt sich nicht und bekommt keinen Wartungsplan.",
     "trial_ended": "Der Testzeitraum ist beendet. Sie können weiterhin alles lesen, aber nichts ändern.",
     "trial_not_running": "Beispiele können nur während des Testzeitraums hinzugefügt werden.",
@@ -2864,7 +2871,8 @@
       "NotForRequests": "Eine Anfrage kann eine solche Antwort nicht speichern.",
       "RefersElsewhere": "Ein Formular für Anfragen kann nicht auf eine Datei, eine Person oder eine Anlage verweisen.",
       "MisplacedMark": "Diese Art von Feld kann diese Einstellung nicht haben.",
-      "WrongWeight": "Das Gewicht muss zwischen 1 und 100 liegen."
+      "WrongWeight": "Das Gewicht muss zwischen 1 und 100 liegen.",
+      "UnknownLastControl": "Das Formular der Endkontrolle ist nicht veröffentlicht oder nicht aktiv."
     },
     "conflict": {
       "title": "Jemand anderes hat diesen Entwurf gespeichert",
@@ -3784,5 +3792,8 @@
   },
   "complianceNotice": {
     "no_guarantee": "Dieser Eintrag ist keine Garantie dafür, dass ein Gesetz oder eine Norm erfüllt ist."
+  },
+  "inspectionNotice": {
+    "no_safety_decision": "Diese Seite zeigt, was erfasst wurde. Sie entscheidet nicht, dass ein Produkt sicher ist."
   }
 }

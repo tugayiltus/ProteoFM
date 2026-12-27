@@ -970,6 +970,13 @@
     "comment_too_many_mentions": "En fazla 20 kişiden bahsedin.",
     "comment_wrong_mention": "Yalnızca bu işi görebilen kişilerden bahsedilebilir. Yeniden seçin.",
     "escalation_rule_set_exists": "Bu kapsam için zaten kural var.",
+    "quality_hold_already_isolated": "Bu partinin ayrı tutulduğu zaten onaylandı.",
+    "quality_hold_decided": "Bu parti hakkındaki karar zaten verildi.",
+    "quality_hold_not_isolated": "Önce partinin ayrı tutulduğunu onaylayın.",
+    "result_link_closed": "Bu bağlantı zaten geri çekildi.",
+    "result_link_invalid": "Bu bağlantı geçerli değil. Gönderen kişiden yeni bir bağlantı isteyin.",
+    "result_link_not_handed_in": "Önce denetimi teslim edin.",
+    "result_link_sensitive": "Bu iş hassas olduğu için sonucu paylaşılamaz.",
     "sample_not_allowed": "Bu bir örnek. Hiçbir şey göndermez, tekrarlanmaz ve bakım planı almaz.",
     "trial_ended": "Deneme süresi bitti. Her şeyi okuyabilirsiniz ama değiştiremezsiniz.",
     "trial_not_running": "Örnekler yalnızca deneme sürerken eklenebilir.",
@@ -2864,7 +2871,8 @@
       "NotForRequests": "Talep bu türden bir yanıtı saklayamaz.",
       "RefersElsewhere": "Talep formu bir dosyaya, kişiye veya varlığa bağlanamaz.",
       "MisplacedMark": "Bu tür bir alanda bu ayar olamaz.",
-      "WrongWeight": "Ağırlık 1 ile 100 arasında olmalı."
+      "WrongWeight": "Ağırlık 1 ile 100 arasında olmalı.",
+      "UnknownLastControl": "Son kontrolün formu yayında veya kullanımda değil."
     },
     "conflict": {
       "title": "Bu taslağı başka biri kaydetti",
@@ -3784,5 +3792,8 @@
   },
   "complianceNotice": {
     "no_guarantee": "Bu kayıt, bir yasaya veya standarda uyulduğunun garantisi değildir."
+  },
+  "inspectionNotice": {
+    "no_safety_decision": "Bu sayfa kaydedilenleri gösterir. Bir ürünün güvenli olduğuna karar vermez."
   }
 }
