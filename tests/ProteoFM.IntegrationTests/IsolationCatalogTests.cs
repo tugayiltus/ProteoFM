@@ -275,6 +275,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             user_id = platform.current_user_id());
         CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker USING (tenant_id =
             platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_only_locks ON org.parts AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
         CREATE POLICY worker_measured ON org.place_checks FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND measured_at IS NOT NULL);
         CREATE POLICY only_open_steps_change ON org.request_approval_steps AS RESTRICTIVE FOR UPDATE USING
@@ -298,6 +300,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND check_due_at IS NOT NULL);
         CREATE POLICY only_open_ones_change ON org.stock_proposals AS RESTRICTIVE FOR UPDATE TO proteofm_api USING
             (state = 'Open') WITH CHECK (true);
+        CREATE POLICY worker_only_locks ON org.warehouses AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
         CREATE POLICY only_drafts_change ON org.work_calendars AS RESTRICTIVE FOR UPDATE USING (published_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY only_drafts_go ON org.work_calendars AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);

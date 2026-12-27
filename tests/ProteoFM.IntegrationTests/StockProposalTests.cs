@@ -116,6 +116,25 @@ public sealed class StockProposalTests(DatabaseFixture database, MailFixture mai
         Assert.Single(await ProposalsAsync());
     }
 
+    /// <summary>
+    /// Whoever changes a part holds it and then wants its stock. So a worker that still waits for the part must not hold the
+    /// stock, or both would wait for each other.
+    /// </summary>
+    [Fact]
+    public async Task AWorkerThatWaitsForThePartDoesNotHoldItsStock()
+    {
+        await ReceiveAsync(part, shelf, 3);
+
+        await using var held = await HeldOrganization.HoldRecordAsync(
+            Database, Organization, "SELECT 1 FROM org.parts WHERE id = $1 FOR UPDATE", part);
+        var run = SweepAsync();
+        await held.ChangeWhenBlockedAsync(
+            "SELECT 1 FROM org.stock_balances WHERE part_id = $1 FOR UPDATE NOWAIT", part);
+
+        Assert.Equal(1, await run);
+        Assert.Single(await ProposalsAsync());
+    }
+
     [Fact]
     public async Task WhoeverReceivesGoodsHearsOfItUnlessTheyDoNotWantTo()
     {

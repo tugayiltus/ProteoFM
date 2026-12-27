@@ -38,14 +38,21 @@ public sealed partial class StockSweep(IServiceScopeFactory scopes, TimeProvider
             new TenantScope(due.TenantId, null),
             async token =>
             {
+                // The proposal refers to the part and the store. Both are held before the balances, as everybody else does.
+                // Neither of them ever changes in a balance.
+                var place = await context.StockBalances.AsNoTracking().SingleAsync(row => row.Id == due.Id, token);
+                var part = await services.GetRequiredService<StockLedger>().HoldPartAsync(place.PartId, token);
+                var store = await context.Warehouses.FromSql(
+                    $"SELECT * FROM org.warehouses WHERE id = {place.WarehouseId} FOR SHARE").AsNoTracking().SingleAsync(token);
+
                 // All bins of the store are held, so nothing moves while they are added up, and a second worker waits here.
                 var bins = await context.StockBalances.FromSql(
                     $"""
                     SELECT * FROM org.stock_balances
-                    WHERE (part_id, warehouse_id) = (SELECT part_id, warehouse_id FROM org.stock_balances WHERE id = {due.Id})
+                    WHERE part_id = {part.Id} AND warehouse_id = {store.Id}
                     ORDER BY bin_id FOR UPDATE
                     """).ToListAsync(token);
-                if (bins.Find(row => row.Id == due.Id) is not { CheckDueAt: not null } first)
+                if (bins.Find(row => row.Id == due.Id) is not { CheckDueAt: not null })
                 {
                     return false;
                 }
@@ -55,7 +62,7 @@ public sealed partial class StockSweep(IServiceScopeFactory scopes, TimeProvider
                     bin.CheckDueAt = null;
                 }
 
-                await ProposeAsync(services, first, bins, token);
+                await ProposeAsync(services, part, store, bins, token);
                 await context.SaveChangesAsync(token);
                 return true;
             },
@@ -64,14 +71,13 @@ public sealed partial class StockSweep(IServiceScopeFactory scopes, TimeProvider
 
     /// <summary>While a draft waits for a decision there is no second one, however often the stock is low.</summary>
     private async Task ProposeAsync(
-        IServiceProvider services, StockBalance place, List<StockBalance> bins, CancellationToken cancellationToken)
+        IServiceProvider services, Part part, Warehouse store, List<StockBalance> bins,
+        CancellationToken cancellationToken)
     {
         var context = services.GetRequiredService<ProteoDbContext>();
-        var part = await context.Parts.AsNoTracking().SingleAsync(row => row.Id == place.PartId, cancellationToken);
-        if (!part.IsActive
-            || !await context.Warehouses.AnyAsync(row => row.Id == place.WarehouseId && row.IsActive, cancellationToken)
+        if (!part.IsActive || !store.IsActive
             || await context.StockProposals.AnyAsync(
-                row => row.PartId == part.Id && row.WarehouseId == place.WarehouseId && row.State == ProposalState.Open,
+                row => row.PartId == part.Id && row.WarehouseId == store.Id && row.State == ProposalState.Open,
                 cancellationToken))
         {
             return;
@@ -80,7 +86,7 @@ public sealed partial class StockSweep(IServiceScopeFactory scopes, TimeProvider
         var onHand = bins.Sum(row => row.OnHand);
         var reserved = bins.Sum(row => row.Reserved);
         var ordered = await services.GetRequiredService<IOpenOrders>()
-            .QuantityAsync(part.Id, place.WarehouseId, cancellationToken);
+            .QuantityAsync(part.Id, store.Id, cancellationToken);
         if (StockRules.ProposedQuantity(onHand - reserved + ordered, part.ReorderPoint, part.MaximumStock) is not { } quantity)
         {
             return;
@@ -89,10 +95,10 @@ public sealed partial class StockSweep(IServiceScopeFactory scopes, TimeProvider
         var proposal = new StockProposal
         {
             Id = Guid.CreateVersion7(),
-            TenantId = place.TenantId,
+            TenantId = store.TenantId,
             PartId = part.Id,
-            WarehouseId = place.WarehouseId,
-            FacilityId = place.FacilityId,
+            WarehouseId = store.Id,
+            FacilityId = store.FacilityId,
             Quantity = quantity,
             OnHand = onHand,
             Reserved = reserved,

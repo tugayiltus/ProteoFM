@@ -1631,7 +1631,8 @@ internal static class RowLevelSecurity
 
     /// <summary>
     /// The ledger of stock is only added to. The worker reads the balances of every organization that changed, and proposes
-    /// orders inside the organization of the balance. A person decides about a proposal once.
+    /// orders inside the organization of the balance. It holds the part and the store while it compares, which needs the
+    /// right to change a column, but no change passes. A person decides about a proposal once.
     /// </summary>
     public const string Parts =
         """
@@ -1642,7 +1643,9 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT, UPDATE (sku, normalized_sku, name, category, barcode, unit, properties, supplier_code,
             supplier_name, lead_time_days, minimum_stock, maximum_stock, reorder_point, unit_cost, currency, is_active,
             version) ON org.parts TO proteofm_api;
-        GRANT SELECT ON org.parts TO proteofm_worker;
+        GRANT SELECT, UPDATE (version) ON org.parts TO proteofm_worker;
+        CREATE POLICY worker_only_locks ON org.parts AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
 
         ALTER TABLE org.part_equivalents ENABLE ROW LEVEL SECURITY;
         ALTER TABLE org.part_equivalents FORCE ROW LEVEL SECURITY;
@@ -1661,7 +1664,9 @@ internal static class RowLevelSecurity
         CREATE POLICY tenant_rows ON org.warehouses USING (tenant_id = platform.current_tenant_id())
             WITH CHECK (tenant_id = platform.current_tenant_id());
         GRANT SELECT, INSERT, UPDATE (code, name, is_active, version) ON org.warehouses TO proteofm_api;
-        GRANT SELECT ON org.warehouses TO proteofm_worker;
+        GRANT SELECT, UPDATE (version) ON org.warehouses TO proteofm_worker;
+        CREATE POLICY worker_only_locks ON org.warehouses AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
 
         ALTER TABLE org.bins ENABLE ROW LEVEL SECURITY;
         ALTER TABLE org.bins FORCE ROW LEVEL SECURITY;
