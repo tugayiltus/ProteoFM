@@ -55,16 +55,16 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
         "org.bookings.created_by", // History. Empty when the assistant made the booking.
-        "org.cleaning_checks.checked_by", // History.
-        "org.cleaning_confirmations.confirmed_by", // History.
-        "org.compliance_documents.approved_by", // History.
         "org.calibrations.created_by", // History.
         "org.certificate_versions.created_by", // History.
         "org.certificates.created_by", // History.
-        "org.control_plans.created_by", // History.
-        "org.control_records.recorded_by", // History.
+        "org.cleaning_checks.checked_by", // History.
+        "org.cleaning_confirmations.confirmed_by", // History.
+        "org.compliance_documents.approved_by", // History.
         "org.compliance_documents.finding_ids", // The snapshot names them. They only hide a document, never open one.
         "org.compliance_documents.form_ids", // The same for the forms.
+        "org.control_plans.created_by", // History.
+        "org.control_records.recorded_by", // History.
         "org.conversation_receipts.user_id", // The person. The mark of somebody else is never shown.
         "org.downtime_corrections.corrected_by", // History. It outlives the person.
         "org.downtimes.ended_by", // History. It outlives the person.
