@@ -25,6 +25,7 @@ import { LEAK, REFUSED } from '../test/requests';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import { FILTER_CHANGE } from '../test/templates';
 import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
+import { COMPLETED, JOBS_OF_WORK, onPortal, OTHER_OFFER, PUMP_CARE, RETURNED, SUBMITTED } from '../test/vendors';
 import { CLEANING, INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
@@ -106,6 +107,8 @@ const PRIVATE = [
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/guest-links', '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',
+  '/vendors', '/vendors?search=pump&state=active&page=2', '/vendors/new', `/vendors/${PUMP_CARE.id}`, `/vendors/${PUMP_CARE.id}/edit`,
+  ...['contracts', 'documents', 'access', 'jobs'].map((tab) => `/vendors/${PUMP_CARE.id}?tab=${tab}`),
   '/trial', '/trial/evidence', '/trial/form', '/trial/table', '/no-such-page',
 ];
 
@@ -129,6 +132,9 @@ async function expectGoodScreen(page: Page) {
   await expectNoSidewaysScroll(page);
 }
 
+/** The pages of a person of a vendor: the own jobs, one with everything on it, one that is closed, and the own account. */
+const FROM_OUTSIDE = ['/vendor/jobs', `/vendor/jobs/${RETURNED.id}`, `/vendor/jobs/${OTHER_OFFER.id}`, '/profile', '/profile/security', '/profile/data'];
+
 const visitor = () => server().on({ 'GET /me': problem(401, 'auth.required') });
 
 for (const path of [...PUBLIC, ...PRIVATE]) {
@@ -139,6 +145,20 @@ for (const path of [...PUBLIC, ...PRIVATE]) {
     await expectGoodScreen(page);
   });
 }
+
+for (const path of FROM_OUTSIDE) {
+  test(`${path} of a vendor is accessible and fits on a narrow screen with large text`, async ({ page }) => {
+    await open(page, path, onPortal(server(), PUMP_CARE, [RETURNED]));
+    await expectGoodScreen(page);
+  });
+}
+
+test('a work with an outside job is accessible and fits on a narrow screen with large text', async ({ page }) => {
+  const jobs = [{ ...COMPLETED, id: OTHER_OFFER.id }, SUBMITTED];
+  await open(page, `/work-orders/${PUMP_CHECK.id}`, server().on({ [`GET ${JOBS_OF_WORK}`]: () => jobs }));
+  await expect(page.getByRole('button', { name: 'Approve the service' })).toBeVisible();
+  await expectGoodScreen(page);
+});
 
 test('/trial with a running trial and samples is accessible and fits on a narrow screen with large text', async ({ page }) => {
   await open(page, '/trial', server().on(RUNNING_TRIAL));
