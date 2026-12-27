@@ -17,6 +17,7 @@ import { placeName } from '../assets/assets';
 import { useAmounts } from '../reports/useAmounts';
 import { MoveDialog } from './MoveDialog';
 import { RemainingTime } from './RemainingTime';
+import { useStatusName } from './useStatusName';
 import { useWorkOrders, type WorkFilter } from './workFilter';
 import { STAGES, STATUS_COLORS, workOrderAddress, type WorkOrderItem, type WorkStage } from './workOrders';
 
@@ -28,6 +29,7 @@ function WorkCard({ item, onMove, moveButton }: {
   item: WorkOrderItem; onMove: (item: WorkOrderItem) => void; moveButton: RefObject<HTMLButtonElement | null> | undefined;
 }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { lasting } = useAmounts();
   const { title, number, status, priority, place, asset, assigneeName, queueName, createdByName, estimateMinutes, remainingMinutes } = item;
   const facts = [
@@ -46,7 +48,7 @@ function WorkCard({ item, onMove, moveButton }: {
           <Text type="supporting" color="secondary">{number}</Text>
         </VStack>
         <HStack gap={2} wrap="wrap" vAlign="center">
-          <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
+          <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
           <RemainingTime minutes={remainingMinutes} />
         </HStack>
         <VStack gap={0}>

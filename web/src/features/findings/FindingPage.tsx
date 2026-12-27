@@ -23,6 +23,7 @@ import { assetAddress, assetEntry, placeName, useOrgId } from '../assets/assets'
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { detailOf, measuredValue, type MeasuredUnit } from '../fieldRules/fieldRules';
 import { inspectionAddress } from '../inspections/inspections';
+import { useStatusName } from '../workOrders/useStatusName';
 import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
 import { AssignFindingDialog } from './AssignFindingDialog';
 import { CorrectDialog } from './CorrectDialog';
@@ -71,10 +72,11 @@ function Corrections({ finding: { corrections, verifications } }: { finding: Fin
 /** Work of the finding. Whoever may not open it reads only its number, its state and its team. */
 function RelatedWork({ work: { number, status, teamName, details } }: { work: FindingWork }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   return (
     <VStack gap={1}>
       {details ? <Link href={workOrderAddress(details.workOrderId)}>{`${number} ${details.title}`}</Link> : <Text>{number}</Text>}
-      <HStack><Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} /></HStack>
+      <HStack><Badge variant={STATUS_COLORS[status]} label={statusName(status)} /></HStack>
       {!details && teamName && <Text>{`${t('approvals.team')}: ${teamName}`}</Text>}
     </VStack>
   );

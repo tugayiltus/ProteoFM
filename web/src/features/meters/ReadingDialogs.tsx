@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
+import { useStatusName } from '../workOrders/useStatusName';
 import { NumberField, TimeField } from './MeterInputs';
 import { openWorkOf, useMeterChanges, type MeterDetails, type MeterLine } from './meters';
 import { useAmounts } from './useAmounts';
@@ -17,6 +18,7 @@ interface Props { meter: MeterDetails; onClose: () => void }
 /** Writes down what a meter shows. A reading that comes late keeps its own time. */
 export function RecordDialog({ meter: { meter, ...details }, onClose }: Props) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const formId = useId();
   const amount = useAmounts();
   const fields = useMeterFields();
@@ -66,7 +68,7 @@ export function RecordDialog({ meter: { meter, ...details }, onClose }: Props) {
               label={t('meters.duringWork')}
               description={t('meters.duringWorkHelp')}
               placeholder={t('meters.withoutWork')}
-              options={work.map(({ id, number, status }) => ({ value: id, label: `${number} · ${t(`workStatus.${status}`)}` }))}
+              options={work.map(({ id, number, status }) => ({ value: id, label: `${number} · ${statusName(status)}` }))}
               value={form.values.workOrderId || null}
               onChange={(value) => form.set('workOrderId', value ?? '')}
               hasClear

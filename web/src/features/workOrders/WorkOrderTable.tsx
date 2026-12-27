@@ -10,6 +10,7 @@ import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { useAmounts } from '../reports/useAmounts';
 import { RemainingTime } from './RemainingTime';
+import { useStatusName } from './useStatusName';
 import { STATUS_COLORS, workOrderAddress, type WorkOrderItem } from './workOrders';
 
 type Row = WorkOrderItem & Record<string, unknown>;
@@ -23,6 +24,7 @@ export function WorkOrderTable({ label, items, plugins }: {
   label: string; items: WorkOrderItem[]; plugins?: Record<string, TablePlugin<Row>>;
 }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { dateTimeIn } = useDates();
   const { lasting } = useAmounts();
   return (
@@ -44,7 +46,7 @@ export function WorkOrderTable({ label, items, plugins }: {
         },
         {
           key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ status: state }) => <Badge variant={STATUS_COLORS[state]} label={t(`workStatus.${state}`)} />,
+          renderCell: ({ status: state }) => <Badge variant={STATUS_COLORS[state]} label={statusName(state)} />,
         },
         {
           key: 'priority', header: t('requestCategories.priority'), width: proportional(1, { minWidth: CELL_WIDTH }),

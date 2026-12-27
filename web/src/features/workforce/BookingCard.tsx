@@ -7,6 +7,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
 import { timeAt } from '../maintenance/maintenance';
+import { useStatusName } from '../workOrders/useStatusName';
 import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
 import { isOpen } from './booking';
 import type { CapacityBooking, PersonCapacity } from './schedule';
@@ -17,6 +18,7 @@ export function BookingCard({ booking, person, timeZone, actions, hasPerson = fa
   booking: CapacityBooking; person: PersonCapacity; timeZone: string; actions: ScheduleActions; hasPerson?: boolean; hasDay?: boolean;
 }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { startsAt, endsAt, isAutomatic } = booking;
   const { dateTimeIn } = useDates();
   const time = t('workforce.fromTo', { from: hasDay ? dateTimeIn(timeZone, startsAt) : timeAt(startsAt, timeZone), to: timeAt(endsAt, timeZone) });
@@ -55,7 +57,7 @@ export function BookingCard({ booking, person, timeZone, actions, hasPerson = fa
         <Link href={workOrderAddress(work.id)}>{work.title}</Link>
         {hasPerson && <Text>{person.name}</Text>}
         <HStack gap={1} wrap="wrap">
-          <Badge variant={STATUS_COLORS[work.status]} label={t(`workStatus.${work.status}`)} />
+          <Badge variant={STATUS_COLORS[work.status]} label={statusName(work.status)} />
           {isAutomatic && <Badge label={t('schedule.automatic')} />}
         </HStack>
       </VStack>

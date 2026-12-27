@@ -8,6 +8,7 @@ import { useFirstDay } from '../../shell/usePreferences';
 import { weekFrom, weeksOfMonth } from '../maintenance/days';
 import { timeAt } from '../maintenance/maintenance';
 import { useDayNames } from '../maintenance/useDayNames';
+import { useStatusName } from '../workOrders/useStatusName';
 import { WORK_STATUSES } from '../workOrders/workOrders';
 import { BookingCard } from './BookingCard';
 import { DayLoad } from './DayLoad';
@@ -146,6 +147,7 @@ export function MonthBoard({ day: from, dayLink, ...props }: Props & { dayLink: 
 /** The same work by its state. Its menu moves it to another person or time; no move changes the state. */
 export function StatusBoard({ people, timeZone, actions }: Omit<Props, 'day'>) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const all = people.flatMap((person) => person.bookings.map((booking) => ({ booking, person })))
     .sort((one, other) => byStart(one.booking, other.booking));
   const states = WORK_STATUSES.filter((status) => all.some(({ booking }) => booking.work?.status === status));
@@ -161,7 +163,7 @@ export function StatusBoard({ people, timeZone, actions }: Omit<Props, 'day'>) {
       dividers="grid"
       verticalAlign="top"
       columns={states.map((status) => ({
-        key: status, header: t(`workStatus.${status}`), width: proportional(1, { minWidth: PERSON_WIDTH }),
+        key: status, header: statusName(status), width: proportional(1, { minWidth: PERSON_WIDTH }),
         renderCell: () => (
           <VStack gap={2}>
             {all.filter(({ booking }) => booking.work?.status === status).map(({ booking, person }) => (

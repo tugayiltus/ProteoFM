@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { assetEntry, placeName } from '../assets/assets';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
+import { useStatusName } from '../workOrders/useStatusName';
 import { useWorkOrder } from '../workOrders/workOrders';
 import { ApprovalSteps } from './ApprovalSteps';
 import { Photos } from './Photos';
@@ -28,6 +29,7 @@ function SentForm({ id }: { id: string }) {
 /** Everything about a request that a decision needs. */
 export function RequestFacts({ item }: { item: ApprovalItem }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   return (
     <>
       <Text>{item.description}</Text>
@@ -53,7 +55,7 @@ export function RequestFacts({ item }: { item: ApprovalItem }) {
       {item.similar.length > 0 && (
         <List header={<Text weight="semibold">{t('approvals.similar')}</Text>} aria-label={t('approvals.similar')} density="compact">
           {item.similar.map(({ id, number, title, status }) => (
-            <ListItem key={id} label={title} description={`${number} · ${t(`workStatus.${status}`)}`} />
+            <ListItem key={id} label={title} description={`${number} · ${statusName(status)}`} />
           ))}
         </List>
       )}
