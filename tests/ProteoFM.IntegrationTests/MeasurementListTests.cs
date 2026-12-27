@@ -79,9 +79,9 @@ public sealed class MeasurementListTests(DatabaseFixture database) : Measurement
         var start = Now;
         await Organization.ExecuteAsync(
             "INSERT INTO org.measurement_limits SELECT copy.* FROM org.measurement_limits source "
-            + "CROSS JOIN generate_series(1, $2) number CROSS JOIN LATERAL jsonb_populate_record(source, jsonb_build_object("
-            + "'id', gen_random_uuid(), 'number', source.number + number, "
-            + "'valid_from', source.valid_from + number * interval '1 minute')) copy WHERE source.meter_id = $1",
+            + "CROSS JOIN generate_series(1, $2) AS step CROSS JOIN LATERAL jsonb_populate_record(source, jsonb_build_object("
+            + "'id', gen_random_uuid(), 'number', source.number + step, "
+            + "'valid_from', source.valid_from + step * interval '1 minute')) copy WHERE source.meter_id = $1",
             measurement, Copies);
         await GoToAsync(start.AddMinutes(Copies + 60));
         await MeasureAsync(measurement, 230, start.AddSeconds(90));
