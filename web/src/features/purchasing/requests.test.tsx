@@ -186,7 +186,7 @@ test('whoever approves adds a queue with its categories and purchasers', async (
   await press(app, 'Add a queue');
   await chooseEntry(app.user, inDialog().getByRole('button', { name: /^Site/ }), SITE.name);
   await app.user.type(inDialog().getByRole('textbox', { name: /^Name/ }), 'Plumbing');
-  const members = inDialog().getByRole('combobox', { name: /^Purchasers/ });
+  const members = inDialog().getByRole('button', { name: /^Purchasers/ });
   await app.user.click(members);
   const list = listOf(members);
   await app.user.click(await list.findByRole('option', { name: ADA.displayName, hidden: true }));
