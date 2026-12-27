@@ -194,6 +194,26 @@ public sealed class StockProposalTests(DatabaseFixture database, MailFixture mai
         Assert.Equal((3m, 0m), await StockAsync(part, shelf));
     }
 
+    /// <summary>U18: an accepted proposal asks for a purchase and orders nothing. The open request counts, so nothing doubles.</summary>
+    [Fact]
+    public async Task AnAcceptedProposalAsksForAPurchaseAndOrdersNothing()
+    {
+        await ReceiveAsync(part, shelf, 3);
+        Assert.Equal(1, await SweepAsync(ordered: null));
+        Assert.Empty(ItemsOf(await Admin.ReadAsync("purchase-requests")));
+
+        var id = Assert.Single(await ProposalsAsync()).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.OK, (await AcceptAsync(keeper.Client, id, version: 1)).Status);
+
+        var request = Assert.Single(ItemsOf(await Admin.ReadAsync("purchase-requests")));
+        Assert.Equal(("Open", 17m), (TextOf(request, "state"), NumberOf(request, "quantity")));
+        Assert.True(request.GetProperty("isFromStock").GetBoolean());
+        Assert.Empty(ItemsOf(await Admin.ReadAsync("purchase-orders")));
+        await RepeatAsync();
+        await SweepAsync(ordered: null);
+        Assert.Empty(ItemsOf(await Admin.ReadAsync("stock/proposals?state=Open")));
+    }
+
     [Fact]
     public async Task AProposalIsDismissedForAReasonAndCanComeBack()
     {
@@ -283,7 +303,7 @@ public sealed class StockProposalTests(DatabaseFixture database, MailFixture mai
     private static async Task<IReadOnlyList<string?>> KindsAsync(Person person) =>
         [.. ItemsOf(await person.Client.ReadAsync("notifications")).Select(row => TextOf(row, "kind"))];
 
-    private async Task<int> SweepAsync(decimal ordered = 0)
+    private async Task<int> SweepAsync(decimal? ordered = 0)
     {
         await using var worker = CreateWorker(ordered);
         using var logs = new LogRecorder();
@@ -301,19 +321,27 @@ public sealed class StockProposalTests(DatabaseFixture database, MailFixture mai
         }
     }
 
-    private ServiceProvider CreateWorker(decimal ordered) => new ServiceCollection()
-        .AddSingleton<IConfiguration>(new ConfigurationBuilder()
-            .AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(mail.Settings).Build())
-        .AddLogging()
-        .AddSingleton<TimeProvider>(Api.Clock)
-        .AddProteoModules()
-        .AddFileStorage()
-        .AddOutboxProcessing()
-        .AddDueSweep()
-        .AddScoped<IOpenOrders>(_ => new Ordered(ordered))
-        .BuildServiceProvider(validateScopes: true);
+    /// <param name="ordered">What is on order. Null takes the purchases as they are.</param>
+    private ServiceProvider CreateWorker(decimal? ordered)
+    {
+        var services = new ServiceCollection()
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder()
+                .AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(mail.Settings).Build())
+            .AddLogging()
+            .AddSingleton<TimeProvider>(Api.Clock)
+            .AddProteoModules()
+            .AddFileStorage()
+            .AddOutboxProcessing()
+            .AddDueSweep();
+        if (ordered is { } quantity)
+        {
+            services.AddScoped<IOpenOrders>(_ => new Ordered(quantity));
+        }
 
-    /// <summary>Stands for the purchase orders, which are not there yet.</summary>
+        return services.BuildServiceProvider(validateScopes: true);
+    }
+
+    /// <summary>Stands for the purchases in a test that is only about the comparison.</summary>
     private sealed class Ordered(decimal quantity) : IOpenOrders
     {
         public Task<decimal> QuantityAsync(Guid partId, Guid warehouseId, CancellationToken cancellationToken) =>
