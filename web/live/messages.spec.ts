@@ -1,6 +1,6 @@
 import { expect, type Browser } from '@playwright/test';
 import { CHECKED, picture, sessionFile, test } from './installation';
-import { choose, join, made } from './people';
+import { join, made } from './people';
 
 const TEXT = 'The lift is stuck between two floors.';
 const ANSWER = 'I am on my way.';
@@ -89,8 +89,13 @@ test('two people write to each other, and nothing stays on the screen of somebod
   for (const person of [mia, noah]) {
     await person.goto('/messages');
     await person.getByRole('button', { name: 'New conversation' }).click();
-    await choose(person, /^Department/, 'Lifts');
-    await person.getByRole('dialog', { name: 'New conversation' }).getByRole('button', { name: 'Open the conversation' }).click();
+    const choice = person.getByRole('dialog', { name: 'New conversation' });
+    // This list has no search, so it is a button and takes no text.
+    const field = choice.getByRole('combobox', { name: /^Department/ });
+    await field.click();
+    await person.getByRole('option', { name: 'Lifts' }).click();
+    await expect(field).toHaveText(/Lifts/);
+    await choice.getByRole('button', { name: 'Open the conversation' }).click();
     await expect(person.getByRole('heading', { level: 1, name: 'Lifts' })).toBeVisible();
   }
   await mia.getByRole('textbox', { name: 'Message' }).fill(MISSED);
