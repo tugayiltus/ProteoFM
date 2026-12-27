@@ -20,6 +20,9 @@ public sealed class EnvironmentService(
     /// <summary>The longest period has 365 months.</summary>
     private const int LongestPeriodYears = 31;
 
+    /// <summary>How far ahead a document can end. The sweep calculates with the days around its end.</summary>
+    private const int LongestDocumentYears = 100;
+
     public Task<EnvironmentObligationDetails> CreateAsync(
         ActiveSession active, NewEnvironmentObligation request, WriteKey? key, string collection,
         CancellationToken cancellationToken)
@@ -206,7 +209,8 @@ public sealed class EnvironmentService(
             await idempotency.EnterAsync(key, token);
             var (row, grants) = await HoldAsync(active, id, token);
             var now = clock.GetUtcNow();
-            if (request.ValidUntil < (await context.FindZoneAsync(row.FacilityId, token)).DayOf(now))
+            var today = (await context.FindZoneAsync(row.FacilityId, token)).DayOf(now);
+            if (request.ValidUntil < today || request.ValidUntil > today.AddYears(LongestDocumentYears))
             {
                 throw FieldChecks.NotSupported("validUntil");
             }

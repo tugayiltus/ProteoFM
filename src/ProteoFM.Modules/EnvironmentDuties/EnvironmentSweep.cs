@@ -31,14 +31,23 @@ public sealed partial class EnvironmentSweep(
             .Select(row => new DueRecord(row.TenantId, row.Id)).ToListAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Saves the late periods first and on their own. A fault with a document then takes no case away. It is logged, and
+    /// the obligation stays due, so the next run tries its documents again.
+    /// </summary>
     /// <returns>False when another worker or a person was faster.</returns>
-    private async Task<bool> LookAsync(DueRecord due, CancellationToken cancellationToken)
+    private async Task<bool> LookAsync(DueRecord due, CancellationToken cancellationToken) =>
+        await HoldAsync(due, OpenLateAsync, cancellationToken)
+        && await HoldAsync(due, LookAtDocumentsAsync, cancellationToken);
+
+    /// <summary>Does one step in a transaction of its own, while nobody else changes the obligation.</summary>
+    private async Task<bool> HoldAsync(
+        DueRecord due, Func<IServiceProvider, EnvironmentObligation, DateTimeOffset, CancellationToken, Task> step,
+        CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var context = services.GetRequiredService<ProteoDbContext>();
-        var cases = services.GetRequiredService<EnvironmentCases>();
-        var notifier = services.GetRequiredService<Notifier>();
         var now = clock.GetUtcNow();
         return await services.GetRequiredService<ITenantSession>().ExecuteAsync(
             new TenantScope(due.TenantId, null),
@@ -52,13 +61,7 @@ public sealed partial class EnvironmentSweep(
                     return false;
                 }
 
-                var zone = await context.FindZoneAsync(row.FacilityId, token);
-                await OpenLateAsync(context, cases, row, zone, now, token);
-                await LookAtDocumentsAsync(context, cases, notifier, row, zone, now, token);
-                await context.SaveChangesAsync(token);
-
-                // The version stays, so a change that somebody has open can still be saved.
-                await context.ScheduleLookAsync(row, token);
+                await step(services, row, now, token);
                 await context.SaveChangesAsync(token);
                 return true;
             },
@@ -66,9 +69,12 @@ public sealed partial class EnvironmentSweep(
     }
 
     private static async Task OpenLateAsync(
-        ProteoDbContext context, EnvironmentCases cases, EnvironmentObligation obligation, TimeZoneInfo zone,
-        DateTimeOffset now, CancellationToken cancellationToken)
+        IServiceProvider services, EnvironmentObligation obligation, DateTimeOffset now,
+        CancellationToken cancellationToken)
     {
+        var context = services.GetRequiredService<ProteoDbContext>();
+        var cases = services.GetRequiredService<EnvironmentCases>();
+        var zone = await context.FindZoneAsync(obligation.FacilityId, cancellationToken);
         var known = await context.EnvironmentPeriods.Where(row => row.ObligationId == obligation.Id)
             .Select(row => new
             {
@@ -90,9 +96,13 @@ public sealed partial class EnvironmentSweep(
     }
 
     private static async Task LookAtDocumentsAsync(
-        ProteoDbContext context, EnvironmentCases cases, Notifier notifier, EnvironmentObligation obligation,
-        TimeZoneInfo zone, DateTimeOffset now, CancellationToken cancellationToken)
+        IServiceProvider services, EnvironmentObligation obligation, DateTimeOffset now,
+        CancellationToken cancellationToken)
     {
+        var context = services.GetRequiredService<ProteoDbContext>();
+        var cases = services.GetRequiredService<EnvironmentCases>();
+        var notifier = services.GetRequiredService<Notifier>();
+        var zone = await context.FindZoneAsync(obligation.FacilityId, cancellationToken);
         foreach (var document in await context.FindOpenDocumentsAsync(obligation, cancellationToken))
         {
             var last = document.ValidUntil!.Value;
@@ -109,6 +119,10 @@ public sealed partial class EnvironmentSweep(
                     users.Select(user => new NotificationTarget(user, NotificationKind.EnvironmentDocumentEnding)));
             }
         }
+
+        // It reads the stored rows. The version stays, so a change that somebody has open can still be saved.
+        await context.SaveChangesAsync(cancellationToken);
+        await context.ScheduleLookAsync(obligation, cancellationToken);
     }
 
     [LoggerMessage(LogLevel.Error, "Environment obligation {Id} could not be looked at: {Error}\n{StackTrace}")]
