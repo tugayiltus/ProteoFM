@@ -2839,7 +2839,7 @@
     "notThere": "Bu iş şu an “{{column}}” sütununa geçemez. Şu adımlar olur:",
     "moveStep": "{{column}}: {{step}}",
     "cannotAssign": "Bu işi şu an atayamazsınız.",
-    "assignOne": "Ata: {{title}}",
+    "assignOne": "İşi ata: {{title}}",
     "columnsBy": "Sütunlar",
     "groups": {
       "state": "Duruma göre",

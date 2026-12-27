@@ -2839,7 +2839,7 @@
     "notThere": "Diese Arbeit kann jetzt nicht nach „{{column}}“. Diese Schritte sind möglich:",
     "moveStep": "{{column}}: {{step}}",
     "cannotAssign": "Sie können diese Arbeit jetzt nicht zuweisen.",
-    "assignOne": "Zuweisen: {{title}}",
+    "assignOne": "Arbeit zuweisen: {{title}}",
     "columnsBy": "Spalten",
     "groups": {
       "state": "Nach Status",
