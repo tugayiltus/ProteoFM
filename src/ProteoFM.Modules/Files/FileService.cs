@@ -8,6 +8,7 @@ using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Workforce;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Files;
@@ -355,6 +356,8 @@ public sealed class FileService(
                     found, AccessRules.ScopeOf(grants, Permission.ViewLocations) ?? throw Forbidden(), token),
                 { Purpose: FilePurpose.Procedure } => await CheckProcedureAsync(found, grants, active.UserId, token),
                 { Purpose: FilePurpose.Inspection } => await CheckInspectionAsync(found, grants, active.UserId, token),
+                { Purpose: FilePurpose.Qualification } => await CheckQualificationAsync(
+                    found, grants, active.UserId, token),
                 _ => await FindOfAssetAsync(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token),
             };
@@ -400,9 +403,10 @@ public sealed class FileService(
                 events.Audit(
                     "location.file_deleted", LocationReader.Subject, PlaceOf(file), active.UserId, new { fileId = id });
             }
-            else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection)
+            else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection
+                or FilePurpose.Qualification)
             {
-                // It belongs to what the planner decides about, or goes only through the procedure that has it.
+                // It belongs to what the planner decides about, or goes only through the record that has it.
                 throw NotFound();
             }
             else if (file.Purpose == FilePurpose.Answer)
@@ -520,7 +524,7 @@ public sealed class FileService(
             : FileKinds.IsImage(claimed)
                 || (claimed == FileKinds.Pdf
                     && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Location or FilePurpose.Procedure
-                        or FilePurpose.Inspection)
+                        or FilePurpose.Inspection or FilePurpose.Qualification)
                 || (claimed == FileKinds.Video && purpose == FilePurpose.Procedure);
         return fits ? claimed : throw WrongType();
     }
@@ -650,6 +654,24 @@ public sealed class FileService(
         return isThumbnail
             ? new FileContent(content, ImageProtocol.PreviewType, $"{file.Id}.webp")
             : new FileContent(content, file.ContentType, file.Name);
+    }
+
+    /// <summary>The person sees the own document, and so does everybody who plans the work of the person.</summary>
+    private async Task<StoredFile> CheckQualificationAsync(
+        StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+    {
+        var people = context.Memberships.Where(member => member.UserId == userId);
+        if (AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is { } scope)
+        {
+            var planned = WorkforceService.TechniciansIn(context, scope);
+            people = context.Memberships.Where(
+                member => member.UserId == userId || planned.Any(one => one.Id == member.Id));
+        }
+
+        return await context.Qualifications.AnyAsync(
+            row => row.FileId == file.Id && people.Any(member => member.Id == row.MembershipId), cancellationToken)
+            ? file
+            : throw NotFound();
     }
 
     private async Task<StoredFile> FindOfAssetAsync(AccessScope scope, Guid id, CancellationToken cancellationToken)

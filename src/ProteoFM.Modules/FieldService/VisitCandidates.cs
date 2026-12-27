@@ -14,13 +14,15 @@ namespace ProteoFM.Modules.FieldService;
 /// the position is too old.
 /// </param>
 /// <param name="PositionAgeMinutes">How old the position behind the distance is.</param>
+/// <param name="PositionSource">The step of a visit at which the person sent the position.</param>
+/// <param name="PositionAt">When the position was measured.</param>
 public sealed record VisitCandidate(
     Guid MembershipId, string Name, DateTimeOffset EarliestStart, int BookedMinutes, double? DistanceKilometers,
-    int? PositionAgeMinutes);
+    int? PositionAgeMinutes, VisitStep? PositionSource, DateTimeOffset? PositionAt);
 
 /// <summary>
-/// Proposes people for a visit: the skills and the free time decide, the distance only sorts people who are free at the
-/// same time. Nobody is left out because they did not allow a position (ADR-0056).
+/// Proposes people for a visit: the zone, the skills with their qualifications and the free time decide. The distance only
+/// sorts people who are free at the same time. Nobody is left out because they did not allow a position (ADR-0056).
 /// </summary>
 public sealed class VisitCandidates(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader works, AssignmentAssistant assistant,
@@ -46,8 +48,7 @@ public sealed class VisitCandidates(
             }
 
             var view = await assistant.ReadCandidatesAsync(work, length, [], token);
-            var able = view.People.Where(row => row is { DoesWorkType: true, HasSkills: true, EarliestStart: not null })
-                .ToList();
+            var able = view.People.Where(row => row.IsSuitable).ToList();
             var ids = able.ConvertAll(row => row.MembershipId);
             var names = (await people.ReadAsync(ids, token)).ToDictionary(row => row.Id, row => row.Name);
             var place = await context.ServiceCalls.Where(row => row.WorkOrderId == work.Id)
@@ -61,7 +62,8 @@ public sealed class VisitCandidates(
                 var position = positions.GetValueOrDefault(row.MembershipId);
                 return new VisitCandidate(
                     row.MembershipId, names[row.MembershipId], row.EarliestStart!.Value, row.BookedMinutes,
-                    position is null ? null : point!.KilometersTo(position.Point), position?.AgeMinutes);
+                    position is null ? null : point!.KilometersTo(position.Point), position?.AgeMinutes,
+                    position?.Step, position?.MeasuredAt);
             })
                 .OrderBy(row => row.EarliestStart).ThenBy(row => row.DistanceKilometers ?? double.MaxValue)
                 .ThenBy(row => row.BookedMinutes).ThenBy(row => row.MembershipId)];

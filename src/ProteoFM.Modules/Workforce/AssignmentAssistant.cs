@@ -22,7 +22,7 @@ internal sealed record CandidateView(
 
 /// <summary>Finds a person for work by the fixed rules of ADR-0052. It only reads.</summary>
 public sealed class AssignmentAssistant(
-    ProteoDbContext context, AssignmentRules assignments, BookingRules rules, PersonTimeReader times,
+    ProteoDbContext context, AssignmentRules assignments, PersonTimeReader times, PersonRulesReader persons,
     TimeProvider clock)
 {
     private const int DaysAhead = 14;
@@ -54,11 +54,6 @@ public sealed class AssignmentAssistant(
         WorkOrder work, int minutes, IReadOnlyCollection<PlannedSlot> planned, CancellationToken cancellationToken)
     {
         var people = await CandidatesFor(work).Select(member => member.Id).ToListAsync(cancellationToken);
-        var profiles = await context.WorkforceProfiles.AsNoTracking()
-            .Where(row => people.Contains(row.MembershipId))
-            .ToDictionaryAsync(row => row.MembershipId, cancellationToken);
-        var skills = await rules.SkillsForAsync([work.WorkTypeId], cancellationToken);
-
         var now = NextMinute(clock.GetUtcNow());
         var zone = await times.ZoneOfAsync(work.FacilityId, cancellationToken);
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
@@ -71,16 +66,30 @@ public sealed class AssignmentAssistant(
             found[slot.MembershipId] = found[slot.MembershipId].With(slot.Time);
         }
 
-        return new CandidateView(now, found, [.. people.Select(id => new Candidate(
-            id,
-            BookingRules.DoesWorkType(profiles.GetValueOrDefault(id), work.WorkTypeId),
-            BookingRules.HasSkills(profiles.GetValueOrDefault(id), skills),
-            ShiftTimes.FirstStart(found[id].Shifts.SelectMany(found[id].FreeIn), minutes, now),
-            found[id].Bookings.Sum(row => row.Time.MinutesIn(view))))]);
+        var rules = await persons.ReadAsync(work.FacilityId, people, [work.LocationId], zone, cancellationToken);
+        // Wide enough for the night shifts at both ends.
+        var period = new TimeSlot(now.AddDays(-1), now.AddDays(DaysAhead + 1));
+        return new CandidateView(now, found, [.. people.Select(id =>
+        {
+            var time = found[id];
+            var gaps = rules.GapsOf(id, work.WorkTypeId, period);
+            var start = StartOf(time, gaps, minutes, now);
+            return new Candidate(
+                id, rules.DoesWorkType(id, work.WorkTypeId), rules.HasSkills(id, work.WorkTypeId), start,
+                time.Bookings.Sum(row => row.Time.MinutesIn(view)))
+            {
+                ServesZone = rules.Serves(id, work.LocationId),
+                IsQualified = start is not null || gaps.Count == 0 || StartOf(time, [], minutes, now) is null,
+            };
+        })]);
     }
 
+    private static DateTimeOffset? StartOf(
+        PersonTime time, IReadOnlyList<TimeSlot> closed, int minutes, DateTimeOffset now) =>
+        ShiftTimes.FirstStart(time.Shifts.SelectMany(shift => time.FreeIn(shift, closed)), minutes, now);
+
     /// <summary>Who may do the work by right. Work in a queue goes only to people of that queue.</summary>
-    private IQueryable<Membership> CandidatesFor(WorkOrder work)
+    internal IQueryable<Membership> CandidatesFor(WorkOrder work)
     {
         var people = assignments.TechniciansFor(work);
         if (work.TeamId is { } teamId)

@@ -20,7 +20,11 @@ public sealed record CapacityBooking(
     int Version, CapacityWork? Work);
 
 public sealed record CapacityWork(
-    Guid Id, string Number, string Title, WorkOrderStatus Status, WorkPriority Priority, Guid FacilityId, int Version);
+    Guid Id, string Number, string Title, WorkOrderStatus Status, WorkPriority Priority, Guid FacilityId, int Version)
+{
+    internal static CapacityWork Of(WorkOrder work) => new(
+        work.Id, work.Number, work.Title, work.Status, work.Priority, work.FacilityId, work.Version);
+}
 
 /// <param name="Shifts">The shifts that start on one of the days.</param>
 public sealed record PersonCapacity(
@@ -187,9 +191,6 @@ public sealed class ScheduleReader(
             .ToDictionaryAsync(row => row.Id, cancellationToken);
         return rows.ToLookup(row => row.MembershipId, row => new CapacityBooking(
             row.Id, row.StartsAt, row.EndsAt, row.ShiftId, row.ShiftOn, row.IsAutomatic, row.Version,
-            works.GetValueOrDefault(row.WorkOrderId) is { } work
-                ? new CapacityWork(
-                    work.Id, work.Number, work.Title, work.Status, work.Priority, work.FacilityId, work.Version)
-                : null));
+            works.GetValueOrDefault(row.WorkOrderId) is { } work ? CapacityWork.Of(work) : null));
     }
 }

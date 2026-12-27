@@ -123,7 +123,11 @@ public sealed class PersonalDataClearing(
             .ExecuteDeleteAsync(cancellationToken);
         // When somebody works, is away and what they can do says nothing any more. The bookings stay with the work.
         await context.ShiftMembers.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
+        await context.ServiceZoneMembers.Where(row => row.MembershipId == member.Id)
+            .ExecuteDeleteAsync(cancellationToken);
+        await context.LeaveRequests.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
         await context.Absences.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
+        await ClearQualificationsAsync(member.Id, cancellationToken);
         await context.WorkforceProfiles.Where(row => row.MembershipId == member.Id)
             .ExecuteDeleteAsync(cancellationToken);
         await visitCloser.CloseClearedAsync(member.Id, actorId, cancellationToken);
@@ -139,6 +143,18 @@ public sealed class PersonalDataClearing(
             events,
             await context.UnusedAnswerFilesOf(member.UserId).Select(row => row.Id).ToArrayAsync(cancellationToken),
             cancellationToken);
+    }
+
+    /// <summary>The caller saves, so the documents go together with the records that name them.</summary>
+    private async Task ClearQualificationsAsync(Guid membershipId, CancellationToken cancellationToken)
+    {
+        var rows = await context.Qualifications.Where(row => row.MembershipId == membershipId)
+            .ToListAsync(cancellationToken);
+        var fileIds = rows.ConvertAll(row => row.FileId);
+        var files = await context.Files.Where(row => fileIds.Contains(row.Id)).ToListAsync(cancellationToken);
+        context.RemoveRange(rows);
+        context.RemoveRange(files);
+        files.ForEach(events.PublishRemoval);
     }
 
     /// <summary>

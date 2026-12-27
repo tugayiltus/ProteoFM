@@ -22,6 +22,9 @@ public enum FilePurpose
     /// one of <see cref="Request"/>.
     /// </summary>
     Answer,
+
+    /// <summary>Proves the skill of a person. Which one stands in <see cref="Workforce.Qualification"/>.</summary>
+    Qualification,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>
