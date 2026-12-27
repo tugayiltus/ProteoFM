@@ -23,6 +23,7 @@ import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { FieldConditions } from '../fieldRules/FieldConditions';
 import { WorkFindings } from '../findings/WorkFindings';
 import { WorkInspection } from '../inspections/WorkInspection';
+import { WorkParts } from '../parts/WorkParts';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { ApprovalSteps } from '../requests/ApprovalSteps';
 import { Photos } from '../requests/Photos';
@@ -161,6 +162,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <WorkInspection workOrder={workOrder} />
       <WorkProgress workOrder={workOrder} />
       <DependentWork workOrder={workOrder} />
+      <WorkParts workOrder={workOrder} />
       <WorkFindings workOrder={workOrder} />
       <Comments workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
