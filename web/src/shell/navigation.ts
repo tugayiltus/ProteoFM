@@ -1,4 +1,5 @@
 import {
+  AdjustmentsHorizontalIcon,
   ArrowPathIcon,
   ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
@@ -119,6 +120,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
+    groups[0]?.items.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
