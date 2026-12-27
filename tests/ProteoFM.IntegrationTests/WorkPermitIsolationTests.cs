@@ -7,9 +7,10 @@ namespace ProteoFM.IntegrationTests;
 public sealed class WorkPermitIsolationTests(DatabaseFixture database) : IAsyncLifetime
 {
     private const string Copy =
-        "INSERT INTO org.work_permits (tenant_id, id, work_order_id, permit_type_id, type_version_id, state, valid_from, "
-        + "valid_until, applicant_id, created_at, version) SELECT tenant_id, gen_random_uuid(), work_order_id, "
-        + "permit_type_id, type_version_id, 'Draft', valid_from, valid_until, applicant_id, now(), 1 FROM org.work_permits";
+        "INSERT INTO org.work_permits (tenant_id, id, work_order_id, permit_type_id, type_version_id, state, "
+        + "scope_work_type_id, valid_from, valid_until, applicant_id, decided_by, created_at, version) "
+        + "SELECT tenant_id, gen_random_uuid(), work_order_id, permit_type_id, type_version_id, 'Draft', "
+        + "scope_work_type_id, valid_from, valid_until, applicant_id, NULL::uuid, now(), 1 FROM org.work_permits";
 
     private TestOrganization own = null!;
     private TestOrganization other = null!;
@@ -55,9 +56,9 @@ public sealed class WorkPermitIsolationTests(DatabaseFixture database) : IAsyncL
     public async Task APermitBeginsAsADraft()
     {
         await AssertRefusedAsync(
-            database.ApiConnection,
-            Copy.Replace("applicant_id, created_at, version", "applicant_id, decided_by, created_at, version", StringComparison.Ordinal)
-                .Replace("applicant_id, now(), 1", "applicant_id, decided_by, now(), 1", StringComparison.Ordinal));
+            database.ApiConnection, Copy.Replace("NULL::uuid", "decided_by", StringComparison.Ordinal));
+        await AssertRefusedAsync(
+            database.ApiConnection, Copy.Replace("'Draft'", "'Submitted'", StringComparison.Ordinal));
 
         Assert.Equal(1, await RunAsync(database.ApiConnection, Copy));
     }
@@ -69,6 +70,9 @@ public sealed class WorkPermitIsolationTests(DatabaseFixture database) : IAsyncL
     [InlineData("UPDATE org.work_permits SET decided_by = NULL")]
     [InlineData("UPDATE org.work_permits SET started_at = NULL")]
     [InlineData("UPDATE org.work_permits SET valid_until = valid_from")]
+    [InlineData("UPDATE org.work_permits SET closed_by = applicant_id")]
+    [InlineData("UPDATE org.work_permits SET handed_back_by = decided_by, closed_by = decided_by")]
+    [InlineData("UPDATE org.work_permit_requirements SET lifted_at = now()")]
     public async Task TheDatabaseKeepsTheRulesOfAPermit(string sql) =>
         await AssertStateAsync(PostgresErrorCodes.CheckViolation, sql);
 
@@ -80,6 +84,16 @@ public sealed class WorkPermitIsolationTests(DatabaseFixture database) : IAsyncL
         await AssertStateAsync(
             PostgresErrorCodes.UniqueViolation,
             "UPDATE org.work_permits SET decided_by = gen_random_uuid(), started_at = now(), state = 'Active'");
+    }
+
+    /// <summary>A need of one work order is lifted by somebody. It does not vanish.</summary>
+    [Fact]
+    public async Task TheNeedOfAWorkOrderIsNotDeleted()
+    {
+        Assert.Equal(0, await RunAsync(database.ApiConnection, "DELETE FROM org.work_permit_requirements"));
+        Assert.Equal(1, await RunAsync(
+            database.ApiConnection,
+            "UPDATE org.work_permit_requirements SET lifted_at = now(), lifted_by = created_by, lift_reason = 'No fire.'"));
     }
 
     [Fact]

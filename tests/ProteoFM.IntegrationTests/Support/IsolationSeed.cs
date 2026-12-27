@@ -614,15 +614,18 @@ internal static class IsolationSeed
                 published_at)
             SELECT $1, gen_random_uuid(), id, 1, '{}', {{Person}}, now() FROM permit_type RETURNING id),
         work AS (
-            SELECT id FROM org.work_orders WHERE tenant_id = $1 AND status = 'Postponed' ORDER BY sequence LIMIT 1),
+            SELECT id, work_type_id FROM org.work_orders WHERE tenant_id = $1 AND status = 'Postponed'
+            ORDER BY sequence LIMIT 1),
         requirement AS (
-            INSERT INTO org.work_permit_requirements (tenant_id, id, permit_type_id, work_order_id)
-            SELECT $1, gen_random_uuid(), permit_type.id, work.id FROM permit_type, work),
+            INSERT INTO org.work_permit_requirements (tenant_id, id, permit_type_id, work_order_id, created_by,
+                created_at)
+            SELECT $1, gen_random_uuid(), permit_type.id, work.id, {{Person}}, now() FROM permit_type, work),
         permit AS (
             INSERT INTO org.work_permits (tenant_id, id, work_order_id, permit_type_id, type_version_id, state,
-                valid_from, valid_until, applicant_id, created_at, decided_by, started_at, version)
-            SELECT $1, gen_random_uuid(), work.id, permit_type.id, version.id, 'Active', now(), '2099-01-01Z',
-                gen_random_uuid(), now(), {{Person}}, now(), 1 FROM work, permit_type, version RETURNING id)
+                scope_work_type_id, valid_from, valid_until, applicant_id, created_at, decided_by, started_at, version)
+            SELECT $1, gen_random_uuid(), work.id, permit_type.id, version.id, 'Active',
+                work.work_type_id, now(), '2099-01-01Z', gen_random_uuid(), now(), {{Person}}, now(), 1
+            FROM work, permit_type, version RETURNING id)
         INSERT INTO org.work_permit_crew (tenant_id, permit_id, membership_id) SELECT $1, id, {{Member}} FROM permit
         """,
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the

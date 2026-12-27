@@ -140,6 +140,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.work_order_template_follow_ups.field_id", // Stands inside the definition of a procedure. It is only compared.
         "org.work_orders.created_by", // History.
         "org.work_orders.submitted_by", // History.
+        "org.work_permit_requirements.created_by", // History.
+        "org.work_permit_requirements.lifted_by", // History.
         "org.work_permit_type_versions.published_by", // History.
         "org.work_permits.applicant_id", // History. This person never decides about the permit.
         "org.work_permits.closed_by", // History.
@@ -380,6 +382,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND remind_at IS NOT NULL AND reminded_at IS NULL);
         CREATE POLICY worker_postponed ON org.work_orders FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND status = 'Postponed');
+        CREATE POLICY needs_of_work_stay ON org.work_permit_requirements AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (work_order_id IS NULL);
         CREATE POLICY new_ones_are_drafts ON org.work_permits AS RESTRICTIVE FOR INSERT TO proteofm_api WITH CHECK
             (state = 'Draft' AND reviewed_by IS NULL AND decided_by IS NULL AND started_at IS NULL);
         CREATE POLICY worker_due ON org.work_permits FOR SELECT TO proteofm_worker USING
