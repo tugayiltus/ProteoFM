@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { BOOSTER, SCRAPPED } from '../test/assets';
 import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
+import { CAN_ON_SITE, HIDDEN_VISIT, MY_VISIT } from '../test/fieldService';
 import { FINDING_LIST, PROGRAM } from '../test/findings';
 import { HEATING_PUMP } from '../test/gallery';
 import { GUEST_CODE, TRACKING_KEY } from '../test/guests';
@@ -76,6 +77,9 @@ const PRIVATE = [
   ...['week', 'month', 'list'].map((view) => `/maintenance/calendar?view=${view}&day=2027-01-20`), `/assets/${BOOSTER.id}?tab=maintenance`,
   ...['day', 'week', 'month'].map((view) => `/work-schedule?view=${view}&day=2027-01-20`), '/work-schedule?by=status&day=2027-01-20',
   ...['people', 'shifts', 'skills', 'assignment'].map((tab) => `/workforce?tab=${tab}`),
+  '/field-service', `/field-service?source=Phone&priority=High&site=${SITE.id}&page=2`, '/field-service?tab=day&day=2027-01-20',
+  '/field-service?tab=mine', '/field-service?tab=mine&view=Past', '/field-service/calls/new', `/field-service/calls/${PUMP_CHECK.id}`,
+  ...[MY_VISIT, CAN_ON_SITE, HIDDEN_VISIT].map(({ id }) => `/field-service/visits/${id}`),
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,

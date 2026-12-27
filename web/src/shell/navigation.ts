@@ -39,6 +39,7 @@ import {
   RectangleGroupIcon,
   ShieldCheckIcon,
   TagIcon,
+  TruckIcon,
   UserCircleIcon,
   UserGroupIcon,
   UsersIcon,
@@ -89,6 +90,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
     groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
     groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ManageWorkOrders')) {
+    groups[0]?.items.push({ href: '/field-service', text: 'fieldService', icon: TruckIcon });
   }
 
   if (canReadProcedures(account)) {

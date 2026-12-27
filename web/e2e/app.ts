@@ -7,6 +7,7 @@ import { LDAP, OIDC } from '../test/connections';
 import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { conflictOf, rulesAnswers } from '../test/fieldRules';
+import { onFieldService } from '../test/fieldService';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
 import { onFindings } from '../test/findings';
 import { galleryServer } from '../test/gallery';
@@ -206,7 +207,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onWorkforce(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))));
+  return onFieldService(onWorkforce(onFindings(onRouting(onMaintenance(onCatalogAdministration(api))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
