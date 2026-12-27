@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { DRAWER, ISSUED, LARGE_SEAL, MAIN_STORE, NEEDS, ON_SHELF, PARTS, PROPOSAL, SHELF, SMALL_SEAL, STOCK, WORK_PARTS } from '../test/parts';
-import { PUMP_CHECK } from '../test/workOrders';
+import { account, NORTH } from '../test/people';
+import { JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 /** The narrowest screen that every page must fit. */
@@ -135,6 +136,35 @@ test('a planner reserves a part for work, and the rest of an issue comes back', 
   await press(page, dialog.getByRole('button', { name: 'Take back' }));
   await expect(dialog).toBeHidden();
   expect(api.sent(back)).toEqual([{ issueId: ISSUED.id, binId: SHELF.id, quantity: 1, reason: null }]);
+  await expectUsable(page);
+});
+
+test('a technician reserves a part for the own job on a phone with the keyboard only', async ({ page }) => {
+  const reserve = `POST ${STOCK}/reserve`;
+  let parts = { ...WORK_PARTS, parts: WORK_PARTS.parts.map((part) => ({ ...part, unitCost: null, currency: null })) };
+  const api = server().on({
+    'GET /me': account({ permissions: (['ViewWorkOrders', 'ViewStock'] as const).map((permission) => ({ permission, facilityIds: null })) }),
+    [`GET /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}`]: () => ({ ...JOB, id: PUMP_CHECK.id }),
+    [`GET ${NEEDS}`]: () => parts,
+    [`GET ${STOCK}/movements`]: () => ({ items: [ISSUED], total: 1 }),
+    [reserve]: () => {
+      parts = { ...parts, parts: parts.parts.map((part) => ({ ...part, reserved: 4, available: 0 })) };
+      return undefined;
+    },
+  });
+  await open(page, `/field/my-jobs/${PUMP_CHECK.id}`, api);
+  await expect(page.getByRole('table', { name: 'Parts' }).getByText('5 pcs')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Take back SEAL-25' })).toBeHidden();
+  await expectUsable(page);
+
+  await act(page, 'SEAL-25 · Shaft seal', 'Reserve');
+  const dialog = page.getByRole('dialog');
+  await choose(page, dialog.getByRole('button', { name: /^Bin/ }), 'Main store · A-01 (available: 1 pcs)');
+  await expectUsable(page);
+  await press(page, dialog.getByRole('button', { name: 'Reserve' }));
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('table', { name: 'Parts' }).getByText('4 pcs')).toBeVisible();
+  expect(api.sent(reserve)).toEqual([{ workOrderId: PUMP_CHECK.id, partId: SMALL_SEAL.id, binId: SHELF.id, quantity: 1 }]);
   await expectUsable(page);
 });
 

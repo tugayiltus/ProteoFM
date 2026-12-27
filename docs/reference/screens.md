@@ -1337,11 +1337,15 @@ connection shows.
 - **Place:** measured once, when the button is pressed, and shown with its distance and accuracy. An uncertain place asks for
   another measurement or for a planner.
 - **Measurement:** the unit is never filled in. The value counts only with the unit of the rule.
+- **Parts:** the same section as on the work order. The technician sees what is needed, reserved, used and available, sets the
+  need, reserves and releases. Without `IssueStock` nothing is handed out or taken back, and without `ViewStockCosts` no cost
+  stands there.
 - **Lost connection:** the page says that the change is not confirmed. The next try sends the same key, so the server
   records it once. "Saved" shows only after an answer of the server. Recorded time cannot be deleted, so an entry without an
   answer stays, also in a closed dialog, until it is confirmed or the person decides to enter other time. Loading the page
   again forgets it. Without a connection the pages say so and offer another try.
-- **Tests:** `field.test.tsx`, `conditions.test.tsx`, `field.spec.ts`, `fieldRules.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
+- **Tests:** `field.test.tsx`, `conditions.test.tsx`, `field.spec.ts`, `fieldRules.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`,
+  `workParts.test.tsx`, `parts.spec.ts`, `WorkPartTests`.
 
 ## `/trial` Free trial
 

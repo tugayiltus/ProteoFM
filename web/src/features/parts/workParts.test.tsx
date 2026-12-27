@@ -7,7 +7,7 @@ import { openApp } from '../../../test/openApp';
 import { HELD, ISSUED, LARGE_SEAL, NEEDED, NEEDS, ON_SHELF, onParts, SHELF, SMALL_SEAL, STOCK, WORK_PARTS } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
-import { PUMP_CHECK, sideRoutes, WORK_HISTORY } from '../../../test/workOrders';
+import { JOB, PUMP_CHECK, sideRoutes, WORK_HISTORY } from '../../../test/workOrders';
 
 const ONE = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}`;
 const PAGE = `/work-orders/${PUMP_CHECK.id}`;
@@ -150,4 +150,49 @@ test('work without parts says so', async () => {
 test('a part keeps its SKU on the page of the work', async () => {
   await openApp(PAGE, work());
   expect((await rowOf(SMALL_SEAL.sku)).getByRole('link', { name: 'Shaft seal' })).toHaveAttribute('href', `/parts/${SMALL_SEAL.id}`);
+});
+
+/** The page of the technician, who sees the stock but neither its costs nor a way to hand it out. */
+const JOB_PAGE = `/field/my-jobs/${PUMP_CHECK.id}`;
+const job = (more: Record<string, Handler | Reply> = {}) => work({
+  [`GET ${ONE}`]: () => ({ ...JOB, id: PUMP_CHECK.id }),
+  [`GET ${NEEDS}`]: () => ({ ...WORK_PARTS, parts: [{ ...NEEDED, unitCost: null, currency: null }] }),
+  ...more,
+}, ['ViewWorkOrders', 'ViewStock']);
+
+test('the technician sees the parts of the own work and can neither hand them out nor take them back', async () => {
+  await openApp(JOB_PAGE, job({ [`GET ${STOCK}/movements`]: () => ({ items: [ISSUED], total: 1 }) }));
+
+  const parts = await table();
+  expect(parts.getAllByRole('columnheader').map(({ textContent }) => textContent))
+    .toEqual(['Part', 'Needed', 'Reserved', 'Used', 'Available', 'Actions']);
+  const cells = within(parts.getByText(SMALL_SEAL.sku).closest('tr') as HTMLElement).getAllByRole('cell').map(({ textContent }) => textContent);
+  expect(cells.slice(1, 5)).toEqual(['5 pcs', '3 pcs', '1 pcs', '1 pcs']);
+  expect(await screen.findByRole('list', { name: 'Handed out for this work' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Release SEAL-25' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Hand out SEAL-25' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Take back SEAL-25' })).toBeNull();
+});
+
+test('the technician says on the page of the job how much the work needs', async () => {
+  const server = job({ [CHANGE]: () => WORK_PARTS });
+  const app = await openApp(JOB_PAGE, server);
+  await act(app, 'Change the needed quantity');
+  const quantity = inDialog().getByRole('spinbutton', { name: /^Needed/ });
+  await app.user.clear(quantity);
+  await app.user.type(quantity, '6');
+  await send(app, 'Save');
+  await closed();
+  expect(server.sent(CHANGE)).toEqual([{ quantity: 6, version: 4 }]);
+});
+
+test('on the page of a job that somebody else has the parts can only be read', async () => {
+  await openApp(JOB_PAGE, job({
+    [`GET ${ONE}`]: () => ({ ...JOB, id: PUMP_CHECK.id, canWork: false }),
+    [`GET ${NEEDS}`]: () => ({ ...WORK_PARTS, canPlan: false }),
+  }));
+  await table();
+  expect(screen.queryByRole('button', { name: 'Add a needed part' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Actions for SEAL-25 · Shaft seal' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Release SEAL-25' })).toBeNull();
 });
