@@ -5294,7 +5294,10 @@
     "add": "Añadir un coste",
     "reverse": "Anular un coste",
     "reverseOne": "Anular {{amount}}",
-    "reverseHelp": "La línea de {{amount}} permanece en la lista. Una segunda línea anula el importe y muestra su motivo."
+    "reverseHelp": "La línea de {{amount}} permanece en la lista. Una segunda línea anula el importe y muestra su motivo.",
+    "ofWorkHelp": "Tiempo, piezas y costes adicionales de este trabajo, cada uno en su propia línea.",
+    "noneOfWork": "Todavía no se ha contado nada para este trabajo.",
+    "allOfWork": "Todos los costes de este trabajo"
   },
   "rates": {
     "title": "Tarifas por hora",

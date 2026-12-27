@@ -5294,7 +5294,10 @@
     "add": "Ajouter un coût",
     "reverse": "Annuler un coût",
     "reverseOne": "Annuler {{amount}}",
-    "reverseHelp": "La ligne de {{amount}} reste dans la liste. Une deuxième ligne annule le montant et montre votre motif."
+    "reverseHelp": "La ligne de {{amount}} reste dans la liste. Une deuxième ligne annule le montant et montre votre motif.",
+    "ofWorkHelp": "Temps, pièces et frais supplémentaires de ce travail, chacun sur sa propre ligne.",
+    "noneOfWork": "Rien n’a encore été compté pour ce travail.",
+    "allOfWork": "Tous les coûts de ce travail"
   },
   "rates": {
     "title": "Taux horaires",

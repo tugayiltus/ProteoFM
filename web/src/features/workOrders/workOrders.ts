@@ -3,6 +3,7 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
+import { costsRoot } from '../costs/costs';
 import { periodAddress, periodQuery, type Period } from '../reports/period';
 import type { WorkPriority } from '../workCatalog/workCatalog';
 
@@ -149,8 +150,11 @@ export function useWorkOrderHistory(id: string, page: number) {
   });
 }
 
+/** Reads the work orders again, and the costs that follow the time of the work. */
 export function useRefreshWorkOrders() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: workOrderRoot(orgId) });
+  return async () => {
+    await Promise.all([workOrderRoot(orgId), costsRoot(orgId)].map((queryKey) => client.invalidateQueries({ queryKey })));
+  };
 }

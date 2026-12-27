@@ -8,6 +8,7 @@ import { saveFile } from '../../shell/saveFile';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId, type Entry } from '../assets/assets';
 import { pauseWhileChecked } from '../files/files';
+import { costsRoot } from '../costs/costs';
 import { workOrderRoot } from '../workOrders/workOrders';
 
 type Schemas = components['schemas'];
@@ -68,12 +69,12 @@ const given = <T extends object>(filter: T) => (
 const root = (orgId: string) => ['orgs', orgId, 'stock'] as const;
 const workPartsKey = (orgId: string) => [...workOrderRoot(orgId), 'parts'] as const;
 
-/** Reads the parts, the stores and the stock again, also those on the page of a work order. */
+/** Reads the parts, the stores and the stock again, also those on the page of a work order, and the costs that follow them. */
 export function useRefreshStock() {
   const orgId = useOrgId();
   const client = useQueryClient();
   return async () => {
-    await Promise.all([root(orgId), workPartsKey(orgId)].map((queryKey) => client.invalidateQueries({ queryKey })));
+    await Promise.all([root(orgId), workPartsKey(orgId), costsRoot(orgId)].map((queryKey) => client.invalidateQueries({ queryKey })));
   };
 }
 

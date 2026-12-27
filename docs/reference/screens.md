@@ -319,7 +319,7 @@ connection shows.
   page says so, and the code can always be typed, in any case and with spaces or hyphens.
 - **Foreign codes:** only a code of a label is taken from what the camera reads. An address in a QR code is never opened.
 - **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset or
-  the location opens. People without `ViewAssets` or `ViewLocations` in its site get a new request about it instead.
+  the location opens. The asset has its history and, with `ManageWorkOrders`, the button for new work. People without `ViewAssets` or `ViewLocations` in its site get a new request about it instead.
 - **Refused:** a revoked label of an asset is named as such only to people who see the asset. Everyone else, and every revoked
   label of a location, gets the answer for an unknown code. The code is looked up in the organization that is open.
 - **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
@@ -1186,7 +1186,9 @@ connection shows.
   accept or refuse an uncertain place and release one condition, each with a reason. Nobody decides about work of their own.
 - **Parts:** needed, reserved, used and available are separate numbers. Whoever plans the work sets the need, reserves from a
   bin of the site and releases. Handing out and taking back need `IssueStock`.
-- **Tests:** `conditions.test.tsx`, `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+- **Costs:** with `ViewStockCosts` in the site, time, parts and extra costs stand as lines of their own, with the sums of the server. Labour
+  that the reader may not see is named as left out. A link leads to every cost of the work.
+- **Tests:** `workCosts.test.tsx`, `conditions.test.tsx`, `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`,
   `BulkTests`, `workParts.test.tsx`, `parts.spec.ts`, `WorkPartTests`.
 

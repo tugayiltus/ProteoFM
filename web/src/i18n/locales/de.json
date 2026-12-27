@@ -5227,7 +5227,10 @@
     "add": "Kosten erfassen",
     "reverse": "Kosten zurücknehmen",
     "reverseOne": "{{amount}} zurücknehmen",
-    "reverseHelp": "Die Zeile über {{amount}} bleibt in der Liste. Eine zweite Zeile nimmt den Betrag zurück und zeigt Ihren Grund."
+    "reverseHelp": "Die Zeile über {{amount}} bleibt in der Liste. Eine zweite Zeile nimmt den Betrag zurück und zeigt Ihren Grund.",
+    "ofWorkHelp": "Zeit, Teile und weitere Kosten dieser Arbeit, jeweils in einer eigenen Zeile.",
+    "noneOfWork": "Für diese Arbeit wurde noch nichts erfasst.",
+    "allOfWork": "Alle Kosten dieser Arbeit"
   },
   "rates": {
     "title": "Stundensätze",

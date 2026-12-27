@@ -5227,7 +5227,10 @@
     "add": "Add a cost",
     "reverse": "Take back a cost",
     "reverseOne": "Take back {{amount}}",
-    "reverseHelp": "The line of {{amount}} stays in the list. A second line takes the amount back and shows your reason."
+    "reverseHelp": "The line of {{amount}} stays in the list. A second line takes the amount back and shows your reason.",
+    "ofWorkHelp": "Time, parts and extra costs of this work, each as a line of its own.",
+    "noneOfWork": "Nothing has been counted for this work yet.",
+    "allOfWork": "Every cost of this work"
   },
   "rates": {
     "title": "Hourly rates",

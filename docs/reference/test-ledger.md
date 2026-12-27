@@ -722,6 +722,8 @@ answer of the vendor.
 | S4: an own cost is taken back for a reason | `costs.test.tsx`, `costs.spec.ts` | Written, not run yet |
 | S4: a plan of the loss of value is marked as a calculation | `assetLife.test.tsx`, `costs.spec.ts` | Written, not run yet |
 | S4: an asset out of use comes back for a reason | `AssetLifeTests`, `assetLife.test.tsx` | Written, not run yet |
+| S4: a work order shows time, parts and extra costs as lines of their own | `workCosts.test.tsx` | Written, not run yet |
+| S4: a scan of a label leads to history and to new work | `labels.test.tsx` | Written, not run yet |
 | S4: planned stands against actual | `BudgetTests.PlannedStandsAgainstActualInItsOwnCurrency`, `budgets.test.tsx`, `costs.spec.ts` | Written, not run yet |
 | S4: labour is hidden from whoever may not read its rate | `CostAccessTests.ACostReaderFindsNoLabourInAnyForm`, `CostAccessTests.OneLineThatIsLeftOutMarksTheSum`, `CostAccessTests.ARateOfTheOwnSiteShowsTheLabour` | Written, not run yet |
 | S4: a sum tells nothing of hidden work | `CostAccessTests.NoSumTellsOfHiddenWork` | Written, not run yet |
@@ -758,7 +760,7 @@ answer of the vendor.
 | S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Written |
 | S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Written |
 | S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Written, not run yet |
-| S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Server written |
+| S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Written, not run yet |
 | WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Planned |
 | D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
 | S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Planned |

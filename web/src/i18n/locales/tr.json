@@ -5227,7 +5227,10 @@
     "add": "Maliyet ekle",
     "reverse": "Maliyeti geri al",
     "reverseOne": "{{amount}} geri al",
-    "reverseHelp": "{{amount}} tutarındaki satır listede kalır. İkinci bir satır tutarı geri alır ve gerekçenizi gösterir."
+    "reverseHelp": "{{amount}} tutarındaki satır listede kalır. İkinci bir satır tutarı geri alır ve gerekçenizi gösterir.",
+    "ofWorkHelp": "Bu işin süresi, parçaları ve ek maliyetleri, her biri ayrı bir satırda.",
+    "noneOfWork": "Bu iş için henüz bir maliyet sayılmadı.",
+    "allOfWork": "Bu işin tüm maliyetleri"
   },
   "rates": {
     "title": "Saat ücretleri",
