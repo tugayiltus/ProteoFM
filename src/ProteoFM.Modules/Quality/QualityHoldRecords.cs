@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using ProteoFM.Modules.Findings;
+using ProteoFM.Modules.Inspections;
 
 namespace ProteoFM.Modules.Quality;
 
@@ -37,7 +38,11 @@ public sealed record HoldIsolationItem(string Place, string? Note, string? Confi
 public sealed record HoldDecisionItem(HoldOutcome Outcome, string Reason, string? DecidedByName, DateTimeOffset DecidedAt);
 
 /// <param name="Findings">The findings of the inspection with their corrective work.</param>
-public sealed record QualityHoldDetails(QualityHoldItem Hold, IReadOnlyList<FindingItem> Findings);
+public sealed record QualityHoldDetails(QualityHoldItem Hold, IReadOnlyList<FindingItem> Findings)
+{
+    /// <summary>A released batch is a decision of a person. The application does not say that a product is safe.</summary>
+    public string Notice { get; } = ResultNotice.NoSafetyDecision;
+}
 
 public sealed record QualityHoldFilter(QualityHoldState? State, Guid? FacilityId, Guid? InspectionId);
 

@@ -59,6 +59,7 @@ public sealed class QualityHoldTests(DatabaseFixture database) : FindingTestBase
         Assert.Equal("required", CodeOf(unexplained, "reason"));
         var item = released.Body.GetProperty("hold");
         Assert.Equal("Released", TextOf(item, "state"));
+        Assert.Equal("inspection.no_safety_decision", TextOf(released.Body, "notice"));
         Assert.Equal("Shelf 4", TextOf(item.GetProperty("isolation"), "place"));
         Assert.Equal(Planner.Email, TextOf(item.GetProperty("isolation"), "confirmedByName"));
         Assert.Equal(quality.Email, TextOf(item.GetProperty("decision"), "decidedByName"));

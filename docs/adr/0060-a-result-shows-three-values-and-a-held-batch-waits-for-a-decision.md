@@ -35,8 +35,8 @@ cannot know whether a product is safe.
 - **Isolation and decision are two rows.** Somebody who works on the isolation or plans it confirms that the batch stands apart.
   Somebody with the permission `DecideQualityHolds` releases or rejects it with a reason. A release needs the confirmation, a
   rejection does not. Each row is only added, and the state of the case follows from them. The state of a work order is never asked.
-- **The application makes no promise.** The result page and the shared page carry the notice `inspection.no_safety_decision`. No page speaks of a block in
-  another system, because there is no confirmed integration.
+- **The application makes no promise.** The result page, the shared page and the page of a held batch carry the notice
+  `inspection.no_safety_decision`. No page speaks of a block in another system, because there is no confirmed integration.
 
 | Method and path | Who | What it does |
 | --- | --- | --- |
