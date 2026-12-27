@@ -216,7 +216,7 @@ export function server(locale = 'en') {
     });
   }
   return onQuality(onMeasurements(
-    onControls(onFieldService(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api))))))))),
+    onControls(onFindings(onFieldService(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api))))))))),
   ));
 }
 
