@@ -723,6 +723,39 @@ The state changes to Passed with the first green run.
 | D4 with M10: affected work and deputies follow the type, and a planner reads only the own types | `AffectedWorkTests.ALaterLimitByWorkTypeAffectsOnlyTheWorkOfOtherTypes`, `LeaveRequestTests.ADeputyWithALimitTakesOnlyWorkOfItsTypes` | Written |
 | A04 with M10: work and maintenance outside the limit of the planner are a time without a name | `LeaveRequestTests.APlannerWithALimitReadsOtherWorkAsATimeWithoutAContent`, `LeaveMaintenanceTests.MaintenanceOutsideTheLimitOfThePlannerIsATimeWithoutAName` | Written |
 
+## S5, messages
+
+The state changes to Passed with the first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| S5-T: the end of a membership or of a department closes the history, the live connection and the files at once | `MessageEndTests` | Written, not run yet |
+| S5-T: a repeated send makes no second message | `MessageTests.ARepeatWithTheSameKeyMakesNoSecondMessage`, `MessageTests.TwoRepeatsAtTheSameMomentMakeOneMessage` | Written, not run yet |
+| S5-T: after a lost connection the client gets exactly what it has missed | `MessageTests.WhatFollowsANumberIsExactlyWhatWasMissed`, `MessageTests.MessagesOfTheSameMomentLeaveNoGap`, `MessageLiveTests.ANewConnectionBeginsWithEveryPosition` | Written, not run yet |
+| S5-T: the comments of work stay separate | `MessageTests.CommentsAndMessagesStayApart` | Written, not run yet |
+| A28-T: nobody outside of the organization reaches the internal conversation | `MessageTests.OnlyTheTwoPeopleSeeTheirConversation`, `MessageTests.WhoOnlyAsksHasNoMessages`, `MessageIsolationTests`. The part about prices and orders waits for S2 and S3 | Written, not run yet |
+| A31-T: whoever joins a department reads nothing of restricted work, also not in a notification | `MessageTests.ALinkToWorkGivesNoAccess`, `MessageTests.ALimitToKindsOfWorkHidesLinkedWorkAndStopsNoMessage`, `MessageNotificationTests.ANotificationSaysNothingAboutTheMessageOrTheWork` | Written, not run yet |
+| A31-T: the live connection of somebody who left is cut | `MessageEndTests.TheEndOfTheMembershipEndsAnOpenConnection`, `MessageEndTests.LeavingTheDepartmentClosesItsConversationOnAnOpenConnection` | Written, not run yet |
+| E13-T: a mention in a direct conversation makes one notification | `MessageNotificationTests.AMentionInADirectConversationMakesOneNotification` | Written, not run yet |
+| E13-T: without a connection the presence gets old | `MessageLiveTests.WithoutANewSignAPersonIsNotOnlineAnyMore` | Written, not run yet |
+| E13-T: without mail the history in the application stays | `MessageNotificationTests.WithoutMailTheNotificationStaysInTheApp` | Written, not run yet |
+| E13: the duty comes from shifts and absences, not from the connection | `MessageLiveTests.TheDutyDoesNotFollowTheConnection` | Written, not run yet |
+| S5: the text stands in no mail, no event and no log | `MessageNotificationTests.TheTextStandsInNoMailNoEventAndNoLog` | Written, not run yet |
+| S5: a photo, a sound or a document goes with a message and opens after the scan, only for the conversation | `MessageFileTests` | Written, not run yet |
+| S5: every person chooses which messages they hear of, and mutes a conversation | `MessageNotificationTests.ThePersonChoosesWhichMessagesTheyHearOf`, `MessageNotificationTests.AMutedConversationIsSilent` | Written, not run yet |
+| S5: messages stay without the name after personal data was cleared | `MessagePersonalDataTests` | Written, not run yet |
+| S5: the list shows what is unread and what is muted, and can be searched; the navigation counts what is unread | `web/src/features/messages/messages.test.tsx` | Written, not run yet |
+| S5: a message says whether it is on its way, sent or not sent, and a second try has the same key | `web/src/features/messages/messages.test.tsx` | Written, not run yet |
+| S5: mentions, pictures, files and a sound go with a message; the microphone is asked only when a recording begins, and without one the rest works | `web/src/features/messages/messages.test.tsx` | Written, not run yet |
+| S5: what the live connection says appears by itself and is read out politely, and a missing connection is said and caught up | `web/src/features/messages/live.test.tsx` | Written, not run yet |
+| S5-T: the end of a membership or of a department takes the conversation off the open page | `web/src/features/messages/live.test.tsx`, `web/live/messages.spec.ts` | Written, not run yet |
+| A31-T: a link to work that the reader may not see says nothing about it | `web/src/features/messages/messages.test.tsx` | Written, not run yet |
+| E13: being online and being on duty are two facts, and the presence is read only while somebody is at the screen | `web/src/features/messages/messages.test.tsx`, `web/src/features/messages/live.test.tsx` | Written, not run yet |
+| E13: the choice between all, direct, mentions and nothing, and email apart from it | `web/src/features/notifications/notifications.test.tsx` | Written, not run yet |
+| S5: two people exchange messages and a picture on a fresh installation | `web/live/messages.spec.ts` | Written, not run yet |
+| S5: the pages fit a narrow screen and are accessible | `web/e2e/screens.spec.ts` | Written, not run yet |
+| S5: the gateway allows the microphone and the live connection only for its own pages | `GatewayTests.TheGatewayAllowsTheMicrophoneAndTheLiveConnectionOnlyForItsOwnPages` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -757,7 +790,7 @@ The state changes to Passed with the first green run.
 | S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Planned |
 | WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Planned |
 | D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
-| S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Planned |
+| S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Tests are written and not run yet, see the table of S5. A28 waits for S2 and S3 |
 | S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | Planned |
 | WB6 (F3) | Operation reports | WB6-T, A23-T | Planned |
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |

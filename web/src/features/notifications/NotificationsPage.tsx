@@ -61,7 +61,7 @@ export default function NotificationsPage() {
                   : [item.title, item.number];
                 return address ? (
                   <VStack gap={0}>
-                    <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{title}</Link>
+                    <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{title ?? t('messages.open')}</Link>
                     <Text type="supporting" color="secondary">{below}</Text>
                   </VStack>
                 ) : <Text color={item.title ? 'primary' : 'secondary'}>{item.title ?? t('notifications.hidden')}</Text>;

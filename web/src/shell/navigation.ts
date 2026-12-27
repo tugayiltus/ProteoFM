@@ -14,6 +14,7 @@ import {
   CalendarDaysIcon,
   CalendarIcon,
   ChartBarIcon,
+  ChatBubbleLeftRightIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
   CheckCircleIcon,
@@ -60,6 +61,7 @@ import { CHECKS_ADDRESS } from '../features/controls/controls';
 import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
+import { canUseMessages, MESSAGES_ADDRESS } from '../features/messages/messages';
 import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import { HOLDS_ADDRESS } from '../features/quality/holds';
@@ -95,6 +97,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/assets', text: 'assets', icon: CubeIcon });
     groups[0]?.items.push({ href: CHECKS_ADDRESS, text: 'checks', icon: ScaleIcon });
+  }
+
+  if (canUseMessages(account)) {
+    groups[0]?.items.push({ href: MESSAGES_ADDRESS, text: 'messages', icon: ChatBubbleLeftRightIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {

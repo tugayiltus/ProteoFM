@@ -1636,6 +1636,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/notification-preferences/mail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMailPreferences"];
+        put: operations["UpdateMailPreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/messages/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FollowMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/messages/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadMessageFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/messages/preference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMessagePreference"];
+        put: operations["UpdateMessagePreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/maintenance": {
         parameters: {
             query?: never;
@@ -6036,6 +6100,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListConversations"];
+        put?: never;
+        post: operations["OpenConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/conversations/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMessagingPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/conversations/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMessagingDepartments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetConversation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/conversations/{id}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListConversationPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMessages"];
+        put?: never;
+        post: operations["SendMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/conversations/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["MarkConversationRead"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/conversations/{id}/mute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["MuteConversation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/recurrence": {
         parameters: {
             query?: never;
@@ -8568,6 +8760,43 @@ export interface components {
         };
         /** @enum {unknown} */
         ControlType: "LegalInspection" | "SafetyTest" | "FunctionTest" | "Calibration" | "Other";
+        ConversationItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ConversationKind"];
+            name: string;
+            /** Format: uuid */
+            personId: null | string;
+            /** Format: uuid */
+            departmentId: null | string;
+            canWrite: boolean;
+            /** Format: int64 */
+            lastSequence: number;
+            /** Format: date-time */
+            lastMessageAt: null | string;
+            /** Format: int64 */
+            readSequence: number;
+            /** Format: int32 */
+            unreadCount: number;
+            isMuted: boolean;
+        };
+        /** @enum {unknown} */
+        ConversationKind: "Direct" | "Department";
+        ConversationPerson: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            isOnline: boolean;
+            /** Format: date-time */
+            lastSeenAt: null | string;
+            duty: components["schemas"]["Duty"];
+        };
+        ConversationTarget: {
+            /** Format: uuid */
+            personId?: null | string;
+            /** Format: uuid */
+            departmentId?: null | string;
+        };
         CreatedGuestLink: {
             link: components["schemas"]["GuestLinkItem"];
             address: string;
@@ -8842,6 +9071,8 @@ export interface components {
             title: string;
             status: components["schemas"]["WorkOrderStatus"];
         };
+        /** @enum {unknown} */
+        Duty: "Unknown" | "OnDuty" | "OffDuty";
         EnableMfaRequest: {
             code: string;
         };
@@ -10087,6 +10318,17 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        LiveSignal: {
+            kind: components["schemas"]["LiveSignalKind"];
+            /** Format: uuid */
+            conversationId?: null | string;
+            /** Format: int64 */
+            lastSequence?: null | number;
+            /** Format: int64 */
+            readSequence?: null | number;
+        };
+        /** @enum {unknown} */
+        LiveSignalKind: "Position" | "Closed" | "Alive" | "Ended";
         LocalSignInRequest: {
             organization: string;
             email: string;
@@ -10156,6 +10398,13 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        MailPreferences: {
+            comments: boolean;
+            mentions: boolean;
+            overdue: boolean;
+            status: boolean;
+            messages: boolean;
         };
         MaintenanceConflict: {
             kind: components["schemas"]["MaintenanceConflictKind"];
@@ -10555,6 +10804,43 @@ export interface components {
             workTypes: components["schemas"]["WorkTypeReference"][];
             isOwn: boolean;
         };
+        /** @enum {unknown} */
+        MessageChoice: "All" | "Direct" | "Mentions" | "Silent";
+        MessageItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            sequence: number;
+            authorName: null | string;
+            isOwn: boolean;
+            text: string;
+            mentions: string[];
+            mentionsReader: boolean;
+            files: components["schemas"]["FileItem"][];
+            work: null | components["schemas"]["MessageWork"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MessagePage: {
+            items: components["schemas"]["MessageItem"][];
+            /** Format: int64 */
+            lastSequence: number;
+            hasMore: boolean;
+        };
+        MessagePreference: {
+            messages: components["schemas"]["MessageChoice"];
+        };
+        MessageWork: {
+            /** Format: uuid */
+            id: null | string;
+            number: null | string;
+            title: null | string;
+        };
+        MessagingDepartment: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         MeterChange: {
             /** Format: int32 */
             version: number;
@@ -10704,6 +10990,9 @@ export interface components {
         MfaSetup: {
             key: string;
             uri: string;
+        };
+        MuteChoice: {
+            isMuted: boolean;
         };
         NamedReference: {
             /** Format: uuid */
@@ -10988,6 +11277,13 @@ export interface components {
             origin: null | string;
             externalId: null | string;
         };
+        NewMessage: {
+            text: null | string;
+            mentions?: null | string[];
+            fileIds?: null | string[];
+            /** Format: uuid */
+            workOrderId?: null | string;
+        };
         NewMeter: {
             /** Format: uuid */
             assetId: string;
@@ -11237,9 +11533,11 @@ export interface components {
             /** Format: uuid */
             proposalId?: null | string;
             leave?: null | components["schemas"]["NotifiedLeave"];
+            /** Format: uuid */
+            conversationId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -11425,6 +11723,16 @@ export interface components {
         };
         PageOfControlRecordItem: {
             items: components["schemas"]["ControlRecordItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfConversationItem: {
+            items: components["schemas"]["ConversationItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfConversationPerson: {
+            items: components["schemas"]["ConversationPerson"][];
             /** Format: int32 */
             total: number;
         };
@@ -13065,6 +13373,10 @@ export interface components {
         };
         /** @enum {unknown} */
         QualityHoldState: "Open" | "Released" | "Rejected";
+        ReadMark: {
+            /** Format: int64 */
+            sequence: number;
+        };
         RecordedMeasurement: {
             /** Format: uuid */
             readingId: string;
@@ -13772,6 +14084,12 @@ export interface components {
             /** Format: double */
             unitCost: null | number;
             currency: null | string;
+        };
+        SseItemOfLiveSignal: {
+            data?: components["schemas"]["LiveSignal"];
+            eventType?: null | string;
+            eventId?: null | string;
+            reconnectionInterval?: null | string;
         };
         StageCounts: {
             /** Format: int32 */
@@ -17407,6 +17725,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationPreferences"];
+                };
+            };
+        };
+    };
+    GetMailPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailPreferences"];
+                };
+            };
+        };
+    };
+    UpdateMailPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailPreferences"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailPreferences"];
+                };
+            };
+        };
+    };
+    FollowMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseItemOfLiveSignal"];
+                };
+            };
+        };
+    };
+    UploadMessageFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    GetMessagePreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagePreference"];
+                };
+            };
+        };
+    };
+    UpdateMessagePreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessagePreference"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagePreference"];
                 };
             };
         };
@@ -26145,6 +26609,259 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ListConversations: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfConversationItem"];
+                };
+            };
+        };
+    };
+    OpenConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationTarget"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationItem"];
+                };
+            };
+        };
+    };
+    ListMessagingPeople: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPersonItem"];
+                };
+            };
+        };
+    };
+    ListMessagingDepartments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagingDepartment"][];
+                };
+            };
+        };
+    };
+    GetConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationItem"];
+                };
+            };
+        };
+    };
+    ListConversationPeople: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfConversationPerson"];
+                };
+            };
+        };
+    };
+    ListMessages: {
+        parameters: {
+            query?: {
+                after?: number;
+                before?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagePage"];
+                };
+            };
+        };
+    };
+    SendMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMessage"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageItem"];
+                };
+            };
+        };
+    };
+    MarkConversationRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadMark"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MuteConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MuteChoice"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {

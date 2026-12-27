@@ -134,11 +134,11 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     [
         "ApprovePersonalDataRequest", "CreateSavedFilter", "DeactivateMember", "DeleteFile", "DeleteSavedFilter",
         "DisableAuthProvider", "EndAuthProviderSessions", "HandOverAdministration", "MarkAllNotificationsRead",
-        "MarkNotificationRead", "RejectJoinRequest", "RejectLinkRequest", "RejectPersonalDataRequest",
-        "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity", "RemoveSamples", "RevokeGuestLink",
-        "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "RevokeResultLink", "SetMemberRoles", "SetWorkTypeGrants",
-        "StartTrial", "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateNotificationPreferences",
-        "UpdateSavedFilter", "UpdateUserPreferences",
+        "MarkConversationRead", "MarkNotificationRead", "MuteConversation", "RejectJoinRequest", "RejectLinkRequest",
+        "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity", "RemoveSamples",
+        "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "RevokeResultLink", "SetMemberRoles",
+        "SetWorkTypeGrants", "StartTrial", "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateMailPreferences",
+        "UpdateMessagePreference", "UpdateNotificationPreferences", "UpdateSavedFilter", "UpdateUserPreferences",
     ];
 
     protected override IReadOnlyDictionary<string, string?> Settings =>
@@ -297,6 +297,11 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
                 new { version = 1, grants = new[] { new { role = "Technician", facilityId = Organization.FacilityId } } },
             "UpdateNotificationPreferences" =>
                 new { comments = true, mentions = true, overdue = true, status = true, email = false },
+            "UpdateMailPreferences" =>
+                new { comments = true, mentions = true, overdue = true, status = true, messages = false },
+            "UpdateMessagePreference" => new { messages = "Direct" },
+            "MarkConversationRead" => new { sequence = 1 },
+            "MuteConversation" => new { isMuted = true },
             _ => new { version = 1 },
         };
         return Assert.Single(endpoint.Metadata.GetRequiredMetadata<IHttpMethodMetadata>().HttpMethods) switch

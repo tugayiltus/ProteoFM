@@ -57,6 +57,11 @@ export const LOW_STOCK: NotificationItem = {
   id: id('f111'), kind: 'StockLow', actorName: null, workOrderId: null, proposalId: id('b601'), number: null, title: 'Shaft seal',
   createdAt: '2026-12-26T10:00:00Z', readAt: null,
 };
+/** About a message. It says who wrote and where, never what. */
+export const NEW_MESSAGE: NotificationItem = {
+  id: id('f112'), kind: 'MessageReceived', actorName: 'Bora Kaya', workOrderId: null, conversationId: id('e201'), number: null, title: 'Workshop',
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
 
 export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, stock: true, email: false };

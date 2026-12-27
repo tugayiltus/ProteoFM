@@ -28,6 +28,7 @@ using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Measurements;
+using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
@@ -324,6 +325,10 @@ public static class ModuleServices
             .AddScoped<BulkService>()
             .AddScoped<CommentService>()
             .AddScoped<NotificationService>()
+            .AddScoped<ConversationService>()
+            .AddScoped<MessageService>()
+            .AddScoped<PresenceReader>()
+            .AddSingleton<LiveMessages>()
             .AddScoped<TemplateService>()
             .AddScoped<TemplateRules>()
             .AddScoped<TemplateFilling>()

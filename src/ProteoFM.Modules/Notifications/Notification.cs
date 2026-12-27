@@ -2,7 +2,7 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Why somebody is told about a piece of work, a file, a finding, a leave, a round of cleaning, a control or a low stock.</summary>
+/// <summary>Why somebody is told about a piece of work, a file, a finding, a leave, a round of cleaning, a control, a low stock or a message.</summary>
 public enum NotificationKind
 {
     Assigned,
@@ -75,6 +75,12 @@ public enum NotificationKind
 
     /// <summary>A store has less of a part than it should, and an order is proposed.</summary>
     StockLow,
+
+    /// <summary>Somebody has written in a conversation of this person.</summary>
+    MessageReceived,
+
+    /// <summary>A message names this person.</summary>
+    MessageMentioned,
 }
 
 /// <summary>
@@ -89,7 +95,7 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    /// <summary>Null exactly when the notification is about a file, a finding, a leave, a round of cleaning, a control, a certificate or low stock.</summary>
+    /// <summary>Null exactly when the notification is about a file, a finding, a leave, a round of cleaning, a control, a certificate, low stock or a message.</summary>
     public required Guid? WorkOrderId { get; init; }
 
     /// <summary>The refused file. Its record can be gone.</summary>
@@ -108,6 +114,9 @@ public sealed class Notification : ITenantOwned
 
     /// <summary>The proposed order. Set exactly when the notification is about low stock.</summary>
     public Guid? ProposalId { get; init; }
+
+    /// <summary>The conversation of the message. The message itself is not named.</summary>
+    public Guid? ConversationId { get; init; }
 
     public required NotificationKind Kind { get; init; }
 

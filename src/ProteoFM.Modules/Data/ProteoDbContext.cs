@@ -18,6 +18,7 @@ using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Measurements;
+using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
@@ -242,6 +243,14 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<Calibration> Calibrations => Set<Calibration>();
 
     public DbSet<LastControl> LastControls => Set<LastControl>();
+
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+
+    public DbSet<ConversationMessage> ConversationMessages => Set<ConversationMessage>();
+
+    public DbSet<ConversationReceipt> ConversationReceipts => Set<ConversationReceipt>();
+
+    public DbSet<PersonPresence> Presences => Set<PersonPresence>();
 
     public DbSet<CleaningProgram> CleaningPrograms => Set<CleaningProgram>();
 
@@ -502,6 +511,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<FindingCorrection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FindingVerification>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FindingRule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Conversation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ConversationMessage>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ConversationReceipt>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PersonPresence>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<CleaningProgram>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<CleaningRound>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<CleaningConfirmation>().HasQueryFilter(row => row.TenantId == TenantId);

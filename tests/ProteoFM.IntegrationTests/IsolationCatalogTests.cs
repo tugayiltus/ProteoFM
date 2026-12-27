@@ -67,6 +67,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.compliance_documents.form_ids", // The same for the forms.
         "org.control_plans.created_by", // History.
         "org.control_records.recorded_by", // History.
+        "org.conversation_receipts.user_id", // The person. The mark of somebody else is never shown.
         "org.downtime_corrections.corrected_by", // History. It outlives the person.
         "org.downtimes.ended_by", // History. It outlives the person.
         "org.downtimes.recorded_by", // History. It outlives the person.
@@ -105,6 +106,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.maintenance_plans.suspended_by", // History. Only the name is shown.
         "org.measurement_limits.created_by", // History. Only the name is shown.
         "org.measurement_reviews.decided_by", // The same.
+        "org.messages.author_id", // History. It outlives the person.
+        "org.messages.mentioned_ids", // Checked when the message is written. Only the names are shown.
         "org.meter_readings.recorded_by", // History. Only the name is shown.
         "org.meter_rules.changed_by", // The work of the rule names this person.
         "org.meter_rules.created_by", // History.
@@ -120,6 +123,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.place_checks.condition_id", // Stands inside the version of the rules. It is only compared.
         "org.place_checks.reviewed_by", // History.
         "org.place_checks.target_id", // An asset or a location that may be gone. It is only compared.
+        "org.presences.user_id", // The person. It only says whether a member is connected.
         "org.qualifications.created_by", // History.
         "org.quality_hold_decisions.decided_by", // History. Only the name is shown.
         "org.quality_hold_isolations.confirmed_by", // The same.
@@ -269,11 +273,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY new_files_wait ON org.files AS RESTRICTIVE FOR INSERT TO proteofm_api WITH CHECK
             (scan_state = 'Waiting');
         CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api USING
-            (purpose = 'Answer') WITH CHECK (purpose = 'Request');
+            (purpose IN ('Answer', 'MessageDraft')) WITH CHECK (purpose IN ('Request', 'Message'));
         CREATE POLICY worker_files ON org.files FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
         CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker USING
-            (platform.current_tenant_id() IS NULL AND purpose = 'Answer' AND created_at < now() - interval '1 day');
+            (platform.current_tenant_id() IS NULL AND purpose IN ('Answer', 'MessageDraft')
+                AND created_at < now() - interval '1 day');
         CREATE POLICY new_ones_are_open ON org.findings AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (state = 'Open');
         CREATE POLICY worker_due ON org.findings FOR SELECT TO proteofm_worker USING

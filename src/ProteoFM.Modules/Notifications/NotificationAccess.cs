@@ -2,13 +2,14 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.WorkOrders;
 using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Decides whether the worker may tell somebody about a piece of work, a finding, a leave, a control, a certificate, a proposed order or a file now.</summary>
+/// <summary>Decides whether the worker may tell somebody about a piece of work, a finding, a leave, a control, a certificate, a proposed order, a message or a file now.</summary>
 public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess people)
 {
     private static readonly List<Role> Planners = AccessRules.RolesWith(Permission.ManageWorkOrders);
@@ -23,8 +24,14 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
 
     internal async Task<bool> MayReadAsync(
         Guid userId, Guid? workOrderId, Guid? findingId, Guid? leaveRequestId, Guid? controlPlanId,
-        Guid? certificateId, Guid? roundId, Guid? proposalId, NotificationKind kind, CancellationToken cancellationToken)
+        Guid? certificateId, Guid? roundId, Guid? proposalId, Guid? conversationId, NotificationKind kind,
+        CancellationToken cancellationToken)
     {
+        if (conversationId is { } conversation)
+        {
+            return await MayHearOfMessageAsync(userId, conversation, kind, cancellationToken);
+        }
+
         if (controlPlanId is { } plan)
         {
             return await MayHearOfControlAsync(userId, plan, cancellationToken);
@@ -107,6 +114,31 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
                     && context.RoleAssignments.Any(grant => member.Any(own => own.Id == grant.MembershipId)
                         && Planners.Contains(grant.Role)
                         && (grant.FacilityId == null || site.FacilityId == null || grant.FacilityId == site.FacilityId))),
+            cancellationToken);
+    }
+
+    internal async Task<MailPreferences> MailPreferencesOfAsync(Guid userId, CancellationToken cancellationToken) =>
+        await context.NotificationPreferences.Where(row => row.UserId == userId)
+            .Select(row => new MailPreferences(
+                row.EmailComments, row.EmailMentions, row.EmailOverdue, row.EmailStatus, row.EmailMessages))
+            .SingleOrDefaultAsync(cancellationToken) ?? MailPreferences.Default;
+
+    /// <summary>
+    /// A message is for whoever takes part in the conversation at this moment and has not muted it. The choice of the person
+    /// decides about the rest.
+    /// </summary>
+    private async Task<bool> MayHearOfMessageAsync(
+        Guid userId, Guid conversationId, NotificationKind kind, CancellationToken cancellationToken)
+    {
+        var choice = await context.NotificationPreferences.Where(row => row.UserId == userId).Select(row => row.Messages)
+            .SingleOrDefaultAsync(cancellationToken);
+        var isWanted = choice == MessageChoice.All
+            || (kind == NotificationKind.MessageMentioned && choice != MessageChoice.Silent);
+        return await context.ConversationsOf(userId).AnyAsync(
+            row => row.Id == conversationId
+                && (isWanted || (choice == MessageChoice.Direct && row.Kind == ConversationKind.Direct))
+                && !context.ConversationReceipts.Any(receipt =>
+                    receipt.ConversationId == row.Id && receipt.UserId == userId && receipt.IsMuted),
             cancellationToken);
     }
 

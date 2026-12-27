@@ -99,6 +99,8 @@ export const routePaths = [
   '/measurements/new',
   '/measurements/:id',
   '/measurements/:id/edit',
+  '/messages',
+  '/messages/:id',
   '/notifications',
   '/profile/notifications',
   '/field/my-jobs',

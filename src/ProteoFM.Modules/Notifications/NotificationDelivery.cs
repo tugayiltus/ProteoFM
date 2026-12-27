@@ -8,7 +8,7 @@ namespace ProteoFM.Modules.Notifications;
 internal sealed record NotificationMailRequest(int Schema, Guid NotificationId);
 
 /// <summary>
-/// Turns an event into one notification for each person who may still see the work, the finding or the leave, or added the file, and wants to know. The mail is an
+/// Turns an event into one notification for each person who may still see the work, the finding, the leave or the conversation, or added the file, and wants to know. The mail is an
 /// event of its own, so a mail server that is down does not hold back the notification.
 /// </summary>
 public sealed class NotificationDelivery(
@@ -41,12 +41,18 @@ public sealed class NotificationDelivery(
             }
 
             var preferences = await access.PreferencesOfAsync(user, cancellationToken);
+            var mail = await access.MailPreferencesOfAsync(user, cancellationToken);
             foreach (var kind in reasons.Where(preferences.Allows))
             {
                 if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, request.LeaveRequestId,
-                    request.ControlPlanId, request.CertificateId, request.RoundId, request.ProposalId, kind, cancellationToken))
+                    request.ControlPlanId, request.CertificateId, request.RoundId, request.ProposalId,
+                    request.ConversationId, kind, cancellationToken))
                 {
-                    Add(message, request, user, kind, preferences.Email);
+                    if (!await KnowsOfMessagesAsync(user, request.ConversationId, kind, cancellationToken))
+                    {
+                        Add(message, request, user, kind, preferences.Email && mail.Allows(kind));
+                    }
+
                     break;
                 }
             }
@@ -54,6 +60,16 @@ public sealed class NotificationDelivery(
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// One unread notification says that there are new messages in a conversation. More of them would say nothing new. A
+    /// message that names the person always has its own.
+    /// </summary>
+    private async Task<bool> KnowsOfMessagesAsync(
+        Guid userId, Guid? conversationId, NotificationKind kind, CancellationToken cancellationToken) =>
+        kind == NotificationKind.MessageReceived && await context.Notifications.AnyAsync(
+            row => row.UserId == userId && row.ConversationId == conversationId && row.Kind == kind && row.ReadAt == null,
+            cancellationToken);
 
     /// <summary>Samples stay silent: no notification, and so no mail or text message (ADR-0039).</summary>
     private async Task<bool> IsAboutSampleAsync(NotificationRequest request, CancellationToken cancellationToken) =>
@@ -92,6 +108,7 @@ public sealed class NotificationDelivery(
             CertificateId = request.CertificateId,
             RoundId = request.RoundId,
             ProposalId = request.ProposalId,
+            ConversationId = request.ConversationId,
             Kind = kind,
             EventKey = request.EventKey,
             ActorId = request.ActorId,

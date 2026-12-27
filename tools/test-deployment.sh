@@ -165,6 +165,7 @@ echo "# A person in a browser"
 check "mail, password, profile" browser_tests journey chromium webkit
 check "the largest draft of a procedure" browser_tests limits chromium
 check "a request becomes work" browser_tests work chromium webkit
+check "two people exchange messages" browser_tests messages chromium webkit
 # The tests before have used up the attempts to sign in of this minute, and six more people join now.
 sleep 60
 check "work is done, reviewed and opened again" browser_tests field chromium webkit

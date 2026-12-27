@@ -600,6 +600,36 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task TheWayBackStopsWhileThereAreMessages()
+    {
+        const string Count = "SELECT count(*) FROM org.messages";
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("RegionalPlanning", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        await context.Database.MigrateAsync("Messages", Token);
+        var after = await DescribeAsync(connection);
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.messages (tenant_id, id, conversation_id, sequence, author_id, text, mentioned_ids, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, gen_random_uuid(), 'M', '{}', now())
+            """);
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => context.Database.MigrateAsync("RegionalPlanning", Token));
+
+        Assert.Contains("There are messages", refused.MessageText, StringComparison.Ordinal);
+        Assert.Equal(after, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, Count));
+
+        await ExecuteAsync(connection, "DELETE FROM org.messages");
+        await context.Database.MigrateAsync("RegionalPlanning", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+    }
+
+    [Fact]
     public async Task ExceededLimitsFromBeforeStayWithoutAFindingAndTheWayBackStopsWhileOneHasIt()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

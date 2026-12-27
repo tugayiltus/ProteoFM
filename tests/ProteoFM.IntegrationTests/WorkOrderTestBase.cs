@@ -163,6 +163,29 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
         return person.PostAsync($"work-orders/{id}/comments", new { text, mentions });
     }
 
+    protected async Task<Guid> TypeAsync(string key) => (Guid)(await Organization.ExecuteAsync(
+        "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = $2", Organization.Id, key))!;
+
+    protected async Task<int> MemberVersionAsync(Guid member) => (int)(await Organization.ExecuteAsync(
+        "SELECT version FROM identity.memberships WHERE id = $1", member))!;
+
+    /// <summary>Lets a member do only work of these types. Without a type the limit goes away.</summary>
+    protected async Task LimitAsync(Guid member, params string[] keys)
+    {
+        var types = new List<Guid>();
+        foreach (var key in keys)
+        {
+            types.Add(await TypeAsync(key));
+        }
+
+        var saved = await Admin.PutAsync($"work-type-grants/{member}", new
+        {
+            version = await MemberVersionAsync(member),
+            workTypeIds = keys.Length == 0 ? null : types,
+        });
+        Assert.True(saved.Status == HttpStatusCode.OK, $"limit: {saved.Status} {saved.Body}");
+    }
+
     private async Task<int> VersionAsync(Guid id) =>
         (int)(await Organization.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", id))!;
 
