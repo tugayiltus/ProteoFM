@@ -28,16 +28,27 @@ public sealed class CandidateOrderTests
         AssertChosen(Second, Person(First) with { HasSkills = false }, Person(Second, start: 300, booked: 400));
 
     [Fact]
+    public void AFreerPersonOfAnotherZoneOrWithoutAValidQualificationDoesNotCount()
+    {
+        AssertChosen(Second, Person(First) with { ServesZone = false }, Person(Second, start: 300, booked: 400));
+        AssertChosen(Second, Person(First) with { IsQualified = false }, Person(Second, start: 300, booked: 400));
+    }
+
+    [Fact]
     public void TheFirstFilterThatLeavesNobodyIsTheReason()
     {
         var busy = Person(First) with { EarliestStart = null };
-        var unskilled = busy with { HasSkills = false };
+        var unproved = busy with { IsQualified = false };
+        var unskilled = unproved with { HasSkills = false };
         var other = unskilled with { DoesWorkType = false };
+        var foreign = other with { ServesZone = false };
 
         AssertRefused("schedule.no_permission");
-        AssertRefused("schedule.no_work_type", other);
-        AssertRefused("schedule.no_skill", other, unskilled);
-        AssertRefused("schedule.no_time", other, unskilled, busy);
+        AssertRefused("schedule.no_zone", foreign);
+        AssertRefused("schedule.no_work_type", foreign, other);
+        AssertRefused("schedule.no_skill", foreign, other, unskilled);
+        AssertRefused("schedule.not_qualified", foreign, other, unskilled, unproved);
+        AssertRefused("schedule.no_time", foreign, other, unskilled, unproved, busy);
     }
 
     private static Candidate Person(Guid id, int start = 0, int booked = 0) =>

@@ -25,6 +25,13 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             "org.locations", ChangedWork("location_id"), "fk_work_orders_locations_tenant_id_facility_id_location_id"),
         ["asset of work"] = new(
             "org.assets", ChangedWork("asset_id"), "tr_work_orders_asset_facility", "fk_work_orders_assets_tenant_id_asset_id"),
+        ["location of a service zone"] = new(
+            "org.locations",
+            """
+            INSERT INTO org.service_zone_places (tenant_id, id, service_zone_id, facility_id, location_id)
+            SELECT $1, gen_random_uuid(), id, $2, $3 FROM org.service_zones WHERE tenant_id = $1
+            """,
+            "fk_service_zone_places_locations_tenant_id_facility_id_locatio"),
         ["source of repeated work"] = new(
             "org.work_orders", NewWork("recurs_from_id"), "fk_work_orders_work_orders_tenant_id_facility_id_recurs_from_id"),
         ["parent of a location"] = new(
