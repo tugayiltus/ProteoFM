@@ -62,7 +62,7 @@ test('the list asks the server for alarms, for one kind and for the days of the 
   const app = await openApp('/measurements?from=2026-12-01&to=2026-12-02', server);
   await rowOf(COLD_STORE.measurement.name);
   await app.user.click(screen.getByRole('checkbox', { name: 'Only open alarms' }));
-  await choose(app, screen.getByRole('combobox', { name: 'What is measured' }), 'Pressure');
+  await choose(app, screen.getByRole('button', { name: 'What is measured Everything' }), 'Pressure');
 
   await waitFor(() => expect(Object.fromEntries(new URLSearchParams(server.asked(`GET ${MEASUREMENTS}`).at(-1)))).toEqual({
     // The days are those of the organization, and the last one belongs to them.
