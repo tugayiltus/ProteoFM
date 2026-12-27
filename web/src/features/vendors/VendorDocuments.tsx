@@ -44,6 +44,8 @@ function DocumentDialog({ vendorId, renewed, onClose }: { vendorId: string; rene
     required: ['kind', 'name', 'noticeDays'],
     submit: async ({ kind, name, validUntil, noticeDays }) => {
       numbers.check(['noticeDays']);
+      // A text that is no day would otherwise pass as a paper without an end.
+      numbers.check(['validUntil'], 'invalid');
       const term = { validUntil: validUntil || null, noticeDays: Number(noticeDays) };
       await (renewed
         ? renewDocument(vendorId, renewed.id, { ...term, version: renewed.version })
@@ -69,7 +71,12 @@ function DocumentDialog({ vendorId, renewed, onClose }: { vendorId: string; rene
           <TextInput {...form.field('name')} label={t('locations.name')} />
         </>
       )}
-      <DayInput label={t('vendors.validUntil')} description={t('vendors.validUntilHelp')} input={form.field('validUntil')} />
+      <DayInput
+        label={t('vendors.validUntil')}
+        description={t('vendors.validUntilHelp')}
+        input={form.field('validUntil')}
+        onEntryErrorChange={numbers.watch('validUntil')}
+      />
       <NumberField
         label={t('vendors.noticeDays')}
         description={t('vendors.documentNoticeHelp')}

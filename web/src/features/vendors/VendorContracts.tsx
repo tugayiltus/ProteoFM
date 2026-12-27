@@ -48,6 +48,7 @@ function ContractDialog({ vendorId, edited, onClose }: { vendorId: string; edite
     required: ['name', 'startsOn', 'endsOn', 'noticeDays'],
     submit: async (texts) => {
       numbers.check(['noticeDays']);
+      numbers.check(['startsOn', 'endsOn'], 'invalid');
       const responseMinutes = readDuration(texts.responseMinutes);
       const serviceMinutes = readDuration(texts.serviceMinutes);
       if (responseMinutes === undefined || serviceMinutes === undefined) {
@@ -74,8 +75,8 @@ function ContractDialog({ vendorId, edited, onClose }: { vendorId: string; edite
     <VendorDialog title={t(edited ? 'vendors.changeContract' : 'vendors.addContract')} form={form} refresh={useRefreshVendors()} onClose={onClose}>
       <TextInput {...form.field('name')} label={t('locations.name')} />
       <TextInput {...form.field('number')} label={t('vendors.contractNumber')} />
-      <DayInput label={t('vendors.startsOn')} input={form.field('startsOn')} />
-      <DayInput label={t('vendors.endsOn')} input={form.field('endsOn')} />
+      <DayInput label={t('vendors.startsOn')} input={form.field('startsOn')} onEntryErrorChange={numbers.watch('startsOn')} />
+      <DayInput label={t('vendors.endsOn')} input={form.field('endsOn')} onEntryErrorChange={numbers.watch('endsOn')} />
       <TextInput {...form.field('responseMinutes')} label={t('vendors.responseTarget')} description={t('vendors.targetHelp')} />
       <TextInput {...form.field('serviceMinutes')} label={t('vendors.serviceTarget')} description={t('vendors.targetHelp')} />
       <NumberField
