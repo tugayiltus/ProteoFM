@@ -180,7 +180,7 @@ public sealed class PermitReader(
         PermitRules.Allows(permit.State, permit.StartedAt is not null, action) && HasRight(action, grants, work.FacilityId)
         && (action is PermitAction.HandBack or PermitAction.Close or PermitAction.Withdraw or PermitAction.Refuse
             or PermitAction.Suspend || PermitRules.TakesPermits(work.Status))
-        && (!IsForApplicant(action) || permit.ApplicantId == userId) 
+        && (!IsForApplicant(action) || permit.ApplicantId == userId)
         && (!IsDecision(action) || PermitRules.MayDecide(action, permit, userId, hasPart));
 
     internal static bool HasRight(PermitAction action, IReadOnlyCollection<Grant> grants, Guid facilityId) =>
