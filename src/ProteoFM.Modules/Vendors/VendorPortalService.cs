@@ -7,6 +7,7 @@ using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.WorkPermits;
 
 namespace ProteoFM.Modules.Vendors;
 
@@ -58,7 +59,7 @@ public sealed record VendorPortalJob(
 /// </summary>
 public sealed class VendorPortalService(
     ProteoDbContext context, OrganizationAccess access, FileService files, LocationReader locations, Notifier notifier,
-    IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    IdempotencyGuard idempotency, EventRecorder events, PermitGate permits, TimeProvider clock)
 {
     public Task<Page<VendorPortalJob>> ListAsync(
         ActiveSession active, PageRequest page, CancellationToken cancellationToken)
@@ -105,6 +106,14 @@ public sealed class VendorPortalService(
             }
 
             var text = string.IsNullOrWhiteSpace(update.Text) ? null : update.Text.Trim();
+
+            // A job that goes back after it was submitted waits as an accepted one, so nobody goes on around this check.
+            if (update.Step == VendorPortalStep.ReportProgress
+                || (update.Step == VendorPortalStep.Submit && row.Status == VendorJobStatus.Accepted))
+            {
+                await permits.RequireForVendorAsync(row.WorkOrderId, token);
+            }
+
             var kind = Apply(row, update.Step, text, arrival, now);
             row.Version++;
             context.Add(new VendorUpdate

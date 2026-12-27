@@ -1205,6 +1205,7 @@
     "vendor_contract_not_open": "Dieser Vertrag gilt heute nicht. Wählen Sie einen gültigen.",
     "vendor_job_already_open": "Diese Arbeit liegt bereits bei einem Dienstleister.",
     "vendor_job_already_rated": "Dieser Auftrag ist bereits bewertet.",
+    "vendor_job_needs_permit": "Diese Arbeit darf noch nicht beginnen. Fragen Sie die Organisation, von der Sie sie haben.",
     "vendor_job_not_finished": "Nur ein abgeschlossener Auftrag kann bewertet werden.",
     "vendor_job_sensitive_work": "Diese Arbeit ist vertraulich und bleibt in der Organisation.",
     "vendor_job_too_many_files": "Dieser Auftrag hat bereits die größte Zahl an Dateien.",

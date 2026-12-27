@@ -946,6 +946,8 @@ The state changes to Passed with the first green run.
 | WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Written |
 | G6 (F2) | Physical security | G6-T | Tests are written and not run yet, see the rows of G6 |
 | G7 (F2) | Work permits | G7-T | Tests are written and not run yet, see the rows of G7 |
+| G7: a vendor does not begin work that needs a permit, and reads nothing about permits | `VendorPermitTests.AVendorDoesNotBeginWorkThatNeedsAPermit`, `VendorPermitTests.ReturnedWorkOfAVendorDoesNotGoOnWithoutAPermit`, `VendorPermitTests.TheDatabaseHidesEveryPermitFromAVendor` | Written, not run yet |
+| G7: the time up to the end of a permit is a cost of labour, and an own role that approves permits is asked | `WorkPermitExpiryTests.TheTimeUpToTheEndOfThePeriodIsACost`, `WorkPermitExpiryTests.AnOwnRoleThatApprovesPermitsIsAsked` | Written, not run yet |
 | G8 (F2) | Environmental duties | G8-T | Planned |
 | G9 (F2) | Continuous location during a shift | G9-T | Planned |
 | S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Written |

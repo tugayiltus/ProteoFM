@@ -1213,6 +1213,7 @@
     "vendor_contract_not_open": "Ce contrat n’est pas valable aujourd’hui. Choisissez-en un autre.",
     "vendor_job_already_open": "Ce travail est déjà confié à un prestataire.",
     "vendor_job_already_rated": "Cette mission est déjà notée.",
+    "vendor_job_needs_permit": "Ce travail ne peut pas encore commencer. Demandez à l’organisation qui vous l’a confié.",
     "vendor_job_not_finished": "Seule une mission terminée peut être notée.",
     "vendor_job_sensitive_work": "Ce travail est confidentiel et reste dans l’organisation.",
     "vendor_job_too_many_files": "Cette mission a déjà le nombre maximal de fichiers.",

@@ -1,9 +1,11 @@
+using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkPermits;
 
@@ -14,6 +16,8 @@ namespace ProteoFM.IntegrationTests;
 public sealed class WorkPermitExpiryTests(DatabaseFixture database, StorageFixture storage)
     : WorkPermitTestBase(database, storage)
 {
+    private static readonly string[] ApproverPermissions = ["ViewWorkOrders", "ManageWorkOrders", "ApproveWorkPermits"];
+
     public override async ValueTask InitializeAsync()
     {
         await base.InitializeAsync();
@@ -49,6 +53,51 @@ public sealed class WorkPermitExpiryTests(DatabaseFixture database, StorageFixtu
 
         Assert.Equal("Active", await Office.StateAsync(permit));
         Assert.Equal("InProgress", await StatusOfAsync(work));
+    }
+
+    /// <summary>The worker counts the time as the cost of labour, up to the end of the period.</summary>
+    [Fact]
+    public async Task TheTimeUpToTheEndOfThePeriodIsACost()
+    {
+        var rate = await Admin.PostAsync("cost-rates", new
+        {
+            hourlyRate = 300,
+            currency = "TRY",
+            startsOn = "2020-01-01",
+            facilityId = Organization.FacilityId,
+        });
+        Assert.Equal(HttpStatusCode.Created, rate.Status);
+        var (work, _, _) = await RunningAsync();
+        Api.Clock.Advance(PermitOffice.Period + TimeSpan.FromMinutes(5));
+
+        await SweepAsync();
+
+        Assert.Equal(100m, await Organization.ExecuteAsync(
+            "SELECT amount FROM org.cost_entries WHERE work_order_id = $1", work));
+    }
+
+    /// <summary>An own role of the organization that may approve permits is asked like a role of the app.</summary>
+    [Fact]
+    public async Task AnOwnRoleThatApprovesPermitsIsAsked()
+    {
+        var clerk = await SignInAsync("safety", Role.Requester);
+        var profile = await Admin.PostAsync(
+            "role-profiles", new { name = "Safety", permissions = ApproverPermissions });
+        Assert.Equal(HttpStatusCode.Created, profile.Status);
+        var version = (int)(await Organization.ExecuteAsync(
+            "SELECT version FROM identity.memberships WHERE id = $1", clerk.Member))!;
+        var given = await Admin.PutAsync($"members/{clerk.Member}/role-profiles", new
+        {
+            version,
+            grants = new[] { new { profileId = profile.Id, facilityId = Organization.FacilityId } },
+        });
+        Assert.Equal(HttpStatusCode.OK, given.Status);
+        var type = await Office.ProtectAsync(Admin, WorkType);
+
+        await Office.SubmitAsync(Technician.Client, await GivenWorkAsync(), type, [Technician.Member]);
+        await DeliverAsync();
+
+        Assert.Equal(1, await NoticesAsync(clerk, "WorkPermitSubmitted"));
     }
 
     /// <summary>Only people who may decide are asked. The applicant hears of the decision and of the end.</summary>

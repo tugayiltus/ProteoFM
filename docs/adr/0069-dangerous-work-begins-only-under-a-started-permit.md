@@ -108,3 +108,18 @@ of an ended permit cannot be turned off.
 - The worker ends permits in a sweep. Until it runs, a timer is still shown as running, but no new start passes the gate.
 - There is no export of permits yet.
 - The migration does not go back while a requirement or a permit exists.
+
+## Amendment 2026-12-27
+
+Vendors with a portal of their own (ADR-0063), own roles (ADR-0065), costs and translations (ADR-0070) came under this decision.
+
+- **Vendors.** Nobody of a vendor is a member, so nobody of a vendor is in the crew of a permit. A job whose work needs a permit
+  does not begin in the portal: the first progress and a direct submission are refused with `vendor_job.needs_permit`. What was
+  submitted and comes back waits as an accepted job. Work that is done can still be submitted. When a need appears while a job
+  goes on, the job keeps its state and the next progress is refused.
+- **Database.** All five tables have the policy `not_for_vendors`. The portal asks the function `org.needs_work_permit`, which
+  answers yes or no.
+- **Own roles.** The three permissions of permits are offered to own roles. The rules about persons hold for them as for the
+  roles of the app: nobody decides about work in which they have a part. Who holds the approval by an own role is asked too.
+- **Costs.** The worker may read rates and write cost entries, because the end of a permit stops a timer, and that time is labour.
+- **Translations.** The texts of a permit are not a kind of translation yet. People read the original that was published.

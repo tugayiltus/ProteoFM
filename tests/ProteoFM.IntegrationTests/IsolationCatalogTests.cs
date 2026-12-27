@@ -621,6 +621,16 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             platform.current_vendor_id()) IS NULL OR EXISTS (SELECT 1 FROM org.vendor_jobs j WHERE j.tenant_id
             = work_orders.tenant_id AND j.work_order_id = work_orders.id AND j.vendor_id = (SELECT
             platform.current_vendor_id()))) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permit_types AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permit_type_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permit_requirements AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permits AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permit_crew AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY needs_of_work_stay ON org.work_permit_requirements AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (work_order_id IS NULL);
         CREATE POLICY new_ones_are_drafts ON org.work_permits AS RESTRICTIVE FOR INSERT TO proteofm_api WITH CHECK

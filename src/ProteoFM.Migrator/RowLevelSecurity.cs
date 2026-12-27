@@ -3388,6 +3388,33 @@ internal static class RowLevelSecurity
         GRANT SELECT ON org.work_permit_crew TO proteofm_worker;
 
         GRANT UPDATE (hold_reason, hold_note) ON org.work_orders TO proteofm_worker;
+
+        -- A vendor learns nothing about permits, only whether its job may begin.
+        CREATE POLICY not_for_vendors ON org.work_permit_types AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permit_type_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permit_requirements AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permits AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permit_crew AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE FUNCTION org.needs_work_permit(target uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+            SET search_path = pg_catalog, pg_temp AS $$
+            SELECT EXISTS (SELECT 1 FROM org.work_orders w
+                JOIN org.work_permit_requirements r ON r.tenant_id = w.tenant_id AND r.lifted_at IS NULL
+                    AND (r.work_type_id = w.work_type_id OR r.category_id = w.category_id OR r.work_order_id = w.id)
+                WHERE w.tenant_id = platform.current_tenant_id() AND w.id = target AND w.sample_set_id IS NULL);
+        $$;
+        REVOKE ALL ON FUNCTION org.needs_work_permit(uuid) FROM PUBLIC;
+        GRANT EXECUTE ON FUNCTION org.needs_work_permit(uuid) TO proteofm_api;
+
+        -- The worker stops timers, and the time of a person is counted as a cost when its timer stops.
+        GRANT SELECT ON org.cost_rates TO proteofm_worker;
+        GRANT SELECT, INSERT ON org.cost_entries TO proteofm_worker;
+        GRANT SELECT (department_id) ON org.assets TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, facility_id, work_order_id) ON org.vendor_jobs TO proteofm_worker;
         """;
 
     /// <summary>
@@ -3403,6 +3430,11 @@ internal static class RowLevelSecurity
                 RAISE EXCEPTION 'There is work that needs a permit. The version before would let it begin without one.';
             END IF;
         END $$;
+        DROP FUNCTION org.needs_work_permit(uuid);
+        REVOKE SELECT (tenant_id, id, facility_id, work_order_id) ON org.vendor_jobs FROM proteofm_worker;
+        REVOKE SELECT (department_id) ON org.assets FROM proteofm_worker;
+        REVOKE SELECT, INSERT ON org.cost_entries FROM proteofm_worker;
+        REVOKE SELECT ON org.cost_rates FROM proteofm_worker;
         REVOKE UPDATE (hold_reason, hold_note) ON org.work_orders FROM proteofm_worker;
         """;
 }

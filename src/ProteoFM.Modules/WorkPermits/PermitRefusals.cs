@@ -16,6 +16,9 @@ internal static class PermitRefusals
     /// <summary>The work may not begin or go on without a permit that is valid now.</summary>
     public static RejectedException Needed() => new(RejectionKind.Conflict, "work_permit.needed");
 
+    /// <summary>For the person of a vendor. It says that the work may not begin, and nothing about a permit.</summary>
+    public static RejectedException NotForVendor() => new(RejectionKind.Conflict, "vendor_job.needs_permit");
+
     /// <summary>Somebody has already taken the permit to a state that does not allow the step.</summary>
     public static RejectedException WrongState() => new(RejectionKind.Conflict, "work_permit.wrong_state");
 

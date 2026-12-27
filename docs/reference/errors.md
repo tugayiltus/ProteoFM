@@ -244,6 +244,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `vendor_contract.not_open` | 409 | This contract does not hold today. Choose one that does. | A job needs a contract of this vendor that holds today, counted in the time zone of the organization. |
 | `vendor_job.already_open` | 409 | This work is already with a vendor. | Work has one open job at a time. Complete or cancel it before another vendor gets the work. |
 | `vendor_job.already_rated` | 409 | This job is already rated. | A job is rated once, and nobody can change a rating. |
+| `vendor_job.needs_permit` | 409 | This work may not begin yet. Ask the organization that gave it to you. | The work needs a work permit, and nobody of a vendor is in the crew of one. The answer says nothing about the permit. Somebody without a part in the work can lift the need. |
 | `vendor_job.not_finished` | 409 | Only a finished job can be rated. | A rating belongs to a job that was completed, not to one that was declined or cancelled. |
 | `vendor_job.sensitive_work` | 409 | This work is confidential and stays inside the organization. | Work of a sensitive category belongs to a team of the organization, so it cannot go outside (ADR-0063). |
 | `vendor_job.too_many_files` | 409 | This job has as many files as it can have. | At most 20 files are shared for a job, and a vendor adds at most 20. |

@@ -1213,6 +1213,7 @@
     "vendor_contract_not_open": "Este contrato no está vigente hoy. Elija uno vigente.",
     "vendor_job_already_open": "Este trabajo ya lo tiene un proveedor.",
     "vendor_job_already_rated": "Este encargo ya está valorado.",
+    "vendor_job_needs_permit": "Este trabajo aún no puede empezar. Pregunte a la organización que se lo encargó.",
     "vendor_job_not_finished": "Solo se puede valorar un encargo terminado.",
     "vendor_job_sensitive_work": "Este trabajo es confidencial y se queda en la organización.",
     "vendor_job_too_many_files": "Este encargo ya tiene el máximo de archivos.",

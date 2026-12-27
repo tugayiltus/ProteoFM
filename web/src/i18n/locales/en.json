@@ -1205,6 +1205,7 @@
     "vendor_contract_not_open": "This contract does not hold today. Choose one that does.",
     "vendor_job_already_open": "This work is already with a vendor.",
     "vendor_job_already_rated": "This job is already rated.",
+    "vendor_job_needs_permit": "This work may not begin yet. Ask the organization that gave it to you.",
     "vendor_job_not_finished": "Only a finished job can be rated.",
     "vendor_job_sensitive_work": "This work is confidential and stays inside the organization.",
     "vendor_job_too_many_files": "This job has as many files as it can have.",

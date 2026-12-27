@@ -116,7 +116,7 @@ public sealed class PermitService(
             step.Permit.SubmittedAt = clock.GetUtcNow();
             events.Audit("work_permit.submitted", WorkPermit.Subject, id, active.UserId);
             var approvers = await notifier.HoldersOfAsync(
-                step.Work.FacilityId, AccessRules.RolesWith(Permission.ApproveWorkPermits), WorkKind.Of(step.Work), token);
+                step.Work.FacilityId, context.HoldersOf(Permission.ApproveWorkPermits), WorkKind.Of(step.Work), token);
             List<NotificationTarget> targets = [];
             foreach (var approver in approvers.Distinct())
             {

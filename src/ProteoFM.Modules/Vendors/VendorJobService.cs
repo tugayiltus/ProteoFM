@@ -5,6 +5,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.WorkPermits;
 
 namespace ProteoFM.Modules.Vendors;
 
@@ -48,7 +49,7 @@ public sealed record VendorJobItem(
 /// </summary>
 public sealed class VendorJobService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader workOrders, IdempotencyGuard idempotency,
-    EventRecorder events, TimeProvider clock)
+    EventRecorder events, PermitGate permits, TimeProvider clock)
 {
     internal const int MostFiles = 20;
     private const int MostAccesses = 50;
@@ -181,13 +182,14 @@ public sealed class VendorJobService(
         CancellationToken cancellationToken)
     {
         CheckReason(change);
-        return ChangeAsync(active, id, change.Version, "work_order.vendor_returned", key, location, (row, _) =>
+        return ChangeAsync(active, id, change.Version, "work_order.vendor_returned", key, location, async (row, token) =>
         {
             Require(row.Status == VendorJobStatus.Submitted);
-            row.Status = VendorJobStatus.InProgress;
+            row.Status = await permits.NeedsPermitAsync(row.WorkOrderId, token)
+                ? VendorJobStatus.Accepted
+                : VendorJobStatus.InProgress;
             row.ReturnReason = change.Reason.Trim();
             row.SubmittedAt = null;
-            return Task.CompletedTask;
         }, cancellationToken);
     }
 

@@ -1205,6 +1205,7 @@
     "vendor_contract_not_open": "Bu sözleşme bugün geçerli değil. Geçerli bir sözleşme seçin.",
     "vendor_job_already_open": "Bu iş zaten bir tedarikçide.",
     "vendor_job_already_rated": "Bu iş zaten puanlandı.",
+    "vendor_job_needs_permit": "Bu işe henüz başlanamaz. İşi size veren kuruluşa sorun.",
     "vendor_job_not_finished": "Yalnız biten bir iş puanlanabilir.",
     "vendor_job_sensitive_work": "Bu iş gizli, kuruluş içinde kalır.",
     "vendor_job_too_many_files": "Bu işe daha fazla dosya eklenemez.",
