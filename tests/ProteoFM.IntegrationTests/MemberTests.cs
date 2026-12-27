@@ -183,6 +183,45 @@ public sealed class MemberTests(DatabaseFixture database) : IDisposable
             Grants(await FindAsync(admin, organization, worker)));
     }
 
+    /// <summary>
+    /// The role of a guard opens the incidents. An administrator of a facility, who does not see them, cannot give it to
+    /// anybody, and can still change the other roles of a guard.
+    /// </summary>
+    [Fact]
+    public async Task OnlySomebodyWhoSeesIncidentsMakesAGuard()
+    {
+        await using var api = new ApiHost(database, keys);
+        var (organization, email) = await WithMemberAsync(Role.FacilityAdmin);
+        var worker = $"worker@{organization.Slug}.test";
+        await organization.AddMemberAsync(worker, Role.Technician);
+        using var admin = await api.SignInAsync(organization);
+        using var manager = await api.SignInAsync(organization, email);
+        var site = organization.FacilityId;
+
+        using var refused = await SetRolesAsync(
+            manager, organization, await FindAsync(manager, organization, worker), [("SecurityGuard", site)]);
+        using var self = await SetRolesAsync(
+            manager, organization, await FindAsync(manager, organization, email),
+            [("FacilityAdmin", site), ("SecurityGuard", site)]);
+        var client = new OrganizationClient(manager, organization);
+        var invited = await client.PostAsync("invitations", new
+        {
+            email = $"new@{organization.Slug}.test",
+            grants = new[] { new { role = "SecurityGuard", facilityId = site } },
+        });
+        using var given = await SetRolesAsync(
+            admin, organization, await FindAsync(admin, organization, worker), [("SecurityGuard", site)]);
+        using var kept = await SetRolesAsync(
+            manager, organization, await FindAsync(manager, organization, worker),
+            [("SecurityGuard", site), ("Technician", site)]);
+
+        Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), await ReadAsync(refused));
+        Assert.Equal(HttpStatusCode.Forbidden, self.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, invited.Status);
+        Assert.Equal(HttpStatusCode.OK, given.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, kept.StatusCode);
+    }
+
     [Fact]
     public async Task DeactivationEndsTheSessionsOfThisOrganizationOnly()
     {
