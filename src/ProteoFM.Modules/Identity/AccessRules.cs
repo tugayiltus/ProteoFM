@@ -47,6 +47,15 @@ public enum Permission
 
     /// <summary>Keeps vendors and contracts, and invites their people into the vendor portal.</summary>
     ManageVendors,
+
+    /// <summary>Asks for parts to be bought. It buys nothing.</summary>
+    RequestPurchases,
+
+    /// <summary>Compares offers, and writes and sends orders. It approves none of them.</summary>
+    ManagePurchases,
+
+    /// <summary>Decides about the orders of others.</summary>
+    ApprovePurchases,
 }
 
 /// <summary>A role at one facility, or in the whole organization when there is no facility.</summary>
@@ -66,7 +75,8 @@ public static class AccessRules
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
             Permission.ViewStock, Permission.ViewStockCosts, Permission.ReceiveStock, Permission.IssueStock,
             Permission.TransferStock, Permission.CountStock, Permission.ManageParts,
-            Permission.ViewVendors, Permission.ManageVendors,
+            Permission.ViewVendors, Permission.ManageVendors, Permission.RequestPurchases, Permission.ManagePurchases,
+            Permission.ApprovePurchases,
         ],
         [Role.Planner] =
         [
@@ -74,23 +84,25 @@ public static class AccessRules
             Permission.ManageLabels, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
             Permission.ViewStock, Permission.ViewStockCosts, Permission.ViewVendors,
+            Permission.RequestPurchases,
         ],
         [Role.Technician] =
         [
             Permission.ViewLocations, Permission.ViewAssets, Permission.ViewAssetNames, Permission.CreateRequests,
-            Permission.ViewWorkOrders, Permission.ViewStock,
+            Permission.ViewWorkOrders, Permission.ViewStock, Permission.RequestPurchases,
         ],
         [Role.Requester] = [Permission.ViewAssetNames, Permission.CreateRequests],
         [Role.StoreKeeper] =
         [
             Permission.ViewLocations, Permission.ViewAssetNames, Permission.CreateRequests, Permission.ViewStock,
             Permission.ViewStockCosts, Permission.ReceiveStock, Permission.IssueStock, Permission.TransferStock,
-            Permission.CountStock,
+            Permission.CountStock, Permission.RequestPurchases,
         ],
         [Role.Purchaser] =
         [
             Permission.ViewLocations, Permission.ViewAssetNames, Permission.CreateRequests, Permission.ViewStock,
             Permission.ViewStockCosts, Permission.ViewVendors, Permission.ManageVendors,
+            Permission.RequestPurchases, Permission.ManagePurchases,
         ],
     };
 

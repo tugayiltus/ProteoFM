@@ -147,7 +147,7 @@ internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<Stoc
         {
             table.HasCheckConstraint(
                 "ck_stock_movements_direction",
-                "CASE WHEN kind IN ('Issue', 'TransferOut') THEN quantity < 0 "
+                "CASE WHEN kind IN ('Issue', 'TransferOut', 'SupplierReturn', 'Reversal') THEN quantity < 0 "
                 + "WHEN kind = 'Count' THEN quantity <> 0 ELSE quantity > 0 END");
             table.HasCheckConstraint(
                 "ck_stock_movements_relation",
@@ -228,6 +228,7 @@ internal sealed class StockProposalConfiguration : IEntityTypeConfiguration<Stoc
             "quantity > 0 AND (state = 'Open') = (decided_at IS NULL) AND (decided_at IS NULL) = (decided_by IS NULL) "
             + "AND (state <> 'Dismissed' OR reason IS NOT NULL)"));
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
         builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Quantity).IsQuantity();
         builder.Property(row => row.OnHand).IsQuantity();

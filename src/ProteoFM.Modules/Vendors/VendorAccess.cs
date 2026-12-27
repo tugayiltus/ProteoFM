@@ -4,7 +4,7 @@ namespace ProteoFM.Modules.Vendors;
 
 /// <summary>
 /// Lets one person of a vendor into the vendor portal until a time, for the jobs that are named and for no other
-/// (ADR-0063).
+/// (ADR-0063). Purchase orders need their own permission in it.
 /// </summary>
 public sealed class VendorAccess : ITenantOwned
 {
@@ -22,6 +22,9 @@ public sealed class VendorAccess : ITenantOwned
     public Guid? MembershipId { get; set; }
 
     public required DateTimeOffset ValidUntil { get; set; }
+
+    /// <summary>Whether the person also sees and answers the purchase orders that were sent to the vendor (ADR-0067).</summary>
+    public bool OpensOrders { get; set; }
 
     public DateTimeOffset? EndedAt { get; set; }
 

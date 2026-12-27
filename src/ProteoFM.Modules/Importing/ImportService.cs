@@ -44,6 +44,7 @@ public sealed class ImportService(
         [ImportKind.People] = new PeopleImport(context, invitations),
         [ImportKind.Locations] = new LocationImport(context, locations),
         [ImportKind.Assets] = new AssetImport(context, assets),
+        [ImportKind.Offers] = new OfferImport(context, events, clock),
     };
 
     /// <summary>Refuses a preview that is not possible, before anybody reads the file.</summary>

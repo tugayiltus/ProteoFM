@@ -21,7 +21,10 @@
       "import.location_missing": "There is no location with this code at the site.",
       "import.category_missing": "There is no active category with this code.",
       "import.other_facility": "The file is for another site.",
-      "import.wrong_date": "Write the date as year, month and day, such as 2026-12-31."
+      "import.wrong_date": "Write the date as year, month and day, such as 2026-12-31.",
+      "import.vendor_missing": "There is no active vendor with this code at the site.",
+      "import.part_missing": "There is no active part with this number.",
+      "import.wrong_number": "Write the number with digits and a point, for example 12.50."
     }
   },
   "tr": {
@@ -46,7 +49,10 @@
       "import.location_missing": "Tesiste bu koda sahip bir konum yok.",
       "import.category_missing": "Bu koda sahip aktif bir kategori yok.",
       "import.other_facility": "Dosya başka bir tesis için.",
-      "import.wrong_date": "Tarihi yıl, ay ve gün olarak yazın, örneğin 2026-12-31."
+      "import.wrong_date": "Tarihi yıl, ay ve gün olarak yazın, örneğin 2026-12-31.",
+      "import.vendor_missing": "Bu tesiste bu koda sahip etkin bir tedarikçi yok.",
+      "import.part_missing": "Bu numaraya sahip etkin bir parça yok.",
+      "import.wrong_number": "Sayıyı rakamlarla ve noktayla yazın, örneğin 12.50."
     }
   },
   "de": {
@@ -71,7 +77,10 @@
       "import.location_missing": "Am Standort gibt es keinen Ort mit diesem Code.",
       "import.category_missing": "Es gibt keine aktive Kategorie mit diesem Code.",
       "import.other_facility": "Die Datei ist für einen anderen Standort.",
-      "import.wrong_date": "Schreiben Sie das Datum als Jahr, Monat und Tag, zum Beispiel 2026-12-31."
+      "import.wrong_date": "Schreiben Sie das Datum als Jahr, Monat und Tag, zum Beispiel 2026-12-31.",
+      "import.vendor_missing": "An diesem Standort gibt es keinen aktiven Anbieter mit diesem Code.",
+      "import.part_missing": "Es gibt kein aktives Teil mit dieser Nummer.",
+      "import.wrong_number": "Schreiben Sie die Zahl mit Ziffern und einem Punkt, zum Beispiel 12.50."
     }
   },
   "fr": {
@@ -96,7 +105,10 @@
       "import.location_missing": "Il n’y a pas de lieu avec ce code sur le site.",
       "import.category_missing": "Il n’y a pas de catégorie active avec ce code.",
       "import.other_facility": "Le fichier est destiné à un autre site.",
-      "import.wrong_date": "Écrivez la date avec l’année, le mois et le jour, par exemple 2026-12-31."
+      "import.wrong_date": "Écrivez la date avec l’année, le mois et le jour, par exemple 2026-12-31.",
+      "import.vendor_missing": "Aucun prestataire actif avec ce code sur ce site.",
+      "import.part_missing": "Aucune pièce active avec ce numéro.",
+      "import.wrong_number": "Écrivez le nombre avec des chiffres et un point, par exemple 12.50."
     }
   },
   "es": {
@@ -121,7 +133,10 @@
       "import.location_missing": "No hay ninguna ubicación con este código en el sitio.",
       "import.category_missing": "No hay ninguna categoría activa con este código.",
       "import.other_facility": "El archivo es para otro sitio.",
-      "import.wrong_date": "Escriba la fecha con año, mes y día, por ejemplo 2026-12-31."
+      "import.wrong_date": "Escriba la fecha con año, mes y día, por ejemplo 2026-12-31.",
+      "import.vendor_missing": "No hay ningún proveedor activo con este código en el sitio.",
+      "import.part_missing": "No hay ninguna pieza activa con este número.",
+      "import.wrong_number": "Escriba el número con cifras y un punto, por ejemplo 12.50."
     }
   }
 }

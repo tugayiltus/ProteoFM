@@ -24,6 +24,7 @@ using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Purchasing;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
@@ -266,6 +267,34 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<VendorAccess> VendorAccesses => Set<VendorAccess>();
 
     public DbSet<VendorAccessJob> VendorAccessJobs => Set<VendorAccessJob>();
+
+    public DbSet<PurchaseQueueRecord> PurchaseQueues => Set<PurchaseQueueRecord>();
+
+    public DbSet<PurchaseQueueCategory> PurchaseQueueCategories => Set<PurchaseQueueCategory>();
+
+    public DbSet<PurchaseQueueMember> PurchaseQueueMembers => Set<PurchaseQueueMember>();
+
+    public DbSet<PurchaseRequest> PurchaseRequests => Set<PurchaseRequest>();
+
+    public DbSet<CatalogVersion> CatalogVersions => Set<CatalogVersion>();
+
+    public DbSet<SupplierOffer> SupplierOffers => Set<SupplierOffer>();
+
+    public DbSet<QuoteLine> QuoteLines => Set<QuoteLine>();
+
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+
+    public DbSet<PurchaseOrderCounter> PurchaseOrderCounters => Set<PurchaseOrderCounter>();
+
+    public DbSet<PurchaseOrderVersion> PurchaseOrderVersions => Set<PurchaseOrderVersion>();
+
+    public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();
+
+    public DbSet<PurchaseOrderUpdate> PurchaseOrderUpdates => Set<PurchaseOrderUpdate>();
+
+    public DbSet<PurchaseReceipt> PurchaseReceipts => Set<PurchaseReceipt>();
+
+    public DbSet<PurchaseReceiptLine> PurchaseReceiptLines => Set<PurchaseReceiptLine>();
 
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
@@ -519,5 +548,19 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<VendorRating>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<VendorAccess>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<VendorAccessJob>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseQueueRecord>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseQueueCategory>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseQueueMember>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseRequest>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<CatalogVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SupplierOffer>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<QuoteLine>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseOrder>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseOrderVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseOrderLine>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseOrderUpdate>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseReceipt>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PurchaseReceiptLine>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }
