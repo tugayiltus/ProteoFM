@@ -46440,30 +46440,6 @@
           }
         }
       },
-      "NewQualification": {
-        "required": [
-          "skillId",
-          "validFrom"
-        ],
-        "type": "object",
-        "properties": {
-          "skillId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "validFrom": {
-            "type": "string",
-            "format": "date"
-          },
-          "validUntil": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          }
-        }
-      },
       "NewPurchaseOrder": {
         "required": [
           "facilityId",
@@ -46747,6 +46723,30 @@
           "quantity": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "NewQualification": {
+        "required": [
+          "skillId",
+          "validFrom"
+        ],
+        "type": "object",
+        "properties": {
+          "skillId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         }
       },
@@ -47123,25 +47123,6 @@
           }
         }
       },
-      "NewSupportRequest": {
-        "required": [
-          "kind",
-          "attempted",
-          "need"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/SupportKind"
-          },
-          "attempted": {
-            "type": "string"
-          },
-          "need": {
-            "type": "string"
-          }
-        }
-      },
       "NewSupplierOffer": {
         "required": [
           "vendorId",
@@ -47179,6 +47160,25 @@
             "items": {
               "$ref": "#/components/schemas/NewQuoteLine"
             }
+          }
+        }
+      },
+      "NewSupportRequest": {
+        "required": [
+          "kind",
+          "attempted",
+          "need"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SupportKind"
+          },
+          "attempted": {
+            "type": "string"
+          },
+          "need": {
+            "type": "string"
           }
         }
       },
@@ -49512,25 +49512,6 @@
           }
         }
       },
-      "PageOfQualityHoldItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/QualityHoldItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "PageOfPurchaseOrderItem": {
         "required": [
           "items",
@@ -49580,6 +49561,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PurchaseRequestItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfQualityHoldItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QualityHoldItem"
             }
           },
           "total": {
@@ -55598,223 +55598,6 @@
           }
         }
       },
-      "QualificationItem": {
-        "required": [
-          "id",
-          "skillId",
-          "skillName",
-          "validFrom",
-          "validUntil",
-          "fileId",
-          "fileName"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "skillId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "skillName": {
-            "type": "string"
-          },
-          "validFrom": {
-            "type": "string",
-            "format": "date"
-          },
-          "validUntil": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "fileId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "fileName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "QualityHoldDetails": {
-        "required": [
-          "hold",
-          "findings"
-        ],
-        "type": "object",
-        "properties": {
-          "hold": {
-            "$ref": "#/components/schemas/QualityHoldItem"
-          },
-          "findings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FindingItem"
-            }
-          },
-          "notice": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "QualityHoldItem": {
-        "required": [
-          "id",
-          "state",
-          "facilityId",
-          "facilityName",
-          "timeZone",
-          "inspectionId",
-          "product",
-          "batch",
-          "isolationWork",
-          "openedAt",
-          "isolation",
-          "decision",
-          "mayConfirmIsolation",
-          "mayDecide"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "state": {
-            "$ref": "#/components/schemas/QualityHoldState"
-          },
-          "facilityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "facilityName": {
-            "type": "string"
-          },
-          "timeZone": {
-            "type": "string"
-          },
-          "inspectionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "product": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "batch": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "isolationWork": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FindingWork"
-              }
-            ]
-          },
-          "openedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "isolation": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/HoldIsolationItem"
-              }
-            ]
-          },
-          "decision": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/HoldDecisionItem"
-              }
-            ]
-          },
-          "mayConfirmIsolation": {
-            "type": "boolean"
-          },
-          "mayDecide": {
-            "type": "boolean"
-          }
-        }
-      },
-      "QualityHoldState": {
-        "enum": [
-          "Open",
-          "Released",
-          "Rejected"
-        ]
-      },
-      "ReadMark": {
-        "required": [
-          "sequence"
-        ],
-        "type": "object",
-        "properties": {
-          "sequence": {
-            "type": "integer",
-            "format": "int64"
-          }
-        }
-      },
-      "RecordedMeasurement": {
-        "required": [
-          "readingId",
-          "isRepeated",
-          "reviewReason",
-          "details"
-        ],
-        "type": "object",
-        "properties": {
-          "readingId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "isRepeated": {
-            "type": "boolean"
-          },
-          "reviewReason": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ReviewReason"
-              }
-            ]
-          },
-          "details": {
-            "$ref": "#/components/schemas/MeasurementDetails"
-          }
-        }
-      },
       "PurchaseComparison": {
         "required": [
           "partId",
@@ -56834,6 +56617,180 @@
           "Organization"
         ]
       },
+      "QualificationItem": {
+        "required": [
+          "id",
+          "skillId",
+          "skillName",
+          "validFrom",
+          "validUntil",
+          "fileId",
+          "fileName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "skillId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "skillName": {
+            "type": "string"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "fileId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "QualityHoldDetails": {
+        "required": [
+          "hold",
+          "findings"
+        ],
+        "type": "object",
+        "properties": {
+          "hold": {
+            "$ref": "#/components/schemas/QualityHoldItem"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingItem"
+            }
+          },
+          "notice": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "QualityHoldItem": {
+        "required": [
+          "id",
+          "state",
+          "facilityId",
+          "facilityName",
+          "timeZone",
+          "inspectionId",
+          "product",
+          "batch",
+          "isolationWork",
+          "openedAt",
+          "isolation",
+          "decision",
+          "mayConfirmIsolation",
+          "mayDecide"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/QualityHoldState"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "inspectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "batch": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isolationWork": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FindingWork"
+              }
+            ]
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isolation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HoldIsolationItem"
+              }
+            ]
+          },
+          "decision": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HoldDecisionItem"
+              }
+            ]
+          },
+          "mayConfirmIsolation": {
+            "type": "boolean"
+          },
+          "mayDecide": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QualityHoldState": {
+        "enum": [
+          "Open",
+          "Released",
+          "Rejected"
+        ]
+      },
       "QuoteLineItem": {
         "required": [
           "id",
@@ -56864,6 +56821,49 @@
           },
           "price": {
             "$ref": "#/components/schemas/PurchasePrice"
+          }
+        }
+      },
+      "ReadMark": {
+        "required": [
+          "sequence"
+        ],
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "RecordedMeasurement": {
+        "required": [
+          "readingId",
+          "isRepeated",
+          "reviewReason",
+          "details"
+        ],
+        "type": "object",
+        "properties": {
+          "readingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isRepeated": {
+            "type": "boolean"
+          },
+          "reviewReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReviewReason"
+              }
+            ]
+          },
+          "details": {
+            "$ref": "#/components/schemas/MeasurementDetails"
           }
         }
       },
@@ -60064,6 +60064,82 @@
         "type": "string",
         "format": "binary"
       },
+      "SupplierOfferItem": {
+        "required": [
+          "id",
+          "vendor",
+          "catalogNumber",
+          "reference",
+          "currency",
+          "validFrom",
+          "validUntil",
+          "obstacle",
+          "withdrawnAt",
+          "lines",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vendor": {
+            "$ref": "#/components/schemas/NamedReference"
+          },
+          "catalogNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "reference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date"
+          },
+          "obstacle": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OfferObstacle"
+              }
+            ]
+          },
+          "withdrawnAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteLineItem"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "SupportApproval": {
         "required": [
           "version",
@@ -60184,82 +60260,6 @@
           "Refused",
           "Lapsed"
         ]
-      },
-      "SupplierOfferItem": {
-        "required": [
-          "id",
-          "vendor",
-          "catalogNumber",
-          "reference",
-          "currency",
-          "validFrom",
-          "validUntil",
-          "obstacle",
-          "withdrawnAt",
-          "lines",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "vendor": {
-            "$ref": "#/components/schemas/NamedReference"
-          },
-          "catalogNumber": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "reference": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "currency": {
-            "type": "string"
-          },
-          "validFrom": {
-            "type": "string",
-            "format": "date"
-          },
-          "validUntil": {
-            "type": "string",
-            "format": "date"
-          },
-          "obstacle": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/OfferObstacle"
-              }
-            ]
-          },
-          "withdrawnAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/QuoteLineItem"
-            }
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
       },
       "SwitchOrganizationRequest": {
         "required": [
@@ -64376,6 +64376,12 @@
       "name": "LastControlEndpoints"
     },
     {
+      "name": "PurchaseRequestEndpoints"
+    },
+    {
+      "name": "SupplierOfferEndpoints"
+    },
+    {
       "name": "ReportEndpoints"
     },
     {
@@ -64496,6 +64502,12 @@
       "name": "VendorPortalEndpoints"
     },
     {
+      "name": "PurchaseOrderEndpoints"
+    },
+    {
+      "name": "VendorOrderEndpoints"
+    },
+    {
       "name": "ComplianceDocumentEndpoints"
     },
     {
@@ -64515,18 +64527,6 @@
     },
     {
       "name": "SettingsEndpoints"
-    },
-    {
-      "name": "PurchaseRequestEndpoints"
-    },
-    {
-      "name": "SupplierOfferEndpoints"
-    },
-    {
-      "name": "PurchaseOrderEndpoints"
-    },
-    {
-      "name": "VendorOrderEndpoints"
     }
   ]
 }
