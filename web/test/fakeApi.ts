@@ -11,10 +11,11 @@ const API = '/api/v1';
 export const problem = (status: number, code: string, more: object = {}, headers: Record<string, string> = {}) =>
   Response.json({ status, code, ...more }, { status, headers });
 
-/** What a server answers when nobody wrote a field rule and no place has a center. */
-const WITHOUT_FIELD_RULES: readonly [RegExp, Reply][] = [
+/** What a server answers when nobody wrote a field rule, no place has a center and no work needs a last control. */
+const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
+  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/last-controls$/, []],
   [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
 ];
 
@@ -72,7 +73,7 @@ export class FakeApi {
     const isFile = type !== null && type !== 'application/json';
     const body: unknown = isFile ? { type, text } : text === '' ? undefined : JSON.parse(text);
     this.calls.push({ route, query: url.search.slice(1), body, headers: request.headers });
-    const usual = WITHOUT_FIELD_RULES.find(([pattern]) => pattern.test(route))?.[1];
+    const usual = WITHOUT_RULES.find(([pattern]) => pattern.test(route))?.[1];
     const handler = this.routes.get(route) ?? (usual && (() => usual));
     if (!handler) {
       throw new Error(`The test has no answer for ${route}`);

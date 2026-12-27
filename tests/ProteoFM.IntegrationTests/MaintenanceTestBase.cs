@@ -71,6 +71,19 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
         return created.Id;
     }
 
+    /// <summary>An asset at a site in Istanbul, where the day begins three hours before the one of UTC.</summary>
+    protected async Task<Guid> AddIstanbulAssetAsync()
+    {
+        var site = await Admin.PostAsync(
+            "locations", new { kind = "Facility", code = "IST", name = "Istanbul", timeZone = "Europe/Istanbul" });
+        Assert.Equal(HttpStatusCode.Created, site.Status);
+        return await AddAssetAsync("P-IST", site.Id);
+    }
+
+    /// <summary>The API has no way back into use, so the database puts the asset in or out of it.</summary>
+    protected Task UseAssetAsync(Guid asset, bool isActive) =>
+        Organization.ExecuteAsync("UPDATE org.assets SET is_active = $2 WHERE id = $1", asset, isActive);
+
     /// <summary>Every day at 06:00 UTC from tomorrow, by the technician.</summary>
     protected Terms Daily() => new(
         "Grease the pump", "Two strokes for each bearing.", WorkType, Category, "High", Estimate, Member, null, null,
@@ -132,7 +145,8 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
     protected async Task GoToAsync(DateTimeOffset time)
     {
         Api.Clock.Advance(time - Api.Clock.GetUtcNow());
-        Planner = new OrganizationClient(await Api.SignInAsync(Organization), Organization);
+        Admin = new OrganizationClient(await Api.SignInAsync(Organization), Organization);
+        Planner = Admin;
         Technician = new OrganizationClient(
             await Api.SignInAsync(Organization, EmailOf(TechnicianName)), Organization);
     }

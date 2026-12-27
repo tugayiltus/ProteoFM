@@ -1028,6 +1028,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/reliability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssetReliability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/critical-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCriticalAssetReliability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/approvals": {
         parameters: {
             query?: never;
@@ -1172,6 +1204,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/reports/cleaning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCleaningReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/finding-rule": {
         parameters: {
             query?: never;
@@ -1181,6 +1229,54 @@ export interface paths {
         };
         get: operations["GetFindingRule"];
         put: operations["ChangeFindingRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/last-controls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListLastControls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/last-controls/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AssignLastControl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/last-controls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListLastControlsOfWork"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1380,6 +1476,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/handovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListShiftHandovers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assignment-policies/{facilityId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssignmentPolicy"];
+        put: operations["ChangeAssignmentPolicy"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/dispatch/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewDispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DispatchWorkOrders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/visit-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListVisitCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/field-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetFieldDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/labels": {
         parameters: {
             query?: never;
@@ -1518,6 +1726,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["UploadRequestAnswerFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/certificates/{id}/versions/{versionId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadCertificateFile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2782,6 +3006,118 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ActivateClosureCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListFailureModes"];
+        put?: never;
+        post: operations["CreateFailureMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateFailureMode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateFailureMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateFailureMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListDowntimes"];
+        put?: never;
+        post: operations["RecordDowntime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDowntime"];
+        put: operations["CorrectDowntime"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EndDowntime"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4452,6 +4788,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/cleaning/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCleaningPrograms"];
+        put?: never;
+        post: operations["CreateCleaningProgram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCleaningProgram"];
+        put: operations["ChangeCleaningProgram"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/programs/{id}/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartCleaningRound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCleaningRounds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCleaningRound"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/checkpoints/{checkpoint}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmCleaningPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/checkpoints/{checkpoint}/leave-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["LeaveOutCleaningPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CheckCleaningRound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/findings": {
         parameters: {
             query?: never;
@@ -4580,30 +5044,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/orgs/{orgId}/parts": {
+    "/api/v1/orgs/{orgId}/controls": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["ListParts"];
+        get: operations["ListControls"];
         put?: never;
-        post: operations["CreatePart"];
+        post: operations["CreateControl"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/orgs/{orgId}/parts/lookup": {
+    "/api/v1/orgs/{orgId}/controls/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["LookupPart"];
+        get: operations["GetControl"];
+        put: operations["ChangeControl"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/controls/{id}/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListControlRecords"];
+        put?: never;
+        post: operations["RecordControl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCertificates"];
+        put?: never;
+        post: operations["CreateCertificate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/certificates/expiring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListExpiringCertificates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4612,14 +5124,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/orgs/{orgId}/parts/groups": {
+    "/api/v1/orgs/{orgId}/certificates/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["ListPartGroups"];
+        get: operations["GetCertificate"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4628,23 +5140,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/orgs/{orgId}/parts/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GetPart"];
-        put: operations["UpdatePart"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/parts/{id}/equivalents": {
+    "/api/v1/orgs/{orgId}/certificates/{id}/renew": {
         parameters: {
             query?: never;
             header?: never;
@@ -4653,422 +5149,38 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["AddPartEquivalent"];
+        post: operations["RenewCertificate"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/orgs/{orgId}/parts/{id}/equivalents/{equivalentId}": {
+    "/api/v1/orgs/{orgId}/calibrations": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["ListCalibrations"];
         put?: never;
-        post?: never;
-        delete: operations["RemovePartEquivalent"];
+        post: operations["CreateCalibration"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/orgs/{orgId}/parts/{id}/assets": {
+    "/api/v1/orgs/{orgId}/calibrations/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["GetCalibration"];
         put?: never;
-        post: operations["AddPartAsset"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/parts/{id}/assets/{assetId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["RemovePartAsset"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/warehouses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListWarehouses"];
-        put?: never;
-        post: operations["CreateWarehouse"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/warehouses/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["UpdateWarehouse"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/warehouses/{id}/bins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListBins"];
-        put?: never;
-        post: operations["CreateBin"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/warehouses/{id}/bins/{binId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["UpdateBin"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListStock"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/movements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListStockMovements"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ExportStock"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/movements/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ExportStockMovements"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/slow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListSlowParts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/receive": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ReceiveStock"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/transfer": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["TransferStock"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CountStock"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/reservations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListStockReservations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/reserve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ReserveStock"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/reservations/{id}/release": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ReleaseStock"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/issue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["IssueStock"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/return": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ReturnStock"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/proposals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListStockProposals"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/proposals/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GetStockProposal"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/proposals/{id}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AcceptStockProposal"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/stock/proposals/{id}/dismiss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["DismissStockProposal"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/work-orders/{id}/parts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GetWorkOrderParts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/work-orders/{id}/parts/{partId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["SetWorkOrderPart"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5332,6 +5444,598 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/meters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMeters"];
+        put?: never;
+        post: operations["CreateMeter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMeter"];
+        put: operations["ChangeMeter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMeterHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecordMeterReading"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/readings/{readingId}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CorrectMeterReading"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ResetMeter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddMeterRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/rules/{ruleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeMeterRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListShifts"];
+        put?: never;
+        post: operations["CreateShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/shifts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeShift"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/shifts/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetShiftMembers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListSkills"];
+        put?: never;
+        post: operations["CreateSkill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/skills/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeSkill"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/workforce": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkforce"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/workforce/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeWorkforceProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/workforce/{id}/absences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddAbsence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/workforce/{id}/absences/{absenceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["RemoveAbsence"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-schedule/capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCapacity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-schedule/pool": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListSchedulePool"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/bookings/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/bookings/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MoveBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/bookings/{id}/handover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HandOverBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/bookings/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReleaseBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/service-calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListServiceCalls"];
+        put?: never;
+        post: operations["CreateServiceCall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/service-calls/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExportServiceCalls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/service-calls/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetServiceCall"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/service-calls/{id}/reassign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReassignServiceCall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/service-calls/{id}/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HoldServiceCall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/service-calls/{id}/continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ContinueServiceCall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/visits/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListOwnVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetVisit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/visits/{id}/arrive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ArriveAtVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/visits/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FinishVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/visits/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CloseVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -5374,22 +6078,6 @@ export interface paths {
         get: operations["ListWorkOrderFiles"];
         put?: never;
         post: operations["UploadWorkOrderFile"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/parts/{id}/files": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListPartFiles"];
-        put?: never;
-        post: operations["UploadPartFile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5656,6 +6344,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AbsenceItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
         Account: {
             user: components["schemas"]["AccountUser"];
             organization: components["schemas"]["AccountOrganization"];
@@ -5696,6 +6392,16 @@ export interface components {
             email: null | string;
             locale: null | string;
             timeZone: null | string;
+        };
+        ActionPosition: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** Format: double */
+            accuracyMeters: null | number;
+            /** Format: date-time */
+            measuredAt: string;
         };
         ActivityItem: {
             /** Format: uuid */
@@ -5860,6 +6566,8 @@ export interface components {
             inspectorId?: null | string;
             attributes?: components["schemas"]["AttributeValue"][];
         };
+        /** @enum {unknown} */
+        AssetCondition: "Running" | "PlannedStop" | "UnplannedStop";
         AssetDetails: {
             /** Format: uuid */
             id: string;
@@ -5873,12 +6581,17 @@ export interface components {
             serialNumber: null | string;
             /** Format: uuid */
             facilityId: string;
+            timeZone: string;
             /** Format: uuid */
             locationId: null | string;
             path: string[];
             parent: null | components["schemas"]["AssetReference"];
             criticality: components["schemas"]["Criticality"];
             operatingStatus: components["schemas"]["OperatingStatus"];
+            /** Format: date-time */
+            operatingStatusSince: null | string;
+            operatingStatusSource: null | components["schemas"]["OperatingStatusSource"];
+            operatingStatusReason: null | string;
             /** Format: date */
             installedOn: null | string;
             /** Format: date */
@@ -5954,6 +6667,35 @@ export interface components {
             name: string;
             isSample: boolean;
         };
+        AssetReliability: {
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            timeZone: string;
+            /** Format: date-time */
+            observedFrom: null | string;
+            /** Format: date-time */
+            observedTo: null | string;
+            isRecorded: boolean;
+            /** Format: double */
+            standingHours: null | number;
+            /** Format: double */
+            unplannedHours: null | number;
+            /** Format: int32 */
+            failures: null | number;
+            /** Format: double */
+            hoursBetweenFailures: null | number;
+            maintenance: components["schemas"]["PlannedMaintenance"];
+            /** Format: date */
+            commissionedOn: null | string;
+            /** Format: int32 */
+            ageInDays: null | number;
+        };
+        AssetReliabilityDetails: {
+            figures: components["schemas"]["AssetReliability"];
+            stretches: components["schemas"]["ConditionStretch"][];
+        };
         Assignment: {
             /** Format: uuid */
             assigneeId: null | string;
@@ -5971,6 +6713,20 @@ export interface components {
             teamId: null | string;
             /** Format: uuid */
             departmentId: null | string;
+        };
+        /** @enum {unknown} */
+        AssignmentMode: "Off" | "Proposal" | "Automatic";
+        AssignmentPolicyChange: {
+            /** Format: int32 */
+            version: number;
+            mode: components["schemas"]["AssignmentMode"];
+        };
+        AssignmentPolicyItem: {
+            /** Format: uuid */
+            facilityId: string;
+            mode: components["schemas"]["AssignmentMode"];
+            /** Format: int32 */
+            version: number;
         };
         /** @enum {unknown} */
         AttributeGroup: "Physical" | "Functional";
@@ -6013,19 +6769,74 @@ export interface components {
         AuthProviderKind: "Ldap" | "Oidc";
         /** @enum {unknown} */
         AutomaticWork: "Never" | "CriticalOnly" | "EveryFailure";
-        BinChange: {
-            code: string;
-            isActive: boolean;
+        BookingHandover: {
             /** Format: int32 */
             version: number;
+            /** Format: uuid */
+            membershipId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int32 */
+            minutes: null | number;
+            /** Format: uuid */
+            teamId: null | string;
+            reason: string;
+            note: null | string;
         };
-        BinItem: {
+        BookingItem: {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
-            warehouseId: string;
-            code: string;
-            isActive: boolean;
+            workOrderId: string;
+            /** Format: int32 */
+            workOrderVersion: number;
+            /** Format: uuid */
+            membershipId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            shiftId: string;
+            /** Format: date */
+            shiftOn: string;
+            isAutomatic: boolean;
+            isReleased: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        BookingMove: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            membershipId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int32 */
+            minutes: null | number;
+        };
+        BookingPreview: {
+            refusal: null | string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            source: null | components["schemas"]["ShiftLoad"];
+            sourceAfter: null | components["schemas"]["ShiftLoad"];
+            target: null | components["schemas"]["ShiftLoad"];
+            targetAfter: null | components["schemas"]["ShiftLoad"];
+        };
+        BookingQuestion: {
+            /** Format: uuid */
+            workOrderId: string;
+            /** Format: uuid */
+            membershipId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int32 */
+            minutes: null | number;
+        };
+        BookingRelease: {
             /** Format: int32 */
             version: number;
         };
@@ -6084,6 +6895,94 @@ export interface components {
             holidays: string[];
             /** Format: date-time */
             publishedAt: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        CalibrationItem: {
+            /** Format: uuid */
+            id: string;
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            name: string;
+            /** Format: double */
+            referenceValue: number;
+            /** Format: double */
+            tolerance: number;
+            /** Format: double */
+            measuredValue: number;
+            unit: string;
+            isWithinTolerance: boolean;
+            /** Format: date-time */
+            measuredAt: string;
+            note: null | string;
+            /** Format: uuid */
+            findingId: null | string;
+            createdBy: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            notice?: null | string;
+        };
+        /** @enum {unknown} */
+        CallChannel: "Phone" | "Email" | "InPerson" | "Department";
+        CallReassignment: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            assigneeId: null | string;
+            /** Format: uuid */
+            teamId: null | string;
+            /** Format: uuid */
+            departmentId: null | string;
+            reason: string;
+        };
+        CallRecord: {
+            channel: components["schemas"]["CallChannel"];
+            callerName: string;
+            callerPhone: null | string;
+            hasPhone: boolean;
+            department: null | components["schemas"]["NamedReference"];
+            documentNumber: null | string;
+            placeNote: null | string;
+            point: null | components["schemas"]["MapPoint"];
+        };
+        /** @enum {unknown} */
+        CallSource: "Phone" | "Email" | "InPerson" | "Department" | "Portal";
+        Capacity: {
+            timeZone: string;
+            /** Format: date */
+            from: string;
+            /** Format: int32 */
+            days: number;
+            items: components["schemas"]["PersonCapacity"][];
+            /** Format: int32 */
+            total: number;
+        };
+        CapacityBooking: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            shiftId: string;
+            /** Format: date */
+            shiftOn: string;
+            isAutomatic: boolean;
+            /** Format: int32 */
+            version: number;
+            work: null | components["schemas"]["CapacityWork"];
+        };
+        CapacityWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            status: components["schemas"]["WorkOrderStatus"];
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: uuid */
+            facilityId: string;
             /** Format: int32 */
             version: number;
         };
@@ -6150,6 +7049,61 @@ export interface components {
             isSensitive: boolean;
             teamIds: string[];
         };
+        CertificateFile: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            contentType: string;
+            scanState: components["schemas"]["FileScanState"];
+        };
+        CertificateItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            name: string;
+            state: components["schemas"]["CertificateState"];
+            /** Format: date */
+            validUntil: string;
+            versions: components["schemas"]["CertificateVersionItem"][];
+            notice?: null | string;
+        };
+        CertificateRenewal: {
+            /** Format: int32 */
+            version: number;
+            terms: components["schemas"]["CertificateTerms"];
+        };
+        /** @enum {unknown} */
+        CertificateState: "Upcoming" | "Valid" | "Ended";
+        CertificateTerms: {
+            documentNumber: string;
+            issuer: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string;
+        };
+        CertificateVersionItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            number: number;
+            documentNumber: string;
+            issuer: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string;
+            state: components["schemas"]["CertificateState"];
+            file: null | components["schemas"]["CertificateFile"];
+            createdBy: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            notice?: null | string;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -6167,6 +7121,125 @@ export interface components {
             id: string;
             label: string;
         };
+        CleaningArrival: {
+            code: string;
+        };
+        CleaningCheckItem: {
+            verdict: components["schemas"]["CleaningVerdict"];
+            reason: null | string;
+            checkedByName: null | string;
+            /** Format: date-time */
+            checkedAt: string;
+        };
+        CleaningCheckpointItem: {
+            stop: components["schemas"]["RoundCheckpointItem"];
+            /** Format: date-time */
+            confirmedAt: null | string;
+            confirmedByName: null | string;
+            /** Format: uuid */
+            followUpWorkOrderId: null | string;
+        };
+        CleaningDecision: {
+            verdict: components["schemas"]["CleaningVerdict"];
+            reason: null | string;
+            checkpointIds: string[];
+        };
+        CleaningOmission: {
+            reason: string;
+        };
+        CleaningProgramChange: {
+            /** Format: int32 */
+            version: number;
+            terms: components["schemas"]["InspectionProgramTerms"];
+            cleaning: components["schemas"]["CleaningTerms"];
+        };
+        CleaningProgramDetails: {
+            /** Format: uuid */
+            id: string;
+            program: components["schemas"]["InspectionProgramDetails"];
+            cleaning: components["schemas"]["CleaningTerms"];
+            zoneName: string;
+        };
+        CleaningProgramItem: {
+            /** Format: uuid */
+            id: string;
+            program: components["schemas"]["InspectionProgramItem"];
+            /** Format: uuid */
+            zoneId: string;
+            zoneName: string;
+            shift: string;
+        };
+        /** @enum {unknown} */
+        CleaningRepeat: "MakeUp" | "CleanAgain" | "NotStarted" | null;
+        CleaningReportRow: {
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            /** Format: uuid */
+            zoneId: string;
+            zoneName: string;
+            shift: string;
+            /** Format: int32 */
+            rounds: number;
+            /** Format: int32 */
+            completeRounds: number;
+            /** Format: int32 */
+            planned: number;
+            /** Format: int32 */
+            done: number;
+            /** Format: int32 */
+            madeUp: number;
+            /** Format: int32 */
+            cleanedAgain: number;
+        };
+        CleaningRoundDetails: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["CleaningRoundItem"];
+            /** Format: uuid */
+            nextCheckpointId: null | string;
+            checkpoints: components["schemas"]["CleaningCheckpointItem"][];
+            createdByName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            check: null | components["schemas"]["CleaningCheckItem"];
+            /** Format: uuid */
+            makeUpRoundId: null | string;
+            /** Format: uuid */
+            againRoundId: null | string;
+            canCheck: boolean;
+        };
+        CleaningRoundItem: {
+            /** Format: uuid */
+            id: string;
+            round: components["schemas"]["InspectionRoundItem"];
+            state: components["schemas"]["CleaningRoundState"];
+            /** Format: uuid */
+            zoneId: string;
+            zoneName: string;
+            shift: string;
+            products: string[];
+            equipment: string[];
+            /** Format: int32 */
+            confirmed: number;
+            /** Format: int32 */
+            cleaned: number;
+            isComplete: boolean;
+            repeats: null | components["schemas"]["CleaningRepeat"];
+            /** Format: uuid */
+            repeatsRoundId: null | string;
+        };
+        /** @enum {unknown} */
+        CleaningRoundState: "Waiting" | "InProgress" | "Late" | "Missed" | "Incomplete" | "AwaitingCheck" | "Accepted" | "SentBack";
+        CleaningTerms: {
+            /** Format: uuid */
+            zoneId: string;
+            shift: string;
+            products: string[];
+            equipment: string[];
+        };
+        /** @enum {unknown} */
+        CleaningVerdict: "Accepted" | "CleanAgain";
         ClosureCodeChange: {
             /** Format: int32 */
             version: number;
@@ -6216,12 +7289,88 @@ export interface components {
             version: number;
             reason: string;
         };
+        ConditionStretch: {
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            condition: components["schemas"]["AssetCondition"];
+        };
         ConfirmEmailRequest: {
             organization: string;
             /** Format: uuid */
             userId: string;
             token: string;
         };
+        /** @enum {unknown} */
+        ControlOutcome: "Passed" | "Failed" | null;
+        ControlPlanChange: {
+            /** Format: int32 */
+            version: number;
+            isActive: boolean;
+            terms: components["schemas"]["ControlPlanTerms"];
+        };
+        ControlPlanItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            title: string;
+            type: components["schemas"]["ControlType"];
+            inspector: null | components["schemas"]["PersonItem"];
+            outsideBody: null | string;
+            standard: null | string;
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: date */
+            nextDueOn: string;
+            /** Format: int32 */
+            reminderDays: number;
+            state: components["schemas"]["ControlPlanState"];
+            /** Format: date */
+            lastPerformedOn: null | string;
+            lastOutcome: null | components["schemas"]["ControlOutcome"];
+            notice?: null | string;
+        };
+        /** @enum {unknown} */
+        ControlPlanState: "Planned" | "DueSoon" | "Overdue" | "Inactive";
+        ControlPlanTerms: {
+            title: string;
+            type: components["schemas"]["ControlType"];
+            /** Format: uuid */
+            inspectorId: null | string;
+            outsideBody: null | string;
+            standard: null | string;
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: date */
+            nextDueOn: string;
+            /** Format: int32 */
+            reminderDays: number;
+        };
+        ControlRecordItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            dueOn: string;
+            /** Format: date */
+            performedOn: string;
+            outcome: components["schemas"]["ControlOutcome"];
+            inspector: null | components["schemas"]["PersonItem"];
+            outsideBody: null | string;
+            note: null | string;
+            recordedBy: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+            notice?: null | string;
+        };
+        /** @enum {unknown} */
+        ControlType: "LegalInspection" | "SafetyTest" | "FunctionTest" | "Calibration" | "Other";
         CreatedGuestLink: {
             link: components["schemas"]["GuestLinkItem"];
             address: string;
@@ -6261,6 +7410,12 @@ export interface components {
             code: string;
             name: string;
             operatingStatus: components["schemas"]["OperatingStatus"];
+        };
+        CriticalAssetReliability: {
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            figures: components["schemas"]["AssetReliability"];
         };
         CriticalAssetSummary: {
             /** Format: int32 */
@@ -6338,6 +7493,141 @@ export interface components {
         DiscoverProvidersResponse: {
             providers: components["schemas"]["ProviderChoice"][];
         };
+        Dispatch: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: int32 */
+            policyVersion: number;
+            items: components["schemas"]["DispatchItem"][];
+        };
+        DispatchItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            membershipId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int32 */
+            minutes: null | number;
+        };
+        DispatchPlan: {
+            mode: components["schemas"]["AssignmentMode"];
+            /** Format: int32 */
+            policyVersion: number;
+            timeZone: string;
+            items: components["schemas"]["DispatchProposal"][];
+        };
+        DispatchProposal: {
+            /** Format: uuid */
+            workOrderId: string;
+            /** Format: int32 */
+            version: number;
+            number: string;
+            title: string;
+            refusal: null | string;
+            person: null | components["schemas"]["PersonItem"];
+            /** Format: date-time */
+            startsAt: null | string;
+            /** Format: int32 */
+            minutes: null | number;
+            /** Format: int32 */
+            bookedMinutes: number;
+            before: null | components["schemas"]["ShiftLoad"];
+            after: null | components["schemas"]["ShiftLoad"];
+            skills: string[];
+        };
+        DispatchQuestion: {
+            /** Format: uuid */
+            facilityId: string;
+            workOrderIds: string[];
+        };
+        DowntimeCorrectionInput: {
+            /** Format: int32 */
+            version: number;
+            correctionReason: string;
+            isPlanned: boolean;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt?: null | string;
+            /** Format: uuid */
+            failureModeId?: null | string;
+            reason: string;
+            effect?: null | string;
+            rootCause?: null | string;
+            /** Format: uuid */
+            workOrderId?: null | string;
+        };
+        DowntimeCorrectionItem: {
+            before: components["schemas"]["DowntimeValues"];
+            reason: string;
+            correctedByName: null | string;
+            /** Format: date-time */
+            correctedAt: string;
+        };
+        DowntimeDetails: {
+            downtime: components["schemas"]["DowntimeItem"];
+            corrections: components["schemas"]["DowntimeCorrectionItem"][];
+        };
+        DowntimeEnd: {
+            /** Format: int32 */
+            version: number;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: uuid */
+            failureModeId?: null | string;
+            effect?: null | string;
+            rootCause?: null | string;
+        };
+        DowntimeInput: {
+            isPlanned: boolean;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt?: null | string;
+            /** Format: uuid */
+            failureModeId?: null | string;
+            reason: string;
+            effect?: null | string;
+            rootCause?: null | string;
+            /** Format: uuid */
+            workOrderId?: null | string;
+        };
+        DowntimeItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            assetId: string;
+            values: components["schemas"]["DowntimeValues"];
+            recordedByName: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+            endedByName: null | string;
+            isCorrected: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        DowntimeValues: {
+            isPlanned: boolean;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
+            failureMode: null | components["schemas"]["FailureModeReference"];
+            reason: string;
+            effect: null | string;
+            rootCause: null | string;
+            work: null | components["schemas"]["DowntimeWork"];
+        };
+        DowntimeWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            status: components["schemas"]["WorkOrderStatus"];
+        };
         EnableMfaRequest: {
             code: string;
         };
@@ -6355,15 +7645,6 @@ export interface components {
             dataKeptUntil: null | string;
             canWrite: boolean;
             administration: null | components["schemas"]["TrialAdministration"];
-        };
-        EquivalentPart: {
-            /** Format: uuid */
-            id: string;
-            sku: string;
-            name: string;
-            reason: string;
-            /** Format: double */
-            available: number;
         };
         EscalationItem: {
             /** Format: uuid */
@@ -6412,6 +7693,24 @@ export interface components {
         };
         /** @enum {unknown} */
         ExportFormat: "Csv" | "Xlsx";
+        FailureModeChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+        };
+        FailureModeItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        FailureModeReference: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         FieldCondition: {
             /** Format: uuid */
             id: string;
@@ -6462,6 +7761,30 @@ export interface components {
         };
         /** @enum {unknown} */
         FieldConditionKind: "AllowedGroups" | "AuthorizedPerson" | "Place" | "LivePicture" | "Evidence" | "DocumentRead" | "VideoWatched" | "SoundRecording" | "ReporterSignature" | "FinalMeasurement" | "SolutionNote";
+        FieldDay: {
+            timeZone: string;
+            /** Format: date */
+            on: string;
+            /** Format: date-time */
+            readAt: string;
+            mapProvider: components["schemas"]["MapProvider"];
+            people: components["schemas"]["FieldPerson"][];
+            visits: components["schemas"]["VisitItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        FieldPerson: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            shifts: components["schemas"]["ShiftLoad"][];
+            absences: components["schemas"]["AbsenceItem"][];
+            isWorking: boolean;
+            workingOn: null | components["schemas"]["WorkOrderItem"];
+            /** Format: date-time */
+            workingSince: null | string;
+            lastPosition: null | components["schemas"]["LastPosition"];
+        };
         FieldRuleConflictItem: {
             /** Format: uuid */
             workTypeId: string;
@@ -6574,6 +7897,8 @@ export interface components {
             canCorrect: boolean;
             canVerify: boolean;
             canReopen: boolean;
+            isFollowedElsewhere: boolean;
+            measurement: null | components["schemas"]["FindingMeasurement"];
         };
         FindingHistoryItem: {
             /** Format: uuid */
@@ -6618,6 +7943,19 @@ export interface components {
         };
         /** @enum {unknown} */
         FindingListState: "Open" | "Overdue" | "AwaitingVerification" | "Closed" | "ClosedInTime" | null;
+        FindingMeasurement: {
+            quantity: components["schemas"]["MeasuredQuantity"];
+            unit: components["schemas"]["MeasuredUnit"];
+            /** Format: double */
+            least: null | number;
+            /** Format: double */
+            most: null | number;
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            measuredAt: string;
+            latest: null | components["schemas"]["LaterMeasurement"];
+        };
         FindingReopening: {
             /** Format: int32 */
             version: number;
@@ -6977,6 +8315,8 @@ export interface components {
             version: number;
             /** Format: uuid */
             roundId: null | string;
+            lastControlOf: null | components["schemas"]["InspectedWork"];
+            isCleaningRound: boolean;
         };
         InspectionProcedure: {
             /** Format: uuid */
@@ -7243,6 +8583,63 @@ export interface components {
         };
         LanguageChange: {
             locale: null | string;
+        };
+        LastControlAssignment: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            assigneeId: string;
+        };
+        LastControlFinding: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            state: components["schemas"]["FindingState"];
+            correctiveWork: null | components["schemas"]["InspectedWork"];
+            corrections: components["schemas"]["FindingCorrectionItem"][];
+        };
+        LastControlItem: {
+            /** Format: uuid */
+            id: string;
+            state: components["schemas"]["LastControlState"];
+            work: components["schemas"]["InspectedWork"];
+            /** Format: uuid */
+            facilityId: string;
+            procedure: components["schemas"]["BoundProcedure"];
+            /** Format: date-time */
+            finishedAt: string;
+            /** Format: uuid */
+            previousId: null | string;
+            inspection: null | components["schemas"]["InspectionItem"];
+            findings: components["schemas"]["LastControlFinding"][];
+            /** Format: date-time */
+            cancelledAt: null | string;
+            cancelReason: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            canAssign: boolean;
+            /** Format: int32 */
+            version: number;
+            notice?: null | string;
+        };
+        /** @enum {unknown} */
+        LastControlState: "Open" | "Passed" | "Failed" | "Cancelled";
+        LastPosition: {
+            point: components["schemas"]["MapPoint"];
+            /** Format: double */
+            accuracyMeters: null | number;
+            step: components["schemas"]["VisitStep"];
+            /** Format: date-time */
+            measuredAt: string;
+            /** Format: int32 */
+            ageMinutes: number;
+        };
+        LaterMeasurement: {
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            measuredAt: string;
+            isOutside: boolean;
         };
         /** @enum {unknown} */
         LdapSecurity: "Ldaps" | "StartTls";
@@ -7579,6 +8976,14 @@ export interface components {
             /** Format: uuid */
             procedureId: null | string;
         };
+        MapPoint: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+        };
+        /** @enum {unknown} */
+        MapProvider: "None";
         /** @enum {unknown} */
         MeasuredQuantity: "Pressure" | "Temperature" | "Acidity" | null;
         /** @enum {unknown} */
@@ -7612,6 +9017,152 @@ export interface components {
             version: number;
             memberIds: string[];
         };
+        MeterChange: {
+            /** Format: int32 */
+            version: number;
+            isActive: boolean;
+            terms: components["schemas"]["MeterTerms"];
+        };
+        /** @enum {unknown} */
+        MeterCondition: "Above" | "Below" | "Equal" | "EveryUse";
+        MeterCorrection: {
+            /** Format: double */
+            value: number;
+            reason: string;
+        };
+        MeterDetails: {
+            meter: components["schemas"]["MeterItem"];
+            /** Format: int32 */
+            version: number;
+            /** Format: int32 */
+            intervalDays: number;
+            readingTitle: string;
+            readingWorkType: components["schemas"]["WorkTypeReference"];
+            readingTeam: components["schemas"]["NamedReference"];
+            readingWork: null | components["schemas"]["MeterWork"];
+            rules: components["schemas"]["MeterRuleDetails"][];
+        };
+        MeterHistoryItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["MeterReadingKind"];
+            /** Format: int32 */
+            epoch: number;
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            observedAt: string;
+            /** Format: date-time */
+            recordedAt: string;
+            recordedBy: null | string;
+            work: null | components["schemas"]["MeterWork"];
+            /** Format: uuid */
+            correctsId: null | string;
+            /** Format: uuid */
+            correctedById: null | string;
+            reason: null | string;
+        };
+        MeterItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit: string;
+            kind: components["schemas"]["MeterKind"];
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            isActive: boolean;
+            present: null | components["schemas"]["MeterValue"];
+            /** Format: date-time */
+            nextReadingAt: string;
+            isOverdue: boolean;
+        };
+        /** @enum {unknown} */
+        MeterKind: "Counter" | "Gauge";
+        /** @enum {unknown} */
+        MeterReadingKind: "Reading" | "Reset";
+        MeterReset: {
+            /** Format: int32 */
+            version: number;
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            observedAt: null | string;
+            reason: string;
+        };
+        MeterRuleChange: {
+            /** Format: int32 */
+            version: number;
+            isActive: boolean;
+            terms: components["schemas"]["MeterRuleTerms"];
+        };
+        MeterRuleDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            condition: components["schemas"]["MeterCondition"];
+            /** Format: double */
+            threshold: number;
+            isActive: boolean;
+            title: string;
+            description: string;
+            workType: components["schemas"]["WorkTypeReference"];
+            category: null | components["schemas"]["NamedReference"];
+            priority: components["schemas"]["WorkPriority"];
+            team: components["schemas"]["NamedReference"];
+            use: null | components["schemas"]["MeterUseState"];
+            openWork: null | components["schemas"]["MeterWork"];
+        };
+        MeterRuleTerms: {
+            /** Format: double */
+            threshold: number;
+            /** Format: double */
+            startValue: null | number;
+            title: string;
+            description: string;
+            /** Format: uuid */
+            workTypeId: string;
+            /** Format: uuid */
+            categoryId: null | string;
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: uuid */
+            teamId: string;
+        };
+        MeterTerms: {
+            name: string;
+            /** Format: int32 */
+            intervalDays: number;
+            /** Format: date-time */
+            nextReadingAt: string;
+            readingTitle: string;
+            /** Format: uuid */
+            readingWorkTypeId: string;
+            /** Format: uuid */
+            readingTeamId: string;
+        };
+        MeterUseState: {
+            /** Format: double */
+            lastValue: number;
+            /** Format: date-time */
+            lastAt: null | string;
+            /** Format: double */
+            target: number;
+            /** Format: double */
+            remaining: null | number;
+        };
+        MeterValue: {
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            observedAt: string;
+        };
+        MeterWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["WorkOrderStatus"];
+        };
         MfaSetup: {
             key: string;
             uri: string;
@@ -7620,6 +9171,12 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        NewAbsence: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
         };
         NewAsset: {
             /** Format: uuid */
@@ -7654,8 +9211,17 @@ export interface components {
             inspectorId?: null | string;
             attributes?: components["schemas"]["AttributeValue"][];
         };
-        NewBin: {
-            code: string;
+        NewBooking: {
+            /** Format: uuid */
+            workOrderId: string;
+            /** Format: int32 */
+            workOrderVersion: number;
+            /** Format: uuid */
+            membershipId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int32 */
+            minutes: null | number;
         };
         NewCalendarDraft: {
             name: string;
@@ -7665,9 +9231,36 @@ export interface components {
             /** Format: uuid */
             seriesId: null | string;
         };
+        NewCalibration: {
+            /** Format: uuid */
+            assetId: string;
+            name: string;
+            /** Format: double */
+            referenceValue: number;
+            /** Format: double */
+            tolerance: number;
+            /** Format: double */
+            measuredValue: number;
+            unit: string;
+            /** Format: date-time */
+            measuredAt: string;
+            note: null | string;
+        };
         NewCategory: {
             code: string;
             name: string;
+        };
+        NewCertificate: {
+            /** Format: uuid */
+            assetId: string;
+            name: string;
+            terms: components["schemas"]["CertificateTerms"];
+        };
+        NewCleaningProgram: {
+            /** Format: uuid */
+            facilityId: string;
+            terms: components["schemas"]["InspectionProgramTerms"];
+            cleaning: components["schemas"]["CleaningTerms"];
         };
         NewClosureCode: {
             name: string;
@@ -7675,6 +9268,19 @@ export interface components {
         NewComment: {
             text: string;
             mentions: null | string[];
+        };
+        NewControlPlan: {
+            /** Format: uuid */
+            assetId: string;
+            terms: components["schemas"]["ControlPlanTerms"];
+        };
+        NewControlRecord: {
+            /** Format: int32 */
+            version: number;
+            /** Format: date */
+            performedOn: string;
+            outcome: components["schemas"]["ControlOutcome"];
+            note: null | string;
         };
         NewCorrection: {
             /** Format: int32 */
@@ -7705,15 +9311,13 @@ export interface components {
             reason: string;
             isRequired: boolean;
         };
-        NewEquivalent: {
-            /** Format: uuid */
-            equivalentId: string;
-            reason: string;
-        };
         NewEscalationRuleSet: {
             /** Format: uuid */
             facilityId: null | string;
             levels: components["schemas"]["EscalationLevel"][];
+        };
+        NewFailureMode: {
+            name: string;
         };
         NewFieldProof: {
             /** Format: uuid */
@@ -7800,15 +9404,31 @@ export interface components {
             assetId: string;
             terms: components["schemas"]["MaintenanceTerms"];
         };
+        NewMeter: {
+            /** Format: uuid */
+            assetId: string;
+            unit: string;
+            kind: components["schemas"]["MeterKind"];
+            terms: components["schemas"]["MeterTerms"];
+        };
+        NewMeterReading: {
+            /** Format: double */
+            value: number;
+            unit: string;
+            /** Format: date-time */
+            observedAt: null | string;
+            /** Format: uuid */
+            workOrderId: null | string;
+        };
+        NewMeterRule: {
+            condition: components["schemas"]["MeterCondition"];
+            terms: components["schemas"]["MeterRuleTerms"];
+        };
         NewOrganization: {
             name: string;
             sector: null | components["schemas"]["BusinessSector"];
             timeZone: string;
             facilityName: string;
-        };
-        NewPartAsset: {
-            /** Format: uuid */
-            assetId: string;
         };
         NewPolicyDraft: {
             /** Format: uuid */
@@ -7875,15 +9495,30 @@ export interface components {
             facilityIds?: null | string[];
             departmentIds?: null | string[];
         };
-        NewReservation: {
+        NewServiceCall: {
+            work: components["schemas"]["NewWorkOrder"];
+            channel: components["schemas"]["CallChannel"];
+            callerName: string;
+            callerPhone: null | string;
             /** Format: uuid */
-            workOrderId: string;
+            departmentId: null | string;
+            documentNumber: null | string;
+            placeNote: null | string;
+            point: null | components["schemas"]["MapPoint"];
+        };
+        NewShift: {
             /** Format: uuid */
-            partId: string;
-            /** Format: uuid */
-            binId: string;
-            /** Format: double */
-            quantity: number;
+            facilityId: string;
+            name: string;
+            /** Format: int32 */
+            startMinute: number;
+            /** Format: int32 */
+            endMinute: number;
+            weekdays: number[];
+        };
+        NewSkill: {
+            name: string;
+            workTypeIds: string[];
         };
         NewTeam: {
             /** Format: uuid */
@@ -7896,12 +9531,6 @@ export interface components {
             /** Format: date-time */
             endedAt: string;
             note: null | string;
-        };
-        NewWarehouse: {
-            /** Format: uuid */
-            facilityId: string;
-            code: string;
-            name: string;
         };
         NewWorkOrder: {
             /** Format: uuid */
@@ -7963,18 +9592,20 @@ export interface components {
             /** Format: uuid */
             findingId?: null | string;
             /** Format: uuid */
-            proposalId?: null | string;
+            controlPlanId?: null | string;
+            /** Format: uuid */
+            certificateId?: null | string;
+            /** Format: uuid */
+            cleaningRoundId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "ApprovalRequested" | "StockLow";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "ControlDue" | "CertificateEnding";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
             overdue: boolean;
             status: boolean;
             email: boolean;
-            /** @default true */
-            stock: boolean;
         };
         /** @enum {unknown} */
         NumberComparison: "Equal" | "Less" | "LessOrEqual" | "Greater" | "GreaterOrEqual";
@@ -8000,7 +9631,13 @@ export interface components {
             /** Format: int32 */
             version: number;
             status: components["schemas"]["OperatingStatus"];
+            /** Format: date-time */
+            since?: null | string;
+            source?: null | components["schemas"]["OperatingStatusSource"];
+            reason?: null | string;
         };
+        /** @enum {unknown} */
+        OperatingStatusSource: "Observed" | "Reported" | "Measured" | null;
         OrganizationSettings: {
             name: string;
             slug: string;
@@ -8070,13 +9707,13 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
-        PageOfBinItem: {
-            items: components["schemas"]["BinItem"][];
+        PageOfCalendarItem: {
+            items: components["schemas"]["CalendarItem"][];
             /** Format: int32 */
             total: number;
         };
-        PageOfCalendarItem: {
-            items: components["schemas"]["CalendarItem"][];
+        PageOfCalibrationItem: {
+            items: components["schemas"]["CalibrationItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -8087,6 +9724,21 @@ export interface components {
         };
         PageOfCategoryItem: {
             items: components["schemas"]["CategoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfCertificateItem: {
+            items: components["schemas"]["CertificateItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfCleaningProgramItem: {
+            items: components["schemas"]["CleaningProgramItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfCleaningRoundItem: {
+            items: components["schemas"]["CleaningRoundItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -8105,13 +9757,38 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfControlPlanItem: {
+            items: components["schemas"]["ControlPlanItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfControlRecordItem: {
+            items: components["schemas"]["ControlRecordItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfCriticalAssetReliability: {
+            items: components["schemas"]["CriticalAssetReliability"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfDepartmentItem: {
             items: components["schemas"]["DepartmentItem"][];
             /** Format: int32 */
             total: number;
         };
+        PageOfDowntimeItem: {
+            items: components["schemas"]["DowntimeItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfEscalationRuleSetItem: {
             items: components["schemas"]["EscalationRuleSetItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfFailureModeItem: {
+            items: components["schemas"]["FailureModeItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -8185,6 +9862,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfLastControlItem: {
+            items: components["schemas"]["LastControlItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfLocationHistoryItem: {
             items: components["schemas"]["LocationHistoryItem"][];
             /** Format: int32 */
@@ -8210,6 +9892,16 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfMeterHistoryItem: {
+            items: components["schemas"]["MeterHistoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMeterItem: {
+            items: components["schemas"]["MeterItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfNamedReference: {
             items: components["schemas"]["NamedReference"][];
             /** Format: int32 */
@@ -8222,16 +9914,6 @@ export interface components {
         };
         PageOfOwnPersonalDataRequest: {
             items: components["schemas"]["OwnPersonalDataRequest"][];
-            /** Format: int32 */
-            total: number;
-        };
-        PageOfPartGroup: {
-            items: components["schemas"]["PartGroup"][];
-            /** Format: int32 */
-            total: number;
-        };
-        PageOfPartItem: {
-            items: components["schemas"]["PartItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -8250,6 +9932,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfPoolItem: {
+            items: components["schemas"]["PoolItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfPortalRequestItem: {
             items: components["schemas"]["PortalRequestItem"][];
             /** Format: int32 */
@@ -8257,11 +9944,6 @@ export interface components {
         };
         PageOfProcedureItem: {
             items: components["schemas"]["ProcedureItem"][];
-            /** Format: int32 */
-            total: number;
-        };
-        PageOfProposalItem: {
-            items: components["schemas"]["ProposalItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -8295,23 +9977,18 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
-        PageOfReservationItem: {
-            items: components["schemas"]["ReservationItem"][];
+        PageOfServiceCallItem: {
+            items: components["schemas"]["ServiceCallItem"][];
             /** Format: int32 */
             total: number;
         };
-        PageOfSlowPartItem: {
-            items: components["schemas"]["SlowPartItem"][];
+        PageOfShiftItem: {
+            items: components["schemas"]["ShiftItem"][];
             /** Format: int32 */
             total: number;
         };
-        PageOfStockItem: {
-            items: components["schemas"]["StockItem"][];
-            /** Format: int32 */
-            total: number;
-        };
-        PageOfStockMovementItem: {
-            items: components["schemas"]["StockMovementItem"][];
+        PageOfSkillItem: {
+            items: components["schemas"]["SkillItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -8325,8 +10002,13 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
-        PageOfWarehouseItem: {
-            items: components["schemas"]["WarehouseItem"][];
+        PageOfVisitItem: {
+            items: components["schemas"]["VisitItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfWorkforcePerson: {
+            items: components["schemas"]["WorkforcePerson"][];
             /** Format: int32 */
             total: number;
         };
@@ -8355,121 +10037,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
-        PartAssetItem: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            name: string;
-        };
-        PartChange: {
-            isActive: boolean;
-            /** Format: int32 */
-            version: number;
-            sku: string;
-            name: string;
-            unit: components["schemas"]["PartUnit"];
-            category?: null | string;
-            barcode?: null | string;
-            properties?: components["schemas"]["PartProperty"][];
-            supplierCode?: null | string;
-            supplierName?: null | string;
-            /** Format: int32 */
-            leadTimeDays?: null | number;
-            /** Format: double */
-            minimumStock?: null | number;
-            /** Format: double */
-            maximumStock?: null | number;
-            /** Format: double */
-            reorderPoint?: null | number;
-            /** Format: double */
-            unitCost?: null | number;
-            currency?: null | string;
-        };
-        PartContent: {
-            sku: string;
-            name: string;
-            unit: components["schemas"]["PartUnit"];
-            category?: null | string;
-            barcode?: null | string;
-            properties?: components["schemas"]["PartProperty"][];
-            supplierCode?: null | string;
-            supplierName?: null | string;
-            /** Format: int32 */
-            leadTimeDays?: null | number;
-            /** Format: double */
-            minimumStock?: null | number;
-            /** Format: double */
-            maximumStock?: null | number;
-            /** Format: double */
-            reorderPoint?: null | number;
-            /** Format: double */
-            unitCost?: null | number;
-            currency?: null | string;
-        };
-        PartDetails: {
-            part: components["schemas"]["PartItem"];
-            equivalents: components["schemas"]["EquivalentPart"][];
-            assets: components["schemas"]["PartAssetItem"][];
-        };
-        PartGroup: {
-            /** Format: uuid */
-            id: null | string;
-            name: null | string;
-            /** Format: int32 */
-            parts: number;
-        };
-        /** @enum {unknown} */
-        PartGrouping: "Category" | "Supplier" | "Warehouse" | "Bin";
-        PartItem: {
-            /** Format: uuid */
-            id: string;
-            sku: string;
-            name: string;
-            category: null | string;
-            barcode: null | string;
-            unit: components["schemas"]["PartUnit"];
-            allowsFractions: boolean;
-            properties: components["schemas"]["PartProperty"][];
-            supplierCode: null | string;
-            supplierName: null | string;
-            /** Format: int32 */
-            leadTimeDays: null | number;
-            /** Format: double */
-            minimumStock: null | number;
-            /** Format: double */
-            maximumStock: null | number;
-            /** Format: double */
-            reorderPoint: null | number;
-            /** Format: double */
-            unitCost: null | number;
-            currency: null | string;
-            isActive: boolean;
-            /** Format: double */
-            onHand: number;
-            /** Format: double */
-            reserved: number;
-            /** Format: uuid */
-            photoId: null | string;
-            /** Format: int32 */
-            version: number;
-        };
-        PartNeedChange: {
-            /** Format: double */
-            quantity: number;
-            /** Format: int32 */
-            version: number;
-        };
-        PartProperty: {
-            name: string;
-            value: string;
-        };
-        /** @enum {unknown} */
-        PartUnit: "Piece" | "Pair" | "Set" | "Box" | "Roll" | "Meter" | "SquareMeter" | "Liter" | "Kilogram";
         PdfRecipients: {
             recipientIds: string[];
         };
         /** @enum {unknown} */
-        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts";
+        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData";
         PermissionScope: {
             permission: components["schemas"]["Permission"];
             facilityIds: null | string[];
@@ -8517,6 +10089,14 @@ export interface components {
         PersonalDataRequestKind: "Correction" | "Deletion";
         /** @enum {unknown} */
         PersonalDataRequestStatus: "Open" | "Approved" | "Rejected";
+        PersonCapacity: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            shifts: components["schemas"]["ShiftLoad"][];
+            absences: components["schemas"]["AbsenceItem"][];
+            bookings: components["schemas"]["CapacityBooking"][];
+        };
         PersonItem: {
             /** Format: uuid */
             id: string;
@@ -8597,6 +10177,14 @@ export interface components {
         };
         /** @enum {unknown} */
         PlaceTarget: "Facility" | "Asset" | null;
+        PlannedMaintenance: {
+            /** Format: int32 */
+            due: number;
+            /** Format: int32 */
+            done: number;
+            /** Format: double */
+            share: null | number;
+        };
         PolicyDraftChange: {
             /** Format: int32 */
             version: number;
@@ -8621,6 +10209,19 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        PoolItem: {
+            work: components["schemas"]["WorkOrderItem"];
+            /** Format: uuid */
+            workTypeId: string;
+            /** Format: uuid */
+            assigneeId: null | string;
+            /** Format: int32 */
+            estimateMinutes: null | number;
+            skills: string[];
+            checkCode: null | string;
+        };
+        /** @enum {unknown} */
+        PoolKind: "Unassigned" | "Unscheduled";
         PortalFile: {
             /** Format: uuid */
             id: string;
@@ -8833,6 +10434,8 @@ export interface components {
         };
         ProcedureDefinition: {
             sections: components["schemas"]["ProcedureSection"][];
+            /** Format: uuid */
+            lastControlProcedureId?: null | string;
         };
         ProcedureDraft: {
             definition: components["schemas"]["ProcedureDefinition"];
@@ -8857,7 +10460,7 @@ export interface components {
             sectionId?: null | string;
         };
         /** @enum {unknown} */
-        ProcedureFaultKind: "NoFields" | "TooManySections" | "TooManyFields" | "TooManyOptions" | "TooLarge" | "NoValue" | "NoId" | "RepeatedId" | "NoText" | "TextTooLong" | "ForbiddenCharacter" | "UnknownPhase" | "TwoResponsible" | "UnknownRole" | "WrongAddress" | "NoOptions" | "WrongPrecision" | "WrongLimits" | "WrongExpectedRange" | "NoContentTypes" | "WrongContentTypes" | "ContentTypeNotStored" | "FileNotStored" | "WrongFileKind" | "FileNotClean" | "UnknownPerson" | "UnknownAsset" | "WrongFileSize" | "RequiredInstruction" | "ConditionTooDeep" | "ConditionTooLarge" | "EmptyCondition" | "ConditionOnUnknownField" | "ConditionOnLaterField" | "ConditionOnLaterPhase" | "ConditionLoop" | "ConditionOnUnknownOption" | "ConditionDoesNotFit" | "UnknownComparison" | "ConditionNeverHolds" | "MisplacedMark" | "WrongWeight";
+        ProcedureFaultKind: "NoFields" | "TooManySections" | "TooManyFields" | "TooManyOptions" | "TooLarge" | "NoValue" | "NoId" | "RepeatedId" | "NoText" | "TextTooLong" | "ForbiddenCharacter" | "UnknownPhase" | "TwoResponsible" | "UnknownRole" | "WrongAddress" | "NoOptions" | "WrongPrecision" | "WrongLimits" | "WrongExpectedRange" | "NoContentTypes" | "WrongContentTypes" | "ContentTypeNotStored" | "FileNotStored" | "WrongFileKind" | "FileNotClean" | "UnknownPerson" | "UnknownAsset" | "WrongFileSize" | "RequiredInstruction" | "ConditionTooDeep" | "ConditionTooLarge" | "EmptyCondition" | "ConditionOnUnknownField" | "ConditionOnLaterField" | "ConditionOnLaterPhase" | "ConditionLoop" | "ConditionOnUnknownOption" | "ConditionDoesNotFit" | "UnknownComparison" | "ConditionNeverHolds" | "MisplacedMark" | "WrongWeight" | "UnknownLastControl";
         ProcedureField: components["schemas"]["ProcedureFieldTextField"] | components["schemas"]["ProcedureFieldNumberField"] | components["schemas"]["ProcedureFieldCheckboxField"] | components["schemas"]["ProcedureFieldSingleChoiceField"] | components["schemas"]["ProcedureFieldMultipleChoiceField"] | components["schemas"]["ProcedureFieldDateField"] | components["schemas"]["ProcedureFieldPhotoField"] | components["schemas"]["ProcedureFieldSignatureField"] | components["schemas"]["ProcedureFieldYesNoField"] | components["schemas"]["ProcedureFieldPictureField"] | components["schemas"]["ProcedureFieldSoundField"] | components["schemas"]["ProcedureFieldPlaceField"] | components["schemas"]["ProcedureFieldFileField"] | components["schemas"]["ProcedureFieldScoreField"] | components["schemas"]["ProcedureFieldBarcodeField"];
         ProcedureFieldBarcodeField: {
             /** @enum {string} */
@@ -9396,51 +10999,6 @@ export interface components {
             procedureTitle: null | string;
             assigneeName: null | string;
         };
-        ProposalAcceptance: {
-            /** Format: int32 */
-            version: number;
-        };
-        ProposalDismissal: {
-            /** Format: int32 */
-            version: number;
-            reason: string;
-        };
-        ProposalItem: {
-            /** Format: uuid */
-            id: string;
-            state: components["schemas"]["ProposalState"];
-            /** Format: uuid */
-            partId: string;
-            sku: string;
-            partName: string;
-            unit: components["schemas"]["PartUnit"];
-            /** Format: uuid */
-            warehouseId: string;
-            warehouseName: string;
-            /** Format: uuid */
-            facilityId: string;
-            /** Format: double */
-            quantity: number;
-            /** Format: double */
-            onHand: number;
-            /** Format: double */
-            reserved: number;
-            /** Format: double */
-            openOrders: number;
-            /** Format: double */
-            target: number;
-            /** Format: date-time */
-            createdAt: string;
-            decidedBy: null | string;
-            /** Format: date-time */
-            decidedAt: null | string;
-            reason: null | string;
-            mayDecide: boolean;
-            /** Format: int32 */
-            version: number;
-        };
-        /** @enum {unknown} */
-        ProposalState: "Open" | "Accepted" | "Dismissed";
         ProviderChange: {
             name: string;
             settings: components["schemas"]["ProviderSettings"];
@@ -9776,35 +11334,6 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
-        ReservationItem: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            workOrderId: null | string;
-            workOrderNumber: null | string;
-            /** Format: uuid */
-            partId: string;
-            sku: string;
-            partName: string;
-            unit: components["schemas"]["PartUnit"];
-            /** Format: uuid */
-            binId: string;
-            binCode: string;
-            /** Format: uuid */
-            warehouseId: string;
-            warehouseName: string;
-            /** Format: uuid */
-            facilityId: string;
-            /** Format: double */
-            quantity: number;
-            /** Format: double */
-            remaining: number;
-            createdBy: null | string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            closedAt: null | string;
-        };
         ResetPasswordRequest: {
             organization: string;
             /** Format: uuid */
@@ -9813,7 +11342,7 @@ export interface components {
             newPassword: string;
         };
         /** @enum {unknown} */
-        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester" | "StoreKeeper";
+        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester";
         RoleChange: {
             /** Format: int32 */
             version: number;
@@ -9926,6 +11455,25 @@ export interface components {
             /** Format: int32 */
             withRecordedTime: number;
         };
+        ServiceCallDetails: {
+            work: components["schemas"]["WorkOrderDetails"];
+            source: components["schemas"]["CallSource"];
+            call: null | components["schemas"]["CallRecord"];
+            canHold: boolean;
+            canContinue: boolean;
+        };
+        ServiceCallItem: {
+            work: components["schemas"]["WorkOrderItem"];
+            workType: components["schemas"]["WorkTypeReference"];
+            source: components["schemas"]["CallSource"];
+            openedByName: null | string;
+            callerName: null | string;
+            callerDepartment: null | string;
+            documentNumber: null | string;
+            hasPhone: boolean;
+            /** Format: int32 */
+            lateMinutes: null | number;
+        };
         SetDomainRequest: {
             isDefault: boolean;
         };
@@ -9942,12 +11490,87 @@ export interface components {
         SetupTourChange: {
             isOpen: boolean;
         };
+        ShiftChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+            /** Format: int32 */
+            startMinute: number;
+            /** Format: int32 */
+            endMinute: number;
+            weekdays: number[];
+            isActive: boolean;
+        };
+        ShiftHandoverItem: {
+            /** Format: uuid */
+            id: string;
+            fromName: null | string;
+            toName: null | string;
+            /** Format: date-time */
+            fromStartsAt: string;
+            /** Format: date-time */
+            toStartsAt: string;
+            reason: string;
+            note: null | string;
+            actorName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ShiftItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            name: string;
+            /** Format: int32 */
+            startMinute: number;
+            /** Format: int32 */
+            endMinute: number;
+            weekdays: number[];
+            isActive: boolean;
+            members: components["schemas"]["PersonItem"][];
+            /** Format: int32 */
+            version: number;
+        };
+        ShiftLoad: {
+            /** Format: uuid */
+            shiftId: string;
+            shiftName: string;
+            /** Format: date */
+            on: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int32 */
+            minutes: number;
+            /** Format: int32 */
+            bookedMinutes: number;
+            /** Format: int32 */
+            leftMinutes: number;
+        };
         SimilarWork: {
             /** Format: uuid */
             id: string;
             number: string;
             title: string;
             status: components["schemas"]["WorkOrderStatus"];
+        };
+        SkillChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+            workTypeIds: string[];
+            isActive: boolean;
+        };
+        SkillItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            workTypeIds: string[];
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
         };
         SlaAttainment: {
             /** Format: int32 */
@@ -9982,25 +11605,6 @@ export interface components {
             /** Format: int32 */
             resolutionMinutes: number;
         };
-        SlowPartItem: {
-            /** Format: uuid */
-            partId: string;
-            sku: string;
-            partName: string;
-            unit: components["schemas"]["PartUnit"];
-            /** Format: uuid */
-            warehouseId: string;
-            warehouseName: string;
-            /** Format: uuid */
-            facilityId: string;
-            /** Format: double */
-            onHand: number;
-            /** Format: date-time */
-            lastIssuedAt: null | string;
-            /** Format: double */
-            unitCost: null | number;
-            currency: null | string;
-        };
         StepApproval: {
             /** Format: int32 */
             version: number;
@@ -10012,117 +11616,6 @@ export interface components {
             /** Format: uuid */
             approverId: string;
             reason: string;
-        };
-        StockChange: {
-            stock: components["schemas"]["StockItem"];
-            movement: null | components["schemas"]["StockMovementItem"];
-        };
-        StockCount: {
-            /** Format: uuid */
-            partId: string;
-            /** Format: uuid */
-            binId: string;
-            /** Format: double */
-            counted: number;
-            reason?: null | string;
-        };
-        StockIssue: {
-            /** Format: uuid */
-            reservationId: string;
-            /** Format: double */
-            quantity: number;
-            reason?: null | string;
-        };
-        StockItem: {
-            /** Format: uuid */
-            partId: string;
-            sku: string;
-            partName: string;
-            unit: components["schemas"]["PartUnit"];
-            /** Format: uuid */
-            binId: string;
-            binCode: string;
-            /** Format: uuid */
-            warehouseId: string;
-            warehouseName: string;
-            /** Format: uuid */
-            facilityId: string;
-            /** Format: double */
-            onHand: number;
-            /** Format: double */
-            reserved: number;
-            /** Format: double */
-            unitCost: null | number;
-            currency: null | string;
-        };
-        StockMovementItem: {
-            /** Format: uuid */
-            id: string;
-            kind: components["schemas"]["StockMovementKind"];
-            /** Format: uuid */
-            partId: string;
-            sku: string;
-            partName: string;
-            unit: components["schemas"]["PartUnit"];
-            /** Format: uuid */
-            binId: string;
-            binCode: string;
-            /** Format: uuid */
-            warehouseId: string;
-            warehouseName: string;
-            /** Format: uuid */
-            facilityId: string;
-            /** Format: double */
-            quantity: number;
-            /** Format: double */
-            onHandAfter: number;
-            /** Format: double */
-            returned: number;
-            reason: null | string;
-            /** Format: uuid */
-            transferId: null | string;
-            /** Format: uuid */
-            returnsId: null | string;
-            /** Format: uuid */
-            workOrderId: null | string;
-            workOrderNumber: null | string;
-            /** Format: double */
-            unitCost: null | number;
-            currency: null | string;
-            movedBy: null | string;
-            /** Format: date-time */
-            movedAt: string;
-        };
-        /** @enum {unknown} */
-        StockMovementKind: "Receipt" | "Issue" | "Return" | "TransferOut" | "TransferIn" | "Count";
-        StockReceipt: {
-            /** Format: uuid */
-            partId: string;
-            /** Format: uuid */
-            binId: string;
-            /** Format: double */
-            quantity: number;
-            reason?: null | string;
-        };
-        StockReturn: {
-            /** Format: uuid */
-            issueId: string;
-            /** Format: uuid */
-            binId: string;
-            /** Format: double */
-            quantity: number;
-            reason?: null | string;
-        };
-        StockTransfer: {
-            /** Format: uuid */
-            partId: string;
-            /** Format: uuid */
-            fromBinId: string;
-            /** Format: uuid */
-            toBinId: string;
-            /** Format: double */
-            quantity: number;
-            reason?: null | string;
         };
         /** Format: binary */
         Stream: string;
@@ -10237,24 +11730,96 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
-        WarehouseChange: {
-            code: string;
+        VisitArrival: {
+            /** Format: int32 */
+            version: number;
+            position: null | components["schemas"]["ActionPosition"];
+        };
+        VisitCandidate: {
+            /** Format: uuid */
+            membershipId: string;
             name: string;
-            isActive: boolean;
+            /** Format: date-time */
+            earliestStart: string;
+            /** Format: int32 */
+            bookedMinutes: number;
+            /** Format: double */
+            distanceKilometers: null | number;
+            /** Format: int32 */
+            positionAgeMinutes: null | number;
+        };
+        /** @enum {unknown} */
+        VisitClosing: "ByPlanner" | "AccessLost" | null;
+        VisitClosure: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        VisitEnd: {
+            /** Format: int32 */
+            version: number;
+            note: null | string;
+            position: null | components["schemas"]["ActionPosition"];
+        };
+        VisitItem: {
+            /** Format: uuid */
+            id: string;
+            work: null | components["schemas"]["VisitWork"];
+            /** Format: uuid */
+            membershipId: string;
+            personName: null | string;
+            /** Format: date-time */
+            plannedStartAt: string;
+            /** Format: date-time */
+            plannedEndAt: string;
+            state: components["schemas"]["VisitState"];
+            /** Format: date-time */
+            arrivedAt: null | string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            /** Format: int32 */
+            minutes: null | number;
+            note: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            closedByName: null | string;
+            closing: null | components["schemas"]["VisitClosing"];
+            closeReason: null | string;
+            keptPositions: null | components["schemas"]["VisitStep"][];
+            isMine: boolean;
+            /** Format: uuid */
+            bookingId: string;
+            /** Format: int32 */
+            bookingVersion: number;
             /** Format: int32 */
             version: number;
         };
-        WarehouseItem: {
+        /** @enum {unknown} */
+        VisitState: "Planned" | "Arrived" | "Finished" | "Cancelled" | "Closed";
+        /** @enum {unknown} */
+        VisitStep: "Arrive" | "Finish";
+        /** @enum {unknown} */
+        VisitView: "Open" | "Past";
+        VisitWork: {
+            work: components["schemas"]["WorkOrderItem"];
+            placeNote: null | string;
+            point: null | components["schemas"]["MapPoint"];
+        };
+        WorkforcePerson: {
             /** Format: uuid */
             id: string;
-            /** Format: uuid */
-            facilityId: string;
-            facilityName: string;
-            code: string;
             name: string;
-            isActive: boolean;
+            skillIds: string[];
+            workTypeIds: string[];
+            absences: components["schemas"]["AbsenceItem"][];
             /** Format: int32 */
             version: number;
+        };
+        WorkforceProfileChange: {
+            /** Format: int32 */
+            version: number;
+            skillIds: string[];
+            workTypeIds: string[];
         };
         WorkingHours: {
             day: components["schemas"]["DayOfWeek"];
@@ -10562,31 +12127,6 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             version: number;
-        };
-        WorkPartItem: {
-            /** Format: uuid */
-            partId: string;
-            sku: string;
-            name: string;
-            unit: components["schemas"]["PartUnit"];
-            /** Format: double */
-            needed: number;
-            /** Format: double */
-            reserved: number;
-            /** Format: double */
-            used: number;
-            /** Format: double */
-            available: null | number;
-            /** Format: double */
-            unitCost: null | number;
-            currency: null | string;
-            /** Format: int32 */
-            version: number;
-        };
-        WorkParts: {
-            parts: components["schemas"]["WorkPartItem"][];
-            reservations: components["schemas"]["ReservationItem"][];
-            canPlan: boolean;
         };
         /** @enum {unknown} */
         WorkPriority: "None" | "Low" | "Medium" | "High" | "VeryHigh";
@@ -12230,6 +13770,62 @@ export interface operations {
             };
         };
     };
+    GetAssetReliability: {
+        parameters: {
+            query?: {
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetReliabilityDetails"];
+                };
+            };
+        };
+    };
+    ListCriticalAssetReliability: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfCriticalAssetReliability"];
+                };
+            };
+        };
+    };
     ListApprovals: {
         parameters: {
             query?: {
@@ -12517,6 +14113,33 @@ export interface operations {
             };
         };
     };
+    GetCleaningReport: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningReportRow"][];
+                };
+            };
+        };
+    };
     GetFindingRule: {
         parameters: {
             query?: never;
@@ -12561,6 +14184,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FindingRuleItem"];
+                };
+            };
+        };
+    };
+    ListLastControls: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfLastControlItem"];
+                };
+            };
+        };
+    };
+    AssignLastControl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LastControlAssignment"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LastControlItem"];
+                };
+            };
+        };
+    };
+    ListLastControlsOfWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LastControlItem"][];
                 };
             };
         };
@@ -12911,6 +14610,209 @@ export interface operations {
             };
         };
     };
+    ListShiftHandovers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftHandoverItem"][];
+                };
+            };
+        };
+    };
+    GetAssignmentPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                facilityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentPolicyItem"];
+                };
+            };
+        };
+    };
+    ChangeAssignmentPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                facilityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentPolicyChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentPolicyItem"];
+                };
+            };
+        };
+    };
+    PreviewDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchQuestion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DispatchPlan"];
+                };
+            };
+        };
+    };
+    DispatchWorkOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Dispatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResult"][];
+                };
+            };
+        };
+    };
+    ListVisitCandidates: {
+        parameters: {
+            query?: {
+                minutes?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitCandidate"][];
+                };
+            };
+        };
+    };
+    ListWorkOrderVisits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitItem"][];
+                };
+            };
+        };
+    };
+    GetFieldDay: {
+        parameters: {
+            query: {
+                facilityId: string;
+                teamId?: string;
+                departmentId?: string;
+                search?: string;
+                on?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldDay"];
+                };
+            };
+        };
+    };
     CreateAssetLabel: {
         parameters: {
             query?: never;
@@ -13123,6 +15025,36 @@ export interface operations {
             header?: never;
             path: {
                 orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    UploadCertificateFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                versionId: string;
             };
             cookie?: never;
         };
@@ -15692,6 +17624,273 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClosureCodeItem"];
+                };
+            };
+        };
+    };
+    ListFailureModes: {
+        parameters: {
+            query?: {
+                search?: string;
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFailureModeItem"];
+                };
+            };
+        };
+    };
+    CreateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewFailureMode"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    UpdateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FailureModeChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    DeactivateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    ActivateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    ListDowntimes: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfDowntimeItem"];
+                };
+            };
+        };
+    };
+    RecordDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DowntimeInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeItem"];
+                };
+            };
+        };
+    };
+    GetDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeDetails"];
+                };
+            };
+        };
+    };
+    CorrectDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DowntimeCorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeItem"];
+                };
+            };
+        };
+    };
+    EndDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DowntimeEnd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeItem"];
                 };
             };
         };
@@ -19042,6 +21241,267 @@ export interface operations {
             };
         };
     };
+    ListCleaningPrograms: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfCleaningProgramItem"];
+                };
+            };
+        };
+    };
+    CreateCleaningProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCleaningProgram"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningProgramDetails"];
+                };
+            };
+        };
+    };
+    GetCleaningProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningProgramDetails"];
+                };
+            };
+        };
+    };
+    ChangeCleaningProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleaningProgramChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningProgramDetails"];
+                };
+            };
+        };
+    };
+    StartCleaningRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningRoundDetails"];
+                };
+            };
+        };
+    };
+    ListCleaningRounds: {
+        parameters: {
+            query?: {
+                mine?: boolean;
+                state?: components["schemas"]["InspectionRoundState"];
+                facilityId?: string;
+                programId?: string;
+                zoneId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfCleaningRoundItem"];
+                };
+            };
+        };
+    };
+    GetCleaningRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningRoundDetails"];
+                };
+            };
+        };
+    };
+    ConfirmCleaningPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                checkpoint: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleaningArrival"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    LeaveOutCleaningPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                checkpoint: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleaningOmission"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningRoundDetails"];
+                };
+            };
+        };
+    };
+    CheckCleaningRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleaningDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningRoundDetails"];
+                };
+            };
+        };
+    };
     ListFindings: {
         parameters: {
             query?: {
@@ -19281,16 +21741,14 @@ export interface operations {
             };
         };
     };
-    ListParts: {
+    ListControls: {
         parameters: {
             query?: {
-                search?: string;
-                category?: string;
-                supplier?: string;
-                warehouseId?: string;
-                binId?: string;
+                mine?: boolean;
+                facilityId?: string;
                 assetId?: string;
-                isActive?: boolean;
+                type?: components["schemas"]["ControlType"];
+                state?: components["schemas"]["ControlPlanState"];
                 page?: number;
                 pageSize?: number;
             };
@@ -19308,12 +21766,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageOfPartItem"];
+                    "application/json": components["schemas"]["PageOfControlPlanItem"];
                 };
             };
         };
     };
-    CreatePart: {
+    CreateControl: {
         parameters: {
             query?: never;
             header?: never;
@@ -19324,7 +21782,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PartContent"];
+                "application/json": components["schemas"]["NewControlPlan"];
             };
         };
         responses: {
@@ -19334,19 +21792,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PartDetails"];
+                    "application/json": components["schemas"]["ControlPlanItem"];
                 };
             };
         };
     };
-    LookupPart: {
+    GetControl: {
         parameters: {
-            query?: {
-                code?: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 orgId: string;
+                id: string;
             };
             cookie?: never;
         };
@@ -19358,45 +21815,47 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PartItem"];
+                    "application/json": components["schemas"]["ControlPlanItem"];
                 };
             };
         };
     };
-    ListPartGroups: {
+    ChangeControl: {
         parameters: {
-            query: {
-                by: components["schemas"]["PartGrouping"];
-                search?: string;
-                isActive?: boolean;
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlPlanChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlPlanItem"];
+                };
+            };
+        };
+    };
+    ListControlRecords: {
+        parameters: {
+            query?: {
                 page?: number;
                 pageSize?: number;
             };
             header?: never;
             path: {
                 orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfPartGroup"];
-                };
-            };
-        };
-    };
-    GetPart: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
                 id: string;
             };
             cookie?: never;
@@ -19409,12 +21868,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PartDetails"];
+                    "application/json": components["schemas"]["PageOfControlRecordItem"];
                 };
             };
         };
     };
-    UpdatePart: {
+    RecordControl: {
         parameters: {
             query?: never;
             header?: never;
@@ -19426,7 +21885,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PartChange"];
+                "application/json": components["schemas"]["NewControlRecord"];
             };
         };
         responses: {
@@ -19436,118 +21895,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PartDetails"];
+                    "application/json": components["schemas"]["ControlPlanItem"];
                 };
             };
         };
     };
-    AddPartEquivalent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewEquivalent"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PartDetails"];
-                };
-            };
-        };
-    };
-    RemovePartEquivalent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-                equivalentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PartDetails"];
-                };
-            };
-        };
-    };
-    AddPartAsset: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewPartAsset"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PartDetails"];
-                };
-            };
-        };
-    };
-    RemovePartAsset: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-                assetId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PartDetails"];
-                };
-            };
-        };
-    };
-    ListWarehouses: {
+    ListCertificates: {
         parameters: {
             query?: {
                 facilityId?: string;
-                isActive?: boolean;
+                assetId?: string;
                 page?: number;
                 pageSize?: number;
             };
@@ -19565,12 +21922,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageOfWarehouseItem"];
+                    "application/json": components["schemas"]["PageOfCertificateItem"];
                 };
             };
         };
     };
-    CreateWarehouse: {
+    CreateCertificate: {
         parameters: {
             query?: never;
             header?: never;
@@ -19581,7 +21938,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NewWarehouse"];
+                "application/json": components["schemas"]["NewCertificate"];
             };
         };
         responses: {
@@ -19591,251 +21948,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WarehouseItem"];
+                    "application/json": components["schemas"]["CertificateItem"];
                 };
             };
         };
     };
-    UpdateWarehouse: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WarehouseChange"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WarehouseItem"];
-                };
-            };
-        };
-    };
-    ListBins: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfBinItem"];
-                };
-            };
-        };
-    };
-    CreateBin: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewBin"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BinItem"];
-                };
-            };
-        };
-    };
-    UpdateBin: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-                binId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BinChange"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BinItem"];
-                };
-            };
-        };
-    };
-    ListStock: {
-        parameters: {
-            query?: {
-                partId?: string;
-                facilityId?: string;
-                warehouseId?: string;
-                binId?: string;
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfStockItem"];
-                };
-            };
-        };
-    };
-    ListStockMovements: {
-        parameters: {
-            query?: {
-                partId?: string;
-                facilityId?: string;
-                warehouseId?: string;
-                binId?: string;
-                workOrderId?: string;
-                kind?: components["schemas"]["StockMovementKind"];
-                from?: string;
-                until?: string;
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfStockMovementItem"];
-                };
-            };
-        };
-    };
-    ExportStock: {
-        parameters: {
-            query: {
-                format: components["schemas"]["ExportFormat"];
-                language?: string;
-                partId?: string;
-                facilityId?: string;
-                warehouseId?: string;
-                binId?: string;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/csv": components["schemas"]["Stream"];
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
-                };
-            };
-        };
-    };
-    ExportStockMovements: {
-        parameters: {
-            query: {
-                format: components["schemas"]["ExportFormat"];
-                language?: string;
-                partId?: string;
-                facilityId?: string;
-                warehouseId?: string;
-                binId?: string;
-                workOrderId?: string;
-                kind?: components["schemas"]["StockMovementKind"];
-                from?: string;
-                until?: string;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/csv": components["schemas"]["Stream"];
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
-                };
-            };
-        };
-    };
-    ListSlowParts: {
+    ListExpiringCertificates: {
         parameters: {
             query?: {
                 days?: number;
                 facilityId?: string;
-                warehouseId?: string;
                 page?: number;
                 pageSize?: number;
             };
@@ -19853,23 +21975,47 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageOfSlowPartItem"];
+                    "application/json": components["schemas"]["PageOfCertificateItem"];
                 };
             };
         };
     };
-    ReceiveStock: {
+    GetCertificate: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateItem"];
+                };
+            };
+        };
+    };
+    RenewCertificate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StockReceipt"];
+                "application/json": components["schemas"]["CertificateRenewal"];
             };
         };
         responses: {
@@ -19879,70 +22025,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StockChange"];
+                    "application/json": components["schemas"]["CertificateItem"];
                 };
             };
         };
     };
-    TransferStock: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockTransfer"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockChange"];
-                };
-            };
-        };
-    };
-    CountStock: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockCount"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockChange"];
-                };
-            };
-        };
-    };
-    ListStockReservations: {
+    ListCalibrations: {
         parameters: {
             query?: {
-                workOrderId?: string;
-                partId?: string;
-                warehouseId?: string;
-                isOpen?: boolean;
+                facilityId?: string;
+                assetId?: string;
+                isWithinTolerance?: boolean;
                 page?: number;
                 pageSize?: number;
             };
@@ -19960,12 +22053,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageOfReservationItem"];
+                    "application/json": components["schemas"]["PageOfCalibrationItem"];
                 };
             };
         };
     };
-    ReserveStock: {
+    CreateCalibration: {
         parameters: {
             query?: never;
             header?: never;
@@ -19976,7 +22069,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NewReservation"];
+                "application/json": components["schemas"]["NewCalibration"];
             };
         };
         responses: {
@@ -19986,12 +22079,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReservationItem"];
+                    "application/json": components["schemas"]["CalibrationItem"];
                 };
             };
         };
     };
-    ReleaseStock: {
+    GetCalibration: {
         parameters: {
             query?: never;
             header?: never;
@@ -20009,216 +22102,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReservationItem"];
-                };
-            };
-        };
-    };
-    IssueStock: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockIssue"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockChange"];
-                };
-            };
-        };
-    };
-    ReturnStock: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockReturn"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockChange"];
-                };
-            };
-        };
-    };
-    ListStockProposals: {
-        parameters: {
-            query?: {
-                state?: components["schemas"]["ProposalState"];
-                partId?: string;
-                facilityId?: string;
-                warehouseId?: string;
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfProposalItem"];
-                };
-            };
-        };
-    };
-    GetStockProposal: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProposalItem"];
-                };
-            };
-        };
-    };
-    AcceptStockProposal: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProposalAcceptance"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProposalItem"];
-                };
-            };
-        };
-    };
-    DismissStockProposal: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProposalDismissal"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProposalItem"];
-                };
-            };
-        };
-    };
-    GetWorkOrderParts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkParts"];
-                };
-            };
-        };
-    };
-    SetWorkOrderPart: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-                partId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PartNeedChange"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkParts"];
+                    "application/json": components["schemas"]["CalibrationItem"];
                 };
             };
         };
@@ -20720,6 +22604,1146 @@ export interface operations {
             };
         };
     };
+    ListMeters: {
+        parameters: {
+            query?: {
+                search?: string;
+                facilityId?: string;
+                assetId?: string;
+                overdue?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMeterItem"];
+                };
+            };
+        };
+    };
+    CreateMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMeter"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    GetMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ChangeMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ListMeterHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMeterHistoryItem"];
+                };
+            };
+        };
+    };
+    RecordMeterReading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMeterReading"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    CorrectMeterReading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                readingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterCorrection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ResetMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterReset"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    AddMeterRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMeterRule"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ChangeMeterRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterRuleChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ListShifts: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                isActive?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfShiftItem"];
+                };
+            };
+        };
+    };
+    CreateShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewShift"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftItem"];
+                };
+            };
+        };
+    };
+    ChangeShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftItem"];
+                };
+            };
+        };
+    };
+    SetShiftMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberSelection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftItem"];
+                };
+            };
+        };
+    };
+    ListSkills: {
+        parameters: {
+            query?: {
+                isActive?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfSkillItem"];
+                };
+            };
+        };
+    };
+    CreateSkill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSkill"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillItem"];
+                };
+            };
+        };
+    };
+    ChangeSkill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillItem"];
+                };
+            };
+        };
+    };
+    ListWorkforce: {
+        parameters: {
+            query: {
+                facilityId: string;
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWorkforcePerson"];
+                };
+            };
+        };
+    };
+    ChangeWorkforceProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkforceProfileChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforcePerson"];
+                };
+            };
+        };
+    };
+    AddAbsence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAbsence"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforcePerson"];
+                };
+            };
+        };
+    };
+    RemoveAbsence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                absenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforcePerson"];
+                };
+            };
+        };
+    };
+    GetCapacity: {
+        parameters: {
+            query: {
+                facilityId: string;
+                teamId?: string;
+                departmentId?: string;
+                search?: string;
+                from?: string;
+                days?: number;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Capacity"];
+                };
+            };
+        };
+    };
+    ListSchedulePool: {
+        parameters: {
+            query: {
+                facilityId: string;
+                kind?: components["schemas"]["PoolKind"];
+                teamId?: string;
+                departmentId?: string;
+                workTypeId?: string;
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPoolItem"];
+                };
+            };
+        };
+    };
+    CreateBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewBooking"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingItem"];
+                };
+            };
+        };
+    };
+    PreviewBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingQuestion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPreview"];
+                };
+            };
+        };
+    };
+    GetBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingItem"];
+                };
+            };
+        };
+    };
+    MoveBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingMove"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingItem"];
+                };
+            };
+        };
+    };
+    HandOverBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingHandover"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingItem"];
+                };
+            };
+        };
+    };
+    ReleaseBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingRelease"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingItem"];
+                };
+            };
+        };
+    };
+    ListServiceCalls: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                source?: components["schemas"]["CallSource"];
+                status?: components["schemas"]["WorkOrderStatus"];
+                priority?: components["schemas"]["WorkPriority"];
+                teamId?: string;
+                callerDepartmentId?: string;
+                assigneeId?: string;
+                workTypeId?: string;
+                measure?: components["schemas"]["WorkMeasure"];
+                search?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfServiceCallItem"];
+                };
+            };
+        };
+    };
+    CreateServiceCall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewServiceCall"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceCallDetails"];
+                };
+            };
+        };
+    };
+    ExportServiceCalls: {
+        parameters: {
+            query: {
+                format: components["schemas"]["ExportFormat"];
+                language?: string;
+                facilityId?: string;
+                source?: components["schemas"]["CallSource"];
+                status?: components["schemas"]["WorkOrderStatus"];
+                priority?: components["schemas"]["WorkPriority"];
+                teamId?: string;
+                callerDepartmentId?: string;
+                assigneeId?: string;
+                workTypeId?: string;
+                measure?: components["schemas"]["WorkMeasure"];
+                search?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["Stream"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
+                };
+            };
+        };
+    };
+    GetServiceCall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceCallDetails"];
+                };
+            };
+        };
+    };
+    ReassignServiceCall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallReassignment"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceCallDetails"];
+                };
+            };
+        };
+    };
+    HoldServiceCall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderHold"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceCallDetails"];
+                };
+            };
+        };
+    };
+    ContinueServiceCall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceCallDetails"];
+                };
+            };
+        };
+    };
+    CreateVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewBooking"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitItem"];
+                };
+            };
+        };
+    };
+    ListOwnVisits: {
+        parameters: {
+            query?: {
+                view?: components["schemas"]["VisitView"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfVisitItem"];
+                };
+            };
+        };
+    };
+    GetVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitItem"];
+                };
+            };
+        };
+    };
+    ArriveAtVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitArrival"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitItem"];
+                };
+            };
+        };
+    };
+    FinishVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitEnd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitItem"];
+                };
+            };
+        };
+    };
+    CloseVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitClosure"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitItem"];
+                };
+            };
+        };
+    };
     ListAssetFiles: {
         parameters: {
             query?: {
@@ -20857,61 +23881,6 @@ export interface operations {
         };
     };
     UploadWorkOrderFile: {
-        parameters: {
-            query: {
-                name: string;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "*/*": components["schemas"]["Stream"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FileItem"];
-                };
-            };
-        };
-    };
-    ListPartFiles: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfFileItem"];
-                };
-            };
-        };
-    };
-    UploadPartFile: {
         parameters: {
             query: {
                 name: string;

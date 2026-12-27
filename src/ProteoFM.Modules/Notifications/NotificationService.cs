@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -15,19 +17,24 @@ namespace ProteoFM.Modules.Notifications;
 /// Who caused it. Null for the system, for somebody who is not a member any more, and for a decision about a request.
 /// </param>
 /// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
-/// <param name="Title">The title of the work or the finding, the name of the part, or the name of a refused file as long as its record exists.</param>
+/// <param name="Title">The title of the work, the finding, the control or the certificate, the name of the zone of a round, the name of the part, or the name of a refused file as long as its record exists.</param>
 /// <param name="FindingId">The finding, when the notification is about one that the person may see.</param>
+/// <param name="ControlPlanId">The same for a control plan.</param>
+/// <param name="CertificateId">The same for a certificate.</param>
+/// <param name="CleaningRoundId">The round of cleaning, when the notification is about one that the person may see.</param>
 /// <param name="ProposalId">The proposed order, when the notification is about low stock that the person may see.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
-    DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ProposalId = null);
+    DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ControlPlanId = null,
+    Guid? CertificateId = null, Guid? CleaningRoundId = null, Guid? ProposalId = null);
 
 public sealed record UnreadCount(int Count);
 
 /// <summary>Reads and marks the notifications of the signed-in person, and keeps their preferences.</summary>
 public sealed class NotificationService(
     ProteoDbContext context, OrganizationAccess organization, WorkOrderReader workOrders, NotificationAccess access,
-    FindingReader findings, TimeProvider clock)
+    FindingReader findings, ControlPlanReader reminders, CertificateReader papers, InspectionRoundReader rounds,
+    TimeProvider clock)
 {
     /// <summary>The latest first.</summary>
     public Task<Page<NotificationItem>> ListAsync(
@@ -133,6 +140,26 @@ public sealed class NotificationService(
             ? []
             : await findings.Visible(grants, userId).Where(row => findingIds.Contains(row.Id))
                 .ToDictionaryAsync(row => row.Id, row => row.Title, cancellationToken);
+        var planIds = rows.Select(row => row.ControlPlanId).ToList();
+        var assetScope = AccessRules.ScopeOf(grants, Permission.ViewAssets);
+        var controls = assetScope is null
+            ? []
+            : await reminders.Within(assetScope).Where(row => planIds.Contains(row.Id))
+                .ToDictionaryAsync(row => row.Id, row => row.Title, cancellationToken);
+        var certificateIds = rows.Select(row => row.CertificateId).ToList();
+        var certificates = assetScope is null
+            ? []
+            : await papers.Within(assetScope).Where(row => certificateIds.Contains(row.Id))
+                .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
+        var roundIds = rows.Select(row => row.RoundId).OfType<Guid>().ToList();
+        var zones = !seesWork || roundIds.Count == 0
+            ? []
+            : await rounds.Visible(grants, userId).Where(row => roundIds.Contains(row.Id))
+                .Join(context.CleaningRounds, row => row.Id, cleaning => cleaning.RoundId, (_, cleaning) => cleaning)
+                .Join(
+                    context.Locations, cleaning => cleaning.ZoneId, place => place.Id,
+                    (cleaning, place) => new { cleaning.RoundId, place.Name })
+                .ToDictionaryAsync(row => row.RoundId, row => row.Name, cancellationToken);
         var proposals = await DescribeProposalsAsync(rows, grants, cancellationToken);
         var actorIds = rows.Select(row => row.ActorId).ToList();
         var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
@@ -146,16 +173,23 @@ public sealed class NotificationService(
                     ? (isForRequester ? requests : work).GetValueOrDefault(workId)
                     : null;
                 var findingId = row.FindingId is { } id && found.ContainsKey(id) ? row.FindingId : null;
+                var roundId = row.RoundId is { } one && zones.ContainsKey(one) ? row.RoundId : null;
+                var controlPlanId = row.ControlPlanId is { } plan && controls.ContainsKey(plan) ? row.ControlPlanId : null;
+                var certificateId = row.CertificateId is { } paper && certificates.ContainsKey(paper) ? row.CertificateId : null;
                 var proposalId = row.ProposalId is { } low && proposals.ContainsKey(low) ? row.ProposalId : null;
-                var title = proposalId is { } shown ? proposals[shown] : row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
-                    : findingId is { } known ? found[known] : subject?.Title;
+                var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
+                    : findingId is { } known ? found[known]
+                    : controlPlanId is { } control ? controls[control]
+                    : certificateId is { } certificate ? certificates[certificate]
+                    : roundId is { } seen ? zones[seen]
+                    : proposalId is { } shown ? proposals[shown] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
-                var actor = (subject is not null || findingId is not null) && !isForRequester && row.ActorId is { } actorId
+                var actor = (subject is not null || findingId is not null || roundId is not null) && !isForRequester && row.ActorId is { } actorId
                     ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
-                    findingId, proposalId);
+                    findingId, controlPlanId, certificateId, roundId, proposalId);
             }),
         ];
     }

@@ -225,6 +225,33 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     }
 
     [Fact]
+    public async Task AfterTheEndRoundsOfCleaningCanOnlyBeRead()
+    {
+        await StartAsync();
+        Admin = await PassTheEndAsync();
+        var steps = Api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+            .Where(endpoint => endpoint.RoutePattern.RawText!.Contains("/cleaning/", StringComparison.Ordinal)
+                && !endpoint.Metadata.GetRequiredMetadata<IHttpMethodMetadata>().HttpMethods.Contains("GET"))
+            .ToDictionary(endpoint => endpoint.Metadata.GetRequiredMetadata<IEndpointNameMetadata>().EndpointName);
+
+        Assert.Equal(
+            [
+                "ChangeCleaningProgram", "CheckCleaningRound", "ConfirmCleaningPlace", "CreateCleaningProgram",
+                "LeaveOutCleaningPlace", "StartCleaningRound",
+            ],
+            steps.Keys.Order(StringComparer.Ordinal));
+        foreach (var (name, endpoint) in steps)
+        {
+            Assert.Equal(Ended, (await SendAsync(name, endpoint)).Refusal);
+        }
+
+        foreach (var path in new[] { "cleaning/programs", "cleaning/rounds", "reports/cleaning" })
+        {
+            Assert.Equal(HttpStatusCode.OK, (await Admin.GetAsync(path)).Status);
+        }
+    }
+
+    [Fact]
     public async Task AfterTheEndARoleCanGoButNotCome()
     {
         var person = await SignInAsync("person", Role.Technician);
@@ -250,12 +277,16 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     {
         var path = endpoint.RoutePattern.RawText!.Split("{orgId:guid}/")[1].TrimEnd('/')
             .Replace("{id:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
+            .Replace("{checkpoint:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{identityId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{domain}", "example.test", StringComparison.Ordinal);
         object body = name switch
         {
             "ApprovePersonalDataRequest" or "RejectPersonalDataRequest" or "SuspendMaintenancePlan" =>
                 new { version = 1, reason = "The trial is over." },
+            "CreateCleaningProgram" => new { facilityId = Organization.FacilityId, terms = Round(), cleaning = Zone() },
+            "ChangeCleaningProgram" => new { version = 1, terms = Round(), cleaning = Zone() },
+            "CheckCleaningRound" => new { verdict = "Accepted", checkpointIds = Array.Empty<Guid>() },
             "SetMemberRoles" =>
                 new { version = 1, grants = new[] { new { role = "Technician", facilityId = Organization.FacilityId } } },
             "UpdateNotificationPreferences" =>
@@ -269,6 +300,33 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
             _ => Admin.PostAsync(path, body),
         };
     }
+
+    /// <summary>Complete, so that the end of the trial refuses it and not the check of the entries.</summary>
+    private object Round() => new
+    {
+        name = "Morning round",
+        unit = "Day",
+        every = 1,
+        startsOn = DateOnly.FromDateTime(Api.Clock.GetUtcNow().UtcDateTime).AddDays(1),
+        localMinute = 360,
+        timeZone = "UTC",
+        months = Array.Empty<int>(),
+        skippedDays = Array.Empty<DateOnly>(),
+        windowMinutes = 60,
+        isActive = true,
+        checkpoints = new[]
+        {
+            new { locationId = Guid.NewGuid(), procedureId = Guid.NewGuid(), assigneeId = Guid.NewGuid() },
+        },
+    };
+
+    private static object Zone() => new
+    {
+        zoneId = Guid.NewGuid(),
+        shift = "Early",
+        products = Array.Empty<string>(),
+        equipment = Array.Empty<string>(),
+    };
 
     private async Task<Answer> SetRolesAsync(Guid member, params Role[] roles)
     {

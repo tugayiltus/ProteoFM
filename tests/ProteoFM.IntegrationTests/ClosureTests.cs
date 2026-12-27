@@ -149,6 +149,9 @@ public sealed class ClosureTests(DatabaseFixture database) : IAsyncLifetime
 
         Assert.Equal("Open", reopened.Body.GetProperty("status").GetString());
         Assert.Equal(System.Text.Json.JsonValueKind.Null, reopened.Body.GetProperty("assignee").ValueKind);
+        Assert.Equal(member.ToString(), await organization.ExecuteAsync(
+            "SELECT details->>'fromId' FROM platform.audit_events WHERE subject_id = $1 AND action = 'work_order.reopened'",
+            id));
     }
 
     [Fact]

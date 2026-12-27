@@ -2,7 +2,7 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Why somebody is told about a piece of work, a file, a finding or a low stock.</summary>
+/// <summary>Why somebody is told about a piece of work, a file, a finding, a round of cleaning, a control or a low stock.</summary>
 public enum NotificationKind
 {
     Assigned,
@@ -49,8 +49,20 @@ public enum NotificationKind
     /// <summary>The correction was not enough and is owed again.</summary>
     FindingReopened,
 
+    /// <summary>A round of cleaning was not finished in time.</summary>
+    CleaningRoundLate,
+
+    /// <summary>A round of cleaning ended without a place that it should have cleaned.</summary>
+    CleaningPlaceLeftOut,
+
     /// <summary>A request waits for the word of this person before the planners decide.</summary>
     ApprovalRequested,
+
+    /// <summary>A control of an asset is due soon.</summary>
+    ControlDue,
+
+    /// <summary>A certificate of an asset ends soon.</summary>
+    CertificateEnding,
 
     /// <summary>A store has less of a part than it should, and an order is proposed.</summary>
     StockLow,
@@ -68,13 +80,20 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    /// <summary>Null exactly when the notification is about something else.</summary>
+    /// <summary>Null exactly when the notification is about a file, a finding, a round of cleaning, a control, a certificate or low stock.</summary>
     public required Guid? WorkOrderId { get; init; }
 
     /// <summary>The refused file. Its record can be gone.</summary>
     public Guid? FileId { get; init; }
 
     public Guid? FindingId { get; init; }
+
+    public Guid? ControlPlanId { get; init; }
+
+    public Guid? CertificateId { get; init; }
+
+    /// <summary>The round of cleaning.</summary>
+    public Guid? RoundId { get; init; }
 
     /// <summary>The proposed order. Set exactly when the notification is about low stock.</summary>
     public Guid? ProposalId { get; init; }

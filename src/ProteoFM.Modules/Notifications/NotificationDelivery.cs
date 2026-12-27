@@ -43,8 +43,8 @@ public sealed class NotificationDelivery(
             var preferences = await access.PreferencesOfAsync(user, cancellationToken);
             foreach (var kind in reasons.Where(preferences.Allows))
             {
-                if (await access.MayReadAsync(
-                    user, request.WorkOrderId, request.FindingId, request.ProposalId, kind, cancellationToken))
+                if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, request.ControlPlanId,
+                    request.CertificateId, request.RoundId, request.ProposalId, kind, cancellationToken))
                 {
                     Add(message, request, user, kind, preferences.Email);
                     break;
@@ -69,6 +69,10 @@ public sealed class NotificationDelivery(
                     || context.Assets.Any(asset => asset.Id == row.AssetId && asset.SampleSetId != null)
                     || context.Facilities.Any(facility => facility.Id == row.FacilityId && facility.SampleSetId != null)),
             cancellationToken))
+        || (request.RoundId is { } roundId && await context.Facilities.AnyAsync(
+            row => row.SampleSetId != null
+                && context.CleaningRounds.Any(round => round.RoundId == roundId && round.FacilityId == row.Id),
+            cancellationToken))
         || (request.ProposalId is { } proposalId && await context.StockProposals.AnyAsync(
             row => row.Id == proposalId && context.Facilities.Any(
                 facility => facility.Id == row.FacilityId && facility.SampleSetId != null), cancellationToken));
@@ -83,6 +87,9 @@ public sealed class NotificationDelivery(
             WorkOrderId = request.WorkOrderId,
             FileId = request.FileId,
             FindingId = request.FindingId,
+            ControlPlanId = request.ControlPlanId,
+            CertificateId = request.CertificateId,
+            RoundId = request.RoundId,
             ProposalId = request.ProposalId,
             Kind = kind,
             EventKey = request.EventKey,

@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -12,7 +14,8 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <see cref="SettleAsync"/>.
 /// </summary>
 public sealed class SensitiveHandover(
-    ProteoDbContext context, WorkTimer timer, SlaClock slaClock, EventRecorder events)
+    ProteoDbContext context, WorkTimer timer, SlaClock slaClock, BookingKeeper bookings, VisitCloser visits,
+    EventRecorder events)
 {
     /// <summary>
     /// Holds the unfinished work of these categories and then the categories. Everybody else who writes work also takes the
@@ -135,6 +138,7 @@ public sealed class SensitiveHandover(
         {
             move = new AssignmentRecord(assigneeId, null);
             work.AssigneeId = null;
+            await visits.CloseForeignAsync(work.Id, actorUserId, cancellationToken);
 
             // Postponed work and work that waits for its review stay so. They need nobody at the moment.
             if (WorkOrderRules.Allows(work.Status, WorkOrderAction.Assign))
@@ -151,6 +155,7 @@ public sealed class SensitiveHandover(
 
         work.DepartmentId = null;
         await slaClock.FollowAsync(work, cancellationToken);
+        await bookings.FollowAsync(work, cancellationToken);
         work.Version++;
         events.Audit("work_order.assigned", WorkOrder.Subject, work.Id, actorUserId, move);
     }

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
@@ -69,7 +70,7 @@ public sealed class InspectionHistoryService(
             List<Sum> inspections =
             [
                 .. await CountAsync(OfRounds(now), windows, filter, now, token),
-                .. await CountAsync(Alone(), windows, filter, now, token),
+                .. await CountAsync(Alone(active.UserId), windows, filter, now, token),
                 .. await CountAsync(OfWork(active.UserId), windows, filter, now, token),
             ];
             var names = await NamesAsync(filter.By, [.. rounds, .. inspections], token);
@@ -139,7 +140,11 @@ public sealed class InspectionHistoryService(
             """);
     }
 
-    private IQueryable<Fact> Rounds(DateTimeOffset now) => context.InspectionRounds.Select(round => new Fact
+    /// <summary>Rounds of cleaning have a report of their own.</summary>
+    private IQueryable<InspectionRound> InspectingRounds() =>
+        context.InspectionRounds.Where(round => !context.CleaningRounds.Any(cleaning => cleaning.RoundId == round.Id));
+
+    private IQueryable<Fact> Rounds(DateTimeOffset now) => InspectingRounds().Select(round => new Fact
     {
         FacilityId = round.FacilityId,
         TeamId = round.TeamId,
@@ -156,7 +161,7 @@ public sealed class InspectionHistoryService(
     private IQueryable<Fact> OfRounds(DateTimeOffset now) =>
         from checkpoint in context.InspectionRoundCheckpoints
         where checkpoint.Outcome != CheckpointOutcome.NotApplicable
-        join round in context.InspectionRounds on checkpoint.RoundId equals round.Id
+        join round in InspectingRounds() on checkpoint.RoundId equals round.Id
         from inspection in context.Inspections
             .Where(row => row.RoundCheckpointId == checkpoint.Id && row.Status != InspectionStatus.Cancelled)
             .DefaultIfEmpty()
@@ -173,20 +178,26 @@ public sealed class InspectionHistoryService(
             IsMissed = checkpoint.Outcome == CheckpointOutcome.LeftOut || (round.StartedAt == null && round.DueAt <= now),
         };
 
-    private IQueryable<Fact> Alone() => context.Inspections
-        .Where(row => row.Status != InspectionStatus.Cancelled && row.RoundCheckpointId == null && row.WorkOrderId == null)
-        .Select(row => new Fact
-        {
-            FacilityId = row.FacilityId,
-            TeamId = null,
-            ProgramId = null,
-            At = row.DueAt ?? row.CreatedAt,
-            DueAt = row.DueAt,
-            FinishedAt = row.HandedInAt,
-            Score = row.Score,
-            IsNonconforming = row.IsNonconforming == true,
-            IsMissed = false,
-        });
+    /// <summary>With the last controls, but without those of the sensitive work of others.</summary>
+    private IQueryable<Fact> Alone(Guid userId)
+    {
+        var controls = context.LastControlsKnownTo(userId);
+        return context.Inspections
+            .Where(row => row.Status != InspectionStatus.Cancelled && row.RoundCheckpointId == null && row.WorkOrderId == null
+                && (row.LastControlId == null || controls.Any(control => control.Id == row.LastControlId)))
+            .Select(row => new Fact
+            {
+                FacilityId = row.FacilityId,
+                TeamId = null,
+                ProgramId = null,
+                At = row.DueAt ?? row.CreatedAt,
+                DueAt = row.DueAt,
+                FinishedAt = row.HandedInAt,
+                Score = row.Score,
+                IsNonconforming = row.IsNonconforming == true,
+                IsMissed = false,
+            });
+    }
 
     /// <summary>
     /// Work decides about the time and the team of its inspections. Samples and the sensitive work of others stay out.

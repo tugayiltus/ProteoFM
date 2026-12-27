@@ -14,7 +14,8 @@ public sealed record NotificationTarget(Guid UserId, NotificationKind Kind);
 /// <summary>What the outbox carries: identifiers only.</summary>
 internal sealed record NotificationRequest(
     int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
-    Guid? FileId = null, Guid? FindingId = null, Guid? ProposalId = null);
+    Guid? FileId = null, Guid? FindingId = null, Guid? ControlPlanId = null,
+    Guid? CertificateId = null, Guid? RoundId = null, Guid? ProposalId = null);
 
 /// <summary>
 /// The way to tell people about work, findings, their files and low stock, for the API and the worker. Rights and preferences are checked when the event is
@@ -50,6 +51,22 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
         Request(new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], FindingId: findingId));
 
+    /// <summary>The same for a round of cleaning.</summary>
+    internal void NotifyAboutRound(
+        Guid roundId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], RoundId: roundId));
+
+    /// <summary>The same for a control plan. The worker reminds, so nobody has caused it.</summary>
+    internal void NotifyAboutControl(Guid controlPlanId, string eventKey, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, ActorId: null, [.. targets], ControlPlanId: controlPlanId));
+
+    /// <summary>The same for a certificate that ends soon.</summary>
+    internal void NotifyAboutCertificate(Guid certificateId, string eventKey, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, ActorId: null, [.. targets], CertificateId: certificateId));
+
     /// <summary>Tells the people who receive goods at a facility that an order is proposed. Each proposal is told once.</summary>
     internal async Task NotifyAboutProposalAsync(StockProposal proposal, CancellationToken cancellationToken)
     {
@@ -72,7 +89,7 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
 
     /// <summary>Tells the assigned person about a step of the work. The version makes the event unique.</summary>
     internal async Task NotifyAssigneeAsync(
-        WorkOrder work, NotificationKind kind, Guid actorUserId, CancellationToken cancellationToken) =>
+        WorkOrder work, NotificationKind kind, Guid? actorUserId, CancellationToken cancellationToken) =>
         Notify(work, StepKey(work, kind), actorUserId, await AssigneeAsync(work, kind, cancellationToken));
 
     /// <summary>

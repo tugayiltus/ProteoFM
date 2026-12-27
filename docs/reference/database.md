@@ -40,6 +40,7 @@ erDiagram
   identity_users ||--o{ identity_user_claims : ""
   identity_users ||--o{ identity_user_logins : ""
   identity_users ||--o{ identity_user_tokens : ""
+  identity_memberships ||--o{ org_absences : ""
   org_asset_categories ||--o{ org_asset_attribute_definitions : ""
   org_assets ||--o{ org_asset_attribute_values : ""
   org_asset_attribute_definitions ||--o{ org_asset_attribute_values : ""
@@ -53,18 +54,58 @@ erDiagram
   org_locations ||--o{ org_assets : ""
   identity_memberships ||--o{ org_assets : ""
   identity_sample_sets ||--o{ org_assets : ""
-  platform_tenants ||--o{ org_bins : ""
-  org_warehouses ||--o{ org_bins : ""
+  org_work_orders ||--o{ org_assignment_checks : ""
+  org_facilities ||--o{ org_assignment_policies : ""
+  identity_memberships ||--o{ org_bookings : ""
+  org_shifts ||--o{ org_bookings : ""
+  org_work_orders ||--o{ org_bookings : ""
+  org_assets ||--o{ org_calibrations : ""
+  org_findings ||--o{ org_calibrations : ""
+  platform_tenants ||--o{ org_calibrations : ""
+  org_certificates ||--o{ org_certificate_versions : ""
+  org_files ||--o{ org_certificate_versions : ""
+  platform_tenants ||--o{ org_certificate_versions : ""
+  org_assets ||--o{ org_certificates : ""
+  platform_tenants ||--o{ org_certificates : ""
+  org_cleaning_rounds ||--o{ org_cleaning_checks : ""
+  platform_tenants ||--o{ org_cleaning_checks : ""
+  org_inspection_round_checkpoints ||--o{ org_cleaning_confirmations : ""
+  platform_tenants ||--o{ org_cleaning_confirmations : ""
+  org_cleaning_programs ||--o{ org_cleaning_follow_ups : ""
+  org_locations ||--o{ org_cleaning_follow_ups : ""
+  platform_tenants ||--o{ org_cleaning_follow_ups : ""
+  org_work_orders ||--o{ org_cleaning_follow_ups : ""
+  org_inspection_programs ||--o{ org_cleaning_programs : ""
+  org_locations ||--o{ org_cleaning_programs : ""
+  platform_tenants ||--o{ org_cleaning_programs : ""
+  org_cleaning_rounds ||--o{ org_cleaning_rounds : ""
+  org_inspection_rounds ||--o{ org_cleaning_rounds : ""
+  org_locations ||--o{ org_cleaning_rounds : ""
+  platform_tenants ||--o{ org_cleaning_rounds : ""
   platform_tenants ||--o{ org_closure_codes : ""
   org_compliance_documents ||--o{ org_compliance_documents : ""
   org_inspections ||--o{ org_compliance_documents : ""
   platform_tenants ||--o{ org_compliance_documents : ""
   org_work_orders ||--o{ org_compliance_documents : ""
+  org_assets ||--o{ org_control_plans : ""
+  identity_memberships ||--o{ org_control_plans : ""
+  platform_tenants ||--o{ org_control_plans : ""
+  org_control_plans ||--o{ org_control_records : ""
+  identity_memberships ||--o{ org_control_records : ""
+  platform_tenants ||--o{ org_control_records : ""
   org_departments ||--o{ org_department_members : ""
   identity_memberships ||--o{ org_department_members : ""
   org_departments ||--o{ org_departments : ""
   identity_memberships ||--o{ org_departments : ""
   platform_tenants ||--o{ org_departments : ""
+  org_downtimes ||--o{ org_downtime_corrections : ""
+  org_failure_modes ||--o{ org_downtime_corrections : ""
+  platform_tenants ||--o{ org_downtime_corrections : ""
+  org_work_orders ||--o{ org_downtime_corrections : ""
+  org_assets ||--o{ org_downtimes : ""
+  org_failure_modes ||--o{ org_downtimes : ""
+  platform_tenants ||--o{ org_downtimes : ""
+  org_work_orders ||--o{ org_downtimes : ""
   org_facilities ||--o{ org_escalation_rule_sets : ""
   platform_tenants ||--o{ org_escalation_rule_sets : ""
   org_sla_periods ||--o{ org_escalations : ""
@@ -72,6 +113,7 @@ erDiagram
   org_work_orders ||--o{ org_escalations : ""
   identity_sample_sets ||--o{ org_facilities : ""
   platform_tenants ||--o{ org_facilities : ""
+  platform_tenants ||--o{ org_failure_modes : ""
   org_field_rule_versions ||--o{ org_field_proofs : ""
   org_files ||--o{ org_field_proofs : ""
   platform_tenants ||--o{ org_field_proofs : ""
@@ -87,7 +129,6 @@ erDiagram
   org_assets ||--o{ org_files : ""
   org_facilities ||--o{ org_files : ""
   org_locations ||--o{ org_files : ""
-  org_parts ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
   org_work_orders ||--o{ org_files : ""
   org_findings ||--o{ org_finding_corrections : ""
@@ -139,11 +180,17 @@ erDiagram
   org_assets ||--o{ org_inspections : ""
   org_facilities ||--o{ org_inspections : ""
   org_inspection_round_checkpoints ||--o{ org_inspections : ""
+  org_last_controls ||--o{ org_inspections : ""
   org_locations ||--o{ org_inspections : ""
   identity_memberships ||--o{ org_inspections : ""
   org_procedure_versions ||--o{ org_inspections : ""
   platform_tenants ||--o{ org_inspections : ""
   org_work_orders ||--o{ org_inspections : ""
+  org_facilities ||--o{ org_last_controls : ""
+  org_last_controls ||--o{ org_last_controls : ""
+  org_procedure_versions ||--o{ org_last_controls : ""
+  platform_tenants ||--o{ org_last_controls : ""
+  org_work_orders ||--o{ org_last_controls : ""
   org_facilities ||--o{ org_location_labels : ""
   org_locations ||--o{ org_location_labels : ""
   org_facilities ||--o{ org_locations : ""
@@ -165,20 +212,29 @@ erDiagram
   org_work_types ||--o{ org_maintenance_plan_revisions : ""
   org_assets ||--o{ org_maintenance_plans : ""
   platform_tenants ||--o{ org_maintenance_plans : ""
+  org_meter_readings ||--o{ org_meter_crossings : ""
+  org_meter_rules ||--o{ org_meter_crossings : ""
+  org_work_orders ||--o{ org_meter_crossings : ""
+  org_meters ||--o{ org_meter_reading_tasks : ""
+  org_work_orders ||--o{ org_meter_reading_tasks : ""
+  org_meter_readings ||--o{ org_meter_readings : ""
+  org_meters ||--o{ org_meter_readings : ""
+  org_work_orders ||--o{ org_meter_readings : ""
+  org_meters ||--o{ org_meter_rules : ""
+  org_request_categories ||--o{ org_meter_rules : ""
+  org_teams ||--o{ org_meter_rules : ""
+  org_work_types ||--o{ org_meter_rules : ""
+  org_assets ||--o{ org_meters : ""
+  org_teams ||--o{ org_meters : ""
+  platform_tenants ||--o{ org_meters : ""
+  org_work_types ||--o{ org_meters : ""
   platform_tenants ||--o{ org_notification_preferences : ""
+  org_certificates ||--o{ org_notifications : ""
+  org_cleaning_rounds ||--o{ org_notifications : ""
+  org_control_plans ||--o{ org_notifications : ""
   org_findings ||--o{ org_notifications : ""
-  org_stock_proposals ||--o{ org_notifications : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
-  org_assets ||--o{ org_part_assets : ""
-  org_parts ||--o{ org_part_assets : ""
-  platform_tenants ||--o{ org_part_assets : ""
-  org_parts ||--o{ org_part_equivalents : ""
-  platform_tenants ||--o{ org_part_equivalents : ""
-  org_parts ||--o{ org_part_needs : ""
-  platform_tenants ||--o{ org_part_needs : ""
-  org_work_orders ||--o{ org_part_needs : ""
-  platform_tenants ||--o{ org_parts : ""
   org_assets ||--o{ org_place_centers : ""
   org_facilities ||--o{ org_place_centers : ""
   platform_tenants ||--o{ org_place_centers : ""
@@ -211,6 +267,16 @@ erDiagram
   org_work_orders ||--o{ org_request_routes : ""
   platform_tenants ||--o{ org_request_routing_rule_versions : ""
   platform_tenants ||--o{ org_request_routings : ""
+  org_departments ||--o{ org_service_calls : ""
+  org_work_orders ||--o{ org_service_calls : ""
+  org_bookings ||--o{ org_shift_handovers : ""
+  identity_memberships ||--o{ org_shift_handovers : ""
+  org_work_orders ||--o{ org_shift_handovers : ""
+  identity_memberships ||--o{ org_shift_members : ""
+  org_shifts ||--o{ org_shift_members : ""
+  org_facilities ||--o{ org_shifts : ""
+  platform_tenants ||--o{ org_shifts : ""
+  platform_tenants ||--o{ org_skills : ""
   org_sla_policies ||--o{ org_sla_periods : ""
   platform_tenants ||--o{ org_sla_periods : ""
   org_work_calendars ||--o{ org_sla_periods : ""
@@ -218,29 +284,18 @@ erDiagram
   org_facilities ||--o{ org_sla_policies : ""
   platform_tenants ||--o{ org_sla_policies : ""
   org_work_calendars ||--o{ org_sla_policies : ""
-  org_bins ||--o{ org_stock_balances : ""
-  org_parts ||--o{ org_stock_balances : ""
-  platform_tenants ||--o{ org_stock_balances : ""
-  org_stock_balances ||--o{ org_stock_movements : ""
-  org_stock_movements ||--o{ org_stock_movements : ""
-  platform_tenants ||--o{ org_stock_movements : ""
-  org_work_orders ||--o{ org_stock_movements : ""
-  org_parts ||--o{ org_stock_proposals : ""
-  platform_tenants ||--o{ org_stock_proposals : ""
-  org_warehouses ||--o{ org_stock_proposals : ""
-  org_stock_balances ||--o{ org_stock_reservations : ""
-  platform_tenants ||--o{ org_stock_reservations : ""
-  org_work_orders ||--o{ org_stock_reservations : ""
   identity_memberships ||--o{ org_team_members : ""
   org_teams ||--o{ org_team_members : ""
   org_facilities ||--o{ org_teams : ""
   identity_memberships ||--o{ org_teams : ""
   org_field_proofs ||--o{ org_threshold_follow_ups : ""
+  org_findings ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_threshold_follow_ups : ""
+  org_work_orders ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
-  org_facilities ||--o{ org_warehouses : ""
-  platform_tenants ||--o{ org_warehouses : ""
+  org_visits ||--o{ org_visit_positions : ""
+  org_bookings ||--o{ org_visits : ""
   platform_tenants ||--o{ org_work_calendars : ""
   platform_tenants ||--o{ org_work_order_comments : ""
   org_work_orders ||--o{ org_work_order_comments : ""
@@ -269,6 +324,7 @@ erDiagram
   org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
   platform_tenants ||--o{ org_work_types : ""
+  identity_memberships ||--o{ org_workforce_profiles : ""
   platform_tenants ||--o{ platform_audit_events : ""
   platform_tenants ||--o{ platform_idempotency_records : ""
   platform_tenants ||--o{ platform_outbox : ""
@@ -744,6 +800,23 @@ API: read, add, change. Worker: read.
 | `cleared_at` | timestamp with time zone | yes | When name and address were cleared, after every organization had cleared its part. |
 | `closed_at` | timestamp with time zone | yes | When the person closed the account. It then has no user name and no password. |
 
+## org.absences
+
+A time in which a person is not there. It says nothing about the reason.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `starts_at` | timestamp with time zone | no |  |
+| `ends_at` | timestamp with time zone | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
 ## org.asset_attribute_definitions
 
 The attributes that the assets of a category have.
@@ -854,6 +927,9 @@ API: read, add, change, delete. Worker: read.
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 | `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
+| `operating_status_reason` | character varying(1000) | yes | Why the asset is in this state. It is not the reason of a downtime. |
+| `operating_status_since` | timestamp with time zone | yes | When the state began. Null for a state that nobody follows, and for one from before this was kept. |
+| `operating_status_source` | character varying(50) | yes | How the person knows the state. |
 
 `tenant_id, category_id` refers to `org.asset_categories`.
 
@@ -873,9 +949,182 @@ API: read, add, change, delete. Worker: read.
 
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
 
-## org.bins
+## org.assignment_checks
 
-The shelves and drawers of a warehouse.
+Why the assistant left a piece of open work without a person.
+
+API: read, add, change, delete. Worker: read, add, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `work_order_id` (key) | uuid | no |  |
+| `code` | character varying(50) | no | An error code. `schedule.left_by_hand` means that a planner took the work from a person. |
+| `checked_at` | timestamp with time zone | no |  |
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.assignment_policies
+
+How the open work of a site finds a person. A site without a row leaves it to the planners.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `facility_id` (key) | uuid | no |  |
+| `mode` | character varying(50) | no |  |
+| `next_run_at` | timestamp with time zone | no | When the worker looks at the site again. It counts only in the automatic mode. |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+## org.bookings
+
+The time of a person for a piece of work. The database refuses two that overlap and that nobody took back.
+
+API: read, add, change. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `starts_at` | timestamp with time zone | no |  |
+| `ends_at` | timestamp with time zone | no |  |
+| `shift_id` | uuid | no |  |
+| `shift_on` | date | no | The day on which the shift starts. A shift that passes midnight keeps this day. |
+| `is_automatic` | boolean | no | Set when the assistant made the booking without a person. |
+| `released_at` | timestamp with time zone | yes | When the time was given back. The row stays for the history, and the time counts no more. |
+| `created_by` | uuid | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, shift_id` refers to `org.shifts`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.calibrations
+
+A comparison of what a device shows with what it should show. A record is only added, never changed.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `reference_value` | numeric(18,6) | no | What the device should show. |
+| `tolerance` | numeric(18,6) | no | How far the measured value may be away from the reference value, in both directions. The edge is inside. |
+| `measured_value` | numeric(18,6) | no |  |
+| `unit` | character varying(50) | no | The unit of the reference value, the tolerance and the measured value. |
+| `is_within_tolerance` | boolean | no | The server decides it. A check compares it with the values. |
+| `measured_at` | timestamp with time zone | no |  |
+| `note` | character varying(4000) | yes |  |
+| `finding_id` | uuid | yes | The one finding that a value outside opened. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, finding_id` refers to `org.findings`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.certificate_versions
+
+What a certificate said from one day to another. No version is changed or deleted, also after its end.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `certificate_id` | uuid | no |  |
+| `number` | integer | no | Counts from 1. A renewal adds the next one, and it always ends later than the one before. |
+| `document_number` | character varying(200) | no | The number on the paper. |
+| `issuer` | character varying(200) | no |  |
+| `valid_from` | date | no |  |
+| `valid_until` | date | no |  |
+| `file_id` | uuid | yes | The scan of the paper. It is added once. The worker empties it when the file was harmful and is deleted. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, certificate_id` refers to `org.certificates`.
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.certificates
+
+A certificate of an asset. What it says stands in its versions.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `next_notice_at` | timestamp with time zone | yes | When the worker reminds that the newest version ends soon. Empty after the reminder and for a version that has ended. It moves on by a day while the asset is out of use. |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.cleaning_checks
+
+What the supervisor decided about a round that ended. It is made once and never changed.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `round_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `verdict` | character varying(50) | no |  |
+| `reason` | character varying(1000) | yes | Needed when places are cleaned again. |
+| `checked_by` | uuid | no |  |
+| `checked_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, round_id` refers to `org.cleaning_rounds`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.cleaning_confirmations
+
+Who read the label of a checkpoint, and when. The first one stays.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `checkpoint_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `confirmed_by` | uuid | no |  |
+| `confirmed_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, checkpoint_id` refers to `org.inspection_round_checkpoints`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.cleaning_follow_ups
+
+The one open work for whatever is reported at a place of a program. A row that has ended never changes.
 
 API: read, add, change. Worker: nothing.
 
@@ -883,16 +1132,71 @@ API: read, add, change. Worker: nothing.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `facility_id` | uuid | no | The facility of the warehouse, kept so that the relations below it cannot leave the site. |
-| `warehouse_id` | uuid | no |  |
-| `code` | character varying(50) | no |  |
-| `is_active` | boolean | no |  |
-| `created_at` | timestamp with time zone | no |  |
-| `version` | integer | no |  |
+| `facility_id` | uuid | no |  |
+| `program_id` | uuid | no |  |
+| `location_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `reports` | integer | no | How many hand-ins reported something while the work was open. |
+| `opened_at` | timestamp with time zone | no |  |
+| `reported_at` | timestamp with time zone | no |  |
+| `closed_at` | timestamp with time zone | yes | When a report found that the work had ended and began a new row. Work can be over while this is still empty. |
+
+`tenant_id, program_id` refers to `org.cleaning_programs`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
 
 `tenant_id` refers to `platform.tenants`.
 
-`tenant_id, facility_id, warehouse_id` refers to `org.warehouses`.
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.cleaning_programs
+
+What a program of cleaning says besides its rounds. A program of inspections with a row here is one of cleaning.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `program_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `zone_id` | uuid | no | The place that holds every checkpoint of the program. |
+| `shift` | character varying(200) | no | The name of the time of day at which the round is done. It does not point to a shift of persons. |
+| `products` | text[] | no |  |
+| `equipment` | text[] | no |  |
+
+`tenant_id, facility_id, program_id` refers to `org.inspection_programs`.
+
+`tenant_id, facility_id, zone_id` refers to `org.locations`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.cleaning_rounds
+
+What stands beside a round of cleaning, as it was when the round was made.
+
+API: read, add, change. Worker: read, add, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `round_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `zone_id` | uuid | no |  |
+| `shift` | character varying(200) | no |  |
+| `products` | text[] | no |  |
+| `equipment` | text[] | no |  |
+| `repeats` | character varying(50) | yes | Why the round repeats places of an earlier one: they were left out, the check sent them back, or nobody began the round. One round for each reason. |
+| `repeats_round_id` | uuid | yes |  |
+| `notice_at` | timestamp with time zone | yes | When the worker tells that the round is late. Empty after that, and after the round has ended. |
+
+`tenant_id, facility_id, repeats_round_id` refers to `org.cleaning_rounds`.
+
+`tenant_id, facility_id, round_id` refers to `org.inspection_rounds`.
+
+`tenant_id, facility_id, zone_id` refers to `org.locations`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.closure_codes
 
@@ -942,6 +1246,64 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.control_plans
+
+A control of an asset in a period of its own. It knows no maintenance plan and no work, so none of them can end or move it.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `title` | character varying(200) | no |  |
+| `type` | character varying(50) | no |  |
+| `inspector_id` | uuid | yes | The membership of the person who makes the control. Exactly one of this and `outside_body` is set. |
+| `outside_body` | character varying(200) | yes | The company or authority that makes the control. |
+| `standard` | character varying(200) | yes | The standard or rule that asks for the control. The record is no guarantee that it is met. |
+| `unit` | character varying(50) | no |  |
+| `every` | integer | no |  |
+| `next_due_on` | date | no | The day of the next control. Only a control that passed, or a person, moves it. |
+| `reminder_days` | integer | no |  |
+| `is_active` | boolean | no |  |
+| `next_notice_at` | timestamp with time zone | yes | When the worker reminds. Empty after the reminder and while the plan is out of use. It moves on by a day while the asset is out of use. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, inspector_id` refers to `identity.memberships`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.control_records
+
+What each control found. A record is only added, never changed.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `plan_id` | uuid | no |  |
+| `due_on` | date | no | The due day that the control was for. |
+| `performed_on` | date | no |  |
+| `outcome` | character varying(50) | no |  |
+| `inspector_id` | uuid | yes | Who the plan named as the inspector at that time. |
+| `outside_body` | character varying(200) | yes |  |
+| `note` | character varying(4000) | yes |  |
+| `recorded_by` | uuid | no |  |
+| `recorded_at` | timestamp with time zone | no |  |
+
+`tenant_id, plan_id` refers to `org.control_plans`.
+
+`tenant_id, inspector_id` refers to `identity.memberships`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.department_members
 
 Which members belong to a department. A person can belong to several.
@@ -981,6 +1343,69 @@ API: read, add, change. Worker: read.
 `tenant_id, manager_membership_id` refers to `identity.memberships`.
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.downtime_corrections
+
+The values before a correction, with its person and its reason. Rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `downtime_id` | uuid | no |  |
+| `is_planned` | boolean | no |  |
+| `started_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes |  |
+| `failure_mode_id` | uuid | yes |  |
+| `reason` | character varying(1000) | no |  |
+| `effect` | character varying(2000) | yes |  |
+| `root_cause` | character varying(2000) | yes |  |
+| `work_order_id` | uuid | yes |  |
+| `correction_reason` | character varying(1000) | no |  |
+| `corrected_by` | uuid | no |  |
+| `corrected_at` | timestamp with time zone | no |  |
+
+`tenant_id, downtime_id` refers to `org.downtimes`.
+
+`tenant_id, failure_mode_id` refers to `org.failure_modes`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.downtimes
+
+One time in which an asset stood still. Times of one asset may overlap. The figures count them once.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `is_planned` | boolean | no |  |
+| `started_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes | Null while the asset still stands still. An asset has one such row at most. |
+| `failure_mode_id` | uuid | yes | Only for a downtime that nobody planned. |
+| `reason` | character varying(1000) | no |  |
+| `effect` | character varying(2000) | yes |  |
+| `root_cause` | character varying(2000) | yes |  |
+| `work_order_id` | uuid | yes | Work on the same asset. The work does not change the downtime. |
+| `recorded_by` | uuid | no |  |
+| `recorded_at` | timestamp with time zone | no |  |
+| `ended_by` | uuid | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, failure_mode_id` refers to `org.failure_modes`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
 
 ## org.escalation_rule_sets
 
@@ -1044,6 +1469,23 @@ API: read, add, change, delete. Worker: read.
 | `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
 
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.failure_modes
+
+The ways in which assets of the organization fail.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no | Unique in the organization. |
+| `is_active` | boolean | no | An inactive one cannot be chosen any more. Recorded downtimes keep it. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -1178,15 +1620,12 @@ API: read, add, change, delete. Worker: read, change, delete.
 | `preview_size` | bigint | yes | The bytes of the preview of an image. Empty for a document, and for an image from before this was written down. |
 | `location_id` | uuid | yes | The building, floor or area. For the purpose `Location` exactly this or `owner_facility_id` is set. |
 | `owner_facility_id` | uuid | yes | The facility that has the file itself. Empty for every other file, also for one of a location inside. |
-| `part_id` | uuid | yes | The part of a photo. Set exactly when the purpose is a part. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
 `tenant_id, owner_facility_id` refers to `org.facilities`.
 
 `tenant_id, location_id` refers to `org.locations`.
-
-`tenant_id, part_id` refers to `org.parts`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -1215,7 +1654,7 @@ API: read, add. Worker: nothing.
 
 ## org.finding_rules
 
-Which findings of an inspection get corrective work at once. Without a row there is none.
+Which findings of inspections and measurements get corrective work at once. Without a row there is none.
 
 API: read, add, change. Worker: nothing.
 
@@ -1252,7 +1691,7 @@ API: read, add. Worker: nothing.
 
 ## org.findings
 
-Something that is not as it should be, from a failed question of an inspection or written down by a person. It stays until a second person has verified its correction.
+Something that is not as it should be, from a failed question of an inspection, from a final measurement outside its limits or written down by a person. It stays until a second person has verified its correction.
 
 API: read, add, change. Worker: read, change.
 
@@ -1283,6 +1722,7 @@ API: read, add, change. Worker: read, change.
 | `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `origin_work_order_id` | uuid | yes | For a finding of a cleaning round, the work about the same matter whose category counts for new work. Stored with the report, or with the first work of the matter when there was none yet. Empty for the finding of that first work. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -1297,6 +1737,8 @@ API: read, add, change. Worker: read, change.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, facility_id, corrective_work_order_id` refers to `org.work_orders`.
+
+`tenant_id, facility_id, origin_work_order_id` refers to `org.work_orders`.
 
 `tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
 
@@ -1586,7 +2028,7 @@ API: read, add, change. Worker: read, add.
 
 One filling of a published procedure, for work or on its own. After the hand-in or the cancellation no role of the application can change it.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1613,6 +2055,7 @@ API: read, add, change. Worker: nothing.
 | `created_at` | timestamp with time zone | no |  |
 | `answers_version` | integer | no | Counts every change of an answer and of its evidence. A signature names it. |
 | `version` | integer | no | Counts every change of the inspection, of its answers and of its evidence. |
+| `last_control_id` | uuid | yes | The last control that it fills. It then stands alone, with the place of the work. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -1620,9 +2063,41 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, facility_id, round_checkpoint_id` refers to `org.inspection_round_checkpoints`.
 
+`tenant_id, facility_id, last_control_id` refers to `org.last_controls`.
+
 `tenant_id, facility_id, location_id` refers to `org.locations`.
 
 `tenant_id, assignee_id` refers to `identity.memberships`.
+
+`tenant_id, procedure_version_id` refers to `org.procedure_versions`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
+
+## org.last_controls
+
+The control that somebody else makes after work was finished. Its result is read from its inspection and is stored nowhere.
+
+API: read, add, change. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `procedure_version_id` | uuid | no | What is asked: the newest version at the finish of the work. |
+| `finished_at` | timestamp with time zone | no | The finish of the work that it looks at. One finish asks for one control. |
+| `previous_id` | uuid | yes | The failed control that it repeats. One failed control is repeated once. |
+| `cancelled_at` | timestamp with time zone | yes | When the work went back or was cancelled before there was a result. |
+| `cancel_reason` | character varying(1000) | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, previous_id` refers to `org.last_controls`.
 
 `tenant_id, procedure_version_id` refers to `org.procedure_versions`.
 
@@ -1800,6 +2275,146 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.meter_crossings
+
+One time that a rule was met. It makes one work order.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `rule_id` | uuid | no |  |
+| `period` | integer | no | 1, 2, 3 and so on for one rule. Each number exists once, so no crossing makes two work orders. |
+| `reading_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `crossed_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes | When the value was good again, or the rule was taken out of use. Always empty for EveryUse. |
+
+`tenant_id, reading_id` refers to `org.meter_readings`.
+
+`tenant_id, rule_id` refers to `org.meter_rules`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.meter_reading_tasks
+
+Work that asks for a reading. It never begins a period of use, and a meter has at most one without an answer.
+
+API: read, change. Worker: read, add, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `asked_at` | timestamp with time zone | no |  |
+| `answered_at` | timestamp with time zone | yes |  |
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.meter_readings
+
+The history of a meter. A line is only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `kind` | character varying(50) | no | A reading, or a reset after which the counter starts again. |
+| `epoch` | integer | no | The number of resets before it. The use of all epochs is added up. |
+| `value` | numeric(18,4) | no |  |
+| `observed_at` | timestamp with time zone | no | When the meter was read. It can be long before recorded_at. |
+| `recorded_at` | timestamp with time zone | no |  |
+| `recorded_by` | uuid | no |  |
+| `work_order_id` | uuid | yes | The work during which it was read. For maintenance, this value begins the next period of use. |
+| `corrects_id` | uuid | yes | The line whose place it takes. That one no longer counts, and it can be corrected only once. |
+| `reason` | character varying(1000) | yes | Set exactly for a correction and a reset. |
+
+`tenant_id, meter_id, corrects_id` refers to `org.meter_readings`.
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.meter_rules
+
+Which value of a meter makes work, and what the work says.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `condition` | character varying(50) | no |  |
+| `threshold` | numeric(18,4) | no | The limit, or for EveryUse the units of use between two maintenances. |
+| `start_value` | numeric(18,4) | yes | Only for EveryUse: the counter at the last maintenance, as a planner named it. Later finished work counts instead. |
+| `start_epoch` | integer | no | The number of resets when the start was named. |
+| `start_set_at` | timestamp with time zone | no |  |
+| `title` | character varying(200) | no |  |
+| `description` | character varying(4000) | no |  |
+| `work_type_id` | uuid | no |  |
+| `category_id` | uuid | yes |  |
+| `priority` | character varying(50) | no |  |
+| `team_id` | uuid | no |  |
+| `is_active` | boolean | no |  |
+| `version` | integer | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `changed_by` | uuid | no |  |
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id, team_id` refers to `org.teams`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.meters
+
+What is measured on one asset. A meter goes with its asset, so it has no site of its own.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `unit` | character varying(20) | no | Never changes, because the history is written in it. |
+| `kind` | character varying(50) | no | A counter only rises, a gauge shows a value of the moment. Never changes. |
+| `interval_days` | integer | no | So many days after a present reading the next one is due. |
+| `reading_title` | character varying(200) | no | The title of the work that asks for a reading. |
+| `reading_work_type_id` | uuid | no |  |
+| `reading_team_id` | uuid | no |  |
+| `next_reading_at` | timestamp with time zone | no |  |
+| `ask_at` | timestamp with time zone | yes | When the worker looks whether it has to ask for a reading. Empty for a meter out of use. |
+| `epoch` | integer | no | How often the counter was reset. |
+| `is_active` | boolean | no |  |
+| `version` | integer | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `changed_by` | uuid | no | The work that asks for a reading names this person. |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, reading_team_id` refers to `org.teams`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, reading_work_type_id` refers to `org.work_types`.
+
 ## org.notification_preferences
 
 What a person wants to be told in one organization. Without a row everything is on. A person reads only their own row.
@@ -1815,7 +2430,6 @@ API: read, add, change. Worker: read.
 | `overdue` | boolean | no | Reminders, and promised times that come near or are over. |
 | `status` | boolean | no |  |
 | `email` | boolean | no | Whether each notification also goes out by mail. |
-| `stock` | boolean | no | Parts that run low. On for every row from before this choice existed. |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -1830,7 +2444,7 @@ API: read, change. Worker: read, add.
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
 | `user_id` | uuid | no |  |
-| `work_order_id` | uuid | yes | Empty exactly when the event is about a file or a finding. |
+| `work_order_id` | uuid | yes | Empty exactly when the event is about a file, a finding, a control or a certificate. |
 | `kind` | character varying(50) | no | Why the person is told. It decides about the text, the preference and the link. |
 | `event_key` | character varying(200) | no | Names the event. Unique for each person, so a second delivery adds nothing. |
 | `actor_id` | uuid | yes | The user who caused the event. Empty for the system. |
@@ -1838,108 +2452,21 @@ API: read, change. Worker: read, add.
 | `read_at` | timestamp with time zone | yes |  |
 | `file_id` | uuid | yes | A file that was refused. It has no foreign key, because the record goes at the end of the quarantine. |
 | `finding_id` | uuid | yes | Set exactly when the event is about a finding. |
-| `proposal_id` | uuid | yes | The proposed order. Set exactly when the notification is about low stock. |
+| `round_id` | uuid | yes |  |
+| `certificate_id` | uuid | yes | Set exactly when the event is about a certificate. |
+| `control_plan_id` | uuid | yes | Set exactly when the event is about a control. |
+
+`tenant_id, certificate_id` refers to `org.certificates`.
+
+`tenant_id, round_id` refers to `org.cleaning_rounds`.
+
+`tenant_id, control_plan_id` refers to `org.control_plans`.
 
 `tenant_id, finding_id` refers to `org.findings`.
 
-`tenant_id, proposal_id` refers to `org.stock_proposals`.
-
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
-
-## org.part_assets
-
-The assets that use a part.
-
-API: read, add, delete. Worker: nothing.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `tenant_id` (key) | uuid | no |  |
-| `part_id` (key) | uuid | no |  |
-| `asset_id` (key) | uuid | no |  |
-| `created_at` | timestamp with time zone | no |  |
-
-`tenant_id, asset_id` refers to `org.assets`.
-
-`tenant_id, part_id` refers to `org.parts`.
-
-`tenant_id` refers to `platform.tenants`.
-
-## org.part_equivalents
-
-Other parts that can stand in for a part, with the reason. People read it; nothing is exchanged by itself.
-
-API: read, add, delete. Worker: nothing.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `tenant_id` (key) | uuid | no |  |
-| `part_id` (key) | uuid | no |  |
-| `equivalent_id` (key) | uuid | no |  |
-| `reason` | character varying(1000) | no |  |
-| `created_by` | uuid | no |  |
-| `created_at` | timestamp with time zone | no |  |
-
-`tenant_id, equivalent_id` refers to `org.parts`.
-
-`tenant_id, part_id` refers to `org.parts`.
-
-`tenant_id` refers to `platform.tenants`.
-
-## org.part_needs
-
-What work needs of a part. It takes nothing from any bin.
-
-API: read, add, change. Worker: nothing.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `tenant_id` (key) | uuid | no |  |
-| `work_order_id` (key) | uuid | no |  |
-| `part_id` (key) | uuid | no |  |
-| `quantity` | numeric(14,3) | no | Zero when the work does not need the part any more. |
-| `changed_by` | uuid | no |  |
-| `changed_at` | timestamp with time zone | no |  |
-| `version` | integer | no |  |
-
-`tenant_id, part_id` refers to `org.parts`.
-
-`tenant_id` refers to `platform.tenants`.
-
-`tenant_id, work_order_id` refers to `org.work_orders`.
-
-## org.parts
-
-The catalogue of spare parts and consumables. It belongs to the organization; the stock is held per bin.
-
-API: read, add, change. Worker: read.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `id` (key) | uuid | no |  |
-| `tenant_id` | uuid | no |  |
-| `sku` | character varying(50) | no |  |
-| `normalized_sku` | character varying(50) | no | The SKU in capitals. It makes two parts that differ only in the case of their letters impossible. |
-| `name` | character varying(200) | no |  |
-| `category` | character varying(200) | yes |  |
-| `barcode` | character varying(200) | yes | What a scanner reads. A scan only looks the part up. |
-| `unit` | character varying(50) | no | What a quantity counts. The application says which units can be divided. It stays once the ledger has a line. |
-| `properties` | jsonb | no | Technical properties as pairs of a short name and a value. |
-| `supplier_code` | character varying(200) | yes |  |
-| `supplier_name` | character varying(200) | yes | Plain text. There are no records of suppliers yet. |
-| `lead_time_days` | integer | yes |  |
-| `minimum_stock` | numeric(14,3) | yes | What should always be there. The three levels hold for each warehouse. |
-| `maximum_stock` | numeric(14,3) | yes | The target that a proposed order fills up to. |
-| `reorder_point` | numeric(14,3) | yes | Below it the worker proposes an order. Empty when nobody wants proposals. |
-| `unit_cost` | numeric(14,4) | yes | The present cost of a unit. Only shown to people with the right to see costs. |
-| `currency` | character varying(3) | yes |  |
-| `is_active` | boolean | no |  |
-| `created_at` | timestamp with time zone | no |  |
-| `version` | integer | no |  |
-
-`tenant_id` refers to `platform.tenants`.
 
 ## org.place_centers
 
@@ -2266,6 +2793,119 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.service_calls
+
+Who reported a piece of work, and how. Each call leads to one work order.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `channel` | character varying(50) | no | How the call came in. `Department` means that another department asked, and then the department is named. |
+| `document_number` | character varying(50) | yes | The number that the caller gave, for example of an order or a letter. |
+| `caller_name` | character varying(200) | no |  |
+| `caller_phone` | character varying(16) | yes | Personal data. Only the opened call shows it. It stands in no list, report, export, event or history. |
+| `department_id` | uuid | yes |  |
+| `place_note` | character varying(1000) | yes |  |
+| `latitude` | double precision | yes | The place of the fault as the call centre entered it. It never comes from a device. |
+| `longitude` | double precision | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.shift_handovers
+
+Work that went from one shift to another, with the person before and after.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `from_booking_id` | uuid | no |  |
+| `to_booking_id` | uuid | no |  |
+| `from_membership_id` | uuid | no |  |
+| `to_membership_id` | uuid | no |  |
+| `reason` | character varying(1000) | no |  |
+| `note` | character varying(2000) | yes | What the next person has to know. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, from_booking_id` refers to `org.bookings`.
+
+`tenant_id, to_booking_id` refers to `org.bookings`.
+
+`tenant_id, from_membership_id` refers to `identity.memberships`.
+
+`tenant_id, to_membership_id` refers to `identity.memberships`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.shift_members
+
+Who works in a shift.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `shift_id` (key) | uuid | no |  |
+| `membership_id` (key) | uuid | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, shift_id` refers to `org.shifts`.
+
+## org.shifts
+
+The working time of a group of people in one site. Its times are times of day in the zone of the site.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `start_minute` | integer | no | The minute of the day of the start. |
+| `end_minute` | integer | no | The minute of the day of the end. At or before the start, the shift ends on the next day. |
+| `weekdays` | integer[] | no | The days on which the shift starts, 1 for Monday to 7 for Sunday. |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.skills
+
+What a person must be able to do for some types of work.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `work_type_ids` | uuid[] | no | The types of work that need the skill. |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.sla_periods
 
 The clock of one piece of work, from its beginning or its reopening to its end. An ended period never changes.
@@ -2326,122 +2966,6 @@ API: read, add, change, delete. Worker: read.
 
 `tenant_id, calendar_series_id` refers to `org.work_calendars`.
 
-## org.stock_balances
-
-What there is of a part in a bin. It changes only together with a line of the ledger or with a reservation.
-
-API: read, add, change. Worker: read, change.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `id` (key) | uuid | no |  |
-| `tenant_id` | uuid | no |  |
-| `part_id` | uuid | no |  |
-| `bin_id` | uuid | no |  |
-| `warehouse_id` | uuid | no |  |
-| `facility_id` | uuid | no |  |
-| `on_hand` | numeric(14,3) | no |  |
-| `reserved` | numeric(14,3) | no | What the open reservations hold. It is still in the bin, and never more than there is. |
-| `check_due_at` | timestamp with time zone | yes | Since when the worker should compare the warehouse with the reorder point. Empty when it has done so. |
-
-`tenant_id, facility_id, warehouse_id, bin_id` refers to `org.bins`.
-
-`tenant_id, part_id` refers to `org.parts`.
-
-`tenant_id` refers to `platform.tenants`.
-
-## org.stock_movements
-
-The ledger of stock. It is only added to; a correction is a new line.
-
-API: read, add. Worker: nothing.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `id` (key) | uuid | no |  |
-| `tenant_id` | uuid | no |  |
-| `part_id` | uuid | no |  |
-| `bin_id` | uuid | no |  |
-| `warehouse_id` | uuid | no |  |
-| `facility_id` | uuid | no |  |
-| `kind` | character varying(50) | no |  |
-| `quantity` | numeric(14,3) | no | What the bin gained, negative when something left it. |
-| `on_hand_after` | numeric(14,3) | no | What was in the bin afterwards. |
-| `reason` | character varying(1000) | yes | Required for the difference of a count. |
-| `transfer_id` | uuid | yes | The same for both lines of a transfer, which are written in one transaction. |
-| `returns_id` | uuid | yes | The issue that a return brings back. All returns of an issue together never exceed it. |
-| `work_order_id` | uuid | yes | The work that used the part. Set for an issue and its returns. |
-| `unit_cost` | numeric(14,4) | yes | The cost of a unit as the catalogue had it at this moment. |
-| `currency` | character varying(3) | yes |  |
-| `moved_by` | uuid | no | The person. The name comes from the profile, so clearing personal data keeps the ledger. |
-| `moved_at` | timestamp with time zone | no |  |
-
-`tenant_id, facility_id, warehouse_id, bin_id, part_id` refers to `org.stock_balances`.
-
-`tenant_id, facility_id, part_id, returns_id` refers to `org.stock_movements`.
-
-`tenant_id` refers to `platform.tenants`.
-
-`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
-
-## org.stock_proposals
-
-Drafts of orders that the worker made for low stock. Nothing is sent. There is one open draft per part and warehouse.
-
-API: read, change. Worker: read, add.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `id` (key) | uuid | no |  |
-| `tenant_id` | uuid | no |  |
-| `part_id` | uuid | no |  |
-| `warehouse_id` | uuid | no |  |
-| `facility_id` | uuid | no |  |
-| `state` | character varying(50) | no |  |
-| `quantity` | numeric(14,3) | no |  |
-| `on_hand` | numeric(14,3) | no |  |
-| `reserved` | numeric(14,3) | no |  |
-| `open_orders` | numeric(14,3) | no | What was already on its way. Always zero until there are orders. |
-| `target` | numeric(14,3) | no | The largest stock of the part at that moment. |
-| `created_at` | timestamp with time zone | no |  |
-| `decided_by` | uuid | yes |  |
-| `decided_at` | timestamp with time zone | yes |  |
-| `reason` | character varying(1000) | yes |  |
-| `version` | integer | no |  |
-
-`tenant_id, part_id` refers to `org.parts`.
-
-`tenant_id` refers to `platform.tenants`.
-
-`tenant_id, facility_id, warehouse_id` refers to `org.warehouses`.
-
-## org.stock_reservations
-
-Keeps a quantity in one bin for one work order, until it is issued or released.
-
-API: read, add, change. Worker: nothing.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `id` (key) | uuid | no |  |
-| `tenant_id` | uuid | no |  |
-| `work_order_id` | uuid | no |  |
-| `part_id` | uuid | no |  |
-| `bin_id` | uuid | no |  |
-| `warehouse_id` | uuid | no |  |
-| `facility_id` | uuid | no |  |
-| `quantity` | numeric(14,3) | no |  |
-| `remaining` | numeric(14,3) | no | What it still holds. The balance has the sum of all of them. |
-| `created_by` | uuid | no |  |
-| `created_at` | timestamp with time zone | no |  |
-| `closed_at` | timestamp with time zone | yes | When nothing was left of it. Finished work releases its reservations in the same transaction. |
-
-`tenant_id, facility_id, warehouse_id, bin_id, part_id` refers to `org.stock_balances`.
-
-`tenant_id` refers to `platform.tenants`.
-
-`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
-
 ## org.team_members
 
 Which members belong to a team. A person can belong to several.
@@ -2493,10 +3017,16 @@ API: read, add. Worker: nothing.
 | `condition_id` | uuid | no |  |
 | `proof_id` | uuid | no | The first measurement outside the limits. |
 | `created_at` | timestamp with time zone | no |  |
+| `facility_id` | uuid | yes | The facility of the work and of the finding. Set together with the finding. |
+| `finding_id` | uuid | yes | The finding that came of it, made in the same transaction. Empty only in rows from before there were such findings. |
 
 `tenant_id, work_order_id, condition_id, proof_id` refers to `org.field_proofs`.
 
+`tenant_id, facility_id, finding_id` refers to `org.findings`.
+
 `tenant_id` refers to `platform.tenants`.
+
+`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
 
 ## org.time_entries
 
@@ -2520,26 +3050,47 @@ API: read, add, change, delete. Worker: nothing.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
-## org.warehouses
+## org.visit_positions
 
-The stores of the facilities. A store stays at its facility.
+Where a person was when they arrived or finished, if they allowed it. One row for each action, and no row without consent.
 
-API: read, add, change. Worker: read.
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `visit_id` (key) | uuid | no |  |
+| `step` (key) | character varying(50) | no |  |
+| `latitude` | double precision | no |  |
+| `longitude` | double precision | no |  |
+| `accuracy_meters` | double precision | yes |  |
+| `measured_at` | timestamp with time zone | no | When the device measured the position. The age that people see is counted from here. |
+
+`tenant_id, visit_id` refers to `org.visits`.
+
+## org.visits
+
+The visit of a person for a piece of work. The booking holds the person, the work and the planned time.
+
+API: read, add, change. Worker: nothing.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `facility_id` | uuid | no |  |
-| `code` | character varying(50) | no |  |
-| `name` | character varying(200) | no |  |
-| `is_active` | boolean | no |  |
+| `booking_id` | uuid | no |  |
+| `arrived_at` | timestamp with time zone | yes |  |
+| `finished_at` | timestamp with time zone | yes | The end of the visit. It says nothing about the work, which keeps its own state and review. |
+| `note` | character varying(2000) | yes |  |
+| `closed_at` | timestamp with time zone | yes | When somebody else ended the visit. The time when the person left is not known, and finished_at stays empty. |
+| `closed_by` | uuid | yes |  |
+| `closing` | character varying(50) | yes |  |
+| `close_reason` | character varying(1000) | yes | The words of the planner. Empty when the person lost access to the work. |
+| `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 
-`tenant_id, facility_id` refers to `org.facilities`.
-
-`tenant_id` refers to `platform.tenants`.
+`tenant_id, booking_id` refers to `org.bookings`.
 
 ## org.work_calendars
 
@@ -2799,6 +3350,22 @@ API: read, add, change. Worker: read.
 | `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.workforce_profiles
+
+What a member can do. A member without a row has no skill and does every type of work.
+
+API: read, add, change, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `membership_id` (key) | uuid | no |  |
+| `skill_ids` | uuid[] | no |  |
+| `work_type_ids` | uuid[] | no | The only types of work that the person does. Empty means all of them. |
+| `version` | integer | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
 
 ## platform.audit_events
 

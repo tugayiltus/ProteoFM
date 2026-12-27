@@ -11,6 +11,7 @@ import {
   BuildingOffice2Icon,
   BuildingStorefrontIcon,
   CalendarDaysIcon,
+  CalendarIcon,
   ChartBarIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
@@ -35,11 +36,16 @@ import {
   MapIcon,
   MapPinIcon,
   PresentationChartBarIcon,
+  PresentationChartLineIcon,
   QrCodeIcon,
   QueueListIcon,
   RectangleGroupIcon,
+  ScaleIcon,
   ShieldCheckIcon,
+  SparklesIcon,
+  TableCellsIcon,
   TagIcon,
+  TruckIcon,
   UserCircleIcon,
   UserGroupIcon,
   UsersIcon,
@@ -47,6 +53,8 @@ import {
 } from '@heroicons/react/24/outline';
 import { isTrialOffered, type Entitlement } from '../api/entitlement';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
+import { REPORT_ADDRESS } from '../features/cleaning/report';
+import { CHECKS_ADDRESS } from '../features/controls/controls';
 import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
@@ -83,14 +91,20 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/assets', text: 'assets', icon: CubeIcon });
+    groups[0]?.items.push({ href: CHECKS_ADDRESS, text: 'checks', icon: ScaleIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
     groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
+    groups[0]?.items.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });
     groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
     groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ManageWorkOrders')) {
+    groups[0]?.items.push({ href: '/field-service', text: 'fieldService', icon: TruckIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewStock')) {
@@ -114,6 +128,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewReports')) {
     groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
+    groups[0]?.items.push({ href: REPORT_ADDRESS, text: 'cleaningReport', icon: TableCellsIcon });
     groups[0]?.items.push({ href: HISTORY_ADDRESS, text: 'inspectionHistory', icon: PresentationChartBarIcon });
   }
 
@@ -121,7 +136,13 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
     groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
+    groups[0]?.items.push({ href: '/work-schedule', text: 'workSchedule', icon: CalendarIcon });
+    groups[0]?.items.push({ href: '/workforce', text: 'workforce', icon: UsersIcon });
     groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewAssets')) {
+    groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
@@ -162,6 +183,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/request-catalog', text: 'requestCatalog', icon: ListBulletIcon });
     administration.push({ href: '/admin/request-routing', text: 'requestRouting', icon: ArrowsRightLeftIcon });
     administration.push({ href: '/admin/closure-codes', text: 'closureCodes', icon: CheckBadgeIcon });
+    administration.push({ href: '/admin/failure-modes', text: 'failureModes', icon: ExclamationTriangleIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
     administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });
   }

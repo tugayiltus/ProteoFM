@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
@@ -26,12 +27,12 @@ public sealed record FileContent(Stream Content, string ContentType, string Name
 
 /// <summary>
 /// Keeps the photos and documents of assets and locations, the photos of requests, the evidence of work and of inspections, the
-/// files that explain a procedure, the photos of parts and the logo of the organization.
+/// files that explain a procedure, the papers of certificates, the photos of parts and the logo of the organization.
 /// </summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
-    WorkOrderReader workOrders, InspectionReader inspections, IObjectStorage storage, ImageServiceClient images,
-    IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    WorkOrderReader workOrders, InspectionReader inspections, CertificateReader certificates, IObjectStorage storage,
+    ImageServiceClient images, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public const string DeletedEvent = "file.deleted";
     internal const string ThumbnailEnding = "-thumbnail";
@@ -306,6 +307,39 @@ public sealed class FileService(
             }, token), cancellationToken);
     }
 
+    /// <summary>Adds the paper of a version of a certificate. A version has one, because nothing of it changes later.</summary>
+    public async Task<FileItem> AddToCertificateAsync(
+        ActiveSession active, Guid certificateId, Guid versionId, Upload upload, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+        await access.ExecuteAsync(active, Permission.ManageAssets, async (scope, token) =>
+        {
+            await certificates.FindVersionAsync(scope, certificateId, versionId, token);
+            return CheckType(upload, FilePurpose.Certificate);
+        }, cancellationToken);
+        return await StoreAsync(active.TenantId, active.UserId, new FileOwner(FilePurpose.Certificate), upload, (file, token) => access.ExecuteAsync(
+            active, Permission.ManageAssets, async (scope, inner) =>
+            {
+                await idempotency.EnterAsync(key, inner);
+                await certificates.HoldAsync(certificateId, inner);
+                var version = await certificates.FindVersionAsync(scope, certificateId, versionId, inner);
+                if (version.FileId is not null)
+                {
+                    throw new RejectedException(RejectionKind.Conflict, "certificate.has_file");
+                }
+
+                context.Add(file);
+                version.FileId = file.Id;
+                events.Audit(
+                    "certificate.file_added", Certificate.Subject, certificateId, active.UserId, new { fileId = file.Id });
+                idempotency.Complete(key, location);
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
+
     /// <summary>
     /// Takes a file away from a procedure that uses it neither in its draft nor in a version. The file itself goes with the
     /// last procedure that has it.
@@ -389,6 +423,10 @@ public sealed class FileService(
                     found, AccessRules.ScopeOf(grants, Permission.ViewLocations) ?? throw Forbidden(), token),
                 { Purpose: FilePurpose.Procedure } => await CheckProcedureAsync(found, grants, active.UserId, token),
                 { Purpose: FilePurpose.Inspection } => await CheckInspectionAsync(found, grants, active.UserId, token),
+                { Purpose: FilePurpose.Certificate } => await certificates.HasFileAsync(
+                    AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token)
+                    ? found
+                    : throw NotFound(),
                 { Purpose: FilePurpose.Part } =>
                     AccessRules.ScopeOf(grants, Permission.ViewStock) is not null ? found : throw NotFound(),
                 _ => await FindOfAssetAsync(
@@ -450,9 +488,11 @@ public sealed class FileService(
                 events.Audit(
                     "location.file_deleted", LocationReader.Subject, PlaceOf(file), active.UserId, new { fileId = id });
             }
-            else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection)
+            else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection
+                or FilePurpose.Certificate)
             {
-                // It belongs to what the planner decides about, or goes only through the procedure that has it.
+                // It belongs to what the planner decides about or to a history that stays, or goes only through the
+                // procedure that has it.
                 throw NotFound();
             }
             else if (file.Purpose == FilePurpose.Answer)
@@ -573,7 +613,7 @@ public sealed class FileService(
             : FileKinds.IsImage(claimed)
                 || (claimed == FileKinds.Pdf
                     && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Location or FilePurpose.Procedure
-                        or FilePurpose.Inspection)
+                        or FilePurpose.Inspection or FilePurpose.Certificate)
                 || (claimed == FileKinds.Video && purpose == FilePurpose.Procedure);
         return fits ? claimed : throw WrongType();
     }

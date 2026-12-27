@@ -23,6 +23,9 @@ public enum FilePurpose
     /// </summary>
     Answer,
 
+    /// <summary>The paper of a certificate. Which version has it stands in <see cref="Controls.CertificateVersion"/>.</summary>
+    Certificate,
+
     /// <summary>A photo that tells a part apart from similar ones.</summary>
     Part,
 }

@@ -53,4 +53,11 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0047](0047-prints-show-pictures-as-pixels-from-the-image-service.md) | Prints show pictures as pixels from the image service | accepted | 2026-12-26 |
 | [0048](0048-each-approval-leaves-a-record-that-the-worker-prints.md) | Each approval leaves a record, and the worker prints it | accepted | 2026-12-26 |
 | [0049](0049-a-guest-follows-a-request-with-a-random-key.md) | A guest sends a request through an opened link and follows it with a random key | accepted | 2026-12-26 |
+| [0050](0050-meters-make-work-once-for-each-crossing.md) | A meter makes work once for each crossing, and a period of use follows from the finished work | accepted | 2026-12-26 |
+| [0051](0051-a-downtime-counts-once-and-only-inside-its-range.md) | A downtime counts once, and only inside its range | accepted | 2026-12-26 |
+| [0052](0052-bookings-lie-in-shifts-and-the-assistant-follows-fixed-rules.md) | Bookings lie in shifts, and the assistant follows fixed rules | accepted | 2026-12-26 |
+| [0053](0053-cleaning-rounds-stand-on-the-rounds-of-inspections.md) | Cleaning rounds stand on the rounds of inspections | accepted | 2026-12-26 |
+| [0055](0055-controls-certificates-calibrations-and-the-last-control.md) | A control runs beside maintenance, and only a new control changes a failed one | accepted | 2026-12-26 |
+| [0056](0056-a-visit-stands-beside-the-work-and-keeps-one-position-per-action.md) | A visit stands beside the work and keeps one position per action | accepted | 2026-12-27 |
+| [0058](0058-a-measurement-outside-its-limits-becomes-a-finding.md) | A measurement outside its limits becomes a finding | accepted | 2026-12-27 |
 | [0059](0059-ledger-of-stock.md) | Ledger of stock | accepted | 2026-12-27 |

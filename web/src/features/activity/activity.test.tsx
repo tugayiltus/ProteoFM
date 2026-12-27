@@ -51,6 +51,16 @@ test.each([
   ['work_order.planned', 'Made by a maintenance plan'],
   ['work_order.rescheduled', 'Target moved with the maintenance plan'],
   ['work_order.escalated', 'Escalated'],
+  ['work_order.scheduled', 'Time booked'],
+  ['work_order.booking_moved', 'Booking moved'],
+  ['work_order.handed_over', 'Handed over to another shift'],
+  ['work_order.unscheduled', 'Booking given back'],
+  ['work_order.assigned_automatically', 'Assigned automatically'],
+  ['work_order.call_taken', 'Call taken'],
+  ['work_order.visit_planned', 'Visit planned'],
+  ['work_order.visit_arrived', 'Arrived on site'],
+  ['work_order.visit_finished', 'Visit finished'],
+  ['work_order.visit_closed', 'Visit ended by somebody else'],
 ])('%s has a text of its own', async (action, text) => {
   await openApp('/activity', activity({ [LIST]: () => ({ items: ACTIVITIES.map((item) => ({ ...item, action })), total: ACTIVITIES.length }) }));
   expect((await rowOf(PUMP_CHECK.title)).getByText(text)).toBeInTheDocument();

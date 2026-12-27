@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Inspections;
 
 /// <summary>Ends a round with its last checkpoint. Whoever calls it holds the round and saves.</summary>
-public sealed class InspectionRoundClosing(ProteoDbContext context, InspectionForms forms, EventRecorder events)
+public sealed class InspectionRoundClosing(
+    ProteoDbContext context, InspectionForms forms, CleaningClosing cleaning, EventRecorder events)
 {
     internal async Task CloseWhenSettledAsync(
         InspectionRound round, Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
@@ -36,6 +38,7 @@ public sealed class InspectionRoundClosing(ProteoDbContext context, InspectionFo
         round.Score = InspectionResult.MeanOf(scores);
         round.IsNonconforming = inspections.Values.Any(row => row.IsNonconforming == true);
         events.Audit("inspection_round.finished", InspectionRound.Subject, round.Id, userId);
+        await cleaning.FollowAsync(round, checkpoints, userId, now, cancellationToken);
     }
 
     /// <returns>Null when the checkpoint is not in the divisor.</returns>

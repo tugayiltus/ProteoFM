@@ -10,6 +10,11 @@ import type { Difference } from './differences';
 
 const DIALOG_WIDTH = 640;
 
+/** How an entry without a name of its own is called. */
+const UNNAMED = {
+  section: 'procedures.unnamedSection', field: 'procedures.unnamedField', lastControl: 'procedures.lastControl.title',
+} as const satisfies Record<Difference['what'], string>;
+
 interface Props {
   differences: Difference[];
   isSaving: boolean;
@@ -36,10 +41,10 @@ export function ConflictDialog({ differences, isSaving, error, onOverwrite, onTa
                   {differences.map(({ id, what, kind, name, parts }) => (
                     <ListItem
                       key={`${what} ${id}`}
-                      label={name.trim() || t(what === 'field' ? 'procedures.unnamedField' : 'procedures.unnamedSection')}
-                      description={kind === 'changed'
+                      label={name.trim() || t(UNNAMED[what])}
+                      description={kind === 'changed' && parts.length > 0
                         ? t('procedures.conflict.changed', { parts: parts.map((part) => t(`procedures.part.${part}`)).join(', ') })
-                        : t(`procedures.conflict.${kind}`)}
+                        : t(`procedures.conflict.${kind === 'changed' ? 'other' : kind}`)}
                     />
                   ))}
                 </List>

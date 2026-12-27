@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
@@ -49,9 +50,8 @@ public sealed class BulkService(
             itemKey, $"{collection}/{item.Id}", cancellationToken), cancellationToken);
     }
 
-    private async Task<IReadOnlyList<BulkResult>> RunAsync(
-        ActiveSession active, IReadOnlyList<BulkItem>? items, WriteKey? key, string collection,
-        Func<BulkItem, WriteKey?, Task<WorkOrderDetails>> change, CancellationToken cancellationToken)
+    /// <summary>Refuses an empty list, one that is too long and one that names a record twice.</summary>
+    internal static void RequireItems([NotNull] IReadOnlyList<BulkItem>? items)
     {
         if (items is null || items.Count is < 1 or > LargestCount
             || items.Any(item => item is null || item.Id == Guid.Empty)
@@ -59,7 +59,14 @@ public sealed class BulkService(
         {
             throw new RejectedException(RejectionKind.Mismatch, "bulk.invalid_items");
         }
+    }
 
+    /// <summary>Changes each record in a transaction of its own and collects the refusals.</summary>
+    internal async Task<IReadOnlyList<BulkResult>> RunAsync(
+        ActiveSession active, IReadOnlyList<BulkItem>? items, WriteKey? key, string collection,
+        Func<BulkItem, WriteKey?, Task> change, CancellationToken cancellationToken)
+    {
+        RequireItems(items);
         await StartAsync(active, key, collection, cancellationToken);
         var results = new List<BulkResult>(items.Count);
         foreach (var item in items)
@@ -102,7 +109,7 @@ public sealed class BulkService(
     }
 
     /// <summary>The code of the refusal, or null when the record is done, now or by the first request.</summary>
-    private static async Task<string?> RefusalOfAsync(Func<Task<WorkOrderDetails>> change)
+    private static async Task<string?> RefusalOfAsync(Func<Task> change)
     {
         try
         {
