@@ -128,9 +128,7 @@ test('a purchaser sees why a part is wanted and which queue it waits in', async 
 test('the own queue can be chosen, and the address keeps the choice', async () => {
   const server = purchases();
   const app = await openApp('/purchasing', server);
-  const queue = await screen.findByRole('combobox', { name: 'Queue' });
-  await app.user.click(queue);
-  await app.user.click(await listOf(queue).findByRole('option', { name: 'Technical purchases (yours)', hidden: true }));
+  await chooseEntry(app.user, await screen.findByRole('button', { name: /^Queue/ }), 'Technical purchases (yours)');
   await waitFor(() => expect(server.asked(`GET ${REQUESTS}`).at(-1)).toContain(`queueId=${MAINTENANCE_QUEUE.id}`));
 });
 
@@ -160,10 +158,10 @@ test('a part is asked for without a work order', async () => {
   const server = purchases({ [route]: () => WORK_REQUEST });
   const app = await openApp('/purchasing', server);
   await press(app, 'Ask for a part');
-  await chooseEntry(app.user, inDialog().getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await chooseEntry(app.user, inDialog().getByRole('button', { name: /^Site/ }), SITE.name);
   await chooseEntry(app.user, inDialog().getByRole('combobox', { name: /^Part/ }), 'SEAL-25 · Shaft seal');
-  await chooseEntry(app.user, inDialog().getByRole('combobox', { name: /^Category/ }), WATER.name);
-  await chooseEntry(app.user, inDialog().getByRole('combobox', { name: /^Deliver to/ }), `${MAIN_STORE.code} · ${MAIN_STORE.name}`);
+  await chooseEntry(app.user, inDialog().getByRole('button', { name: /^Category/ }), WATER.name);
+  await chooseEntry(app.user, inDialog().getByRole('button', { name: /^Deliver to/ }), `${MAIN_STORE.code} · ${MAIN_STORE.name}`);
   await app.user.type(inDialog().getByRole('spinbutton', { name: /^Quantity/ }), '2');
   await send(app, 'Ask for a part');
   await closed();
@@ -186,7 +184,7 @@ test('whoever approves adds a queue with its categories and purchasers', async (
   const server = purchases({ [route]: () => MAINTENANCE_QUEUE }, APPROVING);
   const app = await openApp('/purchasing/queues', server);
   await press(app, 'Add a queue');
-  await chooseEntry(app.user, inDialog().getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await chooseEntry(app.user, inDialog().getByRole('button', { name: /^Site/ }), SITE.name);
   await app.user.type(inDialog().getByRole('textbox', { name: /^Name/ }), 'Plumbing');
   const members = inDialog().getByRole('combobox', { name: /^Purchasers/ });
   await app.user.click(members);

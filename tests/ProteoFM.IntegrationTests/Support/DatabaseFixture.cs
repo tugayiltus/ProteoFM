@@ -84,8 +84,9 @@ public sealed class DatabaseFixture : IAsyncLifetime
         await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
         return (Rename(OwnerConnection), Rename(SuperuserConnection));
 
+        // Every connection string has a pool of its own. The pools of many short databases would use up the connections of the server.
         string Rename(string connection) =>
-            new NpgsqlConnectionStringBuilder(connection) { Database = name }.ConnectionString;
+            new NpgsqlConnectionStringBuilder(connection) { Database = name, Pooling = false }.ConnectionString;
     }
 
     private static string RandomPassword() => Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
