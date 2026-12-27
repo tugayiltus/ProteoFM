@@ -33,7 +33,7 @@ right at each request. The database keeps the organizations apart, and the servi
 their own, so no query for work orders, requests or inspections can meet them, and there is no export of incidents. The log of
 changes keeps no word of an incident.
 
-**The review.** An incident is open, answered, resolved and closed. The supervisor closes it or sends it back with a reason. A
+**The review.** An incident is open, resolved or closed. The supervisor closes it or sends it back with a reason. A
 supervisor holds `HandleIncidents` and `ManageWorkOrders` at the site, and neither recorded the incident nor answered it.
 
 **The chain of notices.** The guards of the site hear of an incident at once. Without an answer the supervisors hear of it after
