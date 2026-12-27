@@ -2748,6 +2748,324 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/settings/translations": {
+      "get": {
+        "tags": [
+          "TranslationEndpoints"
+        ],
+        "operationId": "GetTranslationSettings",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationSettingsItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "TranslationEndpoints"
+        ],
+        "operationId": "UpdateTranslationSettings",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationSettingsChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationSettingsItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/settings/translations/glossary": {
+      "get": {
+        "tags": [
+          "TranslationEndpoints"
+        ],
+        "operationId": "GetTranslationGlossary",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Glossary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "TranslationEndpoints"
+        ],
+        "operationId": "PublishTranslationGlossary",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlossaryChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Glossary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/translations/read": {
+      "post": {
+        "tags": [
+          "TranslationEndpoints"
+        ],
+        "operationId": "ReadTranslations",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationReading"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TranslationItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/translations/{translationId}/retry": {
+      "post": {
+        "tags": [
+          "TranslationEndpoints"
+        ],
+        "operationId": "RetryTranslation",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "translationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/translations/review": {
+      "get": {
+        "tags": [
+          "TranslationEndpoints"
+        ],
+        "operationId": "ListTranslationsForReview",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TranslationItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/translations/{translationId}/approve": {
+      "post": {
+        "tags": [
+          "TranslationEndpoints"
+        ],
+        "operationId": "ApproveTranslation",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "translationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/user-preferences": {
       "get": {
         "tags": [
@@ -36151,6 +36469,56 @@
           "EveryFailure"
         ]
       },
+      "BinChange": {
+        "required": [
+          "code",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "BinItem": {
+        "required": [
+          "id",
+          "warehouseId",
+          "code",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "AutomationRuleChange": {
         "required": [
           "name",
@@ -36259,56 +36627,6 @@
           },
           "title": {
             "type": "string"
-          }
-        }
-      },
-      "BinChange": {
-        "required": [
-          "code",
-          "isActive",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "BinItem": {
-        "required": [
-          "id",
-          "warehouseId",
-          "code",
-          "isActive",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "warehouseId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
           }
         }
       },
@@ -42235,6 +42553,70 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "Glossary": {
+        "required": [
+          "number",
+          "terms",
+          "publishedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryTerm"
+            }
+          },
+          "publishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "GlossaryChange": {
+        "required": [
+          "number",
+          "terms"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryTerm"
+            }
+          }
+        }
+      },
+      "GlossaryTerm": {
+        "required": [
+          "term",
+          "texts"
+        ],
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string"
+          },
+          "texts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       },
@@ -48170,6 +48552,17 @@
           }
         }
       },
+      "NewBin": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
       "NewAutomationRule": {
         "required": [
           "name",
@@ -48182,17 +48575,6 @@
           },
           "definition": {
             "$ref": "#/components/schemas/RuleDefinition"
-          }
-        }
-      },
-      "NewBin": {
-        "required": [
-          "code"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
           }
         }
       },
@@ -58739,6 +59121,7 @@
       },
       "PublishedProcedureDetail": {
         "required": [
+          "versionId",
           "number",
           "title",
           "description",
@@ -58748,6 +59131,10 @@
         ],
         "type": "object",
         "properties": {
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "number": {
             "type": "integer",
             "format": "int32"
@@ -64335,6 +64722,278 @@
           }
         }
       },
+      "TranslationApproval": {
+        "required": [
+          "version",
+          "sourceVersion",
+          "texts"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sourceVersion": {
+            "type": "string"
+          },
+          "texts": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TranslationItem": {
+        "required": [
+          "kind",
+          "id",
+          "partId",
+          "state",
+          "language",
+          "sourceLanguage",
+          "sourceVersion",
+          "original",
+          "texts",
+          "code",
+          "translationId",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/TranslationKind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/TranslationState"
+          },
+          "language": {
+            "type": "string"
+          },
+          "sourceLanguage": {
+            "type": "string"
+          },
+          "sourceVersion": {
+            "type": "string"
+          },
+          "original": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "texts": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "translationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "TranslationKind": {
+        "enum": [
+          "Work",
+          "Report",
+          "Comment",
+          "Template",
+          "Notice",
+          "Instruction"
+        ]
+      },
+      "TranslationProviderKind": {
+        "enum": [
+          "LibreTranslate"
+        ]
+      },
+      "TranslationReading": {
+        "required": [
+          "items",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationSubject"
+            }
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TranslationSettingsChange": {
+        "required": [
+          "isOn",
+          "sourceLanguage",
+          "targetLanguages",
+          "provider",
+          "address",
+          "key",
+          "needsReview",
+          "sendsSensitive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "isOn": {
+            "type": "boolean"
+          },
+          "sourceLanguage": {
+            "type": "string"
+          },
+          "targetLanguages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provider": {
+            "$ref": "#/components/schemas/TranslationProviderKind"
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "key": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "needsReview": {
+            "type": "boolean"
+          },
+          "sendsSensitive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "TranslationSettingsItem": {
+        "required": [
+          "isOn",
+          "sourceLanguage",
+          "targetLanguages",
+          "provider",
+          "address",
+          "hasKey",
+          "needsReview",
+          "sendsSensitive",
+          "glossaryNumber",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "isOn": {
+            "type": "boolean"
+          },
+          "sourceLanguage": {
+            "type": "string"
+          },
+          "targetLanguages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provider": {
+            "$ref": "#/components/schemas/TranslationProviderKind"
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasKey": {
+            "type": "boolean"
+          },
+          "needsReview": {
+            "type": "boolean"
+          },
+          "sendsSensitive": {
+            "type": "boolean"
+          },
+          "glossaryNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "TranslationState": {
+        "enum": [
+          "Original",
+          "Waiting",
+          "Machine",
+          "Reviewed",
+          "Failed"
+        ]
+      },
+      "TranslationSubject": {
+        "required": [
+          "kind",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/TranslationKind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "TransferAcceptance": {
         "required": [
           "facilityId",
@@ -68158,12 +68817,6 @@
       "name": "WorkTypeGrantEndpoints"
     },
     {
-      "name": "RoleProfileEndpoints"
-    },
-    {
-      "name": "AutomationEndpoints"
-    },
-    {
       "name": "UserPreferenceEndpoints"
     },
     {
@@ -68354,6 +69007,15 @@
     },
     {
       "name": "SettingsEndpoints"
+    },
+    {
+      "name": "RoleProfileEndpoints"
+    },
+    {
+      "name": "AutomationEndpoints"
+    },
+    {
+      "name": "TranslationEndpoints"
     }
   ]
 }
