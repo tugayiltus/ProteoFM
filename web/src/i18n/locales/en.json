@@ -487,11 +487,13 @@
     "Planner": "Planner",
     "Technician": "Technician",
     "Requester": "Requester",
+    "StoreKeeper": "Store keeper",
     "OrgAdminHelp": "Manages everything in the organization.",
     "FacilityAdminHelp": "Manages locations, equipment, teams and roles of the site.",
     "PlannerHelp": "Plans and assigns the work of the site.",
     "TechnicianHelp": "Carries out work in the site.",
     "RequesterHelp": "Reports problems and follows the own requests.",
+    "StoreKeeperHelp": "Receives, issues and counts the parts of the site.",
     "choose": "Choose sites",
     "handOver": "Hand over administration",
     "handOverQuestion": "{{name}} becomes an administrator of the whole organization and gets a message. You keep your own role until it is taken away or you leave.",
@@ -986,7 +988,20 @@
     "field_rule_unit_not_confirmed": "Confirm the unit that is asked for.",
     "field_rule_video_required": "Watch the video and declare it first.",
     "field_rule_wrong_group": "Your team or department may not do this work.",
-    "field_rule_wrong_person": "Another person is authorized for this."
+    "field_rule_wrong_person": "Another person is authorized for this.",
+    "part_code_taken": "This SKU or barcode is already in use.",
+    "part_inactive": "This part is out of use. Choose another one.",
+    "part_link_exists": "This link already exists.",
+    "part_unit_in_use": "This part is already in use, so its unit cannot change.",
+    "stock_below_reserved": "Work holds more than this quantity. Release a reservation first.",
+    "stock_not_enough": "There is not enough available in this bin.",
+    "stock_not_reserved": "This is more than what is still reserved.",
+    "stock_proposal_decided": "Somebody has already decided about this proposal. Load it again.",
+    "stock_reservation_closed": "This reservation has ended.",
+    "stock_return_too_large": "This is more than what was issued and has not come back yet.",
+    "warehouse_code_taken": "This code is already in use.",
+    "warehouse_inactive": "This store or bin is out of use. Choose another one.",
+    "warehouse_not_empty": "There is still stock here. Move it away first."
   },
   "assets": {
     "title": "Assets",
@@ -1810,7 +1825,8 @@
       "FindingDue": "A correction is due soon",
       "FindingOverdue": "A correction is overdue",
       "FindingEscalated": "A correction needs attention",
-      "FindingReopened": "A correction was not enough and is needed again"
+      "FindingReopened": "A correction was not enough and is needed again",
+      "StockLow": "A part runs low and an order is proposed"
     }
   },
   "preferences": {
@@ -1825,6 +1841,8 @@
     "overdueHelp": "A reminder is due, or a promised time comes near or is over.",
     "status": "Status changes",
     "statusHelp": "Work is assigned, approved, returned, closed or cancelled.",
+    "stock": "Stock",
+    "stockHelp": "A part runs low and an order is proposed.",
     "ways": "How you are told",
     "waysHelp": "Notifications always stand in ProteoFM.",
     "email": "Also by email",

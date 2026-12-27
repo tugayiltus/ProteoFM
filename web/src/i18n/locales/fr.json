@@ -491,11 +491,13 @@
     "Planner": "Planificateur",
     "Technician": "Technicien",
     "Requester": "Demandeur",
+    "StoreKeeper": "Magasinier",
     "OrgAdminHelp": "Gère tout dans l’organisation.",
     "FacilityAdminHelp": "Gère les emplacements, les équipements, les équipes et les rôles du site.",
     "PlannerHelp": "Planifie et attribue le travail du site.",
     "TechnicianHelp": "Effectue des travaux sur le site.",
     "RequesterHelp": "Signale des problèmes et suit ses propres demandes.",
+    "StoreKeeperHelp": "Reçoit, distribue et compte les pièces du site.",
     "choose": "Choisir des sites",
     "handOver": "Transmettre l’administration",
     "handOverQuestion": "{{name}} devient administrateur de toute l’organisation et reçoit un message. Vous gardez votre rôle jusqu’à son retrait ou votre départ.",
@@ -993,7 +995,20 @@
     "field_rule_unit_not_confirmed": "Confirmez l’unité demandée.",
     "field_rule_video_required": "Regardez d’abord la vidéo et déclarez-le.",
     "field_rule_wrong_group": "Votre équipe ou votre service ne peut pas faire ce travail.",
-    "field_rule_wrong_person": "Une autre personne est autorisée pour cela."
+    "field_rule_wrong_person": "Une autre personne est autorisée pour cela.",
+    "part_code_taken": "Cette référence ou ce code-barres est déjà utilisé.",
+    "part_inactive": "Cette pièce n'est plus utilisée. Choisissez-en une autre.",
+    "part_link_exists": "Ce lien existe déjà.",
+    "part_unit_in_use": "Cette pièce est déjà utilisée, son unité ne peut donc pas changer.",
+    "stock_below_reserved": "Des travaux réservent plus que cette quantité. Libérez d'abord une réservation.",
+    "stock_not_enough": "Il n'y a pas assez de stock disponible à cet emplacement.",
+    "stock_not_reserved": "C'est plus que ce qui est encore réservé.",
+    "stock_proposal_decided": "Cette proposition a déjà été traitée. Rechargez-la.",
+    "stock_reservation_closed": "Cette réservation est terminée.",
+    "stock_return_too_large": "C'est plus que ce qui a été sorti et n'est pas encore revenu.",
+    "warehouse_code_taken": "Ce code est déjà utilisé.",
+    "warehouse_inactive": "Ce magasin ou cet emplacement n'est plus utilisé. Choisissez-en un autre.",
+    "warehouse_not_empty": "Il reste du stock ici. Déplacez-le d'abord."
   },
   "assets": {
     "title": "Équipements",
@@ -1832,7 +1847,8 @@
       "FindingDue": "Une correction arrive bientôt à échéance",
       "FindingOverdue": "Une correction est en retard",
       "FindingEscalated": "Une correction demande votre attention",
-      "FindingReopened": "Une correction n'a pas suffi et doit être refaite"
+      "FindingReopened": "Une correction n'a pas suffi et doit être refaite",
+      "StockLow": "Une pièce vient à manquer, une commande est proposée"
     }
   },
   "preferences": {
@@ -1847,6 +1863,8 @@
     "overdueHelp": "Un rappel arrive, ou un délai promis approche ou est dépassé.",
     "status": "Changements d’état",
     "statusHelp": "Un travail est attribué, approuvé, renvoyé, clôturé ou annulé.",
+    "stock": "Stock",
+    "stockHelp": "Une pièce vient à manquer et une commande est proposée.",
     "ways": "Comment vous êtes informé",
     "waysHelp": "Les notifications figurent toujours dans ProteoFM.",
     "email": "Aussi par e-mail",

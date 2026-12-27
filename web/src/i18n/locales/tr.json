@@ -487,11 +487,13 @@
     "Planner": "Planlayıcı",
     "Technician": "Teknisyen",
     "Requester": "Talep eden",
+    "StoreKeeper": "Depo sorumlusu",
     "OrgAdminHelp": "Kuruluştaki her şeyi yönetir.",
     "FacilityAdminHelp": "Tesisin konumlarını, ekipmanını, ekiplerini ve rollerini yönetir.",
     "PlannerHelp": "Tesisin işlerini planlar ve atar.",
     "TechnicianHelp": "Tesiste işleri yapar.",
     "RequesterHelp": "Sorun bildirir ve kendi taleplerini izler.",
+    "StoreKeeperHelp": "Tesisin parçalarını teslim alır, verir ve sayar.",
     "choose": "Tesis seçin",
     "handOver": "Yöneticiliği devret",
     "handOverQuestion": "{{name}} tüm kuruluşun yöneticisi olur ve bir bildirim alır. Rolünüz kaldırılana ya da siz ayrılana kadar kendi rolünüz sürer.",
@@ -986,7 +988,20 @@
     "field_rule_unit_not_confirmed": "İstenen birimi onaylayın.",
     "field_rule_video_required": "Önce videoyu izleyin ve izlediğinizi bildirin.",
     "field_rule_wrong_group": "Ekibiniz veya bölümünüz bu işi yapamaz.",
-    "field_rule_wrong_person": "Bunun için başka bir kişi yetkili."
+    "field_rule_wrong_person": "Bunun için başka bir kişi yetkili.",
+    "part_code_taken": "Bu stok kodu veya barkod zaten kullanılıyor.",
+    "part_inactive": "Bu parça kullanım dışı. Başka bir parça seçin.",
+    "part_link_exists": "Bu bağlantı zaten var.",
+    "part_unit_in_use": "Bu parça zaten kullanılıyor, bu yüzden birimi değiştirilemez.",
+    "stock_below_reserved": "İşler için ayrılan miktar bundan fazla. Önce bir ayırmayı kaldırın.",
+    "stock_not_enough": "Bu gözde yeterli miktar yok.",
+    "stock_not_reserved": "Bu, hâlâ ayrılmış olan miktardan fazla.",
+    "stock_proposal_decided": "Bu öneriye zaten karar verildi. Yeniden yükleyin.",
+    "stock_reservation_closed": "Bu ayırma sona erdi.",
+    "stock_return_too_large": "Bu, verilen ve henüz geri gelmeyen miktardan fazla.",
+    "warehouse_code_taken": "Bu kod zaten kullanılıyor.",
+    "warehouse_inactive": "Bu depo veya göz kullanım dışı. Başka birini seçin.",
+    "warehouse_not_empty": "Burada hâlâ stok var. Önce onu başka yere taşıyın."
   },
   "assets": {
     "title": "Varlıklar",
@@ -1810,7 +1825,8 @@
       "FindingDue": "Bir düzeltmenin süresi yakında doluyor",
       "FindingOverdue": "Bir düzeltmenin süresi geçti",
       "FindingEscalated": "Bir düzeltme ilgi bekliyor",
-      "FindingReopened": "Bir düzeltme yeterli olmadı ve yeniden gerekiyor"
+      "FindingReopened": "Bir düzeltme yeterli olmadı ve yeniden gerekiyor",
+      "StockLow": "Bir parça azalıyor, bir sipariş öneriliyor"
     }
   },
   "preferences": {
@@ -1825,6 +1841,8 @@
     "overdueHelp": "Bir hatırlatmanın zamanı gelir, ya da söz verilen süre yaklaşır veya geçer.",
     "status": "Durum değişiklikleri",
     "statusHelp": "Bir iş atanır, onaylanır, geri gönderilir, kapatılır veya iptal edilir.",
+    "stock": "Stok",
+    "stockHelp": "Bir parça azalır ve bir sipariş önerilir.",
     "ways": "Size nasıl haber verilsin",
     "waysHelp": "Bildirimler her zaman ProteoFM içinde durur.",
     "email": "E-posta ile de",

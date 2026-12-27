@@ -491,11 +491,13 @@
     "Planner": "Planificador",
     "Technician": "Técnico",
     "Requester": "Solicitante",
+    "StoreKeeper": "Responsable de almacén",
     "OrgAdminHelp": "Gestiona todo en la organización.",
     "FacilityAdminHelp": "Gestiona ubicaciones, equipos técnicos, grupos y roles del sitio.",
     "PlannerHelp": "Planifica y asigna el trabajo del sitio.",
     "TechnicianHelp": "Realiza trabajos en el sitio.",
     "RequesterHelp": "Informa de problemas y sigue sus propias solicitudes.",
+    "StoreKeeperHelp": "Recibe, entrega y cuenta las piezas de la sede.",
     "choose": "Elegir sitios",
     "handOver": "Ceder la administración",
     "handOverQuestion": "{{name}} pasa a ser administrador de toda la organización y recibe un mensaje. Usted conserva su rol hasta que se le retire o se vaya.",
@@ -993,7 +995,20 @@
     "field_rule_unit_not_confirmed": "Confirme la unidad solicitada.",
     "field_rule_video_required": "Vea primero el vídeo y declárelo.",
     "field_rule_wrong_group": "Su equipo o departamento no puede hacer este trabajo.",
-    "field_rule_wrong_person": "Otra persona está autorizada para esto."
+    "field_rule_wrong_person": "Otra persona está autorizada para esto.",
+    "part_code_taken": "Esta referencia o este código de barras ya está en uso.",
+    "part_inactive": "Esta pieza está fuera de uso. Elija otra.",
+    "part_link_exists": "Este vínculo ya existe.",
+    "part_unit_in_use": "Esta pieza ya se usa, por eso su unidad no puede cambiar.",
+    "stock_below_reserved": "Hay trabajos que reservan más que esta cantidad. Libere primero una reserva.",
+    "stock_not_enough": "No hay suficiente disponible en esta ubicación.",
+    "stock_not_reserved": "Es más de lo que aún está reservado.",
+    "stock_proposal_decided": "Ya se ha decidido sobre esta propuesta. Vuelva a cargarla.",
+    "stock_reservation_closed": "Esta reserva ha terminado.",
+    "stock_return_too_large": "Es más de lo que se entregó y aún no ha vuelto.",
+    "warehouse_code_taken": "Este código ya está en uso.",
+    "warehouse_inactive": "Este almacén o esta ubicación está fuera de uso. Elija otro lugar.",
+    "warehouse_not_empty": "Aquí todavía hay existencias. Trasládelas primero."
   },
   "assets": {
     "title": "Activos",
@@ -1832,7 +1847,8 @@
       "FindingDue": "Una corrección vence pronto",
       "FindingOverdue": "Una corrección está vencida",
       "FindingEscalated": "Una corrección necesita atención",
-      "FindingReopened": "Una corrección no fue suficiente y se necesita de nuevo"
+      "FindingReopened": "Una corrección no fue suficiente y se necesita de nuevo",
+      "StockLow": "Una pieza se está agotando y se propone un pedido"
     }
   },
   "preferences": {
@@ -1847,6 +1863,8 @@
     "overdueHelp": "Llega un recordatorio, o un plazo prometido se acerca o ha pasado.",
     "status": "Cambios de estado",
     "statusHelp": "Un trabajo se asigna, se aprueba, se devuelve, se cierra o se cancela.",
+    "stock": "Existencias",
+    "stockHelp": "Una pieza se está agotando y se propone un pedido.",
     "ways": "Cómo se le informa",
     "waysHelp": "Las notificaciones siempre están en ProteoFM.",
     "email": "También por correo electrónico",
