@@ -162,6 +162,26 @@ public sealed class StockReportTests(DatabaseFixture database) : StockTestBase(d
         Assert.Equal(2, (await SlowAsync(handler.Client)).Count);
     }
 
+    /// <summary>The file and the slow parts follow a limit by work type like the list of movements (ADR-0054).</summary>
+    [Fact]
+    public async Task ReportsNeverTellOfWorkOutsideALimitByType()
+    {
+        await ReceiveAsync(part, shelf, 5);
+        await AgeAsync(200);
+        await UseAsync(await CreateWorkAsync(), 1);
+        var planner = await SignInAsync("planner", Role.Planner);
+        Assert.Equal(2, (await LedgerAsync(planner.Email)).Length - 1);
+        Assert.Empty(await SlowAsync(planner.Client));
+
+        await LimitToAsync(planner.Member, "calibration");
+
+        Assert.Contains(
+            ";Received;OIL-5;", Assert.Single((await LedgerAsync(planner.Email))[1..]), StringComparison.Ordinal);
+        Assert.Equal(
+            JsonValueKind.Null, Assert.Single(await SlowAsync(planner.Client)).GetProperty("lastIssuedAt").ValueKind);
+        Assert.Equal(2, (await LedgerAsync()).Length - 1);
+    }
+
     /// <summary>Work in a category of its own, which can be made sensitive later.</summary>
     private async Task<(Guid Work, Guid Category)> CreatePrivateWorkAsync()
     {

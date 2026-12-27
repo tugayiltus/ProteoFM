@@ -683,6 +683,8 @@ The tests are written and have not run yet.
 | E10-T: whoever may only look changes no quantity | `StockLedgerTests.EachRoleMovesOnlyWhatItMay`, `parts.test.tsx`, `stock.test.tsx` | Written, not run yet |
 | A count that differs needs a reason | `StockLedgerTests.ACountWithADifferenceNeedsAReason`, `stock.test.tsx` | Written, not run yet |
 | The stock never tells of hidden sensitive work | `WorkPartTests.TheStockNeverTellsOfHiddenSensitiveWork`, `StockReportTests.TheLedgerInAFileNeverTellsOfHiddenSensitiveWork`, `StockReportTests.SlowPartsNeverTellOfHiddenSensitiveWork`, `stock.test.tsx` | Written, not run yet |
+| The stock never tells of work outside a limit by type | `WorkPartTests.TheStockNeverTellsOfWorkOutsideALimitByType`, `StockReportTests.ReportsNeverTellOfWorkOutsideALimitByType` | Written, not run yet |
+| Clearing a person keeps the movements of stock without the name | `PersonalDataTests.ClearingKeepsTheMovementsOfStockWithoutTheName` | Written, not run yet |
 | A store that fails does not hold up the comparison of the others | `FailingRecordTests.AStoreIsComparedBehindStoresThatFail` | Written, not run yet |
 
 ## Planned cards

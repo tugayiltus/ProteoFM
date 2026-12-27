@@ -281,6 +281,49 @@ public sealed class WorkPartTests(DatabaseFixture database) : StockTestBase(data
         Assert.Equal((4m, 2m), await StockAsync(part, shelf));
     }
 
+    /// <summary>
+    /// A limit by work type hides the use of parts as completely as sensitive work (ADR-0054). It holds for a store keeper too.
+    /// The totals stay true, because whoever counts a shelf needs them (ADR-0059).
+    /// </summary>
+    [Fact]
+    public async Task TheStockNeverTellsOfWorkOutsideALimitByType()
+    {
+        await ReceiveAsync(part, shelf, 5);
+        Assert.Equal(HttpStatusCode.OK, (await NeedAsync(Admin, 4, 0)).Status);
+        var reservation = await ReserveAsync(Admin, work, 3);
+        var line = LineOf(await IssueAsync(Admin, reservation, 1));
+        var planner = await SignInAsync("planner", Role.Planner);
+        var keeper = await SignInAsync("keeper", Role.StoreKeeper);
+
+        // Both hear of it before the limit. Otherwise an empty answer would prove nothing.
+        foreach (var person in new[] { planner, keeper })
+        {
+            Assert.Single(ItemsOf(await person.Client.ReadAsync("stock/reservations")));
+            Assert.Equal(2, ItemsOf(await person.Client.ReadAsync("stock/movements")).Count);
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await planner.Client.GetAsync($"work-orders/{work}/parts")).Status);
+        foreach (var person in new[] { planner, keeper })
+        {
+            await LimitToAsync(person.Member, "calibration");
+
+            Assert.Empty(ItemsOf(await person.Client.ReadAsync("stock/reservations")));
+            Assert.Empty(ItemsOf(await person.Client.ReadAsync($"stock/reservations?workOrderId={work}")));
+            Assert.Equal(
+                "Receipt", TextOf(Assert.Single(ItemsOf(await person.Client.ReadAsync("stock/movements"))), "kind"));
+            Assert.Empty(ItemsOf(await person.Client.ReadAsync($"stock/movements?workOrderId={work}")));
+        }
+
+        Assert.Equal(["reservationId"], (await IssueAsync(keeper.Client, reservation, 1)).Fields);
+        Assert.Equal(["issueId"], (await ReturnAsync(keeper.Client, line, 1)).Fields);
+        Assert.Equal(NotFound, (await planner.Client.GetAsync($"work-orders/{work}/parts")).Refusal);
+        Assert.Equal(NotFound, (await NeedAsync(planner.Client, 5, 1)).Refusal);
+        Assert.Equal(NotFound, (await planner.Client.PostAsync("stock/reserve", Reservation(work, 1))).Refusal);
+        Assert.Equal(
+            NotFound, (await planner.Client.PostAsync($"stock/reservations/{reservation}/release", new { })).Refusal);
+        Assert.Equal((4m, 2m), await StockAsync(part, shelf));
+    }
+
     private static Guid LineOf(Answer issue) => issue.Body.GetProperty("movement").GetProperty("id").GetGuid();
 
     private object Reservation(Guid workOrder, decimal quantity) =>

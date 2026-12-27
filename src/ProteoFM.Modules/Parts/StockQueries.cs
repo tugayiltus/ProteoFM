@@ -23,8 +23,9 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock, Tim
 
     /// <summary>
     /// The parts that lie in a store and that no work took out in the last days. A part that came in for the first time since
-    /// then is not among them, because nobody can say yet whether it moves. Sensitive work that is hidden from the person counts
-    /// as if it had never taken or returned anything. Otherwise a part that is missing here would tell of it.
+    /// then is not among them, because nobody can say yet whether it moves. Sensitive work and work of a type that is hidden
+    /// from the person count as if they had never taken or returned anything. Otherwise a part that is missing here would tell
+    /// of them.
     /// </summary>
     public Task<Page<SlowPartItem>> ListSlowAsync(
         ActiveSession active, int days, Guid? facilityId, Guid? warehouseId, PageRequest page,
