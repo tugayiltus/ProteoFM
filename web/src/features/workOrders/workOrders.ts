@@ -50,7 +50,7 @@ const ACTIONS = {
   'work_order.recurrence_ended': 'recurrenceEnded', 'work_order.recurred': 'recurred',
   'work_order.procedure_changed': 'procedureChanged', 'work_order.template_applied': 'templateApplied',
   'work_order.dependent_added': 'dependentAdded',
-  'work_order.planned': 'planned', 'work_order.rescheduled': 'rescheduled',
+  'work_order.planned': 'planned', 'work_order.metered': 'metered', 'work_order.rescheduled': 'rescheduled',
   'work_order.scheduled': 'scheduled', 'work_order.booking_moved': 'bookingMoved',
   'work_order.handed_over': 'handedOver', 'work_order.unscheduled': 'unscheduled',
   'work_order.assigned_automatically': 'assignedAutomatically',

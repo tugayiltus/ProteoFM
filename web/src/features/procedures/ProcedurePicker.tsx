@@ -12,6 +12,8 @@ interface Props<T extends Entry> {
   onChange: (entry: T | ProcedureEntry | null) => void;
   status: ReturnType<Form<string>['field']>['status'];
   isRequired?: boolean;
+  /** For another use than the instructions of a piece of work. */
+  label?: string;
 }
 
 /** Finds a procedure that new work can get: published and in use. */
@@ -26,7 +28,7 @@ export function ProcedurePicker<T extends Entry = ProcedureEntry>(props: Props<T
   return (
     <RecordPicker<T | ProcedureEntry>
       {...props}
-      label={t('workProcedure.title')}
+      label={props.label ?? t('workProcedure.title')}
       placeholder={t('workProcedure.find')}
       none={t('workProcedure.noMatch')}
       find={find}

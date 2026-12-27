@@ -12,6 +12,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useDates } from '../../shell/useDates';
 import { useOrgId } from '../assets/assets';
+import { metersOfAssetAddress } from '../meters/meters';
 import { SuspendDialog } from './SuspendDialog';
 import { FieldProblems, PlanBadge } from './labels';
 import { newPlanAddress, planAddress, readPlan, useAssetMaintenance, usePlan, type AssetMaintenance as Shown } from './maintenance';
@@ -67,6 +68,7 @@ export function AssetMaintenance({ id, canPlan, isActive }: { id: string; canPla
             <MetadataListItem label={t('maintenance.last')}>{time(data.lastDoneAt, last?.timeZone)}</MetadataListItem>
             <MetadataListItem label={t('maintenance.next')}>{time(data.nextDueAt, next?.timeZone)}</MetadataListItem>
           </MetadataList>
+          <Link href={metersOfAssetAddress(id)}>{t('meters.ofAsset')}</Link>
           {data.plans.length === 0 && <Text>{t('maintenance.noPlans')}</Text>}
           {data.plans.length > 0 && (
             <Table<Plan & Record<string, unknown>>

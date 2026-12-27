@@ -7,7 +7,7 @@ using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Decides whether the worker may tell somebody about a piece of work, a finding, a leave or a file now.</summary>
+/// <summary>Decides whether the worker may tell somebody about a piece of work, a finding, a leave, a control, a certificate or a file now.</summary>
 public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess people)
 {
     private static readonly List<Role> Planners = AccessRules.RolesWith(Permission.ManageWorkOrders);
@@ -19,9 +19,19 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
         kind is NotificationKind.RequestApproved or NotificationKind.RequestRejected;
 
     internal async Task<bool> MayReadAsync(
-        Guid userId, Guid? workOrderId, Guid? findingId, Guid? leaveRequestId, NotificationKind kind,
-        CancellationToken cancellationToken)
+        Guid userId, Guid? workOrderId, Guid? findingId, Guid? leaveRequestId, Guid? controlPlanId,
+        Guid? certificateId, Guid? roundId, NotificationKind kind, CancellationToken cancellationToken)
     {
+        if (controlPlanId is { } plan)
+        {
+            return await MayHearOfControlAsync(userId, plan, cancellationToken);
+        }
+
+        if (certificateId is { } certificate)
+        {
+            return await MayHearOfCertificateAsync(userId, certificate, cancellationToken);
+        }
+
         if (findingId is { } finding)
         {
             return await MayHearOfFindingAsync(userId, finding, cancellationToken);
@@ -32,9 +42,14 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
             return await MayHearOfLeaveAsync(userId, leave, kind, cancellationToken);
         }
 
+        if (roundId is { } round)
+        {
+            return await MayHearOfRoundAsync(userId, round, cancellationToken);
+        }
+
         var membership = context.Memberships.Where(row => row.UserId == userId && row.IsActive);
 
-        // Without a finding and a leave, only a notification about a file is about no work. It is for the person who added the file.
+        // Without another subject, only a notification about a file is about no work. It is for the person who added the file.
         if (workOrderId is not { } id)
         {
             return await membership.AnyAsync(cancellationToken);
@@ -77,6 +92,35 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
     }
 
     /// <summary>
+    /// A reminder of a control is for the inspector and for whoever plans at the site of the asset. Once the due day moved,
+    /// the next reminder waits, so one that is still on its way says nothing true any more. Nobody hears it of an asset out of
+    /// use.
+    /// </summary>
+    private async Task<bool> MayHearOfControlAsync(Guid userId, Guid planId, CancellationToken cancellationToken) =>
+        await context.ControlPlans.AnyAsync(
+            row => row.Id == planId && row.IsActive && row.NextNoticeAt == null
+                && context.Assets.Any(asset => asset.Id == row.AssetId && asset.IsActive)
+                && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                    && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+                        && (grant.FacilityId == null
+                            || context.Assets.Any(asset => asset.Id == row.AssetId && asset.FacilityId == grant.FacilityId))
+                        && (Planners.Contains(grant.Role)
+                            || (member.Id == row.InspectorId && Viewers.Contains(grant.Role))))),
+            cancellationToken);
+
+    /// <summary>The same for a certificate, only for whoever plans at the site. A renewal starts the next reminder.</summary>
+    private async Task<bool> MayHearOfCertificateAsync(
+        Guid userId, Guid certificateId, CancellationToken cancellationToken) =>
+        await context.Certificates.AnyAsync(
+            row => row.Id == certificateId && row.NextNoticeAt == null
+                && context.Assets.Any(asset => asset.Id == row.AssetId && asset.IsActive
+                    && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                        && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+                            && (grant.FacilityId == null || grant.FacilityId == asset.FacilityId)
+                            && Planners.Contains(grant.Role)))),
+            cancellationToken);
+
+    /// <summary>
     /// Everything that people hear about a finding asks for its correction. So nobody hears it once the correction was
     /// handed over or verified, also when the message has waited. It is for whoever is responsible or plans there.
     /// </summary>
@@ -88,5 +132,17 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
                         && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)
                         && (Planners.Contains(grant.Role)
                             || (member.Id == row.ResponsibleId && Viewers.Contains(grant.Role))))),
+            cancellationToken);
+
+    /// <summary>A round of cleaning is for whoever plans there or is responsible for one of its places.</summary>
+    private Task<bool> MayHearOfRoundAsync(Guid userId, Guid roundId, CancellationToken cancellationToken) =>
+        context.CleaningRounds.AnyAsync(
+            row => row.RoundId == roundId
+                && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                    && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+                        && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)
+                        && (Planners.Contains(grant.Role)
+                            || (Viewers.Contains(grant.Role) && context.InspectionRoundCheckpoints.Any(
+                                stop => stop.RoundId == roundId && stop.AssigneeId == member.Id))))),
             cancellationToken);
 }

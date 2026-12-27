@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
@@ -52,7 +53,8 @@ public sealed record NewFieldProof(
 /// <summary>Shows the conditions of work and records what meets them.</summary>
 public sealed class FieldConditionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    WorkOrderReader reader, WorkOrderService workOrders, FieldRuleGate gate, PlaceChecker places, TimeProvider clock)
+    WorkOrderReader reader, WorkOrderService workOrders, FieldRuleGate gate, PlaceChecker places, MeasurementFindings findings,
+    TimeProvider clock)
 {
     private const decimal LargestValue = 999_999_999_999m;
 
@@ -120,9 +122,9 @@ public sealed class FieldConditionService(
             events.Audit(
                 "work_order.condition_recorded", WorkOrder.Subject, id, active.UserId,
                 new { conditionId, condition.Kind });
-            if (row.Value is { } value && MeasuredUnits.IsExceeded(condition, value))
+            if (row.Value is { } value)
             {
-                await FollowUpAsync(row, token);
+                await FollowUpAsync(work, condition, row, MeasuredUnits.IsExceeded(condition, value), token);
             }
 
             idempotency.Complete(key, location);
@@ -245,17 +247,30 @@ public sealed class FieldConditionService(
     }
 
     /// <summary>
-    /// The one place that answers an exceeded limit. The row waits here for the module that plans dependent work; it opens
-    /// the follow-up in this transaction then. The lock of the work order keeps the second measurement from a second row.
+    /// The one place that answers an exceeded limit: it opens the finding in this transaction. The lock of the work order
+    /// keeps the second measurement from a second one. A later value inside the limits is only noted at the finding.
     /// </summary>
-    private async Task FollowUpAsync(FieldProof proof, CancellationToken cancellationToken)
+    private async Task FollowUpAsync(
+        WorkOrder work, FieldCondition condition, FieldProof proof, bool isExceeded, CancellationToken cancellationToken)
     {
-        if (await context.ThresholdFollowUps.AnyAsync(
-            row => row.WorkOrderId == proof.WorkOrderId && row.ConditionId == proof.ConditionId, cancellationToken))
+        var known = await context.ThresholdFollowUps.AsNoTracking().SingleOrDefaultAsync(
+            row => row.WorkOrderId == work.Id && row.ConditionId == condition.Id, cancellationToken);
+        if (known is not null)
+        {
+            if (!isExceeded && known.FindingId is { } findingId)
+            {
+                findings.NoteInside(findingId, proof.RecordedBy);
+            }
+
+            return;
+        }
+
+        if (!isExceeded)
         {
             return;
         }
 
+        var finding = await findings.RecordAsync(work, condition, proof, cancellationToken);
         context.Add(new ThresholdFollowUp
         {
             Id = Guid.CreateVersion7(),
@@ -263,6 +278,8 @@ public sealed class FieldConditionService(
             WorkOrderId = proof.WorkOrderId,
             ConditionId = proof.ConditionId,
             ProofId = proof.Id,
+            FindingId = finding.Id,
+            FacilityId = finding.FacilityId,
             CreatedAt = proof.RecordedAt,
         });
         events.Audit(

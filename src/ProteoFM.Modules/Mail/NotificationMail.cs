@@ -29,8 +29,8 @@ public sealed class NotificationMail(
         var person = await context.MemberProfiles.Where(profile => profile.UserId == row.UserId)
             .Select(profile => new { profile.Email, profile.Locale }).SingleOrDefaultAsync(cancellationToken);
         if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind)
-            || !await access.MayReadAsync(
-                row.UserId, row.WorkOrderId, row.FindingId, row.LeaveRequestId, row.Kind, cancellationToken))
+            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.LeaveRequestId,
+                row.ControlPlanId, row.CertificateId, row.RoundId, row.Kind, cancellationToken))
         {
             return;
         }
@@ -51,17 +51,9 @@ public sealed class NotificationMail(
 
         if (row.WorkOrderId is null)
         {
-            // Without the record nobody can do anything about the file any more.
-            var name = row.FindingId is { } findingId
-                ? await context.Findings.Where(finding => finding.Id == findingId).Select(finding => finding.Title)
-                    .SingleAsync(cancellationToken)
-                : await context.Files.Where(file => file.Id == row.FileId).Select(file => file.Name)
-                    .SingleOrDefaultAsync(cancellationToken);
+            var (name, link) = await DescribeSubjectAsync(row, cancellationToken);
             if (name is not null)
             {
-                var link = row.FindingId is { } id
-                    ? options.Value.CreateFindingLink(id)
-                    : options.Value.CreateNotificationsLink();
                 await SendWithoutNumberAsync(message, address, person.Locale, row.Kind, name, link, cancellationToken);
             }
 
@@ -82,7 +74,51 @@ public sealed class NotificationMail(
             cancellationToken);
     }
 
-    /// <summary>For a file, a finding or a leave, which have no number.</summary>
+    /// <returns>No name for a file whose record is gone. Nobody can do anything about it any more.</returns>
+    private async Task<(string? Name, string Link)> DescribeSubjectAsync(
+        Notification row, CancellationToken cancellationToken)
+    {
+        if (row.FindingId is { } findingId)
+        {
+            return (
+                await context.Findings.Where(finding => finding.Id == findingId).Select(finding => finding.Title)
+                    .SingleAsync(cancellationToken),
+                options.Value.CreateFindingLink(findingId));
+        }
+
+        if (row.RoundId is { } roundId)
+        {
+            return (
+                await context.CleaningRounds.Where(round => round.RoundId == roundId)
+                    .Select(round => context.Locations.Where(place => place.Id == round.ZoneId).Select(place => place.Name)
+                        .Single())
+                    .SingleAsync(cancellationToken),
+                options.Value.CreateCleaningRoundLink(roundId));
+        }
+
+        if (row.ControlPlanId is { } planId)
+        {
+            return (
+                await context.ControlPlans.Where(plan => plan.Id == planId).Select(plan => plan.Title)
+                    .SingleAsync(cancellationToken),
+                options.Value.CreateNotificationsLink());
+        }
+
+        if (row.CertificateId is { } certificateId)
+        {
+            return (
+                await context.Certificates.Where(paper => paper.Id == certificateId).Select(paper => paper.Name)
+                    .SingleAsync(cancellationToken),
+                options.Value.CreateNotificationsLink());
+        }
+
+        return (
+            await context.Files.Where(file => file.Id == row.FileId).Select(file => file.Name)
+                .SingleOrDefaultAsync(cancellationToken),
+            options.Value.CreateNotificationsLink());
+    }
+
+    /// <summary>For a file, a finding, a round, a control or a leave, which have no number.</summary>
     private async Task SendWithoutNumberAsync(
         OutboxMessage message, string address, string? locale, NotificationKind kind, string name,
         string link, CancellationToken cancellationToken)

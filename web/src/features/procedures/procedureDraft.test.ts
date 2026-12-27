@@ -76,6 +76,17 @@ test('the comparison names what is new, gone, moved and changed', () => {
   expect(differencesOf(FORM, withSections((sections) => [...sections].reverse())).map(({ parts }) => parts)).toEqual([['order'], ['order']]);
 });
 
+test('another form of the last control is a difference, and stands first', () => {
+  const mine: Definition = { ...FORM, lastControlProcedureId: 'one' };
+  const lastControl = { id: '', what: 'lastControl', name: '', parts: [] };
+  expect(differencesOf(mine, { ...FORM, lastControlProcedureId: 'two' })).toEqual([{ ...lastControl, kind: 'changed' }]);
+  expect(differencesOf(mine, FORM)).toEqual([{ ...lastControl, kind: 'onlyMine' }]);
+  expect(differencesOf({ ...FORM, lastControlProcedureId: null }, mine)).toEqual([{ ...lastControl, kind: 'onlyTheirs' }]);
+  expect(differencesOf(FORM, { ...FORM, lastControlProcedureId: null })).toEqual([]);
+  const other = changeField(mine, { ...fieldOf(PRESSURE), label: 'Outlet' }, CLOSING);
+  expect(differencesOf(other, FORM).map(({ what }) => what)).toEqual(['lastControl', 'field']);
+});
+
 test('the fields that ask for a field or an option are found, also inside a nested group', () => {
   const choice: Field = { type: 'singleChoice', id: 'choice', phase: 'Work', label: 'State', options: [{ id: 'good', label: 'Good' }, { id: 'bad', label: 'Bad' }] };
   const asking: Field = {

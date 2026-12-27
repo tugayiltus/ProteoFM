@@ -45,7 +45,12 @@ internal static class ProcedureQueries
             ? []
             : await context.Assets.Where(asset => assetIds.Contains(asset.Id) && asset.IsActive)
                 .Select(asset => asset.Id).ToHashSetAsync(cancellationToken);
-        return new KnownReferences(files, members, assets);
+        var procedures = definition.LastControlProcedureId is not { } controlId
+            ? []
+            : await context.Procedures.Where(procedure => procedure.Id == controlId && procedure.IsActive
+                    && context.PublishedProcedures.Any(version => version.ProcedureId == controlId))
+                .Select(procedure => procedure.Id).ToHashSetAsync(cancellationToken);
+        return new KnownReferences(files, members, assets) { ProcedureIds = procedures };
     }
 
     /// <summary>Reads a published version for a person who may see it. The files are those that the version uses.</summary>

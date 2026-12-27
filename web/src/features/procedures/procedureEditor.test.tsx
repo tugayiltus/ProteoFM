@@ -6,7 +6,7 @@ import { FakeApi, problem, type Handler } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, WHOLE_ORGANIZATION } from '../../../test/people';
 import { CAUSE, CHECKS, CLOSING, FORM, LEAKS, OLD_ROUND, PRESSURE, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
-import { listOf } from '../../../test/queries';
+import { chooseEntry, listOf } from '../../../test/queries';
 import type { components } from '../../api/schema';
 
 type Change = components['schemas']['ProcedureDraftChange'];
@@ -260,6 +260,37 @@ async function conflict() {
   const dialog = within(await screen.findByRole('dialog', { name: 'Somebody else has saved this draft' }));
   return { ...app, dialog };
 }
+
+test('the form of the last control is chosen, saved and taken away again', async () => {
+  const { user, saved } = await openEditor();
+  await chooseEntry(user, screen.getByRole('combobox', { name: /^Form of the last control/ }), 'PMP-1 Pump round');
+  await save(user);
+  await waitFor(() => expect(saved().at(-1)?.definition.lastControlProcedureId).toBe(PUMP_ROUND.id));
+  await user.click(screen.getByRole('button', { name: /^Clear Form of the last control/ }));
+  await save(user);
+  await waitFor(() => expect(saved().at(-1)?.definition.lastControlProcedureId).toBeNull());
+});
+
+test('a chosen last control shows its name, and its fault says what to do', async () => {
+  const definition = { ...FORM, lastControlProcedureId: OLD_ROUND.id };
+  const library = procedureServer({ definition, check: () => [{ kind: 'UnknownLastControl', fieldId: null }] });
+  await openApp(`${PAGE}/edit`, new FakeApi({ 'GET /me': WRITER, ...library.routes, [`GET ${PROCEDURES}/${OLD_ROUND.id}`]: OLD_ROUND }));
+  expect(await screen.findByRole('button', { name: /OLD-1 Old round/ })).toBeInTheDocument();
+  const faults = within(screen.getByRole('list', { name: 'Faults' }));
+  expect(faults.getByText('Last control of the work')).toBeInTheDocument();
+  expect(faults.getByText('The procedure of the last control is not published or not in use. Choose another one.')).toBeInTheDocument();
+});
+
+test('a conflict about the last control names it', async () => {
+  const { user, library } = await openEditor();
+  await chooseEntry(user, screen.getByRole('combobox', { name: /^Form of the last control/ }), 'PMP-1 Pump round');
+  library.saveElsewhere({ ...FORM, lastControlProcedureId: OLD_ROUND.id });
+  await save(user);
+  const dialog = within(await screen.findByRole('dialog', { name: CONFLICT }));
+  const list = within(dialog.getByRole('list', { name: 'Differences' }));
+  expect(list.getByText('Last control of the work')).toBeInTheDocument();
+  expect(list.getByText('Different in both drafts')).toBeInTheDocument();
+});
 
 test('a conflict shows the difference first, and nothing typed is lost', async () => {
   const { user, dialog, library } = await conflict();

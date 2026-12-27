@@ -43,9 +43,8 @@ public sealed class NotificationDelivery(
             var preferences = await access.PreferencesOfAsync(user, cancellationToken);
             foreach (var kind in reasons.Where(preferences.Allows))
             {
-                if (await access.MayReadAsync(
-                    user, request.WorkOrderId, request.FindingId, request.LeaveRequestId, kind,
-                    cancellationToken))
+                if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, request.LeaveRequestId,
+                    request.ControlPlanId, request.CertificateId, request.RoundId, kind, cancellationToken))
                 {
                     Add(message, request, user, kind, preferences.Email);
                     break;
@@ -69,6 +68,10 @@ public sealed class NotificationDelivery(
                 && (context.WorkOrders.Any(work => work.Id == row.WorkOrderId && work.SampleSetId != null)
                     || context.Assets.Any(asset => asset.Id == row.AssetId && asset.SampleSetId != null)
                     || context.Facilities.Any(facility => facility.Id == row.FacilityId && facility.SampleSetId != null)),
+            cancellationToken))
+        || (request.RoundId is { } roundId && await context.Facilities.AnyAsync(
+            row => row.SampleSetId != null
+                && context.CleaningRounds.Any(round => round.RoundId == roundId && round.FacilityId == row.Id),
             cancellationToken));
 
     private void Add(OutboxMessage message, NotificationRequest request, Guid user, NotificationKind kind, bool byMail)
@@ -82,6 +85,9 @@ public sealed class NotificationDelivery(
             FileId = request.FileId,
             FindingId = request.FindingId,
             LeaveRequestId = request.LeaveRequestId,
+            ControlPlanId = request.ControlPlanId,
+            CertificateId = request.CertificateId,
+            RoundId = request.RoundId,
             Kind = kind,
             EventKey = request.EventKey,
             ActorId = request.ActorId,

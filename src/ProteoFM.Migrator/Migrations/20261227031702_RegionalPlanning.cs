@@ -12,6 +12,11 @@ namespace ProteoFM.Migrator.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropCheckConstraint(
+                name: "ck_notifications_subject",
+                schema: "org",
+                table: "notifications");
+
             migrationBuilder.AddColumn<bool>(
                 name: "needs_qualification",
                 schema: "org",
@@ -19,6 +24,13 @@ namespace ProteoFM.Migrator.Migrations
                 type: "boolean",
                 nullable: false,
                 defaultValue: false);
+
+            migrationBuilder.AddColumn<Guid>(
+                name: "leave_request_id",
+                schema: "org",
+                table: "notifications",
+                type: "uuid",
+                nullable: true);
 
             migrationBuilder.AddUniqueConstraint(
                 name: "ak_skills_tenant_id_id",
@@ -52,6 +64,7 @@ namespace ProteoFM.Migrator.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_leave_requests", x => x.id);
+                    table.UniqueConstraint("ak_leave_requests_tenant_id_id", x => new { x.tenant_id, x.id });
                     table.CheckConstraint("ck_leave_requests_absence", "(status = 'Approved') = (absence_id IS NOT NULL)");
                     table.CheckConstraint("ck_leave_requests_days", "first_day <= last_day");
                     table.ForeignKey(
@@ -203,6 +216,18 @@ namespace ProteoFM.Migrator.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "ix_notifications_tenant_id_leave_request_id",
+                schema: "org",
+                table: "notifications",
+                columns: new[] { "tenant_id", "leave_request_id" });
+
+            migrationBuilder.AddCheckConstraint(
+                name: "ck_notifications_subject",
+                schema: "org",
+                table: "notifications",
+                sql: "num_nonnulls(work_order_id, file_id, finding_id, leave_request_id, round_id, control_plan_id, certificate_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Leave%') = (leave_request_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_leave_requests_tenant_id_absence_id",
                 schema: "org",
                 table: "leave_requests",
@@ -261,12 +286,27 @@ namespace ProteoFM.Migrator.Migrations
                 columns: new[] { "tenant_id", "name" },
                 unique: true);
 
+            migrationBuilder.AddForeignKey(
+                name: "fk_notifications_leave_requests_tenant_id_leave_request_id",
+                schema: "org",
+                table: "notifications",
+                columns: new[] { "tenant_id", "leave_request_id" },
+                principalSchema: "org",
+                principalTable: "leave_requests",
+                principalColumns: new[] { "tenant_id", "id" },
+                onDelete: ReferentialAction.Cascade);
+
             migrationBuilder.Sql(RowLevelSecurity.RegionalPlanning);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "fk_notifications_leave_requests_tenant_id_leave_request_id",
+                schema: "org",
+                table: "notifications");
+
             migrationBuilder.DropTable(
                 name: "leave_requests",
                 schema: "org");
@@ -294,6 +334,16 @@ namespace ProteoFM.Migrator.Migrations
                 schema: "org",
                 table: "skills");
 
+            migrationBuilder.DropIndex(
+                name: "ix_notifications_tenant_id_leave_request_id",
+                schema: "org",
+                table: "notifications");
+
+            migrationBuilder.DropCheckConstraint(
+                name: "ck_notifications_subject",
+                schema: "org",
+                table: "notifications");
+
             migrationBuilder.DropUniqueConstraint(
                 name: "ak_absences_tenant_id_id",
                 schema: "org",
@@ -303,6 +353,17 @@ namespace ProteoFM.Migrator.Migrations
                 name: "needs_qualification",
                 schema: "org",
                 table: "skills");
+
+            migrationBuilder.DropColumn(
+                name: "leave_request_id",
+                schema: "org",
+                table: "notifications");
+
+            migrationBuilder.AddCheckConstraint(
+                name: "ck_notifications_subject",
+                schema: "org",
+                table: "notifications",
+                sql: "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)");
         }
     }
 }
