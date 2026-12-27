@@ -130,7 +130,7 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
             "SELECT membership_id FROM org.vendor_accesses WHERE id = $1", hired.Access))!;
 
         var rule = Guid.NewGuid();
-        var routing = await Admin.PutAsync("request-routing", new
+        await SucceedAsync(Admin.PutAsync("request-routing", new
         {
             version = (await Admin.ReadAsync("request-routing")).GetProperty("version").GetInt32(),
             rules = new[]
@@ -144,6 +144,10 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
                     result = new { target = new { assigneeId = outsider } },
                 },
             },
+        }));
+        var routing = await Admin.PostAsync("request-routing/publish", new
+        {
+            version = (await Admin.ReadAsync("request-routing")).GetProperty("version").GetInt32(),
         });
         Assert.Equal([$"rules.{rule}.target"], routing.Fields);
 
