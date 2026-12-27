@@ -19,8 +19,9 @@ public enum Duty
 /// <summary>Somebody in a conversation.</summary>
 /// <param name="Id">The membership.</param>
 /// <param name="IsOnline">Whether a live connection was open just now. It says nothing about the duty.</param>
+/// <param name="LastSeenAt">The last sign of a live connection. Empty for somebody who never had one.</param>
 /// <param name="Duty">What the shifts and absences say. It says nothing about the connection.</param>
-public sealed record ConversationPerson(Guid Id, string Name, bool IsOnline, Duty Duty);
+public sealed record ConversationPerson(Guid Id, string Name, bool IsOnline, DateTimeOffset? LastSeenAt, Duty Duty);
 
 /// <summary>Tells who is connected and who is on duty. The two come from different records and stay apart.</summary>
 public sealed class PresenceReader(
@@ -45,14 +46,17 @@ public sealed class PresenceReader(
             List<Guid> ids = [.. found.Items.Select(person => person.Id)];
             var now = clock.GetUtcNow();
             var oldest = now - Lifetime;
-            var online = await context.Memberships.Where(member => ids.Contains(member.Id)
-                    && context.Presences.Any(row => row.UserId == member.UserId && row.LastSeenAt > oldest))
-                .Select(member => member.Id).ToListAsync(token);
+            var signs = await context.Memberships.Where(member => ids.Contains(member.Id))
+                .Join(
+                    context.Presences, member => member.UserId, row => row.UserId,
+                    (member, row) => new { member.Id, row.LastSeenAt })
+                .ToDictionaryAsync(row => row.Id, row => (DateTimeOffset?)row.LastSeenAt, token);
             var duties = await ReadDutiesAsync(ids, now, token);
             return new Page<ConversationPerson>(
                 [
                     .. found.Items.Select(person => new ConversationPerson(
-                        person.Id, person.Name, online.Contains(person.Id), duties.GetValueOrDefault(person.Id))),
+                        person.Id, person.Name, signs.GetValueOrDefault(person.Id) > oldest, signs.GetValueOrDefault(person.Id),
+                        duties.GetValueOrDefault(person.Id))),
                 ],
                 found.Total);
         }, cancellationToken);

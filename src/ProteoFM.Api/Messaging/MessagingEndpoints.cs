@@ -35,9 +35,9 @@ internal static class MessagingEndpoints
     }
 
     private static async Task<Ok<Page<ConversationItem>>> ListAsync(
-        HttpContext http, ConversationService service, CancellationToken cancellationToken, int? page = null,
-        int? pageSize = null) =>
-        TypedResults.Ok(await service.ListAsync(http.GetSession(), new PageRequest(page, pageSize), cancellationToken));
+        HttpContext http, ConversationService service, CancellationToken cancellationToken, string? search = null,
+        int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await service.ListAsync(http.GetSession(), search, new PageRequest(page, pageSize), cancellationToken));
 
     private static async Task<Ok<ConversationItem>> OpenAsync(
         ConversationTarget target, HttpContext http, ConversationService service, CancellationToken cancellationToken) =>

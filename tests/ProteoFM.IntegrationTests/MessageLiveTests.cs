@@ -85,6 +85,8 @@ public sealed class MessageLiveTests(DatabaseFixture database) : MessagingTestBa
     {
         var id = await OpenAsync(Ada, Ben);
         Assert.False((await StateAsync(id, Ben)).IsOnline);
+        Assert.Equal(JsonValueKind.Null, (await RowAsync(id, Ben)).GetProperty("lastSeenAt").ValueKind);
+        var signed = Api.Clock.GetUtcNow();
         using (var live = await FollowAsync(Ben))
         {
             await live.WaitAsync("Alive");
@@ -95,6 +97,8 @@ public sealed class MessageLiveTests(DatabaseFixture database) : MessagingTestBa
         Api.Clock.Advance(TimeSpan.FromSeconds(91));
 
         Assert.False((await StateAsync(id, Ben)).IsOnline);
+        var seen = (await RowAsync(id, Ben)).GetProperty("lastSeenAt").GetDateTimeOffset();
+        Assert.InRange(seen, signed.AddMilliseconds(-1), signed.AddMilliseconds(1));
     }
 
     [Fact]
@@ -139,11 +143,13 @@ public sealed class MessageLiveTests(DatabaseFixture database) : MessagingTestBa
 
     private async Task<(bool IsOnline, string? Duty)> StateAsync(Guid conversation, Person person)
     {
-        var row = Assert.Single(
-            ItemsOf(await Ada.Client.ReadAsync($"conversations/{conversation}/people")),
-            item => item.GetProperty("id").GetGuid() == person.Member);
+        var row = await RowAsync(conversation, person);
         return (row.GetProperty("isOnline").GetBoolean(), TextOf(row, "duty"));
     }
+
+    private async Task<JsonElement> RowAsync(Guid conversation, Person person) => Assert.Single(
+        ItemsOf(await Ada.Client.ReadAsync($"conversations/{conversation}/people")),
+        item => item.GetProperty("id").GetGuid() == person.Member);
 
     /// <summary>A shift of every day from an hour ago to an hour from now, at the time of the site.</summary>
     private async Task AddRunningShiftAsync(Guid member)

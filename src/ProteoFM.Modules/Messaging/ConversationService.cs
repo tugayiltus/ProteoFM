@@ -35,9 +35,12 @@ public sealed class ConversationService(
 {
     internal const string Subject = "conversation";
 
-    /// <summary>The conversations of the person, the latest message first. A direct one appears with its first message.</summary>
+    /// <summary>
+    /// The conversations of the person, the latest message first. A direct one appears with its first message. The search
+    /// looks into the name of the other person or of the department, never into the messages.
+    /// </summary>
     public Task<Page<ConversationItem>> ListAsync(
-        ActiveSession active, PageRequest page, CancellationToken cancellationToken)
+        ActiveSession active, string? search, PageRequest page, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(page);
@@ -46,6 +49,11 @@ public sealed class ConversationService(
             var self = await context.RequireMessagingAsync(active.UserId, token);
             var rows = context.ConversationsOf(active.UserId).AsNoTracking()
                 .Where(row => row.LastSequence > 0 || row.Kind == ConversationKind.Department);
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                rows = Named(rows, self, SearchPattern.Containing(search));
+            }
+
             var found = await rows.OrderByDescending(row => row.LastMessageAt ?? row.CreatedAt).ThenBy(row => row.Id)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<ConversationItem>(
@@ -173,6 +181,19 @@ public sealed class ConversationService(
                 """, token);
             return true;
         }, cancellationToken);
+    }
+
+    private IQueryable<Conversation> Named(IQueryable<Conversation> rows, Guid self, string pattern)
+    {
+        var people = context.Memberships.Where(member => member.Id != self).Join(
+            context.MemberProfiles.Where(profile =>
+                EF.Functions.ILike(profile.DisplayName.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape)),
+            member => member.UserId, profile => profile.UserId, (member, _) => (Guid?)member.Id);
+        var departments = context.Departments.Where(department =>
+                EF.Functions.ILike(department.Name.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape))
+            .Select(department => (Guid?)department.Id);
+        return rows.Where(row => people.Contains(row.FirstMembershipId) || people.Contains(row.SecondMembershipId)
+            || departments.Contains(row.DepartmentId));
     }
 
     private static string LockOf(Conversation row) =>

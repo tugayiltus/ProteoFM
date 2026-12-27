@@ -54,6 +54,27 @@ public sealed class MessageTests(DatabaseFixture database) : MessagingTestBase(d
         await AssertClosedAsync(outside, id);
     }
 
+    [Fact]
+    public async Task TheSearchLooksIntoTheNamesOnly()
+    {
+        var (_, group) = await OpenDepartmentAsync(Ada, Ben);
+        var direct = await OpenAsync(Ada, Ben);
+        await WriteAsync(Ada, group, "Something about lifts.");
+        await WriteAsync(Ada, direct);
+
+        Assert.Equal([group], await FindAsync("heat"));
+        Assert.Equal([direct], await FindAsync(Ben.Email.ToUpperInvariant()));
+        Assert.Empty(await FindAsync("lifts"));
+
+        // The own name stands in every conversation, so it finds none.
+        Assert.Empty(await FindAsync(Ada.Email));
+        Assert.Empty(await FindAsync("%"));
+
+        async Task<IEnumerable<Guid>> FindAsync(string search) =>
+            ItemsOf(await Ada.Client.ReadAsync($"conversations?search={Uri.EscapeDataString(search)}"))
+                .Select(row => row.GetProperty("id").GetGuid());
+    }
+
     /// <summary>The numbers have no gap, so whoever joins or takes over reads everything from the first one on.</summary>
     [Fact]
     public async Task WhoJoinsADepartmentReadsWhatWasWrittenBefore()
