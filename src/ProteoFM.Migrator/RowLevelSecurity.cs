@@ -3409,12 +3409,6 @@ internal static class RowLevelSecurity
         $$;
         REVOKE ALL ON FUNCTION org.needs_work_permit(uuid) FROM PUBLIC;
         GRANT EXECUTE ON FUNCTION org.needs_work_permit(uuid) TO proteofm_api;
-
-        -- The worker stops timers, and the time of a person is counted as a cost when its timer stops.
-        GRANT SELECT ON org.cost_rates TO proteofm_worker;
-        GRANT SELECT, INSERT ON org.cost_entries TO proteofm_worker;
-        GRANT SELECT (department_id) ON org.assets TO proteofm_worker;
-        GRANT SELECT (tenant_id, id, facility_id, work_order_id) ON org.vendor_jobs TO proteofm_worker;
         """;
 
     /// <summary>
@@ -3431,10 +3425,6 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         DROP FUNCTION org.needs_work_permit(uuid);
-        REVOKE SELECT (tenant_id, id, facility_id, work_order_id) ON org.vendor_jobs FROM proteofm_worker;
-        REVOKE SELECT (department_id) ON org.assets FROM proteofm_worker;
-        REVOKE SELECT, INSERT ON org.cost_entries FROM proteofm_worker;
-        REVOKE SELECT ON org.cost_rates FROM proteofm_worker;
         REVOKE UPDATE (hold_reason, hold_note) ON org.work_orders FROM proteofm_worker;
         """;
 }
