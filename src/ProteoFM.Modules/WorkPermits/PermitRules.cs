@@ -67,17 +67,15 @@ public static class PermitRules
     public static bool IsOwed(WorkPermitState state, bool isStarted) => isStarted
         && (state is WorkPermitState.Active or WorkPermitState.Suspended or WorkPermitState.Expired);
 
-    /// <summary>
-    /// Nobody decides about a permit under which they work or for which they have asked. It looks at the person, so a second
-    /// role changes nothing.
-    /// </summary>
-    /// <param name="userId">The user who wants to decide.</param>
-    /// <param name="applicantId">The user who asked.</param>
-    /// <param name="workers">The users of the crew and the one who is assigned to the work.</param>
-    public static bool MayDecide(Guid userId, Guid applicantId, IReadOnlyCollection<Guid> workers)
+    /// <summary>Nobody decides about work in which they have a part, and nobody closes what they have handed back.</summary>
+    /// <param name="action">The step.</param>
+    /// <param name="permit">The permit.</param>
+    /// <param name="userId">The user who wants to take it.</param>
+    /// <param name="hasPart">True when this user has a part in the work.</param>
+    public static bool MayDecide(PermitAction action, WorkPermit permit, Guid userId, bool hasPart)
     {
-        ArgumentNullException.ThrowIfNull(workers);
-        return userId != applicantId && !workers.Contains(userId);
+        ArgumentNullException.ThrowIfNull(permit);
+        return !hasPart && (action is not PermitAction.Close || permit.HandedBackBy != userId);
     }
 
     /// <summary>True while the permit speaks of the work as it is now.</summary>

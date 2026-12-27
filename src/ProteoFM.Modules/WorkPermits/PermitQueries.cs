@@ -8,8 +8,34 @@ internal static class PermitQueries
 {
     /// <summary>The types that this work needs, because of its kind, its category or itself.</summary>
     public static IQueryable<WorkPermitRequirement> PermitRequirementsOf(this ProteoDbContext context, WorkOrder work) =>
-        context.WorkPermitRequirements.Where(row => row.WorkTypeId == work.WorkTypeId
-            || (row.CategoryId != null && row.CategoryId == work.CategoryId) || row.WorkOrderId == work.Id);
+        context.WorkPermitRequirements.Where(row => row.LiftedAt == null && (row.WorkTypeId == work.WorkTypeId
+            || (row.CategoryId != null && row.CategoryId == work.CategoryId) || row.WorkOrderId == work.Id));
+
+    /// <summary>
+    /// The one rule about who may not decide on the safety of a work order. It holds for the review, the approval, the refusal
+    /// and the closing of its permits, and for lifting a need. A person has a part who has asked for a permit of the work, who
+    /// is in the crew of one, who has or ever had the work, or who has recorded time on it. It looks at the person, so a
+    /// second role changes nothing.
+    /// </summary>
+    public static async Task<bool> HasPartAsync(
+        this ProteoDbContext context, WorkOrder work, Guid userId, CancellationToken cancellationToken)
+    {
+        var permits = context.WorkPermits.Where(row => row.WorkOrderId == work.Id);
+        if (await permits.AnyAsync(row => row.ApplicantId == userId, cancellationToken)
+            || await context.TimeEntries.AnyAsync(
+                row => row.WorkOrderId == work.Id && row.UserId == userId, cancellationToken))
+        {
+            return true;
+        }
+
+        var member = await context.Memberships.Where(row => row.UserId == userId).Select(row => (Guid?)row.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+        return member is { } own && (own == work.AssigneeId
+            || await context.WorkPermitCrew.AnyAsync(
+                row => row.MembershipId == own && permits.Any(permit => permit.Id == row.PermitId), cancellationToken)
+            || await AssignmentRecord.NamesAsync(
+                context, context.WorkOrders.Where(row => row.Id == work.Id), own, cancellationToken));
+    }
 
     /// <summary>The version that a new permit of the type gets. Null before the first one.</summary>
     public static Task<WorkPermitTypeVersion?> NewestPermitTermsAsync(

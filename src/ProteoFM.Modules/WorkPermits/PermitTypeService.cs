@@ -119,7 +119,8 @@ public sealed class PermitTypeService(
             }
 
             if (!change.IsActive
-                && await context.WorkPermitRequirements.AnyAsync(row => row.PermitTypeId == id, token))
+                && await context.WorkPermitRequirements.AnyAsync(
+                    row => row.PermitTypeId == id && row.LiftedAt == null, token))
             {
                 throw PermitRefusals.TypeRequired();
             }

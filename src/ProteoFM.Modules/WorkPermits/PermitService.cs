@@ -38,7 +38,8 @@ public sealed record PermitRenewal(
     [property: JsonRequired] DateTimeOffset ValidFrom, [property: JsonRequired] DateTimeOffset ValidUntil);
 
 /// <summary>The types that this one work order needs, besides those of its kind and its category.</summary>
-public sealed record WorkOrderPermitTypes(IReadOnlyList<Guid> PermitTypeIds);
+/// <param name="Reason">Why a type is not needed any more. Required when one falls away.</param>
+public sealed record WorkOrderPermitTypes(IReadOnlyList<Guid> PermitTypeIds, string? Reason);
 
 /// <summary>
 /// Takes a permit from the request to the end. The approval and the start are two steps with two rights, and nobody decides
@@ -116,9 +117,17 @@ public sealed class PermitService(
             events.Audit("work_permit.submitted", WorkPermit.Subject, id, active.UserId);
             var approvers = await notifier.HoldersOfAsync(
                 step.Work.FacilityId, AccessRules.RolesWith(Permission.ApproveWorkPermits), WorkKind.Of(step.Work), token);
-            var workers = await permits.WorkersOfAsync(step.Permit, step.Work, token);
-            notifier.Notify(step.Work, EventKey(step.Permit), active.UserId, approvers.Except(workers)
-                .Select(user => new NotificationTarget(user, NotificationKind.WorkPermitSubmitted)));
+            List<NotificationTarget> targets = [];
+            foreach (var approver in approvers.Distinct())
+            {
+                // Nobody is asked for what they may not decide.
+                if (!await context.HasPartAsync(step.Work, approver, token))
+                {
+                    targets.Add(new(approver, NotificationKind.WorkPermitSubmitted));
+                }
+            }
+
+            notifier.Notify(step.Work, EventKey(step.Permit), active.UserId, targets);
         }, cancellationToken);
     }
 
@@ -159,7 +168,7 @@ public sealed class PermitService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        CheckReason(request.Note);
+        CheckReason("note", request.Note);
         return StepAsync(active, id, request.Version, PermitAction.Refuse, key, location, (step, _) =>
         {
             step.Permit.State = WorkPermitState.Refused;
@@ -225,7 +234,7 @@ public sealed class PermitService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        CheckReason(request.Note);
+        CheckReason("note", request.Note);
         return StepAsync(active, id, request.Version, PermitAction.Suspend, key, location, async (step, token) =>
         {
             var now = clock.GetUtcNow();
@@ -325,8 +334,8 @@ public sealed class PermitService(
     }
 
     /// <summary>
-    /// Says which permits this one work order needs. A planner may add a need. Only an approver who does not do the work may
-    /// take one away. Running work rests at once when a permit is missing.
+    /// Says which permits this one work order needs. A planner may add a need. Only an approver without a part in the work may
+    /// take one away, with a reason, and never works on it afterwards. Running work rests at once when a permit is missing.
     /// </summary>
     public Task<WorkOrderPermits> RequireAsync(
         ActiveSession active, Guid workOrderId, WorkOrderPermitTypes request, CancellationToken cancellationToken)
@@ -349,32 +358,46 @@ public sealed class PermitService(
 
             WorkOrderRefusals.RefuseSample(work);
             RequireOpen(work);
-            var present = await context.WorkPermitRequirements.Where(row => row.WorkOrderId == work.Id).ToListAsync(token);
+            var present = await context.WorkPermitRequirements
+                .Where(row => row.WorkOrderId == work.Id && row.LiftedAt == null).ToListAsync(token);
             var lifted = present.FindAll(row => !request.PermitTypeIds.Contains(row.PermitTypeId));
-            if (lifted.Count > 0 && !approves)
+            if (lifted.Count > 0)
             {
-                throw PermitRefusals.Forbidden();
-            }
+                if (!approves)
+                {
+                    throw PermitRefusals.Forbidden();
+                }
 
-            if (lifted.Count > 0 && await permits.IsAssigneeAsync(work, active.UserId, token))
-            {
-                throw PermitRefusals.OwnDecision();
+                if (await context.HasPartAsync(work, active.UserId, token))
+                {
+                    throw PermitRefusals.OwnDecision();
+                }
+
+                CheckReason("reason", request.Reason);
             }
 
             var added = request.PermitTypeIds.Except(present.Select(row => row.PermitTypeId)).ToList();
             await RequireUsableAsync(added, token);
-            context.RemoveRange(lifted);
-            context.AddRange(added.Select(typeId => new WorkPermitRequirement
+            foreach (var need in lifted)
             {
-                Id = Guid.CreateVersion7(),
-                TenantId = active.TenantId,
-                PermitTypeId = typeId,
-                WorkOrderId = work.Id,
-                CreatedBy = active.UserId,
-                CreatedAt = clock.GetUtcNow(),
-            }));
-            events.Audit(
-                "work_order.permits_required", WorkOrder.Subject, work.Id, active.UserId, new { request.PermitTypeIds });
+                need.LiftedAt = clock.GetUtcNow();
+                need.LiftedBy = active.UserId;
+                need.LiftReason = request.Reason!.Trim();
+            }
+
+            context.AddRange(added.Select(typeId => gate.OwnNeed(work, typeId, active.UserId)));
+            if (lifted.Count > 0)
+            {
+                events.Audit(
+                    "work_order.permits_lifted", WorkOrder.Subject, work.Id, active.UserId,
+                    new { PermitTypeIds = lifted.Select(need => need.PermitTypeId) });
+            }
+
+            if (added.Count > 0)
+            {
+                events.Audit(
+                    "work_order.permits_required", WorkOrder.Subject, work.Id, active.UserId, new { PermitTypeIds = added });
+            }
 
             // The check reads the needs from the database.
             await context.SaveOrRejectAsync("version.conflict", token);
@@ -398,10 +421,10 @@ public sealed class PermitService(
         RejectedException.ThrowIfAny(errors);
     }
 
-    private static void CheckReason(string? note)
+    private static void CheckReason(string field, string? reason)
     {
         var errors = new Dictionary<string, string[]>();
-        errors.CheckText("note", note, Lengths.Reason);
+        errors.CheckText(field, reason, Lengths.Reason);
         RejectedException.ThrowIfAny(errors);
     }
 
@@ -619,7 +642,7 @@ public sealed class PermitService(
             }
 
             if (PermitReader.IsDecision(action) && !PermitRules.MayDecide(
-                active.UserId, step.Permit.ApplicantId, await permits.WorkersOfAsync(step.Permit, step.Work, token)))
+                action, step.Permit, active.UserId, await context.HasPartAsync(step.Work, active.UserId, token)))
             {
                 throw PermitRefusals.OwnDecision();
             }

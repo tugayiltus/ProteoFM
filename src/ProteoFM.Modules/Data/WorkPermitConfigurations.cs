@@ -49,11 +49,20 @@ internal sealed class WorkPermitRequirementConfiguration : IEntityTypeConfigurat
 {
     public void Configure(EntityTypeBuilder<WorkPermitRequirement> builder)
     {
-        builder.ToTable("work_permit_requirements", Schemas.Organization, table => table.HasCheckConstraint(
-            "ck_work_permit_requirements_target", "num_nonnulls(work_type_id, category_id, work_order_id) = 1"));
+        builder.ToTable("work_permit_requirements", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint(
+                "ck_work_permit_requirements_target", "num_nonnulls(work_type_id, category_id, work_order_id) = 1");
+            table.HasCheckConstraint(
+                "ck_work_permit_requirements_lift",
+                "num_nonnulls(lifted_at, lifted_by, lift_reason) = 0 "
+                + "OR (work_order_id IS NOT NULL AND num_nonnulls(lifted_at, lifted_by, lift_reason) = 3)");
+        });
+        builder.Property(row => row.LiftReason).HasMaxLength(Lengths.Reason);
         builder.HasIndex(row => new { row.TenantId, row.PermitTypeId, row.WorkTypeId }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.PermitTypeId, row.CategoryId }).IsUnique();
-        builder.HasIndex(row => new { row.TenantId, row.PermitTypeId, row.WorkOrderId }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.PermitTypeId, row.WorkOrderId }).IsUnique()
+            .HasFilter("lifted_at IS NULL");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkPermitType>().WithMany().HasForeignKey(row => new { row.TenantId, row.PermitTypeId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
@@ -77,6 +86,8 @@ internal sealed class WorkPermitConfiguration : IEntityTypeConfiguration<WorkPer
             // The rule of the card, also for somebody who writes past the services.
             table.HasCheckConstraint(
                 "ck_work_permits_decision", "reviewed_by <> applicant_id AND decided_by <> applicant_id");
+            table.HasCheckConstraint(
+                "ck_work_permits_close", "closed_by <> applicant_id AND closed_by <> handed_back_by");
             table.HasCheckConstraint(
                 "ck_work_permits_approval",
                 "state NOT IN ('Approved', 'Active', 'HandedBack', 'Closed', 'Renewed') OR decided_by IS NOT NULL");

@@ -35,33 +35,28 @@ public sealed class PermitRulesTests
         Assert.Equal(steps, StepsOf(state, isStarted: true));
 
     [Fact]
-    public void NobodyDecidesAboutAnOwnPermit()
+    public void NobodyDecidesWithAPartInTheWork()
     {
-        Assert.True(PermitRules.MayDecide(Approver, Applicant, [Worker]));
-        Assert.False(PermitRules.MayDecide(Applicant, Applicant, [Worker]));
-        Assert.False(PermitRules.MayDecide(Worker, Applicant, [Worker]));
+        var permit = Permit(Work());
+        PermitAction[] decisions = [PermitAction.Review, PermitAction.Approve, PermitAction.Refuse, PermitAction.Close];
+        Assert.All(decisions, step => Assert.True(PermitRules.MayDecide(step, permit, Approver, hasPart: false)));
+        Assert.All(decisions, step => Assert.False(PermitRules.MayDecide(step, permit, Approver, hasPart: true)));
+    }
+
+    [Fact]
+    public void WhoeverHandedThePlaceBackDoesNotCloseThePermit()
+    {
+        var permit = Permit(Work());
+        permit.HandedBackBy = Worker;
+        Assert.False(PermitRules.MayDecide(PermitAction.Close, permit, Worker, hasPart: false));
+        Assert.True(PermitRules.MayDecide(PermitAction.Close, permit, Approver, hasPart: false));
     }
 
     [Fact]
     public void APermitFitsOnlyTheWorkThatItWasGivenFor()
     {
         var work = Work();
-        var permit = new WorkPermit
-        {
-            Id = Guid.NewGuid(),
-            TenantId = work.TenantId,
-            WorkOrderId = work.Id,
-            PermitTypeId = Guid.NewGuid(),
-            TypeVersionId = Guid.NewGuid(),
-            ApplicantId = Applicant,
-            ValidFrom = work.CreatedAt,
-            ValidUntil = work.CreatedAt.AddHours(1),
-            CreatedAt = work.CreatedAt,
-            ScopeLocationId = work.LocationId,
-            ScopeAssetId = work.AssetId,
-            ScopeWorkTypeId = work.WorkTypeId,
-            ScopeCategoryId = work.CategoryId,
-        };
+        var permit = Permit(work);
         Assert.True(PermitRules.Fits(permit, work));
 
         foreach (var change in (Action<WorkOrder>[])
@@ -93,6 +88,23 @@ public sealed class PermitRulesTests
 
     private static string StepsOf(WorkPermitState state, bool isStarted) => string.Join(
         ' ', Enum.GetValues<PermitAction>().Where(action => PermitRules.Allows(state, isStarted, action)));
+
+    private static WorkPermit Permit(WorkOrder work) => new()
+    {
+        Id = Guid.NewGuid(),
+        TenantId = work.TenantId,
+        WorkOrderId = work.Id,
+        PermitTypeId = Guid.NewGuid(),
+        TypeVersionId = Guid.NewGuid(),
+        ApplicantId = Applicant,
+        ValidFrom = work.CreatedAt,
+        ValidUntil = work.CreatedAt.AddHours(1),
+        CreatedAt = work.CreatedAt,
+        ScopeLocationId = work.LocationId,
+        ScopeAssetId = work.AssetId,
+        ScopeWorkTypeId = work.WorkTypeId,
+        ScopeCategoryId = work.CategoryId,
+    };
 
     private static WorkOrder Work() => new()
     {

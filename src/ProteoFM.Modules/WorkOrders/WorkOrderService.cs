@@ -149,6 +149,7 @@ public sealed class WorkOrderService(
 
             var movesScope = row.LocationId != place || row.AssetId != change.AssetId || row.CategoryId != change.CategoryId
                 || row.WorkTypeId != change.WorkTypeId;
+            await permits.KeepNeedsAsync(row, change.WorkTypeId, change.CategoryId, active.UserId, token);
             row.LocationId = place;
             row.AssetId = change.AssetId;
             row.CategoryId = change.CategoryId;

@@ -19,8 +19,11 @@ internal static class PermitRefusals
     /// <summary>Somebody has already taken the permit to a state that does not allow the step.</summary>
     public static RejectedException WrongState() => new(RejectionKind.Conflict, "work_permit.wrong_state");
 
-    /// <summary>The person has asked for the permit or works under it.</summary>
+    /// <summary>The person has a part in the work, or has handed the place back.</summary>
     public static RejectedException OwnDecision() => new(RejectionKind.Conflict, "work_permit.own_decision");
+
+    /// <summary>The person has said that the work needs no permit, so somebody else has to do it.</summary>
+    public static RejectedException LiftedByWorker() => new(RejectionKind.Conflict, "work_permit.lifted_by_worker");
 
     /// <summary>The work or the type has changed since the permit was written.</summary>
     public static RejectedException Outdated() => new(RejectionKind.Conflict, "work_permit.outdated");

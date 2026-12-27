@@ -46,7 +46,10 @@ public sealed class WorkPermitTypeVersion : ITenantOwned
     public required Guid PublishedBy { get; init; }
 }
 
-/// <summary>Work that needs a permit of a type: every work of a kind, every work of a category, or one work order.</summary>
+/// <summary>
+/// Work that needs a permit of a type: every work of a kind, every work of a category, or one work order. The need of one work
+/// order is never deleted. When somebody lifts it, the record says who and why.
+/// </summary>
 public sealed class WorkPermitRequirement : ITenantOwned
 {
     public required Guid Id { get; init; }
@@ -64,4 +67,12 @@ public sealed class WorkPermitRequirement : ITenantOwned
     public required Guid CreatedBy { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>Set when the work does not need the permit any more.</summary>
+    public DateTimeOffset? LiftedAt { get; set; }
+
+    /// <summary>This person never works on it.</summary>
+    public Guid? LiftedBy { get; set; }
+
+    public string? LiftReason { get; set; }
 }

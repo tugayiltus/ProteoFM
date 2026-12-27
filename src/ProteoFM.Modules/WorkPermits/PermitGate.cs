@@ -24,7 +24,13 @@ public sealed class PermitGate(
     /// <param name="cancellationToken">Ends the reading.</param>
     internal async Task RequireAsync(WorkOrder work, Guid? userId, CancellationToken cancellationToken)
     {
-        if (await HasGapAsync(work, userId, cancellationToken))
+        var worker = await WorkerOfAsync(work, userId, cancellationToken);
+        if (await HasLiftedAsync(work, worker, cancellationToken))
+        {
+            throw PermitRefusals.LiftedByWorker();
+        }
+
+        if ((await NeedsOfAsync(work, worker, cancellationToken)).Any(need => need.Gap is not null))
         {
             throw PermitRefusals.Needed();
         }
@@ -42,12 +48,61 @@ public sealed class PermitGate(
 
     internal async Task<bool> HasGapAsync(WorkOrder work, Guid? userId, CancellationToken cancellationToken)
     {
-        var worker = userId is null
+        var worker = await WorkerOfAsync(work, userId, cancellationToken);
+        return await HasLiftedAsync(work, worker, cancellationToken)
+            || (await NeedsOfAsync(work, worker, cancellationToken)).Any(need => need.Gap is not null);
+    }
+
+    private async Task<Guid?> WorkerOfAsync(WorkOrder work, Guid? userId, CancellationToken cancellationToken) =>
+        userId is null
             ? work.AssigneeId
             : await context.Memberships.Where(member => member.UserId == userId).Select(member => (Guid?)member.Id)
                 .SingleOrDefaultAsync(cancellationToken);
-        return (await NeedsOfAsync(work, worker, cancellationToken)).Any(need => need.Gap is not null);
+
+    /// <summary>Whoever took a need away never does the work, also when they get it later.</summary>
+    private Task<bool> HasLiftedAsync(WorkOrder work, Guid? membershipId, CancellationToken cancellationToken) =>
+        context.WorkPermitRequirements.AnyAsync(row => row.WorkOrderId == work.Id && row.LiftedBy != null
+            && context.Memberships.Any(member => member.Id == membershipId && member.UserId == row.LiftedBy),
+            cancellationToken);
+
+    /// <summary>
+    /// Keeps the needs that a new kind or a new category of the work would take away. They hang on the work itself from now on,
+    /// until somebody without a part in it lifts them. Every change of these two fields asks here before it writes them.
+    /// </summary>
+    internal async Task KeepNeedsAsync(
+        WorkOrder work, Guid workTypeId, Guid? categoryId, Guid userId, CancellationToken cancellationToken)
+    {
+        if (work.SampleSetId is not null || (work.WorkTypeId == workTypeId && work.CategoryId == categoryId))
+        {
+            return;
+        }
+
+        var needed = await context.PermitRequirementsOf(work).Select(row => row.PermitTypeId).Distinct()
+            .ToListAsync(cancellationToken);
+        var after = await context.WorkPermitRequirements
+            .Where(row => row.LiftedAt == null && (row.WorkTypeId == workTypeId
+                || (row.CategoryId != null && row.CategoryId == categoryId) || row.WorkOrderId == work.Id))
+            .Select(row => row.PermitTypeId).ToListAsync(cancellationToken);
+        var kept = needed.Except(after).ToList();
+        if (kept.Count == 0)
+        {
+            return;
+        }
+
+        context.AddRange(kept.Select(typeId => OwnNeed(work, typeId, userId)));
+        events.Audit("work_order.permits_kept", WorkOrder.Subject, work.Id, userId, new { PermitTypeIds = kept });
     }
+
+    /// <summary>A need of this one work order.</summary>
+    internal WorkPermitRequirement OwnNeed(WorkOrder work, Guid typeId, Guid userId) => new()
+    {
+        Id = Guid.CreateVersion7(),
+        TenantId = work.TenantId,
+        PermitTypeId = typeId,
+        WorkOrderId = work.Id,
+        CreatedBy = userId,
+        CreatedAt = clock.GetUtcNow(),
+    };
 
     /// <summary>What the work needs and what is missing for this person.</summary>
     internal async Task<IReadOnlyList<PermitNeed>> NeedsOfAsync(

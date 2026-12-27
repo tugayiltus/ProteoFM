@@ -33,7 +33,7 @@ public sealed record PermitStepItem(PermitAction Action, string? ActorName, Date
 /// <param name="ApprovalFileId">The picture with the signature of the approver, a file of the work.</param>
 /// <param name="HandBackFileId">The picture with the signature at the hand-back.</param>
 /// <param name="Actions">What this person may do with it now.</param>
-/// <param name="IsOwn">True when this person has asked for it or works under it, so somebody else decides.</param>
+/// <param name="IsOwn">True when this person has a part in the work, so somebody else decides.</param>
 public sealed record WorkPermitDetails(
     WorkPermitItem Item, int TypeVersion, PermitTerms Terms, string? ExtraMeasures, IReadOnlyList<PermitCrewPerson> Crew,
     PermitGap? Gap, PermitStop? StopReason, IReadOnlyList<PermitStepItem> Steps, Guid? ApprovalFileId,
@@ -43,13 +43,18 @@ public sealed record WorkPermitDetails(
 /// <param name="IsOwn">True when the work order itself needs it, false when its kind or its category does.</param>
 public sealed record PermitNeedItem(PermitTypeReference Type, PermitGap? Gap, bool IsOwn);
 
+/// <summary>A need of the work order that somebody took away.</summary>
+/// <param name="LiftedByName">Empty when the person is not a member any more.</param>
+public sealed record PermitLiftItem(PermitTypeReference Type, string? LiftedByName, DateTimeOffset LiftedAt, string Reason);
+
 /// <summary>What a work order needs before anybody starts it, and the permits that it has.</summary>
+/// <param name="Lifted">The needs that somebody took away, the latest first.</param>
 /// <param name="CanRequest">True when this person may ask for a permit.</param>
 /// <param name="CanRequire">True when this person may say that the work needs a permit.</param>
 /// <param name="CanLift">True when this person may also take such a need away.</param>
 public sealed record WorkOrderPermits(
-    IReadOnlyList<PermitNeedItem> Needs, IReadOnlyList<WorkPermitItem> Permits, bool CanRequest, bool CanRequire,
-    bool CanLift);
+    IReadOnlyList<PermitNeedItem> Needs, IReadOnlyList<PermitLiftItem> Lifted, IReadOnlyList<WorkPermitItem> Permits,
+    bool CanRequest, bool CanRequire, bool CanLift);
 
 /// <summary>Reads permits. A person sees a permit exactly when they see its work.</summary>
 public sealed class PermitReader(
@@ -124,23 +129,27 @@ public sealed class PermitReader(
         WorkOrder work, IReadOnlyCollection<Grant> grants, ActiveSession active, CancellationToken cancellationToken)
     {
         var needs = await gate.NeedsOfAsync(work, work.AssigneeId, cancellationToken);
-        var types = await ReadTypesAsync([.. needs.Select(need => need.TypeId)], cancellationToken);
-        var own = await context.WorkPermitRequirements.Where(row => row.WorkOrderId == work.Id)
-            .Select(row => row.PermitTypeId).ToListAsync(cancellationToken);
+        var own = await context.WorkPermitRequirements.AsNoTracking().Where(row => row.WorkOrderId == work.Id)
+            .ToListAsync(cancellationToken);
+        var lifted = own.Where(row => row.LiftedAt is not null).OrderByDescending(row => row.LiftedAt).ToList();
+        var types = await ReadTypesAsync(
+            [.. needs.Select(need => need.TypeId).Union(lifted.Select(row => row.PermitTypeId))], cancellationToken);
+        var names = await NamesAsync([.. lifted.Select(row => row.LiftedBy!.Value).Distinct()], cancellationToken);
         var permits = await context.WorkPermits.AsNoTracking().Where(row => row.WorkOrderId == work.Id)
             .OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id).ToListAsync(cancellationToken);
         var takes = work.SampleSetId is null && PermitRules.TakesPermits(work.Status);
         var approves = AccessRules.IsAllowed(grants, Permission.ApproveWorkPermits, work.FacilityId);
         return new(
-            [.. needs.Select(need => new PermitNeedItem(types[need.TypeId], need.Gap, own.Contains(need.TypeId)))],
+            [.. needs.Select(need => new PermitNeedItem(types[need.TypeId], need.Gap,
+                own.Exists(row => row.LiftedAt is null && row.PermitTypeId == need.TypeId)))],
+            [.. lifted.Select(row => new PermitLiftItem(
+                types[row.PermitTypeId], names.GetValueOrDefault(row.LiftedBy!.Value), row.LiftedAt!.Value,
+                row.LiftReason!))],
             await ToItemsAsync(permits, cancellationToken),
             takes && AccessRules.IsAllowed(grants, Permission.RequestWorkPermits, work.FacilityId),
             takes && (approves || AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId)),
-            takes && approves && !await IsAssigneeAsync(work, active.UserId, cancellationToken));
+            takes && approves && !await context.HasPartAsync(work, active.UserId, cancellationToken));
     }
-
-    internal Task<bool> IsAssigneeAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken) =>
-        context.Memberships.AnyAsync(row => row.Id == work.AssigneeId && row.UserId == userId, cancellationToken);
 
     internal async Task<WorkPermitDetails> DescribeAsync(
         WorkPermit permit, WorkOrder work, IReadOnlyCollection<Grant> grants, ActiveSession active,
@@ -153,33 +162,26 @@ public sealed class PermitReader(
             .ToListAsync(cancellationToken);
         var isOpen = permit.State is WorkPermitState.Draft or WorkPermitState.Submitted or WorkPermitState.Reviewed
             or WorkPermitState.Approved or WorkPermitState.Active;
-        var mayDecide = PermitRules.MayDecide(
-            active.UserId, permit.ApplicantId, await WorkersOfAsync(permit, work, cancellationToken));
+        var hasPart = await context.HasPartAsync(work, active.UserId, cancellationToken);
         return new(
             (await ToItemsAsync([permit], cancellationToken))[0], version.Number, terms, permit.ExtraMeasures,
             await ReadPeopleAsync(crew, terms, active.Language, cancellationToken),
             isOpen ? await gate.ContentGapOfAsync(permit, work, cancellationToken) : null, permit.StopReason,
             await ReadStepsAsync(permit, cancellationToken), permit.ApprovalFileId, permit.HandBackFileId,
             permit.RenewedFromId,
-            [.. Enum.GetValues<PermitAction>().Where(action => MayTake(action, permit, work, grants, active.UserId, mayDecide))],
-            !mayDecide, permit.Version);
+            [.. Enum.GetValues<PermitAction>().Where(action => MayTake(action, permit, work, grants, active.UserId, hasPart))],
+            hasPart, permit.Version);
     }
-
-    /// <summary>The users of the crew and the one who is assigned to the work.</summary>
-    internal Task<List<Guid>> WorkersOfAsync(
-        WorkPermit permit, WorkOrder work, CancellationToken cancellationToken) =>
-        context.Memberships.Where(member => member.Id == work.AssigneeId || context.WorkPermitCrew.Any(
-                row => row.PermitId == permit.Id && row.MembershipId == member.Id))
-            .Select(member => member.UserId).ToListAsync(cancellationToken);
 
     /// <summary>Whether a person has the right for a step and may take it as this person. The state is asked as well.</summary>
     private static bool MayTake(
         PermitAction action, WorkPermit permit, WorkOrder work, IReadOnlyCollection<Grant> grants, Guid userId,
-        bool mayDecide) =>
+        bool hasPart) =>
         PermitRules.Allows(permit.State, permit.StartedAt is not null, action) && HasRight(action, grants, work.FacilityId)
         && (action is PermitAction.HandBack or PermitAction.Close or PermitAction.Withdraw or PermitAction.Refuse
             or PermitAction.Suspend || PermitRules.TakesPermits(work.Status))
-        && (!IsForApplicant(action) || permit.ApplicantId == userId) && (!IsDecision(action) || mayDecide);
+        && (!IsForApplicant(action) || permit.ApplicantId == userId) 
+        && (!IsDecision(action) || PermitRules.MayDecide(action, permit, userId, hasPart));
 
     internal static bool HasRight(PermitAction action, IReadOnlyCollection<Grant> grants, Guid facilityId) =>
         action switch
