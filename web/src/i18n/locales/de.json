@@ -923,7 +923,7 @@
     "procedure_too_many_files": "Dieses Verfahren hat bereits 100 Dateien.",
     "work_type_grant_not_allowed": "Ihr Zugriff umfasst diese Arbeitsart nicht.",
     "saved_filter_name_taken": "Sie haben schon einen Filter mit diesem Namen.",
-    "saved_filter_too_many": "Sie können 50 Filter behalten. Entfernen Sie zuerst einen.",
+    "saved_filter_limit_reached": "Sie können 50 Filter behalten. Entfernen Sie zuerst einen.",
     "work_type_name_taken": "Dieser Name wird bereits verwendet.",
     "work_type_system": "Der Name einer vorgegebenen Arbeitsart kann nicht geändert werden.",
     "work_type_needed": "Anfragen brauchen diese Arbeitsart, deshalb bleibt sie aktiv.",

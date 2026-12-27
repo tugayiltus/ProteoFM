@@ -931,7 +931,7 @@
     "procedure_too_many_files": "Cette procédure contient déjà 100 fichiers.",
     "work_type_grant_not_allowed": "Votre accès ne comprend pas ce type de travail.",
     "saved_filter_name_taken": "Vous avez déjà un filtre avec ce nom.",
-    "saved_filter_too_many": "Vous pouvez garder 50 filtres. Supprimez-en un d'abord.",
+    "saved_filter_limit_reached": "Vous pouvez garder 50 filtres. Supprimez-en un d'abord.",
     "work_type_name_taken": "Ce nom est déjà utilisé.",
     "work_type_system": "Le nom d’un type de travaux prédéfini ne peut pas être modifié.",
     "work_type_needed": "Les demandes ont besoin de ce type de travaux, il reste donc actif.",

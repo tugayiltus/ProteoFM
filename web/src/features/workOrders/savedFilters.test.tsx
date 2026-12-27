@@ -47,7 +47,7 @@ function work(first: SavedFilterItem[] = [], more: Record<string, Handler | Repl
   return server;
 }
 
-const choice = () => screen.findByRole('combobox', { name: /^Saved filter/ });
+const choice = () => screen.findByRole('button', { name: /^Saved filter/ });
 
 test('a saved filter opens the list with exactly what it keeps', async () => {
   const server = work([URGENT]);

@@ -923,7 +923,7 @@
     "procedure_too_many_files": "This procedure already has 100 files.",
     "work_type_grant_not_allowed": "Your access does not include this kind of work.",
     "saved_filter_name_taken": "You already have a filter with this name.",
-    "saved_filter_too_many": "You can keep 50 filters. Remove one first.",
+    "saved_filter_limit_reached": "You can keep 50 filters. Remove one first.",
     "work_type_name_taken": "This name is already in use.",
     "work_type_system": "The name of a built-in work type cannot be changed.",
     "work_type_needed": "Requests need this work type, so it stays active.",

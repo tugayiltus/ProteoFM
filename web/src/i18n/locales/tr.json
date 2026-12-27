@@ -923,7 +923,7 @@
     "procedure_too_many_files": "Bu prosedürde zaten 100 dosya var.",
     "work_type_grant_not_allowed": "Erişiminiz bu iş türünü kapsamıyor.",
     "saved_filter_name_taken": "Bu adla bir filtreniz zaten var.",
-    "saved_filter_too_many": "En fazla 50 filtre saklayabilirsiniz. Önce birini kaldırın.",
+    "saved_filter_limit_reached": "En fazla 50 filtre saklayabilirsiniz. Önce birini kaldırın.",
     "work_type_name_taken": "Bu ad zaten kullanılıyor.",
     "work_type_system": "Hazır bir iş tipinin adı değiştirilemez.",
     "work_type_needed": "Talepler bu iş tipine ihtiyaç duyar, bu yüzden etkin kalır.",
