@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Translations;
@@ -12,7 +13,7 @@ namespace ProteoFM.Modules.Translations;
 /// <summary>Asks the provider for one translation. This is the only place from which a text leaves the installation.</summary>
 public sealed partial class TranslationDelivery(
     ProteoDbContext context, TranslationSources sources, TranslationProtection protection, TranslationSecrets secrets,
-    IEnumerable<ITranslationProvider> providers, ILogger<TranslationDelivery> logger) : IOutboxConsumer
+    IEnumerable<ITranslationProvider> providers, TrialGate gate, ILogger<TranslationDelivery> logger) : IOutboxConsumer
 {
     public const string RequestedEvent = "translation.requested";
     internal const string Unavailable = "translation.unavailable";
@@ -82,9 +83,15 @@ public sealed partial class TranslationDelivery(
 
     /// <summary>
     /// Much can change between the question and the answer. What nobody would read any more is neither sent nor stored.
+    /// The same holds after a trial, because nobody could turn the sending off any more.
     /// </summary>
     private async Task<Ready?> FindReadyAsync(Translation row, CancellationToken cancellationToken)
     {
+        if (!await gate.MayWriteAsync(cancellationToken))
+        {
+            return null;
+        }
+
         var settings = await context.TranslationSettings.AsNoTracking().SingleOrDefaultAsync(cancellationToken);
         var source = await sources.LoadAsync(row.Kind, row.SourceId, cancellationToken);
         var part = source?.Parts.SingleOrDefault(candidate => candidate.PartId == row.PartId);

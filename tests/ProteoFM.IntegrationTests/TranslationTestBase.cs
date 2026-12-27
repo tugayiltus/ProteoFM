@@ -24,6 +24,9 @@ public abstract class TranslationTestBase(DatabaseFixture database, MailFixture 
     protected override IReadOnlyDictionary<string, string?> Settings =>
         new Dictionary<string, string?> { ["Federation:ApprovedHosts:30"] = Host };
 
+    /// <summary>What the worker needs to know besides its database and its mail server.</summary>
+    protected virtual IReadOnlyDictionary<string, string?> WorkerSettings { get; } = new Dictionary<string, string?>();
+
     public override async ValueTask InitializeAsync()
     {
         await base.InitializeAsync();
@@ -87,7 +90,8 @@ public abstract class TranslationTestBase(DatabaseFixture database, MailFixture 
             Organization.Id);
         var services = new ServiceCollection()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder()
-                .AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(mail.Settings).Build())
+                .AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(mail.Settings)
+                .AddInMemoryCollection(WorkerSettings).Build())
             .AddLogging()
             .AddSingleton<TimeProvider>(Api.Clock)
             .AddProteoModules()

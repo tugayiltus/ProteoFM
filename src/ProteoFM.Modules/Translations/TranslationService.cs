@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Trials;
 
 namespace ProteoFM.Modules.Translations;
 
@@ -44,7 +45,8 @@ public sealed record TranslationApproval(
 /// <summary>Gives a reader the text of others in the own language (ADR-0070). It never calls a provider itself.</summary>
 public sealed class TranslationService(
     ProteoDbContext context, OrganizationAccess access, TranslationAccess sight, TranslationSources sources,
-    TranslationProtection protection, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    TranslationProtection protection, IdempotencyGuard idempotency, EventRecorder events, TrialGate gate,
+    TimeProvider clock)
 {
     internal const int MostItems = 50;
 
@@ -59,7 +61,7 @@ public sealed class TranslationService(
 
     /// <summary>
     /// Asks for the right to each source before it looks at a translation. A source that is gone or hidden is left out. What
-    /// has no translation yet is written down for the worker.
+    /// has no translation yet is written down for the worker, but not after a trial: nobody could turn the sending off any more.
     /// </summary>
     public Task<IReadOnlyList<TranslationItem>> ReadAsync(
         ActiveSession active, TranslationReading reading, CancellationToken cancellationToken)
@@ -77,6 +79,7 @@ public sealed class TranslationService(
         {
             var settings = await ReadSettingsAsync(token);
             var glossary = await context.ReadGlossaryNumberAsync(token);
+            var mayRequest = await gate.MayWriteAsync(token);
             List<TranslationItem> items = [];
             foreach (var asked in reading.Items.Distinct())
             {
@@ -98,6 +101,7 @@ public sealed class TranslationService(
                         : !isAllowed ? new Shown(TranslationState.Original, null, Sensitive, null)
                         : known.Find(row => row.PartId == part.PartId && row.SourceHash.AsSpan().SequenceEqual(part.Hash))
                             is { } row ? Show(row, settings)
+                        : !mayRequest ? new Shown(TranslationState.Original, null, null, null)
                         : Show(await RequestAsync(active.TenantId, found, part, language, glossary, token), settings);
                     items.Add(Describe(asked, part, language, settings.SourceLanguage, shown));
                 }
