@@ -48,6 +48,25 @@ public sealed class VendorRecordTests(DatabaseFixture database) : VendorTestBase
         Assert.Equal(Outdated, (await Admin.PutAsync($"vendors/{created.Id}", new { values = body, version = 7 })).Refusal);
     }
 
+    [Fact]
+    public async Task ASiteStaysWithTheVendorWhileAJobIsOpenThere()
+    {
+        var south = await Admin.AddFacilityAsync("SOUTH");
+        var hired = await HireAsync("Alpha");
+        var elsewhere = VendorOf("Alpha", new { facilityIds = new[] { south } });
+
+        Assert.Equal((HttpStatusCode.Conflict, "vendor.open_jobs"), (await MoveAsync()).Refusal);
+        Assert.Equal(Organization.FacilityId, OnlyIdOf(await Admin.ReadAsync($"vendors/{hired.Vendor}"), "sites"));
+
+        await SucceedAsync(ManageAsync(hired.Job, "cancel", "Not needed."));
+
+        await SucceedAsync(MoveAsync());
+        Assert.Equal(south, OnlyIdOf(await Admin.ReadAsync($"vendors/{hired.Vendor}"), "sites"));
+
+        async Task<Answer> MoveAsync() => await Admin.PutAsync(
+            $"vendors/{hired.Vendor}", new { values = elsewhere, version = await VersionOfAsync("vendors", hired.Vendor) });
+    }
+
     /// <summary>A vendor is one record for all its sites, so a buyer of one of them reads it and changes nothing.</summary>
     [Fact]
     public async Task ABuyerSeesTheOwnSitesOnly()
