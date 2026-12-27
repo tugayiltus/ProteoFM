@@ -259,8 +259,13 @@ public sealed class MeasurementReviewTests(DatabaseFixture database) : Measureme
             assetId = device,
             terms = new
             {
-                title = "Compare the device", type, outsideBody = "Laboratory", unit = "Month", every = 12,
-                nextDueOn = Text(due), reminderDays = 7,
+                title = "Compare the device",
+                type,
+                outsideBody = "Laboratory",
+                unit = "Month",
+                every = 12,
+                nextDueOn = Text(due),
+                reminderDays = 7,
             },
         });
         Assert.True(created.Status == HttpStatusCode.Created, $"control: {created.Status} {created.Body}");
