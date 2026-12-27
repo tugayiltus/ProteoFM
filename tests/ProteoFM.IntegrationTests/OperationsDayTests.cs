@@ -303,8 +303,11 @@ public sealed class OperationsDayTests(DatabaseFixture database, StorageFixture 
         await SweepAsync();
         await RemindAsync();
         await DeliverAsync();
-        Assert.Equal(0L, await Organization.ExecuteAsync(
-            "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND processed_at IS NULL", Organization.Id));
+
+        // No mail server runs here, so only the mails about the notices still wait.
+        Assert.Equal("", await Organization.ExecuteAsync(
+            "SELECT coalesce(string_agg(DISTINCT type, ', '), '') FROM platform.outbox "
+            + "WHERE tenant_id = $1 AND processed_at IS NULL AND type <> 'notification.mail_requested'", Organization.Id));
         foreach (var person in new[] { planner, Technician, mechanic, supervisor, requester })
         {
             var told = (await NoticesAsync(person)).Select(row => (
