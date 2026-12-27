@@ -26,7 +26,7 @@ public sealed record RoleChange(int Version, IReadOnlyList<Grant> Grants);
 /// <summary>Shows members, changes their roles, and closes or opens their access.</summary>
 public sealed class MemberService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    IMemberAccessObserver observer, MembershipEnd end, TrialGate gate, TimeProvider clock)
+    MemberAccessNotice notice, MembershipEnd end, TrialGate gate, TimeProvider clock)
 {
     private const string VersionConflict = "version.conflict";
     private static readonly Grant OrganizationAdministrator = new(Role.OrgAdmin, null);
@@ -89,7 +89,7 @@ public sealed class MemberService(
                 CreatedAt = clock.GetUtcNow(),
             }));
             member.Version++;
-            await observer.AccessChangedAsync(
+            await notice.AccessChangedAsync(
                 member.UserId, [.. all.Except(present).Select(ToGrant), .. wanted], token);
             events.Audit("member.roles_changed", MembershipEnd.Subject, id, active.UserId, new { Before = before, After = wanted });
             return await SaveAsync(member, scope, key, collection, token);

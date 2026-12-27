@@ -113,3 +113,8 @@ and the category. `FieldRuleConflicts` is the one place for such checks.
 - The position of a person who creates work is no part of the fingerprint of the request. A second try measures again and
   finds the work of the first one.
 - Evidence is a picture or a document. A sound recording has a condition of its own.
+
+## Amendment 2026-12-27
+
+- A value outside the limits also makes a finding, in the transaction that writes the row in `threshold_follow_ups`. ADR-0058
+  describes it.

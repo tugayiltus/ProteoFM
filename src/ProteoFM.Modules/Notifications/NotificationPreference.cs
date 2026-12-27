@@ -21,7 +21,7 @@ public sealed record NotificationPreferences(
         NotificationKind.Mentioned => Mentions,
         NotificationKind.Reminder or NotificationKind.Escalated or NotificationKind.FindingDue
             or NotificationKind.FindingOverdue or NotificationKind.FindingEscalated or NotificationKind.ControlDue
-            or NotificationKind.CertificateEnding => Overdue,
+            or NotificationKind.CertificateEnding or NotificationKind.CleaningRoundLate => Overdue,
 
         // Nobody else does this work, so it is not one of the messages that can be turned off.
         NotificationKind.ApprovalRequested => true,

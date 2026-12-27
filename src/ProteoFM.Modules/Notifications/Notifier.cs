@@ -14,7 +14,7 @@ public sealed record NotificationTarget(Guid UserId, NotificationKind Kind);
 internal sealed record NotificationRequest(
     int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
     Guid? FileId = null, Guid? FindingId = null, Guid? ControlPlanId = null,
-    Guid? CertificateId = null);
+    Guid? CertificateId = null, Guid? RoundId = null);
 
 /// <summary>
 /// The way to tell people about work, findings and their files, for the API and the worker. Rights and preferences are checked when the event is
@@ -50,6 +50,12 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
         Request(new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], FindingId: findingId));
 
+    /// <summary>The same for a round of cleaning.</summary>
+    internal void NotifyAboutRound(
+        Guid roundId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], RoundId: roundId));
+
     /// <summary>The same for a control plan. The worker reminds, so nobody has caused it.</summary>
     internal void NotifyAboutControl(Guid controlPlanId, string eventKey, IEnumerable<NotificationTarget> targets) =>
         Request(new NotificationRequest(
@@ -71,7 +77,7 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
 
     /// <summary>Tells the assigned person about a step of the work. The version makes the event unique.</summary>
     internal async Task NotifyAssigneeAsync(
-        WorkOrder work, NotificationKind kind, Guid actorUserId, CancellationToken cancellationToken) =>
+        WorkOrder work, NotificationKind kind, Guid? actorUserId, CancellationToken cancellationToken) =>
         Notify(work, StepKey(work, kind), actorUserId, await AssigneeAsync(work, kind, cancellationToken));
 
     /// <summary>

@@ -8,6 +8,7 @@ using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -45,14 +46,21 @@ public sealed record WorkOrderCancellation([property: JsonRequired] int Version,
 public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
-    WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences,
+    WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences, BookingKeeper bookings,
     ProcedureVersions versions, InspectionService inspections, FieldRuleGate fieldRules, LastControls lastControls,
     TimeProvider clock)
 {
     internal const int LongestEstimate = 7 * 24 * 60;
 
     public Task<WorkOrderDetails> CreateAsync(
-        ActiveSession active, NewWorkOrder work, WriteKey? key, string collection, CancellationToken cancellationToken)
+        ActiveSession active, NewWorkOrder work, WriteKey? key, string collection,
+        CancellationToken cancellationToken) =>
+        CreateAsync(active, work, key, collection, (_, _) => Task.CompletedTask, cancellationToken);
+
+    /// <param name="complete">Adds what belongs to the new work. It is stored together with the work.</param>
+    internal Task<WorkOrderDetails> CreateAsync(
+        ActiveSession active, NewWorkOrder work, WriteKey? key, string collection,
+        Func<WorkOrder, CancellationToken, Task> complete, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(work);
@@ -110,6 +118,7 @@ public sealed class WorkOrderService(
             await slaClock.StartAsync(created, isReopened: false, token);
             events.Audit("work_order.created", WorkOrder.Subject, created.Id, active.UserId, assignment);
             await notifier.NotifyFirstAssigneeAsync(created, active.UserId, token);
+            await complete(created, token);
             idempotency.Complete(key, $"{collection}/{created.Id}");
             await context.SaveChangesAsync(token);
             return await reader.DescribeAsync(created, grants, active.UserId, token);
@@ -215,6 +224,7 @@ public sealed class WorkOrderService(
 
             await change(row, token);
             await slaClock.FollowAsync(row, token);
+            await bookings.FollowAsync(row, token);
             await recurrences.FollowAsync(row, token);
             row.Version++;
             idempotency.Complete(key, location);

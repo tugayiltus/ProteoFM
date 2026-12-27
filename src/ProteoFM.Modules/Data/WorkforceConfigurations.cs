@@ -1,0 +1,147 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.Workforce;
+
+namespace ProteoFM.Modules.Data;
+
+internal sealed class ShiftConfiguration : IEntityTypeConfiguration<Shift>
+{
+    public void Configure(EntityTypeBuilder<Shift> builder)
+    {
+        builder.ToTable("shifts", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_shifts_start_minute", "start_minute BETWEEN 0 AND 1439");
+            table.HasCheckConstraint("ck_shifts_end_minute", "end_minute BETWEEN 0 AND 1439");
+            table.HasCheckConstraint(
+                "ck_shifts_weekdays", "cardinality(weekdays) > 0 AND weekdays <@ ARRAY[1, 2, 3, 4, 5, 6, 7]");
+        });
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ShiftMemberConfiguration : IEntityTypeConfiguration<ShiftMember>
+{
+    public void Configure(EntityTypeBuilder<ShiftMember> builder)
+    {
+        builder.ToTable("shift_members", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.ShiftId, row.MembershipId });
+        builder.HasIndex(row => new { row.TenantId, row.MembershipId });
+        builder.HasOne<Shift>().WithMany().HasForeignKey(row => new { row.TenantId, row.ShiftId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class AbsenceConfiguration : IEntityTypeConfiguration<Absence>
+{
+    public void Configure(EntityTypeBuilder<Absence> builder)
+    {
+        builder.ToTable("absences", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_absences_period", "starts_at < ends_at"));
+        builder.HasIndex(row => new { row.TenantId, row.MembershipId, row.EndsAt });
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class SkillConfiguration : IEntityTypeConfiguration<Skill>
+{
+    public void Configure(EntityTypeBuilder<Skill> builder)
+    {
+        builder.ToTable("skills", Schemas.Organization);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class WorkforceProfileConfiguration : IEntityTypeConfiguration<WorkforceProfile>
+{
+    public void Configure(EntityTypeBuilder<WorkforceProfile> builder)
+    {
+        builder.ToTable("workforce_profiles", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.MembershipId });
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+/// <summary>The migration adds what the model cannot say: two bookings of one person that count never overlap.</summary>
+internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
+{
+    public void Configure(EntityTypeBuilder<Booking> builder)
+    {
+        builder.ToTable("bookings", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_bookings_period", "starts_at < ends_at"));
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId }).IsUnique().HasFilter("released_at IS NULL");
+        builder.HasIndex(row => new { row.TenantId, row.MembershipId, row.EndsAt }).HasFilter("released_at IS NULL");
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Shift>().WithMany().HasForeignKey(row => new { row.TenantId, row.ShiftId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ShiftHandoverConfiguration : IEntityTypeConfiguration<ShiftHandover>
+{
+    public void Configure(EntityTypeBuilder<ShiftHandover> builder)
+    {
+        builder.ToTable("shift_handovers", Schemas.Organization);
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Note).HasMaxLength(Lengths.Comment);
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId, row.CreatedAt });
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Booking>().WithMany().HasForeignKey(row => new { row.TenantId, row.FromBookingId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Booking>().WithMany().HasForeignKey(row => new { row.TenantId, row.ToBookingId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.FromMembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.ToMembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class AssignmentPolicyConfiguration : IEntityTypeConfiguration<AssignmentPolicy>
+{
+    public void Configure(EntityTypeBuilder<AssignmentPolicy> builder)
+    {
+        builder.ToTable("assignment_policies", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.FacilityId });
+        builder.Property(row => row.Mode).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => row.NextRunAt).HasFilter("mode = 'Automatic'");
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class AssignmentCheckConfiguration : IEntityTypeConfiguration<AssignmentCheck>
+{
+    public void Configure(EntityTypeBuilder<AssignmentCheck> builder)
+    {
+        builder.ToTable("assignment_checks", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.WorkOrderId });
+        builder.Property(row => row.Code).HasMaxLength(Lengths.Code);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}

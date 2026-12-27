@@ -140,7 +140,11 @@ public sealed class InspectionHistoryService(
             """);
     }
 
-    private IQueryable<Fact> Rounds(DateTimeOffset now) => context.InspectionRounds.Select(round => new Fact
+    /// <summary>Rounds of cleaning have a report of their own.</summary>
+    private IQueryable<InspectionRound> InspectingRounds() =>
+        context.InspectionRounds.Where(round => !context.CleaningRounds.Any(cleaning => cleaning.RoundId == round.Id));
+
+    private IQueryable<Fact> Rounds(DateTimeOffset now) => InspectingRounds().Select(round => new Fact
     {
         FacilityId = round.FacilityId,
         TeamId = round.TeamId,
@@ -157,7 +161,7 @@ public sealed class InspectionHistoryService(
     private IQueryable<Fact> OfRounds(DateTimeOffset now) =>
         from checkpoint in context.InspectionRoundCheckpoints
         where checkpoint.Outcome != CheckpointOutcome.NotApplicable
-        join round in context.InspectionRounds on checkpoint.RoundId equals round.Id
+        join round in InspectingRounds() on checkpoint.RoundId equals round.Id
         from inspection in context.Inspections
             .Where(row => row.RoundCheckpointId == checkpoint.Id && row.Status != InspectionStatus.Cancelled)
             .DefaultIfEmpty()

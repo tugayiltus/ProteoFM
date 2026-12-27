@@ -74,6 +74,23 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         ["corrective work of a finding"] = new(
             "org.work_orders", NewFinding("corrective_work_order_id"),
             "fk_findings_work_orders_tenant_id_facility_id_corrective_work_"),
+        ["origin of a finding of cleaning"] = new(
+            "org.work_orders", NewFinding("origin_work_order_id"),
+            "fk_findings_work_orders_tenant_id_facility_id_origin_work_orde"),
+        ["finding of an exceeded limit"] = new(
+            "org.findings",
+            """
+            WITH proof AS (
+                INSERT INTO org.field_proofs (tenant_id, id, work_order_id, field_rule_version_id, condition_id, kind,
+                    recorded_by, recorded_at)
+                SELECT tenant_id, gen_random_uuid(), work_order_id, field_rule_version_id, gen_random_uuid(),
+                    'DocumentRead', recorded_by, now()
+                FROM org.field_proofs RETURNING id, work_order_id, condition_id)
+            INSERT INTO org.threshold_follow_ups (tenant_id, id, work_order_id, condition_id, proof_id, finding_id,
+                facility_id, created_at)
+            SELECT $1, gen_random_uuid(), work_order_id, condition_id, id, $3, $2, now() FROM proof
+            """,
+            "fk_threshold_follow_ups_findings_tenant_id_facility_id_finding"),
         ["main work of dependent work"] = new(
             "org.work_orders",
             """
@@ -87,6 +104,17 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             SELECT $1, id, $3, $2, true, 'N', 'N', gen_random_uuid(), now() FROM dependent
             """,
             "fk_work_order_dependencies_work_orders_tenant_id_facility_id_m"),
+        // A program of cleaning has the identifier of its program of rounds.
+        ["program of a cleaning follow-up"] = new(
+            "org.inspection_programs",
+            NewFollowUp("$3", "(SELECT id FROM org.work_orders WHERE facility_id = $2)"),
+            "tr_cleaning_follow_ups_program_facility",
+            "fk_cleaning_follow_ups_cleaning_programs_tenant_id_program_id"),
+        ["work of a cleaning follow-up"] = new(
+            "org.work_orders",
+            NewFollowUp("(SELECT program_id FROM org.cleaning_programs WHERE facility_id = $2)", "$3"),
+            "tr_cleaning_follow_ups_work_order_facility",
+            "fk_cleaning_follow_ups_work_orders_tenant_id_work_order_id"),
         ["asset of an inspection"] = new(
             "org.assets",
             """
@@ -270,6 +298,14 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         VALUES ($1, gen_random_uuid(), $2, $3, false, 'N', 'Low', 'Open', 0, gen_random_uuid(), now(), 1)
         """;
 
+    private static string NewFollowUp(string program, string work) =>
+        $"""
+        INSERT INTO org.cleaning_follow_ups (tenant_id, id, facility_id, program_id, location_id, work_order_id, reports,
+            opened_at, reported_at)
+        SELECT $1, gen_random_uuid(), $2, {program}, id, {work}, 1, now(), now()
+        FROM org.locations WHERE facility_id = $2 ORDER BY id LIMIT 1
+        """;
+
     private static string NewAsset(string column) =>
         $"""
         INSERT INTO org.assets (tenant_id, id, facility_id, {column}, category_id, code, name, criticality,
@@ -278,10 +314,14 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         FROM org.asset_categories
         """;
 
-    /// <summary>Adds a second site, and a target of each kind to it. The seed has none of the policies with a site.</summary>
+    /// <summary>
+    /// Adds a second site, and a target of each kind to it. The seed has none of the policies with a site. Its follow-up of
+    /// cleaning goes, because a work serves only one of them.
+    /// </summary>
     private static async Task FillAsync(TestOrganization organization)
     {
         await IsolationSeed.FillAsync(organization);
+        await organization.ExecuteAsync("DELETE FROM org.cleaning_follow_ups WHERE tenant_id = $1", organization.Id);
         await organization.ExecuteAsync(
             """
             WITH site AS (
@@ -292,7 +332,16 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
                 SELECT $1, gen_random_uuid(), id, 'S', true, now(), 1 FROM site),
             location AS (
                 INSERT INTO org.locations (tenant_id, id, facility_id, kind, code, name, is_active, created_at, version)
-                SELECT $1, gen_random_uuid(), id, 'Area', 'S', 'S', true, now(), 1 FROM site),
+                SELECT $1, gen_random_uuid(), id, 'Area', 'S', 'S', true, now(), 1 FROM site RETURNING id),
+            program AS (
+                INSERT INTO org.inspection_programs (tenant_id, id, facility_id, name, unit, every, starts_on,
+                    local_minute, time_zone, months, skipped_days, window_minutes, is_active, last_on, next_at, created_by,
+                    created_at, version)
+                SELECT $1, gen_random_uuid(), id, 'S', 'Day', 1, '2099-01-01', 0, 'UTC', '{}', '{}', 60, true, '2098-12-31',
+                    '2099-01-01Z', gen_random_uuid(), now(), 1 FROM site RETURNING id),
+            cleaning AS (
+                INSERT INTO org.cleaning_programs (tenant_id, program_id, facility_id, zone_id, shift, products, equipment)
+                SELECT $1, program.id, site.id, location.id, 'S', '{}', '{}' FROM program, site, location),
             asset AS (
                 INSERT INTO org.assets (tenant_id, id, facility_id, category_id, code, name, criticality,
                     operating_status, is_active, created_at, version)
@@ -316,6 +365,10 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
                 SELECT $1, gen_random_uuid(), site.id, version.id, member.id, 'Open', member.user_id, now(), 1, 1
                 FROM site, (SELECT id FROM org.procedure_versions WHERE tenant_id = $1 LIMIT 1) version,
                     (SELECT id, user_id FROM identity.memberships WHERE tenant_id = $1 LIMIT 1) member),
+            finding AS (
+                INSERT INTO org.findings (tenant_id, id, facility_id, is_critical_question, title, severity, state,
+                    notices_sent, created_by, created_at, version)
+                SELECT $1, gen_random_uuid(), id, false, 'S', 'Low', 'Open', 0, gen_random_uuid(), now(), 1 FROM site),
             link AS (
                 INSERT INTO identity.join_links (tenant_id, id, facility_id, role, code_hash, created_at, expires_at,
                     max_uses, uses, version)

@@ -3,11 +3,13 @@ import { expect, type Page } from '@playwright/test';
 import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR } from '../test/assets';
 import { CALENDARS } from '../test/calendars';
 import { CATEGORIES } from '../test/categories';
+import { onCleaning } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { onControls } from '../test/controls';
 import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { conflictOf, rulesAnswers } from '../test/fieldRules';
+import { onFieldService } from '../test/fieldService';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
 import { onFindings } from '../test/findings';
 import { galleryServer } from '../test/gallery';
@@ -20,12 +22,14 @@ import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
 import { onMaintenance } from '../test/maintenance';
 import { MEMBERS } from '../test/members';
+import { onMeters } from '../test/meters';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { LEAKS, procedureServer } from '../test/procedures';
+import { reliabilityAnswers } from '../test/reliability';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
@@ -35,6 +39,7 @@ import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
 import { CLEANING, CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
+import { onWorkforce } from '../test/workforce';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
@@ -90,6 +95,7 @@ export function server(locale = 'en') {
     ...rulesAnswers(CLEANING.id),
     [`GET /orgs/${NORTH.id}/field-rules/conflicts`]: () => [conflictOf(CLEANING)],
     ...importAnswers(),
+    ...reliabilityAnswers(),
     [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: true }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
     'GET /profile/data-requests': { items: OWN_REQUESTS, total: 60 },
@@ -206,7 +212,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onControls(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))));
+  return onControls(onFieldService(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
