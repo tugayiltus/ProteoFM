@@ -159,6 +159,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/request-catalog', text: 'requestCatalog', icon: ListBulletIcon });
     administration.push({ href: '/admin/request-routing', text: 'requestRouting', icon: ArrowsRightLeftIcon });
     administration.push({ href: '/admin/closure-codes', text: 'closureCodes', icon: CheckBadgeIcon });
+    administration.push({ href: '/admin/failure-modes', text: 'failureModes', icon: ExclamationTriangleIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
     administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });
   }

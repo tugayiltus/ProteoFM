@@ -21,6 +21,7 @@ using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
@@ -260,6 +261,8 @@ internal sealed class AssetConfiguration : IEntityTypeConfiguration<Asset>
         builder.Property(row => row.SerialNumber).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Criticality).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.OperatingStatus).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.OperatingStatusSource).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.OperatingStatusReason).HasMaxLength(Lengths.Reason);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Code }).IsUnique();
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
@@ -916,6 +919,67 @@ internal sealed class ClosureCodeConfiguration : IEntityTypeConfiguration<Closur
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class FailureModeConfiguration : IEntityTypeConfiguration<FailureMode>
+{
+    public void Configure(EntityTypeBuilder<FailureMode> builder)
+    {
+        builder.ToTable("failure_modes", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class DowntimeConfiguration : IEntityTypeConfiguration<Downtime>
+{
+    public void Configure(EntityTypeBuilder<Downtime> builder)
+    {
+        builder.ToTable("downtimes", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_downtimes_end", "ended_at > started_at");
+            table.HasCheckConstraint("ck_downtimes_failure_mode", "failure_mode_id IS NULL OR NOT is_planned");
+        });
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Effect).HasMaxLength(Lengths.Comment);
+        builder.Property(row => row.RootCause).HasMaxLength(Lengths.Comment);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.AssetId, row.StartedAt });
+
+        // An asset can stand still only once at a time. This holds also for two requests at the same moment.
+        builder.HasIndex(row => new { row.TenantId, row.AssetId }).IsUnique().HasFilter("ended_at IS NULL");
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<FailureMode>().WithMany().HasForeignKey(row => new { row.TenantId, row.FailureModeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class DowntimeCorrectionConfiguration : IEntityTypeConfiguration<DowntimeCorrection>
+{
+    public void Configure(EntityTypeBuilder<DowntimeCorrection> builder)
+    {
+        builder.ToTable("downtime_corrections", Schemas.Organization);
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Effect).HasMaxLength(Lengths.Comment);
+        builder.Property(row => row.RootCause).HasMaxLength(Lengths.Comment);
+        builder.Property(row => row.CorrectionReason).HasMaxLength(Lengths.Reason);
+        builder.HasIndex(row => new { row.TenantId, row.DowntimeId, row.CorrectedAt });
+        builder.HasOne<Downtime>().WithMany().HasForeignKey(row => new { row.TenantId, row.DowntimeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<FailureMode>().WithMany().HasForeignKey(row => new { row.TenantId, row.FailureModeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }

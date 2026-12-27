@@ -26,6 +26,7 @@ import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people'
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { LEAKS, procedureServer } from '../test/procedures';
+import { reliabilityAnswers } from '../test/reliability';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
@@ -90,6 +91,7 @@ export function server(locale = 'en') {
     ...rulesAnswers(CLEANING.id),
     [`GET /orgs/${NORTH.id}/field-rules/conflicts`]: () => [conflictOf(CLEANING)],
     ...importAnswers(),
+    ...reliabilityAnswers(),
     [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: true }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
     'GET /profile/data-requests': { items: OWN_REQUESTS, total: 60 },

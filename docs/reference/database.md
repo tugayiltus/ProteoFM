@@ -63,6 +63,14 @@ erDiagram
   org_departments ||--o{ org_departments : ""
   identity_memberships ||--o{ org_departments : ""
   platform_tenants ||--o{ org_departments : ""
+  org_downtimes ||--o{ org_downtime_corrections : ""
+  org_failure_modes ||--o{ org_downtime_corrections : ""
+  platform_tenants ||--o{ org_downtime_corrections : ""
+  org_work_orders ||--o{ org_downtime_corrections : ""
+  org_assets ||--o{ org_downtimes : ""
+  org_failure_modes ||--o{ org_downtimes : ""
+  platform_tenants ||--o{ org_downtimes : ""
+  org_work_orders ||--o{ org_downtimes : ""
   org_facilities ||--o{ org_escalation_rule_sets : ""
   platform_tenants ||--o{ org_escalation_rule_sets : ""
   org_sla_periods ||--o{ org_escalations : ""
@@ -70,6 +78,7 @@ erDiagram
   org_work_orders ||--o{ org_escalations : ""
   identity_sample_sets ||--o{ org_facilities : ""
   platform_tenants ||--o{ org_facilities : ""
+  platform_tenants ||--o{ org_failure_modes : ""
   org_field_rule_versions ||--o{ org_field_proofs : ""
   org_files ||--o{ org_field_proofs : ""
   platform_tenants ||--o{ org_field_proofs : ""
@@ -842,6 +851,9 @@ API: read, add, change, delete. Worker: read.
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 | `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
+| `operating_status_reason` | character varying(1000) | yes | Why the asset is in this state. It is not the reason of a downtime. |
+| `operating_status_since` | timestamp with time zone | yes | When the state began. Null for a state that nobody follows, and for one from before this was kept. |
+| `operating_status_source` | character varying(50) | yes | How the person knows the state. |
 
 `tenant_id, category_id` refers to `org.asset_categories`.
 
@@ -949,6 +961,69 @@ API: read, add, change. Worker: read.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.downtime_corrections
+
+The values before a correction, with its person and its reason. Rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `downtime_id` | uuid | no |  |
+| `is_planned` | boolean | no |  |
+| `started_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes |  |
+| `failure_mode_id` | uuid | yes |  |
+| `reason` | character varying(1000) | no |  |
+| `effect` | character varying(2000) | yes |  |
+| `root_cause` | character varying(2000) | yes |  |
+| `work_order_id` | uuid | yes |  |
+| `correction_reason` | character varying(1000) | no |  |
+| `corrected_by` | uuid | no |  |
+| `corrected_at` | timestamp with time zone | no |  |
+
+`tenant_id, downtime_id` refers to `org.downtimes`.
+
+`tenant_id, failure_mode_id` refers to `org.failure_modes`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.downtimes
+
+One time in which an asset stood still. Times of one asset may overlap. The figures count them once.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `is_planned` | boolean | no |  |
+| `started_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes | Null while the asset still stands still. An asset has one such row at most. |
+| `failure_mode_id` | uuid | yes | Only for a downtime that nobody planned. |
+| `reason` | character varying(1000) | no |  |
+| `effect` | character varying(2000) | yes |  |
+| `root_cause` | character varying(2000) | yes |  |
+| `work_order_id` | uuid | yes | Work on the same asset. The work does not change the downtime. |
+| `recorded_by` | uuid | no |  |
+| `recorded_at` | timestamp with time zone | no |  |
+| `ended_by` | uuid | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, failure_mode_id` refers to `org.failure_modes`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.escalation_rule_sets
 
 The levels at which late work reaches other people. One set for the organization and one for each site that has its own.
@@ -1011,6 +1086,23 @@ API: read, add, change, delete. Worker: read.
 | `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
 
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.failure_modes
+
+The ways in which assets of the organization fail.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no | Unique in the organization. |
+| `is_active` | boolean | no | An inactive one cannot be chosen any more. Recorded downtimes keep it. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
 

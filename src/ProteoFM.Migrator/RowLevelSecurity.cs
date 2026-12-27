@@ -1671,4 +1671,33 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>
+    /// Downtimes of assets. A record is ended and corrected but never deleted, and a correction is only added. The worker
+    /// has nothing to do with them.
+    /// </summary>
+    public const string Downtimes =
+        """
+        ALTER TABLE org.failure_modes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.failure_modes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.failure_modes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, is_active, version) ON org.failure_modes TO proteofm_api;
+
+        ALTER TABLE org.downtimes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.downtimes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.downtimes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (is_planned, started_at, ended_at, failure_mode_id, reason, effect, root_cause,
+            work_order_id, ended_by, version) ON org.downtimes TO proteofm_api;
+
+        ALTER TABLE org.downtime_corrections ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.downtime_corrections FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.downtime_corrections USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.downtime_corrections TO proteofm_api;
+
+        GRANT UPDATE (operating_status_since, operating_status_source, operating_status_reason) ON org.assets
+            TO proteofm_api;
+        """;
 }

@@ -197,6 +197,18 @@ internal static class IsolationSeed
                 moved_at)
             SELECT $1, gen_random_uuid(), id, '2099-01-01Z', '2099-01-02Z', 'R', gen_random_uuid(), now()
             FROM occurrence),
+        failure_mode AS (
+            INSERT INTO org.failure_modes (tenant_id, id, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'F', true, now(), 1) RETURNING id),
+        downtime AS (
+            INSERT INTO org.downtimes (tenant_id, id, asset_id, is_planned, started_at, failure_mode_id, reason,
+                recorded_by, recorded_at, version)
+            SELECT $1, gen_random_uuid(), asset.id, false, now(), failure_mode.id, 'R', gen_random_uuid(), now(), 1
+            FROM org.assets asset, failure_mode WHERE asset.tenant_id = $1 RETURNING id),
+        correction AS (
+            INSERT INTO org.downtime_corrections (tenant_id, id, downtime_id, is_planned, started_at, reason,
+                correction_reason, corrected_by, corrected_at)
+            SELECT $1, gen_random_uuid(), id, false, now(), 'R', 'C', gen_random_uuid(), now() FROM downtime),
         meter AS (
             INSERT INTO org.meters (tenant_id, id, asset_id, name, unit, kind, interval_days, reading_title,
                 reading_work_type_id, reading_team_id, next_reading_at, ask_at, epoch, is_active, version, created_by,
