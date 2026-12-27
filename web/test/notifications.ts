@@ -49,12 +49,29 @@ export const LATE_CLEANING: NotificationItem = {
 };
 /** A patrol did not visit all of its points in time. */
 export const MISSED_POINT: NotificationItem = {
-  id: id('f109'), kind: 'PatrolPointMissed', actorName: null, workOrderId: null, patrolRoundId: MISSED_PATROL.id, number: null, title: 'Night patrol',
+  id: id('f113'), kind: 'PatrolPointMissed', actorName: null, workOrderId: null, patrolRoundId: MISSED_PATROL.id, number: null, title: 'Night patrol',
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
 /** About an incident. The server names neither the incident nor a person. */
 export const NEW_INCIDENT: NotificationItem = {
-  id: id('f110'), kind: 'IncidentReported', actorName: null, workOrderId: null, incidentId: OPEN_INCIDENT.id, number: null, title: null,
+  id: id('f114'), kind: 'IncidentReported', actorName: null, workOrderId: null, incidentId: OPEN_INCIDENT.id, number: null, title: null,
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
+/** A technician asks for free days. It leads to the leave of the site. */
+export const ASKED_LEAVE: NotificationItem = {
+  id: id('f109'), kind: 'LeaveRequested', actorName: 'Can Demir', workOrderId: null, number: null, title: null,
+  leave: { id: id('f901'), name: 'Can Demir', firstDay: '2027-01-20', lastDay: '2027-01-22' }, createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
+/** The person who asked reads the decision beside the own leave. */
+export const GRANTED_LEAVE: NotificationItem = { ...ASKED_LEAVE, id: id('f110'), kind: 'LeaveApproved', actorName: null };
+/** About an order that somebody has to decide. There is no work behind it. */
+export const LOW_STOCK: NotificationItem = {
+  id: id('f111'), kind: 'StockLow', actorName: null, workOrderId: null, proposalId: id('b601'), number: null, title: 'Shaft seal',
+  createdAt: '2026-12-26T10:00:00Z', readAt: null,
+};
+/** About a message. It says who wrote and where, never what. */
+export const NEW_MESSAGE: NotificationItem = {
+  id: id('f112'), kind: 'MessageReceived', actorName: 'Bora Kaya', workOrderId: null, conversationId: id('e201'), number: null, title: 'Workshop',
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
 /** About a permit. It leads to its work and names neither the permit nor a person. */
@@ -69,4 +86,4 @@ export const MISSING_RECORD: NotificationItem = {
 };
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
 
-export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, email: false };
+export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, stock: true, email: false };

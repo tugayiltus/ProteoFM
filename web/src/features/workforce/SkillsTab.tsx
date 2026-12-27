@@ -63,9 +63,10 @@ export function SkillsTab({ address }: { address: ReturnType<typeof useAddressFi
           columns={[
             {
               key: 'name', header: t('workforce.skill'), width: proportional(1, { minWidth: TEXT_WIDTH }),
-              renderCell: ({ name, isActive }) => (
+              renderCell: ({ name, isActive, needsQualification }) => (
                 <VStack gap={0}>
                   <Text weight="semibold">{name}</Text>
+                  {needsQualification && <Text color="secondary">{t('workforce.needsQualification')}</Text>}
                   {!isActive && <HStack><Badge label={t('teams.inactive')} /></HStack>}
                 </VStack>
               ),

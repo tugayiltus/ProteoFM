@@ -3,6 +3,7 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
+import { costsRoot } from '../costs/costs';
 import { periodAddress, type Period } from '../reports/period';
 import type { WorkPriority } from '../workCatalog/workCatalog';
 
@@ -60,7 +61,7 @@ const ACTIONS = {
   'work_order.recurrence_set': 'recurrenceSet', 'work_order.recurrence_stopped': 'recurrenceStopped',
   'work_order.recurrence_ended': 'recurrenceEnded', 'work_order.recurred': 'recurred',
   'work_order.procedure_changed': 'procedureChanged', 'work_order.template_applied': 'templateApplied',
-  'work_order.dependent_added': 'dependentAdded',
+  'work_order.dependent_added': 'dependentAdded', 'work_order.part_needed': 'partNeeded',
   'work_order.planned': 'planned', 'work_order.metered': 'metered', 'work_order.rescheduled': 'rescheduled',
   'work_order.scheduled': 'scheduled', 'work_order.booking_moved': 'bookingMoved',
   'work_order.handed_over': 'handedOver', 'work_order.unscheduled': 'unscheduled',
@@ -75,6 +76,12 @@ const ACTIONS = {
   'work_order.condition_recorded': 'conditionRecorded', 'work_order.condition_released': 'conditionReleased',
   'work_order.place_checked': 'placeChecked', 'work_order.place_reviewed': 'placeReviewed',
   'work_order.threshold_exceeded': 'thresholdExceeded', 'work_order.field_rules_changed': 'fieldRulesChanged',
+  'work_order.vendor_dispatched': 'vendorDispatched', 'work_order.vendor_replied': 'vendorReplied',
+  'work_order.vendor_file_added': 'vendorFileAdded', 'work_order.vendor_note_changed': 'vendorNoteChanged',
+  'work_order.vendor_note_added': 'vendorNoteAdded', 'work_order.vendor_returned': 'vendorReturned',
+  'work_order.vendor_completed': 'vendorCompleted', 'work_order.vendor_cancelled': 'vendorCancelled',
+  'work_order.vendor_file_shared': 'vendorFileShared', 'work_order.vendor_file_hidden': 'vendorFileHidden',
+  'work_order.vendor_rated': 'vendorRated',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 /** The text of an action. One that this client does not know yet reads as a change. */
@@ -133,8 +140,11 @@ export function useWorkOrderHistory(id: string, page: number) {
   });
 }
 
+/** Reads the work orders again, and the costs that follow the time of the work. */
 export function useRefreshWorkOrders() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: workOrderRoot(orgId) });
+  return async () => {
+    await Promise.all([workOrderRoot(orgId), costsRoot(orgId)].map((queryKey) => client.invalidateQueries({ queryKey })));
+  };
 }

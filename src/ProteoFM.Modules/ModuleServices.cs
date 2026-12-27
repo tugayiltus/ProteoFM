@@ -8,8 +8,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Automation;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
+using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.EnvironmentDuties;
 using ProteoFM.Modules.FieldRules;
@@ -28,18 +30,25 @@ using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Measurements;
+using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Purchasing;
+using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
+using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.Trials;
+using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
 using ProteoFM.Modules.WorkPermits;
 using ProteoFM.Modules.Workforce;
@@ -169,12 +178,13 @@ public static class ModuleServices
         return services;
     }
 
-    /// <summary>Registers sign-in through the identity providers of organizations. Only the API calls this.</summary>
-    public static IServiceCollection AddFederation(this IServiceCollection services)
+    /// <summary>Registers a client that reaches only the hosts that the operator approved, and follows no redirect.</summary>
+    private static IHttpClientBuilder AddApprovedClient(this IServiceCollection services, string name)
     {
         services.AddOptions<FederationOptions>().BindConfiguration(FederationOptions.Section);
-        services.AddTransient<ApprovedDestinationHandler>();
-        services.AddHttpClient(ApprovedDestinations.HttpClientName, client =>
+        services.TryAddSingleton<ApprovedDestinations>();
+        services.TryAddTransient<ApprovedDestinationHandler>();
+        return services.AddHttpClient(name, client =>
             {
                 client.Timeout = ProviderTimeout;
                 client.MaxResponseContentBufferSize = ProviderResponseLimit;
@@ -185,14 +195,20 @@ public static class ModuleServices
                 AllowAutoRedirect = false,
                 UseCookies = false,
                 PooledConnectionLifetime = ConnectionLifetime,
-            })
-            // Cached provider settings keep their client, so connections are renewed above instead.
+            });
+    }
+
+    /// <summary>Registers sign-in through the identity providers of organizations. Only the API calls this.</summary>
+    public static IServiceCollection AddFederation(this IServiceCollection services)
+    {
+        services.AddApprovedClient(ApprovedDestinations.HttpClientName)
+            // Cached provider settings keep their client, so connections are renewed in the handler instead.
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
         return services
-            .AddSingleton<ApprovedDestinations>()
             .AddSingleton<ProviderSecrets>()
             .AddSingleton<OidcMetadata>()
             .AddSingleton<LdapDirectory>()
+            .AddScoped<TranslationSettingsService>()
             .AddSingleton<DirectoryLoginLimit>()
             .AddScoped<OrganizationAccess>()
             .AddScoped<OrganizationReader>()
@@ -251,6 +267,13 @@ public static class ModuleServices
             .AddScoped<SlaClock>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkTypeGrantService>()
+            .AddScoped<RoleProfileService>().AddScoped<StatusNameService>()
+            .AddSingleton<TranslationSecrets>()
+            .AddScoped<TranslationSources>()
+            .AddScoped<TranslationProtection>()
+            .AddScoped<TranslationAccess>()
+            .AddScoped<TranslationService>()
+            .AddScoped<RuleEngine>().AddScoped<AutomationService>()
             .AddScoped<UserPreferenceService>()
             .AddScoped<SavedFilterService>()
             .AddScoped<WorkOverviewService>()
@@ -272,6 +295,11 @@ public static class ModuleServices
             .AddScoped<WorkOrderReportService>()
             .AddScoped<InspectionHistoryService>()
             .AddScoped<ReportExportService>()
+            .AddScoped<StockExportService>()
+            .AddScoped<CostRecorder>().AddScoped<CostReader>().AddScoped<CostService>().AddScoped<RateService>()
+            .AddScoped<BudgetService>().AddScoped<CostExportService>()
+            .AddScoped<AssetLife>().AddScoped<AssetLifeService>().AddScoped<AssetTransferService>()
+            .AddScoped<DepreciationService>()
             .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<BookingKeeper>())
@@ -290,14 +318,26 @@ public static class ModuleServices
             .AddScoped<MeterWriter>()
             .AddScoped<MeterService>()
             .AddScoped<MeterReadingService>()
+            .AddScoped<IDeviceCheck, DeviceInUseCheck>()
+            .AddScoped<IDeviceCheck, CalibrationCheck>()
+            .AddScoped<MeasurementSettlement>()
+            .AddScoped<MeasurementReader>()
+            .AddScoped<MeasurementChart>()
+            .AddScoped<MeasurementWriter>()
+            .AddScoped<MeasurementService>()
+            .AddScoped<MeasurementReadingService>()
             .AddScoped<WorkOrderService>()
-            .AddScoped<DependentWork>()
+            .AddScoped<DependentWork>().AddScoped<DependencyLinks>()
             .AddScoped<AssignmentService>()
-            .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
+            .AddScoped<PersonTimeReader>().AddScoped<PersonRulesReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
             .AddScoped<AssignmentAssistant>()
             .AddScoped<ShiftService>()
             .AddScoped<SkillService>()
             .AddScoped<WorkforceService>()
+            .AddScoped<ServiceZoneService>()
+            .AddScoped<QualificationService>()
+            .AddScoped<DeputyFinder>().AddScoped<LeaveImpactReader>().AddScoped<LeavePlanners>().AddScoped<LeaveService>()
+            .AddScoped<AffectedWorkReader>()
             .AddScoped<ScheduleReader>()
             .AddScoped<BookingService>()
             .AddScoped<SupportRequestService>()
@@ -314,6 +354,10 @@ public static class ModuleServices
             .AddScoped<BulkService>()
             .AddScoped<CommentService>()
             .AddScoped<NotificationService>()
+            .AddScoped<ConversationService>()
+            .AddScoped<MessageService>()
+            .AddScoped<PresenceReader>()
+            .AddSingleton<LiveMessages>()
             .AddScoped<TemplateService>()
             .AddScoped<TemplateRules>()
             .AddScoped<TemplateFilling>()
@@ -332,6 +376,12 @@ public static class ModuleServices
             .AddScoped<FieldRuleGate>()
             .AddScoped<FieldConditionService>()
             .AddScoped<InspectionPdfService>()
+            .AddScoped<ResultLinkService>()
+            .AddScoped<SharedResultService>()
+            .AddScoped<HoldRuleService>()
+            .AddScoped<HoldOpening>()
+            .AddScoped<QualityHoldReader>()
+            .AddScoped<QualityHoldService>()
             .AddScoped<PrintPictures>()
             .AddScoped<InspectionStops>()
             .AddScoped<InspectionProgramReader>()
@@ -370,6 +420,7 @@ public static class ModuleServices
             .AddScoped<InspectionFindings>()
             .AddScoped<MeasurementFindings>()
             .AddScoped<FindingReader>()
+            .AddScoped<InspectionResultReader>()
             .AddScoped<ComplianceRecorder>()
             .AddScoped<ComplianceDocumentReader>()
             .AddScoped<FindingWriter>()
@@ -392,6 +443,14 @@ public static class ModuleServices
             .AddScoped<LastControls>()
             .AddScoped<LastControlReader>()
             .AddScoped<LastControlService>()
+            .AddScoped<StockReader>()
+            .AddScoped<PartService>()
+            .AddScoped<WarehouseService>()
+            .AddScoped<StockLedger>()
+            .AddScoped<StockQueries>()
+            .AddScoped<StockService>()
+            .AddScoped<WorkPartService>()
+            .AddScoped<ProposalService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
@@ -399,6 +458,22 @@ public static class ModuleServices
             .AddScoped<AssetService>()
             .AddScoped<LabelService>()
             .AddScoped<FileService>()
+            .AddScoped<VendorService>()
+            .AddScoped<VendorPaperService>()
+            .AddScoped<VendorAccessService>()
+            .AddScoped<VendorJobService>()
+            .AddScoped<VendorPortalService>()
+            .AddScoped<VendorFigures>()
+            .AddScoped<IVendorSpending, PurchaseSpending>()
+            .AddScoped<PurchaseGate>()
+            .AddScoped<PurchaseQueueService>()
+            .AddScoped<PurchaseRequestService>()
+            .AddScoped<SupplierOfferService>()
+            .AddScoped<PurchaseOrderLines>()
+            .AddScoped<PurchaseOrderReader>()
+            .AddScoped<PurchaseOrderService>()
+            .AddScoped<PurchaseReceiptService>()
+            .AddScoped<PurchasePortalService>()
             .AddScoped<SettingsService>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
@@ -409,19 +484,22 @@ public static class ModuleServices
 
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
-        services.AddScoped<AssignmentRules>().AddScoped<WorkTimer>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
-            .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<ControlSweep>()
+        services.AddScoped<AssignmentRules>().AddScoped<CostRecorder>().AddScoped<WorkTimer>().AddScoped<SlaClock>()
+            .AddSingleton<DueSweep>().AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<ControlSweep>()
             .AddSingleton<CertificateSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
             .AddScoped<MeterSettlement>().AddSingleton<MeterSweep>()
-            .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
+            .AddScoped<PersonTimeReader>().AddScoped<PersonRulesReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
             .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>()
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
-            .AddSingleton<CleaningDelaySweep>().AddScoped<PatrolMisses>().AddSingleton<PatrolSweep>()
+            .AddSingleton<CleaningDelaySweep>()
+            .AddScoped<IOpenOrders, PurchaseOpenOrders>().AddScoped<StockLedger>().AddSingleton<StockSweep>()
+            .AddSingleton<VendorDocumentSweep>().AddSingleton<VendorContractSweep>()
+            .AddScoped<PatrolMisses>().AddSingleton<PatrolSweep>()
             .AddScoped<IncidentNotices>().AddSingleton<IncidentNoticeSweep>()
             .AddSingleton<VisitorSweep>().AddScoped<PermitGate>().AddSingleton<PermitSweep>()
-            .AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>();
+            .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)
@@ -435,6 +513,7 @@ public static class ModuleServices
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
     {
+        services.AddApprovedClient(LibreTranslateProvider.HttpClientName);
         return services
             .AddSingleton<OutboxProcessor>()
             .AddSingleton<SmtpMailSender>()
@@ -472,6 +551,20 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
             .AddScoped<IOutboxConsumer, ComplianceDocumentMaker>()
             .AddScoped<IOutboxConsumer, LastControlOpening>()
+            .AddScoped<IOutboxConsumer, RuleRunner>()
+            .AddScoped<RuleEngine>()
+            .AddSingleton<ITranslationProvider, LibreTranslateProvider>()
+            .AddSingleton<TranslationSecrets>()
+            .AddScoped<TranslationSources>()
+            .AddScoped<TranslationProtection>()
+            .AddScoped<IOutboxConsumer, TranslationDelivery>()
+            .AddScoped<SlaClock>()
+            .AddScoped<WorkTimer>()
+            .AddScoped<WorkOrderNumbers>()
+            .AddScoped<ScheduledWork>()
+            .AddScoped<PersonTimeReader>()
+            .AddScoped<BookingRules>()
+            .AddScoped<BookingKeeper>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();
     }
 

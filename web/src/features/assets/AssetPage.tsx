@@ -26,10 +26,13 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { AssetCompliance } from '../controls/AssetCompliance';
 import { PlaceCenter } from '../fieldRules/PlaceCenter';
 import { AssetMaintenance } from '../maintenance/AssetMaintenance';
+import { MeasurementsHere } from '../measurements/MeasurementsHere';
+import { partsOfAssetAddress } from '../parts/parts';
 import { downtimeAddress } from '../reliability/reliability';
 import { newRequestAddress } from '../requests/requests';
 import { newWorkOrderAddress } from '../workOrders/workOrders';
 import { AssetFiles } from './AssetFiles';
+import { AssetLife } from './AssetLife';
 import { AssetTable } from './AssetList';
 import { OperatingState } from './OperatingState';
 import { OperatingStatusForm } from './OperatingStatusForm';
@@ -42,7 +45,9 @@ import { useWriteValue } from './useWriteValue';
 
 type Value = components['schemas']['AssetAttributeItem'];
 
-const TABS = ['technical', 'service', 'parts', 'maintenance', 'compliance', 'files', 'history'] as const;
+const TABS = [
+  'technical', 'service', 'life', 'parts', 'maintenance', 'measurements', 'compliance', 'files', 'history',
+] as const;
 
 function Values({ values }: { values: Value[] }) {
   const write = useWriteValue();
@@ -166,6 +171,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
           {isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId) && (
             <Button label={t('workOrders.new')} href={newWorkOrderAddress(id)} />
           )}
+          {isAllowedIn(account, 'ViewStock', asset.facilityId) && <Link href={partsOfAssetAddress(id)}>{t('parts.ofAsset')}</Link>}
           <Link href="/assets">{t('assets.all')}</Link>
         </>
       )}
@@ -190,9 +196,13 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
       <VStack id={panelId} role="tabpanel" aria-label={t(`assets.${tab}`)}>
         {tab === 'technical' && <Technical asset={asset} canManage={canManage} />}
         {tab === 'service' && <Service asset={asset} />}
+        {tab === 'life' && <AssetLife asset={asset} />}
         {tab === 'parts' && <Parts asset={asset} canManage={canManage} />}
         {tab === 'maintenance' && (
           <AssetMaintenance id={id} isActive={isActive} canPlan={isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
+        )}
+        {tab === 'measurements' && (
+          <MeasurementsHere place={{ asset: id }} canAdd={isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
         )}
         {tab === 'compliance' && <AssetCompliance asset={asset} />}
         {tab === 'files' && <AssetFiles id={id} canManage={canManage} />}

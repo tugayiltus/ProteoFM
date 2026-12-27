@@ -19,16 +19,20 @@ using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
+using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.Data;
 
@@ -300,6 +304,8 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
             table.HasCheckConstraint(
                 "ck_files_owner",
                 "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL) "
+                + "AND (purpose = 'Part') = (part_id IS NOT NULL) "
+                + "AND (purpose = 'Message') = (message_id IS NOT NULL) "
                 + "AND num_nonnulls(location_id, owner_facility_id) = CASE purpose WHEN 'Location' THEN 1 ELSE 0 END");
             table.HasCheckConstraint("ck_files_scan", "(scan_state IN ('Clean', 'Uncheckable')) = (action_due_at IS NULL)");
             table.HasCheckConstraint(
@@ -319,10 +325,15 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
         builder.Property(row => row.Name).HasMaxLength(Lengths.FileName);
         builder.Property(row => row.ContentType).HasMaxLength(Lengths.Code);
         builder.HasIndex(row => new { row.TenantId, row.AssetId, row.CreatedAt });
+        builder.HasIndex(row => new { row.TenantId, row.PartId, row.CreatedAt });
         builder.HasIndex(row => new { row.TenantId, row.LocationId, row.CreatedAt });
         builder.HasIndex(row => new { row.TenantId, row.OwnerFacilityId, row.CreatedAt });
         builder.HasIndex(row => row.TenantId).IsUnique().HasFilter("purpose = 'Logo'");
-        builder.HasIndex(row => new { row.TenantId, row.CreatedBy }).HasFilter("purpose = 'Answer'");
+        builder.HasIndex(row => new { row.TenantId, row.CreatedBy }).HasFilter("purpose IN ('Answer', 'MessageDraft')");
+        builder.HasIndex(row => new { row.TenantId, row.MessageId }).HasFilter("message_id IS NOT NULL");
+        builder.HasOne<ConversationMessage>().WithMany().HasForeignKey(row => new { row.TenantId, row.MessageId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
@@ -331,6 +342,9 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.LocationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Part>().WithMany().HasForeignKey(row => new { row.TenantId, row.PartId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.OwnerFacilityId })
@@ -443,6 +457,8 @@ internal sealed class MembershipConfiguration : IEntityTypeConfiguration<Members
         builder.HasIndex(row => row.UserId);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Vendor>().WithMany().HasForeignKey(row => new { row.TenantId, row.VendorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -505,6 +521,8 @@ internal sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitat
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.InvitedByMembershipId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Vendor>().WithMany().HasForeignKey(row => new { row.TenantId, row.VendorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -1296,20 +1314,28 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
     {
         builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
             "ck_notifications_subject",
-            "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id, patrol_round_id, "
-            + "incident_id, environment_obligation_id) = 1 "
+            "num_nonnulls(work_order_id, file_id, finding_id, leave_request_id, round_id, control_plan_id, certificate_id, "
+            + "proposal_id, vendor_id, conversation_id, patrol_round_id, incident_id, "
+            + "environment_obligation_id) = 1 "
             + "AND (kind LIKE 'Environment%') = (environment_obligation_id IS NOT NULL) "
             + "AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
             + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) "
+            + "AND (kind LIKE 'Leave%') = (leave_request_id IS NOT NULL) "
             + "AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) "
+            + "AND (kind LIKE 'Message%') = (conversation_id IS NOT NULL) "
             + "AND (kind LIKE 'Patrol%') = (patrol_round_id IS NOT NULL) "
             + "AND (kind LIKE 'Incident%') = (incident_id IS NOT NULL) "
             + "AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) "
-            + "AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)"));
+            + "AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL) "
+            + "AND (kind = 'StockLow') = (proposal_id IS NOT NULL) "
+            + "AND (kind IN ('VendorDocumentEnding', 'VendorContractEnding')) = (vendor_id IS NOT NULL)"));
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.EventKey).HasMaxLength(Lengths.Key);
         builder.HasIndex(row => new { row.TenantId, row.EventKey, row.UserId }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.UserId, row.CreatedAt });
+        builder.HasOne<Conversation>().WithMany().HasForeignKey(row => new { row.TenantId, row.ConversationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
@@ -1317,6 +1343,10 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
         builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FindingId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<LeaveRequest>().WithMany().HasForeignKey(row => new { row.TenantId, row.LeaveRequestId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            // Whoever clears the data of a person cannot reach the notifications of other people.
+            .IsRequired(false).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<CleaningRound>().WithMany().HasForeignKey(row => new { row.TenantId, row.RoundId })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<PatrolRound>().WithMany().HasForeignKey(row => new { row.TenantId, row.PatrolRoundId })
@@ -1330,6 +1360,11 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
         builder.HasOne<Certificate>().WithMany().HasForeignKey(row => new { row.TenantId, row.CertificateId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<StockProposal>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProposalId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Vendor>().WithMany().HasForeignKey(row => new { row.TenantId, row.VendorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<EnvironmentObligation>().WithMany()
             .HasForeignKey(row => new { row.TenantId, row.EnvironmentObligationId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
@@ -1343,6 +1378,16 @@ internal sealed class NotificationPreferenceConfiguration : IEntityTypeConfigura
     {
         builder.ToTable("notification_preferences", Schemas.Organization);
         builder.HasKey(row => new { row.TenantId, row.UserId });
+        builder.Property(row => row.Stock).HasDefaultValue(true);
+
+        // Everything is on until the person changes it, also in the rows from before these choices.
+        builder.Property(row => row.Messages).HasConversion<string>().HasMaxLength(Lengths.Code)
+            .HasDefaultValue(MessageChoice.All);
+        builder.Property(row => row.EmailComments).HasDefaultValue(true);
+        builder.Property(row => row.EmailMentions).HasDefaultValue(true);
+        builder.Property(row => row.EmailOverdue).HasDefaultValue(true);
+        builder.Property(row => row.EmailStatus).HasDefaultValue(true);
+        builder.Property(row => row.EmailMessages).HasDefaultValue(true);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }

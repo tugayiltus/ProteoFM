@@ -46,6 +46,22 @@ public sealed class PermitGate(
         }
     }
 
+    /// <summary>
+    /// Refuses the begin of a job of a vendor whose work needs a permit. Nobody from outside is in the crew of a permit, so
+    /// also a started one does not cover them. The database answers only yes or no, because it hides every permit from vendors.
+    /// </summary>
+    internal async Task RequireForVendorAsync(Guid workOrderId, CancellationToken cancellationToken)
+    {
+        if (await NeedsPermitAsync(workOrderId, cancellationToken))
+        {
+            throw PermitRefusals.NotForVendor();
+        }
+    }
+
+    internal Task<bool> NeedsPermitAsync(Guid workOrderId, CancellationToken cancellationToken) =>
+        context.Database.SqlQuery<bool>($"""SELECT org.needs_work_permit({workOrderId}) AS "Value" """)
+            .SingleAsync(cancellationToken);
+
     internal async Task<bool> HasGapAsync(WorkOrder work, Guid? userId, CancellationToken cancellationToken)
     {
         var worker = await WorkerOfAsync(work, userId, cancellationToken);

@@ -1,7 +1,7 @@
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
-import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { VStack } from '@astryxdesign/core/Stack';
 import { useTranslation } from 'react-i18next';
+import { EditorNumberInput } from '../../shell/EditorNumberInput';
 import { canFail, canWeigh, isOfType, LARGEST_WEIGHT, type Field } from './definition';
 
 /** What a field means in an inspection. A mark that no longer fits stays in sight, so that it can be taken away. */
@@ -20,7 +20,7 @@ export function InspectionMarks({ field, onChange }: { field: Field; onChange: (
         />
       )}
       {(canWeigh(field) || field.weight != null) && (
-        <NumberInput
+        <EditorNumberInput
           label={t('procedures.marks.weight')}
           description={t('procedures.marks.weightHelp')}
           value={field.weight}

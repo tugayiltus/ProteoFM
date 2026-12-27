@@ -104,10 +104,10 @@ export default function ReadyFormPage() {
             <PhoneForm
               key={`${form.code} ${form.version} ${round}`}
               tried={{ readyForm: form.code, version: form.version }}
-              title={form.title}
+              title={{ text: form.title, lang: data.language }}
               definition={data.definition}
               files={[]}
-              language={data.language}
+              read={(_partId, _name, text) => ({ text, lang: data.language })}
               onRestart={() => setRound((last) => last + 1)}
             />
           </VStack>

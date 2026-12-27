@@ -88,11 +88,12 @@ public sealed class TrialService(
     /// <summary>False when the trial is over and the operator chose that people then only read.</summary>
     public async Task<bool> MayWriteAsync(ActiveSession active, CancellationToken cancellationToken) =>
         options.Value is not { Enabled: true, AtEnd: TrialEnd.ReadOnly }
-        || await access.ExecuteForMemberAsync(
-            active, (_, token) => gate.MayWriteAsync(token), cancellationToken);
+        || await (active.VendorId is null
+            ? access.ExecuteForMemberAsync(active, (_, token) => gate.MayWriteAsync(token), cancellationToken)
+            : access.ExecuteForVendorAsync(active, (_, token) => gate.MayWriteAsync(token), cancellationToken));
 
     private async Task<Entitlement> DescribeAsync(
-        IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, CancellationToken cancellationToken)
     {
         var period = await FindAsync(cancellationToken);
         var state = StateOf(period);

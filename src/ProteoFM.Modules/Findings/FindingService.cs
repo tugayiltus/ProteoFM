@@ -18,8 +18,6 @@ public sealed class FindingService(
     FindingReader reader, FindingWriter writer, WorkOrderReader workOrders, CorrectiveWork correctiveWork,
     FindingNotifier notifier, LastControls lastControls, TimeProvider clock)
 {
-    private static readonly List<Role> Viewers = AccessRules.RolesWith(Permission.ViewWorkOrders);
-
     public Task<FindingDetails> CreateAsync(
         ActiveSession active, NewFinding request, WriteKey? key, string collection, CancellationToken cancellationToken)
     {
@@ -94,9 +92,10 @@ public sealed class FindingService(
                 throw FieldChecks.NotSupported("dueAt");
             }
 
+            var viewers = context.HoldersOf(Permission.ViewWorkOrders);
             if (!await context.Memberships.AnyAsync(
-                member => member.Id == assignment.ResponsibleId && member.IsActive && context.RoleAssignments.Any(grant =>
-                    grant.MembershipId == member.Id && Viewers.Contains(grant.Role)
+                member => member.Id == assignment.ResponsibleId && member.IsActive && viewers.Any(grant =>
+                    grant.MembershipId == member.Id
                     && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)),
                 token))
             {
@@ -182,7 +181,7 @@ public sealed class FindingService(
         }, cancellationToken, token => context.HoldCleaningProgramAsync(id, token));
     }
 
-    internal static void RequirePlanner(Finding row, IReadOnlyCollection<Grant> grants)
+    internal static void RequirePlanner(Finding row, IReadOnlyCollection<AccessGrant> grants)
     {
         if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId))
         {
@@ -234,7 +233,7 @@ public sealed class FindingService(
 
     /// <summary>The finding keeps the place and the asset of this moment, also when they change later.</summary>
     private async Task<Target> FindTargetAsync(
-        NewFinding request, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        NewFinding request, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         if (request.WorkOrderId is { } workId)
         {

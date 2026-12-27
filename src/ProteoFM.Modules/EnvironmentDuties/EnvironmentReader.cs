@@ -75,7 +75,7 @@ public sealed class EnvironmentReader(
     /// All obligations of the sites that a person plans for, and elsewhere those that the person or a team of the person
     /// sees to.
     /// </summary>
-    internal IQueryable<EnvironmentObligation> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    internal IQueryable<EnvironmentObligation> Visible(IReadOnlyCollection<AccessGrant> grants, Guid userId)
     {
         var seen = InspectionSight.Of(grants);
         var mine = context.MembershipsOf(userId);
@@ -86,7 +86,7 @@ public sealed class EnvironmentReader(
     }
 
     internal async Task<EnvironmentObligation> FindAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
         await Visible(grants, userId).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
         ?? throw EnvironmentRefusals.NotFound();
 
@@ -103,7 +103,7 @@ public sealed class EnvironmentReader(
 
     /// <summary>Whether the file belongs to a document of an obligation that the person sees.</summary>
     internal Task<bool> HasFileAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid fileId, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid fileId, CancellationToken cancellationToken)
     {
         var seen = Visible(grants, userId);
         return context.EnvironmentDocuments.AnyAsync(
@@ -112,7 +112,7 @@ public sealed class EnvironmentReader(
 
     /// <summary>The person who sees to the obligation, or somebody of the team, and only a technician of the site.</summary>
     internal async Task<bool> IsRecordedByAsync(
-        EnvironmentObligation row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        EnvironmentObligation row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         AssignmentRules.IsTechnician(grants, row.FacilityId)
         && await context.MembershipsOf(userId).AnyAsync(
             id => id == row.ResponsibleId || context.TeamMembers.Any(
@@ -120,7 +120,7 @@ public sealed class EnvironmentReader(
             cancellationToken);
 
     internal async Task<EnvironmentObligationDetails> DescribeAsync(
-        EnvironmentObligation row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        EnvironmentObligation row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var item = (await DescribeAsync([row], cancellationToken))[0];
         var thresholds = await context.EnvironmentThresholds.AsNoTracking().Where(limit => limit.ObligationId == row.Id)
@@ -241,7 +241,7 @@ public sealed class EnvironmentReader(
 
     /// <summary>The latest first. A case that the person may not see stands there without a way to it.</summary>
     private async Task<IReadOnlyList<EnvironmentBreachItem>> ReadBreachesAsync(
-        Guid obligationId, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        Guid obligationId, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var seen = findings.Visible(grants, userId);
         return await context.EnvironmentBreaches.Where(row => row.ObligationId == obligationId)

@@ -167,7 +167,7 @@ public sealed class InspectionService(
     }
 
     private async Task<Inspection> ForWorkAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid workId, CancellationToken cancellationToken)
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid workId, CancellationToken cancellationToken)
     {
         await context.LockWorkOrderAsync(workId, cancellationToken);
         var work = await workOrders.FindAsync(grants, active.UserId, workId, cancellationToken);
@@ -210,7 +210,7 @@ public sealed class InspectionService(
     }
 
     private async Task<Inspection> AloneAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, NewInspection request, CancellationToken cancellationToken)
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, NewInspection request, CancellationToken cancellationToken)
     {
         var facilityId = request.FacilityId!.Value;
         Guid? ownId = AssignmentRules.IsTechnician(grants, facilityId)
@@ -251,7 +251,7 @@ public sealed class InspectionService(
 
     private Task<InspectionDetails> ChangeAsync(
         ActiveSession active, Guid id, int version, WriteKey? key, string location,
-        Func<Inspection, IReadOnlyCollection<Grant>, CancellationToken, Task> change, CancellationToken cancellationToken)
+        Func<Inspection, IReadOnlyCollection<AccessGrant>, CancellationToken, Task> change, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         return access.ExecuteForMemberAsync(active, async (_, token) =>

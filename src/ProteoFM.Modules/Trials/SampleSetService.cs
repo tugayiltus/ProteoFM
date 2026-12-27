@@ -305,6 +305,9 @@ public sealed class SampleSetService(
         switch (item.Kind)
         {
             case SampleKind.WorkOrder:
+                await context.Translations.Where(row => row.SourceId == item.Id
+                        || context.Comments.Any(comment => comment.WorkOrderId == item.Id && comment.Id == row.SourceId))
+                    .ExecuteDeleteAsync(cancellationToken);
                 await context.Escalations.Where(row => row.WorkOrderId == item.Id).ExecuteDeleteAsync(cancellationToken);
                 await context.SlaPeriods.Where(row => row.WorkOrderId == item.Id).ExecuteDeleteAsync(cancellationToken);
                 await context.TimeEntries.Where(row => row.WorkOrderId == item.Id).ExecuteDeleteAsync(cancellationToken);

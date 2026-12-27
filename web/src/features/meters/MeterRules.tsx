@@ -9,6 +9,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
+import { useStatusName } from '../workOrders/useStatusName';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { RuleDialog } from './RuleDialog';
 import type { MeterDetails, MeterRule, MeterWork } from './meters';
@@ -16,11 +17,11 @@ import { useAmounts } from './useAmounts';
 
 /** A work order that can be opened. */
 export function WorkLink({ work: { id, number, status } }: { work: MeterWork }) {
-  const { t } = useTranslation();
+  const statusName = useStatusName();
   return (
     <HStack gap={1} wrap="wrap">
       <Link href={workOrderAddress(id)}>{number}</Link>
-      <Text color="secondary">{t(`workStatus.${status}`)}</Text>
+      <Text color="secondary">{statusName(status)}</Text>
     </HStack>
   );
 }

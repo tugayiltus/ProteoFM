@@ -165,6 +165,7 @@ echo "# A person in a browser"
 check "mail, password, profile" browser_tests journey chromium webkit
 check "the largest draft of a procedure" browser_tests limits chromium
 check "a request becomes work" browser_tests work chromium webkit
+check "two people exchange messages" browser_tests messages chromium webkit
 # The tests before have used up the attempts to sign in of this minute, and six more people join now.
 sleep 60
 check "work is done, reviewed and opened again" browser_tests field chromium webkit
@@ -173,6 +174,9 @@ check "opening work again leaves its first period of the target as it was" equal
    join platform.tenants on tenants.id = tenant_id
    where slug in ('chromium', 'webkit') and not first.is_reopened and second.is_reopened
    and first.responded_at is not null and first.ended_at <= second.started_at and second.ended_at is null")"
+# Four people join for each browser, and nobody may join with the attempts that the tests before have used up.
+sleep 60
+check "a day of plan, request, inspection and cleaning ends with nothing open" browser_tests day chromium webkit
 check "every event is delivered" eventually 0 database \
   'select count(*) from platform.outbox where processed_at is null'
 

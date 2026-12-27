@@ -1,5 +1,6 @@
 import { matchPath } from 'react-router';
 import { isAllowedSomewhere, type Account, type Permission } from '../api/session';
+import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { navigationFor } from './navigation';
 
 /** Every right. A new one that is missing here fails the type check. */
@@ -7,6 +8,9 @@ const EVERY_RIGHT = {
   ManageMembers: true, ManageOrgSettings: true, ViewMembers: true, AssignRoles: true, ViewTeams: true, ManageTeams: true, ManageCategories: true,
   ImportData: true, ViewLocations: true, ManageLocations: true, ViewAssets: true, ManageAssets: true, ManageLabels: true, ViewAssetNames: true,
   CreateRequests: true, ViewWorkOrders: true, ManageWorkOrders: true, ManageSla: true, ViewReports: true, ManagePersonalData: true,
+  DecideQualityHolds: true, ViewStock: true, ViewStockCosts: true, ReceiveStock: true, IssueStock: true, TransferStock: true, CountStock: true,
+  ManageParts: true, ViewVendors: true, ManageVendors: true,
+  RequestPurchases: true, ApprovePurchases: true, ManagePurchases: true, ManageCosts: true,
   HandleIncidents: true, ManageVisitors: true, RequestWorkPermits: true, ApproveWorkPermits: true, StartWorkPermits: true, ApproveEnvironmentLimits: true,
 } as const satisfies Record<Permission, true>;
 
@@ -14,6 +18,7 @@ const EVERY_RIGHT = {
 const READ_BY_LINK: Readonly<Record<string, Permission>> = {
   '/admin/categories': 'ViewAssets',
   '/admin/request-catalog': 'ViewLocations',
+  [PROGRAMS_ADDRESS]: 'ViewWorkOrders',
 };
 
 const addressesOf = (account: Account) => navigationFor(account).flatMap(({ items }) => items.map(({ href }) => href));

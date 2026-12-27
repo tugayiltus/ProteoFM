@@ -25,7 +25,7 @@ public sealed class ComplianceRecorder(
     /// <summary>For an inspection that was handed in. The hand-in has to be stored, because the record reads it.</summary>
     /// <param name="details">The inspection after its hand-in.</param>
     internal async Task RecordAsync(
-        Inspection row, InspectionDetails details, IReadOnlyCollection<Grant> grants, Guid userId,
+        Inspection row, InspectionDetails details, IReadOnlyCollection<AccessGrant> grants, Guid userId,
         CancellationToken cancellationToken)
     {
         var form = await ReadFormAsync(row, details, cancellationToken);
@@ -37,7 +37,7 @@ public sealed class ComplianceRecorder(
 
     /// <summary>For work that was closed. Work that is no maintenance gets no record.</summary>
     internal async Task RecordAsync(
-        WorkOrder row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        WorkOrder row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         if (!await IsMaintenanceAsync(row, cancellationToken))
         {
@@ -91,7 +91,7 @@ public sealed class ComplianceRecorder(
     }
 
     private async Task<IReadOnlyList<FindingDetails>> DescribeAsync(
-        IQueryable<Finding> found, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        IQueryable<Finding> found, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var rows = await found.AsNoTracking().OrderBy(row => row.Id).ToListAsync(cancellationToken);
         var described = new List<FindingDetails>();

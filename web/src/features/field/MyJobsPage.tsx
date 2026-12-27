@@ -6,7 +6,7 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { CalendarIcon, ChatBubbleLeftEllipsisIcon, QrCodeIcon } from '@heroicons/react/24/outline';
+import { CalendarIcon, ChatBubbleLeftEllipsisIcon, ChatBubbleLeftRightIcon, QrCodeIcon } from '@heroicons/react/24/outline';
 import { useTranslation } from 'react-i18next';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -16,11 +16,14 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetEntry, placeName } from '../assets/assets';
 import { SCAN_ADDRESS } from '../labels/labels';
+import { MESSAGES_ADDRESS } from '../messages/messages';
 import { myJobAddress, useMyJobs } from '../workOrders/fulfilment';
+import { useStatusName } from '../workOrders/useStatusName';
 import { STATUS_COLORS, type WorkOrderItem } from '../workOrders/workOrders';
 
 function Job({ job }: { job: WorkOrderItem & { isOverdue: boolean } }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { dateTimeIn } = useDates();
   const { id, number, title, status, priority, place, asset, dueAt, timeZone, isOverdue, isSample } = job;
   return (
@@ -30,7 +33,7 @@ function Job({ job }: { job: WorkOrderItem & { isOverdue: boolean } }) {
       description={(
         <VStack gap={1}>
           <HStack gap={2} wrap="wrap" vAlign="center">
-            <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
+            <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
             {isSample && <SampleMark />}
             <Text color="secondary">{`${t('requestCategories.priority')}: ${t(`priority.${priority}`)}`}</Text>
             <Text color="secondary">{number}</Text>
@@ -44,10 +47,11 @@ function Job({ job }: { job: WorkOrderItem & { isOverdue: boolean } }) {
   );
 }
 
-/** What a technician starts from here, by the entry of the menu that it needs. Messages get their entry with their page. */
+/** What a technician starts from here, by the entry of the menu that it needs. */
 const QUICK = [
   { needs: SCAN_ADDRESS, href: SCAN_ADDRESS, text: 'scan', icon: QrCodeIcon },
   { needs: '/portal/requests', href: '/portal/requests/new', text: 'request', icon: ChatBubbleLeftEllipsisIcon },
+  { needs: MESSAGES_ADDRESS, href: MESSAGES_ADDRESS, text: 'messages', icon: ChatBubbleLeftRightIcon },
   { needs: '/work-schedule', href: '/work-schedule', text: 'schedule', icon: CalendarIcon },
 ] as const;
 

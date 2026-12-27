@@ -77,6 +77,7 @@ public sealed class JoinLinkService(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
+            await access.RequireHeldAsync(active, [grant], token);
             if (!await context.HaveActiveFacilitiesAsync([grant], token))
             {
                 throw FieldChecks.NotSupported("facilityId");

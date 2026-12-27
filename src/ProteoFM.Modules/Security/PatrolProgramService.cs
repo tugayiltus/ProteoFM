@@ -47,7 +47,7 @@ public sealed class PatrolProgramService(
     }
 
     private async Task<PatrolProgramDetails> DescribeAsync(
-        IReadOnlyCollection<Grant> grants, InspectionProgramDetails program, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, InspectionProgramDetails program, CancellationToken cancellationToken)
     {
         var row = await context.PatrolPrograms.AsNoTracking()
             .SingleOrDefaultAsync(entry => entry.ProgramId == program.Id, cancellationToken)

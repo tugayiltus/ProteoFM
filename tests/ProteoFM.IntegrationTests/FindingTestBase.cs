@@ -179,6 +179,13 @@ public abstract class FindingTestBase(DatabaseFixture database) : InspectionTest
         return StateOf(answer.Body);
     }
 
+    /// <summary>What is wrong with a field of a body.</summary>
+    protected static string? CodeOf(Answer answer, string field)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        return answer.Body.GetProperty("errors").GetProperty(field)[0].GetString();
+    }
+
     protected static string? StateOf(JsonElement finding) => TextOf(finding.GetProperty("item"), "state");
 
     protected Task<JsonElement> ReadFindingAsync(Guid id) => Admin.ReadAsync($"{Findings}/{id}");

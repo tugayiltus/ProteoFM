@@ -92,7 +92,7 @@ public sealed class FieldDayReader(
 
     /// <summary>The latest position of each person in the period, from visible work of the site only.</summary>
     internal async Task<Dictionary<Guid, LastPosition>> PositionsAsync(
-        List<Guid> membershipIds, Guid facilityId, IReadOnlyCollection<Grant> grants, Guid userId,
+        List<Guid> membershipIds, Guid facilityId, IReadOnlyCollection<AccessGrant> grants, Guid userId,
         DateTimeOffset begin, DateTimeOffset end, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var seen = works.Visible(grants, userId).Where(row => row.FacilityId == facilityId);
@@ -117,7 +117,7 @@ public sealed class FieldDayReader(
     }
 
     private async Task<Dictionary<Guid, RunningWork>> RunningAsync(
-        List<Guid> membershipIds, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        List<Guid> membershipIds, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var running = await context.TimeEntries.AsNoTracking().Where(row => row.EndedAt == null)
             .Join(context.Memberships.Where(row => membershipIds.Contains(row.Id)), entry => entry.UserId,

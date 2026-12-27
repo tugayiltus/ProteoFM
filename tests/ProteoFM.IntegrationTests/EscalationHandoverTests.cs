@@ -1,7 +1,9 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -41,6 +43,32 @@ public sealed class EscalationHandoverTests(DatabaseFixture database) : SlaTestB
             "SELECT count(*) FROM org.time_entries WHERE work_order_id = $1 AND ended_at IS NULL", id));
     }
 
+    /// <summary>The worker ends the time of the earlier person, and that time is a cost like any other.</summary>
+    [Fact]
+    public async Task TheTimeUpToTheHandoverIsACost()
+    {
+        await PublishAsync();
+        var rate = await Admin.PostAsync("cost-rates", new
+        {
+            hourlyRate = 300,
+            currency = "TRY",
+            startsOn = "2020-01-01",
+            facilityId = Organization.FacilityId,
+        });
+        Assert.Equal(HttpStatusCode.Created, rate.Status);
+        var team = await CreateTeamAsync();
+        await PromiseAsync(new { teamId = team });
+        var id = await CreateAsync(Member);
+        await MoveAsync(Technician, id, "start", version => new { version });
+
+        // The target is four hours, and the only level comes after two of them.
+        await AtAsync(Now.AddMinutes(140));
+
+        Assert.Equal((team, null), await HolderAsync(id));
+        Assert.Equal(700m, await Organization.ExecuteAsync(
+            "SELECT amount FROM org.cost_entries WHERE work_order_id = $1", id));
+    }
+
     [Fact]
     public async Task APersonGetsTheWorkAndHearsOfIt()
     {
@@ -52,6 +80,12 @@ public sealed class EscalationHandoverTests(DatabaseFixture database) : SlaTestB
         await AtAsync(Now.AddMinutes(121));
 
         Assert.Equal((null, second), await HolderAsync(id));
+        await SweepAsync(async worker =>
+        {
+            while (await worker.GetRequiredService<OutboxProcessor>().ProcessBatchAsync(Token) > 0)
+            {
+            }
+        });
         Assert.Equal(1L, await Organization.ExecuteAsync(
             """
             SELECT count(*) FROM org.notifications AS notices JOIN identity.memberships AS members
@@ -140,9 +174,9 @@ public sealed class EscalationHandoverTests(DatabaseFixture database) : SlaTestB
         var unknown = await Admin.PostAsync(Rules, RuleSet(new { teamId = Guid.NewGuid() }));
         Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), Of(unknown));
         var both = await Admin.PostAsync(Rules, RuleSet(new { teamId = await CreateTeamAsync(), assigneeId = Member }));
-        Assert.Equal(HttpStatusCode.BadRequest, both.Status);
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), Of(both));
         var none = await Admin.PostAsync(Rules, RuleSet(new { }));
-        Assert.Equal(HttpStatusCode.BadRequest, none.Status);
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), Of(none));
     }
 
     /// <summary>One level for each target, after two hours, four hours and so on.</summary>

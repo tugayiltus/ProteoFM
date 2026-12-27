@@ -13,7 +13,7 @@ public sealed class FindingWriter(
     /// <param name="version">Null for a step that gives the same result to everybody, whoever comes first.</param>
     internal Task<FindingDetails> ChangeAsync(
         ActiveSession active, Guid id, int? version, WriteKey? key, string location,
-        Func<Finding, IReadOnlyCollection<Grant>, CancellationToken, Task> change, CancellationToken cancellationToken,
+        Func<Finding, IReadOnlyCollection<AccessGrant>, CancellationToken, Task> change, CancellationToken cancellationToken,
         Func<CancellationToken, Task>? hold = null)
     {
         ArgumentNullException.ThrowIfNull(active);

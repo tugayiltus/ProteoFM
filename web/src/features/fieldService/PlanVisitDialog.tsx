@@ -38,7 +38,7 @@ function Candidates({ workOrderId, timeZone, onChoose }: { workOrderId: string; 
       {data && data.length > 0 && (
         <List hasDividers aria-label={t('fieldService.candidates')}>
           {data.map((candidate) => {
-            const { membershipId, name, earliestStart, bookedMinutes, distanceKilometers, positionAgeMinutes } = candidate;
+            const { membershipId, name, earliestStart, bookedMinutes, distanceKilometers, positionAgeMinutes, positionSource, positionAt } = candidate;
             return (
               <ListItem
                 key={membershipId}
@@ -52,6 +52,11 @@ function Candidates({ workOrderId, timeZone, onChoose }: { workOrderId: string; 
                         ? t('fieldService.noDistance')
                         : t('fieldService.distance', { distance: kilometers(distanceKilometers), age: span(positionAgeMinutes) })}
                     </Text>
+                    {positionSource && positionAt && positionAgeMinutes !== null && (
+                      <Text color="secondary">
+                        {t(`fieldService.lastPosition.${positionSource}`, { time: dateTimeIn(timeZone, positionAt), age: span(positionAgeMinutes) })}
+                      </Text>
+                    )}
                   </VStack>
                 )}
                 endContent={<Button label={t('fieldService.choose', { name })} onClick={() => onChoose(candidate)} />}
@@ -60,6 +65,7 @@ function Candidates({ workOrderId, timeZone, onChoose }: { workOrderId: string; 
           })}
         </List>
       )}
+      <Text color="secondary">{t('fieldService.notOffered')}</Text>
     </VStack>
   );
 }

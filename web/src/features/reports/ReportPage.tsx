@@ -12,6 +12,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
 import { useAllTeams } from '../teams/teams';
 import { PRIORITIES, typeName, useAllWorkTypes } from '../workCatalog/workCatalog';
+import { useStatusName } from '../workOrders/useStatusName';
 import { MEASURES, WORK_STATUSES } from '../workOrders/workOrders';
 import { PeriodFilter } from './PeriodFilter';
 import { ReportFigures } from './ReportFigures';
@@ -27,6 +28,7 @@ const REPORT_RIGHTS = ['ViewReports'] as const;
 /** Counts, groups and lists the work that matches the filters, and gives the same as a file. */
 export default function ReportPage() {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const account = useSignedIn();
   const address = useAddressFilter();
   const filter = {
@@ -95,7 +97,7 @@ export default function ReportPage() {
               label={t('requests.status')}
               value={filter.status}
               placeholder={t('workOrders.anyStatus')}
-              options={REPORT_STATUSES.map((value) => ({ value, label: t(`workStatus.${value}`) }))}
+              options={REPORT_STATUSES.map((value) => ({ value, label: statusName(value) }))}
               onChange={(value) => address.change('status', value)}
               hasClear
             />

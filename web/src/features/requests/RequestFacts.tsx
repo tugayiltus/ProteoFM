@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { assetEntry, placeName } from '../assets/assets';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
+import { TranslatedText } from '../translations/TranslatedText';
+import { useStatusName } from '../workOrders/useStatusName';
 import { useWorkOrder } from '../workOrders/workOrders';
 import { ApprovalSteps } from './ApprovalSteps';
 import { Photos } from './Photos';
@@ -28,9 +30,12 @@ function SentForm({ id }: { id: string }) {
 /** Everything about a request that a decision needs. */
 export function RequestFacts({ item }: { item: ApprovalItem }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   return (
     <>
-      <Text>{item.description}</Text>
+      <TranslatedText
+        kind="Work" shown="description" source={{ id: item.id, texts: { title: item.title, description: item.description } }}
+      />
       <MetadataList>
         <MetadataListItem label={t('requests.place')}>{placeName(item.place)}</MetadataListItem>
         {item.asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, item.asset).label}</MetadataListItem>}
@@ -53,7 +58,7 @@ export function RequestFacts({ item }: { item: ApprovalItem }) {
       {item.similar.length > 0 && (
         <List header={<Text weight="semibold">{t('approvals.similar')}</Text>} aria-label={t('approvals.similar')} density="compact">
           {item.similar.map(({ id, number, title, status }) => (
-            <ListItem key={id} label={title} description={`${number} · ${t(`workStatus.${status}`)}`} />
+            <ListItem key={id} label={title} description={`${number} · ${statusName(status)}`} />
           ))}
         </List>
       )}

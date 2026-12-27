@@ -60,8 +60,18 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0054](0054-work-type-limits-labels-and-counts.md) | Limits by work type, the labels of work and how groups are counted | accepted | 2026-12-26 |
 | [0055](0055-controls-certificates-calibrations-and-the-last-control.md) | A control runs beside maintenance, and only a new control changes a failed one | accepted | 2026-12-26 |
 | [0056](0056-a-visit-stands-beside-the-work-and-keeps-one-position-per-action.md) | A visit stands beside the work and keeps one position per action | accepted | 2026-12-27 |
+| [0057](0057-a-measurement-is-a-gauge-with-limits-and-one-open-alarm.md) | A measurement is a gauge with limits and at most one open alarm | accepted | 2026-12-27 |
 | [0058](0058-a-measurement-outside-its-limits-becomes-a-finding.md) | A measurement outside its limits becomes a finding | accepted | 2026-12-27 |
+| [0059](0059-ledger-of-stock.md) | Ledger of stock | accepted | 2026-12-27 |
+| [0060](0060-a-result-shows-three-values-and-a-held-batch-waits-for-a-decision.md) | A result shows three separate values, and a held batch waits for a decision of its own | accepted | 2026-12-27 |
+| [0061](0061-zones-and-valid-qualifications-limit-candidates-and-leave-moves-no-work.md) | Zones and valid qualifications limit the candidates, and leave moves no work | accepted | 2026-12-27 |
+| [0062](0062-messages-are-numbered-and-the-live-way-carries-only-signals.md) | Messages are numbered, and the live way carries only signals | accepted | 2026-12-27 |
+| [0063](0063-people-of-a-vendor-are-members-with-a-limit.md) | People of a vendor are members with a limit | accepted | 2026-12-27 |
 | [0064](0064-one-count-for-the-operation-board-and-requests-that-change-nothing.md) | One count for the operation board, and requests for support that change nothing | accepted | 2026-12-27 |
+| [0065](0065-own-roles-names-of-states-and-rules-with-versions.md) | Own roles, names of states, and rules with versions | accepted | 2026-12-27 |
 | [0066](0066-physical-security-with-a-permission-of-its-own.md) | Physical security with a permission of its own | accepted | 2026-12-27 |
+| [0067](0067-versions-of-an-order-and-one-booking.md) | Versions of an order and one booking for each receipt | accepted | 2026-12-27 |
+| [0068](0068-cost-is-counted-once-and-an-asset-moves-by-two-yes.md) | Cost is counted once and an asset moves when both sites accept | accepted | 2026-12-27 |
 | [0069](0069-dangerous-work-begins-only-under-a-started-permit.md) | Dangerous work begins only under a started permit | accepted | 2026-12-27 |
+| [0070](0070-translations-are-a-cache-beside-the-source.md) | Translations are a cache beside the source, and critical texts need a person | accepted | 2026-12-27 |
 | [0071](0071-environment-limits-belong-to-the-organization.md) | The limits of the environment belong to the organization, and a missing value is never within | accepted | 2026-12-27 |

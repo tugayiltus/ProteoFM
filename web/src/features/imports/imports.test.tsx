@@ -126,6 +126,12 @@ test('a file is checked, then imported with a key, and the result leads to the r
   expect(screen.queryByRole('button', { name: 'Check the file' })).not.toBeInTheDocument();
 });
 
+test('an imported price list leads to the offers', async () => {
+  const app = await openPreview(server({ [APPLY]: () => created({ ...APPLIED, kind: 'Offers' }) }));
+  await apply(app.user);
+  expect(await screen.findByRole('link', { name: 'Show the offers' })).toHaveAttribute('href', '/purchasing/offers');
+});
+
 test('the template can be stored, and its fields are the choices of a column', async () => {
   const names = catchDownloads();
   const app = await openApp('/admin/imports', server());

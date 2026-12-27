@@ -10,6 +10,7 @@ import { FORM, LEAKS, procedureServer, PROCEDURES, PUMP_ROUND, VERSIONS } from '
 import { chooseAction, chooseEntry, listOf, rowOf } from '../../../test/queries';
 import { DEPARTMENTS, ELECTRIC } from '../../../test/teams';
 import { FILTER_CHANGE, TEMPLATES, WINDOWS } from '../../../test/templates';
+import { READ, WAITING_TITLE } from '../../../test/translations';
 import { INSPECTION, WORK_TYPES } from '../../../test/workCatalog';
 import { PUMP_TEMPLATE } from '../../../test/workProcedure';
 
@@ -30,8 +31,45 @@ test('the templates show their type and priority, and the filter goes to the ser
   const row = await rowOf('Filter change');
   expect(row.getByText('Inspection')).toBeInTheDocument();
   expect(row.getByText('High')).toBeInTheDocument();
-  expect((await rowOf('Windows')).getByText('Inactive')).toBeInTheDocument();
+  expect(await (await rowOf('Windows')).findByText('Inactive')).toBeInTheDocument();
   expect(server.asked(`GET ${LIST}`)).toEqual(['search=fil&active=true&page=1&pageSize=25']);
+});
+
+test('the templates are read in the language of the reader, asked for once, and keep their original', async () => {
+  const { name, title, description } = FILTER_CHANGE;
+  const server = templates({
+    [READ]: () => [{
+      ...WAITING_TITLE, kind: 'Template', id: FILTER_CHANGE.id, partId: FILTER_CHANGE.id, original: { name, title, description },
+      texts: { name: 'Filterwechsel', title: 'Filter wechseln', description: 'Den Filter aus dem Lager nehmen.' },
+    }],
+  });
+  const { user } = await openApp('/admin/templates', server);
+  const row = await rowOf('Filterwechsel');
+  expect(row.getByText('Filterwechsel')).toHaveAttribute('lang', 'de');
+  expect(row.getByText('Machine translation')).toBeInTheDocument();
+  expect(row.queryByText('Filter wechseln')).toBeNull();
+  expect(row.getByRole('button', { name: 'Actions for Filter change' })).toBeInTheDocument();
+  expect((await rowOf('Windows')).queryByRole('button', { name: 'Show the original' })).toBeNull();
+  expect(server.sent(READ)).toEqual([{ items: TEMPLATES.map(({ id }) => ({ kind: 'Template', id })), language: 'en' }]);
+
+  await user.click(row.getByRole('button', { name: 'Show the original' }));
+  expect(row.getByText('Filter change')).toHaveAttribute('lang', 'en');
+});
+
+test('a template without its translation, or after a change of its original, keeps its own name', async () => {
+  const { title, description } = FILTER_CHANGE;
+  const server = templates({
+    [READ]: () => [
+      { ...WAITING_TITLE, kind: 'Template', id: FILTER_CHANGE.id, original: { name: 'Old name', title, description }, texts: { name: 'Alter Name' } },
+      { ...WAITING_TITLE, kind: 'Template', id: WINDOWS.id, state: 'Waiting', original: {
+        name: WINDOWS.name, title: WINDOWS.title, description: WINDOWS.description,
+      }, texts: null },
+    ],
+  });
+  await openApp('/admin/templates', server);
+  expect(await (await rowOf('Windows')).findByText(/^The translation is being made/)).toBeInTheDocument();
+  await rowOf('Filter change');
+  expect(screen.queryByText('Alter Name')).toBeNull();
 });
 
 test('a template is added, and a name in use is told', async () => {

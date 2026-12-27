@@ -375,7 +375,7 @@ public sealed class RequestRoutingService(
             deciders = people.DecidersAnywhere(kind);
             Refuse(errors, $"{NameOf(rule)}.target",
                 (target.AssigneeId is { } person && !await context.Memberships.AnyAsync(
-                    row => row.Id == person && row.IsActive, cancellationToken))
+                    row => row.Id == person && row.IsActive && row.VendorId == null, cancellationToken))
                 || (target.TeamId is { } team && !await context.Teams.AnyAsync(
                     row => row.Id == team && row.IsActive, cancellationToken))
                 || (target.DepartmentId is { } department && !await context.Departments.AnyAsync(

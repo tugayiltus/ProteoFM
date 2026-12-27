@@ -239,7 +239,7 @@ public sealed class RecurrenceService(
     /// rule, so the rule stays as it is read. Everybody takes work before its rule, so nobody waits in a circle.
     /// </summary>
     private async Task<(WorkOrder Work, Recurrence? Rule)> LockAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid id, int version, CancellationToken cancellationToken)
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid id, int version, CancellationToken cancellationToken)
     {
         var sourceId = await context.WorkOrders.Where(work => work.Id == id)
             .Select(work => work.RecursFromId ?? work.Id).SingleOrDefaultAsync(cancellationToken);

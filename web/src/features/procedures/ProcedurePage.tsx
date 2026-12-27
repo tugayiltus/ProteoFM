@@ -18,6 +18,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { holdRuleAddress } from '../quality/holds';
 import { typeName } from '../workCatalog/workCatalog';
 import { ProcedureAction, type Choice } from './ProcedureAction';
 import { readyFormAddress } from './gallery';
@@ -153,6 +154,7 @@ function LoadedProcedure({ procedure }: { procedure: ProcedureItem }) {
         {publishedNumber !== null && (
           <Link href={previewAddress(id, publishedNumber)}>{t('procedures.previewVersion', { number: publishedNumber })}</Link>
         )}
+        {canWrite && publishedNumber !== null && <Link href={holdRuleAddress(id)}>{t('holdRule.title')}</Link>}
       </HStack>
       <Versions procedure={procedure} onCopy={canWrite ? (number) => choose('copy', number) : null} />
     </Page>

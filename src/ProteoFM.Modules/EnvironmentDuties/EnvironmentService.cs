@@ -280,7 +280,7 @@ public sealed class EnvironmentService(
         }, cancellationToken);
     }
 
-    private async Task<(EnvironmentObligation Row, List<Grant> Grants)> HoldAsync(
+    private async Task<(EnvironmentObligation Row, List<AccessGrant> Grants)> HoldAsync(
         ActiveSession active, Guid id, CancellationToken cancellationToken,
         Permission permission = Permission.ManageWorkOrders)
     {
@@ -291,7 +291,7 @@ public sealed class EnvironmentService(
         return (row, grants);
     }
 
-    private static void Require(IReadOnlyCollection<Grant> grants, Permission permission, Guid facilityId)
+    private static void Require(IReadOnlyCollection<AccessGrant> grants, Permission permission, Guid facilityId)
     {
         if (!AccessRules.IsAllowed(grants, permission, facilityId))
         {

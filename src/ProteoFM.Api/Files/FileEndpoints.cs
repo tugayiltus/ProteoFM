@@ -9,7 +9,7 @@ namespace ProteoFM.Api.Files;
 /// <summary>The body of an upload is the file itself. Its name is in the query and its type in the header.</summary>
 internal static class FileEndpoints
 {
-    private const string AnyType = "application/octet-stream";
+    internal const string AnyType = "application/octet-stream";
 
     // The service refuses the types it does not know, with a code that the pages can explain.
     internal const string EveryType = "*/*";
@@ -31,6 +31,10 @@ internal static class FileEndpoints
         var workFiles = organization.MapGroup("/work-orders/{id:guid}/files");
         workFiles.MapGet("", ListWorkFilesAsync).WithName("ListWorkOrderFiles");
         workFiles.MapPost("", UploadWorkFileAsync).WithName("UploadWorkOrderFile")
+            .Accepts<Stream>(EveryType);
+        var partFiles = organization.MapGroup("/parts/{id:guid}/files");
+        partFiles.MapGet("", ListPartFilesAsync).WithName("ListPartFiles");
+        partFiles.MapPost("", UploadPartFileAsync).WithName("UploadPartFile")
             .Accepts<Stream>(EveryType);
         var procedureFiles = organization.MapGroup("/procedures/{id:guid}/files");
         procedureFiles.MapGet("", ListProcedureFilesAsync).WithName("ListProcedureFiles");
@@ -84,6 +88,23 @@ internal static class FileEndpoints
         var created = await files.AddToLocationAsync(
             session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadLocationFile:{id}", name),
             $"{root}/locations/{id}/files", cancellationToken);
+        return TypedResults.Created($"{root}/files/{created.Id}/content", created);
+    }
+
+    private static async Task<Ok<Page<FileItem>>> ListPartFilesAsync(
+        Guid id, HttpContext http, FileService files, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await files.ListForPartAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<FileItem>> UploadPartFileAsync(
+        Guid id, string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var root = $"/api/v1/orgs/{session.TenantId}";
+        var created = await files.AddToPartAsync(
+            session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadPartFile:{id}", name),
+            $"{root}/parts/{id}/files", cancellationToken);
         return TypedResults.Created($"{root}/files/{created.Id}/content", created);
     }
 

@@ -22,27 +22,35 @@ import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
 import { onMaintenance } from '../test/maintenance';
+import { onMeasurements } from '../test/measurements';
 import { LIMITED_MEMBERS, MEMBERS } from '../test/members';
+import { onMessages } from '../test/messages';
 import { onMeters } from '../test/meters';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
+import { onParts, STOCK_RIGHTS } from '../test/parts';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { onPermits } from '../test/permits';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { LEAKS, procedureServer } from '../test/procedures';
+import { onQuality } from '../test/quality';
 import { reliabilityAnswers } from '../test/reliability';
 import { ACTIVITIES, DASHBOARD, OVERVIEW, REPORT } from '../test/reports';
 import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
+import { onResults } from '../test/results';
 import { inspectionRounds } from '../test/rounds';
 import { onSecurity } from '../test/security';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
+import { onTranslations } from '../test/translations';
+import { onVendors } from '../test/vendors';
 import { BUSY_DAY, DISTRIBUTION, HANDOVER_REQUEST, REFUSED_SUPPORT, WAITING_SUPPORT } from '../test/workBoard';
 import { CLEANING, CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
+import { workflowAnswers } from '../test/workflows';
 import { onWorkforce } from '../test/workforce';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
@@ -70,7 +78,7 @@ export const picture = () => new Response(
 /** An organization with data on every page. */
 export function server(locale = 'en') {
   const person = administrator({ organizations: [NORTH, SOUTH], permissions: [
-    ...WHOLE_ORGANIZATION, ...([
+    ...WHOLE_ORGANIZATION, ...STOCK_RIGHTS, ...([
       'ViewReports', 'HandleIncidents', 'ManageVisitors', 'RequestWorkPermits', 'ApproveWorkPermits', 'StartWorkPermits',
       'ApproveEnvironmentLimits',
     ] as const).map((permission) => ({ permission, facilityIds: null })),
@@ -90,6 +98,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/work-type-grants`]: () => ({ items: LIMITED_MEMBERS, total: 60 }),
     [`GET /orgs/${NORTH.id}/departments`]: () => ({ items: DEPARTMENTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: 60 }),
+    ...workflowAnswers(),
     [`GET /orgs/${NORTH.id}/asset-categories`]: () => ({ items: CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/request-categories`]: () => ({ items: REQUEST_CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
@@ -195,7 +204,7 @@ export function server(locale = 'en') {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
     }
   }
-  api.on({
+  onResults(api).on({
     ...FILLED.routes,
     ...FINISHED.routes,
     [`GET ${INSPECTIONS}`]: (_body, _path, query) => (query?.has('workOrderId') ? { items: [], total: 0 } : { items: [OPEN, LATE, FAILED], total: 60 }),
@@ -226,14 +235,18 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onEnvironment(onPermits(onControls(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api))))))))))));
+  return onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+    onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
+  ))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
 export async function open(page: Page, path: string, api: FakeApi) {
   let waiting = 0;
+  let asked = 0;
   await page.route('**/api/v1/**', async (route) => {
     waiting++;
+    asked++;
     const request = route.request();
     const body = request.postData();
     const answer = await api.handle(request.url(), {
@@ -242,25 +255,59 @@ export async function open(page: Page, path: string, api: FakeApi) {
     await route.fulfill({ status: answer.status, headers: Object.fromEntries(answer.headers), body: await answer.text() });
     waiting--;
   });
+  // The fake server cannot keep an answer open. This connection is there and stays silent, except for the greeting of the server.
+  await page.addInitScript(() => {
+    window.EventSource = class extends EventTarget {
+      static readonly CLOSED = 2;
+      onmessage: ((event: { data: string }) => void) | null = null;
+      constructor() {
+        super();
+        setTimeout(() => this.onmessage?.({ data: '{"kind":"Alive"}' }));
+      }
+
+      close = () => undefined;
+    } as unknown as typeof EventSource;
+  });
   await page.goto(path);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('status', { name: /./ })).toHaveCount(0);
 
-  // One answer can lead to the next request, and the last one still has to be drawn.
+  // One answer can lead to the next request, and the last one still has to be drawn. A list that is read in many parts has
+  // moments without a request between them, so no new one may come while the page is drawn.
   await expect(async () => {
+    const before = asked;
     expect(waiting).toBe(0);
     await page.evaluate(() => new Promise((drawn) => { requestAnimationFrame(() => requestAnimationFrame(drawn)); }));
     expect(waiting).toBe(0);
+    expect(asked).toBe(before);
   }).toPass({ intervals: [50] });
 }
 
+/** The upper one of two open dialogs, which stands inside the lower one. */
+const DIALOG_ON_A_DIALOG = 'dialog:modal dialog:modal:not(:has(dialog:modal))';
+
 export async function expectAccessible(page: Page) {
-  // A dialog that still fades in has paler colors than the finished one. Endless animations never finish.
+  // A dialog that still fades in has paler colors than the finished one, and so has a button that was closed until an
+  // answer came. The change starts with a later frame, so the page is still only when two frames pass without one.
+  // Endless animations never finish.
   await page.evaluate(async () => {
-    const ending = document.getAnimations().filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
-    await Promise.allSettled(ending.map((animation) => animation.finished));
+    const twoFrames = () => new Promise((drawn) => { requestAnimationFrame(() => requestAnimationFrame(drawn)); });
+    const ending = () => document.getAnimations().filter((animation) => (
+      animation.playState !== 'finished' && animation.effect?.getComputedTiming().endTime !== Infinity
+    ));
+    await twoFrames();
+    for (let running = ending(); running.length > 0; running = ending()) {
+      await Promise.allSettled(running.map((animation) => animation.finished));
+      await twoFrames();
+    }
   });
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+  // Nobody can reach a dialog below another one. In WebKit axe takes the lower one for the active one, and then it compares
+  // its buttons with the colors of the dialog that covers them. So with two of them it reads the upper one only.
+  const builder = new AxeBuilder({ page });
+  if (await page.locator(DIALOG_ON_A_DIALOG).count() > 0) {
+    builder.include(DIALOG_ON_A_DIALOG);
+  }
+  const { violations } = await builder.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
   expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ html, failureSummary }) => ({ html, failureSummary })) }))).toEqual([]);
 }
 

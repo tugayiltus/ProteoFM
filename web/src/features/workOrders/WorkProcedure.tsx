@@ -16,9 +16,9 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useOrgId } from '../assets/assets';
-import { ProcedureReading } from '../procedures/ProcedureReading';
 import { allFields } from '../procedures/definition';
 import { canReadProcedures, previewAddress } from '../procedures/procedures';
+import { TranslatedProcedure } from '../translations/TranslatedProcedure';
 import { ProcedureBindDialog } from './ProcedureBindDialog';
 import { TemplateApplyDialog } from './TemplateApplyDialog';
 import { useBoundProcedure } from './binding';
@@ -50,8 +50,7 @@ function Questions({ workOrder }: { workOrder: WorkOrderDetails }) {
         <VStack gap={4}>
           <ProblemBanner error={error} />
           {!data && !error && <Spinner label={t('common.loading')} />}
-          {data?.description && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{data.description}</Text>}
-          {data && <ProcedureReading definition={data.definition} />}
+          {data && <TranslatedProcedure key={data.versionId} version={data} />}
           {procedure && canReadProcedures(account) && (
             <Link href={previewAddress(procedure.procedureId, procedure.number)}>{t('workProcedure.tryOut')}</Link>
           )}

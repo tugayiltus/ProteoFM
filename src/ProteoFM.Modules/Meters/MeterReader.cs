@@ -106,10 +106,10 @@ public sealed class MeterReader(
 
             var rows = await matches.OrderByDescending(row => row.IsActive).ThenBy(row => row.NextReadingAt)
                 .ThenBy(row => row.Id).Skip(page.Offset).Take(page.Size).ToListAsync(token);
-            var places = await names.ReadAssetsAsync(rows.ConvertAll(row => row.AssetId), token);
-            var present = await ReadPresentAsync(rows.ConvertAll(row => row.Id), token);
+            var places = await names.ReadAssetsAsync(rows.ConvertAll(row => row.AssetId!.Value), token);
+            var present = await context.ReadPresentAsync(rows.ConvertAll(row => row.Id), token);
             return new Page<MeterItem>(
-                rows.ConvertAll(row => ItemOf(row, places[row.AssetId], present.GetValueOrDefault(row.Id), now)),
+                rows.ConvertAll(row => ItemOf(row, places[row.AssetId!.Value], present.GetValueOrDefault(row.Id), now)),
                 await matches.CountAsync(token));
         }, cancellationToken);
     }
@@ -151,18 +151,22 @@ public sealed class MeterReader(
         }, cancellationToken);
     }
 
-    /// <summary>The meters whose asset stands in a site of the person now.</summary>
+    /// <summary>
+    /// The meters whose asset stands in a site of the person now. A measurement with limits is not one of them, so no value
+    /// is looked at by the rules of both (ADR-0057).
+    /// </summary>
     internal IQueryable<Meter> Within(AccessScope scope, Guid? facilityId = null, Guid? assetId = null)
     {
         var places = assets.Within(scope)
             .Where(row => (facilityId == null || row.FacilityId == facilityId) && (assetId == null || row.Id == assetId));
-        return context.Meters.AsNoTracking().Where(row => places.Any(asset => asset.Id == row.AssetId));
+        return context.Meters.AsNoTracking().Where(row => places.Any(asset => asset.Id == row.AssetId)
+            && !context.MeasurementDefinitions.Any(definition => definition.MeterId == row.Id));
     }
 
     internal async Task<MeterDetails> DescribeAsync(
         Guid userId, AccessScope scope, Meter meter, CancellationToken cancellationToken)
     {
-        var place = (await names.ReadAssetsAsync([meter.AssetId], cancellationToken))[meter.AssetId];
+        var place = (await names.ReadAssetsAsync([meter.AssetId!.Value], cancellationToken))[meter.AssetId.Value];
         var present = await context.FindPresentAsync(meter, cancellationToken);
         var rules = await context.MeterRules.AsNoTracking().Where(row => row.MeterId == meter.Id)
             .OrderBy(row => row.CreatedAt).ThenBy(row => row.Id).ToListAsync(cancellationToken);
@@ -218,20 +222,6 @@ public sealed class MeterReader(
     private async Task<Meter> FindAsync(AccessScope scope, Guid id, CancellationToken cancellationToken) =>
         await Within(scope).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
             ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
-
-    private async Task<Dictionary<Guid, MeterValue>> ReadPresentAsync(
-        IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
-        (await context.Meters.AsNoTracking().Where(row => ids.Contains(row.Id)).Select(meter => new
-        {
-            meter.Id,
-            Present = context.MeterReadings
-                .Where(row => row.MeterId == meter.Id && !context.MeterReadings.Any(other => other.CorrectsId == row.Id))
-                .OrderByDescending(row => row.Epoch).ThenByDescending(row => row.ObservedAt)
-                .ThenByDescending(row => meter.Kind == MeterKind.Counter ? row.Value : 0)
-                .ThenByDescending(row => row.RecordedAt).ThenByDescending(row => row.Id)
-                .Select(row => new MeterValue(row.Value, row.ObservedAt)).FirstOrDefault(),
-        }).ToListAsync(cancellationToken))
-        .Where(row => row.Present is not null).ToDictionary(row => row.Id, row => row.Present!);
 
     /// <summary>
     /// Work can get a sensitive category later. Then only the people who handle it see it here. It also stays in its site

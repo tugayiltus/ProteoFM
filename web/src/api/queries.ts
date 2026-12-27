@@ -40,7 +40,7 @@ export function createQueryClient(): QueryClient {
   return client;
 }
 
-const CONFLICTS = ['version.conflict', 'work_order.wrong_status', 'maintenance.wrong_state', 'finding.wrong_state', 'work_permit.wrong_state',
+const CONFLICTS = ['version.conflict', 'work_order.wrong_status', 'maintenance.wrong_state', 'finding.wrong_state', 'vendor_job.wrong_status', 'work_permit.wrong_state',
   'environment.already_decided', 'environment.already_recorded', 'environment.already_renewed', 'environment.draft_waits', 'environment.form_changed',
   'environment.has_file'];
 

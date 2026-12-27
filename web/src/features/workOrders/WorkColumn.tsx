@@ -12,6 +12,7 @@ import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { useAmounts } from '../reports/useAmounts';
 import { RemainingTime } from './RemainingTime';
+import { useStatusName } from './useStatusName';
 import { useWorkOrders, type WorkFilter } from './workFilter';
 import { STATUS_COLORS, workOrderAddress, type WorkOrderItem } from './workOrders';
 
@@ -24,6 +25,7 @@ export function WorkCard({ item, onHold, children }: {
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { lasting } = useAmounts();
   const { title, number, status, priority, place, asset, assigneeName, queueName, createdByName, estimateMinutes, remainingMinutes } = item;
   const facts = [
@@ -51,7 +53,7 @@ export function WorkCard({ item, onHold, children }: {
           <Text type="supporting" color="secondary">{number}</Text>
         </VStack>
         <HStack gap={2} wrap="wrap" vAlign="center">
-          <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
+          <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
           <RemainingTime minutes={remainingMinutes} />
         </HStack>
         <VStack gap={0}>

@@ -159,6 +159,26 @@ test('roles are chosen per site and saved together', async () => {
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
+test.each([
+  [/^Store keeper/, 'StoreKeeper'], [/^Purchaser/, 'Purchaser'],
+])('somebody gets the role %s in one site', async (label, role) => {
+  const server = members({ [ROLES]: () => BORA });
+  const app = await openApp('/admin/roles', server);
+  await app.user.click((await rowOf('Bora Kaya')).getByRole('button', { name: 'Change roles' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Roles of Bora Kaya' });
+  const field = within(dialog).getByRole('combobox', { name: label });
+  await app.user.click(field);
+  await app.user.click(await listOf(field).findByRole('option', { name: 'Main site', hidden: true }));
+  await app.user.click(within(dialog).getByRole('button', { name: 'Save', hidden: true }));
+  await waitFor(() => expect(server.sent(ROLES)).toMatchObject([{
+    grants: [
+      { role: 'Planner', facilityId: SITE.id },
+      { role: 'Technician', facilityId: OTHER_SITE.id },
+      { role, facilityId: SITE.id },
+    ],
+  }]));
+});
+
 test('a refused change keeps the choice and tells the reason', async () => {
   const server = members({ [`PUT ${ROOT}/${ADA.id}/roles`]: () => problem(409, 'member.last_admin') });
   const app = await openApp('/admin/roles', server);

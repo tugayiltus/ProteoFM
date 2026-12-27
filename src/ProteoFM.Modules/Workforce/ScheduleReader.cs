@@ -21,7 +21,11 @@ public sealed record CapacityBooking(
     int Version, CapacityWork? Work);
 
 public sealed record CapacityWork(
-    Guid Id, string Number, string Title, WorkOrderStatus Status, WorkPriority Priority, Guid FacilityId, int Version);
+    Guid Id, string Number, string Title, WorkOrderStatus Status, WorkPriority Priority, Guid FacilityId, int Version)
+{
+    internal static CapacityWork Of(WorkOrder work) => new(
+        work.Id, work.Number, work.Title, work.Status, work.Priority, work.FacilityId, work.Version);
+}
 
 /// <summary>Time that the person really worked, beside the time that was planned.</summary>
 /// <param name="EndedAt">Empty while the timer runs.</param>
@@ -78,7 +82,7 @@ public sealed class ScheduleReader(
     /// <summary>The same inside a transaction that is already open.</summary>
     /// <param name="dayField">What the caller calls the first day.</param>
     internal async Task<Capacity> ReadCapacityAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, CapacityFilter filter, PageRequest page,
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, CapacityFilter filter, PageRequest page,
         CancellationToken cancellationToken, string dayField = "from")
     {
         var days = filter.Days ?? 1;
@@ -177,7 +181,7 @@ public sealed class ScheduleReader(
         }, cancellationToken);
     }
 
-    internal static void RequireFacility(IReadOnlyCollection<Grant> grants, Guid facilityId)
+    internal static void RequireFacility(IReadOnlyCollection<AccessGrant> grants, Guid facilityId)
     {
         if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId))
         {
@@ -186,7 +190,7 @@ public sealed class ScheduleReader(
     }
 
     private async Task<ILookup<Guid, CapacityBooking>> ReadBookingsAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, List<Guid> people, DateTimeOffset begin,
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, List<Guid> people, DateTimeOffset begin,
         DateTimeOffset end, CancellationToken cancellationToken)
     {
         // One more day for the night shift of the last day.
@@ -203,7 +207,7 @@ public sealed class ScheduleReader(
 
     /// <summary>The site of the work counts, so that nobody learns here what a person does at another site.</summary>
     private async Task<ILookup<Guid, WorkedTime>> ReadWorkedAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid facilityId, List<Guid> people,
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid facilityId, List<Guid> people,
         DateTimeOffset begin, DateTimeOffset end, CancellationToken cancellationToken)
     {
         var rows = await (from entry in context.TimeEntries
@@ -221,12 +225,8 @@ public sealed class ScheduleReader(
     }
 
     private Task<Dictionary<Guid, CapacityWork>> ReadSeenAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, List<Guid> workIds,
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, List<Guid> workIds,
         CancellationToken cancellationToken) =>
         reader.Visible(grants, active.UserId).AsNoTracking().Where(row => workIds.Contains(row.Id))
-            .ToDictionaryAsync(
-                row => row.Id,
-                work => new CapacityWork(
-                    work.Id, work.Number, work.Title, work.Status, work.Priority, work.FacilityId, work.Version),
-                cancellationToken);
+            .ToDictionaryAsync(row => row.Id, CapacityWork.Of, cancellationToken);
 }

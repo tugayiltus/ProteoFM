@@ -25,6 +25,7 @@ const ACTIONS = {
   'asset.label_created': 'labelCreated', 'asset.label_revoked': 'labelRevoked',
   'asset.work_closed': 'workClosed', 'asset.work_reopened': 'workReopened',
   'asset.center_set': 'centerSet',
+  'asset.event_added': 'eventAdded', 'asset.reactivated': 'reactivated', 'asset.moved': 'moved',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 /** The text of an action. One that this client does not know yet reads as a change. */

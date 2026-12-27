@@ -9,6 +9,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { listOf, rowOf } from '../../../test/queries';
 import { INCIDENTS, incidentServer, onSecurity, OPEN_INCIDENT, RESOLVED_INCIDENT } from '../../../test/security';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 
 const LIST = `GET ${INCIDENTS}`;
 const CREATE = `POST ${INCIDENTS}`;
@@ -71,6 +72,19 @@ test('an incident is recorded with its place and its time on the clocks of the s
     facilityId: SITE.id, locationId: BUILDING.id, severity: 'High', title: 'The back door was forced', description: 'Nothing is missing.',
     occurredAt: '2027-01-04T19:40:00.000Z',
   }]);
+});
+
+test('an incident is not recorded while its time cannot be read', async () => {
+  const api = server({ [CREATE]: () => ({ id: OPEN_INCIDENT.id }) });
+  const { user } = await openApp(`/security/incidents?site=${SITE.id}`, api);
+  await user.click(await screen.findByRole('button', { name: 'Record an incident' }));
+  const dialog = await dialogOf();
+  await user.type(dialog.getByRole('textbox', { name: /^What happened/ }), 'The back door was forced');
+  await user.type(dialog.getByRole('textbox', { name: /^Description/ }), 'Nothing is missing.');
+  await enterNoTime(user, dialog.getByRole('textbox', { name: /^Time of the incident/ }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectUnreadRefused();
+  expect(api.sent(CREATE)).toEqual([]);
 });
 
 test('only sites where the person handles incidents are offered', async () => {

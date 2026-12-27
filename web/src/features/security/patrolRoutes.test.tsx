@@ -124,3 +124,29 @@ test('a change sends the version, and a place can stand twice in a route', async
   await waitFor(() => expect(address()).toBe(PAGE));
   expect(api.sent(CHANGE)).toEqual([{ version: 3, terms, patrol: { ...patrol, shift: 'Late' } }]);
 });
+
+test.each([
+  ['First day', { startsOn: '2027-01-02' }, '2027-01-02'],
+  ['Time at the site', { localMinute: 1350 }, '10:30 PM'],
+  ['Time for the patrol', { windowMinutes: 45 }, '45'],
+] as const)('a route is not saved while "%s" cannot be read', async (name, corrected, text) => {
+  const api = server({ [CHANGE]: () => NIGHT_ROUTE });
+  const { user, address } = await openApp(`${PAGE}/edit`, api);
+  const field = await screen.findByLabelText<HTMLInputElement>(new RegExp(`^${name}`));
+  // The text takes the place of the old value at once, so the field is never empty.
+  const write = async (entry: string) => {
+    await user.type(field, entry, { initialSelectionStart: 0, initialSelectionEnd: field.value.length });
+    await user.tab();
+  };
+  const save = () => user.click(screen.getByRole('button', { name: 'Save the route' }));
+  await write('sometime');
+  await save();
+  await waitFor(() => expect(field).toBeInvalid());
+  expect(api.sent(CHANGE)).toEqual([]);
+
+  await write(text);
+  await save();
+  await waitFor(() => expect(address()).toBe(PAGE));
+  // Only the corrected value was ever sent.
+  expect(api.sent(CHANGE)).toEqual([{ version: 3, terms: { ...terms, ...corrected }, patrol }]);
+});

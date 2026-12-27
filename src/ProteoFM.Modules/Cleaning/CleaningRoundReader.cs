@@ -38,7 +38,7 @@ public sealed class CleaningRoundReader(
     }
 
     internal async Task<CleaningRoundDetails> DescribeAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, InspectionRoundDetails round, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, InspectionRoundDetails round, CancellationToken cancellationToken)
     {
         if (!await context.CleaningRounds.AnyAsync(row => row.RoundId == round.Id, cancellationToken))
         {
@@ -94,7 +94,7 @@ public sealed class CleaningRoundReader(
     /// <summary>The first follow-up of the place that had not ended when it was handed in with something wrong.</summary>
     /// <remarks>Only work that the reader may open. Whether work follows at all is decided without the reader.</remarks>
     private async Task<Dictionary<Guid, Guid>> FollowUpsAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid roundId, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid roundId, CancellationToken cancellationToken)
     {
         var rows = await (
             from stop in context.InspectionRoundCheckpoints

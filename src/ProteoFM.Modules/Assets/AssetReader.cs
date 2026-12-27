@@ -39,7 +39,7 @@ public sealed record AssetAttributeItem(
 /// <param name="Brand">The manufacturer.</param>
 /// <param name="Model">The model.</param>
 /// <param name="SerialNumber">The number of the manufacturer.</param>
-/// <param name="FacilityId">Never changes.</param>
+/// <param name="FacilityId">Changes only through a transfer that both sites accept.</param>
 /// <param name="TimeZone">The time zone of the facility, which the times of the asset belong to.</param>
 /// <param name="LocationId">Null means directly in the facility.</param>
 /// <param name="Path">The names from the facility down to the place.</param>

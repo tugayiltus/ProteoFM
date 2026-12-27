@@ -7,6 +7,17 @@ using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Maintenance;
 
+/// <summary>A period of a plan that has no work order yet.</summary>
+/// <param name="IsVisible">False when the person who asks does not see the plan. Then nothing but the time may be shown.</param>
+internal sealed record ComingMaintenance(
+    Guid PlanId, DateOnly PeriodOn, string Title, WorkPriority Priority, DateTimeOffset DueAt, int EstimateMinutes,
+    Guid? AssigneeId, Guid FacilityId, Guid? LocationId, Guid? CategoryId, Guid WorkTypeId, Guid? TeamId,
+    Guid? DepartmentId, bool IsVisible) : IAssignableWork;
+
+/// <param name="Rows">In the order of their targets.</param>
+/// <param name="IsComplete">False when there are more than were asked for.</param>
+internal sealed record ComingPeriods(IReadOnlyList<ComingMaintenance> Rows, bool IsComplete);
+
 /// <summary>
 /// Shows the periods of the plans. The week, the month, the list, the numbers and the asset all come from here, so they
 /// show the same periods. Coming periods are counted from the schedule and have no record.
@@ -125,6 +136,117 @@ public sealed class MaintenanceCalendar(
             });
             return new AssetMaintenance(shown.Max(row => row.LastDoneAt), shown.Min(row => row.NextDueAt), shown);
         }, cancellationToken);
+
+    /// <summary>
+    /// The coming periods without a work order that somebody has by a plan, and those that nobody has in the sites of
+    /// the scope. Plans of this person in other sites, and those of a type outside the limit of the reader, are among them
+    /// without being visible. What nobody has is left out then.
+    /// </summary>
+    /// <param name="userId">Who reads. The limit by work type of this person holds.</param>
+    /// <param name="since">Not before now, because a period that is late does not come any more.</param>
+    /// <param name="until">Does not belong to the time.</param>
+    /// <param name="most">
+    /// How many plans, records and periods are read at most. When there are more, those with the highest priority stay, then
+    /// the earliest ones.
+    /// </param>
+    internal async Task<ComingPeriods> ReadComingAsync(
+        AccessScope scope, Guid userId, Guid membershipId, DateTimeOffset since, DateTimeOffset until, int most,
+        CancellationToken cancellationToken)
+    {
+        var isEverywhere = scope.IsWholeOrganization;
+        var sites = scope.FacilityIds ?? [];
+        var limits = await context.ReadLimitsAsync(userId, cancellationToken);
+        var isLimited = limits is not null;
+        List<Guid> types = [.. limits ?? new HashSet<Guid>()];
+        var found = await (
+            from plan in context.MaintenancePlans.AsNoTracking()
+            join revision in context.CurrentRevisions() on plan.Id equals revision.PlanId
+            join asset in context.Assets on plan.AssetId equals asset.Id
+            where plan.SuspendedAt == null && asset.SampleSetId == null
+                && (revision.AssigneeId == membershipId
+                    || (revision.AssigneeId == null && (isEverywhere || sites.Contains(asset.FacilityId))
+                        && (!isLimited || types.Contains(revision.WorkTypeId))))
+            orderby revision.AssigneeId == null, revision.Priority != WorkPriority.VeryHigh, plan.NextAt, plan.Id
+            select new { Plan = plan, Revision = revision, asset.FacilityId, asset.LocationId })
+            .Take(most + 1).ToListAsync(cancellationToken);
+        var isComplete = found.Count <= most;
+        var places = found.Take(most).ToDictionary(row => row.Plan.Id);
+        var ids = places.Keys.ToList();
+        var visible = await plans.Within(scope).Where(row => ids.Contains(row.Id)).Select(row => row.Id)
+            .ToHashSetAsync(cancellationToken);
+
+        // The days of a plan begin up to a day earlier or later than those of UTC.
+        var first = DateOnly.FromDateTime(since.UtcDateTime).AddDays(-1);
+        var last = DateOnly.FromDateTime(until.UtcDateTime).AddDays(1);
+        // Read after the plans, because what has a record is not promised any more.
+        var recorded = await context.MaintenanceOccurrences.AsNoTracking()
+            .Where(row => ids.Contains(row.PlanId) && row.State != MaintenanceOccurrenceState.Withdrawn
+                && row.PeriodOn >= first && row.PeriodOn <= last)
+            .OrderBy(row => row.PeriodOn).ThenBy(row => row.Id).Take(most + 1).ToListAsync(cancellationToken);
+        if (recorded.Count > most)
+        {
+            // From this day on nobody knows which periods have a record, so none is promised.
+            (isComplete, last) = (false, recorded[^1].PeriodOn.AddDays(-1));
+        }
+
+        var moved = await (
+            from row in context.MaintenanceOccurrences.AsNoTracking()
+            join revision in context.MaintenancePlanRevisions on row.RevisionId equals revision.Id
+            where ids.Contains(row.PlanId) && row.State == MaintenanceOccurrenceState.Planned
+                && row.DueAt >= since && row.DueAt < until
+                && (revision.AssigneeId != null || !isLimited || types.Contains(revision.WorkTypeId))
+            orderby revision.Priority != WorkPriority.VeryHigh, row.DueAt, row.Id
+            select new { Occurrence = row, Revision = revision }).Take(most + 1).ToListAsync(cancellationToken);
+        var known = recorded.Concat(moved.Select(row => row.Occurrence)).DistinctBy(row => row.Id)
+            .ToLookup(row => row.PlanId);
+
+        // The first one to leave is the least urgent of those that are kept.
+        var kept = new PriorityQueue<ComingMaintenance, (bool, DateTimeOffset, Guid, DateOnly)>(
+            Comparer<(bool, DateTimeOffset, Guid, DateOnly)>.Create((one, other) => other.CompareTo(one)));
+        Keep(moved.Select(row => Of(row.Revision, row.Occurrence.PeriodOn, row.Occurrence.DueAt)));
+        foreach (var (id, row) in places)
+        {
+            Keep(new MaintenancePeriods(row.Plan, known[id]).Coming(row.Revision.ToSchedule(), first)
+                .TakeWhile(period => period.On <= last && period.At < until).Where(period => period.At >= since)
+                .Select(period => Of(row.Revision, period.On, period.At)));
+        }
+
+        return new ComingPeriods(
+            [
+                .. kept.UnorderedItems.Select(row => row.Element)
+                    .OrderBy(row => row.DueAt).ThenBy(row => row.PlanId).ThenBy(row => row.PeriodOn),
+            ],
+            isComplete);
+
+        ComingMaintenance Of(MaintenancePlanRevision revision, DateOnly periodOn, DateTimeOffset dueAt)
+        {
+            var place = places[revision.PlanId];
+            return new(
+                revision.PlanId, periodOn, revision.Title, revision.Priority, dueAt, revision.EstimateMinutes,
+                revision.AssigneeId, place.FacilityId, place.LocationId, revision.CategoryId, revision.WorkTypeId,
+                revision.TeamId, revision.DepartmentId, visible.Contains(revision.PlanId) && (!isLimited || types.Contains(revision.WorkTypeId)));
+        }
+
+        // The rows come in the order of the queue, so nothing is counted beyond the first one that has no room.
+        void Keep(IEnumerable<ComingMaintenance> rows)
+        {
+            foreach (var row in rows)
+            {
+                var rank = (row.Priority != WorkPriority.VeryHigh, row.DueAt, row.PlanId, row.PeriodOn);
+                if (kept.Count < most)
+                {
+                    kept.Enqueue(row, rank);
+                    continue;
+                }
+
+                isComplete = false;
+                if (ReferenceEquals(kept.EnqueueDequeue(row, rank), row))
+                {
+                    return;
+                }
+            }
+        }
+    }
 
     private static DateTimeOffset? Earliest(DateTimeOffset? one, DateTimeOffset? other) =>
         one is null || other < one ? other : one;

@@ -126,7 +126,7 @@ public sealed class PermitReader(
     }
 
     internal async Task<WorkOrderPermits> DescribeWorkAsync(
-        WorkOrder work, IReadOnlyCollection<Grant> grants, ActiveSession active, CancellationToken cancellationToken)
+        WorkOrder work, IReadOnlyCollection<AccessGrant> grants, ActiveSession active, CancellationToken cancellationToken)
     {
         var needs = await gate.NeedsOfAsync(work, work.AssigneeId, cancellationToken);
         var own = await context.WorkPermitRequirements.AsNoTracking().Where(row => row.WorkOrderId == work.Id)
@@ -152,7 +152,7 @@ public sealed class PermitReader(
     }
 
     internal async Task<WorkPermitDetails> DescribeAsync(
-        WorkPermit permit, WorkOrder work, IReadOnlyCollection<Grant> grants, ActiveSession active,
+        WorkPermit permit, WorkOrder work, IReadOnlyCollection<AccessGrant> grants, ActiveSession active,
         CancellationToken cancellationToken)
     {
         var version = await context.WorkPermitTypeVersions.AsNoTracking()
@@ -175,7 +175,7 @@ public sealed class PermitReader(
 
     /// <summary>Whether a person has the right for a step and may take it as this person. The state is asked as well.</summary>
     private static bool MayTake(
-        PermitAction action, WorkPermit permit, WorkOrder work, IReadOnlyCollection<Grant> grants, Guid userId,
+        PermitAction action, WorkPermit permit, WorkOrder work, IReadOnlyCollection<AccessGrant> grants, Guid userId,
         bool hasPart) =>
         PermitRules.Allows(permit.State, permit.StartedAt is not null, action) && HasRight(action, grants, work.FacilityId)
         && (action is PermitAction.HandBack or PermitAction.Close or PermitAction.Withdraw or PermitAction.Refuse
@@ -183,7 +183,7 @@ public sealed class PermitReader(
         && (!IsForApplicant(action) || permit.ApplicantId == userId)
         && (!IsDecision(action) || PermitRules.MayDecide(action, permit, userId, hasPart));
 
-    internal static bool HasRight(PermitAction action, IReadOnlyCollection<Grant> grants, Guid facilityId) =>
+    internal static bool HasRight(PermitAction action, IReadOnlyCollection<AccessGrant> grants, Guid facilityId) =>
         action switch
         {
             PermitAction.Edit or PermitAction.Submit or PermitAction.Withdraw or PermitAction.Renew =>

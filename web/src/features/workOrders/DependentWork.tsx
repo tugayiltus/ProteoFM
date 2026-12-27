@@ -17,6 +17,7 @@ import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
 import { AddDependentDialog } from './AddDependentDialog';
 import { LinkDependentDialog } from './LinkDependentDialog';
+import { useStatusName } from './useStatusName';
 import { STATUS_COLORS, workOrderAddress, workOrderRoot, type WorkOrderDetails } from './workOrders';
 
 type LinkedWork = components['schemas']['LinkedWork'];
@@ -24,6 +25,7 @@ type LinkedWork = components['schemas']['LinkedWork'];
 /** The other work. Whoever may not open it reads only its number, its state and its team. */
 function Entry({ work, timeZone }: { work: LinkedWork; timeZone: string }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { dateTimeIn } = useDates();
   const { number, status, teamName, details } = work;
   if (!details) {
@@ -32,7 +34,7 @@ function Entry({ work, timeZone }: { work: LinkedWork; timeZone: string }) {
         label={number}
         description={(
           <VStack gap={1}>
-            <HStack><Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} /></HStack>
+            <HStack><Badge variant={STATUS_COLORS[status]} label={statusName(status)} /></HStack>
             {teamName && <Text>{`${t('approvals.team')}: ${teamName}`}</Text>}
           </VStack>
         )}
@@ -47,7 +49,7 @@ function Entry({ work, timeZone }: { work: LinkedWork; timeZone: string }) {
       description={(
         <VStack gap={1}>
           <HStack gap={2} wrap="wrap">
-            <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
+            <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
             <Badge variant={isRequired ? 'warning' : 'neutral'} label={t(isRequired ? 'dependents.required' : 'dependents.optional')} />
           </HStack>
           <Text>{`${t('workOrders.responsible')}: ${assigneeName ?? teamName ?? t('people.nobody')}`}</Text>

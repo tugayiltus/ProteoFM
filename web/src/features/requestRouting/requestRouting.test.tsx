@@ -7,6 +7,7 @@ import { SITE, TREE } from '../../../test/locations';
 import { ADA, BORA, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
+import { typeOver } from '../../../test/queries';
 import { FAULT_TYPE, NO_POWER, onCatalogAdministration, POS_ITEM } from '../../../test/requestCatalog';
 import { DRAFT_RULES, EMPTY_RULE, onRouting, POWER_RULE, ROUTING, WATER_RULE } from '../../../test/requestRouting';
 import { DEPARTMENTS, NIGHT, TEAMS } from '../../../test/teams';
@@ -151,6 +152,26 @@ test('the estimated time and the time of an approver can be taken away again', a
   await waitFor(() => expect(api.sent(SAVE)).toMatchObject([{
     rules: [{ result: { estimateMinutes: null, approvers: [{ allowedMinutes: null }, { allowedMinutes: null }] } }, {}, {}],
   }]));
+});
+
+test('no rule is saved while a time is no number', async () => {
+  const api = server();
+  const app = await openApp(PAGE, api);
+  const rule = await choose(app, POWER_RULE.name);
+  const estimate = rule.getByRole<HTMLInputElement>('spinbutton', { name: /^Estimated time/ });
+  const save = screen.getByRole('button', { name: 'Save' });
+  await typeOver(app.user, estimate, '50');
+  await waitFor(() => expect(save).not.toHaveAttribute('aria-disabled', 'true'));
+  await typeOver(app.user, estimate, 'long');
+  await waitFor(() => expect(save).toHaveAttribute('aria-disabled', 'true'));
+  expect(estimate).toBeInvalid();
+  await app.user.click(save);
+  expect(api.sent(SAVE)).toEqual([]);
+
+  await typeOver(app.user, estimate, '55');
+  await waitFor(() => expect(save).not.toHaveAttribute('aria-disabled', 'true'));
+  await app.user.click(save);
+  await waitFor(() => expect(api.sent(SAVE)).toMatchObject([{ rules: [{ result: { estimateMinutes: 55 } }, {}, {}] }]));
 });
 
 test('a list of names that cannot be read is told', async () => {

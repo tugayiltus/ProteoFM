@@ -55,7 +55,7 @@ public sealed class JoinRequestService(
         CancellationToken cancellationToken) =>
         DecideAsync(active, id, version, key, collection, async (request, token) =>
         {
-            await AddMemberAsync(request, token);
+            await AddMemberAsync(active, request, token);
             request.Status = JoinRequestStatus.Approved;
             events.Audit(ApprovedEvent, Subject, id, active.UserId, new { request.FacilityId, request.Role });
             events.Publish(ApprovedEvent, $"{id}", new JoinApprovedEvent(id));
@@ -108,14 +108,16 @@ public sealed class JoinRequestService(
     /// Saves the membership before the request changes: the database accepts a membership for another person only
     /// while a request of that person is open.
     /// </summary>
-    private async Task AddMemberAsync(JoinRequest request, CancellationToken cancellationToken)
+    private async Task AddMemberAsync(ActiveSession active, JoinRequest request, CancellationToken cancellationToken)
     {
         if (await context.Memberships.AnyAsync(row => row.UserId == request.UserId, cancellationToken))
         {
             throw new RejectedException(RejectionKind.Conflict, "join.already_member");
         }
 
-        if (!await context.HaveActiveFacilitiesAsync([new Grant(request.Role, request.FacilityId)], cancellationToken))
+        var grant = new Grant(request.Role, request.FacilityId);
+        await access.RequireHeldAsync(active, [grant], cancellationToken);
+        if (!await context.HaveActiveFacilitiesAsync([grant], cancellationToken))
         {
             throw new RejectedException(RejectionKind.Conflict, "join.facility_inactive");
         }

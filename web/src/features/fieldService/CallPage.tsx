@@ -27,6 +27,7 @@ import { CancelDialog } from '../workOrders/CancelDialog';
 import { Comments } from '../workOrders/Comments';
 import { ReviewActions } from '../workOrders/ReviewActions';
 import { useSendWork } from '../workOrders/fulfilment';
+import { useStatusName } from '../workOrders/useStatusName';
 import { STATUS_COLORS, workOrderAddress, type WorkOrderDetails } from '../workOrders/workOrders';
 import { firstTimeOn, useToday } from '../workforce/schedule';
 import { CallHoldDialog } from './CallHoldDialog';
@@ -63,12 +64,13 @@ function Caller({ call: { call, source } }: { call: ServiceCallDetails }) {
 
 function Work({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { dateTimeIn } = useDates();
   const { status, timeZone, asset, dueAt, assignee, team, department } = workOrder;
   return (
     <SettingsGroup title={t('workOrders.what')}>
       <HStack gap={1} wrap="wrap">
-        <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
+        <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
         {workOrder.isSample && <SampleMark />}
       </HStack>
       {workOrder.cancelReason && <Text>{workOrder.cancelReason}</Text>}

@@ -10,6 +10,7 @@ import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { typeName } from '../workCatalog/workCatalog';
+import { useStatusName } from '../workOrders/useStatusName';
 import { STATUS_COLORS } from '../workOrders/workOrders';
 import { callAddress, type ServiceCallItem } from './fieldService';
 import { useMeasures } from './useMeasures';
@@ -23,6 +24,7 @@ const CELL_WIDTH = 140;
 /** The calls below each other. The link takes the filters and the page along, so that the way back finds them. */
 export function CallTable({ items, address }: { items: ServiceCallItem[]; address: ReturnType<typeof useAddressFilter> }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { dateTimeIn } = useDates();
   const { span } = useMeasures();
   return (
@@ -90,7 +92,7 @@ export function CallTable({ items, address }: { items: ServiceCallItem[]; addres
         },
         {
           key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ work: { status } }) => <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />,
+          renderCell: ({ work: { status } }) => <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />,
         },
         {
           key: 'lateMinutes', header: t('fieldService.delay'), width: proportional(1, { minWidth: CELL_WIDTH }),
