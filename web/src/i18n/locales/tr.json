@@ -121,7 +121,10 @@
     "work_order_template_circle": "Bu şablon, düzenlediğiniz şablona geri döner. Devam işi için başka bir şablon seçin.",
     "service_call_wrong_point": "İki sayıyı kontrol edin.",
     "stock_quantity": "Bu miktarı kontrol edin. Bazı birimler yalnızca tam sayıyla sayılır.",
-    "part_property_double": "Bu özellik listede zaten var."
+    "part_property_double": "Bu özellik listede zaten var.",
+    "import_vendor_missing": "Bu tesiste bu koda sahip etkin bir tedarikçi yok.",
+    "import_part_missing": "Bu numaraya sahip etkin bir parça yok.",
+    "import_wrong_number": "Sayıyı rakamlarla ve noktayla yazın, örneğin 12.50."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -1092,6 +1095,17 @@
     "vendor_job_sensitive_work": "Bu iş gizli, kuruluş içinde kalır.",
     "vendor_job_too_many_files": "Bu işe daha fazla dosya eklenemez.",
     "vendor_job_wrong_status": "Bu adım işin durumuna uymuyor. Yeniden yükleyin.",
+    "purchase_already_requested": "Bu, hâlâ eksik olandan fazla. Sayfayı yeniden yükleyin.",
+    "purchase_category_taken": "Bu tesisin başka bir kuyruğu bu kategorilerden birini zaten kullanıyor.",
+    "purchase_more_than_ordered": "Bu, siparişte hâlâ beklenenden fazla.",
+    "purchase_more_than_received": "Bu, bu teslimattan kalandan fazla.",
+    "purchase_offer_expired": "Bu teklif bugün geçerli değil. Başka birini seçin.",
+    "purchase_outdated_version": "Mal kabul yalnızca siparişin en son onaylanıp gönderilen sürümü için yapılır. Yeniden yükleyin.",
+    "purchase_own_order": "Kendi siparişiniz hakkında başka biri karar vermelidir.",
+    "purchase_queue_name_taken": "Bu tesiste bu ada sahip bir kuyruk zaten var.",
+    "purchase_request_taken": "Bu taleplerden biri başka bir siparişte veya iptal edilmiş.",
+    "purchase_vendor_code_repeated": "Teklif aynı ürün kodunu iki kez içeriyor.",
+    "purchase_wrong_status": "Satın alma artık başka bir durumda. Yeniden yükleyin.",
     "stock_below_reserved": "İşler için ayrılan miktar bundan fazla. Önce bir ayırmayı kaldırın.",
     "stock_not_enough": "Bu gözde yeterli miktar yok.",
     "stock_not_reserved": "Bu, hâlâ ayrılmış olan miktardan fazla.",
@@ -1224,6 +1238,7 @@
     "kind": "Veri türü",
     "Locations": "Konumlar",
     "Assets": "Varlıklar",
+    "Offers": "Tedarikçi fiyat listesi",
     "People": "Kişiler",
     "downloadTemplate": "Şablonu indir",
     "file": "Dosya",
@@ -1291,7 +1306,19 @@
       "model": "Model",
       "installedOn": "Montaj tarihi",
       "warrantyStartsOn": "Garanti başlangıcı",
-      "warrantyEndsOn": "Garanti bitişi"
+      "warrantyEndsOn": "Garanti bitişi",
+      "vendorExternalCode": "Tedarikçinin dış kodu",
+      "vendorCode": "Tedarikçinin ürün kodu",
+      "sku": "Parça numarası",
+      "packSize": "Paketteki miktar",
+      "packPrice": "Paket fiyatı",
+      "currency": "Para birimi",
+      "discountPercent": "Yüzde indirim",
+      "taxPercent": "Yüzde vergi",
+      "carriage": "Nakliye ücreti",
+      "validFrom": "Geçerlilik başlangıcı",
+      "validUntil": "Geçerlilik bitişi",
+      "deliveryDays": "Gün olarak teslim süresi"
     }
   },
   "organization": {
@@ -4567,7 +4594,9 @@
       "Return": "Geri alındı",
       "TransferOut": "Buradan taşındı",
       "TransferIn": "Buraya taşındı",
-      "Count": "Sayıldı"
+      "Count": "Sayıldı",
+      "SupplierReturn": "Tedarikçiye iade edildi",
+      "Reversal": "Mal kabul geri alındı"
     },
     "export": "{{format}} olarak kaydet"
   },

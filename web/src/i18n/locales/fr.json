@@ -121,7 +121,10 @@
     "work_order_template_circle": "Ce modèle ramènerait à celui que vous modifiez. Choisissez un autre modèle pour le suivi.",
     "service_call_wrong_point": "Vérifiez les deux nombres.",
     "stock_quantity": "Vérifiez cette quantité. Certaines unités se comptent uniquement en entier.",
-    "part_property_double": "Cette caractéristique figure déjà dans la liste."
+    "part_property_double": "Cette caractéristique figure déjà dans la liste.",
+    "import_vendor_missing": "Aucun prestataire actif avec ce code sur ce site.",
+    "import_part_missing": "Aucune pièce active avec ce numéro.",
+    "import_wrong_number": "Écrivez le nombre avec des chiffres et un point, par exemple 12.50."
   },
   "nav": {
     "main": "Navigation principale",
@@ -1099,6 +1102,17 @@
     "vendor_job_sensitive_work": "Ce travail est confidentiel et reste dans l’organisation.",
     "vendor_job_too_many_files": "Cette mission a déjà le nombre maximal de fichiers.",
     "vendor_job_wrong_status": "Cette étape ne correspond pas à l’état de la mission. Rechargez-la.",
+    "purchase_already_requested": "C’est plus que ce qui manque encore. Rechargez la page.",
+    "purchase_category_taken": "Une autre file de ce site a déjà l’une de ces catégories.",
+    "purchase_more_than_ordered": "C’est plus que ce que la commande attend encore.",
+    "purchase_more_than_received": "C’est plus que ce qui reste de cette réception.",
+    "purchase_offer_expired": "Cette offre n’est pas valable aujourd’hui. Choisissez-en une autre.",
+    "purchase_outdated_version": "La réception ne vaut que pour la dernière version approuvée et envoyée de la commande. Rechargez-la.",
+    "purchase_own_order": "Une autre personne doit décider de votre propre commande.",
+    "purchase_queue_name_taken": "Ce site a déjà une file portant ce nom.",
+    "purchase_request_taken": "Une autre commande contient déjà l’une de ces demandes, ou elle a été annulée.",
+    "purchase_vendor_code_repeated": "L’offre contient deux fois le même code produit.",
+    "purchase_wrong_status": "L’achat a changé d’état entre-temps. Rechargez-le.",
     "stock_below_reserved": "Des travaux réservent plus que cette quantité. Libérez d'abord une réservation.",
     "stock_not_enough": "Il n'y a pas assez de stock disponible à cet emplacement.",
     "stock_not_reserved": "C'est plus que ce qui est encore réservé.",
@@ -1232,6 +1246,7 @@
     "kind": "Type de données",
     "Locations": "Lieux",
     "Assets": "Équipements",
+    "Offers": "Liste de prix d’un prestataire",
     "People": "Personnes",
     "downloadTemplate": "Télécharger le modèle",
     "file": "Fichier",
@@ -1302,7 +1317,19 @@
       "model": "Modèle",
       "installedOn": "Installé le",
       "warrantyStartsOn": "Garantie à partir du",
-      "warrantyEndsOn": "Garantie jusqu’au"
+      "warrantyEndsOn": "Garantie jusqu’au",
+      "vendorExternalCode": "Code externe du prestataire",
+      "vendorCode": "Code produit du prestataire",
+      "sku": "Numéro de la pièce",
+      "packSize": "Quantité par lot",
+      "packPrice": "Prix du lot",
+      "currency": "Devise",
+      "discountPercent": "Remise en pour cent",
+      "taxPercent": "Taxe en pour cent",
+      "carriage": "Frais de port",
+      "validFrom": "Valable à partir du",
+      "validUntil": "Valable jusqu’au",
+      "deliveryDays": "Délai de livraison en jours"
     }
   },
   "organization": {
@@ -4626,7 +4653,9 @@
       "Return": "Reprise",
       "TransferOut": "Transfert sortant",
       "TransferIn": "Transfert entrant",
-      "Count": "Comptage"
+      "Count": "Comptage",
+      "SupplierReturn": "Renvoyé au prestataire",
+      "Reversal": "Réception annulée"
     },
     "export": "Enregistrer en {{format}}"
   },

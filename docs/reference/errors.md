@@ -124,6 +124,17 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `provider.duplicate` | 409 | A connection with this name already exists. |  |
 | `provider.not_tested` | 409 | Run a successful test first. | The current revision has not passed a test. |
 | `rate_limited` | 429 | Too many attempts. | The header `Retry-After` says how many seconds to wait. |
+| `purchase.already_requested` | 409 | This is more than what is still missing. Load the page again. | What the job reserved, used, requested and ordered counts already. The same shortage is not bought twice. |
+| `purchase.category_taken` | 409 | Another queue of this site already has one of these categories. | A category leads to one purchasing queue of a site. |
+| `purchase.more_than_ordered` | 409 | This is more than what the order still expects. | All receipts of a line together are never more than its quantity. Revise the order to buy more. |
+| `purchase.more_than_received` | 409 | This is more than what is left of this receipt. | Part of the receipt already went back. A receipt is reversed only while all of it is there. |
+| `purchase.offer_expired` | 409 | This offer does not hold today. Choose another one. | The offer has expired, does not hold yet or was withdrawn. |
+| `purchase.outdated_version` | 409 | Goods arrive only for the version of the order that was approved and sent last. Load it again. | The receipt names an old version, or the present one was not approved and sent. |
+| `purchase.own_order` | 403 | Somebody else has to decide about your own order. | Whoever wrote or submitted an order neither approves nor rejects it. |
+| `purchase.queue_name_taken` | 409 | This site already has a queue with this name. | The name of a purchasing queue is unique at its site. |
+| `purchase.request_taken` | 409 | Another order already has one of these requests, or it was cancelled. | A request belongs to one order at most. |
+| `purchase.vendor_code_repeated` | 409 | The offer names the same product code twice. | A product code of the vendor stands once in an offer. |
+| `purchase.wrong_status` | 409 | The purchase is in another state by now. Load it again. | The step does not fit the state of the order, the request or the offer. |
 | `registration.invalid` | 400 | This link is not valid any more. Ask for a new email. | The answer is the same for an unknown, used or expired code. |
 | `report.export_too_large` | 422 | This report has more than 10,000 records. Choose a shorter period or more filters, then try again. | A file is never cut. |
 | `request.invalid` | 400 | The request is not valid. | The request cannot be read. |

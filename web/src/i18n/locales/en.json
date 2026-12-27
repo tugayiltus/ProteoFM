@@ -121,7 +121,10 @@
     "work_order_template_circle": "This template would lead back to the one that you edit. Choose another template for the follow-up.",
     "service_call_wrong_point": "Check the two numbers.",
     "stock_quantity": "Check this quantity. Some units are counted whole only.",
-    "part_property_double": "This property is already in the list."
+    "part_property_double": "This property is already in the list.",
+    "import_vendor_missing": "There is no active vendor with this code at the site.",
+    "import_part_missing": "There is no active part with this number.",
+    "import_wrong_number": "Write the number with digits and a point, for example 12.50."
   },
   "nav": {
     "main": "Main navigation",
@@ -1092,6 +1095,17 @@
     "vendor_job_sensitive_work": "This work is confidential and stays inside the organization.",
     "vendor_job_too_many_files": "This job has as many files as it can have.",
     "vendor_job_wrong_status": "This step does not fit the state of the job. Load it again.",
+    "purchase_already_requested": "This is more than what is still missing. Load the page again.",
+    "purchase_category_taken": "Another queue of this site already has one of these categories.",
+    "purchase_more_than_ordered": "This is more than what the order still expects.",
+    "purchase_more_than_received": "This is more than what is left of this receipt.",
+    "purchase_offer_expired": "This offer does not hold today. Choose another one.",
+    "purchase_outdated_version": "Goods arrive only for the version of the order that was approved and sent last. Load it again.",
+    "purchase_own_order": "Somebody else has to decide about your own order.",
+    "purchase_queue_name_taken": "This site already has a queue with this name.",
+    "purchase_request_taken": "Another order already has one of these requests, or it was cancelled.",
+    "purchase_vendor_code_repeated": "The offer names the same product code twice.",
+    "purchase_wrong_status": "The purchase is in another state by now. Load it again.",
     "stock_below_reserved": "Work holds more than this quantity. Release a reservation first.",
     "stock_not_enough": "There is not enough available in this bin.",
     "stock_not_reserved": "This is more than what is still reserved.",
@@ -1224,6 +1238,7 @@
     "kind": "Type of data",
     "Locations": "Locations",
     "Assets": "Assets",
+    "Offers": "Price list of a vendor",
     "People": "People",
     "downloadTemplate": "Download the template",
     "file": "File",
@@ -1291,7 +1306,19 @@
       "model": "Model",
       "installedOn": "Installed on",
       "warrantyStartsOn": "Warranty from",
-      "warrantyEndsOn": "Warranty until"
+      "warrantyEndsOn": "Warranty until",
+      "vendorExternalCode": "External code of the vendor",
+      "vendorCode": "Product code of the vendor",
+      "sku": "Number of the part",
+      "packSize": "Quantity in a pack",
+      "packPrice": "Price of a pack",
+      "currency": "Currency",
+      "discountPercent": "Discount in percent",
+      "taxPercent": "Tax in percent",
+      "carriage": "Carriage",
+      "validFrom": "Valid from",
+      "validUntil": "Valid until",
+      "deliveryDays": "Delivery time in days"
     }
   },
   "organization": {
@@ -4567,7 +4594,9 @@
       "Return": "Taken back",
       "TransferOut": "Moved away",
       "TransferIn": "Moved here",
-      "Count": "Counted"
+      "Count": "Counted",
+      "SupplierReturn": "Sent back to the vendor",
+      "Reversal": "Receipt reversed"
     },
     "export": "Save as {{format}}"
   },
