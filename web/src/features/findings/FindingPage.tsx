@@ -23,12 +23,12 @@ import { assetAddress, assetEntry, placeName, useOrgId } from '../assets/assets'
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { detailOf, measuredValue, type MeasuredUnit } from '../fieldRules/fieldRules';
 import { inspectionAddress } from '../inspections/inspections';
-import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
 import { AssignFindingDialog } from './AssignFindingDialog';
 import { CorrectDialog } from './CorrectDialog';
 import { FindingHistory } from './FindingHistory';
+import { RelatedWork } from './RelatedWork';
 import { VerdictDialog } from './VerdictDialog';
-import { FINDINGS_ADDRESS, SEVERITY_COLORS, STATE_COLORS, useFinding, useSendFinding, type FindingDetails, type FindingWork } from './findings';
+import { FINDINGS_ADDRESS, SEVERITY_COLORS, STATE_COLORS, useFinding, useSendFinding, type FindingDetails } from './findings';
 
 const OUTCOME_COLORS = { Passed: 'success', Failed: 'error', Reopened: 'warning' } as const;
 
@@ -65,18 +65,6 @@ function Corrections({ finding: { corrections, verifications } }: { finding: Fin
         </List>
       )}
     </SettingsGroup>
-  );
-}
-
-/** Work of the finding. Whoever may not open it reads only its number, its state and its team. */
-function RelatedWork({ work: { number, status, teamName, details } }: { work: FindingWork }) {
-  const { t } = useTranslation();
-  return (
-    <VStack gap={1}>
-      {details ? <Link href={workOrderAddress(details.workOrderId)}>{`${number} ${details.title}`}</Link> : <Text>{number}</Text>}
-      <HStack><Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} /></HStack>
-      {!details && teamName && <Text>{`${t('approvals.team')}: ${teamName}`}</Text>}
-    </VStack>
   );
 }
 

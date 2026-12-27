@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { useDates } from '../../shell/useDates';
+import { useDay } from '../../shell/useDates';
 import { isAnswer, type Answer } from '../procedures/answers';
 import { isOfType, type Field } from '../procedures/definition';
 
 /** Writes an answer in words, for a person who reads it. A file is shown beside its question, so it has no words. */
 export function useAnswerText() {
   const { t, i18n } = useTranslation();
-  const { day } = useDates();
+  const day = useDay();
   return (field: Field, answer: Answer): string => {
     const number = (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 20 }).format(value);
     if (isAnswer(answer, 'notApplicable')) {
