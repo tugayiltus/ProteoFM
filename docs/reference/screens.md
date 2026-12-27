@@ -365,6 +365,25 @@ connection shows.
   `GET /stock/movements`.
 - **Tests:** `parts.test.tsx`, `screens.spec.ts`, `PartCatalogTests`, `PartPhotoTests`.
 
+## `/purchasing` Purchase requests
+
+- **Who:** `RequestPurchases` or `ApprovePurchases` in at least one site. The server sends the own requests and those of the
+  own queues; whoever approves sees all of the site.
+- **List:** part, quantity, queue, reason and note. State, queue, part, work order and page stand in the address.
+- **Ask for a part:** site, part, quantity, category, store, day and note. A request for a work order starts on the page of
+  that work order (`Parts to buy`), which also says what is already being bought.
+- **Cancel:** the reason is needed and stays with the request. Only an open request can be cancelled.
+- **API:** `GET /purchase-requests`, `POST /purchase-requests`, `POST /purchase-requests/{id}/cancel`,
+  `GET /work-orders/{id}/purchase-needs`.
+- **Tests:** `requests.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseRequestTests`.
+
+## `/purchasing/queues` Purchase queues
+
+- **Who:** the same people read. Adding and changing needs `ApprovePurchases` for the site.
+- **Form:** site, name, kind, categories and the people who buy. Only people who may buy at the site can be chosen.
+- **API:** `GET /purchase-queues`, `POST /purchase-queues`, `PUT /purchase-queues/{id}`.
+- **Tests:** `requests.test.tsx`, `screens.spec.ts`, `PurchaseRequestTests`.
+
 ## `/vendors` Vendors
 
 - **Who:** the navigation shows it with `ViewVendors` in at least one site. Adding a vendor needs `ManageVendors`.
@@ -430,7 +449,8 @@ connection shows.
 - **Who:** `ViewStock` reads. Only whoever receives goods in that store decides.
 - **What it is:** a draft that the server makes when a part falls to its reorder point. The page says that nothing is sent to a
   supplier. There is one open proposal for each part and store.
-- **Decision:** accept, or dismiss with a reason. A second person who decides later is told that it is done.
+- **Decision:** accept, or dismiss with a reason. A second person who decides later is told that it is done. Accepting makes a
+  purchase request; whoever may see requests gets a link to it.
 - **Way in:** the notice about low stock leads to the proposal. It has a switch in `/profile/notifications`.
 - **API:** `GET /stock/proposals`, `GET /stock/proposals/{id}`, `POST /stock/proposals/{id}/accept`, `/dismiss`.
 - **Tests:** `stock.test.tsx`, `parts.spec.ts`, `notifications.test.tsx`, `screens.spec.ts`, `StockProposalTests`.

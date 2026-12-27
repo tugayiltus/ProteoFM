@@ -190,7 +190,8 @@
     "checks": "Prüfungen",
     "parts": "Teile",
     "warehouses": "Lager",
-    "vendors": "Dienstleister"
+    "vendors": "Dienstleister",
+    "purchasing": "Einkauf"
   },
   "home": {
     "title": "Übersicht",
@@ -4618,9 +4619,10 @@
     "target": "Zielmenge",
     "decidedBy": "Entschieden von",
     "accept": "Vorschlag annehmen",
-    "acceptHelp": "Das Annehmen hält die Entscheidung fest. ProteoFM sendet nichts an einen Lieferanten.",
+    "acceptHelp": "Beim Annehmen entsteht eine Anforderung für den Einkauf. ProteoFM sendet nichts an einen Lieferanten.",
     "dismiss": "Vorschlag ablehnen",
-    "dismissHelp": "Der Grund bleibt beim Vorschlag."
+    "dismissHelp": "Der Grund bleibt beim Vorschlag.",
+    "request": "Anforderungen für dieses Teil zeigen"
   },
   "slow": {
     "title": "Langsam verbrauchte Teile",
@@ -4888,5 +4890,72 @@
       "ReportProgress": "Was erledigt ist und was noch offen ist.",
       "Submit": "Eine kurze Zusammenfassung der Leistung. Danach lässt sich nichts hinzufügen, bis die Organisation antwortet."
     }
+  },
+  "purchases": {
+    "ask": "Teil anfordern",
+    "askFor": "{{sku}} anfordern",
+    "stillMissing": "Für diesen Auftrag fehlen noch {{amount}}.",
+    "deliverTo": "Lieferung an",
+    "deliverToHelp": "Das Lager, das das Teil braucht. Der Einkauf kann ein anderes wählen.",
+    "neededOn": "Benötigt am",
+    "neededBy": "Benötigt am {{day}}",
+    "note": "Notiz für den Einkauf",
+    "noteHelp": "Dienstleister sehen diese Notiz nie.",
+    "category": "Kategorie",
+    "categoryHelp": "Sie entscheidet, welche Warteschlange die Anforderung bekommt.",
+    "noCategory": "Keine Kategorie",
+    "needs": "Teile zum Einkaufen",
+    "needsHelp": "Was dieser Arbeit nach dem reservierten Bestand und den laufenden Einkäufen noch fehlt.",
+    "needed": "Benötigt",
+    "covered": "Aus dem Bestand",
+    "requested": "Im Einkauf",
+    "missing": "Fehlt noch",
+    "alreadyBought": "Keine Anforderung nötig: {{amount}} werden bereits eingekauft.",
+    "nothingMissing": "Es fehlt nichts.",
+    "proposedVendor": "Vorgeschlagener Dienstleister: {{name}}",
+    "ofWork": "Anforderungen dieses Auftrags zeigen",
+    "requests": "Anforderungen",
+    "requestsHelp": "Ihre eigenen Anforderungen und die der Warteschlangen, in denen Sie einkaufen.",
+    "noRequests": "Keine Anforderungen",
+    "onlyPart": "Es werden nur die Anforderungen eines Teils gezeigt.",
+    "onlyWork": "Es werden nur die Anforderungen eines Auftrags gezeigt.",
+    "showAll": "Alle zeigen",
+    "requestStates": {
+      "Open": "Wartet",
+      "Ordered": "In einer Bestellung",
+      "Cancelled": "Abgebrochen"
+    },
+    "queue": "Warteschlange",
+    "anyQueue": "Alle Warteschlangen",
+    "noQueue": "Keine Warteschlange",
+    "ownQueue": "{{name}} (Ihre)",
+    "mine": "Sie kaufen hier ein",
+    "why": "Grund",
+    "steps": "Aktionen",
+    "fromStock": "Aus einem Vorschlag bei niedrigem Bestand",
+    "cancelledBecause": "Abgebrochen: {{reason}}",
+    "cancelOne": "Anforderung für {{sku}} abbrechen",
+    "cancelRequest": "Anforderung abbrechen",
+    "cancelHelp": "Der Grund bleibt bei der Anforderung.",
+    "queues": "Warteschlangen im Einkauf",
+    "queuesHelp": "Eine Warteschlange nimmt die Anforderungen ihrer Kategorien auf. Ihre Mitglieder sehen diese und kaufen dafür ein.",
+    "noQueues": "Keine Warteschlangen",
+    "noQueuesHelp": "Ohne Warteschlange sehen alle Einkäufer des Standorts alle Anforderungen.",
+    "addQueue": "Warteschlange anlegen",
+    "changeQueue": "Warteschlange ändern",
+    "changeQueueOne": "{{name}} ändern",
+    "queueKind": "Art",
+    "queueKinds": {
+      "General": "Allgemein",
+      "Maintenance": "Instandhaltung",
+      "Production": "Produktion"
+    },
+    "queueCategories": "Kategorien",
+    "queueCategoriesHelp": "Eine Kategorie gehört nur zu einer Warteschlange eines Standorts.",
+    "queueMembers": "Einkäufer",
+    "queueMembersHelp": "Nur Personen, die an diesem Standort einkaufen dürfen, sind wählbar.",
+    "queueActiveHelp": "Eine inaktive Warteschlange bekommt keine neuen Anforderungen.",
+    "memberCount_one": "{{count}} Einkäufer",
+    "memberCount_other": "{{count}} Einkäufer"
   }
 }

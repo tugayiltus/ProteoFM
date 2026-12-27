@@ -190,7 +190,8 @@
     "checks": "Kontroller",
     "parts": "Parçalar",
     "warehouses": "Depolar",
-    "vendors": "Tedarikçiler"
+    "vendors": "Tedarikçiler",
+    "purchasing": "Satın alma"
   },
   "home": {
     "title": "Genel bakış",
@@ -4618,9 +4619,10 @@
     "target": "Hedef miktar",
     "decidedBy": "Karar veren",
     "accept": "Öneriyi kabul et",
-    "acceptHelp": "Kabul etmek kararı kaydeder. ProteoFM tedarikçiye hiçbir şey göndermez.",
+    "acceptHelp": "Kabul edilince satın almacılar için bir istek oluşur. ProteoFM tedarikçiye hiçbir şey göndermez.",
     "dismiss": "Öneriyi reddet",
-    "dismissHelp": "Neden, öneriyle birlikte kalır."
+    "dismissHelp": "Neden, öneriyle birlikte kalır.",
+    "request": "Bu parçanın satın alma isteklerini göster"
   },
   "slow": {
     "title": "Yavaş tüketilen parçalar",
@@ -4888,5 +4890,72 @@
       "ReportProgress": "Ne yapıldı, ne kaldı.",
       "Submit": "Hizmetin kısa özeti. Bundan sonra kuruluş yanıtlayana kadar bir şey eklenemez."
     }
+  },
+  "purchases": {
+    "ask": "Parça iste",
+    "askFor": "{{sku}} iste",
+    "stillMissing": "Bu iş emri için hâlâ {{amount}} eksik.",
+    "deliverTo": "Teslim yeri",
+    "deliverToHelp": "Parçaya ihtiyacı olan depo. Satın almacı başka bir depo seçebilir.",
+    "neededOn": "Gereken tarih",
+    "neededBy": "Gereken tarih: {{day}}",
+    "note": "Satın almacıya not",
+    "noteHelp": "Tedarikçiler bu notu hiçbir zaman görmez.",
+    "category": "Kategori",
+    "categoryHelp": "İsteğin hangi kuyruğa gideceğini belirler.",
+    "noCategory": "Kategori yok",
+    "needs": "Satın alınacak parçalar",
+    "needsHelp": "Ayrılan stok ve süren satın almalar düşüldükten sonra bu işte eksik kalanlar.",
+    "needed": "Gereken",
+    "covered": "Stoktan",
+    "requested": "Satın alınıyor",
+    "missing": "Hâlâ eksik",
+    "alreadyBought": "İstenecek bir şey yok: {{amount}} zaten satın alınıyor.",
+    "nothingMissing": "Eksik yok.",
+    "proposedVendor": "Önerilen tedarikçi: {{name}}",
+    "ofWork": "Bu iş emrinin satın alma isteklerini göster",
+    "requests": "Satın alma istekleri",
+    "requestsHelp": "Kendi istekleriniz ve satın alma yaptığınız kuyrukların istekleri.",
+    "noRequests": "Satın alma isteği yok",
+    "onlyPart": "Yalnız bir parçanın istekleri gösteriliyor.",
+    "onlyWork": "Yalnız bir iş emrinin istekleri gösteriliyor.",
+    "showAll": "Tümünü göster",
+    "requestStates": {
+      "Open": "Bekliyor",
+      "Ordered": "Siparişte",
+      "Cancelled": "İptal edildi"
+    },
+    "queue": "Kuyruk",
+    "anyQueue": "Tüm kuyruklar",
+    "noQueue": "Kuyruk yok",
+    "ownQueue": "{{name}} (sizin)",
+    "mine": "Burada siz satın alıyorsunuz",
+    "why": "Neden",
+    "steps": "İşlemler",
+    "fromStock": "Düşük stok önerisinden",
+    "cancelledBecause": "İptal nedeni: {{reason}}",
+    "cancelOne": "{{sku}} isteğini iptal et",
+    "cancelRequest": "İsteği iptal et",
+    "cancelHelp": "Neden, istekle birlikte saklanır.",
+    "queues": "Satın alma kuyrukları",
+    "queuesHelp": "Bir kuyruk, kategorilerinin isteklerini alır. Üyeleri bu istekleri görür ve satın alır.",
+    "noQueues": "Satın alma kuyruğu yok",
+    "noQueuesHelp": "Kuyruk yoksa tesisteki her satın almacı tüm istekleri görür.",
+    "addQueue": "Kuyruk ekle",
+    "changeQueue": "Kuyruğu değiştir",
+    "changeQueueOne": "{{name}} kuyruğunu değiştir",
+    "queueKind": "Tür",
+    "queueKinds": {
+      "General": "Genel",
+      "Maintenance": "Bakım",
+      "Production": "Üretim"
+    },
+    "queueCategories": "Kategoriler",
+    "queueCategoriesHelp": "Bir kategori, tesiste yalnız bir kuyruğa ait olur.",
+    "queueMembers": "Satın almacılar",
+    "queueMembersHelp": "Yalnız bu tesiste satın alma yapabilen kişiler seçilebilir.",
+    "queueActiveHelp": "Pasif bir kuyruk yeni istek almaz.",
+    "memberCount_one": "{{count}} satın almacı",
+    "memberCount_other": "{{count}} satın almacı"
   }
 }

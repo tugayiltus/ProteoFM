@@ -1,0 +1,47 @@
+import { expect, test, type Page } from '@playwright/test';
+import { SMALL_SEAL } from '../test/parts';
+import { administrator } from '../test/people';
+import { ASKING, onPurchases, PURCHASE_NEEDS, REQUESTS, SHORTAGE, WORK_REQUEST } from '../test/purchasing';
+import { PUMP_CHECK } from '../test/workOrders';
+import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+
+/** The narrowest screen that every page must fit. */
+const NARROW = { width: 320, height: 640 };
+
+const expectUsable = async (page: Page) => {
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+};
+const press = async (page: Page, target: ReturnType<Page['getByRole']>) => {
+  await target.focus();
+  await page.keyboard.press('Enter');
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize(NARROW);
+});
+
+test('a technician asks for a missing part on a phone with the keyboard only', async ({ page }) => {
+  const route = `POST ${REQUESTS}`;
+  let shortage = SHORTAGE;
+  const api = onPurchases(server()).on({
+    'GET /me': administrator({ permissions: ASKING }),
+    [`GET ${PURCHASE_NEEDS}`]: () => [shortage],
+    [route]: () => {
+      shortage = { ...SHORTAGE, requested: 6, missing: 0 };
+      return WORK_REQUEST;
+    },
+  });
+  await open(page, `/work-orders/${PUMP_CHECK.id}`, api);
+  await press(page, page.getByRole('button', { name: 'Ask for SEAL-25' }));
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('spinbutton', { name: /^Quantity/ })).toHaveValue('4');
+  await expectUsable(page);
+  await press(page, dialog.getByRole('button', { name: 'Ask for a part' }));
+  await expect(dialog).toBeHidden();
+
+  await expect(page.getByText('Nothing to ask for: 6 pcs are already being bought.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ask for SEAL-25' })).toHaveCount(0);
+  expect(api.sent(route)).toMatchObject([{ workOrderId: PUMP_CHECK.id, partId: SMALL_SEAL.id, quantity: 4 }]);
+  await expectUsable(page);
+});

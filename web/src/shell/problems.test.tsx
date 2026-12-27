@@ -29,6 +29,7 @@ const PAGES = [
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/2027-01-18`, '/maintenance/calendar', '/maintenance/calendar?view=list',
+  '/purchasing', '/purchasing/queues',
   '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
 ];
 

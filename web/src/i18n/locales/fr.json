@@ -190,7 +190,8 @@
     "checks": "Contrôles",
     "parts": "Pièces",
     "warehouses": "Magasins",
-    "vendors": "Prestataires"
+    "vendors": "Prestataires",
+    "purchasing": "Achats"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -4677,9 +4678,10 @@
     "target": "Quantité visée",
     "decidedBy": "Décidé par",
     "accept": "Accepter la proposition",
-    "acceptHelp": "L’acceptation enregistre la décision. ProteoFM n’envoie rien à un fournisseur.",
+    "acceptHelp": "L’acceptation crée une demande pour les acheteurs. ProteoFM n’envoie rien à un fournisseur.",
     "dismiss": "Écarter la proposition",
-    "dismissHelp": "Le motif reste avec la proposition."
+    "dismissHelp": "Le motif reste avec la proposition.",
+    "request": "Afficher les demandes d’achat de cette pièce"
   },
   "slow": {
     "title": "Pièces à faible consommation",
@@ -4951,5 +4953,73 @@
       "ReportProgress": "Ce qui est fait et ce qui reste à faire.",
       "Submit": "Un court résumé de la prestation. Ensuite, rien ne peut être ajouté avant la réponse de l’organisation."
     }
+  },
+  "purchases": {
+    "ask": "Demander une pièce",
+    "askFor": "Demander {{sku}}",
+    "stillMissing": "Il manque encore {{amount}} pour cet ordre de travail.",
+    "deliverTo": "Livrer à",
+    "deliverToHelp": "Le magasin qui a besoin de la pièce. L’acheteur peut en choisir un autre.",
+    "neededOn": "Nécessaire le",
+    "neededBy": "Nécessaire le {{day}}",
+    "note": "Note pour l’acheteur",
+    "noteHelp": "Les prestataires ne voient jamais cette note.",
+    "category": "Catégorie",
+    "categoryHelp": "Elle détermine la file qui reçoit la demande.",
+    "noCategory": "Aucune catégorie",
+    "needs": "Pièces à acheter",
+    "needsHelp": "Ce qui manque encore à ce travail après le stock réservé et les achats en cours.",
+    "needed": "Nécessaire",
+    "covered": "Du stock",
+    "requested": "En cours d’achat",
+    "missing": "Manque encore",
+    "alreadyBought": "Rien à demander : {{amount}} sont déjà en cours d’achat.",
+    "nothingMissing": "Il ne manque rien.",
+    "proposedVendor": "Prestataire proposé : {{name}}",
+    "ofWork": "Afficher les demandes d’achat de cet ordre de travail",
+    "requests": "Demandes d’achat",
+    "requestsHelp": "Vos propres demandes et celles des files où vous achetez.",
+    "noRequests": "Aucune demande d’achat",
+    "onlyPart": "Seules les demandes d’une pièce sont affichées.",
+    "onlyWork": "Seules les demandes d’un ordre de travail sont affichées.",
+    "showAll": "Tout afficher",
+    "requestStates": {
+      "Open": "En attente",
+      "Ordered": "Dans une commande",
+      "Cancelled": "Annulée"
+    },
+    "queue": "File",
+    "anyQueue": "Toutes les files",
+    "noQueue": "Aucune file",
+    "ownQueue": "{{name}} (la vôtre)",
+    "mine": "Vous achetez ici",
+    "why": "Motif",
+    "steps": "Actions",
+    "fromStock": "D’une proposition de stock bas",
+    "cancelledBecause": "Annulée : {{reason}}",
+    "cancelOne": "Annuler la demande de {{sku}}",
+    "cancelRequest": "Annuler la demande",
+    "cancelHelp": "Le motif reste avec la demande.",
+    "queues": "Files d’achat",
+    "queuesHelp": "Une file reçoit les demandes de ses catégories. Ses membres voient ces demandes et achètent.",
+    "noQueues": "Aucune file d’achat",
+    "noQueuesHelp": "Sans file, chaque acheteur du site voit toutes les demandes.",
+    "addQueue": "Ajouter une file",
+    "changeQueue": "Modifier la file",
+    "changeQueueOne": "Modifier {{name}}",
+    "queueKind": "Type",
+    "queueKinds": {
+      "General": "Général",
+      "Maintenance": "Maintenance",
+      "Production": "Production"
+    },
+    "queueCategories": "Catégories",
+    "queueCategoriesHelp": "Une catégorie appartient à une seule file du site.",
+    "queueMembers": "Acheteurs",
+    "queueMembersHelp": "Seules les personnes qui peuvent acheter pour ce site sont proposées.",
+    "queueActiveHelp": "Une file inactive ne reçoit pas de nouvelles demandes.",
+    "memberCount_one": "{{count}} acheteur",
+    "memberCount_many": "{{count}} acheteurs",
+    "memberCount_other": "{{count}} acheteurs"
   }
 }

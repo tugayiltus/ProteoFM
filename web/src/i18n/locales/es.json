@@ -190,7 +190,8 @@
     "checks": "Controles",
     "parts": "Piezas",
     "warehouses": "Almacenes",
-    "vendors": "Proveedores"
+    "vendors": "Proveedores",
+    "purchasing": "Compras"
   },
   "home": {
     "title": "Resumen",
@@ -4677,9 +4678,10 @@
     "target": "Cantidad objetivo",
     "decidedBy": "Decidido por",
     "accept": "Aceptar la propuesta",
-    "acceptHelp": "Aceptar registra la decisión. ProteoFM no envía nada a ningún proveedor.",
+    "acceptHelp": "Al aceptar se crea una solicitud para los compradores. ProteoFM no envía nada a ningún proveedor.",
     "dismiss": "Descartar la propuesta",
-    "dismissHelp": "El motivo queda con la propuesta."
+    "dismissHelp": "El motivo queda con la propuesta.",
+    "request": "Mostrar las solicitudes de compra de esta pieza"
   },
   "slow": {
     "title": "Piezas de poco consumo",
@@ -4951,5 +4953,73 @@
       "ReportProgress": "Qué está hecho y qué queda por hacer.",
       "Submit": "Un resumen breve del servicio. Después no se puede añadir nada hasta que la organización responda."
     }
+  },
+  "purchases": {
+    "ask": "Pedir una pieza",
+    "askFor": "Pedir {{sku}}",
+    "stillMissing": "Todavía faltan {{amount}} para esta orden de trabajo.",
+    "deliverTo": "Entregar en",
+    "deliverToHelp": "El almacén que necesita la pieza. El comprador puede elegir otro.",
+    "neededOn": "Se necesita el",
+    "neededBy": "Se necesita el {{day}}",
+    "note": "Nota para el comprador",
+    "noteHelp": "Los proveedores nunca ven esta nota.",
+    "category": "Categoría",
+    "categoryHelp": "Decide qué cola recibe la solicitud.",
+    "noCategory": "Sin categoría",
+    "needs": "Piezas por comprar",
+    "needsHelp": "Lo que aún falta para este trabajo tras el stock reservado y las compras en curso.",
+    "needed": "Necesario",
+    "covered": "Del stock",
+    "requested": "En compra",
+    "missing": "Aún falta",
+    "alreadyBought": "No hay nada que pedir: {{amount}} ya se están comprando.",
+    "nothingMissing": "No falta nada.",
+    "proposedVendor": "Proveedor propuesto: {{name}}",
+    "ofWork": "Mostrar las solicitudes de compra de esta orden de trabajo",
+    "requests": "Solicitudes de compra",
+    "requestsHelp": "Sus propias solicitudes y las de las colas en las que usted compra.",
+    "noRequests": "No hay solicitudes de compra",
+    "onlyPart": "Solo se muestran las solicitudes de una pieza.",
+    "onlyWork": "Solo se muestran las solicitudes de una orden de trabajo.",
+    "showAll": "Mostrar todo",
+    "requestStates": {
+      "Open": "En espera",
+      "Ordered": "En un pedido",
+      "Cancelled": "Cancelada"
+    },
+    "queue": "Cola",
+    "anyQueue": "Todas las colas",
+    "noQueue": "Sin cola",
+    "ownQueue": "{{name}} (suya)",
+    "mine": "Usted compra aquí",
+    "why": "Motivo",
+    "steps": "Acciones",
+    "fromStock": "De una propuesta por stock bajo",
+    "cancelledBecause": "Cancelada: {{reason}}",
+    "cancelOne": "Cancelar la solicitud de {{sku}}",
+    "cancelRequest": "Cancelar la solicitud",
+    "cancelHelp": "El motivo queda en la solicitud.",
+    "queues": "Colas de compra",
+    "queuesHelp": "Una cola recibe las solicitudes de sus categorías. Sus miembros ven esas solicitudes y compran.",
+    "noQueues": "No hay colas de compra",
+    "noQueuesHelp": "Sin una cola, cada comprador del sitio ve todas las solicitudes.",
+    "addQueue": "Añadir una cola",
+    "changeQueue": "Cambiar la cola",
+    "changeQueueOne": "Cambiar {{name}}",
+    "queueKind": "Tipo",
+    "queueKinds": {
+      "General": "General",
+      "Maintenance": "Mantenimiento",
+      "Production": "Producción"
+    },
+    "queueCategories": "Categorías",
+    "queueCategoriesHelp": "Una categoría pertenece a una sola cola del sitio.",
+    "queueMembers": "Compradores",
+    "queueMembersHelp": "Solo se pueden elegir personas que pueden comprar en este sitio.",
+    "queueActiveHelp": "Una cola inactiva no recibe nuevas solicitudes.",
+    "memberCount_one": "{{count}} comprador",
+    "memberCount_many": "{{count}} compradores",
+    "memberCount_other": "{{count}} compradores"
   }
 }

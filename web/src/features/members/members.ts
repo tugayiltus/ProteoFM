@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap } from '../../api/client';
+import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { isAllowed } from '../../api/session';
 import { PAGE_SIZE, useAddressFilter, type StateFilter } from '../../shell/useAddressFilter';
@@ -15,6 +15,8 @@ export const SITE_ROLES = [
   'FacilityAdmin', 'Planner', 'Technician', 'StoreKeeper', 'Purchaser', 'Requester',
 ] as const satisfies readonly SiteRole[];
 export const ROLES: readonly Role[] = ['OrgAdmin', ...SITE_ROLES];
+/** The roles that may buy. */
+const PURCHASER_ROLES: readonly Role[] = ['OrgAdmin', 'FacilityAdmin', 'Purchaser'];
 
 export interface MemberFilter { search: string; role: Role | null; site: string | null; state: StateFilter; page: number }
 
@@ -83,6 +85,23 @@ export function useMemberName(id: string | null): string | undefined {
     enabled: id !== null && isAllowed(account, 'ViewMembers'),
   });
   return data?.items.find((member) => member.id === id)?.displayName;
+}
+
+/** The people who may buy for this site, out of all active members. */
+export function usePurchasers(site: string) {
+  const orgId = useSignedIn().organization.id;
+  return useQuery({
+    queryKey: [...root(orgId), 'purchasers', site],
+    enabled: site !== '',
+    queryFn: async ({ signal }) => {
+      const members = await readAll((query) => (
+        unwrap(api.GET('/api/v1/orgs/{orgId}/members', { params: { path: { orgId }, query: { ...query, active: true } }, signal }))
+      ));
+      return members.filter(({ grants }) => grants.some(({ role, facilityId }) => (
+        PURCHASER_ROLES.includes(role) && (facilityId === null || facilityId === site)
+      )));
+    },
+  });
 }
 
 export function useRefreshMembers() {

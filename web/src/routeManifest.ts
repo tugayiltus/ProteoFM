@@ -45,6 +45,8 @@ export const routePaths = [
   '/stock/slow',
   '/warehouses',
   '/warehouses/:id',
+  '/purchasing',
+  '/purchasing/queues',
   '/vendors',
   '/vendors/new',
   '/vendors/:id',

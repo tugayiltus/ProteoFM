@@ -18,8 +18,9 @@ import { BORA } from '../test/members';
 import { CYCLES, HEAT } from '../test/meters';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
 import { CATALOG, DISMISSED, MAIN_STORE, PROPOSAL, SMALL_SEAL } from '../test/parts';
-import { NORTH } from '../test/people';
+import { administrator, NORTH } from '../test/people';
 import { PUMP_ROUND } from '../test/procedures';
+import { APPROVING, onPurchases } from '../test/purchasing';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
@@ -142,6 +143,18 @@ for (const path of [...PUBLIC, ...PRIVATE]) {
 
   test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
     await open(page, path, api());
+    await expectGoodScreen(page);
+  });
+}
+
+/** The pages of the purchases, for a person who may do everything there. */
+const PURCHASES = [
+  '/purchasing', '/purchasing?state=Open&page=2', `/purchasing?part=${SMALL_SEAL.id}`, '/purchasing/queues',
+];
+
+for (const path of PURCHASES) {
+  test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
+    await open(page, path, onPurchases(server()).on({ 'GET /me': administrator({ permissions: APPROVING }) }));
     await expectGoodScreen(page);
   });
 }

@@ -43,6 +43,7 @@ import {
   RectangleGroupIcon,
   ScaleIcon,
   ShieldCheckIcon,
+  ShoppingCartIcon,
   SparklesIcon,
   TableCellsIcon,
   TagIcon,
@@ -61,6 +62,7 @@ import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
 import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
+import { canSeeRequests, PURCHASING_ADDRESS } from '../features/purchasing/purchasing';
 import { VENDORS_ADDRESS } from '../features/vendors/vendors';
 import type en from '../i18n/locales/en.json';
 
@@ -112,6 +114,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   if (isAllowedSomewhere(account, 'ViewStock')) {
     groups[0]?.items.push({ href: PARTS_ADDRESS, text: 'parts', icon: ArchiveBoxIcon });
     groups[0]?.items.push({ href: WAREHOUSES_ADDRESS, text: 'warehouses', icon: BuildingStorefrontIcon });
+  }
+
+  if (canSeeRequests(account)) {
+    groups[0]?.items.push({ href: PURCHASING_ADDRESS, text: 'purchasing', icon: ShoppingCartIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewVendors')) {

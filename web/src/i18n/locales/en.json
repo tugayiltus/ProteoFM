@@ -190,7 +190,8 @@
     "checks": "Checks",
     "parts": "Parts",
     "warehouses": "Stores",
-    "vendors": "Vendors"
+    "vendors": "Vendors",
+    "purchasing": "Purchasing"
   },
   "home": {
     "title": "Overview",
@@ -4618,9 +4619,10 @@
     "target": "Target quantity",
     "decidedBy": "Decided by",
     "accept": "Accept the proposal",
-    "acceptHelp": "Accepting records the decision. ProteoFM sends nothing to a supplier.",
+    "acceptHelp": "Accepting creates a request for the purchasers. ProteoFM sends nothing to a supplier.",
     "dismiss": "Dismiss the proposal",
-    "dismissHelp": "The reason stays with the proposal."
+    "dismissHelp": "The reason stays with the proposal.",
+    "request": "Show the purchase requests for this part"
   },
   "slow": {
     "title": "Slow parts",
@@ -4888,5 +4890,72 @@
       "ReportProgress": "What is done, and what is still open.",
       "Submit": "A short summary of the service. After this nothing can be added until the organization answers."
     }
+  },
+  "purchases": {
+    "ask": "Ask for a part",
+    "askFor": "Ask for {{sku}}",
+    "stillMissing": "{{amount}} are still missing for this work order.",
+    "deliverTo": "Deliver to",
+    "deliverToHelp": "The store that needs the part. The purchaser can choose another one.",
+    "neededOn": "Needed on",
+    "neededBy": "Needed on {{day}}",
+    "note": "Note for the purchaser",
+    "noteHelp": "Vendors never see this note.",
+    "category": "Category",
+    "categoryHelp": "It decides which queue gets the request.",
+    "noCategory": "No category",
+    "needs": "Parts to buy",
+    "needsHelp": "What this work still lacks after the reserved stock and the running purchases.",
+    "needed": "Needed",
+    "covered": "From stock",
+    "requested": "Being bought",
+    "missing": "Still missing",
+    "alreadyBought": "Nothing to ask for: {{amount}} are already being bought.",
+    "nothingMissing": "Nothing is missing.",
+    "proposedVendor": "Proposed vendor: {{name}}",
+    "ofWork": "Show the purchase requests of this work order",
+    "requests": "Purchase requests",
+    "requestsHelp": "Your own requests and those of the queues in which you buy.",
+    "noRequests": "No purchase requests",
+    "onlyPart": "Only the requests for one part are shown.",
+    "onlyWork": "Only the requests of one work order are shown.",
+    "showAll": "Show all",
+    "requestStates": {
+      "Open": "Waiting",
+      "Ordered": "In an order",
+      "Cancelled": "Cancelled"
+    },
+    "queue": "Queue",
+    "anyQueue": "Any queue",
+    "noQueue": "No queue",
+    "ownQueue": "{{name}} (yours)",
+    "mine": "You buy here",
+    "why": "Reason",
+    "steps": "Actions",
+    "fromStock": "From a low stock proposal",
+    "cancelledBecause": "Cancelled: {{reason}}",
+    "cancelOne": "Cancel the request for {{sku}}",
+    "cancelRequest": "Cancel the request",
+    "cancelHelp": "The reason stays with the request.",
+    "queues": "Purchase queues",
+    "queuesHelp": "A queue takes the requests of its categories. Its members see those requests and buy for them.",
+    "noQueues": "No purchase queues",
+    "noQueuesHelp": "Without a queue, every purchaser of the site sees all requests.",
+    "addQueue": "Add a queue",
+    "changeQueue": "Change the queue",
+    "changeQueueOne": "Change {{name}}",
+    "queueKind": "Kind",
+    "queueKinds": {
+      "General": "General",
+      "Maintenance": "Maintenance",
+      "Production": "Production"
+    },
+    "queueCategories": "Categories",
+    "queueCategoriesHelp": "A category belongs to only one queue of a site.",
+    "queueMembers": "Purchasers",
+    "queueMembersHelp": "Only people who may buy at this site can be chosen.",
+    "queueActiveHelp": "An inactive queue gets no new requests.",
+    "memberCount_one": "{{count}} purchaser",
+    "memberCount_other": "{{count}} purchasers"
   }
 }

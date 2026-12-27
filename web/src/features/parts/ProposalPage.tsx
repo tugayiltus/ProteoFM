@@ -16,6 +16,8 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
+import { useSignedIn } from '../../shell/useSignedIn';
+import { canSeeRequests, requestsOfPartAddress } from '../purchasing/purchasing';
 import { PartName } from './PartName';
 import { StockDialog } from './StockFields';
 import { PROPOSALS_ADDRESS, useProposal, useStockChanges, warehouseAddress, type ProposalItem } from './parts';
@@ -47,6 +49,7 @@ export default function ProposalPage() {
   const { amount } = useAmounts();
   const { data, error } = useProposal(id);
   const { accept } = useStockChanges();
+  const account = useSignedIn();
   const [isDismissing, setIsDismissing] = useState(false);
   const acceptance = useMutation({ mutationFn: ({ version }: ProposalItem) => accept(id, { version }) });
   useFocusAfter(isDismissing || acceptance.isPending);
@@ -76,6 +79,9 @@ export default function ProposalPage() {
             {data.reason && <MetadataListItem label={t('approvals.reason')}>{data.reason}</MetadataListItem>}
           </MetadataList>
           <Text color="secondary">{t('proposals.acceptHelp')}</Text>
+          {data.state === 'Accepted' && canSeeRequests(account) && (
+            <HStack><Link href={requestsOfPartAddress(data.partId)}>{t('proposals.request')}</Link></HStack>
+          )}
           {data.state === 'Open' && data.mayDecide && (
             <HStack gap={2} wrap="wrap">
               <Button label={t('proposals.accept')} variant="primary" isLoading={acceptance.isPending} onClick={() => acceptance.mutate(data)} />
