@@ -7,6 +7,7 @@ import { roundAddress } from '../cleaning/rounds';
 import { certificateAddress, controlAddress } from '../controls/controls';
 import { findingAddress } from '../findings/findings';
 import { requestAddress } from '../requests/requests';
+import { LEAVE_ADDRESS, OWN_ADDRESS } from '../workforce/workforce';
 
 export type NotificationItem = components['schemas']['NotificationItem'];
 export type NotificationPreferences = components['schemas']['NotificationPreferences'];
@@ -15,7 +16,13 @@ const notificationRoot = (orgId: string) => ['orgs', orgId, 'notifications'] as 
 const preferencesKey = (orgId: string) => ['orgs', orgId, 'notification-preferences'] as const;
 
 /** Where a notification leads. A person who asked for the work reads it in the portal. */
-export function notificationAddress({ kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId }: NotificationItem): string | null {
+export function notificationAddress({
+  kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId, leave,
+}: NotificationItem): string | null {
+  if (leave) {
+    return kind === 'LeaveRequested' ? LEAVE_ADDRESS : OWN_ADDRESS;
+  }
+
   if (cleaningRoundId) {
     return roundAddress(cleaningRoundId);
   }

@@ -45,6 +45,13 @@ export const LATE_CLEANING: NotificationItem = {
   id: id('f108'), kind: 'CleaningRoundLate', actorName: null, workOrderId: null, cleaningRoundId: WAITING_CLEANING.id, number: null, title: 'Laboratory cleaning',
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
+/** A technician asks for free days. It leads to the leave of the site. */
+export const ASKED_LEAVE: NotificationItem = {
+  id: id('f109'), kind: 'LeaveRequested', actorName: 'Can Demir', workOrderId: null, number: null, title: null,
+  leave: { id: id('f901'), name: 'Can Demir', firstDay: '2027-01-20', lastDay: '2027-01-22' }, createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
+/** The person who asked reads the decision beside the own leave. */
+export const GRANTED_LEAVE: NotificationItem = { ...ASKED_LEAVE, id: id('f110'), kind: 'LeaveApproved', actorName: null };
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
 
 export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, email: false };

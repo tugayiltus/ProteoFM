@@ -134,8 +134,22 @@ test('a skill names the work that needs it', async () => {
   await app.user.type(dialog.getByRole('textbox', { name: /^Name/ }), ' 2');
   await app.user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(server.sent(route)).toEqual([
-    { version: 2, isActive: true, name: 'Electrical work 2', workTypeIds: [INSPECTION.id] },
+    { version: 2, isActive: true, name: 'Electrical work 2', workTypeIds: [INSPECTION.id], needsQualification: true },
   ]));
+});
+
+test('a skill can need a qualification', async () => {
+  const route = `POST ${SKILLS}`;
+  const server = workforce({ 'GET /me': may(...PLANNER, 'ManageCategories'), [route]: () => ELECTRICAL });
+  const { user } = await openApp('/workforce?tab=skills', server);
+  expect((await rowOf('Electrical work')).getByText('Needs a qualification')).toBeInTheDocument();
+  expect((await rowOf('Forklift')).queryByText('Needs a qualification')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Add skill' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Add skill' }));
+  await user.type(dialog.getByRole('textbox', { name: /^Name/ }), 'Lift');
+  await user.click(dialog.getByRole('checkbox', { name: /^Needs a qualification/ }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(route)).toEqual([{ name: 'Lift', workTypeIds: [], needsQualification: true }]));
 });
 
 test('a site chooses how far the assistant assigns', async () => {

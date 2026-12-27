@@ -71,8 +71,14 @@ export const DAY: Schemas['FieldDay'] = {
 };
 
 export const CANDIDATES: Schemas['VisitCandidate'][] = [
-  { membershipId: CAN.id, name: CAN.name, earliestStart: '2027-01-20T07:00:00Z', bookedMinutes: 45, distanceKilometers: 1.4, positionAgeMinutes: 185 },
-  { membershipId: ECE.id, name: ECE.name, earliestStart: '2027-01-20T19:00:00Z', bookedMinutes: 60, distanceKilometers: null, positionAgeMinutes: null },
+  {
+    membershipId: CAN.id, name: CAN.name, earliestStart: '2027-01-20T07:00:00Z', bookedMinutes: 45, distanceKilometers: 1.4, positionAgeMinutes: 185,
+    positionSource: 'Arrive', positionAt: '2027-01-20T06:05:00Z',
+  },
+  {
+    membershipId: ECE.id, name: ECE.name, earliestStart: '2027-01-20T19:00:00Z', bookedMinutes: 60, distanceKilometers: null, positionAgeMinutes: null,
+    positionSource: null, positionAt: null,
+  },
 ];
 
 /** Answers for calls and visits. People, shifts and open work come from `onWorkforce`. */

@@ -79,11 +79,11 @@ function Where({ visit: { work: seen, isMine } }: { visit: VisitItem }) {
 }
 
 /** Which positions the server keeps. Only the person whom they are about reads this. */
-function OwnPositions({ kept }: { kept: readonly VisitStep[] }) {
+function OwnPositions({ kept }: { kept: NonNullable<VisitItem['keptPositions']> }) {
   const { t } = useTranslation();
   return (
     <SettingsGroup title={t('fieldService.ownPositions')} help={t('fieldService.ownPositionsHelp')}>
-      <Text>{kept.length === 0 ? t('fieldService.noneKept') : kept.map((step) => t(`fieldService.keptAt.${step}`)).join(', ')}</Text>
+      <Text>{kept.length === 0 ? t('fieldService.noneKept') : kept.filter((step) => step !== null).map((step) => t(`fieldService.keptAt.${step}`)).join(', ')}</Text>
     </SettingsGroup>
   );
 }
