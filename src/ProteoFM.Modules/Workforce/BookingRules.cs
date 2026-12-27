@@ -15,7 +15,7 @@ public sealed class BookingRules(
     ProteoDbContext context, AssignmentRules assignments, PersonTimeReader times, TimeProvider clock)
 {
     /// <summary>No shift is longer than a day, also not when the clock goes back.</summary>
-    private const int LongestBooking = 25 * 60;
+    internal const int LongestBooking = 25 * 60;
 
     /// <summary>
     /// Makes bookings of one person wait for each other. Comes after the lock of the work, and a transaction holds only

@@ -219,7 +219,8 @@ public sealed class DependentWork(
             return (id, await DescribeAsync(main, grants, active.UserId, token));
         }, cancellationToken);
 
-    private void Link(
+    /// <summary>Writes the link. The caller holds the main work and has checked both.</summary>
+    internal void Link(
         WorkOrder main, Guid dependentId, bool isOpened, bool isRequired, string diagnosis, string reason, Guid userId)
     {
         context.Add(new WorkOrderDependency

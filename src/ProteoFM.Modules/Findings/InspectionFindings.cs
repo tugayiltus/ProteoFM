@@ -1,13 +1,16 @@
+using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Quality;
 
 namespace ProteoFM.Modules.Findings;
 
 /// <summary>Makes the findings of an inspection, in the transaction that takes the inspection.</summary>
 public sealed class InspectionFindings(
-    ProteoDbContext context, CorrectiveWork correctiveWork, CleaningFollowUps followUps, EventRecorder events, TimeProvider clock)
+    ProteoDbContext context, CorrectiveWork correctiveWork, CleaningFollowUps followUps, HoldOpening holds,
+    EventRecorder events, TimeProvider clock)
 {
     /// <summary>
     /// One finding for each failed item. The place and the asset are those that were inspected. In a round of cleaning, one
@@ -17,6 +20,9 @@ public sealed class InspectionFindings(
         Inspection inspection, InspectionForm form, Guid userId, CancellationToken cancellationToken)
     {
         var result = form.Result;
+        var workId = inspection.WorkOrderId ?? await context.LastControls
+            .Where(control => control.Id == inspection.LastControlId).Select(control => (Guid?)control.WorkOrderId)
+            .SingleOrDefaultAsync(cancellationToken);
         var cleaningProgramId = await context.CleaningProgramOfAsync(inspection.Id, cancellationToken);
         var made = new List<Finding>();
         foreach (var fieldId in result.FailedFieldIds)
@@ -29,7 +35,7 @@ public sealed class InspectionFindings(
                 FacilityId = inspection.FacilityId,
                 InspectionId = inspection.Id,
                 FieldId = fieldId,
-                WorkOrderId = inspection.WorkOrderId,
+                WorkOrderId = workId,
                 AssetId = inspection.AssetId,
                 LocationId = inspection.LocationId,
                 IsCriticalQuestion = isCritical,
@@ -51,5 +57,7 @@ public sealed class InspectionFindings(
         {
             await followUps.ReportAsync(programId, made, userId, inspection.HandedInAt!.Value, cancellationToken);
         }
+
+        await holds.OpenAsync(inspection, form, made, userId, cancellationToken);
     }
 }

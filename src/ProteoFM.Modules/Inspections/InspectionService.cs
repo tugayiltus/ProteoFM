@@ -90,21 +90,41 @@ public sealed class InspectionService(
     internal async Task CancelForCheckpointAsync(
         InspectionRoundCheckpoint checkpoint, Guid userId, CancellationToken cancellationToken)
     {
-        if (await context.Inspections.Where(
-            row => row.RoundCheckpointId == checkpoint.Id && row.Status == InspectionStatus.Open)
+        await CancelOpenAsync(
+            context.Inspections.Where(row => row.RoundCheckpointId == checkpoint.Id), checkpoint.OutcomeReason!, userId,
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Work that goes back takes the open inspection of its last control along. The caller holds the work and saves. False when
+    /// the inspection was handed in at the same moment, so that the control has a result.
+    /// </summary>
+    internal async Task<bool> CancelForLastControlAsync(
+        Guid controlId, string reason, Guid userId, CancellationToken cancellationToken) =>
+        await CancelOpenAsync(
+            context.Inspections.Where(row => row.LastControlId == controlId), reason, userId, cancellationToken)
+        != InspectionStatus.HandedIn;
+
+    /// <summary>Cancels the open one among them, and says how it stands then.</summary>
+    private async Task<InspectionStatus?> CancelOpenAsync(
+        IQueryable<Inspection> rows, string reason, Guid userId, CancellationToken cancellationToken)
+    {
+        if (await rows.Where(row => row.Status == InspectionStatus.Open)
             .Select(row => (Guid?)row.Id).SingleOrDefaultAsync(cancellationToken) is not { } id)
         {
-            return;
+            return null;
         }
 
-        // A planner can cancel it at the same moment without the round.
+        // A planner can cancel it at the same moment without what it belongs to.
         await context.LockInspectionAsync(id, cancellationToken);
-        if (await context.Inspections.SingleAsync(row => row.Id == id, cancellationToken) is
-            { Status: InspectionStatus.Open } open)
+        var found = await context.Inspections.SingleAsync(row => row.Id == id, cancellationToken);
+        if (found.Status == InspectionStatus.Open)
         {
-            Cancel(open, checkpoint.OutcomeReason!, userId);
-            open.Version++;
+            Cancel(found, reason, userId);
+            found.Version++;
         }
+
+        return found.Status;
     }
 
     private void Cancel(Inspection row, string reason, Guid userId)

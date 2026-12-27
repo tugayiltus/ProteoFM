@@ -31,6 +31,7 @@ import { Result } from './Result';
 import {
   INSPECTIONS_ADDRESS, STATUS_COLORS, useInspection, useInspectionChanges, useInspectionForm, type InspectionDetails, type QuestionForm,
 } from './inspections';
+import { resultAddress } from './results';
 import { roundAddress } from './rounds';
 import { useAnswerQueue } from './useAnswerQueue';
 
@@ -38,7 +39,7 @@ import { useAnswerQueue } from './useAnswerQueue';
 function Facts({ inspection: { item, handedInByName, cancelledAt, cancelReason } }: { inspection: InspectionDetails }) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
-  const { status, isLate, work, path, asset, assigneeName, dueAt, startedAt, handedInAt, timeZone } = item;
+  const { status, isLate, work, lastControlOf, path, asset, assigneeName, dueAt, startedAt, handedInAt, timeZone } = item;
   const time = (instant: string | null) => (instant ? `${dateTimeIn(timeZone, instant)} (${timeZone})` : '–');
   return (
     <SettingsGroup title={t('requests.status')}>
@@ -51,6 +52,11 @@ function Facts({ inspection: { item, handedInByName, cancelledAt, cancelReason }
         {work && (
           <MetadataListItem label={t('inspections.work')}>
             <Link href={workOrderAddress(work.id)}>{`${work.number} ${work.title}`}</Link>
+          </MetadataListItem>
+        )}
+        {lastControlOf && (
+          <MetadataListItem label={t('checks.lastControlOf')}>
+            <Link href={workOrderAddress(lastControlOf.id)}>{`${lastControlOf.number} ${lastControlOf.title}`}</Link>
           </MetadataListItem>
         )}
         <MetadataListItem label={t('requests.place')}>{placeName(path)}</MetadataListItem>
@@ -133,6 +139,7 @@ function Inspection({ id }: { id: string }) {
           {data?.item.roundId && (
             <Link href={(data.item.isCleaningRound ? cleaningRoundAddress : roundAddress)(data.item.roundId)}>{t('inspectionRounds.back')}</Link>
           )}
+          {data?.item.status === 'HandedIn' && <Link href={resultAddress(id)}>{t('inspectionResult.open')}</Link>}
           <Link href={INSPECTIONS_ADDRESS}>{t('inspections.all')}</Link>
         </>
       )}

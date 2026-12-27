@@ -231,6 +231,21 @@ internal static class IsolationSeed
         crossing AS (
             INSERT INTO org.meter_crossings (tenant_id, id, rule_id, period, reading_id, work_order_id, crossed_at)
             SELECT $1, gen_random_uuid(), meter_rule.id, 1, reading.id, work.id, now() FROM meter_rule, reading, work),
+        definition AS (
+            INSERT INTO org.measurement_definitions (tenant_id, meter_id, kind, decimals, reviews_invalid_device)
+            SELECT $1, id, 'K', 0, true FROM meter),
+        measured_limit AS (
+            INSERT INTO org.measurement_limits (tenant_id, id, meter_id, number, valid_from, operator, upper, makes_work,
+                created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 1, now(), 'Above', 1, false, gen_random_uuid(), now() FROM meter
+            RETURNING id),
+        alarm AS (
+            INSERT INTO org.measurement_alarms (tenant_id, id, meter_id, limit_id, reading_id, started_at, opened_at)
+            SELECT $1, gen_random_uuid(), meter.id, measured_limit.id, reading.id, now(), now()
+            FROM meter, measured_limit, reading),
+        review AS (
+            INSERT INTO org.measurement_reviews (tenant_id, reading_id, is_accepted, reason, decided_by, decided_at)
+            SELECT $1, id, true, 'R', gen_random_uuid(), now() FROM reading),
         reading_task AS (
             INSERT INTO org.meter_reading_tasks (tenant_id, id, meter_id, work_order_id, asked_at)
             SELECT $1, gen_random_uuid(), meter.id, work.id, now() FROM meter, work),
@@ -466,6 +481,70 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), id, 1, '{}', '{}', '{}', {{Person}}, now(), now() FROM org.inspections WHERE tenant_id = $1
         """,
 
+        $$"""
+        WITH plan AS (
+            INSERT INTO org.control_plans (tenant_id, id, asset_id, title, type, inspector_id, unit, every, next_due_on,
+                reminder_days, is_active, next_notice_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1), 'C', 'Other',
+                {{Member}}, 'Month', 1, '2099-02-01', 1, true, '2099-01-31Z', {{Person}}, now(), 1 RETURNING id)
+        INSERT INTO org.control_records (tenant_id, id, plan_id, due_on, performed_on, outcome, outside_body, recorded_by,
+            recorded_at)
+        SELECT $1, gen_random_uuid(), id, '2025-01-01', '2025-01-01', 'Passed', 'O', {{Person}}, now() FROM plan
+        """,
+
+        $$"""
+        INSERT INTO org.calibrations (tenant_id, id, asset_id, name, reference_value, tolerance, measured_value, unit,
+            is_within_tolerance, measured_at, created_by, created_at)
+        SELECT $1, gen_random_uuid(), id, 'C', 10, 1, 10, 'bar', true, now(), {{Person}}, now()
+        FROM org.assets WHERE tenant_id = $1 LIMIT 1
+        """,
+
+        $$"""
+        WITH certificate AS (
+            INSERT INTO org.certificates (tenant_id, id, asset_id, name, next_notice_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1), 'C', now(), {{Person}},
+                now(), 1 RETURNING id)
+        INSERT INTO org.certificate_versions (tenant_id, id, certificate_id, number, document_number, issuer, valid_from,
+            valid_until, created_by, created_at)
+        SELECT $1, gen_random_uuid(), id, 1, 'D', 'I', '2098-01-01', '2099-01-01', {{Person}}, now() FROM certificate
+        """,
+
+        $$"""
+        INSERT INTO org.last_controls (tenant_id, id, facility_id, work_order_id, procedure_version_id, finished_at, created_at,
+            version)
+        SELECT $1, gen_random_uuid(), {{Site}}, work.id, version.id, now(), now(), 1
+        FROM org.work_orders work, org.procedure_versions version
+        WHERE work.tenant_id = $1 AND work.facility_id = {{Site}} AND version.tenant_id = $1 LIMIT 1
+        """,
+
+        $"""
+        WITH link AS (
+            INSERT INTO org.result_links (tenant_id, id, facility_id, inspection_id, recipient_name, recipient_email, code_hash,
+                created_by, created_at, expires_at, version)
+            SELECT $1, gen_random_uuid(), facility_id, id, 'R', 'r@example.test', sha256($1::text::bytea), {Person}, now(),
+                now() + interval '7 days', 1
+            FROM org.inspections WHERE tenant_id = $1 RETURNING id)
+        INSERT INTO org.result_link_openings (tenant_id, id, link_id, kind, opened_at)
+        SELECT $1, gen_random_uuid(), id, 'View', now() FROM link
+        """,
+        $"""
+        INSERT INTO org.hold_rules (tenant_id, procedure_id, trigger, batch_field_id, isolation_title, changed_by, changed_at,
+            version)
+        SELECT $1, id, 'CriticalOnly', gen_random_uuid(), 'I', {Person}, now(), 1
+        FROM org.procedures WHERE tenant_id = $1 LIMIT 1
+        """,
+        $"""
+        WITH hold AS (
+            INSERT INTO org.quality_holds (tenant_id, id, facility_id, inspection_id, batch, opened_at)
+            SELECT $1, gen_random_uuid(), facility_id, id, 'B', now() FROM org.inspections WHERE tenant_id = $1
+            RETURNING id),
+        isolation AS (
+            INSERT INTO org.quality_hold_isolations (tenant_id, hold_id, place, confirmed_by, confirmed_at)
+            SELECT $1, id, 'P', {Person}, now() FROM hold)
+        INSERT INTO org.quality_hold_decisions (tenant_id, hold_id, outcome, reason, decided_by, decided_at)
+        SELECT $1, id, 'Rejected', 'R', {Person}, now() FROM hold
+        """,
+
         $"""
         WITH shift AS (
             INSERT INTO org.shifts (tenant_id, id, facility_id, name, start_minute, end_minute, weekdays, is_active,
@@ -498,7 +577,18 @@ internal static class IsolationSeed
             WHERE former.released_at IS NOT NULL AND present.released_at IS NULL),
         policy AS (
             INSERT INTO org.assignment_policies (tenant_id, facility_id, mode, next_run_at, version)
-            VALUES ($1, {Site}, 'Automatic', '2099-01-01Z', 1))
+            VALUES ($1, {Site}, 'Automatic', '2099-01-01Z', 1)),
+        service_call AS (
+            INSERT INTO org.service_calls (tenant_id, id, work_order_id, channel, caller_name, caller_phone,
+                created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 'Phone', 'C', '+12025550145', gen_random_uuid(), now() FROM work),
+        visit AS (
+            INSERT INTO org.visits (tenant_id, id, booking_id, arrived_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), id, now(), gen_random_uuid(), now(), 1
+            FROM booking WHERE released_at IS NULL RETURNING id),
+        visit_position AS (
+            INSERT INTO org.visit_positions (tenant_id, visit_id, step, latitude, longitude, measured_at)
+            SELECT $1, id, 'Arrive', 52.5, 13.4, now() FROM visit)
         INSERT INTO org.assignment_checks (tenant_id, work_order_id, code, checked_at)
         SELECT $1, id, 'schedule.no_time', now() FROM work
         """,

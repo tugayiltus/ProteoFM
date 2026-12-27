@@ -67,7 +67,15 @@ public sealed class UpgradeTests(DatabaseFixture database)
 
     [Fact]
     public Task TheMetersMigrationLeavesNothingBehindAndRunsAgain() =>
-        GoForthAndBackAsync("RequestCatalog", "Meters");
+        GoForthAndBackAsync("Findings", "Meters");
+
+    [Fact]
+    public Task TheMeasurementsMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Controls", "Measurements");
+
+    [Fact]
+    public Task TheResultsMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Measurements", "Results");
 
     [Fact]
     public async Task TheWayBackStopsWhileALocationHasFiles()
@@ -629,6 +637,169 @@ public sealed class UpgradeTests(DatabaseFixture database)
 
         await context.Database.MigrateAsync("ThresholdFindings", Token);
         Assert.Equal(after, await DescribeAsync(connection));
+    }
+
+    [Fact]
+    public Task TheControlsMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("FieldService", "Controls");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileSomethingNeedsControls()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Controls", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddPlan =
+            """
+            INSERT INTO org.control_plans (tenant_id, id, asset_id, title, type, outside_body, unit, every, next_due_on,
+                reminder_days, is_active, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'C', 'Other', 'O', 'Month', 1, '2099-02-01', 1,
+                false, gen_random_uuid(), now(), 1)
+            """;
+        const string AddCertificate =
+            """
+            INSERT INTO org.certificates (tenant_id, id, asset_id, name, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'C', gen_random_uuid(), now(), 1)
+            """;
+        const string AddCalibration =
+            """
+            INSERT INTO org.calibrations (tenant_id, id, asset_id, name, reference_value, tolerance, measured_value, unit,
+                is_within_tolerance, measured_at, created_by, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'C', 10, 1, 10, 'bar', true, now(),
+                gen_random_uuid(), now())
+            """;
+        const string AddLastControl =
+            """
+            INSERT INTO org.last_controls (tenant_id, id, facility_id, work_order_id, procedure_version_id, finished_at,
+                created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), now(),
+                now(), 1)
+            """;
+        const string AddDraft =
+            """
+            INSERT INTO org.procedures (tenant_id, id, code, title, description, draft, is_active, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 'P', 'P', '',
+                '{"sections": [], "lastControlProcedureId": "00000001-0000-0000-0000-000000000001"}', true, now(), 1)
+            """;
+        const string AddVersion =
+            """
+            INSERT INTO org.procedure_versions (tenant_id, id, procedure_id, number, title, description, definition, published_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'P', '',
+                '{"sections": [], "lastControlProcedureId": "00000001-0000-0000-0000-000000000001"}', now())
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.control_plans", AddPlan, "control plans"),
+            ("org.certificates", AddCertificate, "certificates"),
+            ("org.calibrations", AddCalibration, "calibrations"),
+            ("org.last_controls", AddLastControl, "last controls"),
+            ("org.procedures", AddDraft, "ask for a last control"),
+            ("org.procedure_versions", AddVersion, "ask for a last control"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(
+                () => context.Database.MigrateAsync("FieldService", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("FieldService", Token);
+    }
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereIsAMeasurementOrASentReading()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Measurements", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddMeasurement =
+            """
+            INSERT INTO org.measurement_definitions (tenant_id, meter_id, kind, decimals, reviews_invalid_device)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 'Voltage', 1, true)
+            """;
+        const string AddReading =
+            """
+            INSERT INTO org.meter_readings (tenant_id, id, meter_id, kind, epoch, value, observed_at, recorded_at,
+                recorded_by, origin, external_id)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Reading', 0, 1, now(), now(),
+                gen_random_uuid(), 'plant', '1')
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.measurement_definitions", AddMeasurement, "There are measurements"),
+            ("org.meter_readings", AddReading, "readings of another system"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(() => context.Database.MigrateAsync("Controls", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Controls", Token);
+    }
+
+    [Fact]
+    public async Task TheWayBackStopsWhileABatchIsHeldOrAResultIsShared()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Results", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddLink =
+            """
+            INSERT INTO org.result_links (tenant_id, id, facility_id, inspection_id, recipient_name, recipient_email, code_hash,
+                created_by, created_at, expires_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'N', 'n@example.test',
+                sha256('N'), gen_random_uuid(), now(), now() + interval '1 day', 1)
+            """;
+        const string AddHold =
+            """
+            INSERT INTO org.quality_holds (tenant_id, id, facility_id, inspection_id, opened_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), now())
+            """;
+        const string AddRule =
+            """
+            INSERT INTO org.hold_rules (tenant_id, procedure_id, trigger, batch_field_id, isolation_title, changed_by, changed_at,
+                version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 'EveryFailure', gen_random_uuid(), 'I', gen_random_uuid(), now(), 1)
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.result_links", AddLink, "There are links to results"),
+            ("org.quality_holds", AddHold, "There are held batches"),
+            ("org.hold_rules", AddRule, "There are rules that hold batches"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(
+                () => context.Database.MigrateAsync("Measurements", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Measurements", Token);
     }
 
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>

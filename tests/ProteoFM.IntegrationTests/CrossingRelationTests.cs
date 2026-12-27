@@ -127,6 +127,55 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         ["asset of a checkpoint"] = new(
             "org.assets", NewCheckpoint, "tr_inspection_program_checkpoints_asset_facility",
             "fk_inspection_program_checkpoints_assets_tenant_id_asset_id"),
+        ["work of a last control"] = new(
+            "org.work_orders",
+            """
+            INSERT INTO org.last_controls (tenant_id, id, facility_id, work_order_id, procedure_version_id, finished_at,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), $2, $3, id, now(), now(), 1 FROM org.procedure_versions LIMIT 1
+            """,
+            "fk_last_controls_work_orders_tenant_id_facility_id_work_order_"),
+        ["control before a last control"] = new(
+            "org.last_controls",
+            """
+            INSERT INTO org.last_controls (tenant_id, id, facility_id, work_order_id, procedure_version_id, finished_at,
+                previous_id, created_at, version)
+            SELECT $1, gen_random_uuid(), $2, work_order_id, procedure_version_id, finished_at, $3, now(), 1
+            FROM org.last_controls WHERE facility_id = $2 LIMIT 1
+            """,
+            "fk_last_controls_last_controls_tenant_id_facility_id_previous_"),
+        ["last control of an inspection"] = new(
+            "org.last_controls",
+            """
+            INSERT INTO org.inspections (tenant_id, id, facility_id, last_control_id, procedure_version_id, assignee_id,
+                status, created_by, created_at, answers_version, version)
+            SELECT $1, gen_random_uuid(), $2, $3, version.id, member.id, 'Open', member.user_id, now(), 1, 1
+            FROM org.procedure_versions version, identity.memberships member LIMIT 1
+            """,
+            "fk_inspections_last_controls_tenant_id_facility_id_last_contro"),
+        ["inspection of a result link"] = new(
+            "org.inspections",
+            """
+            INSERT INTO org.result_links (tenant_id, id, facility_id, inspection_id, recipient_name, recipient_email, code_hash,
+                created_by, created_at, expires_at, version)
+            VALUES ($1, gen_random_uuid(), $2, $3, 'N', 'n@example.test', sha256('N'), gen_random_uuid(), now(),
+                now() + interval '1 day', 1)
+            """,
+            "fk_result_links_inspections_tenant_id_facility_id_inspection_id"),
+        ["inspection of a held batch"] = new(
+            "org.inspections",
+            """
+            INSERT INTO org.quality_holds (tenant_id, id, facility_id, inspection_id, opened_at)
+            VALUES ($1, gen_random_uuid(), $2, $3, now())
+            """,
+            "fk_quality_holds_inspections_tenant_id_facility_id_inspection_"),
+        ["work that isolates a batch"] = new(
+            "org.work_orders",
+            """
+            INSERT INTO org.quality_holds (tenant_id, id, facility_id, inspection_id, isolation_work_order_id, opened_at)
+            SELECT $1, gen_random_uuid(), $2, id, $3, now() FROM org.inspections WHERE facility_id = $2 LIMIT 1
+            """,
+            "fk_quality_holds_work_orders_tenant_id_facility_id_isolation_w"),
     };
 
     private const string NewCheckpoint =
@@ -296,6 +345,13 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
     {
         await IsolationSeed.FillAsync(organization);
         await organization.ExecuteAsync("DELETE FROM org.cleaning_follow_ups WHERE tenant_id = $1", organization.Id);
+
+        // An inspection makes one case for a batch, so the relations of a case need an inspection without one.
+        foreach (var table in new[] { "quality_hold_decisions", "quality_hold_isolations", "quality_holds" })
+        {
+            await organization.ExecuteAsync($"DELETE FROM org.{table} WHERE tenant_id = $1", organization.Id);
+        }
+
         await organization.ExecuteAsync(
             """
             WITH site AS (
@@ -326,7 +382,13 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
                     work_type_id, priority, title, description, created_by, created_at, version)
                 SELECT $1, gen_random_uuid(), 2026, 3, false, 'Open', site.id, type.id, 'Low', 'S', 'S',
                     gen_random_uuid(), now(), 1
-                FROM site, org.work_types type WHERE type.tenant_id = $1 AND type.key = 'inspection'),
+                FROM site, org.work_types type WHERE type.tenant_id = $1 AND type.key = 'inspection'
+                RETURNING id, facility_id),
+            control AS (
+                INSERT INTO org.last_controls (tenant_id, id, facility_id, work_order_id, procedure_version_id, finished_at,
+                    created_at, version)
+                SELECT $1, gen_random_uuid(), work.facility_id, work.id, version.id, now(), now(), 1
+                FROM work, org.procedure_versions version WHERE version.tenant_id = $1 LIMIT 1),
             inspection AS (
                 INSERT INTO org.inspections (tenant_id, id, facility_id, procedure_version_id, assignee_id, status,
                     created_by, created_at, answers_version, version)

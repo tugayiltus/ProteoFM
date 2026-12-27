@@ -158,6 +158,10 @@ public sealed partial class FileCleanup(
                 .ExecuteUpdateAsync(row => row.SetProperty(piece => piece.FileId, (Guid?)null), token);
             await context.FieldProofs.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(proof => proof.FileId, (Guid?)null), token);
+
+            // The version of the certificate stays too, and can get another file.
+            await context.CertificateVersions.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(version => version.FileId, (Guid?)null), token);
             if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;

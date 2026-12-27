@@ -19,6 +19,7 @@ import { ClosedNote, type Closed } from './ClosedNote';
 import { ConflictDialog } from './ConflictDialog';
 import { FaultList } from './FaultList';
 import { FieldPanel } from './FieldPanel';
+import { LastControlChoice } from './LastControlChoice';
 import { SectionList } from './SectionList';
 import { SectionPanel } from './SectionPanel';
 import { StepDialog } from './StepDialog';
@@ -167,6 +168,10 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
         )}
         {section && !field && <EmptyState title={t(section.fields.length > 0 ? 'procedures.chooseField' : 'procedures.noFields')} />}
       </Grid>
+      <LastControlChoice
+        value={definition.lastControlProcedureId ?? null}
+        onChange={(lastControlProcedureId) => change({ ...definition, lastControlProcedureId })}
+      />
       <AttachmentsGroup id={procedure.id} files={files.data} error={files.error} definition={definition} canChange={!closed} />
     </Page>
   );

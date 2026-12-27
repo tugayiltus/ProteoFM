@@ -296,7 +296,7 @@ public sealed class FieldConditionService(
 
     /// <summary>
     /// The work, held until the end, and one of its conditions. Only the assigned person records something, and only while
-    /// the stage of the condition is ahead.
+    /// the stage of the condition is ahead. The place of the start also stays open for a visit that waits for its arrival.
     /// </summary>
     private async Task<(WorkOrder Work, FieldCondition Condition)> FindOwnAsync(
         ActiveSession active, IReadOnlyCollection<Grant> grants, Guid id, Guid conditionId,
@@ -313,8 +313,18 @@ public sealed class FieldConditionService(
         var condition = conditions.SingleOrDefault(one => one.Id == conditionId && one.Stage != FieldStage.Create)
             ?? throw FieldRuleRefusals.NotFound();
         var action = condition.Stage == FieldStage.Start ? WorkOrderAction.Start : WorkOrderAction.Submit;
-        return WorkOrderRules.Allows(work.Status, action) ? (work, condition) : throw WorkOrderRefusals.WrongStatus();
+        var isOpen = WorkOrderRules.Allows(work.Status, action)
+            || (condition is { Stage: FieldStage.Start, Kind: FieldConditionKind.Place } && FieldRuleGate.IsBegun(work)
+                && await WaitsForArrivalAsync(id, cancellationToken));
+        return isOpen ? (work, condition) : throw WorkOrderRefusals.WrongStatus();
     }
+
+    /// <summary>Begun work can get another person or a new round. The next arrival needs a proof then.</summary>
+    private Task<bool> WaitsForArrivalAsync(Guid workOrderId, CancellationToken cancellationToken) =>
+        context.Visits.AnyAsync(
+            visit => visit.ArrivedAt == null && context.Bookings.Any(
+                booking => booking.Id == visit.BookingId && booking.WorkOrderId == workOrderId && booking.ReleasedAt == null),
+            cancellationToken);
 
     private async Task RequireFittingAsync(
         WorkOrder work, FieldCondition condition, NewFieldProof proof, Guid userId, CancellationToken cancellationToken)

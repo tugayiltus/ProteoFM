@@ -37,6 +37,8 @@ internal static class FileEndpoints
         procedureFiles.MapPost("", UploadProcedureFileAsync).WithName("UploadProcedureFile")
             .Accepts<Stream>(EveryType);
         procedureFiles.MapDelete("/{fileId:guid}", DeleteProcedureFileAsync).WithName("DeleteProcedureFile");
+        organization.MapPost("/certificates/{id:guid}/versions/{versionId:guid}/files", UploadCertificateFileAsync)
+            .WithName("UploadCertificateFile").Accepts<Stream>(EveryType);
         var files = organization.MapGroup("/files/{id:guid}");
         files.MapGet("/content", ReadContentAsync).WithName("GetFileContent")
             .Produces<Stream>(StatusCodes.Status200OK, AnyType);
@@ -144,6 +146,17 @@ internal static class FileEndpoints
     {
         await files.DeleteFromProcedureAsync(http.GetSession(), id, fileId, cancellationToken);
         return TypedResults.NoContent();
+    }
+
+    private static async Task<Created<FileItem>> UploadCertificateFileAsync(
+        Guid id, Guid versionId, string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var root = $"/api/v1/orgs/{session.TenantId}";
+        var created = await files.AddToCertificateAsync(
+            session, id, versionId, ReadUpload(http.Request, name),
+            ReadKey(http.Request, $"UploadCertificateFile:{versionId}", name), $"{root}/certificates/{id}", cancellationToken);
+        return TypedResults.Created($"{root}/files/{created.Id}/content", created);
     }
 
     private static async Task<Created<FileItem>> UploadLogoAsync(

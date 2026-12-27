@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
@@ -41,7 +42,7 @@ public sealed record WorkOrderSubmission(int Version, string Solution, Guid? Clo
 public sealed class ExecutionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     WorkOrderReader reader, WorkTimer timer, EvidenceCheck evidence, SlaClock slaClock, Notifier notifier,
-    BookingKeeper bookings, FieldRuleGate fieldRules, TimeProvider clock)
+    BookingKeeper bookings, FieldRuleGate fieldRules, LastControls lastControls, TimeProvider clock)
 {
     private const int LongestMinutes = 24 * 60;
 
@@ -68,8 +69,9 @@ public sealed class ExecutionService(
         {
             await fieldRules.RequireAsync(row, FieldStage.Start, active.UserId, solution: null, token);
             row.Status = WorkOrderStatus.InProgress;
-            row.RoundStartedAt ??= clock.GetUtcNow();
-            timer.Start(row, active.UserId);
+            var entry = timer.Start(row, active.UserId);
+            // The same moment, so that the round shows who has begun it.
+            row.RoundStartedAt ??= entry.StartedAt;
             events.Audit("work_order.started", WorkOrder.Subject, id, active.UserId);
         }, cancellationToken);
     }
@@ -79,17 +81,7 @@ public sealed class ExecutionService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(hold);
-        var errors = new Dictionary<string, string[]>();
-        if (hold.Reason == HoldReason.Other)
-        {
-            errors.CheckText("note", hold.Note, Lengths.Reason);
-        }
-        else
-        {
-            errors.CheckOptionalText("note", hold.Note, Lengths.Reason);
-        }
-
-        RejectedException.ThrowIfAny(errors);
+        Check(hold);
         return MoveAsync(active, id, hold.Version, WorkOrderAction.Hold, key, location, async (row, token) =>
         {
             row.Status = WorkOrderStatus.OnHold;
@@ -137,6 +129,7 @@ public sealed class ExecutionService(
             row.SubmittedAt = clock.GetUtcNow();
             row.ReviewNote = null;
             events.Audit("work_order.submitted", WorkOrder.Subject, id, active.UserId);
+            await lastControls.RequestAsync(row, token);
             notifier.Notify(
                 row, Notifier.StepKey(row, NotificationKind.Submitted), active.UserId,
                 (await notifier.PlannersOfAsync(row, token))
@@ -203,6 +196,22 @@ public sealed class ExecutionService(
             await context.SaveChangesAsync(token);
             return await Describe(context.TimeEntries.Where(row => row.Id == entry.Id)).SingleAsync(token);
         }, cancellationToken);
+    }
+
+    /// <summary>Another reason needs words. The technician and the dispatcher follow the same rule.</summary>
+    internal static void Check(WorkOrderHold hold)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (hold.Reason == HoldReason.Other)
+        {
+            errors.CheckText("note", hold.Note, Lengths.Reason);
+        }
+        else
+        {
+            errors.CheckOptionalText("note", hold.Note, Lengths.Reason);
+        }
+
+        RejectedException.ThrowIfAny(errors);
     }
 
     private static string? Trimmed(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();

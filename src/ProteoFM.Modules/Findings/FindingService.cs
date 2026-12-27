@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Cleaning;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
@@ -15,7 +16,7 @@ namespace ProteoFM.Modules.Findings;
 public sealed class FindingService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     FindingReader reader, FindingWriter writer, WorkOrderReader workOrders, CorrectiveWork correctiveWork,
-    FindingNotifier notifier, TimeProvider clock)
+    FindingNotifier notifier, LastControls lastControls, TimeProvider clock)
 {
     private static readonly List<Role> Viewers = AccessRules.RolesWith(Permission.ViewWorkOrders);
 
@@ -144,6 +145,11 @@ public sealed class FindingService(
             }
 
             RequireOwed(row);
+            if (string.IsNullOrWhiteSpace(correction.Prevention) && await lastControls.NeedsPreventionAsync(row, token))
+            {
+                throw ControlRefusals.PreventionRequired();
+            }
+
             await RequireOrderDoneAsync(context, row, token);
             var now = clock.GetUtcNow();
             context.Add(new FindingCorrection

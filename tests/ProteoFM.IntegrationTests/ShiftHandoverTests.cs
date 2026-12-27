@@ -124,6 +124,20 @@ public sealed class ShiftHandoverTests(DatabaseFixture database) : ScheduleTestB
         Assert.Equal(1, await NotesOfAsync(night.Member));
     }
 
+    /// <summary>The clearing gives such a booking back. If one is left all the same, no words get in through it.</summary>
+    [Fact]
+    public async Task AHandoverKeepsNoWordsAboutAPersonWhoWasCleared()
+    {
+        var (night, booking, _) = await PrepareAsync();
+        await Organization.ExecuteAsync(
+            "UPDATE identity.memberships SET is_active = false, personal_data_cleared_at = now() WHERE id = $1", Member);
+
+        var handed = await HandOverAsync(booking, night.Member, reason: "Went home ill.", note: "Felt dizzy.");
+
+        Assert.True(handed.Status == HttpStatusCode.OK, $"{handed.Status} {handed.Body}");
+        Assert.Equal(1, await CountAsync("org.shift_handovers", "reason LIKE '#%' AND note IS NULL"));
+    }
+
     /// <summary>Work of the technician at noon, and a person of the night shift who is free.</summary>
     private async Task<(Person Night, Answer Booking, Guid Work)> PrepareAsync()
     {

@@ -214,6 +214,17 @@ public sealed class ProcedureJsonTests
     }
 
     /// <summary>A version from before the weights is written as it was, so its stored text does not change.</summary>
+    /// <summary>A version from before stays byte for byte the same.</summary>
+    [Fact]
+    public void TheLastControlIsWrittenOnlyWhereItIsAskedFor()
+    {
+        var asking = ProcedureSamples.Write(Define(YesNo(3)) with { LastControlProcedureId = Id(830) });
+
+        Assert.Equal(Id(830), ProcedureJson.Read(asking).LastControlProcedureId);
+        Assert.Null(ProcedureJson.Read(Stored).LastControlProcedureId);
+        Assert.DoesNotContain("lastControlProcedureId", ProcedureSamples.Write(Define(YesNo(3))), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void MarksAreWrittenOnlyWhereTheyWereSet()
     {
