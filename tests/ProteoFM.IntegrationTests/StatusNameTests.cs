@@ -66,6 +66,9 @@ public sealed class StatusNameTests(DatabaseFixture database) : SlaTestBase(data
         var row = Assert.Single((await Technician.ReadAsync(Names)).EnumerateArray());
         Assert.Equal("Open", row.GetProperty("status").GetString());
         Assert.Equal("Fresh", row.GetProperty("names").GetProperty("en").GetString());
+        // The pages get them with the account, before they show the first state.
+        var account = await Technician.ReadAsync("../../me");
+        Assert.Equal(row.ToString(), Assert.Single(account.GetProperty("statusNames").EnumerateArray()).ToString());
         Assert.Equal(
             (HttpStatusCode.Forbidden, "auth.forbidden"),
             (await Technician.PutAsync($"{Names}/Open", Body("Mine"))).Refusal);

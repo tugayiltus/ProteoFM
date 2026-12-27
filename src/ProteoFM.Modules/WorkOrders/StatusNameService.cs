@@ -21,8 +21,7 @@ public sealed class StatusNameService(
 
     public Task<IReadOnlyList<StatusNames>> ListAsync(ActiveSession active, CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync<IReadOnlyList<StatusNames>>(active, async (_, token) =>
-            [.. (await context.StatusNames.AsNoTracking().ToListAsync(token)).GroupBy(row => row.Status)
-                .OrderBy(rows => rows.Key).Select(rows => Describe(rows.Key, rows))], cancellationToken);
+            await context.ReadStatusNamesAsync(token), cancellationToken);
 
     public Task<StatusNames> SetAsync(
         ActiveSession active, WorkOrderStatus status, StatusNamesChange change, WriteKey? key, string collection,
@@ -65,11 +64,20 @@ public sealed class StatusNameService(
 
             // Two states with one name could not be told apart.
             await context.SaveOrRejectAsync("status_name.taken", token);
-            return Describe(status, rows);
+            return StatusNameReads.Describe(status, rows);
         }, cancellationToken);
     }
+}
 
-    private static StatusNames Describe(WorkOrderStatus status, IEnumerable<StatusName> rows) =>
+internal static class StatusNameReads
+{
+    /// <summary>The own names of each state that has one.</summary>
+    public static async Task<List<StatusNames>> ReadStatusNamesAsync(
+        this ProteoDbContext context, CancellationToken cancellationToken) =>
+        [.. (await context.StatusNames.AsNoTracking().ToListAsync(cancellationToken)).GroupBy(row => row.Status)
+            .OrderBy(rows => rows.Key).Select(rows => Describe(rows.Key, rows))];
+
+    public static StatusNames Describe(WorkOrderStatus status, IEnumerable<StatusName> rows) =>
         new(status, new SortedDictionary<string, string>(
             rows.ToDictionary(row => row.Language, row => row.Name), StringComparer.Ordinal));
 }

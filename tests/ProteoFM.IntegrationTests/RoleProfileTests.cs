@@ -55,6 +55,10 @@ public sealed class RoleProfileTests(DatabaseFixture database) : WorkOrderTestBa
         // What they have they can give.
         var given = await TryGiveAsync(clerk.Client, target.Member, (narrow, Organization.FacilityId));
         Assert.True(given.Status == HttpStatusCode.OK, $"{given.Status} {given.Body}");
+        var listed = Assert.Single(ItemsOf(await Admin.ReadAsync("members?search=target")));
+        var own = Assert.Single(listed.GetProperty("ownRoles").EnumerateArray());
+        Assert.Equal("Personnel", TextOf(own, "name"));
+        Assert.Equal(Organization.FacilityId, own.GetProperty("facilityId").GetGuid());
         Assert.Equal(HttpStatusCode.Created, (await clerk.Client.PostAsync(Profiles, Body("Viewer", "ViewAssets"))).Status);
     }
 
