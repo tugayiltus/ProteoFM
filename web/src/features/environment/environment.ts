@@ -2,9 +2,11 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { sendOnce } from '../../api/sendOnce';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
-import { pauseWhileChecked } from '../files/files';
+import { fileBody, pauseWhileChecked } from '../files/files';
+import { refused, type useWrongEntries } from '../maintenance/schedule';
 
 type Schemas = components['schemas'];
 
@@ -14,6 +16,7 @@ export type ThresholdItem = Schemas['EnvironmentThresholdItem'];
 export type DocumentItem = Schemas['EnvironmentDocumentItem'];
 export type BreachItem = Schemas['EnvironmentBreachItem'];
 export type PeriodItem = Schemas['EnvironmentPeriodItem'];
+export type NewObligation = Schemas['NewEnvironmentObligation'];
 export type Medium = Schemas['EnvironmentMedium'];
 export type PeriodState = Schemas['EnvironmentPeriodState'];
 
@@ -63,11 +66,77 @@ export function usePeriods(id: string, state: PeriodState | null, page: number) 
   });
 }
 
-/** Reads every obligation again. */
-export function useRefreshObligations() {
+/** Refuses to save while a field shows a text that it cannot read. The form would send the value before it. */
+export function refuseWrong(wrong: ReturnType<typeof useWrongEntries>) {
+  const names = wrong.names();
+  if (names.length > 0) {
+    throw refused(Object.fromEntries(names.map((name) => [name, ['invalid']])));
+  }
+}
+
+/** Sends a change that counts once, and reads the obligations again. */
+function useSendObligation() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: environmentRoot(orgId) });
+  const refresh = () => client.invalidateQueries({ queryKey: environmentRoot(orgId) });
+  const send = async <T>(content: readonly unknown[], post: (headers: Record<string, string>) => Promise<T>): Promise<T | null> => {
+    let answer: T | null = null;
+    await sendOnce([orgId, 'environment', ...content], async (headers) => {
+      answer = await post(headers);
+    });
+    await refresh();
+    return answer;
+  };
+  return { orgId, send, refresh };
+}
+
+export function useCreateObligation() {
+  const { orgId, send } = useSendObligation();
+  return (body: NewObligation) => send(['create', body], (headers) => (
+    unwrap(api.POST('/api/v1/orgs/{orgId}/environment-obligations', { params: { path: { orgId } }, headers, body }))
+  ));
+}
+
+/** Every change of one obligation. */
+export function useObligationSteps(id: string) {
+  const { orgId, send, refresh } = useSendObligation();
+  const path = { orgId, id };
+  return {
+    refresh,
+    change: (body: Schemas['EnvironmentObligationChange']) => send(['change', id, body], (headers) => (
+      unwrap(api.PUT('/api/v1/orgs/{orgId}/environment-obligations/{id}', { params: { path }, headers, body }))
+    )),
+    addThreshold: (body: Schemas['NewEnvironmentThreshold']) => send(['limit', id, body], (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/environment-obligations/{id}/thresholds', { params: { path }, headers, body }))
+    )),
+    approveThreshold: (thresholdId: string) => send(['approve', id, thresholdId], (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/environment-obligations/{id}/thresholds/{thresholdId}/approve', {
+        params: { path: { ...path, thresholdId } }, headers,
+      }))
+    )),
+    refuseThreshold: (thresholdId: string, body: Schemas['EnvironmentThresholdRefusal']) => send(['refuse', id, thresholdId, body], (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/environment-obligations/{id}/thresholds/{thresholdId}/refuse', {
+        params: { path: { ...path, thresholdId } }, headers, body,
+      }))
+    )),
+    addDocument: (body: Schemas['NewEnvironmentDocument']) => send(['document', id, body], (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/environment-obligations/{id}/documents', { params: { path }, headers, body }))
+    )),
+    addFile: async (documentId: string, file: File) => {
+      try {
+        await unwrap(api.POST('/api/v1/orgs/{orgId}/environment-obligations/{id}/documents/{documentId}/files', {
+          params: { path: { ...path, documentId }, query: { name: file.name } }, ...fileBody(file),
+        }));
+      } finally {
+        // After a lost answer the file can have arrived. A document takes only one, so the page has to know.
+        await refresh();
+      }
+    },
+    /** Opens the form of a period. It is filled in and handed in on the page of the inspection. */
+    record: (firstDay: string) => send(['record', id, firstDay], (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/environment-obligations/{id}/periods/{firstDay}/record', { params: { path: { ...path, firstDay } }, headers }))
+    )),
+  };
 }
 
 /** Writes a measured value or a limit with its unit, as the language of the page does. */

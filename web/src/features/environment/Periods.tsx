@@ -1,35 +1,59 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { isConflict } from '../../api/queries';
 import { ListFrame } from '../../shell/ListFrame';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { oneOf } from '../assets/assets';
 import { inspectionAddress } from '../inspections/inspections';
-import { PERIOD_COLORS, PERIOD_STATES, useAmount, usePeriods, type PeriodItem } from './environment';
+import { PERIOD_COLORS, PERIOD_STATES, useAmount, useObligationSteps, usePeriods, type PeriodItem } from './environment';
 
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 170;
 
 /** What was measured in each period. The filter and the page stand in the address. */
-export function Periods({ obligationId }: { obligationId: string }) {
+export function Periods({ obligationId, canRecord }: { obligationId: string; canRecord: boolean }) {
   const { t } = useTranslation();
   const { day, dateTime } = useDates();
   const amount = useAmount();
   const address = useAddressFilter();
   const state = oneOf(PERIOD_STATES, address.text('status'));
   const { data, error } = usePeriods(obligationId, state, address.page);
+  const navigate = useNavigate();
+  const { record, refresh } = useObligationSteps(obligationId);
+  const start = useMutation({
+    mutationFn: record,
+    onSuccess: (inspection) => (inspection ? navigate(inspectionAddress(inspection.id)) : undefined),
+  });
+  const reload = async () => {
+    await refresh();
+    start.reset();
+  };
+  // The offer of the current version goes away with the error.
+  useFocusAfter(isConflict(start.error));
   return (
     <VStack gap={4}>
       <VStack gap={1}>
         <Heading level={3} accessibilityLevel={2}>{t('environment.periods')}</Heading>
         <Text type="supporting" color="secondary">{t('environment.periodsHelp')}</Text>
       </VStack>
+      <ProblemBanner
+        error={start.error}
+        endContent={isConflict(start.error) ? <Button label={t('common.reload')} onClick={() => void reload()} /> : undefined}
+      />
+      <Unconfirmed error={start.error} />
       <ListFrame
         address={address}
         filters={(
@@ -82,7 +106,15 @@ export function Periods({ obligationId }: { obligationId: string }) {
                 <VStack gap={0}>
                   {recordedAt && <Text type="supporting">{`${recordedBy ?? t('workPage.formerMember')}, ${dateTime(recordedAt)}`}</Text>}
                   {inspectionId && <Link href={inspectionAddress(inspectionId)}>{t('environment.openRecord', { day: day(firstDay) })}</Link>}
-                  {!inspectionId && '–'}
+                  {!inspectionId && canRecord && (
+                    <Button
+                      label={t('environment.startRecord', { day: day(firstDay) })}
+                      isDisabled={start.isPending && start.variables !== firstDay}
+                      isLoading={start.isPending && start.variables === firstDay}
+                      onClick={() => start.mutate(firstDay)}
+                    />
+                  )}
+                  {!inspectionId && !canRecord && '–'}
                 </VStack>
               ),
             },

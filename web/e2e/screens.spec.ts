@@ -80,6 +80,7 @@ const PRIVATE = [
   `/work-orders/${PUMP_CHECK.id}`, `/work-orders/${PUMP_CHECK.id}/edit`, `/work-orders/${DRIP.id}`,
   '/environment/obligations', `/environment/obligations?medium=Water&missing=yes&site=${SITE.id}&page=2`,
   ...[WASTE_WATER, NOISE].map(({ item }) => `/environment/obligations/${item.id}`),
+  '/environment/obligations/new', `/environment/obligations/${WASTE_WATER.item.id}/edit`,
   `/environment/obligations/${WASTE_WATER.item.id}?status=Missing&page=2`,
   '/work-permits', `/work-permits?search=pump&status=Suspended&type=${HOT_WORK.id}&site=${SITE.id}&page=2`,
   ...[REVIEWED_PERMIT, DRAFT_PERMIT, OWN_PERMIT, SUSPENDED_PERMIT].map(({ item }) => `/work-permits/${item.id}`),
