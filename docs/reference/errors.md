@@ -282,3 +282,22 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `security.handover_open` | 409 | A handover of this site already waits to be accepted. | One handover of a site waits at a time. |
 | `security.handover_over` | 409 | This handover was already accepted or withdrawn. | An accepted or withdrawn handover never changes. |
 | `visitor.left` | 409 | This visitor was already signed out. | A visitor leaves once. |
+| `work_permit.already_active` | 409 | Another permit of this type is already started for this work. | Work has one started permit of a type at a time. |
+| `work_permit.crew_unqualified` | 409 | Somebody of the crew may not do this work or misses a skill that it needs. | Everybody of the crew has to be a technician who may get the work, with every skill that the type asks for. |
+| `work_permit.lifted_by_worker` | 409 | You said that this work needs no permit, so another person has to do it. | Who lifted the need for a permit never starts the work, also when they get it later. The assignment is allowed. |
+| `work_permit.needed` | 409 | This work needs a valid work permit that is started. Open the work order to see what is missing. | Every way that starts work, its timer, a visit or an inspection asks for a started permit of each type that the work needs. `GET /work-orders/{id}/permits` says what is missing. |
+| `work_permit.not_confirmed` | 400 | Confirm every precondition first. | A code of the field `confirmed`. The start names every precondition of the version. |
+| `work_permit.not_handed_back` | 409 | The place of a permit is not handed back yet. Hand it back first. | Work is not delivered or cancelled, and a renewal does not start at another place, while a crew answers for the first one. |
+| `work_permit.outdated` | 409 | The work or the rules have changed since this permit was written. Change the draft or ask for a new permit. | The place, the asset, the kind, the category or the version of the type is not the one that the permit names. |
+| `work_permit.outside_period` | 409 | The period of this permit has not begun or is over. | A permit is started inside its period. |
+| `work_permit.own_decision` | 409 | Another person has to decide this, because you have a part in this work or its permit. | Applicant of a permit of the work, crew, assignee now or earlier, time on the work, and for the closing also whoever handed the place back. The role does not matter. |
+| `work_permit.period_long` | 400 | This period is longer than the type allows. | A code of the field `validUntil`. The type names the longest period. |
+| `work_permit.period_order` | 400 | The end is before the start. | A code of the field `validUntil`. |
+| `work_permit.period_past` | 400 | The end is already over. | A code of the field `validUntil`. |
+| `work_permit.wrong_state` | 409 | This step does not fit the state of the permit. Load it again. | `PermitRules` names the steps of each state. |
+| `work_permit_type.hours_range` | 400 | Enter 1 to 168 hours. | A code of the field `longestHours`. |
+| `work_permit_type.incomplete` | 409 | Write at least one risk, one precondition and one measure first. | A version has at least one risk, one precondition and one measure. |
+| `work_permit_type.name_taken` | 409 | This name is already in use. | A name is unique in the organization. Capital letters make no difference. |
+| `work_permit_type.not_published` | 409 | This type has no published version or is not in use. | Nobody could ask for the permit, so work is not made to need it. |
+| `work_permit_type.required` | 409 | Work still needs this type. Take it out of the requirements first. | A kind of work, a category or a work order still needs the type. |
+| `work_permit_type.system` | 409 | The name of this type is given and cannot change. | The name of a type of the system is translated by the client. |
