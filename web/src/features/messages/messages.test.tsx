@@ -281,9 +281,11 @@ test('a recording asks for the microphone only when it begins, and can be heard 
   };
   await record();
   expect(server.sent(FILES)).toEqual([]);
-  await user.click(screen.getByRole('button', { name: 'Listen to recording.m4a' }));
-  await user.click(await screen.findByRole('button', { name: 'Stop playing recording.m4a' }));
-  expect(await screen.findByRole('button', { name: 'Listen to recording.m4a' })).toBeInTheDocument();
+  // The name of a recording begins with its time.
+  const listen = /^Listen to \d+-recording\.m4a$/;
+  await user.click(screen.getByRole('button', { name: listen }));
+  await user.click(await screen.findByRole('button', { name: /^Stop playing \d+-recording\.m4a$/ }));
+  expect(await screen.findByRole('button', { name: listen })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Throw it away' }));
   expect(screen.queryByText('Your recording')).not.toBeInTheDocument();
   expect(server.sent(FILES)).toEqual([]);
