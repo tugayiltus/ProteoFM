@@ -101,6 +101,17 @@ public sealed class PersonalDataClearing(
                     .SetProperty(item => item.Phone, (string?)null)
                     .SetProperty(item => item.Version, item => item.Version + 1),
                 cancellationToken);
+
+            // The person can also stand in the record of a vendor as the one to call. The company stays.
+            var address = SearchPattern.Exactly(email ?? string.Empty);
+            await context.Vendors.Where(row => EF.Functions.ILike(row.ContactEmail!, address, SearchPattern.Escape)
+                    || phones.Contains(row.ContactPhone!))
+                .ExecuteUpdateAsync(
+                    row => row.SetProperty(item => item.ContactName, neutral)
+                        .SetProperty(item => item.ContactEmail, (string?)null)
+                        .SetProperty(item => item.ContactPhone, (string?)null)
+                        .SetProperty(item => item.Version, item => item.Version + 1),
+                    cancellationToken);
         }
 
         if (email is not null)

@@ -66,4 +66,5 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0060](0060-a-result-shows-three-values-and-a-held-batch-waits-for-a-decision.md) | A result shows three separate values, and a held batch waits for a decision of its own | accepted | 2026-12-27 |
 | [0061](0061-zones-and-valid-qualifications-limit-candidates-and-leave-moves-no-work.md) | Zones and valid qualifications limit the candidates, and leave moves no work | accepted | 2026-12-27 |
 | [0062](0062-messages-are-numbered-and-the-live-way-carries-only-signals.md) | Messages are numbered, and the live way carries only signals | accepted | 2026-12-27 |
+| [0063](0063-people-of-a-vendor-are-members-with-a-limit.md) | People of a vendor are members with a limit | accepted | 2026-12-27 |
 | [0064](0064-one-count-for-the-operation-board-and-requests-that-change-nothing.md) | One count for the operation board, and requests for support that change nothing | accepted | 2026-12-27 |

@@ -9,6 +9,7 @@ import {
   BellAlertIcon,
   BellIcon,
   BookOpenIcon,
+  BriefcaseIcon,
   BuildingOffice2Icon,
   BuildingStorefrontIcon,
   CalendarDaysIcon,
@@ -65,6 +66,7 @@ import { canUseMessages, MESSAGES_ADDRESS } from '../features/messages/messages'
 import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import { HOLDS_ADDRESS } from '../features/quality/holds';
+import { VENDORS_ADDRESS } from '../features/vendors/vendors';
 import type en from '../i18n/locales/en.json';
 
 export interface NavigationItem { href: string; text: keyof typeof en.nav; icon: typeof HomeIcon }
@@ -121,6 +123,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   if (isAllowedSomewhere(account, 'ViewStock')) {
     groups[0]?.items.push({ href: PARTS_ADDRESS, text: 'parts', icon: ArchiveBoxIcon });
     groups[0]?.items.push({ href: WAREHOUSES_ADDRESS, text: 'warehouses', icon: BuildingStorefrontIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewVendors')) {
+    groups[0]?.items.push({ href: VENDORS_ADDRESS, text: 'vendors', icon: BriefcaseIcon });
   }
 
   if (canReadProcedures(account)) {

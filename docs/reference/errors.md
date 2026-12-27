@@ -200,6 +200,19 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `trial.not_running` | 409 | Samples can be added only while the trial is running. | The trial has not begun, is over, or the operator ended its limits. |
 | `trial.unavailable` | 503 | This server offers no trial. | The setting `Trial__Enabled` is off, which is the default. |
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
+| `vendor.code_taken` | 409 | Another vendor already has this external code. | The external code of a vendor is unique in the organization. |
+| `vendor.inactive` | 409 | This vendor is out of use. Choose another one. | A vendor out of use gets no job, no contract and no invitation. |
+| `vendor.open_jobs` | 409 | The vendor still has open jobs at a site that you take away. | A site stays on the vendor while an open job stands there. Cancel or complete the job first. |
+| `vendor.other_service` | 409 | This vendor does not cover this site or this kind of work. | The vendor covers other sites or other categories than those of the work. |
+| `vendor_access.ended` | 409 | This access has ended. Invite the person again. | An ended access stays ended. A new invitation opens a new one. |
+| `vendor_contract.ended` | 409 | This contract was ended and does not change any more. | A contract that was ended is a record. |
+| `vendor_contract.not_open` | 409 | This contract does not hold today. Choose one that does. | A job needs a contract of this vendor that holds today, counted in the time zone of the organization. |
+| `vendor_job.already_open` | 409 | This work is already with a vendor. | Work has one open job at a time. Complete or cancel it before another vendor gets the work. |
+| `vendor_job.already_rated` | 409 | This job is already rated. | A job is rated once, and nobody can change a rating. |
+| `vendor_job.not_finished` | 409 | Only a finished job can be rated. | A rating belongs to a job that was completed, not to one that was declined or cancelled. |
+| `vendor_job.sensitive_work` | 409 | This work is confidential and stays inside the organization. | Work of a sensitive category belongs to a team of the organization, so it cannot go outside (ADR-0063). |
+| `vendor_job.too_many_files` | 409 | This job has as many files as it can have. | At most 20 files are shared for a job, and a vendor adds at most 20. |
+| `vendor_job.wrong_status` | 409 | This step does not fit the state of the job. Load it again. | The step does not follow from the state of the job. For example, only a submitted job is sent back. |
 | `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`, or a copy names another version of a ready form than the application has. Load it again. |
 | `warehouse.code_taken` | 409 | This code is already in use. | The code of a store is unique at its facility, the code of a bin in its store. |
 | `warehouse.inactive` | 409 | This store or bin is out of use. Choose another one. | Nothing comes into a store or a bin that is out of use. |

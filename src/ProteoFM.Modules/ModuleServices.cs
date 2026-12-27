@@ -42,6 +42,7 @@ using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
 using ProteoFM.Modules.Trials;
+using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
 using ProteoFM.Modules.Workforce;
 using ProteoFM.Modules.WorkOrders.Guests;
@@ -407,6 +408,13 @@ public static class ModuleServices
             .AddScoped<AssetService>()
             .AddScoped<LabelService>()
             .AddScoped<FileService>()
+            .AddScoped<VendorService>()
+            .AddScoped<VendorPaperService>()
+            .AddScoped<VendorAccessService>()
+            .AddScoped<VendorJobService>()
+            .AddScoped<VendorPortalService>()
+            .AddScoped<VendorFigures>()
+            .AddScoped<IVendorSpending, NoVendorSpending>()
             .AddScoped<SettingsService>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
@@ -427,7 +435,8 @@ public static class ModuleServices
             .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>()
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
             .AddSingleton<CleaningDelaySweep>()
-            .AddScoped<IOpenOrders, NoOpenOrders>().AddScoped<StockLedger>().AddSingleton<StockSweep>();
+            .AddScoped<IOpenOrders, NoOpenOrders>().AddScoped<StockLedger>().AddSingleton<StockSweep>()
+            .AddSingleton<VendorDocumentSweep>().AddSingleton<VendorContractSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)

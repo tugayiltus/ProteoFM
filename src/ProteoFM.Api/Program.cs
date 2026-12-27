@@ -33,6 +33,7 @@ using ProteoFM.Api.Reliability;
 using ProteoFM.Api.Reports;
 using ProteoFM.Api.Sla;
 using ProteoFM.Api.Trials;
+using ProteoFM.Api.Vendors;
 using ProteoFM.Api.WorkOrders;
 using ProteoFM.Api.Workforce;
 using ProteoFM.Modules;
@@ -120,6 +121,7 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<VendorGuard>();
 app.UseMiddleware<AntiforgeryMiddleware>();
 
 // A process that only waits for the database must not be restarted, so "live" checks nothing else. Probes come over
@@ -187,6 +189,9 @@ organization.MapLastControls();
 organization.MapParts();
 organization.MapWarehouses();
 organization.MapStock();
+organization.MapVendors();
+organization.MapVendorJobs();
+organization.MapVendorPortal();
 organization.MapComplianceDocuments();
 organization.MapReports();
 organization.MapNotifications();

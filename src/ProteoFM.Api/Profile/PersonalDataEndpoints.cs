@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Trials;
+using ProteoFM.Api.Vendors;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Platform;
@@ -26,10 +27,10 @@ internal static class PersonalDataEndpoints
     public static void MapPersonalData(this IEndpointRouteBuilder routes, IEndpointRouteBuilder organization)
     {
         var own = routes.MapGroup("/profile");
-        own.MapGet("/data-requests", ListOwnAsync).WithName("ListOwnPersonalDataRequests");
-        own.MapPost("/data-requests", CreateAsync).WithName("CreatePersonalDataRequest");
-        own.MapPost("/leave", LeaveAsync).WithName("LeaveOrganization");
-        own.MapPost("/close", CloseAsync).WithName("CloseAccount");
+        own.MapGet("/data-requests", ListOwnAsync).WithName("ListOwnPersonalDataRequests").OpenForVendors();
+        own.MapPost("/data-requests", CreateAsync).WithName("CreatePersonalDataRequest").OpenForVendors();
+        own.MapPost("/leave", LeaveAsync).WithName("LeaveOrganization").OpenForVendors();
+        own.MapPost("/close", CloseAsync).WithName("CloseAccount").OpenForVendors();
         var requests = organization.MapGroup("/personal-data-requests");
         requests.MapGet("", ListAsync).WithName("ListPersonalDataRequests");
         requests.MapPost("/{id:guid}/approve", ApproveAsync).WithName("ApprovePersonalDataRequest").AllowAfterTrial();

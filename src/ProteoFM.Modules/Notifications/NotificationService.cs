@@ -7,6 +7,7 @@ using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
 using ProteoFM.Modules.Workforce;
 
@@ -28,11 +29,12 @@ namespace ProteoFM.Modules.Notifications;
 /// <param name="ConversationId">The conversation, as long as the person takes part in it. Nothing of a message is told.</param>
 /// <param name="CleaningRoundId">The round of cleaning, when the notification is about one that the person may see.</param>
 /// <param name="ProposalId">The proposed order, when the notification is about low stock that the person may see.</param>
+/// <param name="VendorId">The vendor whose document or contract ends, when the person may see it.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
     DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ControlPlanId = null,
     Guid? CertificateId = null, Guid? CleaningRoundId = null, Guid? ProposalId = null,
-    NotifiedLeave? Leave = null, Guid? ConversationId = null);
+    NotifiedLeave? Leave = null, Guid? VendorId = null, Guid? ConversationId = null);
 
 /// <param name="Name">Who asked for the leave.</param>
 /// <param name="LastDay">Belongs to the leave.</param>
@@ -231,6 +233,7 @@ public sealed class NotificationService(
                     (cleaning, place) => new { cleaning.RoundId, place.Name })
                 .ToDictionaryAsync(row => row.RoundId, row => row.Name, cancellationToken);
         var proposals = await DescribeProposalsAsync(rows, grants, cancellationToken);
+        var vendors = await DescribeVendorsAsync(rows, grants, cancellationToken);
         var conversationIds = rows.Select(row => row.ConversationId).ToList();
         var conversations = await context.ConversationsOf(userId).Where(row => conversationIds.Contains(row.Id))
             .Select(row => new
@@ -256,6 +259,7 @@ public sealed class NotificationService(
                 var controlPlanId = row.ControlPlanId is { } plan && controls.ContainsKey(plan) ? row.ControlPlanId : null;
                 var certificateId = row.CertificateId is { } paper && certificates.ContainsKey(paper) ? row.CertificateId : null;
                 var proposalId = row.ProposalId is { } low && proposals.ContainsKey(low) ? row.ProposalId : null;
+                var vendorId = row.VendorId is { } partner && vendors.ContainsKey(partner) ? row.VendorId : null;
                 var conversationId = row.ConversationId is { } spoken && conversations.ContainsKey(spoken)
                     ? row.ConversationId : null;
                 var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
@@ -264,7 +268,8 @@ public sealed class NotificationService(
                     : certificateId is { } certificate ? certificates[certificate]
                     : conversationId is { } talk ? conversations[talk]
                     : roundId is { } seen ? zones[seen]
-                    : proposalId is { } shown ? proposals[shown] : subject?.Title;
+                    : proposalId is { } shown ? proposals[shown]
+                    : vendorId is { } vendor ? vendors[vendor] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
                 var leave = row.LeaveRequestId is { } leaveId ? leaves.GetValueOrDefault(leaveId) : null;
@@ -274,7 +279,7 @@ public sealed class NotificationService(
                     ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
-                    findingId, controlPlanId, certificateId, roundId, proposalId, leave, conversationId);
+                    findingId, controlPlanId, certificateId, roundId, proposalId, leave, vendorId, conversationId);
             }),
         ];
     }
@@ -299,6 +304,19 @@ public sealed class NotificationService(
             .ToDictionary(row => row.Id, row => row.Name);
         return found.ToDictionary(
             row => row.Id, row => new NotifiedLeave(row.Id, names[row.MembershipId], row.FirstDay, row.LastDay));
+    }
+
+    private async Task<Dictionary<Guid, string>> DescribeVendorsAsync(
+        List<Notification> rows, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+    {
+        if (AccessRules.ScopeOf(grants, Permission.ViewVendors) is not { } scope)
+        {
+            return [];
+        }
+
+        var ids = rows.Select(row => row.VendorId).ToList();
+        return await context.VendorsIn(scope).Where(row => ids.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
     }
 
     /// <summary>The names of the parts, for the proposals of the facilities whose stock the person sees.</summary>

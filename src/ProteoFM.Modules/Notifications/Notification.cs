@@ -87,6 +87,15 @@ public enum NotificationKind
 
     /// <summary>A planner has decided about that request.</summary>
     SupportDecided,
+
+    /// <summary>A document of a vendor ends soon, for example an insurance.</summary>
+    VendorDocumentEnding,
+
+    /// <summary>The contract with a vendor ends soon.</summary>
+    VendorContractEnding,
+
+    /// <summary>A vendor declined a job or handed it over.</summary>
+    VendorReplied,
 }
 
 /// <summary>
@@ -101,7 +110,7 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    /// <summary>Null exactly when the notification is about a file, a finding, a leave, a round of cleaning, a control, a certificate, low stock or a message.</summary>
+    /// <summary>Null exactly when the notification is about a file, a finding, a leave, a round of cleaning, a control, a certificate, low stock, a vendor or a message.</summary>
     public required Guid? WorkOrderId { get; init; }
 
     /// <summary>The refused file. Its record can be gone.</summary>
@@ -120,6 +129,9 @@ public sealed class Notification : ITenantOwned
 
     /// <summary>The proposed order. Set exactly when the notification is about low stock.</summary>
     public Guid? ProposalId { get; init; }
+
+    /// <summary>The vendor whose document or contract ends.</summary>
+    public Guid? VendorId { get; init; }
 
     /// <summary>The conversation of the message. The message itself is not named.</summary>
     public Guid? ConversationId { get; init; }

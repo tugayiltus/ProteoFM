@@ -28,6 +28,7 @@ import { WorkParts } from '../parts/WorkParts';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { ApprovalSteps } from '../requests/ApprovalSteps';
 import { Photos } from '../requests/Photos';
+import { WorkVendor } from '../vendors/WorkVendor';
 import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
 import { CancelDialog } from './CancelDialog';
@@ -168,6 +169,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <WorkProgress workOrder={workOrder} />
       <DependentWork workOrder={workOrder} />
       <WorkParts workOrder={workOrder} />
+      <WorkVendor workOrder={workOrder} />
       <WorkFindings workOrder={workOrder} />
       <WorkLastControls workOrder={workOrder} />
       <Comments workOrder={workOrder} />

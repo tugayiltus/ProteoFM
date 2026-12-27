@@ -59,6 +59,8 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/bakim/takvim', to: '/maintenance/calendar' },
   { from: '/deneme', to: '/trial' },
   { from: '/saha-servis', to: '/field-service' },
+  { from: '/tedarikci/isler', to: '/vendor/jobs' },
+  { from: '/tedarikciler', to: '/vendors' },
   // The pages of single records, for bookmarks and links in old mails.
   { from: '/is-emirleri/:id', to: '/work-orders/:id' },
   { from: '/lokasyonlar/:id', to: '/locations/:id' },
@@ -86,8 +88,6 @@ export const plannedPages: readonly OldAddress[] = [
   { from: '/raporlar', to: '/reports' },
   { from: '/satinalma/karsilastir', to: '/purchasing/comparison' },
   { from: '/satinalma', to: '/purchasing' },
-  { from: '/tedarikci/isler', to: '/vendor/jobs' },
-  { from: '/tedarikciler', to: '/vendors' },
   { from: '/yonetim/akislar', to: '/admin/workflows' },
 ];
 

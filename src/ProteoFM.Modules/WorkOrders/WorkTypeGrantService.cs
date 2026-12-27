@@ -27,7 +27,7 @@ public sealed class WorkTypeGrantService(
     ProteoDbContext context, OrganizationAccess access, WorkTimer timer, IdempotencyGuard idempotency,
     EventRecorder events, TimeProvider clock)
 {
-    /// <summary>The members by name, one page at a time.</summary>
+    /// <summary>The members by name, one page at a time. The people of vendors are no members to limit (ADR-0063).</summary>
     public Task<Page<MemberWorkTypes>> ListAsync(
         ActiveSession active, MemberWorkTypeFilter filter, PageRequest page, CancellationToken cancellationToken)
     {
@@ -36,7 +36,7 @@ public sealed class WorkTypeGrantService(
         ArgumentNullException.ThrowIfNull(page);
         return access.ExecuteAsync(active, Permission.ManageMembers, async token =>
         {
-            var members = context.Memberships.AsNoTracking();
+            var members = context.Memberships.AsNoTracking().Where(member => member.VendorId == null);
             if (filter.WorkTypeId is { } typeId)
             {
                 members = members.Where(member => context.WorkTypeGrants.Any(
@@ -102,7 +102,8 @@ public sealed class WorkTypeGrantService(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
-            var member = await context.Memberships.SingleOrDefaultAsync(row => row.Id == id, token)
+            var member = await context.Memberships.SingleOrDefaultAsync(
+                row => row.Id == id && row.VendorId == null, token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             if (member.UserId == active.UserId)
             {

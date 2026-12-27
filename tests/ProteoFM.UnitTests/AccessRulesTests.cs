@@ -4,7 +4,7 @@ namespace ProteoFM.UnitTests;
 
 public sealed class AccessRulesTests
 {
-    private const string AllRoles = "OrgAdmin FacilityAdmin Planner Technician Requester StoreKeeper";
+    private const string AllRoles = "OrgAdmin FacilityAdmin Planner Technician Requester StoreKeeper Purchaser";
     private static readonly Guid SiteA = Guid.NewGuid();
     private static readonly Guid SiteB = Guid.NewGuid();
 
@@ -19,7 +19,7 @@ public sealed class AccessRulesTests
         { Permission.ManageTeams, "OrgAdmin FacilityAdmin" },
         { Permission.ManageCategories, "OrgAdmin" },
         { Permission.ImportData, "OrgAdmin" },
-        { Permission.ViewLocations, "OrgAdmin FacilityAdmin Planner Technician StoreKeeper" },
+        { Permission.ViewLocations, "OrgAdmin FacilityAdmin Planner Technician StoreKeeper Purchaser" },
         { Permission.ManageLocations, "OrgAdmin FacilityAdmin" },
         { Permission.ViewAssets, "OrgAdmin FacilityAdmin Planner Technician" },
         { Permission.ManageAssets, "OrgAdmin FacilityAdmin Planner" },
@@ -32,13 +32,15 @@ public sealed class AccessRulesTests
         { Permission.ViewReports, "OrgAdmin FacilityAdmin Planner" },
         { Permission.ManagePersonalData, "OrgAdmin" },
         { Permission.DecideQualityHolds, "OrgAdmin FacilityAdmin" },
-        { Permission.ViewStock, "OrgAdmin FacilityAdmin Planner Technician StoreKeeper" },
-        { Permission.ViewStockCosts, "OrgAdmin FacilityAdmin Planner StoreKeeper" },
+        { Permission.ViewStock, "OrgAdmin FacilityAdmin Planner Technician StoreKeeper Purchaser" },
+        { Permission.ViewStockCosts, "OrgAdmin FacilityAdmin Planner StoreKeeper Purchaser" },
         { Permission.ReceiveStock, "OrgAdmin FacilityAdmin StoreKeeper" },
         { Permission.IssueStock, "OrgAdmin FacilityAdmin StoreKeeper" },
         { Permission.TransferStock, "OrgAdmin FacilityAdmin StoreKeeper" },
         { Permission.CountStock, "OrgAdmin FacilityAdmin StoreKeeper" },
         { Permission.ManageParts, "OrgAdmin FacilityAdmin" },
+        { Permission.ViewVendors, "OrgAdmin FacilityAdmin Planner Purchaser" },
+        { Permission.ManageVendors, "OrgAdmin FacilityAdmin Purchaser" },
     };
 
     [Fact]

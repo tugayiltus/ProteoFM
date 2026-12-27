@@ -44,6 +44,12 @@ public enum Permission
 
     /// <summary>Keeps the stores of a facility, and in the whole organization the catalogue of parts.</summary>
     ManageParts,
+
+    /// <summary>Sees the vendors that work at a facility, with their contracts and ratings.</summary>
+    ViewVendors,
+
+    /// <summary>Keeps vendors and contracts, and invites their people into the vendor portal.</summary>
+    ManageVendors,
 }
 
 /// <summary>A role at one facility, or in the whole organization when there is no facility.</summary>
@@ -64,13 +70,14 @@ public static class AccessRules
             Permission.DecideQualityHolds,
             Permission.ViewStock, Permission.ViewStockCosts, Permission.ReceiveStock, Permission.IssueStock,
             Permission.TransferStock, Permission.CountStock, Permission.ManageParts,
+            Permission.ViewVendors, Permission.ManageVendors,
         ],
         [Role.Planner] =
         [
             Permission.ViewTeams, Permission.ViewLocations, Permission.ViewAssets, Permission.ManageAssets,
             Permission.ManageLabels, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
-            Permission.ViewStock, Permission.ViewStockCosts,
+            Permission.ViewStock, Permission.ViewStockCosts, Permission.ViewVendors,
         ],
         [Role.Technician] =
         [
@@ -83,6 +90,11 @@ public static class AccessRules
             Permission.ViewLocations, Permission.ViewAssetNames, Permission.CreateRequests, Permission.ViewStock,
             Permission.ViewStockCosts, Permission.ReceiveStock, Permission.IssueStock, Permission.TransferStock,
             Permission.CountStock,
+        ],
+        [Role.Purchaser] =
+        [
+            Permission.ViewLocations, Permission.ViewAssetNames, Permission.CreateRequests, Permission.ViewStock,
+            Permission.ViewStockCosts, Permission.ViewVendors, Permission.ManageVendors,
         ],
     };
 

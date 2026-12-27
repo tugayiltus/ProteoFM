@@ -16,9 +16,11 @@ public sealed record AccountProvider(Guid Id, AuthProviderKind Kind, string Name
 
 /// <param name="Provider">Nothing after a sign-in with a local password.</param>
 /// <param name="LogoId">Changes with the logo of the organization. Null means that there is none to show.</param>
+/// <param name="VendorId">The vendor of a person from outside, who has the vendor portal and nothing else.</param>
 public sealed record Account(
     AccountUser User, AccountOrganization Organization, IReadOnlyList<AccountOrganization> Organizations,
-    IReadOnlyList<PermissionScope> Permissions, AccountProvider? Provider, Guid? LogoId);
+    IReadOnlyList<PermissionScope> Permissions, AccountProvider? Provider, Guid? LogoId,
+    Guid? VendorId = null);
 
 /// <summary>Reads the signed-in person with their organizations and permissions.</summary>
 public sealed class AccountReader(ProteoDbContext context, ITenantSession session)
@@ -47,7 +49,7 @@ public sealed class AccountReader(ProteoDbContext context, ITenantSession sessio
                 .Select(row => (Guid?)row.Id).SingleOrDefaultAsync(token);
             return new Account(
                 user, organizations.Single(row => row.Id == active.TenantId), organizations, AccessRules.Summarize(grants),
-                provider, logoId);
+                provider, logoId, active.VendorId);
         }, cancellationToken);
     }
 }

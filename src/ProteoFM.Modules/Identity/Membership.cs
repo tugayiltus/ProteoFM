@@ -21,5 +21,11 @@ public sealed class Membership : ITenantOwned
     /// <summary>When the organization cleared what it holds about the person. It then sees a neutral name.</summary>
     public DateTimeOffset? PersonalDataClearedAt { get; set; }
 
+    /// <summary>
+    /// The vendor of a person from outside. Such a member has no role and reaches only the vendor portal (ADR-0063). It is
+    /// set when the invitation is accepted and never changes.
+    /// </summary>
+    public Guid? VendorId { get; init; }
+
     public int Version { get; set; } = 1;
 }

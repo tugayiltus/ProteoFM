@@ -255,6 +255,14 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             """,
             "fk_stock_proposals_warehouses_tenant_id_facility_id_warehouse_",
             IsOfWorker: true),
+        ["work of a vendor"] = new(
+            "org.work_orders",
+            """
+            INSERT INTO org.vendor_jobs (tenant_id, id, facility_id, work_order_id, vendor_id, contract_id, status,
+                instructions, dispatched_at, version)
+            SELECT $1, gen_random_uuid(), $2, $3, vendor_id, id, 'Offered', 'N', now(), 1 FROM org.vendor_contracts
+            """,
+            "fk_vendor_jobs_work_orders_tenant_id_facility_id_work_order_id"),
     };
 
     private const string NewCheckpoint =

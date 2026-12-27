@@ -29,6 +29,9 @@ public enum FilePurpose
     /// <summary>A photo that tells a part apart from similar ones.</summary>
     Part,
 
+    /// <summary>The scan of a document of a vendor. The document names it.</summary>
+    Vendor,
+
     /// <summary>Proves the skill of a person. Which one stands in <see cref="Workforce.Qualification"/>.</summary>
     Qualification,
 

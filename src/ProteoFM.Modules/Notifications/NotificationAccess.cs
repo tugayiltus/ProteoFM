@@ -9,12 +9,14 @@ using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Decides whether the worker may tell somebody about a piece of work, a finding, a leave, a control, a certificate, a proposed order, a message or a file now.</summary>
+/// <summary>Decides whether the worker may tell somebody about a piece of work, a finding, a leave, a control, a certificate, a proposed order, a vendor, a message or a file now.</summary>
 public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess people)
 {
     private static readonly List<Role> Planners = AccessRules.RolesWith(Permission.ManageWorkOrders);
 
     private static readonly List<Role> Receivers = AccessRules.RolesWith(Permission.ReceiveStock);
+
+    private static readonly List<Role> VendorManagers = AccessRules.RolesWith(Permission.ManageVendors);
 
     private static readonly List<Role> Viewers = AccessRules.RolesWith(Permission.ViewWorkOrders);
 
@@ -24,7 +26,7 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
 
     internal async Task<bool> MayReadAsync(
         Guid userId, Guid? workOrderId, Guid? findingId, Guid? leaveRequestId, Guid? controlPlanId,
-        Guid? certificateId, Guid? roundId, Guid? proposalId, Guid? conversationId, NotificationKind kind,
+        Guid? certificateId, Guid? roundId, Guid? proposalId, Guid? vendorId, Guid? conversationId, NotificationKind kind,
         CancellationToken cancellationToken)
     {
         if (conversationId is { } conversation)
@@ -45,6 +47,11 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
         if (proposalId is { } proposal)
         {
             return await MayHearOfProposalAsync(userId, proposal, cancellationToken);
+        }
+
+        if (vendorId is { } vendor)
+        {
+            return await MayHearOfVendorAsync(userId, vendor, cancellationToken);
         }
 
         if (findingId is { } finding)
@@ -89,6 +96,17 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
                     && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
                         && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)
                         && Receivers.Contains(grant.Role))),
+            cancellationToken);
+
+    /// <summary>A vendor that is not in use any more needs no renewal, so nobody hears of its papers.</summary>
+    private Task<bool> MayHearOfVendorAsync(Guid userId, Guid vendorId, CancellationToken cancellationToken) =>
+        context.Vendors.AnyAsync(
+            row => row.Id == vendorId && row.IsActive
+                && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                    && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+                        && VendorManagers.Contains(grant.Role)
+                        && (grant.FacilityId == null || context.VendorSites.Any(
+                            site => site.VendorId == vendorId && site.FacilityId == grant.FacilityId)))),
             cancellationToken);
 
     /// <summary>

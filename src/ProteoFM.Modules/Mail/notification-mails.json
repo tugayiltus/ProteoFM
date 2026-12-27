@@ -33,7 +33,10 @@
       "StockLow": "A part runs low and an order is proposed",
       "LeaveRequested": "A technician asks for leave",
       "LeaveApproved": "Your leave was approved",
-      "LeaveRejected": "Your leave was rejected"
+      "LeaveRejected": "Your leave was rejected",
+      "VendorDocumentEnding": "A document of a vendor ends soon",
+      "VendorContractEnding": "The contract with a vendor ends soon",
+      "VendorReplied": "The vendor replied to a job"
     },
     "body": "Hello,\n\n{line}:\n\n{number} {title}\n\nOpen it here:\n{link}\n\nYou can choose which messages you get in your profile in ProteoFM.\n\n{organization}"
   },
@@ -71,7 +74,10 @@
       "StockLow": "Ein Teil wird knapp, eine Bestellung wird vorgeschlagen",
       "LeaveRequested": "Ein Techniker bittet um Urlaub",
       "LeaveApproved": "Ihr Urlaub wurde genehmigt",
-      "LeaveRejected": "Ihr Urlaub wurde abgelehnt"
+      "LeaveRejected": "Ihr Urlaub wurde abgelehnt",
+      "VendorDocumentEnding": "Ein Dokument eines Dienstleisters läuft bald ab",
+      "VendorContractEnding": "Der Vertrag mit einem Dienstleister endet bald",
+      "VendorReplied": "Der Dienstleister hat auf einen Auftrag geantwortet"
     },
     "body": "Guten Tag,\n\n{line}:\n\n{number} {title}\n\nHier öffnen:\n{link}\n\nWelche Nachrichten Sie erhalten, legen Sie in Ihrem Profil in ProteoFM fest.\n\n{organization}"
   },
@@ -109,7 +115,10 @@
       "StockLow": "Une pièce vient à manquer, une commande est proposée",
       "LeaveRequested": "Un technicien demande un congé",
       "LeaveApproved": "Votre congé a été approuvé",
-      "LeaveRejected": "Votre congé a été refusé"
+      "LeaveRejected": "Votre congé a été refusé",
+      "VendorDocumentEnding": "Un document d’un prestataire arrive bientôt à expiration",
+      "VendorContractEnding": "Le contrat avec un prestataire se termine bientôt",
+      "VendorReplied": "Le prestataire a répondu à une mission"
     },
     "body": "Bonjour,\n\n{line} :\n\n{number} {title}\n\nOuvrir ici :\n{link}\n\nVous pouvez choisir les messages que vous recevez dans votre profil ProteoFM.\n\n{organization}"
   },
@@ -147,7 +156,10 @@
       "StockLow": "Una pieza se está agotando y se propone un pedido",
       "LeaveRequested": "Un técnico solicita vacaciones",
       "LeaveApproved": "Sus vacaciones fueron aprobadas",
-      "LeaveRejected": "Sus vacaciones fueron rechazadas"
+      "LeaveRejected": "Sus vacaciones fueron rechazadas",
+      "VendorDocumentEnding": "Un documento de un proveedor vence pronto",
+      "VendorContractEnding": "El contrato con un proveedor termina pronto",
+      "VendorReplied": "El proveedor ha respondido a un encargo"
     },
     "body": "Hola:\n\n{line}:\n\n{number} {title}\n\nÁbralo aquí:\n{link}\n\nPuede elegir qué mensajes recibe en su perfil de ProteoFM.\n\n{organization}"
   },
@@ -185,7 +197,10 @@
       "StockLow": "Bir parça azalıyor, bir sipariş öneriliyor",
       "LeaveRequested": "Bir teknisyen izin istiyor",
       "LeaveApproved": "İzniniz onaylandı",
-      "LeaveRejected": "İzniniz reddedildi"
+      "LeaveRejected": "İzniniz reddedildi",
+      "VendorDocumentEnding": "Bir tedarikçinin belgesinin süresi yakında doluyor",
+      "VendorContractEnding": "Bir tedarikçiyle sözleşme yakında bitiyor",
+      "VendorReplied": "Tedarikçi bir işe yanıt verdi"
     },
     "body": "Merhaba,\n\n{line}:\n\n{number} {title}\n\nBuradan açın:\n{link}\n\nHangi mesajları alacağınızı ProteoFM profilinizde seçebilirsiniz.\n\n{organization}"
   }

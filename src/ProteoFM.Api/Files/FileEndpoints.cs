@@ -9,7 +9,7 @@ namespace ProteoFM.Api.Files;
 /// <summary>The body of an upload is the file itself. Its name is in the query and its type in the header.</summary>
 internal static class FileEndpoints
 {
-    private const string AnyType = "application/octet-stream";
+    internal const string AnyType = "application/octet-stream";
 
     // The service refuses the types it does not know, with a code that the pages can explain.
     internal const string EveryType = "*/*";

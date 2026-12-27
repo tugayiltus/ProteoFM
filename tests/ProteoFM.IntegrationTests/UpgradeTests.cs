@@ -956,6 +956,60 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Equal(after, await DescribeAsync(connection));
     }
 
+    [Fact]
+    public Task TheVendorsMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("SupportRequests", "Vendors");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileSomethingNeedsVendors()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Vendors", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddVendor =
+            """
+            INSERT INTO org.vendors (id, tenant_id, kind, name, is_active, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 'Service', 'V', false, now(), 1)
+            """;
+        const string AddMember =
+            """
+            INSERT INTO identity.memberships (id, tenant_id, user_id, is_active, is_emergency_admin, created_at, version, vendor_id)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), false, false, now(), 1, gen_random_uuid())
+            """;
+        const string AddPurchaser =
+            """
+            INSERT INTO identity.role_assignments (id, tenant_id, membership_id, facility_id, role, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Purchaser', now())
+            """;
+        const string AddInvitation =
+            """
+            INSERT INTO identity.invitation_grants (id, tenant_id, invitation_id, facility_id, role)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Purchaser')
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.vendors", AddVendor, "There are vendors"),
+            ("identity.memberships", AddMember, "people of vendors"),
+            ("identity.role_assignments", AddPurchaser, "purchasers"),
+            ("identity.invitation_grants", AddInvitation, "purchasers"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(() => context.Database.MigrateAsync("SupportRequests", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("SupportRequests", Token);
+    }
+
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {

@@ -6132,6 +6132,518 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListVendors"];
+        put?: never;
+        post: operations["CreateVendor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetVendor"];
+        put: operations["UpdateVendor"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateVendor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateVendor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/clear-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ClearVendorContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetVendorOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListJobsOfVendor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListVendorDocuments"];
+        put?: never;
+        post: operations["AddVendorDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["RenewVendorDocument"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/documents/{documentId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WithdrawVendorDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/documents/{documentId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadVendorDocumentFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/contracts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListVendorContracts"];
+        put?: never;
+        post: operations["AddVendorContract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/contracts/{contractId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateVendorContract"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/contracts/{contractId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EndVendorContract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/accesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListVendorAccesses"];
+        put?: never;
+        post: operations["InviteVendorMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/accesses/{accessId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeVendorAccess"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/accesses/{accessId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EndVendorAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendors/{id}/accesses/{accessId}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ResendVendorInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/vendor-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListVendorJobs"];
+        put?: never;
+        post: operations["DispatchToVendor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-jobs/{id}/internal-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetVendorJobNote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-jobs/{id}/service-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddVendorServiceNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-jobs/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReturnVendorJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-jobs/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CompleteVendorJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-jobs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelVendorJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-jobs/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ShareFileWithVendor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-jobs/{id}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["StopSharingWithVendor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-jobs/{id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RateVendorJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-portal/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPortalJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-portal/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPortalJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-portal/jobs/{id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UpdatePortalJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-portal/jobs/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadPortalFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-portal/jobs/{id}/files/{fileId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPortalFileContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/compliance-documents": {
         parameters: {
             query?: never;
@@ -7784,6 +8296,8 @@ export interface components {
             provider: null | components["schemas"]["AccountProvider"];
             /** Format: uuid */
             logoId: null | string;
+            /** Format: uuid */
+            vendorId?: null | string;
         };
         AccountMailRequest: {
             organization: string;
@@ -11518,6 +12032,9 @@ export interface components {
             placeNote: null | string;
             point: null | components["schemas"]["MapPoint"];
         };
+        NewServiceNote: {
+            text: string;
+        };
         NewServiceZone: {
             name: string;
             places: components["schemas"]["ZonePlace"][];
@@ -11554,6 +12071,62 @@ export interface components {
             /** Format: date-time */
             endedAt: string;
             note: null | string;
+        };
+        NewVendorAccess: {
+            email: string;
+            /** Format: date-time */
+            validUntil: string;
+            jobIds: string[];
+        };
+        NewVendorContract: {
+            name: string;
+            number: null | string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: int32 */
+            responseMinutes: null | number;
+            /** Format: int32 */
+            serviceMinutes: null | number;
+            /**
+             * Format: int32
+             * @default 30
+             */
+            noticeDays: number;
+        };
+        NewVendorDocument: {
+            kind: components["schemas"]["VendorDocumentKind"];
+            name: string;
+            /** Format: date */
+            validUntil: null | string;
+            /**
+             * Format: int32
+             * @default 30
+             */
+            noticeDays: number;
+        };
+        NewVendorJob: {
+            /** Format: uuid */
+            vendorId: string;
+            /** Format: uuid */
+            contractId: string;
+            instructions: string;
+            internalNote: null | string;
+            accessIds: string[];
+        };
+        NewVendorPortalUpdate: {
+            step: components["schemas"]["VendorPortalStep"];
+            text: null | string;
+            /** Format: date-time */
+            plannedArrivalAt: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        NewVendorRating: {
+            /** Format: int32 */
+            score: number;
+            comment: null | string;
         };
         NewWarehouse: {
             /** Format: uuid */
@@ -11637,10 +12210,12 @@ export interface components {
             proposalId?: null | string;
             leave?: null | components["schemas"]["NotifiedLeave"];
             /** Format: uuid */
+            vendorId?: null | string;
+            /** Format: uuid */
             conversationId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided" | "VendorDocumentEnding" | "VendorContractEnding" | "VendorReplied";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -12164,6 +12739,36 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfVendorAccessItem: {
+            items: components["schemas"]["VendorAccessItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfVendorContractItem: {
+            items: components["schemas"]["VendorContractItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfVendorDocumentItem: {
+            items: components["schemas"]["VendorDocumentItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfVendorItem: {
+            items: components["schemas"]["VendorItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfVendorJobSummary: {
+            items: components["schemas"]["VendorJobSummary"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfVendorPortalJob: {
+            items: components["schemas"]["VendorPortalJob"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfVisitItem: {
             items: components["schemas"]["VisitItem"][];
             /** Format: int32 */
@@ -12323,7 +12928,7 @@ export interface components {
             recipientIds: string[];
         };
         /** @enum {unknown} */
-        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts";
+        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors";
         PermissionScope: {
             permission: components["schemas"]["Permission"];
             facilityIds: null | string[];
@@ -13815,7 +14420,7 @@ export interface components {
         /** @enum {unknown} */
         ReviewReason: "DeviceOutOfUse" | "CalibrationEnded" | null;
         /** @enum {unknown} */
-        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester" | "StoreKeeper";
+        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester" | "StoreKeeper" | "Purchaser";
         RoleChange: {
             /** Format: int32 */
             version: number;
@@ -14482,6 +15087,311 @@ export interface components {
         UserPreferences: {
             dateFormat: components["schemas"]["DateFormat"];
             weekStart: components["schemas"]["WeekStart"];
+        };
+        VendorAccessChange: {
+            /** Format: date-time */
+            validUntil: string;
+            jobIds: string[];
+            /** Format: int32 */
+            version: number;
+        };
+        VendorAccessItem: {
+            /** Format: uuid */
+            id: string;
+            email: null | string;
+            name: null | string;
+            state: components["schemas"]["VendorAccessState"];
+            /** Format: date-time */
+            validUntil: string;
+            jobIds: string[];
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        VendorAccessState: "Invited" | "Active" | "Ended";
+        VendorAmount: {
+            currency: string;
+            /** Format: double */
+            amount: number;
+        };
+        VendorChange: {
+            values: components["schemas"]["VendorValues"];
+            /** Format: int32 */
+            version: number;
+        };
+        VendorContractChange: {
+            values: components["schemas"]["NewVendorContract"];
+            /** Format: int32 */
+            version: number;
+        };
+        VendorContractItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            number: null | string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: int32 */
+            responseMinutes: null | number;
+            /** Format: int32 */
+            serviceMinutes: null | number;
+            /** Format: int32 */
+            noticeDays: number;
+            /** Format: date-time */
+            endedAt: null | string;
+            endReason: null | string;
+            isOpen: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        VendorDetails: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["VendorKind"];
+            name: string;
+            externalCode: null | string;
+            serviceArea: null | string;
+            website: null | string;
+            address: null | string;
+            contactName: null | string;
+            contactEmail: null | string;
+            contactPhone: null | string;
+            isActive: boolean;
+            sites: components["schemas"]["NamedReference"][];
+            categories: components["schemas"]["NamedReference"][];
+            parts: components["schemas"]["NamedReference"][];
+            assets: components["schemas"]["NamedReference"][];
+            canEdit: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        VendorDocumentItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["VendorDocumentKind"];
+            name: string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: int32 */
+            noticeDays: number;
+            isExpired: boolean;
+            file: null | components["schemas"]["FileItem"];
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        VendorDocumentKind: "Insurance" | "Certificate" | "Licence" | "Other";
+        VendorDocumentRenewal: {
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: int32 */
+            noticeDays: number;
+            /** Format: int32 */
+            version: number;
+        };
+        VendorEnd: {
+            reason: string;
+            /** Format: int32 */
+            version: number;
+        };
+        VendorFileItem: {
+            /** Format: uuid */
+            fileId: string;
+            name: string;
+            source: components["schemas"]["VendorSource"];
+            /** Format: date-time */
+            addedAt: string;
+        };
+        VendorFileShare: {
+            /** Format: uuid */
+            fileId: string;
+        };
+        VendorItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["VendorKind"];
+            name: string;
+            externalCode: null | string;
+            isActive: boolean;
+            /** Format: date */
+            nextDocumentEnd: null | string;
+            /** Format: date */
+            contractEndsOn: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        VendorJobItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workOrderId: string;
+            vendor: components["schemas"]["NamedReference"];
+            /** Format: uuid */
+            contractId: string;
+            status: components["schemas"]["VendorJobStatus"];
+            instructions: string;
+            internalNote: null | string;
+            /** Format: date-time */
+            dispatchedAt: string;
+            /** Format: date-time */
+            responseDueAt: null | string;
+            /** Format: date-time */
+            serviceDueAt: null | string;
+            /** Format: date-time */
+            respondedAt: null | string;
+            /** Format: date-time */
+            plannedArrivalAt: null | string;
+            /** Format: date-time */
+            submittedAt: null | string;
+            returnReason: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            closeReason: null | string;
+            updates: components["schemas"]["VendorUpdateItem"][];
+            files: components["schemas"]["VendorFileItem"][];
+            rating: null | components["schemas"]["VendorRatingItem"];
+            /** Format: int32 */
+            version: number;
+        };
+        VendorJobNote: {
+            note: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        VendorJobStatus: "Offered" | "Accepted" | "InProgress" | "Submitted" | "Completed" | "Declined" | "Cancelled";
+        VendorJobSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workOrderId: null | string;
+            number: string;
+            title: null | string;
+            facilityName: string;
+            status: components["schemas"]["VendorJobStatus"];
+            /** Format: date-time */
+            dispatchedAt: string;
+            /** Format: date-time */
+            serviceDueAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: int32 */
+            score: null | number;
+        };
+        /** @enum {unknown} */
+        VendorKind: "Service" | "Supplier" | "ServiceAndSupplier";
+        VendorOverview: {
+            /** Format: int32 */
+            openJobs: number;
+            /** Format: int32 */
+            completedJobs: number;
+            response: components["schemas"]["VendorTarget"];
+            service: components["schemas"]["VendorTarget"];
+            /** Format: double */
+            averageScore: null | number;
+            /** Format: int32 */
+            ratings: number;
+            spending: components["schemas"]["VendorAmount"][];
+        };
+        VendorPortalFile: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            contentType: string;
+            /** Format: int64 */
+            size: number;
+            isOwn: boolean;
+            scanState: components["schemas"]["FileScanState"];
+            /** Format: date-time */
+            addedAt: string;
+        };
+        VendorPortalJob: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            instructions: string;
+            status: components["schemas"]["VendorJobStatus"];
+            place: string[];
+            assetName: null | string;
+            /** Format: date-time */
+            dispatchedAt: string;
+            /** Format: date-time */
+            responseDueAt: null | string;
+            /** Format: date-time */
+            serviceDueAt: null | string;
+            /** Format: date-time */
+            plannedArrivalAt: null | string;
+            /** Format: date-time */
+            submittedAt: null | string;
+            returnReason: null | string;
+            updates: components["schemas"]["VendorPortalUpdate"][];
+            files: components["schemas"]["VendorPortalFile"][];
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        VendorPortalStep: "Accept" | "Decline" | "PlanArrival" | "ReportProgress" | "Submit";
+        VendorPortalUpdate: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["VendorUpdateKind"];
+            text: null | string;
+            /** Format: date-time */
+            plannedArrivalAt: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        VendorRatingItem: {
+            /** Format: int32 */
+            score: number;
+            comment: null | string;
+            ratedByName: null | string;
+            /** Format: date-time */
+            ratedAt: string;
+        };
+        /** @enum {unknown} */
+        VendorSource: "Portal" | "Organization";
+        VendorTarget: {
+            /** Format: int32 */
+            met: number;
+            /** Format: int32 */
+            measured: number;
+        };
+        VendorUpdateItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["VendorUpdateKind"];
+            source: components["schemas"]["VendorSource"];
+            text: null | string;
+            /** Format: date-time */
+            plannedArrivalAt: null | string;
+            recordedByName: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        /** @enum {unknown} */
+        VendorUpdateKind: "Accepted" | "Declined" | "ArrivalPlanned" | "Progress" | "Submitted" | "ServiceNote";
+        VendorValues: {
+            kind: components["schemas"]["VendorKind"];
+            name: string;
+            externalCode: null | string;
+            serviceArea: null | string;
+            website: null | string;
+            address: null | string;
+            contactName: null | string;
+            contactEmail: null | string;
+            contactPhone: null | string;
+            facilityIds: string[];
+            categoryIds: string[];
+            partIds: string[];
+            assetIds: string[];
+        };
+        VendorVersion: {
+            /** Format: int32 */
+            version: number;
         };
         /** @enum {unknown} */
         VerificationOutcome: "Passed" | "Failed" | "Reopened";
@@ -26890,6 +27800,1013 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkParts"];
+                };
+            };
+        };
+    };
+    ListVendors: {
+        parameters: {
+            query?: {
+                search?: string;
+                isActive?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfVendorItem"];
+                };
+            };
+        };
+    };
+    CreateVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorValues"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetails"];
+                };
+            };
+        };
+    };
+    GetVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetails"];
+                };
+            };
+        };
+    };
+    UpdateVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetails"];
+                };
+            };
+        };
+    };
+    ActivateVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetails"];
+                };
+            };
+        };
+    };
+    DeactivateVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetails"];
+                };
+            };
+        };
+    };
+    ClearVendorContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorVersion"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetVendorOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorOverview"];
+                };
+            };
+        };
+    };
+    ListJobsOfVendor: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfVendorJobSummary"];
+                };
+            };
+        };
+    };
+    ListVendorDocuments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfVendorDocumentItem"];
+                };
+            };
+        };
+    };
+    AddVendorDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVendorDocument"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDocumentItem"];
+                };
+            };
+        };
+    };
+    RenewVendorDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorDocumentRenewal"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDocumentItem"];
+                };
+            };
+        };
+    };
+    WithdrawVendorDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDocumentItem"];
+                };
+            };
+        };
+    };
+    UploadVendorDocumentFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    ListVendorContracts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfVendorContractItem"];
+                };
+            };
+        };
+    };
+    AddVendorContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVendorContract"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorContractItem"];
+                };
+            };
+        };
+    };
+    UpdateVendorContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                contractId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorContractChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorContractItem"];
+                };
+            };
+        };
+    };
+    EndVendorContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                contractId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorEnd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorContractItem"];
+                };
+            };
+        };
+    };
+    ListVendorAccesses: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfVendorAccessItem"];
+                };
+            };
+        };
+    };
+    InviteVendorMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVendorAccess"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAccessItem"];
+                };
+            };
+        };
+    };
+    ChangeVendorAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                accessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorAccessChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAccessItem"];
+                };
+            };
+        };
+    };
+    EndVendorAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                accessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAccessItem"];
+                };
+            };
+        };
+    };
+    ResendVendorInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                accessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAccessItem"];
+                };
+            };
+        };
+    };
+    ListVendorJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorJobItem"][];
+                };
+            };
+        };
+    };
+    DispatchToVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVendorJob"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorJobItem"];
+                };
+            };
+        };
+    };
+    SetVendorJobNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorJobNote"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorJobItem"];
+                };
+            };
+        };
+    };
+    AddVendorServiceNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewServiceNote"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorJobItem"];
+                };
+            };
+        };
+    };
+    ReturnVendorJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorEnd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorJobItem"];
+                };
+            };
+        };
+    };
+    CompleteVendorJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorJobItem"];
+                };
+            };
+        };
+    };
+    CancelVendorJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorEnd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorJobItem"];
+                };
+            };
+        };
+    };
+    ShareFileWithVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorFileShare"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorJobItem"];
+                };
+            };
+        };
+    };
+    StopSharingWithVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorJobItem"];
+                };
+            };
+        };
+    };
+    RateVendorJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVendorRating"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorJobItem"];
+                };
+            };
+        };
+    };
+    ListPortalJobs: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfVendorPortalJob"];
+                };
+            };
+        };
+    };
+    GetPortalJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPortalJob"];
+                };
+            };
+        };
+    };
+    UpdatePortalJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVendorPortalUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPortalJob"];
+                };
+            };
+        };
+    };
+    UploadPortalFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPortalFile"];
+                };
+            };
+        };
+    };
+    GetPortalFileContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["Stream"];
                 };
             };
         };

@@ -12,11 +12,11 @@ export function useNumbers() {
     watch: (name: string) => (error: object | null) => {
       wrong.current[name] = error !== null;
     },
-    /** Stops the form while a shown input holds a text that is no number. */
-    check: (names: readonly string[]) => {
+    /** Stops the form while a shown input holds a text that is no number, or with the other code no value of its own kind. */
+    check: (names: readonly string[], code = 'number') => {
       const found = names.filter((name) => wrong.current[name]);
       if (found.length > 0) {
-        throw refused(Object.fromEntries(found.map((name) => [name, ['number']])));
+        throw refused(Object.fromEntries(found.map((name) => [name, [code]])));
       }
     },
     /** Says beside the field what a quantity must be. The general text would speak of a list. */

@@ -672,6 +672,54 @@ internal static class IsolationSeed
             reserved, open_orders, target, created_at, version)
         SELECT $1, gen_random_uuid(), part_id, warehouse_id, {{Site}}, 'Open', 1, 2, 1, 0, 2, now(), 1 FROM balance
         """,
+        // The job is over, so that another one can stand at the same work.
+        $"""
+        WITH vendor AS (
+            INSERT INTO org.vendors (tenant_id, id, kind, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'Service', 'V', true, now(), 1) RETURNING id),
+        site AS (
+            INSERT INTO org.vendor_sites (tenant_id, vendor_id, facility_id) SELECT $1, id, {Site} FROM vendor),
+        category AS (
+            INSERT INTO org.vendor_categories (tenant_id, vendor_id, category_id)
+            SELECT $1, id, (SELECT id FROM org.request_categories WHERE tenant_id = $1 LIMIT 1) FROM vendor),
+        part AS (
+            INSERT INTO org.vendor_parts (tenant_id, vendor_id, part_id)
+            SELECT $1, id, (SELECT id FROM org.parts WHERE tenant_id = $1 LIMIT 1) FROM vendor),
+        asset AS (
+            INSERT INTO org.vendor_assets (tenant_id, vendor_id, asset_id)
+            SELECT $1, id, (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1) FROM vendor),
+        document AS (
+            INSERT INTO org.vendor_documents (tenant_id, id, vendor_id, kind, name, valid_until, notice_days,
+                next_notice_at, created_at, version)
+            SELECT $1, gen_random_uuid(), id, 'Insurance', 'D', '2099-02-01', 31, '2099-01-01Z', now(), 1 FROM vendor),
+        contract AS (
+            INSERT INTO org.vendor_contracts (tenant_id, id, vendor_id, name, starts_on, ends_on, notice_days,
+                next_notice_at, created_at, version)
+            SELECT $1, gen_random_uuid(), id, 'C', '2025-01-01', '2099-02-01', 31, '2099-01-01Z', now(), 1 FROM vendor
+            RETURNING id, vendor_id),
+        job AS (
+            INSERT INTO org.vendor_jobs (tenant_id, id, facility_id, work_order_id, vendor_id, contract_id, status,
+                instructions, dispatched_at, submitted_at, closed_at, version)
+            SELECT $1, gen_random_uuid(), {Site}, (SELECT id FROM org.work_orders WHERE tenant_id = $1
+                AND facility_id = {Site} ORDER BY id LIMIT 1), vendor_id, id, 'Completed', 'I', now(), now(), now(), 1
+            FROM contract RETURNING id, vendor_id),
+        reply AS (
+            INSERT INTO org.vendor_updates (tenant_id, id, vendor_id, job_id, kind, source, text, recorded_by, recorded_at)
+            SELECT $1, gen_random_uuid(), vendor_id, id, 'Progress', 'Portal', 'T', gen_random_uuid(), now() FROM job),
+        shared AS (
+            INSERT INTO org.vendor_files (tenant_id, vendor_id, job_id, file_id, source, added_at)
+            SELECT $1, vendor_id, id, (SELECT id FROM org.files WHERE tenant_id = $1 LIMIT 1), 'Organization', now()
+            FROM job),
+        rating AS (
+            INSERT INTO org.vendor_ratings (tenant_id, id, vendor_id, job_id, score, rated_by, rated_at)
+            SELECT $1, gen_random_uuid(), vendor_id, id, 4, gen_random_uuid(), now() FROM job),
+        access AS (
+            INSERT INTO org.vendor_accesses (tenant_id, id, vendor_id, invitation_id, valid_until, created_at, version)
+            SELECT $1, gen_random_uuid(), id, (SELECT id FROM identity.invitations WHERE tenant_id = $1 LIMIT 1),
+                '2099-01-01Z', now(), 1 FROM vendor RETURNING id, vendor_id)
+        INSERT INTO org.vendor_access_jobs (tenant_id, vendor_id, access_id, job_id)
+        SELECT $1, job.vendor_id, access.id, job.id FROM access, job
+        """,
 
         $"""
         WITH conversation AS (

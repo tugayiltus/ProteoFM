@@ -316,6 +316,13 @@ test('the preview asks the server for a role at a site and shows what it says', 
   expect(await screen.findByText(/still needs? a correct answer\./)).toBeInTheDocument();
 });
 
+test('the preview can be tried as a purchaser', async () => {
+  const server = catalog();
+  const app = await openApp(`${SERVICE}/preview`, server);
+  await pick(app, await screen.findByRole('combobox', { name: /^Role/ }), 'Purchaser');
+  await waitFor(() => expect(server.sent(`POST ${POS_ROUTE}/draft/preview`).at(-1)).toMatchObject({ facilityId: SITE.id, role: 'Purchaser' }));
+});
+
 test('making a category confidential names its teams, warns, and asks once more', async () => {
   const save = `PUT ${PLACEMENT_ROUTE}`;
   const server = catalog({ [save]: () => ({ ...PLACEMENT, isSensitive: true, teamIds: [NIGHT.id], version: 2 }) });

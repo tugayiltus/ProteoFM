@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Vendors;
 
 namespace ProteoFM.Modules.Identity.Invitations;
 
@@ -116,6 +117,7 @@ public sealed class InvitationAcceptance(
     private async Task JoinAsync(Invitation invitation, Guid userId, CancellationToken cancellationToken)
     {
         var grants = await context.ReadGrantsOfAsync(invitation.Id, cancellationToken);
+        var vendorAccess = await FindVendorAccessAsync(invitation, cancellationToken);
         if (!await MayStillInviteAsync(invitation, grants, cancellationToken)
             || !await context.HaveActiveFacilitiesAsync(grants, cancellationToken))
         {
@@ -129,8 +131,10 @@ public sealed class InvitationAcceptance(
             TenantId = invitation.TenantId,
             UserId = userId,
             CreatedAt = now,
+            VendorId = invitation.VendorId,
         };
         context.Add(member);
+        vendorAccess?.MembershipId = member.Id;
         context.AddRange(grants.Select(grant => new RoleAssignment
         {
             Id = Guid.CreateVersion7(),
@@ -152,9 +156,30 @@ public sealed class InvitationAcceptance(
     {
         var inviterId = await context.Memberships.Where(row => row.Id == invitation.InvitedByMembershipId)
             .Select(row => row.UserId).SingleAsync(cancellationToken);
-        var scope = AccessRules.ScopeOf(
-            await context.ReadGrantsAsync(inviterId, cancellationToken), Permission.AssignRoles);
+        var rights = await context.ReadGrantsAsync(inviterId, cancellationToken);
+        if (invitation.VendorId is { } vendorId)
+        {
+            return AccessRules.ScopeOf(rights, Permission.ManageVendors) is { } managed
+                && await context.ManagesVendorAsync(managed, vendorId, cancellationToken);
+        }
+
+        var scope = AccessRules.ScopeOf(rights, Permission.AssignRoles);
         return scope is not null && grants.All(scope.Covers);
+    }
+
+    /// <summary>What a person of a vendor may work on. It can end before somebody accepts.</summary>
+    private async Task<VendorAccess?> FindVendorAccessAsync(Invitation invitation, CancellationToken cancellationToken)
+    {
+        if (invitation.VendorId is not { } vendorId)
+        {
+            return null;
+        }
+
+        var now = clock.GetUtcNow();
+        return await context.VendorAccesses.SingleOrDefaultAsync(
+            row => row.InvitationId == invitation.Id && row.EndedAt == null && row.ValidUntil > now
+                && context.Vendors.Any(vendor => vendor.Id == vendorId && vendor.IsActive), cancellationToken)
+            ?? throw Invalid();
     }
 
     private sealed record FoundInvitation(Guid TenantId, Guid Id, bool HasAccount);

@@ -15,10 +15,11 @@ public sealed record NotificationTarget(Guid UserId, NotificationKind Kind);
 internal sealed record NotificationRequest(
     int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
     Guid? FileId = null, Guid? FindingId = null, Guid? LeaveRequestId = null, Guid? ControlPlanId = null,
-    Guid? CertificateId = null, Guid? RoundId = null, Guid? ProposalId = null, Guid? ConversationId = null);
+    Guid? CertificateId = null, Guid? RoundId = null, Guid? ProposalId = null, Guid? VendorId = null,
+    Guid? ConversationId = null);
 
 /// <summary>
-/// The way to tell people about work, findings, their files, leaves, low stock and messages, for the API and the worker. Rights and preferences are checked when the event is
+/// The way to tell people about work, findings, their files, leaves, low stock, vendors and messages, for the API and the worker. Rights and preferences are checked when the event is
 /// delivered, so a caller names everybody whom it concerns.
 /// </summary>
 public sealed class Notifier(ProteoDbContext context, EventRecorder events, WorkOrderAccess people)
@@ -88,6 +89,21 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
             Schema, WorkOrderId: null, $"stock_low:{proposal.Id}", ActorId: null,
             [.. users.Select(user => new NotificationTarget(user, NotificationKind.StockLow))],
             ProposalId: proposal.Id));
+    }
+
+    /// <summary>Tells whoever manages vendors at one of its sites that a paper of the vendor ends soon.</summary>
+    internal async Task NotifyAboutVendorAsync(
+        Guid vendorId, string eventKey, NotificationKind kind, CancellationToken cancellationToken)
+    {
+        var roles = AccessRules.RolesWith(Permission.ManageVendors);
+        var people = await context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(grant =>
+                grant.MembershipId == member.Id && roles.Contains(grant.Role)
+                && (grant.FacilityId == null || context.VendorSites.Any(
+                    site => site.VendorId == vendorId && site.FacilityId == grant.FacilityId))))
+            .Select(member => member.UserId).ToListAsync(cancellationToken);
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, ActorId: null,
+            [.. people.Select(user => new NotificationTarget(user, kind))], VendorId: vendorId));
     }
 
     /// <summary>Tells the person who added a file that it stays closed for good.</summary>

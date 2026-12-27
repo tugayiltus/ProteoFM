@@ -19,7 +19,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.assignment_policies", "org.certificates", "org.cleaning_rounds", "org.control_plans", "org.file_deletions",
         "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
         "org.place_checks", "org.request_approval_steps", "org.sla_periods", "org.stock_balances",
-        "org.work_order_recurrences",
+        "org.vendor_contracts", "org.vendor_documents", "org.work_order_recurrences",
         "org.work_orders", "platform.outbox",
     ];
 
@@ -141,6 +141,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.stock_reservations.created_by", // History.
         "org.time_entries.user_id", // History.
         "org.user_preferences.user_id", // The person. The rows open only for that person.
+        "org.vendor_ratings.rated_by", // History.
+        "org.vendor_updates.recorded_by", // History. A person of the vendor or of the organization.
         "org.visits.closed_by", // History.
         "org.visits.created_by", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
@@ -280,6 +282,22 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND purpose IN ('Answer', 'MessageDraft')
                 AND created_at < now() - interval '1 day');
+        CREATE POLICY vendor_adds_evidence ON org.files AS RESTRICTIVE FOR INSERT TO proteofm_api WITH CHECK
+            ((SELECT platform.current_vendor_id()) IS NULL OR (purpose = 'Work' AND EXISTS ( SELECT 1 FROM
+            org.vendor_jobs j WHERE j.tenant_id = files.tenant_id AND j.work_order_id = files.work_order_id
+            AND j.closed_at IS NULL AND j.vendor_id = (SELECT platform.current_vendor_id()))));
+        CREATE POLICY vendor_changes_none ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api USING
+            ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id())
+            IS NULL);
+        CREATE POLICY vendor_reads_shared ON org.files AS RESTRICTIVE FOR SELECT TO proteofm_api USING
+            ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (SELECT 1 FROM org.vendor_files f WHERE
+            f.tenant_id = files.tenant_id AND f.file_id = files.id AND f.vendor_id = (SELECT
+            platform.current_vendor_id())) OR (purpose = 'Work' AND created_by = platform.current_user_id()
+            AND EXISTS (SELECT 1 FROM org.vendor_jobs j WHERE j.tenant_id = files.tenant_id
+            AND j.work_order_id = files.work_order_id AND j.closed_at IS NULL
+            AND j.vendor_id = (SELECT platform.current_vendor_id()))));
+        CREATE POLICY vendor_takes_none_away ON org.files AS RESTRICTIVE FOR DELETE TO proteofm_api USING
+            ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY new_ones_are_open ON org.findings AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (state = 'Open');
         CREATE POLICY worker_due ON org.findings FOR SELECT TO proteofm_worker USING
@@ -373,6 +391,52 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (state = 'Open') WITH CHECK (true);
         CREATE POLICY new_ones_have_a_finding ON org.threshold_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (finding_id IS NOT NULL);
+        CREATE POLICY vendor_reads_own ON org.vendor_access_jobs AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id())) WITH
+            CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY vendor_reads_own ON org.vendor_accesses AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id())) WITH
+            CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.vendor_assets AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.vendor_categories AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY vendor_reads_own ON org.vendor_contracts AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id())) WITH
+            CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.vendor_contracts FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.vendor_documents AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.vendor_documents FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        CREATE POLICY vendor_own ON org.vendor_files AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id())) WITH
+            CHECK ((SELECT platform.current_vendor_id()) IS NULL OR (vendor_id = (SELECT
+            platform.current_vendor_id()) AND source = 'Portal'));
+        CREATE POLICY vendor_takes_none_away ON org.vendor_files AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY vendor_adds_none ON org.vendor_jobs AS RESTRICTIVE FOR INSERT TO proteofm_api WITH CHECK
+            ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY vendor_changes_open_ones ON org.vendor_jobs AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR closed_at IS NULL) WITH CHECK (true);
+        CREATE POLICY vendor_own ON org.vendor_jobs AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id())) WITH
+            CHECK ((SELECT platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT
+            platform.current_vendor_id()));
+        CREATE POLICY not_for_vendors ON org.vendor_parts AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.vendor_ratings AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.vendor_sites AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY vendor_own ON org.vendor_updates AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL OR (vendor_id = (SELECT platform.current_vendor_id()) AND
+            source = 'Portal')) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL OR (vendor_id =
+            (SELECT platform.current_vendor_id()) AND source = 'Portal'));
+        CREATE POLICY vendor_reads_own ON org.vendors AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL OR id = (SELECT platform.current_vendor_id())) WITH CHECK
+            ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY worker_only_locks ON org.warehouses AS RESTRICTIVE FOR UPDATE TO proteofm_worker
             USING (true) WITH CHECK (false);
         CREATE POLICY only_drafts_change ON org.work_calendars AS RESTRICTIVE FOR UPDATE USING (published_at IS
@@ -386,6 +450,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND remind_at IS NOT NULL AND reminded_at IS NULL);
         CREATE POLICY worker_postponed ON org.work_orders FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND status = 'Postponed');
+        CREATE POLICY vendor_work ON org.work_orders AS RESTRICTIVE TO proteofm_api USING ((SELECT
+            platform.current_vendor_id()) IS NULL OR EXISTS (SELECT 1 FROM org.vendor_jobs j WHERE j.tenant_id
+            = work_orders.tenant_id AND j.work_order_id = work_orders.id AND j.vendor_id = (SELECT
+            platform.current_vendor_id()))) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY worker_lease ON platform.outbox FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL);
         CREATE POLICY worker_lease_update ON platform.outbox FOR UPDATE TO proteofm_worker USING
