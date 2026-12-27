@@ -42,6 +42,8 @@ public sealed class MeasurementReviewTests(DatabaseFixture database) : Measureme
     {
         var (measurement, device) = await AddWithDeviceAsync();
         var last = Today.AddDays(-3);
+        await Organization.ExecuteAsync(
+            "UPDATE org.facilities SET time_zone = 'Europe/Istanbul' WHERE tenant_id = $1", Organization.Id);
         await CalibrateByAsync(device, last);
 
         // The site is three hours ahead of UTC, so its day ends at 21:00.
