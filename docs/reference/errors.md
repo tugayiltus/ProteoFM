@@ -157,7 +157,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `result_link.sensitive` | 409 | This work is sensitive, so its result cannot be shared. | Work of a sensitive category stays with its teams, and nobody outside reads about it. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
 | `saved_filter.name_taken` | 409 | You already have a filter with this name. | A name is unique for each person. |
-| `saved_filter.too_many` | 409 | You can keep 50 filters. Remove one first. | The limit counts for each person. |
+| `saved_filter.limit_reached` | 409 | You can keep 50 filters. Remove one first. | The limit counts for each person. |
 | `schedule.absent` | 409 | The person is not there at this time. Choose another time or person. | An absence covers a part of the time. |
 | `schedule.already_booked` | 409 | This work already has a time. Move it instead. |  |
 | `schedule.assignment_off` | 409 | The assignment help is off for this site. | The mode of the site is `Off`, so nobody can dispatch work there. |

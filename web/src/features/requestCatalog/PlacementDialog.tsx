@@ -13,6 +13,7 @@ import { api, unwrap } from '../../api/client';
 import { EditDialog } from '../../shell/EditDialog';
 import { useForm } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
+import { useNumberEntries } from '../fieldRules/useNumberEntries';
 import { useLocationTree } from '../locations/locations';
 import { useAllTeams } from '../teams/teams';
 import { useAllRequestCategories, useRefreshRequestCategories, type RequestCategoryItem } from '../workCatalog/workCatalog';
@@ -52,6 +53,7 @@ function PlacementForm({ category, placement, onClose }: Props & { placement: Ca
   const { data: categories } = useAllRequestCategories();
   const { data: tree } = useLocationTree();
   const { data: teams } = useAllTeams(true);
+  const { watch, requireReadable } = useNumberEntries();
   const form = useForm({
     initial: {
       parentId: start.parentId ?? '',
@@ -63,6 +65,7 @@ function PlacementForm({ category, placement, onClose }: Props & { placement: Ca
     },
     required: ({ isSensitive }) => (isSensitive === YES ? ['teamIds'] : []),
     submit: async (values) => {
+      requireReadable();
       const isSensitive = values.isSensitive === YES;
       await unwrap(api.PUT('/api/v1/orgs/{orgId}/request-categories/{id}/placement', {
         params: { path: { orgId, id: category.id } },
@@ -117,6 +120,7 @@ function PlacementForm({ category, placement, onClose }: Props & { placement: Ca
           description={t('requestCatalog.positionHelp')}
           value={Number(form.values.position)}
           onChange={(value) => form.set('position', String(value))}
+          onEntryErrorChange={watch('position')}
           min={0}
           max={LARGEST_POSITION}
           isIntegerOnly
