@@ -295,9 +295,9 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
                 SELECT $1, gen_random_uuid(), id, 'Area', 'S', 'S', true, now(), 1 FROM site RETURNING id),
             program AS (
                 INSERT INTO org.inspection_programs (tenant_id, id, facility_id, name, unit, every, starts_on,
-                    local_minute, time_zone, months, skipped_days, window_minutes, is_active, next_at, created_by,
+                    local_minute, time_zone, months, skipped_days, window_minutes, is_active, last_on, next_at, created_by,
                     created_at, version)
-                SELECT $1, gen_random_uuid(), id, 'S', 'Day', 1, '2099-01-01', 0, 'UTC', '{}', '{}', 60, true,
+                SELECT $1, gen_random_uuid(), id, 'S', 'Day', 1, '2099-01-01', 0, 'UTC', '{}', '{}', 60, true, '2098-12-31',
                     '2099-01-01Z', gen_random_uuid(), now(), 1 FROM site RETURNING id),
             cleaning AS (
                 INSERT INTO org.cleaning_programs (tenant_id, program_id, facility_id, zone_id, shift, products, equipment)
