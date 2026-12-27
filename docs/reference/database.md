@@ -352,6 +352,26 @@ erDiagram
   org_work_order_templates ||--o{ org_work_orders : ""
   org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
+  identity_memberships ||--o{ org_work_permit_crew : ""
+  platform_tenants ||--o{ org_work_permit_crew : ""
+  org_work_permits ||--o{ org_work_permit_crew : ""
+  org_request_categories ||--o{ org_work_permit_requirements : ""
+  platform_tenants ||--o{ org_work_permit_requirements : ""
+  org_work_orders ||--o{ org_work_permit_requirements : ""
+  org_work_permit_types ||--o{ org_work_permit_requirements : ""
+  org_work_types ||--o{ org_work_permit_requirements : ""
+  platform_tenants ||--o{ org_work_permit_type_versions : ""
+  org_work_permit_types ||--o{ org_work_permit_type_versions : ""
+  platform_tenants ||--o{ org_work_permit_types : ""
+  org_assets ||--o{ org_work_permits : ""
+  org_files ||--o{ org_work_permits : ""
+  org_locations ||--o{ org_work_permits : ""
+  org_request_categories ||--o{ org_work_permits : ""
+  platform_tenants ||--o{ org_work_permits : ""
+  org_work_orders ||--o{ org_work_permits : ""
+  org_work_permit_type_versions ||--o{ org_work_permits : ""
+  org_work_permits ||--o{ org_work_permits : ""
+  org_work_types ||--o{ org_work_permits : ""
   identity_memberships ||--o{ org_work_support_requests : ""
   org_work_orders ||--o{ org_work_support_requests : ""
   identity_memberships ||--o{ org_work_type_grants : ""
@@ -3630,6 +3650,158 @@ API: read, add, change, delete. Worker: read, add, change.
 `tenant_id, facility_id, recurs_from_id` refers to `org.work_orders`.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.work_permit_crew
+
+Who may work under a permit.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `permit_id` (key) | uuid | no |  |
+| `membership_id` (key) | uuid | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, permit_id` refers to `org.work_permits`.
+
+## org.work_permit_requirements
+
+What needs a permit of a type: a kind of work, a category or one work order.
+
+API: read, add, change, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `permit_type_id` | uuid | no |  |
+| `work_type_id` | uuid | yes |  |
+| `category_id` | uuid | yes |  |
+| `work_order_id` | uuid | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `lifted_at` | timestamp with time zone | yes | When the need of one work order was lifted. The row stays, and the API cannot delete it. |
+| `lifted_by` | uuid | yes | Who lifted it. This person never starts the work. |
+| `lift_reason` | character varying(1000) | yes | Why the work needs no permit. |
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+`tenant_id, permit_type_id` refers to `org.work_permit_types`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.work_permit_type_versions
+
+The published terms of a type. A row never changes, so an old permit still says what was agreed.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `permit_type_id` | uuid | no |  |
+| `number` | integer | no |  |
+| `terms` | jsonb | no | The risks, the preconditions, the measures, the needed skills and the longest period in hours. |
+| `published_at` | timestamp with time zone | no |  |
+| `published_by` | uuid | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, permit_type_id` refers to `org.work_permit_types`.
+
+## org.work_permit_types
+
+The types of work permits of an organization. The three types of the system have a `key`, and the client translates it.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `key` | character varying(50) | yes |  |
+| `name` | character varying(200) | yes | The name of a type that the organization wrote. Empty exactly for a type of the system. |
+| `is_active` | boolean | no |  |
+| `draft` | jsonb | yes | The terms that are not published yet. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.work_permits
+
+The work permits. A permit is bound to a work order, its place and a period.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `permit_type_id` | uuid | no |  |
+| `type_version_id` | uuid | no | The version of the terms that was agreed. A newer one needs a new permit. |
+| `state` | character varying(50) | no |  |
+| `applicant_id` | uuid | no |  |
+| `scope_location_id` | uuid | yes | The place of the work when the permit was written. The permit ends when the work moves. |
+| `scope_asset_id` | uuid | yes | The asset of the work when the permit was written. |
+| `scope_work_type_id` | uuid | no | The kind of the work when the permit was written. |
+| `scope_category_id` | uuid | yes | The category of the work when the permit was written. |
+| `valid_from` | timestamp with time zone | no |  |
+| `valid_until` | timestamp with time zone | no |  |
+| `extra_measures` | character varying(4000) | yes |  |
+| `renewed_from_id` | uuid | yes | The permit that this one continues. |
+| `created_at` | timestamp with time zone | no |  |
+| `submitted_at` | timestamp with time zone | yes |  |
+| `reviewed_at` | timestamp with time zone | yes |  |
+| `reviewed_by` | uuid | yes |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `decided_by` | uuid | yes | Who approved or refused it. Never the applicant. |
+| `decision_note` | character varying(1000) | yes |  |
+| `approval_file_id` | uuid | yes | The picture with the signature of the approver. |
+| `started_at` | timestamp with time zone | yes |  |
+| `started_by` | uuid | yes |  |
+| `stopped_at` | timestamp with time zone | yes |  |
+| `stopped_by` | uuid | yes |  |
+| `stop_reason` | character varying(50) | yes | Why a permit was suspended: by a person, or because the work has changed. Empty when only its period ended. |
+| `stop_note` | character varying(1000) | yes |  |
+| `handed_back_at` | timestamp with time zone | yes |  |
+| `handed_back_by` | uuid | yes |  |
+| `hand_back_note` | character varying(1000) | yes |  |
+| `hand_back_file_id` | uuid | yes | The picture with the signature at the hand-back of the place. |
+| `closed_at` | timestamp with time zone | yes |  |
+| `closed_by` | uuid | yes | Who closed it. Never the applicant and never the person who handed the place back. |
+| `version` | integer | no |  |
+
+`tenant_id, scope_asset_id` refers to `org.assets`.
+
+`tenant_id, approval_file_id` refers to `org.files`.
+
+`tenant_id, hand_back_file_id` refers to `org.files`.
+
+`tenant_id, scope_location_id` refers to `org.locations`.
+
+`tenant_id, scope_category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+`tenant_id, permit_type_id, type_version_id` refers to `org.work_permit_type_versions`.
+
+`tenant_id, renewed_from_id` refers to `org.work_permits`.
+
+`tenant_id, scope_work_type_id` refers to `org.work_types`.
 
 ## org.work_support_requests
 
