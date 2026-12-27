@@ -68,6 +68,7 @@ export const routes: RouteObject[] = [
           { path: '/stock/slow', lazy: page(() => import('./features/parts/SlowPartsPage')) },
           { path: '/warehouses', lazy: page(() => import('./features/parts/WarehousesPage')) },
           { path: '/warehouses/:id', lazy: page(() => import('./features/parts/WarehousePage')) },
+          { path: '/costs', lazy: page(() => import('./features/costs/CostsPage')) },
           { path: '/purchasing', lazy: page(() => import('./features/purchasing/RequestsPage')) },
           { path: '/purchasing/orders', lazy: page(() => import('./features/purchasing/OrdersPage')) },
           { path: '/purchasing/orders/new', lazy: page(() => import('./features/purchasing/NewOrderPage')) },
