@@ -124,7 +124,7 @@ const STEPS = {
 export type Step = keyof typeof STEPS;
 
 /** The steps that need nothing but a press of a button. */
-export function useStep({ id, version }: WorkOrderDetails) {
+export function useStep({ id, version }: Pick<WorkOrderDetails, 'id' | 'version'>) {
   const orgId = useOrgId();
   const refresh = useRefreshWorkOrders();
   const { mutate, isPending, isSuccess, error, variables, submittedAt } = useMutation({
@@ -136,7 +136,8 @@ export function useStep({ id, version }: WorkOrderDetails) {
   // The work has changed since, by this request or by somebody else. The same request cannot be sent any more.
   const isOvertaken = isPassing(error) && variables?.version !== version;
   return {
-    send: (step: Step) => mutate({ step, version }),
+    /** What follows a step waits until the work has been read again. */
+    send: (step: Step, onDone?: () => void) => mutate({ step, version }, { onSuccess: onDone }),
     pending: isPending ? variables.step : null,
     isSuccess,
     error,

@@ -33,7 +33,7 @@ public sealed class PersonDirectory(ProteoDbContext context)
     internal async Task<bool> AreActiveAsync(
         IReadOnlyCollection<Guid> membershipIds, CancellationToken cancellationToken) =>
         membershipIds.Count == 0 || membershipIds.Count == await context.Memberships
-            .CountAsync(member => membershipIds.Contains(member.Id) && member.IsActive, cancellationToken);
+            .CountAsync(member => membershipIds.Contains(member.Id) && member.IsActive && member.VendorId == null, cancellationToken);
 
     /// <summary>Tells whether all of them are active and have a role in the site or in the whole organization.</summary>
     internal async Task<bool> WorkInAsync(

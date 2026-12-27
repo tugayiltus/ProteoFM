@@ -39,7 +39,8 @@ internal static class ProcedureQueries
                 .ToDictionaryAsync(file => file.Id, file => new KnownFile(file.ContentType, file.ScanState), cancellationToken);
         var members = memberIds.IsEmpty
             ? []
-            : await context.Memberships.Where(member => memberIds.Contains(member.Id) && member.IsActive)
+            : await context.Memberships
+                .Where(member => memberIds.Contains(member.Id) && member.IsActive && member.VendorId == null)
                 .Select(member => member.Id).ToHashSetAsync(cancellationToken);
         var assets = assetIds.IsEmpty
             ? []

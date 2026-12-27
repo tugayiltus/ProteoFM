@@ -6,9 +6,9 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isAllowedSomewhere } from '../../api/session';
 import { Done } from '../../shell/Done';
 import { ListSearch } from '../../shell/ListSearch';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -17,27 +17,24 @@ import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useFirstDay } from '../../shell/usePreferences';
-import { useSignedIn } from '../../shell/useSignedIn';
 import { dayOf } from '../../shell/zonedTime';
 import { oneOf } from '../assets/assets';
-import { fullName } from '../departments/departments';
-import { useAllTeams } from '../teams/teams';
 import { BulkOutcome } from '../workOrders/BulkOutcome';
 import { DayBoard, MonthBoard, StatusBoard, WeekBoard } from './Boards';
 import { BookingDialog } from './BookingDialog';
 import { DispatchDialog, type Outcome } from './DispatchDialog';
 import { HandoverDialog } from './HandoverDialog';
 import { Pool } from './Pool';
+import { QueueFilters } from './QueueFilters';
 import { ReleaseDialog } from './ReleaseDialog';
 import { SitePicker } from './SitePicker';
 import { placedAt, type OpenBooking, type Target } from './booking';
 import {
-  daysOf, firstTimeOn, placeBooking, POOL_KINDS, sameTimeOn, SCHEDULE_VIEWS, startAt, stepFrom, useAllDepartments, useCapacity, useToday,
+  daysOf, firstTimeOn, placeBooking, POOL_KINDS, sameTimeOn, SCHEDULE_VIEWS, startAt, stepFrom, useCapacity, useToday,
   type Placed, type PoolItem, type ScheduleFilter,
 } from './schedule';
 import type { Held, Place, ScheduleActions } from './scheduleActions';
-import { useTypeOptions } from './useTypeOptions';
-import type { PlannedSite } from './workforce';
+import { useAllPeopleOfSite, type PlannedSite } from './workforce';
 
 const GROUPS = ['person', 'status'] as const;
 
@@ -52,13 +49,7 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
 }) {
   const { t } = useTranslation();
   const { day: write } = useDates();
-  const account = useSignedIn();
   const today = useToday(siteZone);
-  // One right shows teams and departments.
-  const canSeeTeams = isAllowedSomewhere(account, 'ViewTeams');
-  const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
-  const { data: departments, error: departmentsError } = useAllDepartments(canSeeTeams);
-  const { options: types, error: typesError } = useTypeOptions();
   const view = oneOf(SCHEDULE_VIEWS, address.text('view')) ?? 'week';
   const by = oneOf(GROUPS, address.text('by')) ?? 'person';
   const kind = oneOf(POOL_KINDS, address.text('kind')) ?? 'Unassigned';
@@ -66,7 +57,9 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
   const { from, days, to } = daysOf(view, day, useFirstDay());
   const filter: ScheduleFilter = { site, team: address.id('team'), department: address.id('department') };
   const workType = address.id('type');
-  const { data, error } = useCapacity(filter, useDebounced(address.search), from, days, address.page);
+  const person = address.id('person');
+  const { data: everybody, error: peopleError } = useAllPeopleOfSite(site);
+  const { data, error } = useCapacity({ ...filter, person }, useDebounced(address.search), from, days, address.page);
   const [held, hold] = useState<Held | null>(null);
   const [placed, place] = useState<Placed | null>(null);
   const [asked, ask] = useState<Asked | null>(null);
@@ -112,40 +105,9 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
   return (
     <VStack gap={6}>
       {done && ('text' in done ? <Done text={done.text} /> : <BulkOutcome outcome={done.outcome} />)}
-      <ProblemBanner error={teamsError ?? departmentsError ?? typesError} />
       <HStack gap={3} wrap="wrap" vAlign="end">
         <SitePicker sites={sites} value={site} onChange={(next) => change({ site: next })} />
-        {canSeeTeams && (
-          <Selector
-            label={t('approvals.team')}
-            value={filter.team}
-            placeholder={t('workOrders.anyTeam')}
-            options={(teams ?? []).map(({ id, name }) => ({ value: id, label: name }))}
-            onChange={(value) => change({ team: value })}
-            hasClear
-            hasSearch
-          />
-        )}
-        {canSeeTeams && (
-          <Selector
-            label={t('departments.department')}
-            value={filter.department}
-            placeholder={t('schedule.anyDepartment')}
-            options={(departments ?? []).map(({ id, path, name }) => ({ value: id, label: fullName(path, name) }))}
-            onChange={(value) => change({ department: value })}
-            hasClear
-            hasSearch
-          />
-        )}
-        <Selector
-          label={t('approvals.workType')}
-          value={workType}
-          placeholder={t('procedures.anyWorkType')}
-          options={types}
-          onChange={(value) => change({ type: value })}
-          hasClear
-          hasSearch
-        />
+        <QueueFilters address={address} />
       </HStack>
       <VStack gap={3}>
         <Heading level={3} accessibilityLevel={2}>{t('schedule.pool')}</Heading>
@@ -177,8 +139,20 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
             <Button label={t('maintenance.later')} onClick={() => change({ day: stepFrom(view, day, 1) })} />
           </HStack>
         </HStack>
-        <ListSearch label={t('people.search')} value={address.search} onChange={(text) => address.change('search', text)} />
-        <ProblemBanner error={error} />
+        <HStack gap={3} wrap="wrap" vAlign="end">
+          <Selector
+            label={t('schedule.person')}
+            value={person}
+            placeholder={t('schedule.everybody')}
+            options={(everybody ?? []).map(({ id, name }) => ({ value: id, label: name }))}
+            onChange={(next) => address.change('person', next)}
+            hasClear
+            hasSearch
+          />
+          <ListSearch label={t('people.search')} value={address.search} onChange={(text) => address.change('search', text)} />
+        </HStack>
+        <Text color="secondary">{t('schedule.plannedAndActual')}</Text>
+        <ProblemBanner error={error ?? peopleError} />
         {!data && !error && <Spinner label={t('common.loading')} />}
         {data?.total === 0 && <EmptyState title={t('workforce.nobody')} />}
         {data && people.length > 0 && by === 'status' && <StatusBoard people={people} timeZone={timeZone} actions={actions} />}

@@ -9,9 +9,10 @@ namespace ProteoFM.Modules.Workforce;
 
 /// <param name="From">The first day in the time zone of the site. Left out: today.</param>
 /// <param name="Days">How many days, from 1 to 42.</param>
+/// <param name="MemberId">Only this person.</param>
 public sealed record CapacityFilter(
     Guid FacilityId, Guid? TeamId = null, Guid? DepartmentId = null, string? Search = null, DateOnly? From = null,
-    int? Days = null);
+    int? Days = null, Guid? MemberId = null);
 
 /// <param name="Work">Null when the planner may not see the work. The time is taken all the same.</param>
 /// <param name="ShiftOn">The day on which the shift starts.</param>
@@ -20,12 +21,22 @@ public sealed record CapacityBooking(
     int Version, CapacityWork? Work);
 
 public sealed record CapacityWork(
-    Guid Id, string Number, string Title, WorkOrderStatus Status, WorkPriority Priority, Guid FacilityId, int Version);
+    Guid Id, string Number, string Title, WorkOrderStatus Status, WorkPriority Priority, Guid FacilityId, int Version)
+{
+    internal static CapacityWork Of(WorkOrder work) => new(
+        work.Id, work.Number, work.Title, work.Status, work.Priority, work.FacilityId, work.Version);
+}
+
+/// <summary>Time that the person really worked, beside the time that was planned.</summary>
+/// <param name="EndedAt">Empty while the timer runs.</param>
+/// <param name="Work">Null when the planner may not see the work.</param>
+public sealed record WorkedTime(Guid Id, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, CapacityWork? Work);
 
 /// <param name="Shifts">The shifts that start on one of the days.</param>
+/// <param name="Worked">What the timers and the entries by hand say about the same days, for work at the same site.</param>
 public sealed record PersonCapacity(
     Guid Id, string Name, IReadOnlyList<ShiftLoad> Shifts, IReadOnlyList<AbsenceItem> Absences,
-    IReadOnlyList<CapacityBooking> Bookings);
+    IReadOnlyList<CapacityBooking> Bookings, IReadOnlyList<WorkedTime> Worked);
 
 /// <param name="TimeZone">The days and the shifts belong to this time zone.</param>
 public sealed record Capacity(
@@ -82,6 +93,11 @@ public sealed class ScheduleReader(
 
         RequireFacility(grants, filter.FacilityId);
         var members = assignments.TechniciansOf(filter.FacilityId, default);
+        if (filter.MemberId is { } memberId)
+        {
+            members = members.Where(member => member.Id == memberId);
+        }
+
         if (filter.TeamId is { } teamId)
         {
             members = members.Where(member => context.TeamMembers.Any(
@@ -114,13 +130,14 @@ public sealed class ScheduleReader(
             .Where(row => ids.Contains(row.MembershipId) && row.EndsAt > begin && row.StartsAt < end)
             .OrderBy(row => row.StartsAt).ToListAsync(cancellationToken)).ToLookup(row => row.MembershipId);
         var bookings = await ReadBookingsAsync(active, grants, ids, begin, end, cancellationToken);
+        var worked = await ReadWorkedAsync(active, grants, filter.FacilityId, ids, begin, end, cancellationToken);
         return new Capacity(
             zone.Id, from, days,
             [.. people.Select(person => new PersonCapacity(
                 person.Id, person.Name,
                 [.. found[person.Id].Shifts.Select(shift => found[person.Id].LoadOf(shift, now))],
                 [.. absences[person.Id].Select(row => new AbsenceItem(row.Id, row.StartsAt, row.EndsAt))],
-                [.. bookings[person.Id]]))],
+                [.. bookings[person.Id]], [.. worked[person.Id]]))],
             await rows.CountAsync(cancellationToken));
     }
 
@@ -182,14 +199,34 @@ public sealed class ScheduleReader(
             .Where(row => people.Contains(row.MembershipId) && row.ReleasedAt == null
                 && row.EndsAt > begin && row.StartsAt < last)
             .OrderBy(row => row.StartsAt).ToListAsync(cancellationToken);
-        var workIds = rows.ConvertAll(row => row.WorkOrderId);
-        var works = await reader.Visible(grants, active.UserId).AsNoTracking().Where(row => workIds.Contains(row.Id))
-            .ToDictionaryAsync(row => row.Id, cancellationToken);
+        var works = await ReadSeenAsync(active, grants, rows.ConvertAll(row => row.WorkOrderId), cancellationToken);
         return rows.ToLookup(row => row.MembershipId, row => new CapacityBooking(
             row.Id, row.StartsAt, row.EndsAt, row.ShiftId, row.ShiftOn, row.IsAutomatic, row.Version,
-            works.GetValueOrDefault(row.WorkOrderId) is { } work
-                ? new CapacityWork(
-                    work.Id, work.Number, work.Title, work.Status, work.Priority, work.FacilityId, work.Version)
-                : null));
+            works.GetValueOrDefault(row.WorkOrderId)));
     }
+
+    /// <summary>The site of the work counts, so that nobody learns here what a person does at another site.</summary>
+    private async Task<ILookup<Guid, WorkedTime>> ReadWorkedAsync(
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid facilityId, List<Guid> people,
+        DateTimeOffset begin, DateTimeOffset end, CancellationToken cancellationToken)
+    {
+        var rows = await (from entry in context.TimeEntries
+                          join member in context.Memberships on entry.UserId equals member.UserId
+                          where people.Contains(member.Id) && entry.StartedAt < end
+                              && (entry.EndedAt == null || entry.EndedAt > begin)
+                              && context.WorkOrders.Any(
+                                  work => work.Id == entry.WorkOrderId && work.FacilityId == facilityId)
+                          orderby entry.StartedAt, entry.Id
+                          select new { MemberId = member.Id, entry.Id, entry.StartedAt, entry.EndedAt, entry.WorkOrderId })
+            .ToListAsync(cancellationToken);
+        var works = await ReadSeenAsync(active, grants, rows.ConvertAll(row => row.WorkOrderId), cancellationToken);
+        return rows.ToLookup(row => row.MemberId, row => new WorkedTime(
+            row.Id, row.StartedAt, row.EndedAt, works.GetValueOrDefault(row.WorkOrderId)));
+    }
+
+    private Task<Dictionary<Guid, CapacityWork>> ReadSeenAsync(
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, List<Guid> workIds,
+        CancellationToken cancellationToken) =>
+        reader.Visible(grants, active.UserId).AsNoTracking().Where(row => workIds.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, CapacityWork.Of, cancellationToken);
 }

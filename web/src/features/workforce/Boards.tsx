@@ -13,7 +13,8 @@ import { WORK_STATUSES } from '../workOrders/workOrders';
 import { BookingCard } from './BookingCard';
 import { DayLoad } from './DayLoad';
 import { DropZone } from './DropZone';
-import { hoursOf, partIn, stateIn, type CapacityBooking, type PersonCapacity } from './schedule';
+import { WorkedCard } from './WorkedCard';
+import { hoursOf, partIn, startsIn, stateIn, workedOn, type CapacityBooking, type PersonCapacity } from './schedule';
 import type { ScheduleActions } from './scheduleActions';
 
 /** The narrowest columns, in pixels. On a phone the board scrolls inside its own frame. */
@@ -70,6 +71,7 @@ export function DayBoard({ people, day, timeZone, actions }: Props) {
 
         const bookings = onDay(person, day);
         const starting = bookings.filter((booking) => partIn(hour, booking) === 'start');
+        const began = workedOn(person, day, timeZone).filter((time) => startsIn(hour, time));
         const going = bookings.filter((booking) => partIn(hour, booking) === 'rest');
         return (
           <DropZone onDrop={() => actions.drop({ day, membershipId: person.id, instant: hour })}>
@@ -77,7 +79,8 @@ export function DayBoard({ people, day, timeZone, actions }: Props) {
               <Text key={id} color="secondary">{t('schedule.goesOn', { work: work?.title ?? t('schedule.otherWork') })}</Text>
             ))}
             {starting.map((booking) => <BookingCard key={booking.id} booking={booking} person={person} timeZone={timeZone} actions={actions} />)}
-            {starting.length + going.length === 0 && <Text color="secondary">{t(`schedule.${stateIn(hour, person)}Hour`)}</Text>}
+            {began.map((time) => <WorkedCard key={time.id} time={time} timeZone={timeZone} />)}
+            {starting.length + going.length + began.length === 0 && <Text color="secondary">{t(`schedule.${stateIn(hour, person)}Hour`)}</Text>}
           </DropZone>
         );
       }}
@@ -100,6 +103,7 @@ export function WeekBoard({ people, day: monday, timeZone, actions }: Props) {
         <DropZone onDrop={() => actions.drop({ day, membershipId: person.id })}>
           <DayLoad person={person} day={day} timeZone={timeZone} />
           {onDay(person, day).map((booking) => <BookingCard key={booking.id} booking={booking} person={person} timeZone={timeZone} actions={actions} />)}
+          {workedOn(person, day, timeZone).map((time) => <WorkedCard key={time.id} time={time} timeZone={timeZone} />)}
         </DropZone>
       )}
     />
@@ -120,6 +124,9 @@ function MonthDay({ people, day, timeZone, actions, dayLink }: Props & { dayLink
       {people.flatMap((person) => onDay(person, day).map((booking) => ({ booking, person })))
         .sort((one, other) => byStart(one.booking, other.booking))
         .map(({ booking, person }) => <BookingCard key={booking.id} booking={booking} person={person} timeZone={timeZone} actions={actions} hasPerson />)}
+      {people.flatMap((person) => workedOn(person, day, timeZone).map((time) => (
+        <WorkedCard key={time.id} time={time} person={person.name} timeZone={timeZone} />
+      )))}
     </DropZone>
   );
 }

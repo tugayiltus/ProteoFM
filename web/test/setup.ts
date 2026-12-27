@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+import { FakeEventSource } from './live';
 
 // The first render of a page loads its code. On a busy computer that takes longer than the usual second.
 const PATIENCE_MS = 5_000;
@@ -28,6 +29,7 @@ if (inBrowser) {
     unobserve = vi.fn();
     disconnect = vi.fn();
   });
+  provide(window, 'EventSource', FakeEventSource);
   provide(Element.prototype, 'scrollIntoView', () => undefined);
   provide(HTMLDialogElement.prototype, 'showModal', function showModal(this: HTMLDialogElement) {
     this.open = true;
@@ -43,6 +45,7 @@ if (inBrowser) {
 afterEach(async () => {
   if (inBrowser) {
     cleanup();
+    FakeEventSource.instances = [];
     window.localStorage.clear();
     window.sessionStorage.clear();
     // Astryx announces in regions that it keeps for the life of the page, so also for the next test.

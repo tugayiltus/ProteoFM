@@ -255,10 +255,11 @@ public sealed class RoleProfileService(
             return Describe(profile, members);
         }, cancellationToken);
 
-    /// <summary>Somebody who gives roles at one site changes only people who work there, as with the roles.</summary>
+    /// <summary>Somebody who gives roles at one site changes only people who work there, as with the roles. A person of a vendor has none.</summary>
     private async Task<Membership> FindMemberAsync(AccessScope scope, Guid id, CancellationToken cancellationToken)
     {
-        var member = await context.Memberships.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);
+        var member = await context.Memberships.SingleOrDefaultAsync(
+            row => row.Id == id && row.VendorId == null, cancellationToken);
         if (member is null || (scope.FacilityIds is { } facilities && !await context.RoleAssignments.AnyAsync(
             row => row.MembershipId == id && facilities.Contains(row.FacilityId!.Value), cancellationToken)))
         {

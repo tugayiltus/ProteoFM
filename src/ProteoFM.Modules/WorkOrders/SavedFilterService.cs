@@ -45,7 +45,7 @@ public sealed class SavedFilterService(
         {
             if (await Of(active).CountAsync(token) >= MostFilters)
             {
-                throw new RejectedException(RejectionKind.Conflict, "saved_filter.too_many");
+                throw new RejectedException(RejectionKind.Conflict, "saved_filter.limit_reached");
             }
 
             var row = new SavedFilter
@@ -104,7 +104,9 @@ public sealed class SavedFilterService(
         {
             errors.CheckOptionalText("filter.search", filter.Search, Lengths.Name);
             Enum?[] choices =
-                [filter.Status, filter.Priority, filter.Group, filter.Measure, filter.Source, filter.Stage];
+            [
+                filter.Status, filter.Priority, filter.Group, filter.Measure, filter.Source, filter.Stage, filter.Column,
+            ];
             if (choices.Any(value => value is not null && !Enum.IsDefined(value.GetType(), value))
                 || (filter.Source is { } source && !WorkLabels.Offered.Contains(source)))
             {

@@ -1,5 +1,5 @@
 import type { components } from '../../api/schema';
-import { DOCUMENT_TYPES, IMAGE_TYPES, MAX_FILE_SIZE } from '../files/files';
+import { DOCUMENT_TYPES, IMAGE_TYPES, MAX_FILE_SIZE, SOUND_TYPES } from '../files/files';
 
 type Schemas = components['schemas'];
 
@@ -20,7 +20,6 @@ export const MAX_DEPTH = 5;
 export const MAX_PRECISION = 6;
 export const LARGEST_WEIGHT = 100;
 
-const SOUND_TYPES = 'audio/mpeg,audio/mp4,audio/ogg,audio/wav';
 /** Stands for a file that is not chosen yet. The server names it as a fault. */
 export const NO_FILE = '00000000-0000-0000-0000-000000000000';
 const FIRST_MAXIMUM = 100;

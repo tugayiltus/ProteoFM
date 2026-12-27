@@ -1,13 +1,13 @@
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
 import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
+import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
-import { clockTime, isClockTime, onlyInstantOf } from '../../shell/zonedTime';
+import { clockTime, onlyInstantOf } from '../../shell/zonedTime';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { oneOf, useOrgId, type Entry } from '../assets/assets';
 import { SEVERITIES, useRefreshFindings, useSendFinding, type FindingDetails } from './findings';
@@ -79,11 +79,11 @@ export function AssignFindingDialog({ finding: { id, item, version: shownVersion
             status={form.field('responsibleId').status}
             isRequired
           />
-          <DateTimeInput
+          <DateAndTimeInput
             label={t('workOrders.due')}
             description={t('workOrders.dueHelp', { zone: timeZone })}
-            value={isClockTime(due) ? due : undefined}
-            onChange={(next) => form.set('dueAt', next ?? '')}
+            value={due}
+            onChange={(next) => form.set('dueAt', next)}
             onEntryErrorChange={(error) => {
               isWrongTime.current = error !== null;
             }}

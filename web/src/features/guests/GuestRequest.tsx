@@ -19,6 +19,7 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { focusFirstWrong, isFieldError } from '../../shell/useForm';
 import { placeName } from '../assets/assets';
 import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, useFileSize } from '../files/files';
+import { useWrongEntries } from '../maintenance/schedule';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { FormFields } from '../requestCatalog/FormFields';
 import { evaluate, keepFitting, toAnsweredFields, toRequestAnswer, visibleAnswers, type Answers } from '../requestCatalog/answers';
@@ -60,6 +61,7 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
   /** Whether a try got no answer. It may have arrived, so nothing changes until the server has answered the same request. */
   const [isOpen, setIsOpen] = useState(false);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const wrong = useWrongEntries();
   // Each step leads the focus to its own heading, and a refused form to its first wrong field.
   const [visit, setVisit] = useState(0);
   const [refused, setRefused] = useState(0);
@@ -187,13 +189,21 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
     show('service');
   };
   const drop = (name: string) => setRefusals(({ [name]: _corrected, ...others }) => others);
+  const watch = (name: string) => (error: object | null) => {
+    wrong.watch(name)(error);
+    if (!error) {
+      drop(name);
+    }
+  };
   const statusOf = (name: string, value?: string): { status?: { type: 'error'; message: string } } => {
     const message = isChecked && value?.trim() === '' ? t('fieldError.required') : refusals[name];
     return message ? { status: { type: 'error', message } } : {};
   };
   const check = () => {
     setIsChecked(true);
-    if (states.some(({ isVisible, fault }) => isVisible && fault) || !title.trim() || !description.trim()) {
+    const names = wrong.names();
+    setRefusals((current) => ({ ...current, ...Object.fromEntries(names.map((name) => [name, t('fieldError.invalid')])) }));
+    if (names.length > 0 || states.some(({ isVisible, fault }) => isVisible && fault) || !title.trim() || !description.trim()) {
       setRefused((count) => count + 1);
     } else {
       show('summary');
@@ -287,6 +297,7 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
                 setAnswers(next);
                 drop(fieldId);
               }}
+              watch={watch}
             />
             <FileInput
               label={t('requests.photos')} description={t('guests.photoHelp', { size: size(MAX_FILE_SIZE) })}

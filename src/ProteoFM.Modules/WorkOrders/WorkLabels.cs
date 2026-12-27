@@ -27,6 +27,25 @@ public enum WorkStage
     Completed,
 }
 
+/// <summary>
+/// The columns of the board and the counters beside them. Every state but the request that waits for a decision has one
+/// (ADR-0064).
+/// </summary>
+public enum WorkColumn
+{
+    New,
+    Read,
+    Started,
+    Paused,
+    Finished,
+    Cancelled,
+    Postponed,
+    InReview,
+
+    /// <summary>A request that never became work. It has a counter of its own and is in no total.</summary>
+    Rejected,
+}
+
 /// <summary>Maps the words that people use to what is stored. No label is stored a second time.</summary>
 public static class WorkLabels
 {
@@ -42,6 +61,19 @@ public static class WorkLabels
         [WorkStage.Completed] = [WorkOrderStatus.Closed],
     };
 
+    private static readonly Dictionary<WorkColumn, WorkOrderStatus[]> Columns = new()
+    {
+        [WorkColumn.New] = [WorkOrderStatus.Open, WorkOrderStatus.Assigned],
+        [WorkColumn.Read] = [WorkOrderStatus.Viewed],
+        [WorkColumn.Started] = [WorkOrderStatus.InProgress],
+        [WorkColumn.Paused] = [WorkOrderStatus.OnHold],
+        [WorkColumn.Finished] = [WorkOrderStatus.Closed],
+        [WorkColumn.Cancelled] = [WorkOrderStatus.Cancelled],
+        [WorkColumn.Postponed] = [WorkOrderStatus.Postponed],
+        [WorkColumn.InReview] = [WorkOrderStatus.PendingReview],
+        [WorkColumn.Rejected] = [WorkOrderStatus.Rejected],
+    };
+
     /// <summary>The sources that something in the system can be. The others have a name only.</summary>
     public static IReadOnlySet<WorkSource> Offered { get; } = new HashSet<WorkSource>
     {
@@ -49,6 +81,12 @@ public static class WorkLabels
     };
 
     public static IReadOnlyList<WorkOrderStatus> StatesOf(WorkStage stage) => States[stage];
+
+    public static IReadOnlyList<WorkOrderStatus> StatesOf(WorkColumn column) => Columns[column];
+
+    /// <returns>Null for a request that waits for a decision.</returns>
+    public static WorkColumn? ColumnOf(WorkOrderStatus status) => Columns
+        .Where(row => row.Value.Contains(status)).Select(row => (WorkColumn?)row.Key).SingleOrDefault();
 
     /// <returns>Null for a request that waits, and for work that was cancelled or rejected.</returns>
     public static WorkStage? StageOf(WorkOrderStatus status) => States

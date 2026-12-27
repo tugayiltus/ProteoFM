@@ -5,6 +5,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
+using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -65,8 +66,8 @@ public sealed class PersonalDataClearing(
     internal static string NeutralName(Guid id) => $"#{id.ToString()[^NeutralDigits..]}";
 
     /// <summary>
-    /// What stands in place of words about a person who was cleared, or null for everybody else. The caller holds the work,
-    /// which the clearing locks too.
+    /// What stands in place of words about a person who was cleared, or null for everybody else. The caller holds
+    /// a booking's work, which the clearing locks too, or the organization, which the clearing holds alone.
     /// </summary>
     internal static async Task<string?> FindNeutralWordsAsync(
         ProteoDbContext context, Guid membershipId, CancellationToken cancellationToken) =>
@@ -100,6 +101,17 @@ public sealed class PersonalDataClearing(
                     .SetProperty(item => item.Phone, (string?)null)
                     .SetProperty(item => item.Version, item => item.Version + 1),
                 cancellationToken);
+
+            // The person can also stand in the record of a vendor as the one to call. The company stays.
+            var address = SearchPattern.Exactly(email ?? string.Empty);
+            await context.Vendors.Where(row => EF.Functions.ILike(row.ContactEmail!, address, SearchPattern.Escape)
+                    || phones.Contains(row.ContactPhone!))
+                .ExecuteUpdateAsync(
+                    row => row.SetProperty(item => item.ContactName, neutral)
+                        .SetProperty(item => item.ContactEmail, (string?)null)
+                        .SetProperty(item => item.ContactPhone, (string?)null)
+                        .SetProperty(item => item.Version, item => item.Version + 1),
+                    cancellationToken);
         }
 
         if (email is not null)
@@ -123,7 +135,11 @@ public sealed class PersonalDataClearing(
             .ExecuteDeleteAsync(cancellationToken);
         // When somebody works, is away and what they can do says nothing any more. The bookings stay with the work.
         await context.ShiftMembers.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
+        await context.ServiceZoneMembers.Where(row => row.MembershipId == member.Id)
+            .ExecuteDeleteAsync(cancellationToken);
+        await context.LeaveRequests.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
         await context.Absences.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
+        await ClearQualificationsAsync(member.Id, cancellationToken);
         await context.WorkforceProfiles.Where(row => row.MembershipId == member.Id)
             .ExecuteDeleteAsync(cancellationToken);
         await visitCloser.CloseClearedAsync(member.Id, actorId, cancellationToken);
@@ -133,6 +149,14 @@ public sealed class PersonalDataClearing(
         {
             own.Details = null;
         }
+
+        // What was written stays with the conversation, like a comment with its work. What only describes the person goes.
+        await context.ConversationReceipts.Where(row => row.UserId == member.UserId).ExecuteDeleteAsync(cancellationToken);
+        await context.Presences.Where(row => row.UserId == member.UserId).ExecuteDeleteAsync(cancellationToken);
+        await context.RemoveUnusedAnswersAsync(
+            events,
+            await context.UnsentMessageFilesOf(member.UserId).Select(row => row.Id).ToArrayAsync(cancellationToken),
+            cancellationToken);
 
         // Photos that wait for a request nobody will send any more. Those of a sent request stay with it.
         await context.RemoveUnusedAnswersAsync(
@@ -156,6 +180,18 @@ public sealed class PersonalDataClearing(
         await context.Translations.Where(row => works.Contains(row.SourceId) || context.Comments.Any(
                 comment => comment.Id == row.SourceId && works.Contains(comment.WorkOrderId)))
             .ExecuteDeleteAsync(cancellationToken);
+    }
+
+    /// <summary>The caller saves, so the documents go together with the records that name them.</summary>
+    private async Task ClearQualificationsAsync(Guid membershipId, CancellationToken cancellationToken)
+    {
+        var rows = await context.Qualifications.Where(row => row.MembershipId == membershipId)
+            .ToListAsync(cancellationToken);
+        var fileIds = rows.ConvertAll(row => row.FileId);
+        var files = await context.Files.Where(row => fileIds.Contains(row.Id)).ToListAsync(cancellationToken);
+        context.RemoveRange(rows);
+        context.RemoveRange(files);
+        files.ForEach(events.PublishRemoval);
     }
 
     /// <summary>
@@ -183,6 +219,13 @@ public sealed class PersonalDataClearing(
                 row => row.SetProperty(item => item.Reason, neutral)
                     .SetProperty(item => item.Note, item => item.Note == null ? null : neutral),
                 cancellationToken);
+        await context.WorkSupportRequests.Where(row => row.MembershipId == member.Id).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.Attempted, neutral).SetProperty(item => item.Need, neutral)
+                .SetProperty(item => item.DecisionNote, item => item.DecisionNote == null ? null : neutral),
+            cancellationToken);
+        // The note of an approved handover speaks about the person who got the work, too. The rest is about the asker.
+        await context.WorkSupportRequests.Where(row => row.ToMembershipId == member.Id && row.DecisionNote != null)
+            .ExecuteUpdateAsync(row => row.SetProperty(item => item.DecisionNote, neutral), cancellationToken);
     }
 
     /// <summary>

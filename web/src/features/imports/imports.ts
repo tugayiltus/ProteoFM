@@ -13,7 +13,7 @@ export type ImportKind = components['schemas']['ImportKind'];
 export type ImportDetails = components['schemas']['ImportDetails'];
 
 /** A location has to exist before an asset can stand there, so the order is the one of the work. */
-export const KINDS: readonly ImportKind[] = ['Locations', 'Assets', 'People'];
+export const KINDS: readonly ImportKind[] = ['Locations', 'Assets', 'People', 'Offers'];
 
 /** The server has the same limit. */
 export const LARGEST_IMPORT = 2 * 1024 * 1024;

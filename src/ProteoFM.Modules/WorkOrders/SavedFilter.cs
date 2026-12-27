@@ -14,7 +14,7 @@ public sealed record SavedWorkFilter(
     Guid? AssetId = null, Guid? TeamId = null, Guid? DepartmentId = null, Guid? AssigneeId = null,
     Guid? WorkTypeId = null, Guid? CategoryId = null, bool? Unassigned = null, bool? IsRequest = null,
     WorkOrderGroup? Group = null, WorkMeasure? Measure = null, WorkSource? Source = null, WorkStage? Stage = null,
-    bool? Today = null, DateOnly? From = null, DateOnly? To = null);
+    bool? Today = null, DateOnly? From = null, DateOnly? To = null, WorkColumn? Column = null);
 
 /// <summary>A filter with a name. It belongs to one person, and nobody else reads it.</summary>
 public sealed class SavedFilter : ITenantOwned

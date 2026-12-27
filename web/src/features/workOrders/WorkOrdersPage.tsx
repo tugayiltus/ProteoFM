@@ -118,6 +118,9 @@ function WorkList({ address, filter }: Props) {
         searchLabel={t('approvals.search')}
         filters={<DailyFilters address={address} filter={filter} />}
         none={t('workOrders.none')}
+        // Whoever does not plan follows their own requests in the portal, so the empty list leads there.
+        noneActions={filter.shown === 'MyRequests' && isAllowedSomewhere(account, 'CreateRequests')
+          && <Button label={t('nav.requests')} href="/portal/requests" />}
         error={error}
         data={data}
       >

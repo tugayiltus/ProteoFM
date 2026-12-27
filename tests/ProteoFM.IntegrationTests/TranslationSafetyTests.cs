@@ -327,9 +327,6 @@ public sealed class TranslationSafetyTests(DatabaseFixture database, MailFixture
         }
     }
 
-    private async Task<Guid> TypeAsync(string key) => (Guid)(await Organization.ExecuteAsync(
-        "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = $2", Organization.Id, key))!;
-
     private async Task<IReadOnlyList<JsonElement>> ReviewsAsync() => [.. (await Admin.ReadAsync(Review)).EnumerateArray()];
 
     private Task<Answer> ApproveAsync(JsonElement item, string? title = null) =>

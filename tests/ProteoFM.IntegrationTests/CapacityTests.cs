@@ -201,6 +201,46 @@ public sealed class CapacityTests(DatabaseFixture database) : ScheduleTestBase(d
                 $"work-schedule/capacity?facilityId={Organization.FacilityId}&from={Text(Tomorrow)}&days=1")).Refusal);
     }
 
+    /// <summary>The plan says when somebody should work, the timer says when they did.</summary>
+    [Fact]
+    public async Task TheWorkedTimeStandsBesideThePlannedOne()
+    {
+        const int Worked = 5;
+        await SignInAsync("second", Role.Technician);
+        await AddDayShiftAsync(Member);
+        var work = await AddWorkAsync();
+        await BookAsync(work, Member, At(Tomorrow, Noon));
+        var startedAt = Api.Clock.GetUtcNow();
+        await ActAsync(Technician, work, "start");
+        Api.Clock.Advance(TimeSpan.FromMinutes(Worked));
+        await ActAsync(
+            Technician, work, "hold", version => new { version, reason = "Parts", note = "Seal is missing." });
+
+        var capacity = await ReadCapacityAsync(DateOnly.FromDateTime(startedAt.UtcDateTime), 2, $"&memberId={Member}");
+
+        var person = Assert.Single(ItemsOf(capacity));
+        Assert.Equal(1, capacity.GetProperty("total").GetInt32());
+        Assert.Equal(At(Tomorrow, Noon), Assert.Single(person.GetProperty("bookings").EnumerateArray())
+            .GetProperty("startsAt").GetDateTimeOffset());
+        var worked = Assert.Single(person.GetProperty("worked").EnumerateArray());
+        Assert.Equal(work, WorkOf(worked));
+        Assert.Equal(
+            TimeSpan.FromMinutes(Worked),
+            worked.GetProperty("endedAt").GetDateTimeOffset() - worked.GetProperty("startedAt").GetDateTimeOffset());
+
+        // Whoever may not see the work learns only that the person was busy.
+        var limited = await SignInAsync("limited", Role.Planner);
+        var other = (string)(await Organization.ExecuteAsync(
+            "SELECT key FROM org.work_types WHERE tenant_id = $1 AND id <> $2 ORDER BY key LIMIT 1", Organization.Id,
+            WorkType))!;
+        await LimitToAsync(limited.Member, other);
+        var seen = await limited.Client.ReadAsync(
+            $"work-schedule/capacity?facilityId={Organization.FacilityId}&memberId={Member}"
+            + $"&from={Text(DateOnly.FromDateTime(startedAt.UtcDateTime))}&days=2");
+        var hidden = Assert.Single(Assert.Single(ItemsOf(seen)).GetProperty("worked").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, hidden.GetProperty("work").ValueKind);
+    }
+
     private async Task EndTechnicianAsync(string way, Guid member, string email)
     {
         switch (way)

@@ -38,7 +38,8 @@ public sealed record WorkOrderFilter(
     Guid? AssetId = null, Guid? TeamId = null, Guid? DepartmentId = null, Guid? AssigneeId = null,
     Guid? WorkTypeId = null, Guid? CategoryId = null, DateTimeOffset? DueFrom = null, DateTimeOffset? DueTo = null,
     bool? Unassigned = null, bool? IsRequest = null, WorkOrderGroup? Group = null,
-    WorkMeasure? Measure = null, WorkPeriod? Period = null, WorkSource? Source = null, WorkStage? Stage = null);
+    WorkMeasure? Measure = null, WorkPeriod? Period = null, WorkSource? Source = null, WorkStage? Stage = null,
+    WorkColumn? Column = null);
 
 /// <param name="TimeZone">The time zone of the facility, in which the due date is shown.</param>
 /// <param name="DueAt">The date that a planner has set, otherwise the target of the policy.</param>
@@ -259,6 +260,17 @@ public sealed class WorkOrderReader(
 
         rows = OfSource(DueIn(Matching(rows, filter), filter), filter.Source);
         rows = Search(OfGroup(rows, filter.Group, userId), filter.Search);
+        if (filter.Column is WorkColumn.Rejected)
+        {
+            return await measures.RejectedAsync(rows, filter.Period, cancellationToken);
+        }
+
+        if (filter.Column is { } column)
+        {
+            var states = WorkLabels.StatesOf(column);
+            rows = WorkMeasures.Worked(rows).Where(row => states.Contains(row.Status));
+        }
+
         return await measures.ApplyAsync(rows, filter.Measure, filter.Period, cancellationToken);
     }
 

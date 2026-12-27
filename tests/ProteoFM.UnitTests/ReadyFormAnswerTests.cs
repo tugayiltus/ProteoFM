@@ -73,6 +73,7 @@ public sealed class ReadyFormAnswerTests
                 "Did somebody answer the emergency call?",
             ]),
         ["cleaning-inspection"] = new([], []),
+        ["cold-chain-check"] = new([("Could you measure the temperature?", No)], ["Measured temperature"]),
         ["cold-room-temperature"] = new(
             [("Does the display show a temperature?", No)], ["Temperature on the display"]),
         ["forklift-daily-check"] = new(

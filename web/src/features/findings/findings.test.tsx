@@ -9,6 +9,7 @@ import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CAN, JOB, PUMP_CHECK } from '../../../test/workOrders';
 import type { FindingDetails } from './findings';
 
@@ -156,6 +157,18 @@ test('a late finding keeps its due time while only the severity changes', async 
   expect(api.sent(assign)).toEqual([{ version: 3, severity: 'Low', responsibleId: CAN.id, dueAt }]);
 });
 
+test('a correction is not assigned while its due time cannot be read', async () => {
+  const assign = change(LEAKING, 'assign');
+  const api = serverOf(LEAKING, { [`GET ${ORG}/work-orders/assignees`]: () => items([CAN]) });
+  const { user } = await openApp(`/findings/${LEAKING.id}`, api);
+  const dialog = await openDialog(user, 'Assign the correction');
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Responsible/ }), 'Can Demir');
+  await enterNoTime(user, dialog.getByRole('textbox', { name: /^Due/ }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectUnreadRefused();
+  expect(api.sent(assign)).toEqual([]);
+});
+
 test('a finding whose place has open work already says that it is closed by hand', async () => {
   const followed = { ...LEAKING, canCreateOrder: false, canCorrect: true, isFollowedElsewhere: true };
   await openApp(`/findings/${LEAKING.id}`, serverOf(followed));
@@ -289,4 +302,12 @@ test('the rule for automatic work is changed', async () => {
   await user.click(await screen.findByRole('radio', { name: 'Only for critical findings' }));
   await user.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(api.sent(`PUT ${RULE}`)).toEqual([{ version: 2, automaticWork: 'CriticalOnly' }]));
+});
+
+test('the work of a finding shows the own name of its state', async () => {
+  const finding = { ...LEAKING, item: { ...LEAKING.item, correctiveWork: workOf(JOB) }, canCreateOrder: false };
+  await openApp(`/findings/${LEAKING.id}`, serverOf(finding, {
+    'GET /me': account({ ...READER, statusNames: [{ status: JOB.status, names: { en: 'On the way' } }] }),
+  }));
+  expect(await screen.findByText('On the way')).toBeInTheDocument();
 });

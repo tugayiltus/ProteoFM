@@ -16,7 +16,7 @@ public sealed record Assignment(Guid? AssigneeId, Guid? TeamId, Guid? Department
 /// <summary>What limits by work type and sensitive categories look at. The default stands for something without both.</summary>
 internal readonly record struct WorkKind(Guid? TypeId, Guid? CategoryId)
 {
-    public static WorkKind Of(WorkOrder work) => new(work.WorkTypeId, work.CategoryId);
+    public static WorkKind Of(IAssignableWork work) => new(work.WorkTypeId, work.CategoryId);
 }
 
 /// <summary>Checks that the chosen person or queue can do work in a facility.</summary>
@@ -34,7 +34,7 @@ public sealed class AssignmentRules(ProteoDbContext context)
         .Doing(context, kind.TypeId).WhoMayHandle(context, kind.CategoryId, facilityId);
 
     /// <summary>The members who can do this work.</summary>
-    internal IQueryable<Membership> TechniciansFor(WorkOrder work) => TechniciansOf(work.FacilityId, WorkKind.Of(work));
+    internal IQueryable<Membership> TechniciansFor(IAssignableWork work) => TechniciansOf(work.FacilityId, WorkKind.Of(work));
 
     internal async Task RequireAsync(
         Assignment assignment, Guid facilityId, WorkKind kind, CancellationToken cancellationToken)

@@ -554,7 +554,7 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         await SelectUserAsync(connection, Guid.NewGuid());
         var ofColleague = (long[])(await read.ExecuteScalarAsync(Token))!;
 
-        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
+        Assert.Equal([1L, 15L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
         Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
 
         // Notifications and preferences belong to one person, also inside the organization.

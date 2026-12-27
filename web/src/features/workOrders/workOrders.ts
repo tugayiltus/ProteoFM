@@ -3,6 +3,7 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
+import { costsRoot } from '../costs/costs';
 import { periodAddress, type Period } from '../reports/period';
 import type { WorkPriority } from '../workCatalog/workCatalog';
 
@@ -12,6 +13,7 @@ export type WorkOrderHistoryItem = components['schemas']['WorkOrderHistoryItem']
 export type WorkOrderStatus = components['schemas']['WorkOrderStatus'];
 export type WorkMeasure = components['schemas']['WorkMeasure'];
 export type WorkStage = NonNullable<components['schemas']['WorkStage']>;
+export type WorkColumn = NonNullable<components['schemas']['WorkColumn']>;
 export type TargetName = 'assigneeId' | 'teamId' | 'departmentId';
 
 /** The states that work in the list can have. A request that waits for a decision is no work yet. */
@@ -32,6 +34,10 @@ export const MEASURES = [
 export const COUNTED = [...MEASURES, 'Due', 'CompletedLastSevenDays'] as const satisfies readonly WorkMeasure[];
 /** How far work has come: the columns of the board. Work that waits for a decision, was refused or was cancelled has no stage. */
 export const STAGES = ['New', 'Read', 'Started', 'Completed'] as const satisfies readonly WorkStage[];
+
+/** The columns of the board of the day. The states beside them have a counter and a filter of their own. */
+export const MAIN_COLUMNS = ['New', 'Read', 'Started', 'Paused', 'Finished', 'Cancelled'] as const satisfies readonly WorkColumn[];
+export const WORK_COLUMNS = [...MAIN_COLUMNS, 'Postponed', 'InReview', 'Rejected'] as const satisfies readonly WorkColumn[];
 
 /** Whose work the list shows. The first one is all of the next ones together. The last one is no group for the server, but a person looks for it in the same place. */
 export const SHOWN = ['AllMine', 'AssignedToMe', 'MyTeams', 'MyDepartments', 'MyRequests', 'CreatedByMe', 'Unassigned'] as const;
@@ -55,17 +61,25 @@ const ACTIONS = {
   'work_order.recurrence_set': 'recurrenceSet', 'work_order.recurrence_stopped': 'recurrenceStopped',
   'work_order.recurrence_ended': 'recurrenceEnded', 'work_order.recurred': 'recurred',
   'work_order.procedure_changed': 'procedureChanged', 'work_order.template_applied': 'templateApplied',
-  'work_order.dependent_added': 'dependentAdded',
+  'work_order.dependent_added': 'dependentAdded', 'work_order.part_needed': 'partNeeded',
   'work_order.planned': 'planned', 'work_order.metered': 'metered', 'work_order.rescheduled': 'rescheduled',
   'work_order.scheduled': 'scheduled', 'work_order.booking_moved': 'bookingMoved',
   'work_order.handed_over': 'handedOver', 'work_order.unscheduled': 'unscheduled',
   'work_order.assigned_automatically': 'assignedAutomatically',
+  'work_order.support_requested': 'supportRequested', 'work_order.support_approved': 'supportApproved',
+  'work_order.support_refused': 'supportRefused',
   'work_order.call_taken': 'callTaken', 'work_order.visit_planned': 'visitPlanned',
   'work_order.visit_arrived': 'visitArrived', 'work_order.visit_finished': 'visitFinished',
   'work_order.visit_closed': 'visitClosed',
   'work_order.condition_recorded': 'conditionRecorded', 'work_order.condition_released': 'conditionReleased',
   'work_order.place_checked': 'placeChecked', 'work_order.place_reviewed': 'placeReviewed',
   'work_order.threshold_exceeded': 'thresholdExceeded', 'work_order.field_rules_changed': 'fieldRulesChanged',
+  'work_order.vendor_dispatched': 'vendorDispatched', 'work_order.vendor_replied': 'vendorReplied',
+  'work_order.vendor_file_added': 'vendorFileAdded', 'work_order.vendor_note_changed': 'vendorNoteChanged',
+  'work_order.vendor_note_added': 'vendorNoteAdded', 'work_order.vendor_returned': 'vendorReturned',
+  'work_order.vendor_completed': 'vendorCompleted', 'work_order.vendor_cancelled': 'vendorCancelled',
+  'work_order.vendor_file_shared': 'vendorFileShared', 'work_order.vendor_file_hidden': 'vendorFileHidden',
+  'work_order.vendor_rated': 'vendorRated',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 /** The text of an action. One that this client does not know yet reads as a change. */
@@ -89,6 +103,8 @@ interface CountedWork {
   type?: string;
   team?: string;
   stage?: WorkStage;
+  column?: WorkColumn;
+  person?: string;
   show?: Shown;
   priority?: WorkPriority;
   department?: string;
@@ -96,8 +112,8 @@ interface CountedWork {
 
 /** The list with the work that a figure has counted. */
 export function countedWorkAddress({ period, ...filter }: CountedWork) {
-  const { measure, type, team, site, stage, show, priority, department } = filter;
-  const filters = Object.entries({ measure, type, team, site, stage, show, priority, department, ...periodAddress(period) })
+  const { measure, type, team, site, stage, column, person, show, priority, department } = filter;
+  const filters = Object.entries({ measure, type, team, site, stage, column, person, show, priority, department, ...periodAddress(period) })
     .filter((entry): entry is [string, string] => Boolean(entry[1]));
   return filters.length > 0 ? `${WORK_ORDERS_ADDRESS}?${new URLSearchParams(filters)}` : WORK_ORDERS_ADDRESS;
 }
@@ -122,8 +138,11 @@ export function useWorkOrderHistory(id: string, page: number) {
   });
 }
 
+/** Reads the work orders again, and the costs that follow the time of the work. */
 export function useRefreshWorkOrders() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: workOrderRoot(orgId) });
+  return async () => {
+    await Promise.all([workOrderRoot(orgId), costsRoot(orgId)].map((queryKey) => client.invalidateQueries({ queryKey })));
+  };
 }

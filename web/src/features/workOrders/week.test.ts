@@ -6,7 +6,7 @@ import type { WorkFilter } from './workFilter';
 
 const NOTHING: WorkFilter = {
   search: '', shown: null, status: null, priority: null, site: null, team: null, department: null, person: null, asset: null, category: null,
-  type: null, source: null, stage: null, measure: null, period: { today: false, from: null, to: null }, dueFrom: null, dueUntil: null,
+  type: null, source: null, stage: null, column: null, measure: null, period: { today: false, from: null, to: null }, dueFrom: null, dueUntil: null,
 };
 
 test.each([

@@ -73,7 +73,7 @@ public sealed class SavedFilterTests(DatabaseFixture database) : WorkOrderTestBa
             Assert.Equal(HttpStatusCode.Created, (await Admin.PostAsync(Path, New($"Filter {number}"))).Status);
         }
 
-        Assert.Equal((HttpStatusCode.Conflict, "saved_filter.too_many"), (await Admin.PostAsync(Path, New("More"))).Refusal);
+        Assert.Equal((HttpStatusCode.Conflict, "saved_filter.limit_reached"), (await Admin.PostAsync(Path, New("More"))).Refusal);
     }
 
     private static object New(string name) => new { name, filter = new { status = "Open" } };

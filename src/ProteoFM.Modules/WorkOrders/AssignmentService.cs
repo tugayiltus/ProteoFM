@@ -71,9 +71,10 @@ public sealed class AssignmentService(
         AssignAsync(active, id, change, key, location, (_, _) => Task.CompletedTask, cancellationToken);
 
     /// <param name="check">Refuses the work for a reason of the caller, or adds to the change.</param>
+    /// <param name="holdsGrants">Shares the organization first, so that nobody is cleared before the end.</param>
     internal Task<WorkOrderDetails> AssignAsync(
         ActiveSession active, Guid id, AssignmentChange change, WriteKey? key, string location,
-        Func<WorkOrder, CancellationToken, Task> check, CancellationToken cancellationToken)
+        Func<WorkOrder, CancellationToken, Task> check, CancellationToken cancellationToken, bool holdsGrants = false)
     {
         ArgumentNullException.ThrowIfNull(change);
         return workOrders.ChangeAsync(active, id, change.Version, WorkOrderAction.Assign, key, location, async (row, token) =>
@@ -100,7 +101,7 @@ public sealed class AssignmentService(
             row.TeamId = change.TeamId;
             row.DepartmentId = change.DepartmentId;
             events.Audit("work_order.assigned", WorkOrder.Subject, id, active.UserId, move);
-        }, cancellationToken);
+        }, cancellationToken, holdsGrants: holdsGrants);
     }
 
     /// <summary>A technician takes open work out of a queue. Of two at the same time only one gets it.</summary>

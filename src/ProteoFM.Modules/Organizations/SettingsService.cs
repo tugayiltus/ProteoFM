@@ -91,7 +91,8 @@ public sealed class SettingsService(
                 row => row.Purpose == FilePurpose.Logo && row.ScanState != FileScanState.Refused
                     && row.ScanState != FileScanState.Uncheckable, token)),
             new(SetupStep.Locations, await context.Locations.AnyAsync(row => row.IsActive, token)),
-            new(SetupStep.Members, await context.Memberships.CountAsync(row => row.IsActive, token) > 1),
+            new(SetupStep.Members, await context.Memberships.CountAsync(
+                row => row.IsActive && row.VendorId == null, token) > 1),
             new(SetupStep.Categories, await context.AssetCategories.AnyAsync(row => row.IsActive, token)),
             new(SetupStep.Assets, await context.Assets.AnyAsync(row => row.IsActive, token)),
         ], cancellationToken);

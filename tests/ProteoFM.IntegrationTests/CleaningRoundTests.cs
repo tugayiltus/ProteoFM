@@ -354,7 +354,7 @@ public sealed class CleaningRoundTests(DatabaseFixture database, StorageFixture 
         var second = await Walker.PostAsync(address, new { code = CodeOf("KITCHEN") }, key);
 
         Assert.Equal(HttpStatusCode.Created, first.Status);
-        Assert.True((int)second.Status < 400, $"repeat: {second.Status} {second.Body}");
+        Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), second.Refusal);
         Assert.Equal(1, ProgressOf(await CleaningAsync(round)).Confirmed);
     }
 }

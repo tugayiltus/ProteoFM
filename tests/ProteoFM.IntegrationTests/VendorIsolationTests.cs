@@ -1,0 +1,262 @@
+using System.Net;
+using Npgsql;
+using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
+
+namespace ProteoFM.IntegrationTests;
+
+/// <summary>Two vendors at the same site know nothing of each other, in the portal and in the database itself.</summary>
+public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixture storage)
+    : VendorTestBase(database, storage), IClassFixture<StorageFixture>
+{
+    /// <summary>Card S2-E: A and B cannot see the records of each other at the same facility.</summary>
+    [Fact]
+    public async Task TwoVendorsAtOneSiteDoNotSeeEachOther()
+    {
+        var (a, b) = (await HireAsync("Alpha"), await HireAsync("Beta"));
+        await SucceedAsync(StepAsync(a.Client, a.Job, "Accept"));
+        var file = await SucceedAsync(UploadAsync(a.Client, $"{PortalJobs}/{a.Job}/files"), HttpStatusCode.Created);
+        await Organization.PassFilesAsync();
+
+        Assert.Equal([a.Job], await JobsOfAsync(a.Client));
+        Assert.Equal([b.Job], await JobsOfAsync(b.Client));
+        Assert.Equal(NotFound, (await b.Client.GetAsync($"{PortalJobs}/{a.Job}")).Refusal);
+        Assert.Equal(NotFound, (await b.Client.PostAsync(
+            $"{PortalJobs}/{a.Job}/updates", new { step = "Submit", version = 2 })).Refusal);
+        Assert.Equal(NotFound, (await b.Client.GetAsync($"{PortalJobs}/{a.Job}/files/{file.Id}/content")).Refusal);
+        // Also not through the own job.
+        Assert.Equal(NotFound, (await b.Client.GetAsync($"{PortalJobs}/{b.Job}/files/{file.Id}/content")).Refusal);
+        Assert.Equal(NotFound, (await UploadAsync(b.Client, $"{PortalJobs}/{a.Job}/files")).Refusal);
+    }
+
+    /// <summary>
+    /// The policies of the database hold also for a query that forgets the vendor. The queries here name no vendor.
+    /// </summary>
+    [Fact]
+    public async Task TheDatabaseKeepsTheVendorsApartWithoutTheQueries()
+    {
+        var (a, b) = (await HireAsync("Alpha"), await HireAsync("Beta"));
+        await AddDocumentAsync(a.Vendor);
+        await FinishAsync(b);
+        await SucceedAsync(Admin.PostAsync($"vendor-jobs/{b.Job}/rating", new { score = 2, comment = "Late." }));
+        await SucceedAsync(Admin.PostAsync($"vendor-jobs/{a.Job}/service-notes", new { text = "They called." }));
+        await UploadAsync(Admin, $"work-orders/{a.Work}/files");
+        await PublishRuleAsync();
+        await using var connection = await DatabaseFixture.OpenAsync(Database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await EnterAsync(connection, a.Vendor);
+
+        Assert.Equal([a.Vendor], await IdsAsync(connection, "SELECT id FROM org.vendors"));
+        Assert.Equal([a.Job], await IdsAsync(connection, "SELECT id FROM org.vendor_jobs"));
+        Assert.Equal([a.Contract], await IdsAsync(connection, "SELECT id FROM org.vendor_contracts"));
+        Assert.Equal([a.Access], await IdsAsync(connection, "SELECT id FROM org.vendor_accesses"));
+        Assert.Equal([a.Job], await IdsAsync(connection, "SELECT job_id FROM org.vendor_access_jobs"));
+        Assert.Equal([a.Work], await IdsAsync(connection, "SELECT id FROM org.work_orders"));
+        // What the organization keeps for itself is hidden from the vendor that it is about, too.
+        foreach (var query in new[]
+        {
+            "SELECT id FROM org.vendor_updates", "SELECT id FROM org.vendor_documents", "SELECT id FROM org.vendor_ratings",
+            "SELECT facility_id FROM org.vendor_sites", "SELECT id FROM org.files",
+            "SELECT id FROM org.automation_rules", "SELECT id FROM org.automation_versions", "SELECT name FROM org.status_names",
+        })
+        {
+            Assert.Empty(await IdsAsync(connection, query));
+        }
+
+        // A write for the other vendor is refused as well.
+        await using var write = new NpgsqlCommand("UPDATE org.vendor_jobs SET version = version + 1 WHERE id = $1", connection)
+        {
+            Parameters = { new() { Value = b.Job } },
+        };
+        Assert.Equal(0, await write.ExecuteNonQueryAsync(Token));
+    }
+
+    /// <summary>A person of a vendor never gets a role, a team or a department, whoever writes it.</summary>
+    [Fact]
+    public async Task APersonOfAVendorNeverGetsARole()
+    {
+        var hired = await HireAsync("Alpha");
+        var member = (Guid)(await Organization.ExecuteAsync(
+            "SELECT membership_id FROM org.vendor_accesses WHERE id = $1", hired.Access))!;
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(
+            () => Organization.GrantAsync(member, Organization.FacilityId, Role.Technician));
+
+        Assert.Equal(PostgresErrorCodes.CheckViolation, refused.SqlState);
+        string[] permissions = ["ViewAssets"];
+        var profile = await SucceedAsync(
+            Admin.PostAsync("role-profiles", new { name = "Clerk", permissions }), HttpStatusCode.Created);
+        var own = await Admin.PutAsync($"members/{member}/role-profiles", new
+        {
+            version = await MemberVersionAsync(member),
+            grants = new[] { new { profileId = profile.Id, facilityId = (Guid?)null } },
+        });
+        Assert.Equal(HttpStatusCode.NotFound, own.Status);
+        var written = await Assert.ThrowsAsync<PostgresException>(() => Organization.ExecuteAsync(
+            """
+            INSERT INTO identity.role_profile_grants (tenant_id, id, membership_id, profile_id, created_at)
+            SELECT tenant_id, gen_random_uuid(), $1, id, now() FROM identity.role_profiles WHERE id = $2
+            """,
+            member, profile.Id));
+        Assert.Equal(PostgresErrorCodes.CheckViolation, written.SqlState);
+        var search = $"members?search={Uri.EscapeDataString(hired.Email)}";
+        Assert.Empty(ItemsOf(await Admin.ReadAsync(search)));
+        var team = await CreateTeamAsync();
+        var joined = await Admin.PutAsync(
+            $"teams/{team}/members", new { version = await VersionOfAsync("teams", team), memberIds = new[] { member } });
+        Assert.Equal(HttpStatusCode.BadRequest, joined.Status);
+        Assert.Contains("memberIds", joined.Fields);
+    }
+
+    /// <summary>
+    /// The way back: the organization finds a person of a vendor in none of its lists of people, and gives them nothing.
+    /// </summary>
+    [Fact]
+    public async Task APersonOfAVendorStandsInNoListAndGetsNothing()
+    {
+        var hired = await HireAsync("Alpha");
+        var outsider = (Guid)(await Organization.ExecuteAsync(
+            "SELECT membership_id FROM org.vendor_accesses WHERE id = $1", hired.Access))!;
+        var site = $"facilityId={Organization.FacilityId}";
+        foreach (var path in new[]
+        {
+            "members", "work-type-grants", "conversations/people", $"workforce?{site}", $"work-orders/assignees?{site}",
+            $"work-orders/{hired.Work}/mention-candidates", $"work-orders/{hired.Work}/pdf/recipients",
+        })
+        {
+            var list = (await Admin.ReadAsync(path)).ToString();
+            Assert.False(list.Contains($"{outsider}", StringComparison.OrdinalIgnoreCase), path);
+            Assert.False(list.Contains(hired.Email, StringComparison.OrdinalIgnoreCase), path);
+        }
+
+        var limit = await Admin.PutAsync(
+            $"work-type-grants/{outsider}",
+            new { version = await MemberVersionAsync(outsider), workTypeIds = new[] { WorkType } });
+        Assert.Equal(NotFound, limit.Refusal);
+        var work = await Admin.PutAsync(
+            $"work-orders/{await CreateWorkOfAsync(Category)}/assignment", new { version = 1, assigneeId = outsider });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, work.Status);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Admin.PostAsync("conversations", new { personId = outsider })).Status);
+    }
+
+    /// <summary>A plan for later may not name a person of a vendor either.</summary>
+    [Fact]
+    public async Task ARuleOrAProcedureNamesNobodyOfAVendor()
+    {
+        var hired = await HireAsync("Alpha");
+        var outsider = (Guid)(await Organization.ExecuteAsync(
+            "SELECT membership_id FROM org.vendor_accesses WHERE id = $1", hired.Access))!;
+
+        var rule = Guid.NewGuid();
+        var routing = await Admin.PutAsync("request-routing", new
+        {
+            version = (await Admin.ReadAsync("request-routing")).GetProperty("version").GetInt32(),
+            rules = new[]
+            {
+                new
+                {
+                    id = rule,
+                    name = "Rule",
+                    order = 1,
+                    conditions = new { categoryId = Category },
+                    result = new { target = new { assigneeId = outsider } },
+                },
+            },
+        });
+        Assert.Equal([$"rules.{rule}.target"], routing.Fields);
+
+        var rules = $"work-types/{WorkType}/field-rules";
+        var draft = await SucceedAsync(Admin.PutAsync($"{rules}/draft", new
+        {
+            version = (await Admin.ReadAsync(rules)).GetProperty("version").GetInt32(),
+            conditions = new[] { new { id = Guid.NewGuid(), stage = "Start", kind = "AuthorizedPerson", memberId = outsider } },
+        }));
+        Assert.Equal("UnknownTarget", TextOf(Assert.Single(RowsOf(draft.Body, "faults")), "kind"));
+
+        var procedure = await SucceedAsync(
+            Admin.PostAsync("procedures", new { code = "P-1", title = "Check the pump" }), HttpStatusCode.Created);
+        var saved = await SucceedAsync(Admin.PutAsync($"procedures/{procedure.Id}/draft", new
+        {
+            version = 1,
+            definition = new
+            {
+                sections = new[]
+                {
+                    new
+                    {
+                        id = Guid.NewGuid(),
+                        title = "Pump",
+                        fields = new[]
+                        {
+                            new { type = "text", id = Guid.NewGuid(), phase = "Work", label = "Remarks", responsibleId = outsider },
+                        },
+                    },
+                },
+            },
+        }));
+        Assert.Equal("UnknownPerson", TextOf(Assert.Single(RowsOf(saved.Body, "faults")), "kind"));
+    }
+
+    [Fact]
+    public async Task AnAssetOfAVendorStandsAtOneOfItsSites()
+    {
+        var elsewhere = await Admin.AddFacilityAsync("SOUTH");
+        var asset = await AddAssetAsync("S-1", elsewhere);
+
+        var refused = await Admin.PostAsync("vendors", VendorOf("Alpha", new { assetIds = new[] { asset } }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
+        Assert.Contains("assetIds", refused.Fields);
+        var vendor = await AddVendorAsync("Beta");
+        // Around the service, the database says it itself.
+        var failure = await Assert.ThrowsAsync<PostgresException>(() => Organization.ExecuteAsync(
+            "INSERT INTO org.vendor_assets (tenant_id, vendor_id, asset_id) VALUES ($1, $2, $3)",
+            Organization.Id, vendor, asset));
+        Assert.Equal("tr_vendor_assets_site", failure.ConstraintName);
+    }
+
+    private async Task PublishRuleAsync()
+    {
+        string[] recipients = ["Planner"];
+        var rule = await SucceedAsync(
+            Admin.PostAsync("automation-rules", new
+            {
+                name = "Tell the planners",
+                definition = new
+                {
+                    trigger = "WorkCreated",
+                    condition = new { },
+                    action = new { kind = "Notify", recipients },
+                },
+            }),
+            HttpStatusCode.Created);
+        await SucceedAsync(Admin.PostAsync($"automation-rules/{rule.Id}/publish", new { version = 1 }));
+    }
+
+    private async Task AddDocumentAsync(Guid vendor) => await SucceedAsync(
+        Admin.PostAsync($"vendors/{vendor}/documents", new { kind = "Insurance", name = "Liability", noticeDays = 30 }),
+        HttpStatusCode.Created);
+
+    private async Task EnterAsync(NpgsqlConnection connection, Guid vendor)
+    {
+        await using var command = new NpgsqlCommand(
+            "SELECT set_config('app.tenant_id', $1, true), set_config('app.vendor_id', $2, true)", connection)
+        {
+            Parameters = { new() { Value = $"{Organization.Id}" }, new() { Value = $"{vendor}" } },
+        };
+        await command.ExecuteNonQueryAsync(Token);
+    }
+
+    private static async Task<IReadOnlyList<Guid>> IdsAsync(NpgsqlConnection connection, string query)
+    {
+        await using var command = new NpgsqlCommand(query, connection);
+        await using var reader = await command.ExecuteReaderAsync(Token);
+        List<Guid> ids = [];
+        while (await reader.ReadAsync(Token))
+        {
+            ids.Add(reader.GetGuid(0));
+        }
+
+        return ids;
+    }
+}

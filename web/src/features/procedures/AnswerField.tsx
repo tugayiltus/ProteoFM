@@ -7,6 +7,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
+import { usePartErrors } from '../../shell/usePartErrors';
 import { DayInput } from '../assets/DayInput';
 import { FormTexts } from './FormTexts';
 import { isAnswer, type Answer, type FieldState } from './answers';
@@ -28,6 +29,8 @@ interface Props<F extends Field = Field> {
   read: ReadPart;
   onAnswer: (answer: Answer | null) => void;
   onEntry: (entry: Entry) => void;
+  /** Tells whether a date, a number or a place holds a text that cannot be read. The answer before it stays then. */
+  onEntryErrorChange?: (error: object | null) => void;
 }
 
 const HIGHEST_LATITUDE = 90;
@@ -36,8 +39,9 @@ const HIGHEST_LONGITUDE = 180;
 interface Common { label: string; description?: string; isRequired: boolean; status?: { type: 'error' | 'warning'; message: string } }
 
 /** A place counts as an answer when both of its numbers are there. */
-function PlaceField({ field, entry, onAnswer, onEntry, common }: Props & { common: Common }) {
+function PlaceField({ field, entry, onAnswer, onEntry, onEntryErrorChange, common }: Props & { common: Common }) {
   const { t } = useTranslation();
+  const watchPart = usePartErrors(onEntryErrorChange);
   const place = { latitude: entry.latitude ?? null, longitude: entry.longitude ?? null };
   const put = (next: typeof place) => {
     onEntry(next);
@@ -51,11 +55,11 @@ function PlaceField({ field, entry, onAnswer, onEntry, common }: Props & { commo
       {description && <Text type="supporting" color="secondary">{description}</Text>}
       <NumberInput
         {...input} label={t('procedures.latitude')} min={-HIGHEST_LATITUDE} max={HIGHEST_LATITUDE} hasClear
-        value={place.latitude} onChange={(latitude) => put({ ...place, latitude })}
+        value={place.latitude} onChange={(latitude) => put({ ...place, latitude })} onEntryErrorChange={watchPart('latitude')}
       />
       <NumberInput
         {...input} label={t('procedures.longitude')} min={-HIGHEST_LONGITUDE} max={HIGHEST_LONGITUDE} hasClear
-        value={place.longitude} onChange={(longitude) => put({ ...place, longitude })}
+        value={place.longitude} onChange={(longitude) => put({ ...place, longitude })} onEntryErrorChange={watchPart('longitude')}
       />
     </VStack>
   );
@@ -88,7 +92,7 @@ export function AnswerField(props: Props) {
 }
 
 function Question(props: Props) {
-  const { field, state, answer, isChecked, read, onAnswer } = props;
+  const { field, state, answer, isChecked, read, onAnswer, onEntryErrorChange } = props;
   const { t } = useTranslation();
   const statusOf = (): Common['status'] => {
     if (state.fault && (state.fault !== 'Missing' || isChecked)) {
@@ -113,6 +117,7 @@ function Question(props: Props) {
         value={isAnswer(answer, 'number') ? answer.value : null}
         hasClear
         {...(isOfType(field, 'number') ? field.unit && { units: field.unit } : { isIntegerOnly: true })}
+        {...(onEntryErrorChange && { onEntryErrorChange })}
         onChange={(value) => onAnswer(value === null ? null : { type: 'number', fieldId, value })}
       />
     );
@@ -170,6 +175,7 @@ function Question(props: Props) {
           value: isAnswer(answer, 'date') ? answer.value : '',
           onChange: (value) => onAnswer(value ? { type: 'date', fieldId, value } : null),
         }}
+        {...(onEntryErrorChange && { onEntryErrorChange })}
       />
     );
   }

@@ -31,6 +31,7 @@ import { Result } from './Result';
 import {
   INSPECTIONS_ADDRESS, STATUS_COLORS, useInspection, useInspectionChanges, useInspectionForm, type InspectionDetails, type QuestionForm,
 } from './inspections';
+import { resultAddress } from './results';
 import { roundAddress } from './rounds';
 import { useAnswerQueue } from './useAnswerQueue';
 
@@ -138,6 +139,7 @@ function Inspection({ id }: { id: string }) {
           {data?.item.roundId && (
             <Link href={(data.item.isCleaningRound ? cleaningRoundAddress : roundAddress)(data.item.roundId)}>{t('inspectionRounds.back')}</Link>
           )}
+          {data?.item.status === 'HandedIn' && <Link href={resultAddress(id)}>{t('inspectionResult.open')}</Link>}
           <Link href={INSPECTIONS_ADDRESS}>{t('inspections.all')}</Link>
         </>
       )}

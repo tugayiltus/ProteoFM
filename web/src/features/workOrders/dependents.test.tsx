@@ -9,6 +9,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry } from '../../../test/queries';
 import { NIGHT } from '../../../test/teams';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CLEANING } from '../../../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK, sideRoutes, workItem } from '../../../test/workOrders';
 
@@ -81,6 +82,21 @@ test('a planner chooses a person, and work that is not required does not hold th
   expect(api.sent(ADD)).toEqual([expect.objectContaining({
     isRequired: false, assignment: { assigneeId: CAN.id, teamId: null, departmentId: null },
   })]);
+});
+
+test('work for another team is not opened while the time of its due date cannot be read', async () => {
+  const api = server({ 'GET /me': PLANNER, [`GET ${ORG}/work-orders/assignees`]: () => items([CAN]) });
+  const { user } = await openApp(PAGE, api);
+  const dialog = await openDialog(user, 'Open work for another team');
+  await user.type(dialog.getByRole('textbox', { name: /^Subject/ }), 'Paint the frame');
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Work type/ }), 'Cleaning');
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Person/ }), 'Can Demir');
+  await user.type(dialog.getByRole('textbox', { name: /^Diagnosis/ }), 'Rust');
+  await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'It spreads.');
+  await enterNoTime(user, dialog.getByRole('textbox', { name: /^Due/ }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectUnreadRefused();
+  expect(api.sent(ADD)).toEqual([]);
 });
 
 test('when the work takes no more work of others, the focus goes to the title', async () => {

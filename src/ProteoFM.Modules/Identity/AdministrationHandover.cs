@@ -37,7 +37,8 @@ public sealed class AdministrationHandover(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
-            var successor = await context.Memberships.SingleOrDefaultAsync(row => row.Id == id, token)
+            var successor = await context.Memberships.SingleOrDefaultAsync(
+                    row => row.Id == id && row.VendorId == null, token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             if (successor.Version != version)
             {

@@ -98,6 +98,22 @@ test('a draft is changed with its version, and a name that is taken is told', as
   expect(api.sent(change)).toEqual([{ name: 'Water', definition: WATER_RULE.definition, version: WATER_RULE.version }]);
 });
 
+test.each(['soon', '1.5'])('the days "%s" are not a whole number, so nothing is saved', async (days) => {
+  const change = `PUT ${RULE_LIST}/${WATER_RULE.id}`;
+  const rule = { ...WATER_RULE, definition: REPORT_RULE.definition };
+  const api = server({ [`GET ${RULE_LIST}/${WATER_RULE.id}`]: () => rule, [change]: () => rule });
+  const app = await openApp(RULE_PAGE, api);
+  await app.user.click(await screen.findByRole('button', { name: 'Change the draft' }));
+  const dialog = within(await screen.findByRole('dialog', { name: `Draft of ${WATER_RULE.name}` }));
+  const field = dialog.getByRole('textbox', { name: /^Days until it is due/ });
+  await app.user.clear(field);
+  await app.user.type(field, days);
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect(await dialog.findByText('Enter a number.')).toBeInTheDocument();
+  expect(field).toHaveValue(days);
+  expect(api.sent(change)).toEqual([]);
+});
+
 test('the page of a rule tells in words what the rule does', async () => {
   // A closed version stands in the page as well, with the same words.
   await openApp(RULE_PAGE, server({ [`GET ${RULE_LIST}/${WATER_RULE.id}/versions`]: () => [] }));

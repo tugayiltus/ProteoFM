@@ -11,6 +11,7 @@ import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
 import { AbsencesDialog } from './AbsencesDialog';
 import { PersonDialog } from './PersonDialog';
+import { QualificationsDialog } from './QualificationsDialog';
 import { useTypeOptions } from './useTypeOptions';
 import { useAllSkills, usePeopleOfSite, type PlannedSite, type WorkforcePerson } from './workforce';
 
@@ -27,7 +28,7 @@ export function PeopleTab({ site, address }: { site: PlannedSite & { timeZone: s
   const { data, error } = usePeopleOfSite(site.id, useDebounced(address.search), address.page);
   const { data: skills, error: skillsError } = useAllSkills();
   const { nameOf, error: typesError } = useTypeOptions();
-  const [open, setOpen] = useState<{ what: 'profile' | 'absences'; person: WorkforcePerson } | null>(null);
+  const [open, setOpen] = useState<{ what: 'profile' | 'absences' | 'qualifications'; person: WorkforcePerson } | null>(null);
   const close = () => setOpen(null);
   const skillNames = (ids: readonly string[]) => (skills ?? []).filter(({ id }) => ids.includes(id)).map(({ name }) => name).join(', ');
   // The list behind the dialog is read again after each absence, and the dialog shows what is true now.
@@ -74,6 +75,7 @@ export function PeopleTab({ site, address }: { site: PlannedSite & { timeZone: s
                   label={t('people.actionsFor', { name: person.name })}
                   items={[
                     { label: t('workforce.profile'), onClick: () => setOpen({ what: 'profile', person }) },
+                    { label: t('workforce.qualifications'), onClick: () => setOpen({ what: 'qualifications', person }) },
                     { label: t('workforce.absences'), onClick: () => setOpen({ what: 'absences', person }) },
                   ]}
                 />
@@ -83,6 +85,7 @@ export function PeopleTab({ site, address }: { site: PlannedSite & { timeZone: s
         />
       </ListFrame>
       {open?.what === 'profile' && <PersonDialog person={open.person} onClose={close} />}
+      {open?.what === 'qualifications' && <QualificationsDialog person={open.person} timeZone={site.timeZone} onClose={close} />}
       {open?.what === 'absences' && shown && <AbsencesDialog person={shown} timeZone={site.timeZone} onClose={close} />}
     </>
   );
