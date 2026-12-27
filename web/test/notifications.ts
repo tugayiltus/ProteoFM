@@ -1,5 +1,6 @@
 import type { components } from '../src/api/schema';
 import { WAITING_CLEANING } from './cleaning';
+import { WASTE_WATER } from './environment';
 import { LEAK } from './requests';
 import { MISSED_PATROL, OPEN_INCIDENT } from './security';
 import { PUMP_CHECK } from './workOrders';
@@ -59,6 +60,11 @@ export const NEW_INCIDENT: NotificationItem = {
 /** About a permit. It leads to its work and names neither the permit nor a person. */
 export const WAITING_PERMIT: NotificationItem = {
   id: id('f111'), kind: 'WorkPermitSubmitted', actorName: null, workOrderId: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title,
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
+/** A record is missing. It leads to the obligation and names no person. */
+export const MISSING_RECORD: NotificationItem = {
+  id: id('f112'), kind: 'EnvironmentBreached', actorName: null, workOrderId: null, number: null, environmentObligationId: WASTE_WATER.item.id, title: WASTE_WATER.item.name,
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
