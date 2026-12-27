@@ -2154,7 +2154,8 @@ internal static class RowLevelSecurity
 
     /// <summary>
     /// The worker reads the texts that it sends to a translation server, and writes only the outcome. The columns that say
-    /// which text a translation belongs to never change.
+    /// which text a translation belongs to never change. It reads the uses of a procedure, because one sensitive use keeps its
+    /// text inside.
     /// </summary>
     public const string Translations =
         """
@@ -2184,14 +2185,20 @@ internal static class RowLevelSecurity
         GRANT UPDATE (state, texts, code, version) ON org.translations TO proteofm_worker;
 
         GRANT SELECT (tenant_id, id, work_order_id, text) ON org.work_order_comments TO proteofm_worker;
-        GRANT SELECT (tenant_id, id, name, title, description, work_type_id) ON org.work_order_templates TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, name, title, description, work_type_id, procedure_id)
+            ON org.work_order_templates TO proteofm_worker;
         GRANT SELECT (title, description, definition) ON org.procedure_versions TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, work_type_id) ON org.procedures TO proteofm_worker;
+        GRANT SELECT (procedure_version_id, work_order_id) ON org.inspections TO proteofm_worker;
         """;
 
     public const string TranslationsDown =
         """
         REVOKE SELECT (tenant_id, id, work_order_id, text) ON org.work_order_comments FROM proteofm_worker;
-        REVOKE SELECT (tenant_id, id, name, title, description, work_type_id) ON org.work_order_templates FROM proteofm_worker;
+        REVOKE SELECT (tenant_id, id, name, title, description, work_type_id, procedure_id)
+            ON org.work_order_templates FROM proteofm_worker;
         REVOKE SELECT (title, description, definition) ON org.procedure_versions FROM proteofm_worker;
+        REVOKE SELECT (tenant_id, id, work_type_id) ON org.procedures FROM proteofm_worker;
+        REVOKE SELECT (procedure_version_id, work_order_id) ON org.inspections FROM proteofm_worker;
         """;
 }
