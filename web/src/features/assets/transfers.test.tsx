@@ -33,7 +33,7 @@ test('a move is asked for with what stays behind said first', async () => {
   await press(app, 'Ask for a move');
   const dialog = await dialogOf('Ask for a move');
   expect(dialog.getByText(`What stays at ${SITE.name}`)).toBeVisible();
-  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^New site/ }), OTHER_SITE.name);
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^New site/ }), OTHER_SITE.name);
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'A stronger pump');
   await app.user.click(dialog.getByRole('button', { name: 'Ask for a move' }));
   await closed();

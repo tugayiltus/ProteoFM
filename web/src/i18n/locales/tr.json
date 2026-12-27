@@ -146,6 +146,8 @@
     "import_vendor_missing": "Bu tesiste bu koda sahip etkin bir tedarikçi yok.",
     "import_part_missing": "Bu numaraya sahip etkin bir parça yok.",
     "import_wrong_number": "Sayıyı rakamlarla ve noktayla yazın, örneğin 12.50.",
+    "purchase_more_than_ordered": "Bu, siparişte hâlâ beklenenden fazla.",
+    "purchase_more_than_received": "Bu, bu teslimattan kalandan fazla.",
     "translation_changed_terms": "Burada bir kod, ad, birim veya sayı eksik ya da değişmiş. Özgün metindeki gibi yazın.",
     "work_permit_not_confirmed": "Önce her ön koşulu onaylayın.",
     "work_permit_period_long": "Bu süre, türün izin verdiğinden uzun.",

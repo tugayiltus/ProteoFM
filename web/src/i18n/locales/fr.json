@@ -146,6 +146,8 @@
     "import_vendor_missing": "Aucun prestataire actif avec ce code sur ce site.",
     "import_part_missing": "Aucune pièce active avec ce numéro.",
     "import_wrong_number": "Écrivez le nombre avec des chiffres et un point, par exemple 12.50.",
+    "purchase_more_than_ordered": "C’est plus que ce que la commande attend encore.",
+    "purchase_more_than_received": "C’est plus que ce qui reste de cette réception.",
     "translation_changed_terms": "Un code, un nom, une unité ou un nombre manque ici ou a changé. Écrivez-le exactement comme dans l’original.",
     "work_permit_not_confirmed": "Confirmez d’abord toutes les conditions préalables.",
     "work_permit_period_long": "Cette période dépasse la durée autorisée par le type.",
