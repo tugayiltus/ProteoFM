@@ -2,7 +2,7 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Why somebody is told about a piece of work, a file, a finding, a round of cleaning or a control.</summary>
+/// <summary>Why somebody is told about a piece of work, a file, a finding, a round of cleaning, a control or a message.</summary>
 public enum NotificationKind
 {
     Assigned,
@@ -63,6 +63,12 @@ public enum NotificationKind
 
     /// <summary>A certificate of an asset ends soon.</summary>
     CertificateEnding,
+
+    /// <summary>Somebody has written in a conversation of this person.</summary>
+    MessageReceived,
+
+    /// <summary>A message names this person.</summary>
+    MessageMentioned,
 }
 
 /// <summary>
@@ -77,7 +83,7 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    /// <summary>Null exactly when the notification is about a file, a finding, a round of cleaning, a control or a certificate.</summary>
+    /// <summary>Null exactly when the notification is about a file, a finding, a round of cleaning, a control, a certificate or a message.</summary>
     public required Guid? WorkOrderId { get; init; }
 
     /// <summary>The refused file. Its record can be gone.</summary>
@@ -91,6 +97,9 @@ public sealed class Notification : ITenantOwned
 
     /// <summary>The round of cleaning.</summary>
     public Guid? RoundId { get; init; }
+
+    /// <summary>The conversation of the message. The message itself is not named.</summary>
+    public Guid? ConversationId { get; init; }
 
     public required NotificationKind Kind { get; init; }
 

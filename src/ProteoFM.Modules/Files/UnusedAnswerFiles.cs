@@ -4,14 +4,14 @@ using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Files;
 
-/// <summary>Files that were sent for the form of a request, while the request itself was not sent.</summary>
+/// <summary>Files that were sent for the form of a request or for a message, while that itself was not sent.</summary>
 internal static class UnusedAnswerFiles
 {
-    /// <summary>How long a file for an answer waits for its request.</summary>
+    /// <summary>How long a file waits for its request or its message.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromDays(1);
 
     /// <summary>
-    /// Deletes the records that are still unused at this moment. A file that a request takes at the same time stays, and
+    /// Deletes the records that are still unused at this moment. A file that a request or a message takes at the same time stays, and
     /// so does its content. The caller saves the events.
     /// </summary>
     /// <returns>The number of deleted records.</returns>
@@ -26,7 +26,8 @@ internal static class UnusedAnswerFiles
         var removed = await context.Files.FromSql(
             $"""
             DELETE FROM org.files
-            WHERE tenant_id = platform.current_tenant_id() AND id = ANY({ids}) AND purpose = {nameof(FilePurpose.Answer)}
+            WHERE tenant_id = platform.current_tenant_id() AND id = ANY({ids})
+                AND purpose IN ({nameof(FilePurpose.Answer)}, {nameof(FilePurpose.MessageDraft)})
             RETURNING *
             """).IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken);
         removed.ForEach(events.PublishRemoval);

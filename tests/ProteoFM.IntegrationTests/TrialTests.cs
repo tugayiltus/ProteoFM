@@ -133,10 +133,12 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     private static readonly string[] OpenSteps =
     [
         "ApprovePersonalDataRequest", "DeactivateMember", "DeleteFile", "DisableAuthProvider", "EndAuthProviderSessions",
-        "HandOverAdministration", "MarkAllNotificationsRead", "MarkNotificationRead", "RejectJoinRequest",
+        "HandOverAdministration", "MarkAllNotificationsRead", "MarkConversationRead", "MarkNotificationRead",
+        "MuteConversation", "RejectJoinRequest",
         "RejectLinkRequest", "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity",
         "RemoveSamples", "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "SetMemberRoles", "StartTrial",
-        "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateNotificationPreferences",
+        "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateMailPreferences", "UpdateMessagePreference",
+        "UpdateNotificationPreferences",
     ];
 
     protected override IReadOnlyDictionary<string, string?> Settings =>

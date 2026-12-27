@@ -14,10 +14,10 @@ public sealed record NotificationTarget(Guid UserId, NotificationKind Kind);
 internal sealed record NotificationRequest(
     int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
     Guid? FileId = null, Guid? FindingId = null, Guid? ControlPlanId = null,
-    Guid? CertificateId = null, Guid? RoundId = null);
+    Guid? CertificateId = null, Guid? RoundId = null, Guid? ConversationId = null);
 
 /// <summary>
-/// The way to tell people about work, findings and their files, for the API and the worker. Rights and preferences are checked when the event is
+/// The way to tell people about work, findings, messages and files, for the API and the worker. Rights and preferences are checked when the event is
 /// delivered, so a caller names everybody whom it concerns.
 /// </summary>
 public sealed class Notifier(ProteoDbContext context, EventRecorder events)
@@ -55,6 +55,12 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
         Guid roundId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
         Request(new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], RoundId: roundId));
+
+    /// <summary>The same for a message. Only the conversation is named, and nothing of the text.</summary>
+    internal void NotifyAboutMessage(
+        Guid conversationId, string eventKey, Guid actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], ConversationId: conversationId));
 
     /// <summary>The same for a control plan. The worker reminds, so nobody has caused it.</summary>
     internal void NotifyAboutControl(Guid controlPlanId, string eventKey, IEnumerable<NotificationTarget> targets) =>

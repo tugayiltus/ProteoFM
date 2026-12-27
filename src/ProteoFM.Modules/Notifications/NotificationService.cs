@@ -4,6 +4,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
+using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -17,15 +18,16 @@ namespace ProteoFM.Modules.Notifications;
 /// Who caused it. Null for the system, for somebody who is not a member any more, and for a decision about a request.
 /// </param>
 /// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
-/// <param name="Title">The title of the work, the finding, the control or the certificate, the name of the zone of a round, or the name of a refused file as long as its record exists.</param>
+/// <param name="Title">The title of the work, the finding, the control or the certificate, the name of the zone of a round or of the department of a conversation, or the name of a refused file as long as its record exists.</param>
 /// <param name="FindingId">The finding, when the notification is about one that the person may see.</param>
 /// <param name="ControlPlanId">The same for a control plan.</param>
 /// <param name="CertificateId">The same for a certificate.</param>
+/// <param name="ConversationId">The conversation, as long as the person takes part in it. Nothing of a message is told.</param>
 /// <param name="CleaningRoundId">The round of cleaning, when the notification is about one that the person may see.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
     DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ControlPlanId = null,
-    Guid? CertificateId = null, Guid? CleaningRoundId = null);
+    Guid? CertificateId = null, Guid? CleaningRoundId = null, Guid? ConversationId = null);
 
 public sealed record UnreadCount(int Count);
 
@@ -109,6 +111,64 @@ public sealed class NotificationService(
         }, cancellationToken);
     }
 
+    public Task<MailPreferences> ReadMailPreferencesAsync(ActiveSession active, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return organization.ExecuteForMemberAsync(
+            active, (_, token) => access.MailPreferencesOfAsync(active.UserId, token), cancellationToken);
+    }
+
+    /// <summary>Saves which kinds come by mail. The history in the application stays as it is.</summary>
+    public Task<MailPreferences> UpdateMailPreferencesAsync(
+        ActiveSession active, MailPreferences preferences, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(preferences);
+        return organization.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            await context.Database.ExecuteSqlAsync(
+                $"""
+                INSERT INTO org.notification_preferences
+                    (tenant_id, user_id, comments, mentions, overdue, status, email,
+                    email_comments, email_mentions, email_overdue, email_status, email_messages)
+                VALUES ({active.TenantId}, {active.UserId}, true, true, true, true, true, {preferences.Comments},
+                    {preferences.Mentions}, {preferences.Overdue}, {preferences.Status}, {preferences.Messages})
+                ON CONFLICT (tenant_id, user_id) DO UPDATE SET email_comments = excluded.email_comments,
+                    email_mentions = excluded.email_mentions, email_overdue = excluded.email_overdue,
+                    email_status = excluded.email_status, email_messages = excluded.email_messages
+                """, token);
+            return preferences;
+        }, cancellationToken);
+    }
+
+    public Task<MessagePreference> ReadMessagePreferenceAsync(ActiveSession active, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return organization.ExecuteForMemberAsync(
+            active, async (_, token) => new MessagePreference(await context.NotificationPreferences
+                .Where(row => row.UserId == active.UserId).Select(row => row.Messages).SingleOrDefaultAsync(token)),
+            cancellationToken);
+    }
+
+    /// <summary>Saves which messages make a notification.</summary>
+    public Task<MessagePreference> UpdateMessagePreferenceAsync(
+        ActiveSession active, MessagePreference preference, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(preference);
+        return organization.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            await context.Database.ExecuteSqlAsync(
+                $"""
+                INSERT INTO org.notification_preferences
+                    (tenant_id, user_id, comments, mentions, overdue, status, email, messages)
+                VALUES ({active.TenantId}, {active.UserId}, true, true, true, true, true, {preference.Messages.ToString()})
+                ON CONFLICT (tenant_id, user_id) DO UPDATE SET messages = excluded.messages
+                """, token);
+            return preference;
+        }, cancellationToken);
+    }
+
     private IQueryable<Notification> Of(ActiveSession active) =>
         context.Notifications.Where(row => row.UserId == active.UserId);
 
@@ -159,6 +219,15 @@ public sealed class NotificationService(
                     context.Locations, cleaning => cleaning.ZoneId, place => place.Id,
                     (cleaning, place) => new { cleaning.RoundId, place.Name })
                 .ToDictionaryAsync(row => row.RoundId, row => row.Name, cancellationToken);
+        var conversationIds = rows.Select(row => row.ConversationId).ToList();
+        var conversations = await context.ConversationsOf(userId).Where(row => conversationIds.Contains(row.Id))
+            .Select(row => new
+            {
+                row.Id,
+                Department = context.Departments.Where(department => department.Id == row.DepartmentId)
+                    .Select(department => department.Name).SingleOrDefault(),
+            })
+            .ToDictionaryAsync(row => row.Id, row => row.Department, cancellationToken);
         var actorIds = rows.Select(row => row.ActorId).ToList();
         var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
@@ -174,18 +243,22 @@ public sealed class NotificationService(
                 var roundId = row.RoundId is { } one && zones.ContainsKey(one) ? row.RoundId : null;
                 var controlPlanId = row.ControlPlanId is { } plan && controls.ContainsKey(plan) ? row.ControlPlanId : null;
                 var certificateId = row.CertificateId is { } paper && certificates.ContainsKey(paper) ? row.CertificateId : null;
+                var conversationId = row.ConversationId is { } spoken && conversations.ContainsKey(spoken)
+                    ? row.ConversationId : null;
                 var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
                     : findingId is { } known ? found[known]
                     : controlPlanId is { } control ? controls[control]
                     : certificateId is { } certificate ? certificates[certificate]
+                    : conversationId is { } talk ? conversations[talk]
                     : roundId is { } seen ? zones[seen] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
-                var actor = (subject is not null || findingId is not null || roundId is not null) && !isForRequester && row.ActorId is { } actorId
+                var isShown = subject is not null || findingId is not null || roundId is not null || conversationId is not null;
+                var actor = isShown && !isForRequester && row.ActorId is { } actorId
                     ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
-                    findingId, controlPlanId, certificateId, roundId);
+                    findingId, controlPlanId, certificateId, roundId, conversationId);
             }),
         ];
     }

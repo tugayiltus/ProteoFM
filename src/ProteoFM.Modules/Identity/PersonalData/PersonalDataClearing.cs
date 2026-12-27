@@ -5,6 +5,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
+using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -133,6 +134,14 @@ public sealed class PersonalDataClearing(
         {
             own.Details = null;
         }
+
+        // What was written stays with the conversation, like a comment with its work. What only describes the person goes.
+        await context.ConversationReceipts.Where(row => row.UserId == member.UserId).ExecuteDeleteAsync(cancellationToken);
+        await context.Presences.Where(row => row.UserId == member.UserId).ExecuteDeleteAsync(cancellationToken);
+        await context.RemoveUnusedAnswersAsync(
+            events,
+            await context.UnsentMessageFilesOf(member.UserId).Select(row => row.Id).ToArrayAsync(cancellationToken),
+            cancellationToken);
 
         // Photos that wait for a request nobody will send any more. Those of a sent request stay with it.
         await context.RemoveUnusedAnswersAsync(

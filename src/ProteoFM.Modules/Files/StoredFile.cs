@@ -25,6 +25,15 @@ public enum FilePurpose
 
     /// <summary>The paper of a certificate. Which version has it stands in <see cref="Controls.CertificateVersion"/>.</summary>
     Certificate,
+
+    /// <summary>
+    /// For a message that is not written yet. Only the person who sent it can use it. With the message it becomes one of
+    /// <see cref="Message"/>.
+    /// </summary>
+    MessageDraft,
+
+    /// <summary>Belongs to a message. Whoever takes part in the conversation at this moment sees it.</summary>
+    Message,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>
@@ -68,6 +77,9 @@ public sealed class StoredFile : ITenantOwned
 
     /// <summary>The facility that has the file itself, when it belongs to no location inside.</summary>
     public Guid? OwnerFacilityId { get; init; }
+
+    /// <summary>Set exactly when the purpose is a message.</summary>
+    public Guid? MessageId { get; init; }
 
     public required string Name { get; init; }
 
