@@ -94,9 +94,8 @@ public sealed class ScheduleReader(
                 row => row.DepartmentId == departmentId && row.MembershipId == member.Id));
         }
 
-        var rows = workforce.Named(members, filter.Search);
-        var people = await rows.OrderByText(row => row.Name, active.Language).ThenBy(row => row.Id)
-            .Skip(page.Offset).Take(page.Size).ToListAsync(cancellationToken);
+        var rows = workforce.Named(members, filter.Search, active.Language);
+        var people = await rows.Skip(page.Offset).Take(page.Size).ToListAsync(cancellationToken);
         var zone = await times.ZoneOfAsync(filter.FacilityId, cancellationToken);
         var now = clock.GetUtcNow();
         var from = filter.From ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);

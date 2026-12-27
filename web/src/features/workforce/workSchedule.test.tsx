@@ -144,7 +144,7 @@ test('the keyboard moves work to another person and date and shows the load befo
   expect(dialog.getByText('Before: 60 of 480 min')).toBeInTheDocument();
   expect(dialog.getByText('After: 105 of 480 min')).toBeInTheDocument();
   expect(dialog.getByText('The state of the work stays as it is.')).toBeInTheDocument();
-  const people = dialog.getByRole('combobox', { name: /^Person/ });
+  const people = dialog.getByRole('button', { name: /^Person/ });
   await app.user.click(people);
   await app.user.click(await listOf(people).findByRole('option', { name: ECE.name, hidden: true }));
   await waitFor(() => expect(server.sent(`POST ${BOOKINGS}/preview`).at(-1)).toMatchObject({ membershipId: ECE.id }));

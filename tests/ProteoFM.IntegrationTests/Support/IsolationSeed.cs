@@ -411,24 +411,6 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), id, 1, '{}', '{}', '{}', {{Person}}, now(), now() FROM org.inspections WHERE tenant_id = $1
         """,
 
-        // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
-        // statements above find the facility by being the only one.
-        """
-        WITH site AS (
-            INSERT INTO org.facilities (tenant_id, id, code, name, time_zone, created_at, version)
-            VALUES ($1, gen_random_uuid(), 'LINKED', 'Linked', 'UTC', now(), 1) RETURNING id),
-        work AS (
-            INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id, work_type_id,
-                priority, title, description, created_by, created_at, version)
-            SELECT $1, gen_random_uuid(), 2025, number, false, 'Open', site.id, type.id, 'Low', 'T', 'D',
-                gen_random_uuid(), now(), 1
-            FROM site, org.work_types type, generate_series(1, 2) number
-            WHERE type.tenant_id = $1 AND type.key = 'inspection' RETURNING id, facility_id, sequence)
-        INSERT INTO org.work_order_dependencies (tenant_id, work_order_id, main_work_order_id, facility_id, is_required,
-            diagnosis, reason, created_by, created_at)
-        SELECT $1, dependent.id, main.id, main.facility_id, true, 'D', 'R', gen_random_uuid(), now()
-        FROM work main JOIN work dependent ON main.sequence = 1 AND dependent.sequence = 2
-        """,
         $"""
         WITH shift AS (
             INSERT INTO org.shifts (tenant_id, id, facility_id, name, start_minute, end_minute, weekdays, is_active,
@@ -475,6 +457,24 @@ internal static class IsolationSeed
             SELECT $1, id, 'Arrive', 52.5, 13.4, now() FROM visit)
         INSERT INTO org.assignment_checks (tenant_id, work_order_id, code, checked_at)
         SELECT $1, id, 'schedule.no_time', now() FROM work
+        """,
+        // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
+        // statements above find the facility by being the only one.
+        """
+        WITH site AS (
+            INSERT INTO org.facilities (tenant_id, id, code, name, time_zone, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'LINKED', 'Linked', 'UTC', now(), 1) RETURNING id),
+        work AS (
+            INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id, work_type_id,
+                priority, title, description, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), 2025, number, false, 'Open', site.id, type.id, 'Low', 'T', 'D',
+                gen_random_uuid(), now(), 1
+            FROM site, org.work_types type, generate_series(1, 2) number
+            WHERE type.tenant_id = $1 AND type.key = 'inspection' RETURNING id, facility_id, sequence)
+        INSERT INTO org.work_order_dependencies (tenant_id, work_order_id, main_work_order_id, facility_id, is_required,
+            diagnosis, reason, created_by, created_at)
+        SELECT $1, dependent.id, main.id, main.facility_id, true, 'D', 'R', gen_random_uuid(), now()
+        FROM work main JOIN work dependent ON main.sequence = 1 AND dependent.sequence = 2
         """,
     ];
 }
