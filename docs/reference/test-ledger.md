@@ -617,7 +617,8 @@ has no record yet (ADR-0051).
 
 ## G10, translation of content
 
-`Written` means that the tests are written and wait for their first green run. The pages come later.
+`Written` means that the tests are written and wait for their first green run. Messages (S5) and work permits (G7)
+are not translated yet.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -632,8 +633,11 @@ has no record yet (ADR-0051).
 | Clearing a person and removing samples also remove the translations | `PersonalDataTests.ClearingRemovesTheTranslationsOfWhatThePersonWrote`, `PersonalDataTests.ClearingRemovesTheTranslationsOfAnEarlierRound`, `TranslationSafetyTests.RemovedSamplesLeaveNoTranslation` | Written |
 | After a trial that leaves people reading only, stored translations are read and no text is sent | `TranslationTrialTests` | Written |
 | A person approves or corrects a translation beside its original, and a changed number is refused at its field | `reviewTranslations.test.tsx` | Written |
-| Requests, work, reports and comments show the translation with its label and the original, and hide it after an error or a change | `translatedText.test.tsx` | Written |
-| Open: templates and procedures in the language of the reader, translations of messages (S5) and of work permits (G7) | None yet | Planned |
+| Requests, work, reports and comments show the translation with its label and the original, and hide it after an error, a lost connection or a change | `translatedText.test.tsx` | Written |
+| A refused retry says why, and a review keeps the typed text through a lost connection | `translatedText.test.tsx`, `reviewTranslations.test.tsx` | Written |
+| The list of templates shows their names in the language of the reader | `templates.test.tsx` | Written |
+| The questions of a published procedure are shown in translation only after an approval, and the page says so | `translatedProcedure.test.tsx` | Written |
+| Open: procedures in the phone preview and in an inspection, translations of messages (S5) and of work permits (G7) | None yet | Planned |
 | What is deleted or changed during the call is not stored | `TranslationTests.WhatChangesDuringTheCallIsNotStored`, `TranslationTests.ADeletedTranslationIsNotSent` | Written |
 | One sensitive use keeps an instruction or a template inside | `TranslationSafetyTests.AnInstructionOfASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnInstructionThatBecomesSensitiveWhileItWaitsIsNotSent`, `TranslationSafetyTests.EachUseForAnIncidentKeepsTheInstruction`, `TranslationSafetyTests.ALastControlIsAsSensitiveAsTheWorkThatAsksForIt`, `TranslationSafetyTests.ATemplateOfSensitiveWorkIsSentOnlyWithThePermission` | Written |
 
