@@ -170,6 +170,10 @@ public sealed class OperationsDayTests(DatabaseFixture database, StorageFixture 
         Assert.False(await ConformsAsync(inspection));
 
         await AssignFindingAsync(finding, "Critical");
+
+        // Nobody hears of a finding once its correction was handed over, so the message goes out now.
+        await DeliverAsync();
+        await AssertToldAsync(mechanic, "FindingAssigned", "findingId", finding);
         await GiveAsync(work, mechanic);
         Assert.Equal((HttpStatusCode.Conflict, "finding.order_open"), (await TryCorrectAsync(finding)).Refusal);
         await DoAsync(mechanic, work, "New seal.");
@@ -180,7 +184,6 @@ public sealed class OperationsDayTests(DatabaseFixture database, StorageFixture 
 
         Assert.True(await ConformsAsync(inspection));
         await DeliverAsync();
-        await AssertToldAsync(mechanic, "FindingAssigned", "findingId", finding);
         await AssertToldAsync(planner, "Submitted", "workOrderId", work);
         await AssertActivityAsync(work, mechanic);
         Assert.Equal((0, 0, 0, 3), await CountsAsync());
