@@ -2081,4 +2081,30 @@ internal static class RowLevelSecurity
         REVOKE UPDATE (team_id, department_id) ON org.work_orders FROM proteofm_worker;
         REVOKE SELECT, UPDATE (ended_at, minutes) ON org.time_entries FROM proteofm_worker;
         """;
+
+    /// <summary>The words can change because the clearing of personal data takes them out. Nobody deletes a request.</summary>
+    public const string SupportRequests =
+        """
+        ALTER TABLE org.work_support_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_support_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_support_requests USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (attempted, need, state, decided_at, decided_by, decision_note, to_membership_id)
+            ON org.work_support_requests TO proteofm_api;
+        """;
+
+    /// <summary>A request holds what somebody wrote, so the way back stops while there is one.</summary>
+    public const string SupportRequestsDown =
+        """
+        ALTER TABLE org.work_support_requests NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.work_support_requests) THEN
+                RAISE EXCEPTION 'There are requests for support. The version before cannot keep them.';
+            END IF;
+        END $$;
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE kind IN ('SupportRequested', 'SupportDecided');
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        """;
 }
