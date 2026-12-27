@@ -673,14 +673,18 @@ The amounts wait for S3 and S4. Until then the page of a vendor says that no spe
 | S2-E: nobody writes under a contract that is over | `VendorClosingTests.AContractWhoseLastDayIsOverCloses`, `VendorClosingTests.AContractThatIsEndedCloses`, `vendors.spec.ts` | Written, not run yet |
 | S2-E: a vendor cannot change its own rating | `VendorRecordTests.OnlyTheOrganizationRatesAFinishedJobOnce`, `VendorRecordTests.TheDatabaseLetsNobodyChangeARating`, `vendorPortal.test.tsx` | Written, not run yet |
 | E11-T: only the amount of an allowed site shows | `VendorRecordTests.TheAmountOfASiteIsAskedOnlyForThoseWhoMaySeeIt`, with a stand-in for the amounts of S3 and S4, `vendors.test.tsx` | Written, not run yet |
-| E11-T: a document that ends gives a notice apart from the contract | `VendorNoticeTests.ADocumentAndAContractRemindApartFromEachOther`, `vendors.test.tsx` | Written, not run yet |
-| U21: targets of the contract | `VendorRecordTests.TheOverviewCountsJobsAndTargetsOfTheOwnSites`, `vendors.test.tsx` | Written, not run yet |
+| E11-T: a document that ends gives a notice apart from the contract | `VendorNoticeTests.ADocumentAndAContractRemindApartFromEachOther`, `vendors.test.tsx`, `vendorRecords.test.tsx` | Written, not run yet |
+| U21: targets of the contract | `VendorRecordTests.TheOverviewCountsJobsAndTargetsOfTheOwnSites`, `vendors.test.tsx`, `vendorRecords.test.tsx` | Written, not run yet |
 | U23: a rating belongs to a finished job | `VendorRecordTests.OnlyTheOrganizationRatesAFinishedJobOnce`, `VendorRecordTests.ACancelledJobIsNeverRated`, `workVendor.test.tsx` | Written, not run yet |
 | U24: portal for people from outside | `VendorPortalTests.TheVendorTakesAJobThroughAllSteps`, `VendorPortalTests.EvidenceWaitsForTheScanner`, `vendorPortal.test.tsx`, `vendors.spec.ts` | Written, not run yet |
 | An ended access or a removed person is out at once | `VendorClosingTests.AnAccessThatIsEndedCloses`, `VendorClosingTests.AnAccessClosesAtItsTime`, `VendorClosingTests.ARemovedMemberIsOut`, `vendorPortal.test.tsx` | Written, not run yet |
 | Hidden sensitive work never goes to a vendor | `VendorPortalTests.HiddenWorkIsNeverGivenAway`, `VendorClosingTests.WorkThatBecomesSensitiveCloses` | Written, not run yet |
 | M10: the internal note stays out of the portal, and the organization records a service itself | `VendorRecordTests.ANoteOfTheOrganizationStaysOutOfThePortal`, `VendorRecordTests.AJobWithoutThePortalIsRecordedAndCompletedByTheOrganization`, `workVendor.test.tsx` | Written, not run yet |
-| Personal data of vendors can be cleared | `VendorRecordTests.TheContactOfAVendorCanBeCleared`, `VendorRecordTests.APersonOfAVendorIsClearedEverywhere` | Written, not run yet |
+| Personal data of vendors can be cleared | `VendorRecordTests.TheContactOfAVendorCanBeCleared`, `VendorRecordTests.APersonOfAVendorIsClearedEverywhere`, `vendors.test.tsx` | Written, not run yet |
+| Contracts are added, changed and ended early | `vendorRecords.test.tsx`, `vendors.test.tsx` | Written, not run yet |
+| Documents are added, renewed and withdrawn, and their file is sent, refused or sent again | `vendorRecords.test.tsx` | Written, not run yet |
+| A person is invited for chosen jobs and a limited time, and the access is changed, sent again and ended | `vendors.test.tsx`, `vendorRecords.test.tsx` | Written, not run yet |
+| The role of the purchaser can be given and tried in the preview of a service | `members.test.tsx`, `requestCatalog.test.tsx` | Written, not run yet |
 
 ## Planned cards
 
