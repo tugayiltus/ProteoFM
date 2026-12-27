@@ -10,27 +10,29 @@ import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useDebounced } from '../../shell/useDebounced';
 import { AnswerField, type Entry } from './AnswerField';
+import { SectionName } from './SectionName';
 import { StepContents } from './StepContents';
 import { stepsOf, withAnswer, type Answers } from './answers';
 import { hasContents, type Definition } from './definition';
 import type { FileItem } from './procedureFiles';
 import { useEvaluation, type Tried } from './procedures';
+import type { ReadPart, ReadText } from './readPart';
 
 /** The width of a common phone, in pixels. */
 const PHONE_WIDTH = 390;
 
 interface Props {
   tried: Tried;
-  title: string;
+  title: ReadText;
   definition: Definition;
   files: FileItem[];
-  /** The language of the texts of the form when it is not the one of the interface. */
-  language?: string;
+  /** The texts of the form as the person reads them. */
+  read: ReadPart;
   onRestart: () => void;
 }
 
 /** The form in one narrow column, as somebody fills it in on site. The server evaluates every answer, and nothing is stored. */
-export function PhoneForm({ tried, title, definition, files, language, onRestart }: Props) {
+export function PhoneForm({ tried, title, definition, files, read, onRestart }: Props) {
   const { t } = useTranslation();
   const [answers, setAnswers] = useState<Answers>({});
   const [entries, setEntries] = useState<Readonly<Record<string, Entry>>>({});
@@ -41,7 +43,7 @@ export function PhoneForm({ tried, title, definition, files, language, onRestart
   return (
     <Card maxWidth={PHONE_WIDTH} width="100%">
       <VStack gap={5}>
-        <Heading level={3} accessibilityLevel={2}><span lang={language}>{title}</span></Heading>
+        <Heading level={3} accessibilityLevel={2}><span lang={title.lang}>{title.text}</span></Heading>
         <ProblemBanner error={error} />
         {!data && !error && <Spinner label={t('common.loading')} />}
         {stepsOf(definition.sections, states).map(({ phase, sections }) => (
@@ -49,7 +51,7 @@ export function PhoneForm({ tried, title, definition, files, language, onRestart
             <Heading level={4} accessibilityLevel={3}>{t(`procedures.phase.${phase}`)}</Heading>
             {sections.map(({ section, fields }) => (
               <VStack key={section.id} gap={4}>
-                <Text type="label"><span lang={language}>{[section.number, section.code, section.title].filter(Boolean).join(' ')}</span></Text>
+                <Text type="label"><SectionName section={section} read={read} /></Text>
                 {fields.map((field) => {
                   const state = states.get(field.id);
                   return state && (
@@ -60,11 +62,11 @@ export function PhoneForm({ tried, title, definition, files, language, onRestart
                         answer={answers[field.id]}
                         isChecked={isChecked}
                         entry={entries[field.id] ?? {}}
-                        language={language}
+                        read={read}
                         onEntry={(entry) => setEntries((current) => ({ ...current, [field.id]: entry }))}
                         onAnswer={(answer) => setAnswers((current) => withAnswer(current, field.id, answer))}
                       />
-                      {hasContents(field) && <StepContents field={field} files={files} />}
+                      {hasContents(field) && <StepContents field={field} files={files} read={read} />}
                     </VStack>
                   );
                 })}

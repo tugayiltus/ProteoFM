@@ -119,6 +119,24 @@ public sealed class IncidentNoticeTests(DatabaseFixture database, MailFixture ma
         Assert.Equal(Reported, KindOf(Assert.Single(await NoticesAsync(Admin))));
     }
 
+    /// <summary>An own role opens the incidents like the role of the guard, so its holder hears of them like a guard.</summary>
+    [Fact]
+    public async Task AnOwnRoleForIncidentsIsToldAtItsLevel()
+    {
+        var desk = await SignInAsync("desk", Role.Requester);
+        await GiveOwnRoleAsync(desk, "Desk", "HandleIncidents", "ManageWorkOrders");
+        await RecordAsync(severity: "Critical");
+        await SweepAsync();
+        Assert.Equal([Reported], (await NoticesAsync(desk.Client)).Select(KindOf));
+        Assert.Empty(await NoticesAsync(Admin));
+
+        Api.Clock.Advance(TimeSpan.FromMinutes(5));
+        await SweepAsync();
+
+        Assert.Equal([Reported, Unanswered], (await NoticesAsync(desk.Client)).Select(KindOf).Order());
+        Assert.Empty(await NoticesAsync(Admin));
+    }
+
     private static string? KindOf(JsonElement notice) => TextOf(notice, "kind");
 
     private static async Task<IReadOnlyList<JsonElement>> NoticesAsync(OrganizationClient person) =>

@@ -1,10 +1,9 @@
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
+import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import type { Form } from '../../shell/useForm';
-import { isClockTime } from '../../shell/zonedTime';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { useOrgId, type Entry } from '../assets/assets';
 import type { MeterFields } from './useMeterFields';
@@ -34,11 +33,11 @@ export function NumberField({ name, label, description, field, fields, units, is
 export function TimeField({ name, label, description, field, fields }: Props) {
   const { value, htmlName: _name, onChange, ...status } = field;
   return (
-    <DateTimeInput
+    <DateAndTimeInput
       label={label}
       {...(description && { description })}
-      value={isClockTime(value) ? value : undefined}
-      onChange={(next) => onChange(next ?? '')}
+      value={value}
+      onChange={onChange}
       onEntryErrorChange={fields.watch(name)}
       {...status}
     />

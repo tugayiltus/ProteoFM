@@ -1,7 +1,7 @@
 import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList';
-import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { VStack } from '@astryxdesign/core/Stack';
 import { useTranslation } from 'react-i18next';
+import { EditorNumberInput } from '../../shell/EditorNumberInput';
 import { MAX_FILE_SIZE } from '../files/files';
 import { FILE_TYPES, type FieldOf } from './definition';
 
@@ -22,7 +22,7 @@ export function FileRules({ field, onChange }: { field: FileField; onChange: (fi
       <CheckboxList label={t('procedures.fileTypes')} value={field.contentTypes} onChange={(contentTypes) => onChange({ ...field, contentTypes })}>
         {types.map((type) => <CheckboxListItem key={type} value={type} label={nameOf(type)} />)}
       </CheckboxList>
-      <NumberInput
+      <EditorNumberInput
         label={t('procedures.largestFile')}
         value={field.largestBytes / MEGABYTE}
         min={1}

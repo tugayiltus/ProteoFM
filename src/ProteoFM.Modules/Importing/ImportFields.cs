@@ -23,6 +23,23 @@ public static class ImportFields
     public const string WarrantyStartsOn = "warrantyStartsOn";
     public const string WarrantyEndsOn = "warrantyEndsOn";
 
+    /// <summary>The code of a vendor in the bookkeeping of the organization.</summary>
+    public const string VendorExternalCode = "vendorExternalCode";
+
+    /// <summary>What the vendor calls the product.</summary>
+    public const string VendorCode = "vendorCode";
+
+    public const string Sku = "sku";
+    public const string PackSize = "packSize";
+    public const string PackPrice = "packPrice";
+    public const string Currency = "currency";
+    public const string DiscountPercent = "discountPercent";
+    public const string TaxPercent = "taxPercent";
+    public const string Carriage = "carriage";
+    public const string ValidFrom = "validFrom";
+    public const string ValidUntil = "validUntil";
+    public const string DeliveryDays = "deliveryDays";
+
     /// <summary>Stands before the key of an attribute of the category.</summary>
     public const string AttributePrefix = "attribute.";
 
@@ -34,11 +51,17 @@ public static class ImportFields
         WarrantyEndsOn,
     ];
 
+    private static readonly string[] NeededForOffers =
+        [VendorExternalCode, VendorCode, Sku, PackSize, PackPrice, Currency, TaxPercent, ValidFrom, ValidUntil];
+
+    private static readonly string[] Offers = [.. NeededForOffers, DiscountPercent, Carriage, DeliveryDays];
+
     public static IReadOnlyList<string> Of(ImportKind kind) => kind switch
     {
         ImportKind.People => People,
         ImportKind.Locations => Locations,
         ImportKind.Assets => Assets,
+        ImportKind.Offers => Offers,
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
@@ -48,11 +71,17 @@ public static class ImportFields
         ImportKind.People => [Email, Role],
         ImportKind.Locations => [Code, Name, Type],
         ImportKind.Assets => [Code, Name, LocationCode, CategoryCode, Criticality],
+        ImportKind.Offers => NeededForOffers,
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
     /// <summary>The field that tells whether a record exists already.</summary>
-    public static string KeyOf(ImportKind kind) => kind == ImportKind.People ? Email : Code;
+    public static string KeyOf(ImportKind kind) => kind switch
+    {
+        ImportKind.People => Email,
+        ImportKind.Offers => VendorCode,
+        _ => Code,
+    };
 
     /// <summary>The proper spelling of a field, or null when there is none with this name.</summary>
     public static string? Find(ImportKind kind, string name)

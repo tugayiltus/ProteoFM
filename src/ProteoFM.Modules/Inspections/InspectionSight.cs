@@ -10,7 +10,7 @@ namespace ProteoFM.Modules.Inspections;
 internal sealed record InspectionSight(
     bool PlansAll, IReadOnlyCollection<Guid> PlannedIds, bool SeesAll, IReadOnlyCollection<Guid> SeenIds)
 {
-    public static InspectionSight Of(IReadOnlyCollection<Grant> grants)
+    public static InspectionSight Of(IReadOnlyCollection<AccessGrant> grants)
     {
         var seen = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) ?? throw InspectionRefusals.Forbidden();
         var planned = AccessRules.ScopeOf(grants, Permission.ManageWorkOrders);

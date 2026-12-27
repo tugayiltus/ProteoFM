@@ -48,7 +48,7 @@ public sealed class ProcedureService(
         ArgumentNullException.ThrowIfNull(page);
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
-            if (!grants.Any(grant => grant.Role == Role.Technician)
+            if (!grants.OfType<Grant>().Any(grant => grant.Role == Role.Technician)
                 && AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is null)
             {
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");

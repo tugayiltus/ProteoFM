@@ -7,6 +7,9 @@ public enum ImportKind
     People,
     Locations,
     Assets,
+
+    /// <summary>The price list of a vendor.</summary>
+    Offers,
 }
 
 public enum ImportStatus

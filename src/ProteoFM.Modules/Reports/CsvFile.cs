@@ -32,6 +32,7 @@ public static partial class CsvFile
     {
         null => string.Empty,
         int number => number.ToString(CultureInfo.InvariantCulture),
+        decimal number => number.ToString("0.####", CultureInfo.InvariantCulture),
         DateTime time => time.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
         string text => Escape(FormulaStart().Replace(text, "'")),
         _ => throw new ArgumentException($"A cell cannot hold {cell.GetType()}.", nameof(cell)),

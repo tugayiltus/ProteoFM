@@ -237,7 +237,8 @@ public sealed class FieldRuleService(
             .Select(row => row.Id).ToListAsync(cancellationToken);
         var departments = await context.Departments.Where(row => departmentIds.Contains(row.Id) && row.IsActive)
             .Select(row => row.Id).ToListAsync(cancellationToken);
-        var members = await context.Memberships.Where(row => memberIds.Contains(row.Id) && row.IsActive)
+        var members = await context.Memberships
+            .Where(row => memberIds.Contains(row.Id) && row.IsActive && row.VendorId == null)
             .Select(row => row.Id).ToListAsync(cancellationToken);
         foreach (var condition in conditions)
         {

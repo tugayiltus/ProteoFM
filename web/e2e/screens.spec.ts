@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { onAssetLife } from '../test/assetLife';
 import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
 import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { OUTSIDE, RESTING, VESSEL, YEARLY } from '../test/controls';
+import { MANAGING_COSTS, onCosts } from '../test/costs';
 import { problem } from '../test/fakeApi';
 import { CAN_ON_SITE, HIDDEN_VISIT, MY_VISIT } from '../test/fieldService';
 import { FINDING_LIST, PROGRAM } from '../test/findings';
@@ -14,22 +16,30 @@ import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
 import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, SUSPENDED_PLAN } from '../test/maintenance';
+import { COLD_STORE, PRESSURE } from '../test/measurements';
 import { BORA } from '../test/members';
+import { DIRECT } from '../test/messages';
 import { CYCLES, HEAT } from '../test/meters';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
-import { NORTH } from '../test/people';
+import { CATALOG, DISMISSED, MAIN_STORE, PROPOSAL, SMALL_SEAL } from '../test/parts';
+import { administrator, NORTH } from '../test/people';
 import { DRAFT_PERMIT, HOT_WORK, OWN_PERMIT, REVIEWED_PERMIT, SUSPENDED_PERMIT } from '../test/permits';
 import { PUMP_ROUND } from '../test/procedures';
+import { APPROVING, DRAFT, onPurchases } from '../test/purchasing';
+import { HOLD_LIST } from '../test/quality';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
+import { RESULT_CODE } from '../test/results';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import {
   ACCEPTED_HANDOVER, MISSED_PATROL, NIGHT_ROUTE, OPEN_INCIDENT, RESOLVED_INCIDENT, WAITING_HANDOVER, WAITING_PATROL,
 } from '../test/security';
 import { FILTER_CHANGE } from '../test/templates';
 import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
+import { COMPLETED, JOBS_OF_WORK, onPortal, OTHER_OFFER, PUMP_CARE, RETURNED, SENT_ORDER, SUBMITTED } from '../test/vendors';
 import { CLEANING, INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
+import { WATER_RULE } from '../test/workflows';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const NARROW = { width: 360, height: 740 };
@@ -40,9 +50,10 @@ const PUBLIC = [
   '/register', `/register/confirm#code=${REGISTRATION_CODE}`, `/organizations/new?attempt=${ATTEMPT}`,
   '/join', `/join#code=${LINK_CODE}`, `/join/request#code=${PROOF_CODE}`,
   '/guest/requests/new', `/guest/requests/new#code=${GUEST_CODE}`, '/guest/requests/status', `/guest/requests/status#key=${TRACKING_KEY}`,
+  '/guest/results', `/guest/results#code=${RESULT_CODE}`,
 ];
 const PRIVATE = [
-  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/profile/data', '/notifications', '/profile/notifications', '/admin/authentication',
+  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/profile/data', '/notifications', '/profile/notifications', '/messages', `/messages/${DIRECT.id}`, '/admin/authentication',
   `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
   ...['below', 'assets', 'openWork', 'pastWork', 'files', 'history'].map((tab) => `/locations/${BUILDING.id}?tab=${tab}`),
@@ -60,7 +71,9 @@ const PRIVATE = [
   ...['', '/preview', '/versions/2'].map((part) => `/admin/request-routing${part}`),
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
   `/admin/work-types/${CLEANING.id}/rules`, '/admin/work-permit-types', `/admin/work-permit-types/${HOT_WORK.id}`,
-  '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2', '/admin/failure-modes', '/admin/failure-modes?state=inactive&page=2',
+  '/admin/calendars', '/admin/sla', '/admin/escalations',
+  '/admin/workflows', '/admin/workflows?tab=roles', '/admin/workflows?tab=states', `/admin/workflows/${WATER_RULE.id}`, `/admin/workflows/${WATER_RULE.id}?page=2`,
+  '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2', '/admin/failure-modes', '/admin/failure-modes?state=inactive&page=2',
   '/admin/templates', '/admin/templates?state=inactive&page=2',
   '/procedures', '/procedures?state=Archived&page=2', `/procedures/${PUMP_ROUND.id}`, `/procedures/${PUMP_ROUND.id}/edit`,
   `/procedures/${PUMP_ROUND.id}/preview`, `/procedures/${PUMP_ROUND.id}/preview?version=1`, '/forms',
@@ -69,6 +82,8 @@ const PRIVATE = [
   `/portal/requests/${LEAK.id}`,
   `/portal/requests/${REFUSED.id}`, '/operations/approvals', '/operations/approvals?age=3&page=2',
   '/inspections', `/inspections?show=mine&status=Late&site=${SITE.id}&page=2`, '/inspections/new', `/inspections/${OPEN.id}`, `/inspections/${FAILED.id}`,
+  `/inspections/${FAILED.id}/result`, '/quality-holds', `/quality-holds?status=Rejected&site=${SITE.id}&page=2`,
+  ...HOLD_LIST.map(({ id }) => `/quality-holds/${id}`), `/procedures/${PUMP_ROUND.id}/hold-rule`,
   '/inspection-rounds', `/inspection-rounds?show=mine&status=Late&program=${MORNING.id}&page=2`,
   ...[WAITING_ROUND, FINISHED_ROUND, MISSED_ROUND].map(({ id }) => `/inspection-rounds/${id}`),
   '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`, `/inspection-programs/${MORNING.id}/edit`,
@@ -89,7 +104,7 @@ const PRIVATE = [
   ...[CYCLES, HEAT].map(({ meter }) => `/meters/${meter.id}`), `/meters/${CYCLES.meter.id}/edit`,
   ...['day', 'week', 'month'].map((view) => `/work-schedule?view=${view}&day=2027-01-20`), '/work-schedule?by=status&day=2027-01-20',
   `/work-schedule?person=${CAN.id}&day=2027-01-20`, '/workforce', '/workforce?by=person&also=Postponed,InReview,WaitingForApproval,Rejected',
-  ...['people', 'shifts', 'skills', 'assignment'].map((tab) => `/workforce?tab=${tab}`),
+  ...['work', 'people', 'shifts', 'skills', 'zones', 'leave', 'affected', 'assignment', 'own'].map((tab) => `/workforce?tab=${tab}`),
   '/cleaning/rounds', `/cleaning/rounds?show=mine&status=Late&site=${SITE.id}&program=${MORNING_CLEANING.id}&page=2`,
   ...[WAITING_CLEANING, MAKE_UP, MISSED_CLEANING].map(({ id }) => `/cleaning/rounds/${id}`),
   '/cleaning/programs', '/cleaning/programs/new', `/cleaning/programs/new?site=${SITE.id}`,
@@ -100,6 +115,13 @@ const PRIVATE = [
   '/checks', '/checks?type=SafetyTest&state=Overdue&mine=true&page=2', `/checks?view=certificates&site=${SITE.id}`, '/checks?view=certificates&ending=true',
   '/checks?view=measurements&outside=true', '/checks?view=lastControls', ...[YEARLY, OUTSIDE, RESTING].map(({ id }) => `/checks/controls/${id}`),
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
+  '/measurements', '/measurements?search=cold&alarm=yes&from=2026-12-01', '/measurements/new', `/measurements/new?location=${BUILDING.id}`,
+  ...[COLD_STORE, PRESSURE].map(({ measurement }) => `/measurements/${measurement.id}`), `/measurements/${COLD_STORE.measurement.id}/edit`,
+  `/assets/${BOOSTER.id}?tab=measurements`, `/locations/${BUILDING.id}?tab=measurements`,
+  ...['', '?view=cards', '?view=groups&by=Warehouse', '?category=Seals&state=active&page=2', '/new', ...CATALOG.map(({ id }) => `/${id}`)].map((part) => `/parts${part}`),
+  ...['stock', 'movements', 'files'].map((tab) => `/parts/${SMALL_SEAL.id}?tab=${tab}`), `/parts/${SMALL_SEAL.id}/edit`,
+  '/warehouses', ...['stock', 'movements', 'reservations', 'bins'].map((tab) => `/warehouses/${MAIN_STORE.id}?tab=${tab}`),
+  '/stock/proposals', '/stock/proposals?decision=Open', ...[PROPOSAL, DISMISSED].map(({ id }) => `/stock/proposals/${id}`), '/stock/slow?days=365',
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/cleaning', `/reports/cleaning?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/cleaning?from=2027-01-17&to=2027-01-04',
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
@@ -113,10 +135,13 @@ const PRIVATE = [
   '/reports/patrols', `/reports/patrols?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/incidents', '/reports/incidents?from=2027-01-17&to=2027-01-04',
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
-  '/admin/organization', '/admin/imports',
+  '/admin/organization', '/admin/imports', '/settings/translations', '/settings/translations?tab=glossary',
+  '/settings/translations?tab=review',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/guest-links', '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',
+  '/vendors', '/vendors?search=pump&state=active&page=2', '/vendors/new', `/vendors/${PUMP_CARE.id}`, `/vendors/${PUMP_CARE.id}/edit`,
+  ...['contracts', 'documents', 'access', 'jobs'].map((tab) => `/vendors/${PUMP_CARE.id}?tab=${tab}`),
   '/trial', '/trial/evidence', '/trial/form', '/trial/table', '/no-such-page',
 ];
 
@@ -140,6 +165,12 @@ async function expectGoodScreen(page: Page) {
   await expectNoSidewaysScroll(page);
 }
 
+/** The pages of a person of a vendor: the own jobs and orders, one with everything on it, one that is closed, and the own account. */
+const FROM_OUTSIDE = [
+  '/vendor/jobs', `/vendor/jobs/${RETURNED.id}`, `/vendor/jobs/${OTHER_OFFER.id}`, '/vendor/orders', `/vendor/orders/${SENT_ORDER.id}`,
+  '/profile', '/profile/security', '/profile/data',
+];
+
 const visitor = () => server().on({ 'GET /me': problem(401, 'auth.required') });
 
 for (const path of [...PUBLIC, ...PRIVATE]) {
@@ -150,6 +181,48 @@ for (const path of [...PUBLIC, ...PRIVATE]) {
     await expectGoodScreen(page);
   });
 }
+
+/** The pages of the purchases, for a person who may do everything there. */
+const PURCHASES = [
+  '/purchasing', '/purchasing?state=Open&page=2', `/purchasing?part=${SMALL_SEAL.id}`, '/purchasing/queues',
+  `/purchasing/comparison?site=${SITE.id}&part=${SMALL_SEAL.id}&quantity=10`, '/purchasing/offers', '/purchasing/offers/new',
+  '/purchasing/orders', '/purchasing/orders?state=Draft&page=2', `/purchasing/orders/${DRAFT.id}`, `/purchasing/orders/${DRAFT.id}/edit`,
+  `/purchasing/orders/new?site=${SITE.id}&part=${SMALL_SEAL.id}&vendor=${PUMP_CARE.id}&quantity=10`,
+];
+
+for (const path of PURCHASES) {
+  test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
+    await open(page, path, onPurchases(server()).on({ 'GET /me': administrator({ permissions: APPROVING }) }));
+    await expectGoodScreen(page);
+  });
+}
+
+/** The pages of the costs, for a person who may do everything there. */
+const COST_PAGES = [
+  '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`,
+  `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
+];
+
+for (const path of COST_PAGES) {
+  test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
+    await open(page, path, onAssetLife(onCosts(server())).on({ 'GET /me': administrator({ permissions: MANAGING_COSTS }) }));
+    await expectGoodScreen(page);
+  });
+}
+
+for (const path of FROM_OUTSIDE) {
+  test(`${path} of a vendor is accessible and fits on a narrow screen with large text`, async ({ page }) => {
+    await open(page, path, onPortal(server(), PUMP_CARE, [RETURNED]));
+    await expectGoodScreen(page);
+  });
+}
+
+test('a work with an outside job is accessible and fits on a narrow screen with large text', async ({ page }) => {
+  const jobs = [{ ...COMPLETED, id: OTHER_OFFER.id }, SUBMITTED];
+  await open(page, `/work-orders/${PUMP_CHECK.id}`, server().on({ [`GET ${JOBS_OF_WORK}`]: () => jobs }));
+  await expect(page.getByRole('button', { name: 'Approve the service' })).toBeVisible();
+  await expectGoodScreen(page);
+});
 
 test('/trial with a running trial and samples is accessible and fits on a narrow screen with large text', async ({ page }) => {
   await open(page, '/trial', server().on(RUNNING_TRIAL));

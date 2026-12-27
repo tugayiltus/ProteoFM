@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Done } from '../../shell/Done';
 import { useDates } from '../../shell/useDates';
 import { locationAddress } from '../locations/locations';
+import { OFFERS_ADDRESS } from '../purchasing/purchasing';
 import { StepHeading } from './StepHeading';
 import type { AppliedImport, ImportDetails } from './imports';
 
@@ -14,6 +15,7 @@ const LISTS = {
   Locations: ({ facilityId }: ImportDetails) => locationAddress(facilityId),
   Assets: ({ facilityId }: ImportDetails) => `/assets?site=${facilityId}`,
   People: () => '/admin/invitations?status=Pending',
+  Offers: () => OFFERS_ADDRESS,
 };
 
 /** What an import has done, now or earlier. */

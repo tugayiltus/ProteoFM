@@ -10,7 +10,8 @@ const QR_SIZE = 200;
 
 /** The server keeps only a hash of the code, so this is the one time that the link can be seen. */
 export function NewLink({ created, help, onClose }: {
-  created: { address: string; qrCode: string };
+  /** A link for one person has no QR code. Then `help` says how to pass it on. */
+  created: { address: string; qrCode?: string };
   /** What the link is good for, when it is more than a link to copy. */
   help?: string;
   onClose: () => void;
@@ -20,15 +21,17 @@ export function NewLink({ created, help, onClose }: {
     <Card padding={4}>
       <VStack gap={4}>
         <Done text={t('join.newLink')} />
-        <Text type="body">{t('join.newLinkHelp')}</Text>
+        {created.qrCode && <Text type="body">{t('join.newLinkHelp')}</Text>}
         {help && <Text type="body">{help}</Text>}
         <TextInput label={t('join.address')} value={created.address} onChange={() => undefined} isReadOnly />
-        <img
-          src={`data:image/svg+xml,${encodeURIComponent(created.qrCode)}`}
-          alt={t('join.qrCode')}
-          width={QR_SIZE}
-          height={QR_SIZE}
-        />
+        {created.qrCode && (
+          <img
+            src={`data:image/svg+xml,${encodeURIComponent(created.qrCode)}`}
+            alt={t('join.qrCode')}
+            width={QR_SIZE}
+            height={QR_SIZE}
+          />
+        )}
         <HStack><Button label={t('join.close')} onClick={onClose} /></HStack>
       </VStack>
     </Card>

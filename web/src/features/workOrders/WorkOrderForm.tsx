@@ -1,5 +1,4 @@
 import { Button } from '@astryxdesign/core/Button';
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -12,13 +11,14 @@ import { ApiError } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { isAllowedIn } from '../../api/session';
+import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { namedOption } from '../../shell/samples';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { clockTime, isClockTime, onlyInstantOf } from '../../shell/zonedTime';
+import { clockTime, onlyInstantOf } from '../../shell/zonedTime';
 import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, oneOf, type Entry } from '../assets/assets';
 import { CreationConditions } from '../fieldRules/CreationConditions';
@@ -230,11 +230,11 @@ export function WorkOrderForm({
   const timeInput = (name: TimeField, label: string, description?: string) => {
     const { value, status } = form.field(name);
     return (
-      <DateTimeInput
+      <DateAndTimeInput
         label={label}
         {...(description && { description })}
-        value={isClockTime(value) ? value : undefined}
-        onChange={(next) => form.set(name, next ?? '')}
+        value={value}
+        onChange={(next) => form.set(name, next)}
         onEntryErrorChange={(error) => {
           wrongEntries.current[name] = error !== null;
         }}

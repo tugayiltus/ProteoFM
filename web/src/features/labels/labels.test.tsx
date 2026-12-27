@@ -116,6 +116,14 @@ test('the address of a label leads to its asset, and going back does not return 
   await waitFor(() => expect(address()).toBe('/scan'));
 });
 
+test('the scan of a label leads to the history of the asset and to new work', async () => {
+  const permissions = (['ViewAssets', 'ManageWorkOrders'] as const).map((permission) => ({ permission, facilityIds: null }));
+  await openApp(`/q/${LABEL_CODE}`, server().on({ 'GET /me': account({ permissions }) }));
+
+  expect(await screen.findByRole('tab', { name: 'History' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'New work order' })).toHaveAttribute('href', `/work-orders/new?asset=${BOOSTER.id}`);
+});
+
 test.each([
   [409, 'label.revoked', 'This label is no longer valid. Ask for a new one.'],
   [404, 'not_found', 'This item does not exist any more.'],

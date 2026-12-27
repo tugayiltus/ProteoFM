@@ -215,9 +215,9 @@ public sealed class MemberTests(DatabaseFixture database) : IDisposable
             manager, organization, await FindAsync(manager, organization, worker),
             [("SecurityGuard", site), ("Technician", site)]);
 
-        Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), await ReadAsync(refused));
-        Assert.Equal(HttpStatusCode.Forbidden, self.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, invited.Status);
+        Assert.Equal((HttpStatusCode.Forbidden, "role.not_held"), await ReadAsync(refused));
+        Assert.Equal((HttpStatusCode.Forbidden, "role.not_held"), await ReadAsync(self));
+        Assert.Equal((HttpStatusCode.Forbidden, "role.not_held"), invited.Refusal);
         Assert.Equal(HttpStatusCode.OK, given.StatusCode);
         Assert.Equal(HttpStatusCode.OK, kept.StatusCode);
     }

@@ -77,7 +77,7 @@ public sealed class InspectionReader(
     /// All inspections of the facilities that a person plans for, and elsewhere those that they fill. The form of work follows
     /// the work itself: it is left out with a type or a sensitive category that is hidden from the person.
     /// </summary>
-    internal IQueryable<Inspection> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    internal IQueryable<Inspection> Visible(IReadOnlyCollection<AccessGrant> grants, Guid userId)
     {
         var seen = InspectionSight.Of(grants);
         var mine = context.MembershipsOf(userId);
@@ -105,13 +105,13 @@ public sealed class InspectionReader(
     }
 
     internal async Task<Inspection> FindAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
         await Visible(grants, userId).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
         ?? throw InspectionRefusals.NotFound();
 
     /// <summary>True for the person who fills it, as long as they are a technician of the facility.</summary>
     internal async Task<bool> IsFilledByAsync(
-        Inspection row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        Inspection row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         AssignmentRules.IsTechnician(grants, row.FacilityId)
         && await FilledBy(userId).AnyAsync(mine => mine.Id == row.Id, cancellationToken);
 
@@ -122,7 +122,7 @@ public sealed class InspectionReader(
             work => work.Id == workId && work.Status == WorkOrderStatus.InProgress, cancellationToken));
 
     internal async Task<InspectionDetails> DescribeAsync(
-        Inspection row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        Inspection row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var item = (await ToItemsAsync([row], cancellationToken)).Single();
         var form = await forms.ReadAsync(row, cancellationToken);

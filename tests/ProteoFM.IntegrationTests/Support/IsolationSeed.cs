@@ -132,14 +132,14 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), 1, id, '[]', '{}', now(), 1 FROM calendar RETURNING id),
         counter AS (INSERT INTO org.work_order_counters (tenant_id, year, last) VALUES ($1, 2026, 1)),
         type_grant AS (
-            INSERT INTO org.work_type_grants (tenant_id, membership_id, work_type_id)
-            SELECT $1, {Member}, id FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'),
+            INSERT INTO org.work_type_grants (tenant_id, membership_id, work_type_id, created_at)
+            SELECT $1, {{Member}}, id, now() FROM org.work_types WHERE tenant_id = $1),
         viewing AS (
             INSERT INTO org.user_preferences (tenant_id, user_id, date_format, week_start)
-            VALUES ($1, {Person}, 'Language', 'Monday')),
+            VALUES ($1, {{Person}}, 'Language', 'Monday')),
         saved_filter AS (
             INSERT INTO org.saved_filters (tenant_id, id, user_id, name, filter, created_at, version)
-            VALUES ($1, gen_random_uuid(), {Person}, 'F', '{}', now(), 1)),
+            VALUES ($1, gen_random_uuid(), {{Person}}, 'F', '{}', now(), 1)),
         rules AS (
             INSERT INTO org.escalation_rule_sets (tenant_id, id, levels, created_at, version)
             VALUES ($1, gen_random_uuid(), '[]', now(), 1)),
@@ -240,6 +240,21 @@ internal static class IsolationSeed
         crossing AS (
             INSERT INTO org.meter_crossings (tenant_id, id, rule_id, period, reading_id, work_order_id, crossed_at)
             SELECT $1, gen_random_uuid(), meter_rule.id, 1, reading.id, work.id, now() FROM meter_rule, reading, work),
+        definition AS (
+            INSERT INTO org.measurement_definitions (tenant_id, meter_id, kind, decimals, reviews_invalid_device)
+            SELECT $1, id, 'K', 0, true FROM meter),
+        measured_limit AS (
+            INSERT INTO org.measurement_limits (tenant_id, id, meter_id, number, valid_from, operator, upper, makes_work,
+                created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 1, now(), 'Above', 1, false, gen_random_uuid(), now() FROM meter
+            RETURNING id),
+        alarm AS (
+            INSERT INTO org.measurement_alarms (tenant_id, id, meter_id, limit_id, reading_id, started_at, opened_at)
+            SELECT $1, gen_random_uuid(), meter.id, measured_limit.id, reading.id, now(), now()
+            FROM meter, measured_limit, reading),
+        review AS (
+            INSERT INTO org.measurement_reviews (tenant_id, reading_id, is_accepted, reason, decided_by, decided_at)
+            SELECT $1, id, true, 'R', gen_random_uuid(), now() FROM reading),
         reading_task AS (
             INSERT INTO org.meter_reading_tasks (tenant_id, id, meter_id, work_order_id, asked_at)
             SELECT $1, gen_random_uuid(), meter.id, work.id, now() FROM meter, work),
@@ -383,7 +398,8 @@ internal static class IsolationSeed
         rule AS (
             INSERT INTO org.field_rule_versions (tenant_id, id, work_type_id, number, definition, published_at,
                 published_by)
-            SELECT $1, gen_random_uuid(), work_type_id, 1, '[]', now(), {{Person}} FROM work RETURNING id),
+            SELECT $1, gen_random_uuid(), work_type_id, 1, '{"format": 1, "conditions": []}', now(),
+                {{Person}} FROM work RETURNING id),
         center AS (
             INSERT INTO org.place_centers (tenant_id, id, facility_id, latitude, longitude, version)
             SELECT $1, gen_random_uuid(), facility_id, 48, 11, 1 FROM work),
@@ -555,6 +571,34 @@ internal static class IsolationSeed
         """,
 
         $"""
+        WITH link AS (
+            INSERT INTO org.result_links (tenant_id, id, facility_id, inspection_id, recipient_name, recipient_email, code_hash,
+                created_by, created_at, expires_at, version)
+            SELECT $1, gen_random_uuid(), facility_id, id, 'R', 'r@example.test', sha256($1::text::bytea), {Person}, now(),
+                now() + interval '7 days', 1
+            FROM org.inspections WHERE tenant_id = $1 RETURNING id)
+        INSERT INTO org.result_link_openings (tenant_id, id, link_id, kind, opened_at)
+        SELECT $1, gen_random_uuid(), id, 'View', now() FROM link
+        """,
+        $"""
+        INSERT INTO org.hold_rules (tenant_id, procedure_id, trigger, batch_field_id, isolation_title, changed_by, changed_at,
+            version)
+        SELECT $1, id, 'CriticalOnly', gen_random_uuid(), 'I', {Person}, now(), 1
+        FROM org.procedures WHERE tenant_id = $1 LIMIT 1
+        """,
+        $"""
+        WITH hold AS (
+            INSERT INTO org.quality_holds (tenant_id, id, facility_id, inspection_id, batch, opened_at)
+            SELECT $1, gen_random_uuid(), facility_id, id, 'B', now() FROM org.inspections WHERE tenant_id = $1
+            RETURNING id),
+        isolation AS (
+            INSERT INTO org.quality_hold_isolations (tenant_id, hold_id, place, confirmed_by, confirmed_at)
+            SELECT $1, id, 'P', {Person}, now() FROM hold)
+        INSERT INTO org.quality_hold_decisions (tenant_id, hold_id, outcome, reason, decided_by, decided_at)
+        SELECT $1, id, 'Rejected', 'R', {Person}, now() FROM hold
+        """,
+
+        $"""
         WITH shift AS (
             INSERT INTO org.shifts (tenant_id, id, facility_id, name, start_minute, end_minute, weekdays, is_active,
                 created_at, version)
@@ -565,8 +609,28 @@ internal static class IsolationSeed
             INSERT INTO org.absences (tenant_id, id, membership_id, starts_at, ends_at, created_at)
             VALUES ($1, gen_random_uuid(), {Member}, '2099-02-01Z', '2099-02-02Z', now())),
         skill AS (
-            INSERT INTO org.skills (tenant_id, id, name, work_type_ids, is_active, created_at, version)
-            VALUES ($1, gen_random_uuid(), 'K', ARRAY[]::uuid[], true, now(), 1) RETURNING id),
+            INSERT INTO org.skills (tenant_id, id, name, work_type_ids, needs_qualification, is_active, created_at,
+                version)
+            VALUES ($1, gen_random_uuid(), 'K', ARRAY[]::uuid[], true, true, now(), 1) RETURNING id),
+        qualification AS (
+            INSERT INTO org.qualifications (tenant_id, id, membership_id, skill_id, valid_from, created_by, created_at)
+            SELECT $1, gen_random_uuid(), {Member}, id, '2026-01-01', gen_random_uuid(), now() FROM skill),
+        leave_request AS (
+            INSERT INTO org.leave_requests (tenant_id, id, membership_id, first_day, last_day, status, created_at, version)
+            VALUES ($1, gen_random_uuid(), {Member}, '2099-02-01', '2099-02-02', 'Waiting', now(), 1)
+            RETURNING id),
+        leave_notification AS (
+            INSERT INTO org.notifications (tenant_id, id, user_id, leave_request_id, kind, event_key, created_at)
+            SELECT $1, gen_random_uuid(), {Person}, id, 'LeaveRequested', 'L', now() FROM leave_request),
+        zone AS (
+            INSERT INTO org.service_zones (tenant_id, id, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'Z', true, now(), 1) RETURNING id),
+        zone_place AS (
+            INSERT INTO org.service_zone_places (tenant_id, id, service_zone_id, facility_id)
+            SELECT $1, gen_random_uuid(), id, {Site} FROM zone),
+        zone_member AS (
+            INSERT INTO org.service_zone_members (tenant_id, service_zone_id, membership_id)
+            SELECT $1, id, {Member} FROM zone),
         profile AS (
             INSERT INTO org.workforce_profiles (tenant_id, membership_id, skill_ids, work_type_ids, version)
             SELECT $1, {Member}, ARRAY[id], ARRAY[]::uuid[], 1 FROM skill),
@@ -628,6 +692,239 @@ internal static class IsolationSeed
             FROM work, permit_type, version RETURNING id)
         INSERT INTO org.work_permit_crew (tenant_id, permit_id, membership_id) SELECT $1, id, {{Member}} FROM permit
         """,
+        $$"""
+        WITH part AS (
+            INSERT INTO org.parts (tenant_id, id, sku, normalized_sku, name, unit, properties, is_active, created_at,
+                version)
+            VALUES ($1, gen_random_uuid(), 'part', 'PART', 'P', 'Piece', '[]', true, now(), 1) RETURNING id),
+        other AS (
+            INSERT INTO org.parts (tenant_id, id, sku, normalized_sku, name, unit, properties, is_active, created_at,
+                version)
+            VALUES ($1, gen_random_uuid(), 'other', 'OTHER', 'O', 'Piece', '[]', true, now(), 1) RETURNING id),
+        equivalent AS (
+            INSERT INTO org.part_equivalents (tenant_id, part_id, equivalent_id, reason, created_by, created_at)
+            SELECT $1, part.id, other.id, 'R', {{Person}}, now() FROM part, other),
+        used AS (
+            INSERT INTO org.part_assets (tenant_id, part_id, asset_id, created_at)
+            SELECT $1, part.id, (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1), now() FROM part),
+        warehouse AS (
+            INSERT INTO org.warehouses (tenant_id, id, facility_id, code, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), {{Site}}, 'W', 'W', true, now(), 1) RETURNING id),
+        bin AS (
+            INSERT INTO org.bins (tenant_id, id, facility_id, warehouse_id, code, is_active, created_at, version)
+            SELECT $1, gen_random_uuid(), {{Site}}, id, 'B', true, now(), 1 FROM warehouse RETURNING id),
+        balance AS (
+            INSERT INTO org.stock_balances (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, on_hand, reserved,
+                check_due_at)
+            SELECT $1, gen_random_uuid(), part.id, bin.id, warehouse.id, {{Site}}, 2, 1, '2099-01-01Z'
+            FROM part, bin, warehouse RETURNING part_id, bin_id, warehouse_id),
+        movement AS (
+            INSERT INTO org.stock_movements (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, kind, quantity,
+                on_hand_after, moved_by, moved_at)
+            SELECT $1, gen_random_uuid(), part_id, bin_id, warehouse_id, {{Site}}, 'Receipt', 2, 2, {{Person}}, now()
+            FROM balance),
+        work AS (
+            SELECT id FROM org.work_orders WHERE tenant_id = $1 AND facility_id = {{Site}} ORDER BY id LIMIT 1),
+        need AS (
+            INSERT INTO org.part_needs (tenant_id, work_order_id, part_id, quantity, changed_by, changed_at, version)
+            SELECT $1, work.id, part.id, 1, {{Person}}, now(), 1 FROM work, part),
+        reservation AS (
+            INSERT INTO org.stock_reservations (tenant_id, id, work_order_id, part_id, bin_id, warehouse_id, facility_id,
+                quantity, remaining, created_by, created_at)
+            SELECT $1, gen_random_uuid(), work.id, part_id, bin_id, warehouse_id, {{Site}}, 1, 1, {{Person}}, now()
+            FROM work, balance)
+        INSERT INTO org.stock_proposals (tenant_id, id, part_id, warehouse_id, facility_id, state, quantity, on_hand,
+            reserved, open_orders, target, created_at, version)
+        SELECT $1, gen_random_uuid(), part_id, warehouse_id, {{Site}}, 'Open', 1, 2, 1, 0, 2, now(), 1 FROM balance
+        """,
+        // The job is over, so that another one can stand at the same work.
+        $"""
+        WITH vendor AS (
+            INSERT INTO org.vendors (tenant_id, id, kind, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'Service', 'V', true, now(), 1) RETURNING id),
+        site AS (
+            INSERT INTO org.vendor_sites (tenant_id, vendor_id, facility_id) SELECT $1, id, {Site} FROM vendor),
+        category AS (
+            INSERT INTO org.vendor_categories (tenant_id, vendor_id, category_id)
+            SELECT $1, id, (SELECT id FROM org.request_categories WHERE tenant_id = $1 LIMIT 1) FROM vendor),
+        part AS (
+            INSERT INTO org.vendor_parts (tenant_id, vendor_id, part_id)
+            SELECT $1, id, (SELECT id FROM org.parts WHERE tenant_id = $1 LIMIT 1) FROM vendor),
+        asset AS (
+            INSERT INTO org.vendor_assets (tenant_id, vendor_id, asset_id)
+            SELECT $1, id, (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1) FROM vendor),
+        document AS (
+            INSERT INTO org.vendor_documents (tenant_id, id, vendor_id, kind, name, valid_until, notice_days,
+                next_notice_at, created_at, version)
+            SELECT $1, gen_random_uuid(), id, 'Insurance', 'D', '2099-02-01', 31, '2099-01-01Z', now(), 1 FROM vendor),
+        contract AS (
+            INSERT INTO org.vendor_contracts (tenant_id, id, vendor_id, name, starts_on, ends_on, notice_days,
+                next_notice_at, created_at, version)
+            SELECT $1, gen_random_uuid(), id, 'C', '2025-01-01', '2099-02-01', 31, '2099-01-01Z', now(), 1 FROM vendor
+            RETURNING id, vendor_id),
+        job AS (
+            INSERT INTO org.vendor_jobs (tenant_id, id, facility_id, work_order_id, vendor_id, contract_id, status,
+                instructions, dispatched_at, submitted_at, closed_at, version)
+            SELECT $1, gen_random_uuid(), {Site}, (SELECT id FROM org.work_orders WHERE tenant_id = $1
+                AND facility_id = {Site} ORDER BY id LIMIT 1), vendor_id, id, 'Completed', 'I', now(), now(), now(), 1
+            FROM contract RETURNING id, vendor_id),
+        reply AS (
+            INSERT INTO org.vendor_updates (tenant_id, id, vendor_id, job_id, kind, source, text, recorded_by, recorded_at)
+            SELECT $1, gen_random_uuid(), vendor_id, id, 'Progress', 'Portal', 'T', gen_random_uuid(), now() FROM job),
+        shared AS (
+            INSERT INTO org.vendor_files (tenant_id, vendor_id, job_id, file_id, source, added_at)
+            SELECT $1, vendor_id, id, (SELECT id FROM org.files WHERE tenant_id = $1 LIMIT 1), 'Organization', now()
+            FROM job),
+        rating AS (
+            INSERT INTO org.vendor_ratings (tenant_id, id, vendor_id, job_id, score, rated_by, rated_at)
+            SELECT $1, gen_random_uuid(), vendor_id, id, 4, gen_random_uuid(), now() FROM job),
+        access AS (
+            INSERT INTO org.vendor_accesses (tenant_id, id, vendor_id, invitation_id, valid_until, created_at, version)
+            SELECT $1, gen_random_uuid(), id, (SELECT id FROM identity.invitations WHERE tenant_id = $1 LIMIT 1),
+                '2099-01-01Z', now(), 1 FROM vendor RETURNING id, vendor_id)
+        INSERT INTO org.vendor_access_jobs (tenant_id, vendor_id, access_id, job_id)
+        SELECT $1, job.vendor_id, access.id, job.id FROM access, job
+        """,
+        // An order that was sent and received, with what led to it.
+        $"""
+        WITH vendor AS (SELECT id FROM org.vendors WHERE tenant_id = $1 LIMIT 1),
+        moved AS (SELECT id, part_id, warehouse_id FROM org.stock_movements WHERE tenant_id = $1 AND facility_id = {Site}
+            ORDER BY id LIMIT 1),
+        queue AS (
+            INSERT INTO org.purchase_queues (tenant_id, id, facility_id, kind, name, is_active, version)
+            VALUES ($1, gen_random_uuid(), {Site}, 'Maintenance', 'Q', true, 1) RETURNING id),
+        category AS (
+            INSERT INTO org.purchase_queue_categories (tenant_id, facility_id, category_id, queue_id)
+            SELECT $1, {Site}, (SELECT id FROM org.request_categories WHERE tenant_id = $1 LIMIT 1), id FROM queue),
+        member AS (
+            INSERT INTO org.purchase_queue_members (tenant_id, queue_id, membership_id)
+            SELECT $1, id, (SELECT id FROM identity.memberships WHERE tenant_id = $1 LIMIT 1) FROM queue),
+        catalog AS (
+            INSERT INTO org.supplier_catalog_versions (tenant_id, id, vendor_id, number, created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 1, gen_random_uuid(), now() FROM vendor RETURNING id, vendor_id),
+        offer AS (
+            INSERT INTO org.supplier_offers (tenant_id, id, vendor_id, catalog_version_id, currency, valid_from, valid_until,
+                created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), vendor_id, id, 'EUR', '2025-01-01', '2099-01-01', gen_random_uuid(), now(), 1
+            FROM catalog RETURNING id, vendor_id),
+        quote AS (
+            INSERT INTO org.quote_lines (tenant_id, id, vendor_id, offer_id, part_id, vendor_code, pack_size, pack_price,
+                discount_percent, tax_percent, carriage)
+            SELECT $1, gen_random_uuid(), offer.vendor_id, offer.id, moved.part_id, 'C', 1, 10, 0, 20, 0 FROM offer, moved
+            RETURNING id),
+        counter AS (INSERT INTO org.purchase_order_counters (tenant_id, year, last) VALUES ($1, 2025, 1)),
+        purchase AS (
+            INSERT INTO org.purchase_orders (tenant_id, id, facility_id, warehouse_id, queue_id, vendor_id, year, sequence,
+                state, current_version, sent_version, sent_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), {Site}, moved.warehouse_id, queue.id, vendor.id, 2025, 1, 'Received', 1, 1, now(),
+                gen_random_uuid(), now(), 1
+            FROM moved, queue, vendor RETURNING id, vendor_id),
+        agreed AS (
+            INSERT INTO org.purchase_order_versions (tenant_id, order_id, number, currency, delivery_address,
+                invoice_address, net_total, tax_total, gross_total, created_by, created_at, submitted_by, submitted_at,
+                decision, decided_by, decided_at)
+            SELECT $1, id, 1, 'EUR', 'D', 'I', 20, 4, 24, gen_random_uuid(), now(), gen_random_uuid(), now(), 'Approved',
+                gen_random_uuid(), now()
+            FROM purchase),
+        request AS (
+            INSERT INTO org.purchase_requests (tenant_id, id, facility_id, queue_id, part_id, quantity, warehouse_id, state,
+                order_id, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), {Site}, queue.id, moved.part_id, 2, moved.warehouse_id, 'Ordered', purchase.id,
+                gen_random_uuid(), now(), 1
+            FROM queue, moved, purchase RETURNING id),
+        line AS (
+            INSERT INTO org.purchase_order_lines (tenant_id, id, order_id, version_number, position, part_id, sku, part_name,
+                unit, request_id, quote_line_id, quantity, pack_size, pack_price, discount_percent, tax_percent, carriage,
+                net, tax, gross)
+            SELECT $1, gen_random_uuid(), purchase.id, 1, 1, moved.part_id, 'S', 'P', 'Piece', request.id, quote.id, 2, 1, 10,
+                0, 20, 0, 20, 4, 24
+            FROM purchase, moved, request, quote RETURNING id, order_id, part_id),
+        reply AS (
+            INSERT INTO org.purchase_order_updates (tenant_id, id, vendor_id, order_id, version_number, kind, source,
+                recorded_by, recorded_at)
+            SELECT $1, gen_random_uuid(), vendor_id, id, 1, 'Accepted', 'Portal', gen_random_uuid(), now() FROM purchase),
+        receipt AS (
+            INSERT INTO org.purchase_receipts (tenant_id, id, facility_id, order_id, version_number, kind, recorded_by,
+                recorded_at)
+            SELECT $1, gen_random_uuid(), {Site}, id, 1, 'Receipt', gen_random_uuid(), now() FROM purchase RETURNING id)
+        INSERT INTO org.purchase_receipt_lines (tenant_id, id, facility_id, receipt_id, order_id, version_number,
+            order_line_id, part_id, movement_id, quantity)
+        SELECT $1, gen_random_uuid(), {Site}, receipt.id, line.order_id, 1, line.id, line.part_id, moved.id, 2
+        FROM receipt, line, moved
+        """,
+        $"""
+        WITH area AS (SELECT id FROM org.departments WHERE tenant_id = $1 ORDER BY id LIMIT 1),
+        asset AS (SELECT id FROM org.assets WHERE tenant_id = $1 AND facility_id = {Site} ORDER BY id LIMIT 1),
+        rate AS (
+            INSERT INTO org.cost_rates (tenant_id, id, facility_id, hourly_rate, currency, starts_on, created_by, created_at)
+            VALUES ($1, gen_random_uuid(), {Site}, 1, 'EUR', '2025-01-01', gen_random_uuid(), now())),
+        cost AS (
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, asset_id, department_id, kind, cost_on, amount, currency,
+                description, entered_by, created_at)
+            SELECT $1, gen_random_uuid(), {Site}, asset.id, area.id, 'Other', '2025-01-01', 1, 'EUR', 'D', gen_random_uuid(),
+                now()
+            FROM asset, area),
+        budget AS (
+            INSERT INTO org.budgets (tenant_id, id, facility_id, department_id, starts_on, ends_on, currency, created_by,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), {Site}, id, '2025-01-01', '2025-12-31', 'EUR', gen_random_uuid(), now(), 1
+            FROM area RETURNING id),
+        plan AS (
+            INSERT INTO org.budget_versions (tenant_id, budget_id, number, amount, created_by, created_at)
+            SELECT $1, id, 1, 1, gen_random_uuid(), now() FROM budget)
+        INSERT INTO org.asset_events (tenant_id, id, asset_id, facility_id, kind, occurred_on, recorded_by, recorded_at)
+        SELECT $1, gen_random_uuid(), id, {Site}, 'Purchase', '2025-01-01', gen_random_uuid(), now() FROM asset
+        """,
+        $"""
+        WITH conversation AS (
+            INSERT INTO org.conversations (tenant_id, id, kind, department_id, last_sequence, last_message_at, created_at)
+            SELECT $1, gen_random_uuid(), 'Department', id, 1, now(), now() FROM org.departments WHERE tenant_id = $1
+            LIMIT 1 RETURNING id),
+        message AS (
+            INSERT INTO org.messages (tenant_id, id, conversation_id, sequence, author_id, text, mentioned_ids, created_at)
+            SELECT $1, gen_random_uuid(), id, 1, {Person}, 'M', '{"{}"}', now() FROM conversation),
+        receipt AS (
+            INSERT INTO org.conversation_receipts (tenant_id, conversation_id, user_id, read_sequence, is_muted)
+            SELECT $1, id, {Person}, 1, false FROM conversation)
+        INSERT INTO org.presences (tenant_id, user_id, last_seen_at) VALUES ($1, {Person}, now())
+        """,
+        $$"""
+        WITH role_profile AS (
+            INSERT INTO identity.role_profiles (tenant_id, id, name, permissions, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'R', ARRAY['ViewAssets'], true, now(), 1) RETURNING id),
+        role_profile_grant AS (
+            INSERT INTO identity.role_profile_grants (tenant_id, id, membership_id, profile_id, facility_id, created_at)
+            SELECT $1, gen_random_uuid(), {{Member}}, id, {{Site}}, now() FROM role_profile),
+        status_name AS (
+            INSERT INTO org.status_names (tenant_id, status, language, name) VALUES ($1, 'Open', 'en', 'New')),
+        rule AS (
+            INSERT INTO org.automation_rules (tenant_id, id, name, definition, published_number, is_active, created_at,
+                version)
+            VALUES ($1, gen_random_uuid(), 'R', '{}', 1, false, now(), 1) RETURNING id),
+        rule_version AS (
+            INSERT INTO org.automation_versions (tenant_id, id, rule_id, number, name, trigger, definition,
+                published_by, published_at)
+            SELECT $1, gen_random_uuid(), id, 1, 'R', 'WorkCreated', '{}', gen_random_uuid(), now() FROM rule
+            RETURNING id)
+        INSERT INTO org.rule_runs (tenant_id, id, version_id, event_id, work_order_id, outcome, code, created_at)
+        SELECT $1, gen_random_uuid(), rule_version.id, gen_random_uuid(), work.id, 'Refused',
+            'automation.not_in_force', now()
+        FROM rule_version, (SELECT id FROM org.work_orders WHERE tenant_id = $1 LIMIT 1) AS work
+        """,
+        """
+        WITH settings AS (
+            INSERT INTO org.translation_settings (tenant_id, is_on, source_language, target_languages, provider, address,
+                protected_key, needs_review, sends_sensitive, version)
+            VALUES ($1, false, 'tr', '{en}', 'LibreTranslate', 'https://translate.example.test', '\x00', false, false, 1)),
+        glossary AS (
+            INSERT INTO org.translation_glossaries (tenant_id, number, terms, published_by, published_at)
+            VALUES ($1, 1, '[]', gen_random_uuid(), now()))
+        INSERT INTO org.translations (tenant_id, id, kind, source_id, part_id, source_hash, language, glossary_number, state,
+            texts, reviewed_by, reviewed_at, created_at, version)
+        SELECT $1, gen_random_uuid(), 'Work', id, id, sha256('text'), 'en', 1, 'Reviewed', '{}', gen_random_uuid(), now(),
+            now(), 1
+        FROM org.work_orders WHERE tenant_id = $1
+        """,
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """
@@ -640,7 +937,13 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), 2025, number, false, 'Open', site.id, type.id, 'Low', 'T', 'D',
                 gen_random_uuid(), now(), 1
             FROM site, org.work_types type, generate_series(1, 2) number
-            WHERE type.tenant_id = $1 AND type.key = 'inspection' RETURNING id, facility_id, sequence)
+            WHERE type.tenant_id = $1 AND type.key = 'inspection' RETURNING id, facility_id, sequence),
+        transfer AS (
+            INSERT INTO org.asset_transfers (tenant_id, id, asset_id, from_facility_id, to_facility_id, status, reason,
+                requested_by, requested_at, closed_by, closed_at, close_reason, version)
+            SELECT $1, gen_random_uuid(), asset.id, asset.facility_id, site.id, 'Cancelled', 'R', gen_random_uuid(), now(),
+                gen_random_uuid(), now(), 'R', 1
+            FROM org.assets asset, site WHERE asset.tenant_id = $1 LIMIT 1)
         INSERT INTO org.work_order_dependencies (tenant_id, work_order_id, main_work_order_id, facility_id, is_required,
             diagnosis, reason, created_by, created_at)
         SELECT $1, dependent.id, main.id, main.facility_id, true, 'D', 'R', gen_random_uuid(), now()

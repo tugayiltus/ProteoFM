@@ -454,7 +454,7 @@ public sealed class PermitService(
         RejectedException.ThrowIfAny(errors);
     }
 
-    private static void RequireRight(PermitAction action, IReadOnlyCollection<Grant> grants, WorkOrder work)
+    private static void RequireRight(PermitAction action, IReadOnlyCollection<AccessGrant> grants, WorkOrder work)
     {
         if (!PermitReader.HasRight(action, grants, work.FacilityId))
         {
@@ -677,7 +677,7 @@ public sealed class PermitService(
 
     private Task<T> WriteForWorkAsync<T>(
         ActiveSession active, Guid workOrderId, WriteKey? key,
-        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task<T>> change,
+        Func<WorkOrder, IReadOnlyCollection<AccessGrant>, CancellationToken, Task<T>> change,
         CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync(active, async (_, token) =>
         {
@@ -688,5 +688,5 @@ public sealed class PermitService(
         }, cancellationToken);
 
     /// <summary>A permit with its locked work and the roles of the person who acts.</summary>
-    private sealed record Step(WorkPermit Permit, WorkOrder Work, IReadOnlyCollection<Grant> Grants);
+    private sealed record Step(WorkPermit Permit, WorkOrder Work, IReadOnlyCollection<AccessGrant> Grants);
 }

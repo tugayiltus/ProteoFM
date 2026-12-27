@@ -195,7 +195,7 @@ public sealed class DependentWork(
     /// <summary>Everybody who links in an organization waits here, so that two links together cannot close a circle.</summary>
     private Task<(Guid Id, WorkLinks Links)> ChangeAsync(
         ActiveSession active, Guid mainId, int version, WriteKey? key,
-        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task<Guid>> change,
+        Func<WorkOrder, IReadOnlyCollection<AccessGrant>, CancellationToken, Task<Guid>> change,
         CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync(active, async (_, token) =>
         {
@@ -221,7 +221,8 @@ public sealed class DependentWork(
             return (id, await DescribeAsync(main, grants, active.UserId, token));
         }, cancellationToken);
 
-    private void Link(
+    /// <summary>Writes the link. The caller holds the main work and has checked both.</summary>
+    internal void Link(
         WorkOrder main, Guid dependentId, bool isOpened, bool isRequired, string diagnosis, string reason, Guid userId)
     {
         context.Add(new WorkOrderDependency
@@ -259,12 +260,12 @@ public sealed class DependentWork(
     }
 
     private async Task<bool> MayAddAsync(
-        WorkOrder main, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        WorkOrder main, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, main.FacilityId)
         || await reader.IsWorkerAsync(main, grants, userId, cancellationToken);
 
     private async Task<WorkLinks> DescribeAsync(
-        WorkOrder row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        WorkOrder row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var links = await context.WorkOrderDependencies.AsNoTracking()
             .Where(link => link.WorkOrderId == row.Id || link.MainWorkOrderId == row.Id)

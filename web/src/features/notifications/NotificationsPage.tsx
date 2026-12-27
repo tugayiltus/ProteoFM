@@ -22,7 +22,7 @@ const CELL_WIDTH = 140;
 /** What the signed-in person was told, the newest first. */
 export default function NotificationsPage() {
   const { t } = useTranslation();
-  const { dateTime } = useDates();
+  const { dateTime, day } = useDates();
   const { page, text, change } = useAddressFilter();
   const isUnreadOnly = text('unread') === 'true';
   const { data, error } = useNotifications(page, isUnreadOnly);
@@ -55,11 +55,15 @@ export default function NotificationsPage() {
               key: 'title', header: t('notifications.work'), width: proportional(2, { minWidth: TEXT_WIDTH }),
               renderCell: (item) => {
                 const address = notificationAddress(item);
-                // A notice about an incident names nothing of it, so its link says only what it is about.
+                // A leave has neither a title nor a number. Its days and its person say which one it is.
+                const [title, below] = item.leave
+                  ? [t('workforce.fromTo', { from: day(item.leave.firstDay), to: day(item.leave.lastDay) }), item.leave.name]
+                  : [item.title, item.number];
+                // A message and an incident name nothing of what they are about, so the link says only what it opens.
                 return address ? (
                   <VStack gap={0}>
-                    <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{item.title ?? t('incidents.one')}</Link>
-                    <Text type="supporting" color="secondary">{item.number}</Text>
+                    <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{title ?? t(item.incidentId ? 'incidents.one' : 'messages.open')}</Link>
+                    <Text type="supporting" color="secondary">{below}</Text>
                   </VStack>
                 ) : <Text color={item.title ? 'primary' : 'secondary'}>{item.title ?? t('notifications.hidden')}</Text>;
               },

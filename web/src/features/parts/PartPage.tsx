@@ -1,0 +1,133 @@
+import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
+import { Text } from '@astryxdesign/core/Text';
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router';
+import { api, unwrap } from '../../api/client';
+import { isAllowed, isAllowedSomewhere } from '../../api/session';
+import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SettingsGroup } from '../../shell/SettingsGroup';
+import { useAddressFilter } from '../../shell/useAddressFilter';
+import { useSignedIn } from '../../shell/useSignedIn';
+import { oneOf, useOrgId } from '../assets/assets';
+import { FileList } from '../files/FileList';
+import { fileBody } from '../files/files';
+import { MovementList } from './MovementList';
+import { PartLinks } from './PartLinks';
+import { PartPhoto } from './PartName';
+import { EntryDialog } from './StockDialogs';
+import { StockList } from './StockList';
+import { editPartAddress, freeOf, partEntry, usePart, usePartFiles, useRefreshStock, type PartDetails } from './parts';
+import { useAmounts } from './useAmounts';
+
+const TABS = ['details', 'stock', 'movements', 'files'] as const;
+const PHOTO = 160;
+
+function Details({ details, canManage }: { details: PartDetails; canManage: boolean }) {
+  const { t } = useTranslation();
+  const { amount, cost } = useAmounts();
+  const { part } = details;
+  const level = (value: number | null) => (value === null ? '–' : amount(value, part.unit));
+  const unitCost = cost(part);
+  return (
+    <VStack gap={6}>
+      <PartPhoto photoId={part.photoId} size={PHOTO} />
+      <MetadataList>
+        <MetadataListItem label={t('parts.sku')}>{part.sku}</MetadataListItem>
+        <MetadataListItem label={t('stock.onHand')}>{amount(part.onHand, part.unit)}</MetadataListItem>
+        <MetadataListItem label={t('stock.reserved')}>{amount(part.reserved, part.unit)}</MetadataListItem>
+        <MetadataListItem label={t('stock.available')}>{amount(freeOf(part), part.unit)}</MetadataListItem>
+        <MetadataListItem label={t('parts.category')}>{part.category ?? '–'}</MetadataListItem>
+        <MetadataListItem label={t('parts.barcode')}>{part.barcode ?? '–'}</MetadataListItem>
+        <MetadataListItem label={t('parts.supplier')}>{part.supplierName ?? '–'}</MetadataListItem>
+        <MetadataListItem label={t('parts.supplierCode')}>{part.supplierCode ?? '–'}</MetadataListItem>
+        <MetadataListItem label={t('parts.leadTime')}>
+          {part.leadTimeDays === null ? '–' : t('parts.leadDays', { count: part.leadTimeDays })}
+        </MetadataListItem>
+        {unitCost !== null && <MetadataListItem label={t('parts.unitCost')}>{unitCost}</MetadataListItem>}
+        <MetadataListItem label={t('parts.minimumStock')}>{level(part.minimumStock)}</MetadataListItem>
+        <MetadataListItem label={t('parts.reorderPoint')}>{level(part.reorderPoint)}</MetadataListItem>
+        <MetadataListItem label={t('parts.maximumStock')}>{level(part.maximumStock)}</MetadataListItem>
+      </MetadataList>
+      <SettingsGroup title={t('parts.properties')}>
+        {part.properties.length === 0 && <Text color="secondary">{t('parts.noProperties')}</Text>}
+        {part.properties.length > 0 && (
+          <MetadataList>
+            {part.properties.map(({ name, value }) => <MetadataListItem key={name} label={name}>{value}</MetadataListItem>)}
+          </MetadataList>
+        )}
+      </SettingsGroup>
+      <PartLinks details={details} canManage={canManage} />
+    </VStack>
+  );
+}
+
+/** The photo and the documents of a part. The first photo stands beside the part in the lists. */
+function PartFiles({ id, canManage }: { id: string; canManage: boolean }) {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const { data, error } = usePartFiles(id, useAddressFilter().page);
+  const send = (file: File) => unwrap(api.POST('/api/v1/orgs/{orgId}/parts/{id}/files', {
+    params: { path: { orgId, id }, query: { name: file.name } }, ...fileBody(file),
+  }));
+  return <FileList label={t('assets.files')} data={data} error={error} canManage={canManage} send={send} refresh={useRefreshStock()} />;
+}
+
+/** One part: what it is, where it lies, how it moved, and its files. */
+export default function PartPage() {
+  const { t } = useTranslation();
+  const account = useSignedIn();
+  const { id = '' } = useParams();
+  const address = useAddressFilter();
+  const panelId = useId();
+  const { data, error } = usePart(id);
+  const [isReceiving, setIsReceiving] = useState(false);
+  const canManage = isAllowed(account, 'ManageParts');
+  const tab = oneOf(TABS, address.text('tab')) ?? 'details';
+  return (
+    <Page
+      title={data?.part.name ?? t('parts.part')}
+      actions={data && (
+        <HStack gap={2} wrap="wrap">
+          {data.part.isActive && isAllowedSomewhere(account, 'ReceiveStock') && (
+            <Button label={t('stock.receive')} variant="primary" onClick={() => setIsReceiving(true)} />
+          )}
+          {canManage && <Button label={t('departments.edit')} href={editPartAddress(id)} />}
+        </HStack>
+      )}
+    >
+      <ProblemBanner error={error} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
+      {data && (
+        <>
+          <HStack gap={2} vAlign="center" wrap="wrap">
+            <Text color="secondary">{data.part.sku}</Text>
+            {!data.part.isActive && <Badge label={t('assets.inactive')} />}
+          </HStack>
+          <TabList
+            role="tablist"
+            aria-label={t('parts.sections')}
+            value={tab}
+            onChange={(value) => address.changeAll({ tab: value, kind: null })}
+            hasDivider
+          >
+            {TABS.map((value) => <Tab key={value} value={value} label={t(`parts.tabs.${value}`)} panelId={panelId} />)}
+          </TabList>
+          <VStack id={panelId} role="tabpanel" aria-label={t(`parts.tabs.${tab}`)}>
+            {tab === 'details' && <Details details={data} canManage={canManage} />}
+            {tab === 'stock' && <StockList about="part" id={id} />}
+            {tab === 'movements' && <MovementList about="part" id={id} />}
+            {tab === 'files' && <PartFiles id={id} canManage={canManage} />}
+          </VStack>
+          {isReceiving && <EntryDialog what="receive" part={partEntry(data.part)} onClose={() => setIsReceiving(false)} />}
+        </>
+      )}
+    </Page>
+  );
+}

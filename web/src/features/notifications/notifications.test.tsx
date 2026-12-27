@@ -4,11 +4,11 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
-  APPROVED, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, HIDDEN, LATE_CLEANING, LATE_CORRECTION, MISSED_POINT, NEW_INCIDENT, NOTIFICATIONS,
-  PREFERENCES, REFUSED_FILE, WAITING_PERMIT,
+  APPROVED, ASKED_LEAVE, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, GRANTED_LEAVE, HIDDEN, LATE_CLEANING, LATE_CORRECTION,
+  LOW_STOCK, MISSED_POINT, NEW_INCIDENT, NEW_MESSAGE, NOTIFICATIONS, PREFERENCES, REFUSED_FILE, WAITING_PERMIT,
 } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
-import { account, NORTH } from '../../../test/people';
+import { account, administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
 import { PUMP_CHECK } from '../../../test/workOrders';
 
 const LIST = `GET /orgs/${NORTH.id}/notifications`;
@@ -60,6 +60,34 @@ test('a late cleaning round leads to that round', async () => {
 
   const late = await row('A cleaning round is late');
   expect(late.getByRole('link', { name: 'Laboratory cleaning' })).toHaveAttribute('href', `/cleaning/rounds/${LATE_CLEANING.cleaningRoundId}`);
+});
+
+test('a leave leads the planner to the requests and the person who asked to the own ones', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [ASKED_LEAVE, GRANTED_LEAVE], total: 2 } }));
+
+  const days = 'Jan 20, 2027 to Jan 22, 2027';
+  const asked = await row('Somebody asks for leave');
+  expect(asked.getByRole('link', { name: days })).toHaveAttribute('href', '/workforce?tab=leave');
+  const granted = await row('Your leave was approved');
+  expect(granted.getByRole('link', { name: days })).toHaveAttribute('href', '/workforce?tab=own');
+});
+
+test('low stock leads to the proposed order', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [LOW_STOCK], total: 1 } }));
+
+  const low = await row('A part runs low and an order is proposed');
+  expect(low.getByRole('link', { name: 'Shaft seal' })).toHaveAttribute('href', `/stock/proposals/${LOW_STOCK.proposalId}`);
+});
+
+test('a message leads to its conversation, and a direct one has no title of its own', async () => {
+  const direct = { ...NEW_MESSAGE, id: COMMENTED.id, kind: 'MessageMentioned' as const, title: null };
+  await openApp('/notifications', signedIn({ [LIST]: { items: [NEW_MESSAGE, direct], total: 2 } }));
+
+  const department = await row('You have a new message');
+  expect(department.getByRole('link', { name: 'Workshop' })).toHaveAttribute('href', `/messages/${NEW_MESSAGE.conversationId}`);
+  const mention = await row('A message names you');
+  expect(mention.getByText('Bora Kaya')).toBeInTheDocument();
+  expect(mention.getByRole('link', { name: 'Open the conversation' })).toHaveAttribute('href', `/messages/${NEW_MESSAGE.conversationId}`);
 });
 
 test('a patrol that missed a point leads to that patrol', async () => {
@@ -158,6 +186,14 @@ test('a preference is saved at once, together with the others', async () => {
   expect(screen.getByRole('switch', { name: 'Also by email' })).not.toBeChecked();
 });
 
+test('news about low stock is switched off on its own', async () => {
+  const server = signedIn({ [SAVED]: PREFERENCES, [SAVE]: (body) => body as object });
+  const { user } = await openApp('/profile/notifications', server);
+  await user.click(await screen.findByRole('switch', { name: 'Stock' }));
+
+  await waitFor(() => expect(server.sent(SAVE)).toEqual([{ ...PREFERENCES, stock: false }]));
+});
+
 test('a preference that was not saved goes back', async () => {
   const server = signedIn({ [SAVED]: PREFERENCES, [SAVE]: problem(403, 'auth.forbidden') });
   const { user } = await openApp('/profile/notifications', server);
@@ -165,4 +201,38 @@ test('a preference that was not saved goes back', async () => {
 
   await expectAlert('You are not allowed to do this.');
   expect(screen.getByRole('switch', { name: 'Comments' })).toBeChecked();
+});
+
+const CHOICE = `/orgs/${NORTH.id}/messages/preference`;
+const MAIL = `/orgs/${NORTH.id}/notification-preferences/mail`;
+const MAILS = { comments: true, mentions: true, overdue: false, status: true, messages: true };
+
+test('a member chooses which messages they hear of, and email apart from that', async () => {
+  let choice: Reply = { messages: 'All' };
+  let mails: Reply = MAILS;
+  const server = signedIn({
+    'GET /me': administrator({ permissions: WHOLE_ORGANIZATION }), [SAVED]: PREFERENCES,
+    [`GET ${CHOICE}`]: () => choice, [`PUT ${CHOICE}`]: (body) => { choice = body as object; return choice; },
+    [`GET ${MAIL}`]: () => mails, [`PUT ${MAIL}`]: (body) => { mails = body as object; return mails; },
+  });
+  const { user } = await openApp('/profile/notifications', server);
+  const choices = within(await screen.findByRole('radiogroup', { name: 'Tell me about' }));
+  expect(choices.getAllByRole('radio')).toHaveLength(4);
+  expect(choices.getByRole('radio', { name: 'All messages' })).toBeChecked();
+  await user.click(choices.getByRole('radio', { name: 'Only mentions' }));
+  await waitFor(() => expect(server.sent(`PUT ${CHOICE}`)).toEqual([{ messages: 'Mentions' }]));
+  await waitFor(() => expect(choices.getByRole('radio', { name: 'Only mentions' })).toBeChecked());
+
+  await user.click(screen.getByRole('switch', { name: 'Messages also by email' }));
+  await waitFor(() => expect(server.sent(`PUT ${MAIL}`)).toEqual([{ ...MAILS, messages: false }]));
+  await waitFor(() => expect(screen.getByRole('switch', { name: 'Messages also by email' })).not.toBeChecked());
+  expect(choices.getByRole('radio', { name: 'Only mentions' })).toBeChecked();
+});
+
+test('whoever cannot use messages is not asked about them', async () => {
+  const server = signedIn({ [SAVED]: PREFERENCES });
+  await openApp('/profile/notifications', server);
+  await screen.findByRole('switch', { name: 'Comments' });
+  expect(screen.queryByRole('radiogroup', { name: 'Tell me about' })).not.toBeInTheDocument();
+  expect(server.asked(`GET ${CHOICE}`)).toEqual([]);
 });

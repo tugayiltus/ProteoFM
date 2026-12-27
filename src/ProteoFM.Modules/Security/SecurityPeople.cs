@@ -4,11 +4,12 @@ using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.Modules.Security;
 
-/// <summary>The members of a facility who can take over a shift or receive a visitor.</summary>
+/// <summary>
+/// The members of a facility who can take over a shift or receive a visitor. A person of a vendor has no role of either kind,
+/// so nobody of a vendor is among them.
+/// </summary>
 public sealed class SecurityPeople(ProteoDbContext context, OrganizationAccess access)
 {
-    private static readonly List<Role> Handlers = AccessRules.RolesWith(Permission.HandleIncidents);
-
     public Task<IReadOnlyList<SecurityPerson>> ListAsync(
         ActiveSession active, Guid facilityId, CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync<IReadOnlyList<SecurityPerson>>(active, async (grants, token) =>
@@ -36,12 +37,18 @@ public sealed class SecurityPeople(ProteoDbContext context, OrganizationAccess a
         Present(facilityId).AnyAsync(member => member.UserId == userId, cancellationToken);
 
     private IQueryable<Membership> Present(Guid facilityId) =>
-        context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(
-            grant => grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId)));
+        context.Memberships.Where(member => member.IsActive
+            && (context.RoleAssignments.Any(
+                    grant => grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId))
+                || context.RoleProfileGrants.Any(
+                    grant => grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId)
+                        && context.RoleProfiles.Any(profile => profile.Id == grant.ProfileId && profile.IsActive))));
 
-    private IQueryable<Guid> HandlersOf(Guid facilityId) =>
-        context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(
-                grant => grant.MembershipId == member.Id && Handlers.Contains(grant.Role)
-                    && (grant.FacilityId == null || grant.FacilityId == facilityId)))
+    private IQueryable<Guid> HandlersOf(Guid facilityId)
+    {
+        var handlers = context.HoldersOf(Permission.HandleIncidents);
+        return context.Memberships.Where(member => member.IsActive && handlers.Any(
+                grant => grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId)))
             .Select(member => member.UserId);
+    }
 }

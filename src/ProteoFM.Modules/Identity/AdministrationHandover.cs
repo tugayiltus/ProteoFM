@@ -37,7 +37,8 @@ public sealed class AdministrationHandover(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
-            var successor = await context.Memberships.SingleOrDefaultAsync(row => row.Id == id, token)
+            var successor = await context.Memberships.SingleOrDefaultAsync(
+                    row => row.Id == id && row.VendorId == null, token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             if (successor.Version != version)
             {
@@ -49,8 +50,9 @@ public sealed class AdministrationHandover(
                 throw new RejectedException(RejectionKind.Conflict, "member.handover_not_possible");
             }
 
-            var grants = await context.ReadGrantsAsync(successor.UserId, token);
             var administrator = new Grant(Role.OrgAdmin, null);
+            await access.RequireHeldAsync(active, [administrator], token);
+            var grants = await context.ReadGrantsAsync(successor.UserId, token);
             var isAdministrator = grants.Contains(administrator);
             var becomesEmergencyAdmin = !successor.IsEmergencyAdmin && await context.Memberships.AnyAsync(
                 row => row.UserId == active.UserId && row.IsEmergencyAdmin, token);

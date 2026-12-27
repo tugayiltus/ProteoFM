@@ -44,6 +44,9 @@ public sealed class Invitation : ITenantOwned
 
     public required DateTimeOffset ExpiresAt { get; set; }
 
+    /// <summary>Set when the person will work for this vendor from outside. Such an invitation has no grants (ADR-0063).</summary>
+    public Guid? VendorId { get; init; }
+
     public int Version { get; set; } = 1;
 }
 

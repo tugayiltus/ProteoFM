@@ -114,6 +114,43 @@ public sealed class SecurityIsolationTests(DatabaseFixture database) : IAsyncLif
         Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, crossing.SqlState);
     }
 
+    /// <summary>The seed fills every table, so an empty answer comes from the policy. The last four carry the patrols.</summary>
+    [Theory]
+    [InlineData("org.patrol_programs")]
+    [InlineData("org.patrol_rounds")]
+    [InlineData("org.patrol_visits")]
+    [InlineData("org.patrol_misses")]
+    [InlineData("org.security_incidents")]
+    [InlineData("org.security_incident_entries")]
+    [InlineData("org.security_incident_files")]
+    [InlineData("org.security_incident_notices")]
+    [InlineData("org.security_handovers")]
+    [InlineData("org.security_handover_incidents")]
+    [InlineData("org.security_visitors")]
+    [InlineData("org.inspection_programs")]
+    [InlineData("org.inspection_program_checkpoints")]
+    [InlineData("org.inspection_rounds")]
+    [InlineData("org.inspection_round_checkpoints")]
+    public async Task APersonOfAVendorReadsNoRow(string table)
+    {
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+
+        Assert.NotEqual(0L, await CountAsync(connection, table, vendor: null));
+        Assert.Equal(0L, await CountAsync(connection, table, Guid.NewGuid()));
+    }
+
+    private async Task<long> CountAsync(NpgsqlConnection connection, string table, Guid? vendor)
+    {
+        await using var person = new NpgsqlCommand(
+            "SELECT set_config('app.tenant_id', $1, true), set_config('app.vendor_id', $2, true)", connection);
+        person.Parameters.AddWithValue($"{own.Id}");
+        person.Parameters.AddWithValue($"{vendor}");
+        await person.ExecuteNonQueryAsync(Token);
+        await using var command = new NpgsqlCommand($"SELECT count(*) FROM {table}", connection);
+        return (long)(await command.ExecuteScalarAsync(Token))!;
+    }
+
     private async Task AssertRefusedAsync(string connection, string sql)
     {
         var refusal = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(connection, sql));

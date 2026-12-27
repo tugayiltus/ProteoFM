@@ -10,6 +10,9 @@ public sealed class IncidentAccessTests(DatabaseFixture database, StorageFixture
 {
     private const string FileName = "yelbrin.jpg";
 
+    /// <summary>What the administrator of a facility does not have.</summary>
+    private static readonly string[] NotOfAnAdministrator = ["HandleIncidents"];
+
     /// <summary>The words of the incident. No answer to a stranger has one of them.</summary>
     private static readonly string[] Words = ["Quexal", "Zorvane", "Wimbrel", "yelbrin"];
 
@@ -87,6 +90,41 @@ public sealed class IncidentAccessTests(DatabaseFixture database, StorageFixture
         Assert.Equal(NotFound, (await Relief.Client.GetAsync($"files/{file}/content")).Refusal);
     }
 
+    /// <summary>An own role opens what it names, and the right to one of the two does not open the other.</summary>
+    [Fact]
+    public async Task AnOwnRoleOpensIncidentsAndVisitorsOnlyWhereItNamesThem()
+    {
+        var clerk = await SignInAsync("clerk", Role.Requester);
+        var (incident, file, _) = await FilledAsync();
+        await GiveOwnRoleAsync(clerk, "Gate", "ManageVisitors");
+
+        Assert.Equal(Forbidden, (await clerk.Client.GetAsync($"{Incidents}/{incident}")).Refusal);
+        Assert.Equal(NotFound, (await clerk.Client.GetAsync($"files/{file}/content")).Refusal);
+        Assert.Empty(ItemsOf(await clerk.Client.ReadAsync(Visitors)));
+
+        await GiveOwnRoleAsync(clerk, "Desk", "HandleIncidents");
+
+        Assert.Equal(incident, IdOf(Assert.Single(ItemsOf(await clerk.Client.ReadAsync(Incidents)))));
+        Assert.Equal(HttpStatusCode.OK, (await RespondAsync(clerk, incident)).Status);
+        Assert.Equal(Forbidden, (await clerk.Client.GetAsync(Visitors)).Refusal);
+    }
+
+    /// <summary>The administrator of a facility gives roles, and does not see incidents.</summary>
+    [Fact]
+    public async Task WhoDoesNotSeeIncidentsPutsThemIntoNoOwnRole()
+    {
+        var clerk = await SignInAsync("clerk", Role.Requester);
+        await GiveOwnRoleAsync(clerk, "Personnel", facility: null, "AssignRoles", "ManageVisitors");
+
+        var offered = (await clerk.Client.ReadAsync("role-profiles")).GetProperty("offered").EnumerateArray()
+            .Select(permission => permission.GetString()).ToList();
+        Assert.Contains("ManageVisitors", offered);
+        Assert.DoesNotContain("HandleIncidents", offered);
+        var refused = await clerk.Client.PostAsync(
+            "role-profiles", new { name = "Mine", permissions = NotOfAnAdministrator });
+        Assert.Equal((HttpStatusCode.Forbidden, "role.not_held"), refused.Refusal);
+    }
+
     private static string[] Closed(Guid incident, Guid handover) =>
         [Incidents, $"{Incidents}/{incident}", Handovers, $"{Handovers}/{handover}", "reports/incidents"];
 
@@ -118,6 +156,8 @@ public sealed class IncidentAccessTests(DatabaseFixture database, StorageFixture
             "work-orders", "work-orders/summary", "work-orders/export", "reports/work-orders", "reports/work-orders/export",
             "reports/patrols", "reports/inspections/weekly", "activities", "dashboard", "dashboard/overview", "notifications",
             "notifications/unread-count", "inspections", "inspection-rounds", "findings", "security/patrols",
+            "conversations", "conversations/people", "costs", "costs/summary", "budgets", "purchase-requests", "purchase-orders",
+            "automation-rules", "translations/review",
             $"locations/{facility}/files", $"locations/{facility}/history", $"locations/{facility}/center",
         ];
         foreach (var path in paths)

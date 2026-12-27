@@ -12,6 +12,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
+import { TranslatedText } from '../translations/TranslatedText';
 import { CommentDialog } from './CommentDialog';
 import { useComments, useUnconfirmedComment } from './commentQueries';
 import type { WorkOrderDetails } from './workOrders';
@@ -25,6 +26,7 @@ export function Comments({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { data, error } = useComments(workOrder.id, page);
   const [unconfirmed] = useUnconfirmedComment(workOrder.id);
   useFocusAfter(isWriting);
+  const sources = data?.items.map(({ id, text }) => ({ id, texts: { text } })) ?? [];
   return (
     <SettingsGroup title={t('workPage.comments')} help={t('workPage.commentsHelp')}>
       <ProblemBanner error={error} />
@@ -39,8 +41,7 @@ export function Comments({ workOrder }: { workOrder: WorkOrderDetails }) {
               description={(
                 <VStack gap={1}>
                   <Text color="secondary">{dateTime(createdAt)}</Text>
-                  {/* The lines stay as they were written, and a long address does not widen the page. */}
-                  <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{text}</Text>
+                  <TranslatedText kind="Comment" shown="text" source={{ id, texts: { text } }} all={sources} />
                   {mentions.length > 0 && <Text color="secondary">{t('workPage.mentioned', { names: mentions.join(', ') })}</Text>}
                 </VStack>
               )}

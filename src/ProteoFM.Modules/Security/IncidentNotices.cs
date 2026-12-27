@@ -21,14 +21,14 @@ public sealed class IncidentNotices(ProteoDbContext context, Notifier notifier)
         CancellationToken cancellationToken)
     {
         var administrators = await HoldersAsync(incident.FacilityId, [Role.OrgAdmin], cancellationToken);
-        var guards = await HoldersAsync(incident.FacilityId, [Role.SecurityGuard], cancellationToken);
+        var guards = await GuardsOfAsync(incident.FacilityId, administrators, cancellationToken);
         var people = level switch
         {
             IncidentNoticeLevel.Guards => guards,
             IncidentNoticeLevel.Supervisors =>
             [
-                .. (await HoldersAsync(
-                    incident.FacilityId, AccessRules.RolesWith(Permission.ManageWorkOrders), cancellationToken))
+                .. (await notifier.HoldersOfAsync(
+                    incident.FacilityId, context.HoldersOf(Permission.ManageWorkOrders), default, cancellationToken))
                     .Intersect(guards),
             ],
             IncidentNoticeLevel.Administrators => administrators,
@@ -57,6 +57,19 @@ public sealed class IncidentNotices(ProteoDbContext context, Notifier notifier)
         notifier.NotifyAboutIncident(
             incident.Id, $"incident_notice:{incident.Id}:{(int)level}", userId,
             told.Select(user => new NotificationTarget(user, kind)));
+    }
+
+    /// <summary>
+    /// Whoever has the role of a guard, or an own role that opens incidents. An administrator of the organization opens them
+    /// too, and hears of them only at the last level, unless somebody made the same person a guard.
+    /// </summary>
+    private async Task<List<Guid>> GuardsOfAsync(
+        Guid facilityId, List<Guid> administrators, CancellationToken cancellationToken)
+    {
+        var byRole = await HoldersAsync(facilityId, [Role.SecurityGuard], cancellationToken);
+        var all = await notifier.HoldersOfAsync(
+            facilityId, context.HoldersOf(Permission.HandleIncidents), default, cancellationToken);
+        return [.. byRole.Union(all.Except(administrators))];
     }
 
     private Task<List<Guid>> HoldersAsync(Guid facilityId, List<Role> roles, CancellationToken cancellationToken) =>

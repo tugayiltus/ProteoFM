@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
 import { useDates } from '../../shell/useDates';
 import { typeName } from '../workCatalog/workCatalog';
+import { useStatusName } from '../workOrders/useStatusName';
 import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
 import { useAmounts } from './useAmounts';
 
@@ -20,6 +21,7 @@ const CELL_WIDTH = 140;
 /** The work that the report has counted. The times are those of the site. */
 export function ReportTable({ rows }: { rows: ReportRow[] }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { dateTimeIn } = useDates();
   const { hoursOf } = useAmounts();
   const when = (key: 'createdAt' | 'dueAt' | 'closedAt', header: string) => ({
@@ -45,7 +47,7 @@ export function ReportTable({ rows }: { rows: ReportRow[] }) {
           },
           {
             key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
-            renderCell: ({ status }) => <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />,
+            renderCell: ({ status }) => <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />,
           },
           {
             key: 'priority', header: t('requestCategories.priority'), width: proportional(1, { minWidth: CELL_WIDTH }),

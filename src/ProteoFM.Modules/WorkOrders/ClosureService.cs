@@ -6,6 +6,7 @@ using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkPermits;
@@ -20,19 +21,21 @@ public sealed record WorkOrderReturn([property: JsonRequired] int Version, strin
 /// <summary>Decides about delivered work. Nobody decides about work in which they had a part.</summary>
 public sealed class ClosureService(
     WorkOrderService workOrders, WorkOrderReader reader, AssignmentRules rules, ComplianceRecorder records,
-    EventRecorder events, SlaClock slaClock, Notifier notifier, LastControls lastControls, PermitGate permits, TimeProvider clock)
+    EventRecorder events, SlaClock slaClock, Notifier notifier, LastControls lastControls, StockLedger stock,
+    PermitGate permits, TimeProvider clock)
 {
     public Task<WorkOrderDetails> CloseAsync(
         ActiveSession active, Guid id, WorkOrderStep step, WriteKey? key, string location,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(step);
-        return ReviewAsync(active, id, step.Version, WorkOrderAction.Close, key, location, (row, token) =>
+        return ReviewAsync(active, id, step.Version, WorkOrderAction.Close, key, location, async (row, token) =>
         {
             row.Status = WorkOrderStatus.Closed;
             row.ClosedAt = clock.GetUtcNow();
             Record(row, "work_order.closed", "asset.work_closed", active.UserId);
-            return notifier.NotifyAssigneeAsync(row, NotificationKind.Closed, active.UserId, token);
+            await stock.ReleaseForWorkAsync(id, active.UserId, token);
+            await notifier.NotifyAssigneeAsync(row, NotificationKind.Closed, active.UserId, token);
         }, cancellationToken, (row, grants, token) => records.RecordAsync(row, grants, active.UserId, token));
     }
 
@@ -95,7 +98,7 @@ public sealed class ClosureService(
     private Task<WorkOrderDetails> ReviewAsync(
         ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
         Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken,
-        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null) =>
+        Func<WorkOrder, IReadOnlyCollection<AccessGrant>, CancellationToken, Task>? record = null) =>
         workOrders.ChangeAsync(active, id, version, action, key, location, async (row, token) =>
         {
             if (!await reader.MayReviewAsync(row, active.UserId, token))

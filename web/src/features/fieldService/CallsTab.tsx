@@ -16,6 +16,7 @@ import { SiteFilter } from '../reports/SiteFilter';
 import { periodOf } from '../reports/period';
 import { useAllTeams } from '../teams/teams';
 import { PRIORITIES } from '../workCatalog/workCatalog';
+import { useStatusName } from '../workOrders/useStatusName';
 import { MEASURES, WORK_STATUSES } from '../workOrders/workOrders';
 import { useAllDepartments } from '../workforce/schedule';
 import { useTypeOptions } from '../workforce/useTypeOptions';
@@ -29,6 +30,7 @@ const FILTERS = ['search', 'site', 'source', 'status', 'priority', 'team', 'call
 /** Every call and request that the call centre looks after, with the filters in the address. */
 export function CallsTab({ address }: { address: ReturnType<typeof useAddressFilter> }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   // One right shows teams and departments.
   const canSeeTeams = isAllowedSomewhere(useSignedIn(), 'ViewTeams');
   const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
@@ -89,7 +91,7 @@ export function CallsTab({ address }: { address: ReturnType<typeof useAddressFil
             <PeriodFilter address={address} period={filter.period} />
             <SiteFilter address={address} rights={CALL_RIGHTS} />
             {choice('source', t('fieldService.source'), t('fieldService.anySource'), filter.source, CALL_SOURCES.map((value) => ({ value, label: t(`fieldService.sources.${value}`) })))}
-            {choice('status', t('requests.status'), t('workOrders.anyStatus'), filter.status, WORK_STATUSES.map((value) => ({ value, label: t(`workStatus.${value}`) })))}
+            {choice('status', t('requests.status'), t('workOrders.anyStatus'), filter.status, WORK_STATUSES.map((value) => ({ value, label: statusName(value) })))}
             {choice('priority', t('requestCategories.priority'), t('workOrders.anyPriority'), filter.priority, PRIORITIES.map((value) => ({ value, label: t(`priority.${value}`) })))}
             {choice('type', t('approvals.workType'), t('reports.anyType'), filter.type, types, true)}
             {choice('measure', t('reports.measure'), t('reports.anyMeasure'), filter.measure, MEASURES.map((value) => ({ value, label: t(`workMeasure.${value}`) })))}

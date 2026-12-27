@@ -13,6 +13,8 @@ export const choiceOf = (grants: readonly Grant[]): RoleChoice => ({
     Planner: sitesOf(grants, 'Planner'),
     Technician: sitesOf(grants, 'Technician'),
     SecurityGuard: sitesOf(grants, 'SecurityGuard'),
+    StoreKeeper: sitesOf(grants, 'StoreKeeper'),
+    Purchaser: sitesOf(grants, 'Purchaser'),
     Requester: sitesOf(grants, 'Requester'),
   },
 });

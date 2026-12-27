@@ -6,6 +6,7 @@ using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -37,7 +38,8 @@ public sealed record WaitingSupportRequest(
 /// </summary>
 public sealed class SupportRequestService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, AssignmentService assignments,
-    PersonDirectory people, Notifier notifier, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    BookingRules bookings, PersonDirectory people, Notifier notifier, IdempotencyGuard idempotency, EventRecorder events,
+    TimeProvider clock)
 {
     private const string AlreadyWaiting = "support_request.waiting";
     private const string AlreadyDecided = "support_request.decided";
@@ -162,7 +164,8 @@ public sealed class SupportRequestService(
 
     /// <summary>
     /// Says yes. Help changes nothing about the work. A handover gives it to somebody else in the same transaction: the
-    /// running time ends once, and what was done stays.
+    /// running time ends once, and what was done stays. The next person fulfils the same conditions as for a booking
+    /// (ADR-0061), apart from the shift, because a handover has no time.
     /// </summary>
     public async Task<SupportRequestItem> ApproveAsync(
         ActiveSession active, Guid workOrderId, Guid id, SupportApproval approval, WriteKey? key, string location,
@@ -205,6 +208,7 @@ public sealed class SupportRequestService(
                     throw WorkOrderRefusals.WrongTarget("assigneeId");
                 }
 
+                await bookings.RequireWithoutTimeAsync(work, next, token);
                 row.ToMembershipId = next;
                 await CloseAsync(row, work, SupportState.Approved, approval.Note, active.UserId, token);
             }, cancellationToken, holdsGrants: true);
@@ -270,7 +274,7 @@ public sealed class SupportRequestService(
             work, $"support_decided:{row.Id}", userId, [new NotificationTarget(asker, NotificationKind.SupportDecided)]);
     }
 
-    private static void RequirePlanner(IReadOnlyCollection<Grant> grants, WorkOrder work)
+    private static void RequirePlanner(IReadOnlyCollection<AccessGrant> grants, WorkOrder work)
     {
         if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId))
         {

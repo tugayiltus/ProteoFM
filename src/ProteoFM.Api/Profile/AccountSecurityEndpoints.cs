@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Vendors;
 using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.Api.Profile;
@@ -16,12 +17,12 @@ internal static class AccountSecurityEndpoints
     public static void MapAccountSecurity(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/profile");
-        group.MapGet("/security", ReadAsync).WithName("GetAccountSecurity");
-        group.MapPut("/password", ChangePasswordAsync).WithName("ChangePassword");
-        group.MapPost("/mfa/setup", SetUpAsync).WithName("SetUpMfa");
-        group.MapPost("/mfa/enable", EnableAsync).WithName("EnableMfa");
-        group.MapPost("/mfa/disable", DisableAsync).WithName("DisableMfa");
-        group.MapPost("/mfa/recovery-codes", ReplaceCodesAsync).WithName("ReplaceRecoveryCodes");
+        group.MapGet("/security", ReadAsync).WithName("GetAccountSecurity").OpenForVendors();
+        group.MapPut("/password", ChangePasswordAsync).WithName("ChangePassword").OpenForVendors();
+        group.MapPost("/mfa/setup", SetUpAsync).WithName("SetUpMfa").OpenForVendors();
+        group.MapPost("/mfa/enable", EnableAsync).WithName("EnableMfa").OpenForVendors();
+        group.MapPost("/mfa/disable", DisableAsync).WithName("DisableMfa").OpenForVendors();
+        group.MapPost("/mfa/recovery-codes", ReplaceCodesAsync).WithName("ReplaceRecoveryCodes").OpenForVendors();
     }
 
     private static async Task<Ok<AccountSecurity>> ReadAsync(

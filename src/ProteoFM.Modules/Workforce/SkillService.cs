@@ -7,13 +7,16 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.Workforce;
 
 /// <param name="WorkTypeIds">The kinds of work that need the skill.</param>
-public sealed record NewSkill(string Name, IReadOnlyList<Guid> WorkTypeIds);
+/// <param name="NeedsQualification">Whether a valid qualification has to prove the skill.</param>
+public sealed record NewSkill(string Name, IReadOnlyList<Guid> WorkTypeIds, bool NeedsQualification = false);
 
+/// <param name="NeedsQualification">Left out: as before.</param>
 public sealed record SkillChange(
     [property: JsonRequired] int Version, string Name, IReadOnlyList<Guid> WorkTypeIds,
-    [property: JsonRequired] bool IsActive);
+    [property: JsonRequired] bool IsActive, bool? NeedsQualification = null);
 
-public sealed record SkillItem(Guid Id, string Name, IReadOnlyList<Guid> WorkTypeIds, bool IsActive, int Version);
+public sealed record SkillItem(
+    Guid Id, string Name, IReadOnlyList<Guid> WorkTypeIds, bool IsActive, int Version, bool NeedsQualification);
 
 /// <summary>Keeps the skills of the organization and the kinds of work that need them.</summary>
 public sealed class SkillService(
@@ -48,6 +51,7 @@ public sealed class SkillService(
                 TenantId = active.TenantId,
                 Name = request.Name.Trim(),
                 WorkTypeIds = [.. request.WorkTypeIds.Distinct()],
+                NeedsQualification = request.NeedsQualification,
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(skill);
@@ -74,6 +78,7 @@ public sealed class SkillService(
             skill.Name = change.Name.Trim();
             skill.WorkTypeIds = [.. change.WorkTypeIds.Distinct()];
             skill.IsActive = change.IsActive;
+            skill.NeedsQualification = change.NeedsQualification ?? skill.NeedsQualification;
             skill.Version++;
             events.Audit("skill.updated", Subject, id, active.UserId);
             return skill;
@@ -90,7 +95,8 @@ public sealed class SkillService(
         }
     }
 
-    private static SkillItem Describe(Skill row) => new(row.Id, row.Name, row.WorkTypeIds, row.IsActive, row.Version);
+    private static SkillItem Describe(Skill row) =>
+        new(row.Id, row.Name, row.WorkTypeIds, row.IsActive, row.Version, row.NeedsQualification);
 
     private Task<SkillItem> WriteAsync(
         ActiveSession active, string? name, IReadOnlyList<Guid>? workTypeIds, WriteKey? key, string collection,

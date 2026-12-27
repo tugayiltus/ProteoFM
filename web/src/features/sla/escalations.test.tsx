@@ -177,7 +177,7 @@ test('one level gives the work to a team and another one to a person', async () 
   const dialog = within(await screen.findByRole('dialog', { name: `Edit rules for ${ALL}` }));
   await chooseIn(user, dialog.getByRole('combobox', { name: /^Level 1: hand the work over to/ }), 'A team');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
-  const team = dialog.getByRole('combobox', { name: /^Level 1: team/ });
+  const team = dialog.getByRole('button', { name: /^Level 1: team/ });
   await waitFor(() => expect(team).toHaveAccessibleDescription(/Fill in this field/));
   expect(api.sent(change)).toEqual([]);
   await chooseIn(user, team, NIGHT.name);

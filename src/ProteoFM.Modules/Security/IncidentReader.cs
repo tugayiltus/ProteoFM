@@ -61,7 +61,7 @@ public sealed class IncidentReader(ProteoDbContext context, OrganizationAccess a
             cancellationToken);
 
     internal async Task<IncidentDetails> DescribeAsync(
-        SecurityIncident row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        SecurityIncident row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var item = (await ToItemsAsync([row], cancellationToken)).Single();
         var entries = await context.SecurityIncidentEntries.AsNoTracking().Where(entry => entry.IncidentId == row.Id)

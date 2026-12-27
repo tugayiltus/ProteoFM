@@ -39,7 +39,8 @@ internal static class ProcedureQueries
                 .ToDictionaryAsync(file => file.Id, file => new KnownFile(file.ContentType, file.ScanState), cancellationToken);
         var members = memberIds.IsEmpty
             ? []
-            : await context.Memberships.Where(member => memberIds.Contains(member.Id) && member.IsActive)
+            : await context.Memberships
+                .Where(member => memberIds.Contains(member.Id) && member.IsActive && member.VendorId == null)
                 .Select(member => member.Id).ToHashSetAsync(cancellationToken);
         var assets = assetIds.IsEmpty
             ? []
@@ -61,7 +62,7 @@ internal static class ProcedureQueries
                 row => row.FileId == file.Id && row.VersionId == version.Id))
             .OrderBy(file => file.CreatedAt).ThenBy(file => file.Id)).ToListAsync(cancellationToken);
         return new PublishedProcedureDetail(
-            version.Number, version.Title, version.Description, version.PublishedAt, ProcedureJson.Read(version.Definition),
-            files);
+            version.Id, version.Number, version.Title, version.Description, version.PublishedAt,
+            ProcedureJson.Read(version.Definition), files);
     }
 }
