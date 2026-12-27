@@ -40,6 +40,10 @@ export function FaultList({ definition, faults, isUnsaved, onChoose }: Props) {
               return section.title.trim() || t('procedures.unnamedSection');
             }
 
+            if (fault.kind === 'UnknownLastControl') {
+              return t('procedures.lastControl.title');
+            }
+
             // The faults come from the last save, and their place can be gone since then.
             return t(fault.sectionId ? 'procedures.removedSection' : 'procedures.wholeForm');
           };

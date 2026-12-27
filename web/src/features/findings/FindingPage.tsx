@@ -21,6 +21,7 @@ import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName, useOrgId } from '../assets/assets';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
+import { detailOf, measuredValue, type MeasuredUnit } from '../fieldRules/fieldRules';
 import { inspectionAddress } from '../inspections/inspections';
 import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
 import { AssignFindingDialog } from './AssignFindingDialog';
@@ -79,7 +80,33 @@ function RelatedWork({ work: { number, status, teamName, details } }: { work: Fi
   );
 }
 
-function Details({ finding: { item, description, createdByName, canSeeInspection } }: { finding: FindingDetails }) {
+/** The value that opened the finding and the last one after it. A value within the limits closes nothing. */
+function Measurement({ measurement, unit, timeZone }: {
+  measurement: NonNullable<FindingDetails['measurement']>;
+  unit: MeasuredUnit;
+  timeZone: string;
+}) {
+  const { t, i18n } = useTranslation();
+  const { dateTimeIn } = useDates();
+  const { quantity, least, most, value, measuredAt, latest } = measurement;
+  const write = (one: number, at: string) => `${measuredValue(t, i18n.language, one, unit)}, ${dateTimeIn(timeZone, at)}`;
+  return (
+    <VStack gap={1}>
+      <Text>{write(value, measuredAt)}</Text>
+      <Text color="secondary">{detailOf(t, i18n.language, { kind: 'FinalMeasurement', quantity, unit, least, most })}</Text>
+      {latest && (
+        <>
+          <Text>{`${t('findings.measuredAgain')}: ${write(latest.value, latest.measuredAt)}`}</Text>
+          <HStack>
+            <Badge variant={latest.isOutside ? 'error' : 'neutral'} label={t(latest.isOutside ? 'findings.stillOutside' : 'findings.nowInside')} />
+          </HStack>
+        </>
+      )}
+    </VStack>
+  );
+}
+
+function Details({ finding: { item, description, createdByName, canSeeInspection, measurement } }: { finding: FindingDetails }) {
   const { t } = useTranslation();
   const { dateTime, dateTimeIn } = useDates();
   const account = useSignedIn();
@@ -103,6 +130,11 @@ function Details({ finding: { item, description, createdByName, canSeeInspection
             {isAllowedIn(account, 'ViewAssets', item.facilityId)
               ? <Link href={assetAddress(asset.id)}>{assetEntry(t, asset).label}</Link>
               : assetEntry(t, asset).label}
+          </MetadataListItem>
+        )}
+        {measurement?.unit && (
+          <MetadataListItem label={t('findings.outsideLimit')}>
+            <Measurement measurement={measurement} unit={measurement.unit} timeZone={timeZone} />
           </MetadataListItem>
         )}
         {work && (
@@ -166,6 +198,7 @@ export default function FindingPage() {
       {data && (
         <>
           {data.item.state === 'AwaitingVerification' && !data.canVerify && <Text color="secondary">{t('findings.waitsForSecond')}</Text>}
+          {data.isFollowedElsewhere && <Text color="secondary">{t('findings.followedElsewhere')}</Text>}
           <Details finding={data} />
           <Corrections finding={data} />
           {data.canSeeInspection && data.item.inspectionId && <ComplianceDocuments source={{ inspectionId: data.item.inspectionId }} />}

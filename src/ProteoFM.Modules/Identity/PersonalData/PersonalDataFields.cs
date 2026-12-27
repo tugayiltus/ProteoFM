@@ -12,7 +12,8 @@ public enum PersonalDataField
     /// <summary>The account itself. It belongs to the person and not to the organization.</summary>
     Account,
 
-    /// <summary>Work orders, comments, times, photos, reports, findings and the records of approvals.</summary>
+    /// <summary>Work orders, comments, times, photos, reports, findings, controls, certificates, calibrations and
+    /// the records of approvals.</summary>
     WorkHistory,
 
     AuditTrail,

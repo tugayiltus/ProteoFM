@@ -20,6 +20,7 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
+import { WorkLastControls } from '../controls/WorkLastControls';
 import { FieldConditions } from '../fieldRules/FieldConditions';
 import { WorkFindings } from '../findings/WorkFindings';
 import { WorkInspection } from '../inspections/WorkInspection';
@@ -44,14 +45,16 @@ import {
 } from './workOrders';
 
 const CELL_WIDTH = 140;
-
-/** The events that take something from one person to another. */
-const MOVES = ['work_order.assigned', 'request.step_passed_on'];
+/** The events that can take something from one person to another. */
+const MOVES = new Set([
+  'work_order.assigned', 'work_order.scheduled', 'work_order.booking_moved', 'work_order.handed_over',
+  'work_order.assigned_automatically', 'request.step_passed_on',
+]);
 
 /** Who had the work and who got it. Whoever took it out of a queue already stands beside it. */
 function Move({ item: { action, fromName, toName } }: { item: WorkOrderHistoryItem }) {
   const { t } = useTranslation();
-  if (!MOVES.includes(action) || (!fromName && !toName)) {
+  if (!MOVES.has(action) || (!fromName && !toName)) {
     return null;
   }
 
@@ -162,6 +165,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <WorkProgress workOrder={workOrder} />
       <DependentWork workOrder={workOrder} />
       <WorkFindings workOrder={workOrder} />
+      <WorkLastControls workOrder={workOrder} />
       <Comments workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
       <Recurrence workOrder={workOrder} />

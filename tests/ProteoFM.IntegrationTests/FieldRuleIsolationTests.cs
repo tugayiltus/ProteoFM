@@ -36,6 +36,10 @@ public sealed class FieldRuleIsolationTests(DatabaseFixture database) : IAsyncLi
     [InlineData("UPDATE org.field_rule_releases SET granted_by = gen_random_uuid()")]
     [InlineData("DELETE FROM org.field_rule_releases")]
     [InlineData("DELETE FROM org.threshold_follow_ups")]
+    [InlineData("UPDATE org.threshold_follow_ups SET finding_id = NULL, facility_id = NULL")]
+    [InlineData(
+        "INSERT INTO org.threshold_follow_ups (tenant_id, id, work_order_id, condition_id, proof_id, created_at) "
+        + "SELECT tenant_id, gen_random_uuid(), work_order_id, gen_random_uuid(), proof_id, now() FROM org.threshold_follow_ups")]
     public async Task TheApiCannotRewriteWhatWasDecided(string sql) => await RefuseAsync(database.ApiConnection, sql);
 
     [Theory]
@@ -74,8 +78,9 @@ public sealed class FieldRuleIsolationTests(DatabaseFixture database) : IAsyncLi
         + "granted_by, now() FROM org.field_rule_releases",
         "work_order_id FROM org.field_rule_releases")]
     [InlineData(
-        "INSERT INTO org.threshold_follow_ups (tenant_id, id, work_order_id, condition_id, proof_id, created_at) "
-        + "SELECT tenant_id, gen_random_uuid(), work_order_id, gen_random_uuid(), $1, now() FROM org.threshold_follow_ups",
+        "INSERT INTO org.threshold_follow_ups (tenant_id, id, work_order_id, condition_id, proof_id, finding_id, "
+        + "facility_id, created_at) SELECT known.tenant_id, gen_random_uuid(), known.work_order_id, gen_random_uuid(), $1, f.id, "
+        + "f.facility_id, now() FROM org.threshold_follow_ups known, org.findings f",
         "proof_id FROM org.threshold_follow_ups")]
     public async Task ARowNamesOnlyRecordsOfItsOwnOrganization(string sql, string find)
     {
@@ -87,8 +92,12 @@ public sealed class FieldRuleIsolationTests(DatabaseFixture database) : IAsyncLi
     }
 
     [Theory]
-    [InlineData("INSERT INTO org.threshold_follow_ups (tenant_id, id, work_order_id, condition_id, proof_id, created_at) "
-        + "SELECT tenant_id, gen_random_uuid(), work_order_id, condition_id, proof_id, now() FROM org.threshold_follow_ups")]
+    [InlineData("INSERT INTO org.threshold_follow_ups (tenant_id, id, work_order_id, condition_id, proof_id, finding_id, "
+        + "facility_id, created_at) SELECT known.tenant_id, gen_random_uuid(), known.work_order_id, known.condition_id, known.proof_id, "
+        + "f.id, f.facility_id, now() FROM org.threshold_follow_ups known, org.findings f")]
+    [InlineData("INSERT INTO org.threshold_follow_ups (tenant_id, id, work_order_id, condition_id, proof_id, finding_id, "
+        + "facility_id, created_at) SELECT known.tenant_id, gen_random_uuid(), known.work_order_id, gen_random_uuid(), "
+        + "known.proof_id, f.id, f.facility_id, now() FROM org.threshold_follow_ups known, org.findings f, generate_series(1, 2)")]
     [InlineData("INSERT INTO org.place_centers (tenant_id, id, facility_id, latitude, longitude, version) "
         + "SELECT tenant_id, gen_random_uuid(), facility_id, 0, 0, 1 FROM org.place_centers")]
     public async Task ThereIsOnlyOne(string sql)

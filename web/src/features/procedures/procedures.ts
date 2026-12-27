@@ -82,11 +82,12 @@ export function useProcedures({ search, state, sector, subSector, category, work
   });
 }
 
-export function useProcedure(id: string) {
+export function useProcedure(id: string, isNeeded = true) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: [...procedures(orgId), id, 'one'],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/procedures/{id}', { params: { path: { orgId, id } }, signal })),
+    enabled: isNeeded,
   });
 }
 

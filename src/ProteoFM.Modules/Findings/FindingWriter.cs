@@ -9,16 +9,23 @@ namespace ProteoFM.Modules.Findings;
 public sealed class FindingWriter(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, FindingReader reader)
 {
+    /// <param name="hold">What has to be held before the finding, for a change that touches more than it.</param>
     /// <param name="version">Null for a step that gives the same result to everybody, whoever comes first.</param>
     internal Task<FindingDetails> ChangeAsync(
         ActiveSession active, Guid id, int? version, WriteKey? key, string location,
-        Func<Finding, IReadOnlyCollection<Grant>, CancellationToken, Task> change, CancellationToken cancellationToken)
+        Func<Finding, IReadOnlyCollection<Grant>, CancellationToken, Task> change, CancellationToken cancellationToken,
+        Func<CancellationToken, Task>? hold = null)
     {
         ArgumentNullException.ThrowIfNull(active);
         return access.ExecuteForMemberAsync(active, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
             var grants = await context.HoldGrantsAsync(active, token);
+            if (hold is not null)
+            {
+                await hold(token);
+            }
+
             await context.LockFindingAsync(id, token);
             var row = await reader.FindAsync(grants, active.UserId, id, token);
             if (version is { } seen && row.Version != seen)

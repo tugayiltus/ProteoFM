@@ -190,8 +190,10 @@ public sealed partial class DueSweep(
                     return false;
                 }
 
+                AssignmentRecord? move = null;
                 if (!await rules.TechniciansFor(row).AnyAsync(member => member.Id == row.AssigneeId, token))
                 {
+                    move = new AssignmentRecord(row.AssigneeId, null);
                     row.AssigneeId = null;
                 }
 
@@ -199,7 +201,7 @@ public sealed partial class DueSweep(
                 row.PostponedUntil = null;
                 await slaClock.FollowAsync(row, token);
                 row.Version++;
-                events.Audit("work_order.postponement_ended", WorkOrder.Subject, row.Id, null);
+                events.Audit("work_order.postponement_ended", WorkOrder.Subject, row.Id, null, move);
                 await context.SaveChangesAsync(token);
                 return true;
             },

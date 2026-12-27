@@ -6,6 +6,11 @@ namespace ProteoFM.Modules.Procedures;
 public sealed record ProcedureDefinition
 {
     public required ImmutableArray<ProcedureSection> Sections { get; init; }
+
+    /// <summary>
+    /// The procedure of the control that somebody else makes after work with this version was finished. Empty: none is asked for.
+    /// </summary>
+    public Guid? LastControlProcedureId { get; init; }
 }
 
 public sealed record ProcedureSection

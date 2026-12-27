@@ -6,7 +6,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { isConflict } from '../../api/queries';
@@ -52,6 +52,12 @@ export interface WorkOrderFormProps {
   template?: WorkOrderTemplateItem | null;
   onSave: (input: NewWorkOrder) => Promise<unknown>;
   onReload?: () => void;
+  /** Further fields before those of the work. `onSave` checks and sends them. */
+  extra?: ReactNode;
+  /** Whether something in the further fields would be lost by leaving. */
+  isExtraUnsaved?: boolean;
+  /** What the button says when it does more than create the work. */
+  saveLabel?: string;
 }
 
 /** The values that a template brings. An inactive type takes no new work, so the person chooses another one. */
@@ -67,7 +73,9 @@ const departmentOf = (template: WorkOrderTemplateItem | null): Entry | null => (
 );
 
 /** A new or an existing work order. */
-export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = null, template: firstTemplate = null, onSave, onReload }: WorkOrderFormProps) {
+export function WorkOrderForm({
+  tree, edited, asset: firstAsset = null, place = null, template: firstTemplate = null, onSave, onReload, extra, isExtraUnsaved = false, saveLabel,
+}: WorkOrderFormProps) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const startAsset = edited ? edited.asset : firstAsset;
@@ -238,13 +246,14 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
   const { value: estimate, ...estimateField } = form.field('estimateMinutes');
   return (
     <>
-      <UnsavedChanges isUnsaved={form.isUnsaved} />
+      <UnsavedChanges isUnsaved={form.isUnsaved || (isExtraUnsaved && !form.isPending)} />
       <ProblemBanner
         error={form.error}
         endContent={onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
       />
       <form {...form.formProps}>
         <VStack gap={6}>
+          {extra}
           {!edited && (
             <SettingsGroup title={t('templates.start')} help={t('templates.startHelp')}>
               <TemplateField value={template} isFilled={isFilled} onChange={chooseTemplate} status={templateStatus} />
@@ -343,7 +352,7 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
           )}
           <CreationConditions creation={creation} error={form.error} />
           <HStack>
-            <Button type="submit" variant="primary" label={t(edited ? 'common.save' : 'workOrders.create')} isLoading={form.isPending} />
+            <Button type="submit" variant="primary" label={saveLabel ?? t(edited ? 'common.save' : 'workOrders.create')} isLoading={form.isPending} />
           </HStack>
         </VStack>
       </form>
