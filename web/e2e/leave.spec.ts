@@ -51,7 +51,7 @@ test('a planner approves a leave with the keyboard only and gives its critical w
   await page.keyboard.press('Enter');
   await expect(move.getByRole('button', { name: /^Person/ })).toHaveText(/Ece Arslan/);
   // The answer for the person before still stands for a moment, with the same time. It goes once the question about her is
-  // sent, and the answer to that one moves the buttons.
+  // sent.
   await expect.poll(() => api.sent(PREVIEW)).toContainEqual(expect.objectContaining({ membershipId: ECE.id }));
   await expect(move.getByText(/^Jan 21, 2027/)).toBeVisible();
   await expectUsable(page);

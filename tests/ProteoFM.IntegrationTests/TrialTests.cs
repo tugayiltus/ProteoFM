@@ -311,6 +311,12 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
                 new { version = 1, grants = new[] { new { role = "Technician", facilityId = Organization.FacilityId } } },
             "UpdateNotificationPreferences" =>
                 new { comments = true, mentions = true, overdue = true, status = true, email = false },
+            "UpdateMailPreferences" =>
+                new { comments = true, mentions = true, overdue = true, status = true, messages = false },
+            "UpdateMessagePreference" => new { messages = "Direct" },
+            "MarkConversationRead" => new { sequence = 1 },
+            "MuteConversation" => new { isMuted = true },
+            "SetMemberRoleProfiles" => new { version = 1, grants = Array.Empty<object>() },
             _ => new { version = 1 },
         };
         return Assert.Single(endpoint.Metadata.GetRequiredMetadata<IHttpMethodMetadata>().HttpMethods) switch
