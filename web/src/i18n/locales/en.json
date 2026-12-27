@@ -147,6 +147,8 @@
     "import_vendor_missing": "There is no active vendor with this code at the site.",
     "import_part_missing": "There is no active part with this number.",
     "import_wrong_number": "Write the number with digits and a point, for example 12.50.",
+    "purchase_more_than_ordered": "This is more than what the order still expects.",
+    "purchase_more_than_received": "This is more than what is left of this receipt.",
     "translation_changed_terms": "A code, a name, a unit or a number is missing here or has changed. Write it exactly as in the original.",
     "work_permit_not_confirmed": "Confirm every precondition first.",
     "work_permit_period_long": "This period is longer than the type allows.",

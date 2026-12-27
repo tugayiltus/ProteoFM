@@ -25,7 +25,8 @@ public sealed class TranslationSafetyTests(DatabaseFixture database, MailFixture
         var request = await RequestAsync(requester);
         var category = (Guid)(await Organization.ExecuteAsync(
             "SELECT category_id FROM org.work_orders WHERE id = $1", request))!;
-        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(category, await CreateTeamAsync())).Status);
+        var handler = await SignInAsync("handler", Role.Technician);
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(category, await CreateTeamAsync(handler.Member))).Status);
 
         await AssertIsKeptThenSentAsync(requester, request);
     }
@@ -290,7 +291,8 @@ public sealed class TranslationSafetyTests(DatabaseFixture database, MailFixture
         var request = await RequestAsync((await SignInAsync("requester", Role.Requester)).Client);
         var category = (Guid)(await Organization.ExecuteAsync(
             "SELECT category_id FROM org.work_orders WHERE id = $1", request))!;
-        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(category, await CreateTeamAsync())).Status);
+        var handler = await SignInAsync("handler", Role.Technician);
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(category, await CreateTeamAsync(handler.Member))).Status);
         await Organization.ExecuteAsync($"UPDATE org.work_orders SET category_id = $2 WHERE {column} = $1", id, category);
     }
 

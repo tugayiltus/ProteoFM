@@ -165,7 +165,8 @@ public sealed class PurchaseRequestTests(DatabaseFixture database) : PurchaseTes
             Assert.Equal("For the safe.", TextOf(Assert.Single(ItemsOf(await person.ReadAsync(Requests))), "note"));
         }
 
-        await SucceedAsync(MakeSensitiveAsync(category, await CreateTeamAsync()));
+        var handler = await SignInAsync("handler", Role.Technician);
+        await SucceedAsync(MakeSensitiveAsync(category, await CreateTeamAsync(handler.Member)));
 
         foreach (var person in new[] { Admin, Buyer.Client })
         {

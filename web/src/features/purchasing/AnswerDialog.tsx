@@ -21,7 +21,7 @@ export function AnswerDialog({ order, subtitle, send, refresh, onClose }: {
   const [{ version, answers }] = useState({ version: order.version, answers: answersFor(order.state) });
   const form = useForm<string>({
     initial: { kind: answers[0] ?? '', text: '', expectedOn: '' },
-    required: ({ kind }) => ['kind', ...(kind === 'Declined' ? ['text'] : [])],
+    required: ({ kind }) => ['kind', ...(kind === 'Declined' ? ['text'] : []), ...(kind === 'Shipped' ? ['expectedOn'] : [])],
     submit: async ({ kind = '', text = '', expectedOn = '' }) => {
       const answer = oneOf(answers, kind);
       if (!answer) {

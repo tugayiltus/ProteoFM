@@ -120,7 +120,7 @@ test('a refusal of the server stays readable, and the signature is not sent as a
   const dialog = await sign(user, 'Approve and sign');
   await user.click(dialog.getByRole('button', { name: 'Approve and sign' }));
   await waitFor(() => expect(api.sent(post(REVIEWED_PERMIT, 'approve'))).toHaveLength(1));
-  await waitFor(() => expect(dialog.getByRole('alert')).not.toBeEmptyDOMElement());
+  await expectAlert('Another person has to decide this, because you have a part in this work or its permit.');
   await user.click(dialog.getByRole('button', { name: 'Approve and sign' }));
   await waitFor(() => expect(api.sent(post(REVIEWED_PERMIT, 'approve'))).toHaveLength(2));
   expect(api.sent(`POST ${PUMP_WORK}/files`)).toHaveLength(1);
