@@ -21,6 +21,7 @@ import { onMaintenance } from '../test/maintenance';
 import { MEMBERS } from '../test/members';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
+import { onParts, STOCK_RIGHTS } from '../test/parts';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
@@ -59,7 +60,7 @@ export const picture = () => new Response(
 
 /** An organization with data on every page. */
 export function server(locale = 'en') {
-  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [...WHOLE_ORGANIZATION, { permission: 'ViewReports', facilityIds: null }] });
+  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [...WHOLE_ORGANIZATION, ...STOCK_RIGHTS, { permission: 'ViewReports', facilityIds: null }] });
   const api = new FakeApi({
     'GET /me': { ...person, user: { ...person.user, locale } },
     'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
@@ -205,7 +206,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onFindings(onRouting(onMaintenance(onCatalogAdministration(api))));
+  return onParts(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

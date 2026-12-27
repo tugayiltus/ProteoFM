@@ -107,6 +107,7 @@ export const sideRoutes = (path: string) => ({
   [`GET ${path}/comments`]: () => ({ items: COMMENTS, total: COMMENTS.length }),
   [`GET ${path}/recurrence`]: () => ONCE,
   [`GET ${path}/dependents`]: () => alone(path),
+  [`GET ${path}/parts`]: () => ({ parts: [], reservations: [], canPlan: false }),
   [`GET ${path.slice(0, path.indexOf('/work-orders'))}/findings`]: () => ({ items: [], total: 0 }),
   [`GET ${path.slice(0, path.indexOf('/work-orders'))}/compliance-documents`]: () => ({ items: [], total: 0 }),
   [`GET /orgs/${NORTH.id}/inspections`]: () => ({ items: [], total: 0 }),
