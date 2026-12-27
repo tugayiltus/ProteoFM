@@ -1225,6 +1225,49 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// The history of a meter is only added. The worker asks for readings, so it reads the meters and writes nothing but
+    /// when it asked. The rules and their crossings belong to the API alone.
+    /// </summary>
+    public const string Meters =
+        """
+        ALTER TABLE org.meters ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.meters FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.meters USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.meters FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND ask_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (name, interval_days, reading_title, reading_work_type_id, reading_team_id,
+            next_reading_at, ask_at, epoch, is_active, version, changed_by) ON org.meters TO proteofm_api;
+        GRANT SELECT, UPDATE (ask_at) ON org.meters TO proteofm_worker;
+
+        ALTER TABLE org.meter_readings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_readings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.meter_readings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.meter_readings TO proteofm_api;
+
+        ALTER TABLE org.meter_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.meter_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (threshold, start_value, start_epoch, start_set_at, title, description, work_type_id,
+            category_id, priority, team_id, is_active, version, changed_by) ON org.meter_rules TO proteofm_api;
+
+        ALTER TABLE org.meter_crossings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_crossings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.meter_crossings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (ended_at) ON org.meter_crossings TO proteofm_api;
+
+        ALTER TABLE org.meter_reading_tasks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_reading_tasks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.meter_reading_tasks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, UPDATE (answered_at) ON org.meter_reading_tasks TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (answered_at) ON org.meter_reading_tasks TO proteofm_worker;
+        """;
+
+    /// <summary>
     /// An inspection begins open and changes only while it is, and so do its answers and its evidence. An answer is only added. The worker
     /// takes the name of a refused file out of the evidence.
     /// </summary>
@@ -1627,6 +1670,200 @@ internal static class RowLevelSecurity
                 RAISE EXCEPTION 'There are records of approvals. The version before cannot keep them.';
             END IF;
         END $$;
+        """;
+
+    /// <summary>
+    /// Downtimes of assets. A record is ended and corrected but never deleted, and a correction is only added. The worker
+    /// has nothing to do with them.
+    /// </summary>
+    public const string Downtimes =
+        """
+        ALTER TABLE org.failure_modes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.failure_modes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.failure_modes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, is_active, version) ON org.failure_modes TO proteofm_api;
+
+        ALTER TABLE org.downtimes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.downtimes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.downtimes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (is_planned, started_at, ended_at, failure_mode_id, reason, effect, root_cause,
+            work_order_id, ended_by, version) ON org.downtimes TO proteofm_api;
+
+        ALTER TABLE org.downtime_corrections ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.downtime_corrections FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.downtime_corrections USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.downtime_corrections TO proteofm_api;
+
+        GRANT UPDATE (operating_status_since, operating_status_source, operating_status_reason) ON org.assets
+            TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// Two bookings of one person that count never overlap. The rule needs an operator class for identifiers, which comes
+    /// with PostgreSQL in the trusted extension btree_gist. A handover is only added. The worker gives out the open work of
+    /// the sites in the automatic mode. It sees these sites of all organizations, and all other rows only inside one.
+    /// </summary>
+    public const string Workforce =
+        """
+        CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA platform;
+        ALTER TABLE org.bookings ADD CONSTRAINT ex_bookings_one_place_at_a_time
+            EXCLUDE USING gist (tenant_id WITH =, membership_id WITH =, tstzrange(starts_at, ends_at) WITH &&)
+            WHERE (released_at IS NULL);
+
+        ALTER TABLE org.shifts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.shifts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.shifts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.shift_members ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.shift_members FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.shift_members USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.absences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.absences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.absences USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.skills ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.skills FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.skills USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.workforce_profiles ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.workforce_profiles FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.workforce_profiles USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.bookings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.bookings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.bookings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.shift_handovers ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.shift_handovers FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.shift_handovers USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.assignment_policies ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.assignment_policies FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.assignment_policies USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.assignment_checks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.assignment_checks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.assignment_checks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        CREATE POLICY worker_due ON org.assignment_policies FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND mode = 'Automatic');
+
+        GRANT SELECT, INSERT, UPDATE (name, start_minute, end_minute, weekdays, is_active, version)
+            ON org.shifts TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE ON org.shift_members, org.absences TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (name, work_type_ids, is_active, version) ON org.skills TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE, UPDATE (skill_ids, work_type_ids, version)
+            ON org.workforce_profiles TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (membership_id, starts_at, ends_at, shift_id, shift_on, is_automatic, released_at,
+            version) ON org.bookings TO proteofm_api;
+        GRANT SELECT, INSERT ON org.shift_handovers TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (mode, next_run_at, version) ON org.assignment_policies TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE, UPDATE (code, checked_at)
+            ON org.assignment_checks TO proteofm_api, proteofm_worker;
+
+        GRANT SELECT ON org.shifts, org.shift_members, org.absences, org.skills, org.workforce_profiles
+            TO proteofm_worker;
+        GRANT SELECT, INSERT ON org.bookings TO proteofm_worker;
+        GRANT SELECT, UPDATE (next_run_at) ON org.assignment_policies TO proteofm_worker;
+        """;
+
+    public const string WorkforceDown = "DROP EXTENSION btree_gist;";
+
+    /// <summary>
+    /// Who was at a place and what the supervisor said is only added. A follow-up that ended stays as it is. The worker finds the
+    /// late rounds of every organization, and looks inside the organization at which places are still open.
+    /// </summary>
+    public const string Cleaning =
+        """
+        ALTER TABLE org.cleaning_programs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cleaning_programs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cleaning_programs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (zone_id, shift, products, equipment) ON org.cleaning_programs TO proteofm_api;
+        GRANT SELECT ON org.cleaning_programs TO proteofm_worker;
+
+        ALTER TABLE org.cleaning_rounds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cleaning_rounds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cleaning_rounds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.cleaning_rounds FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (notice_at) ON org.cleaning_rounds TO proteofm_api, proteofm_worker;
+
+        ALTER TABLE org.cleaning_confirmations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cleaning_confirmations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cleaning_confirmations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.cleaning_confirmations TO proteofm_api;
+
+        ALTER TABLE org.cleaning_checks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cleaning_checks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cleaning_checks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.cleaning_checks TO proteofm_api;
+
+        ALTER TABLE org.cleaning_follow_ups ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cleaning_follow_ups FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cleaning_follow_ups USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.cleaning_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (closed_at IS NULL);
+        CREATE POLICY only_open_ones_change ON org.cleaning_follow_ups AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (closed_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (reports, reported_at, closed_at) ON org.cleaning_follow_ups TO proteofm_api;
+
+        -- The two foreign keys do not name the facility. Nobody may change the relations later, so a new row is all to check.
+        CREATE FUNCTION org.check_cleaning_follow_up() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.cleaning_programs p WHERE p.tenant_id = NEW.tenant_id
+                AND p.program_id = NEW.program_id AND p.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The program belongs to another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cleaning_follow_ups_program_facility';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = NEW.tenant_id
+                AND w.id = NEW.work_order_id AND w.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The work belongs to another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cleaning_follow_ups_work_order_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_facility_on_insert BEFORE INSERT ON org.cleaning_follow_ups FOR EACH ROW
+            EXECUTE FUNCTION org.check_cleaning_follow_up();
+
+        GRANT UPDATE (origin_work_order_id) ON org.findings TO proteofm_api;
+        GRANT SELECT (tenant_id, round_checkpoint_id, status) ON org.inspections TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The version before would show the programs of cleaning as programs of inspections, without the label and the check. So the
+    /// way back stops while there is one. Everything else about cleaning hangs on a program.
+    /// </summary>
+    public const string CleaningDown =
+        """
+        ALTER TABLE org.cleaning_programs NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.cleaning_programs) THEN
+                RAISE EXCEPTION 'There are programs of cleaning. The version before cannot keep them.';
+            END IF;
+        END $$;
+        DROP TRIGGER check_facility_on_insert ON org.cleaning_follow_ups;
+        DROP FUNCTION org.check_cleaning_follow_up();
+        REVOKE UPDATE (origin_work_order_id) ON org.findings FROM proteofm_api;
+        REVOKE SELECT (tenant_id, round_checkpoint_id, status) ON org.inspections FROM proteofm_worker;
         """;
 
     /// <summary>

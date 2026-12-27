@@ -76,13 +76,17 @@ public sealed record FindingVerificationItem(
 /// <param name="Verifications">Every decision about a correction, the latest first.</param>
 /// <param name="CanVerify">The person had no part in the correction, and it waits for a decision.</param>
 /// <param name="Corrections">Every hand-over, the latest first.</param>
+/// <param name="IsFollowedElsewhere">
+/// Open work follows already from an earlier report of this place in the same cleaning, so this finding gets none of its own.
+/// People correct and verify it by hand.
+/// </param>
 /// <param name="CanSeeInspection">The finding comes from an inspection that the person may open, with its records.</param>
 /// <param name="Measurement">Null when the finding does not come from a measurement.</param>
 public sealed record FindingDetails(
     Guid Id, int Version, FindingItem Item, string? Description, string? CreatedByName,
     IReadOnlyList<FindingCorrectionItem> Corrections, IReadOnlyList<FindingVerificationItem> Verifications,
     bool CanSeeInspection, bool CanAssign, bool CanCreateOrder, bool CanCorrect, bool CanVerify, bool CanReopen,
-    FindingMeasurement? Measurement);
+    bool IsFollowedElsewhere, FindingMeasurement? Measurement);
 
 /// <summary>The measurement outside the limits that the finding comes from. Values are never converted.</summary>
 /// <param name="Least">A lower value is outside. Null without this limit.</param>

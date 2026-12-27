@@ -144,6 +144,9 @@ public sealed class InspectionReader(
         var checkpointIds = rows.Select(row => row.RoundCheckpointId).OfType<Guid>().ToList();
         var rounds = await context.InspectionRoundCheckpoints.Where(row => checkpointIds.Contains(row.Id))
             .ToDictionaryAsync(row => row.Id, row => row.RoundId, cancellationToken);
+        var roundIds = rounds.Values.Distinct().ToList();
+        var cleaningIds = await context.CleaningRounds.Where(row => roundIds.Contains(row.RoundId))
+            .Select(row => row.RoundId).ToListAsync(cancellationToken);
         var facilityIds = rows.Select(row => row.FacilityId).ToList();
         var zones = await context.Facilities.Where(facility => facilityIds.Contains(facility.Id))
             .ToDictionaryAsync(facility => facility.Id, facility => facility.TimeZone, cancellationToken);
@@ -189,7 +192,8 @@ public sealed class InspectionReader(
                 entry.AssigneeId is { } assigneeId ? members.GetValueOrDefault(assigneeId) : null,
                 entry.DueAt, zones[entry.Row.FacilityId], entry.Row.StartedAt, entry.Row.HandedInAt,
                 entry.Row.Score, entry.Row.IsNonconforming, IsConforming(entry.Row, critical[entry.Row.Id]),
-                entry.Row.Version, entry.Row.RoundCheckpointId is { } checkpointId ? rounds[checkpointId] : null)),
+                entry.Row.Version, entry.Row.RoundCheckpointId is { } checkpointId ? rounds[checkpointId] : null,
+                entry.Row.RoundCheckpointId is { } stopId && cleaningIds.Contains(rounds[stopId]))),
         ];
     }
 

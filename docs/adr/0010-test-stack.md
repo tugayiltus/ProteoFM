@@ -49,3 +49,9 @@ gives each class to the part with the fewest tests of the same collection. No li
 class is not in exactly one part, when a part is empty, or when the workflow starts other parts. Each part also fails when it
 runs fewer tests than the assembly holds for it. Every machine has its own database, and how the tests share it stays the same.
 Without a part, `tools/verify.sh` still runs everything on one machine.
+
+## Amendment 2026-12-27
+
+Six machines share the integration tests, as `integration-1` to `integration-6`. With the cards of phase F2 a part of four took
+up to 60 minutes, which is the limit of a job, and two runs were cancelled there without a failed test. The rules of the
+amendment before stay the same.

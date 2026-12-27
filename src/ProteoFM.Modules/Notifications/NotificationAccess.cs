@@ -18,16 +18,22 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
         kind is NotificationKind.RequestApproved or NotificationKind.RequestRejected;
 
     internal async Task<bool> MayReadAsync(
-        Guid userId, Guid? workOrderId, Guid? findingId, NotificationKind kind, CancellationToken cancellationToken)
+        Guid userId, Guid? workOrderId, Guid? findingId, Guid? roundId, NotificationKind kind,
+        CancellationToken cancellationToken)
     {
         if (findingId is { } finding)
         {
             return await MayHearOfFindingAsync(userId, finding, cancellationToken);
         }
 
+        if (roundId is { } round)
+        {
+            return await MayHearOfRoundAsync(userId, round, cancellationToken);
+        }
+
         var membership = context.Memberships.Where(row => row.UserId == userId && row.IsActive);
 
-        // Without a finding, only a notification about a file is about no work. It is for the person who added the file.
+        // Without a finding and a round, only a notification about a file is about no work. It is for the person who added the file.
         if (workOrderId is not { } id)
         {
             return await membership.AnyAsync(cancellationToken);
@@ -55,5 +61,17 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
                         && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)
                         && (Planners.Contains(grant.Role)
                             || (member.Id == row.ResponsibleId && Viewers.Contains(grant.Role))))),
+            cancellationToken);
+
+    /// <summary>A round of cleaning is for whoever plans there or is responsible for one of its places.</summary>
+    private Task<bool> MayHearOfRoundAsync(Guid userId, Guid roundId, CancellationToken cancellationToken) =>
+        context.CleaningRounds.AnyAsync(
+            row => row.RoundId == roundId
+                && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                    && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+                        && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)
+                        && (Planners.Contains(grant.Role)
+                            || (Viewers.Contains(grant.Role) && context.InspectionRoundCheckpoints.Any(
+                                stop => stop.RoundId == roundId && stop.AssigneeId == member.Id))))),
             cancellationToken);
 }

@@ -7,6 +7,7 @@ using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -32,7 +33,7 @@ internal sealed record AssignmentRecord(Guid? FromId, Guid? ToId)
 public sealed class AssignmentService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, WorkOrderService workOrders,
     AssignmentRules rules, WorkTimer timer, IdempotencyGuard idempotency, EventRecorder events,
-    SlaClock slaClock, Notifier notifier)
+    SlaClock slaClock, BookingKeeper bookings, Notifier notifier)
 {
     /// <summary>The people who can be given work in a facility, by name.</summary>
     public Task<Page<PersonItem>> ListAssigneesAsync(
@@ -81,6 +82,11 @@ public sealed class AssignmentService(
                 row.AssigneeId = change.AssigneeId;
                 row.Status = WorkOrderRules.StatusFor(change.AssigneeId);
                 await timer.StopAsync(id, token);
+                if (change.AssigneeId is null)
+                {
+                    await bookings.LeaveByHandAsync(row, token);
+                }
+
                 await notifier.NotifyAssigneeAsync(row, NotificationKind.Assigned, active.UserId, token);
             }
 
@@ -125,6 +131,7 @@ public sealed class AssignmentService(
             row.AssigneeId = own;
             row.Status = WorkOrderRules.StatusFor(own);
             await slaClock.FollowAsync(row, token);
+            await bookings.FollowAsync(row, token);
             row.Version++;
             events.Audit("work_order.claimed", WorkOrder.Subject, id, active.UserId, new AssignmentRecord(null, own));
             idempotency.Complete(key, location);

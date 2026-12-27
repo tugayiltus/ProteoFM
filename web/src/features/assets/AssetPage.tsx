@@ -3,13 +3,11 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
-import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { Text } from '@astryxdesign/core/Text';
-import { useMutation } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
@@ -27,13 +25,16 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PlaceCenter } from '../fieldRules/PlaceCenter';
 import { AssetMaintenance } from '../maintenance/AssetMaintenance';
+import { downtimeAddress } from '../reliability/reliability';
 import { newRequestAddress } from '../requests/requests';
 import { newWorkOrderAddress } from '../workOrders/workOrders';
 import { AssetFiles } from './AssetFiles';
 import { AssetTable } from './AssetList';
+import { OperatingState } from './OperatingState';
+import { OperatingStatusForm } from './OperatingStatusForm';
 import { Waiting } from './Waiting';
 import {
-  assetAction, assetAddress, copyAddress, editAddress, labelAddress, oneOf, partAddress, placeName, STATUSES, useAsset, useAssetHistory, useOrgId, useParts, useRefreshAssets,
+  assetAction, assetAddress, copyAddress, editAddress, labelAddress, oneOf, partAddress, placeName, useAsset, useAssetHistory, useOrgId, useParts, useRefreshAssets,
   type AssetDetails,
 } from './assets';
 import { useWriteValue } from './useWriteValue';
@@ -48,32 +49,6 @@ function Values({ values }: { values: Value[] }) {
     <MetadataList>
       {values.map((value) => <MetadataListItem key={value.definitionId} label={value.label}>{write(value)}</MetadataListItem>)}
     </MetadataList>
-  );
-}
-
-function Status({ asset }: { asset: AssetDetails }) {
-  const { t } = useTranslation();
-  const refresh = useRefreshAssets();
-  const path = { orgId: useOrgId(), id: asset.id };
-  const [status, setStatus] = useState(asset.operatingStatus);
-  const save = useMutation({
-    mutationFn: () => unwrap(api.POST('/api/v1/orgs/{orgId}/assets/{id}/operating-status', { params: { path }, body: { version: asset.version, status } })),
-    onSettled: refresh,
-  });
-  return (
-    <>
-      <ProblemBanner error={save.error} />
-      <Selector
-        label={t('assets.operatingStatus')}
-        value={status}
-        options={STATUSES.map((value) => ({ value, label: t(`assets.${value}`) }))}
-        onChange={(value) => setStatus(oneOf(STATUSES, value) ?? status)}
-        isDisabled={!asset.isActive}
-      />
-      <HStack>
-        <Button label={t('assets.saveStatus')} isDisabled={!asset.isActive} isLoading={save.isPending} onClick={() => save.mutate()} />
-      </HStack>
-    </>
   );
 }
 
@@ -114,7 +89,7 @@ function Technical({ asset, canManage }: { asset: AssetDetails; canManage: boole
       {canManage && <PlaceCenter target="Asset" id={asset.id} />}
       {canManage && (
         <SettingsGroup title={t('assets.operation')} help={t(isActive ? 'assets.operationHelp' : 'assets.inactiveHelp')}>
-          <Status key={asset.version} asset={asset} />
+          <OperatingStatusForm asset={asset} />
           {isActive && <Deactivate asset={asset} />}
         </SettingsGroup>
       )}
@@ -174,7 +149,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
   const address = useAddressFilter();
   const tab = oneOf(TABS, address.text('tab')) ?? 'technical';
   const canManage = isAllowedIn(account, 'ManageAssets', asset.facilityId);
-  const { id, code, name, path, parent, categoryName, criticality, operatingStatus, isActive, isSample } = asset;
+  const { id, code, name, path, parent, categoryName, criticality, isActive, isSample } = asset;
   return (
     <Page
       title={name}
@@ -183,6 +158,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
           {canManage && <Button label={t('departments.edit')} href={editAddress(id)} />}
           {canManage && <Button label={t('assets.copy')} href={copyAddress(id)} />}
           <Button label={t('labels.label')} href={labelAddress(id)} />
+          <Button label={t('reliability.downtimes')} href={downtimeAddress(id)} />
           {isActive && isAllowedIn(account, 'CreateRequests', asset.facilityId) && (
             <Button label={t('requests.report')} href={newRequestAddress(id)} />
           )}
@@ -198,7 +174,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
         <MetadataListItem label={t('assets.place')}>{placeName(path)}</MetadataListItem>
         {parent && <MetadataListItem label={t('assets.parent')}><Link href={assetAddress(parent.id)}>{sampleName(t, parent)}</Link></MetadataListItem>}
         <MetadataListItem label={t('categories.category')}>{categoryName}</MetadataListItem>
-        <MetadataListItem label={t('assets.operatingStatus')}>{t(`assets.${operatingStatus}`)}</MetadataListItem>
+        <MetadataListItem label={t('assets.operatingStatus')}><OperatingState asset={asset} /></MetadataListItem>
         <MetadataListItem label={t('assets.criticality')}>{t(`assets.${criticality}`)}</MetadataListItem>
         <MetadataListItem label={t('locations.state')}>
           <HStack gap={1} wrap="wrap">

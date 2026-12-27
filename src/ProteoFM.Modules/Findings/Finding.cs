@@ -67,6 +67,12 @@ public sealed class Finding : ITenantOwned
     /// <summary>The one work order that corrects it. It stays also when that work was cancelled.</summary>
     public Guid? CorrectiveWorkOrderId { get; set; }
 
+    /// <summary>
+    /// For a finding of a cleaning round: the work about the same matter whose category counts for new work. It is stored with the
+    /// report, or with the first work of the matter when there was none yet, and stays. Empty for the finding of that first work.
+    /// </summary>
+    public Guid? OriginWorkOrderId { get; set; }
+
     /// <summary>The membership of the person who sees to the correction.</summary>
     public Guid? ResponsibleId { get; set; }
 

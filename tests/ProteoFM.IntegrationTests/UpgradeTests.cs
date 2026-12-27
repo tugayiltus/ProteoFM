@@ -66,6 +66,10 @@ public sealed class UpgradeTests(DatabaseFixture database)
         GoForthAndBackAsync("ProcedureOrigins", "RequestCatalog");
 
     [Fact]
+    public Task TheMetersMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("RequestCatalog", "Meters");
+
+    [Fact]
     public async Task TheWayBackStopsWhileALocationHasFiles()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
@@ -530,11 +534,65 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
-    public async Task ExceededLimitsFromBeforeStayWithoutAFindingAndTheWayBackStopsWhileOneHasIt()
+    public async Task PresentNotificationsStayWhenCleaningComesAndGoes()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
         await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
         await context.Database.MigrateAsync("Findings", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        // Only the notification matters here, so the work that it names is left out.
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.notifications (tenant_id, id, user_id, work_order_id, kind, event_key, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Assigned', 'E', now())
+            """);
+        const string Present = "SELECT count(*) FROM org.notifications WHERE work_order_id IS NOT NULL";
+        var before = await DescribeAsync(connection);
+
+        await context.Database.MigrateAsync("Cleaning", Token);
+        var after = await DescribeAsync(connection);
+        Assert.Contains("proteofm_worker UPDATE org cleaning_rounds notice_at", after);
+        Assert.DoesNotContain("proteofm_worker UPDATE org cleaning_rounds shift", after);
+        Assert.Equal(1L, await ReadAsync(connection, Present));
+        await context.Database.MigrateAsync("Findings", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, Present));
+
+        await context.Database.MigrateAsync("Cleaning", Token);
+        Assert.Equal(after, await DescribeAsync(connection));
+    }
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreProgramsOfCleaning()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Cleaning", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var after = await DescribeAsync(connection);
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.cleaning_programs (tenant_id, program_id, facility_id, zone_id, shift, products, equipment)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'S', '{}', '{}')
+            """);
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => context.Database.MigrateAsync("Findings", Token));
+
+        Assert.Contains("programs of cleaning", refused.MessageText, StringComparison.Ordinal);
+        Assert.Equal(after, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.cleaning_programs"));
+    }
+
+    [Fact]
+    public async Task ExceededLimitsFromBeforeStayWithoutAFindingAndTheWayBackStopsWhileOneHasIt()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Cleaning", Token);
         await using var connection = await DatabaseFixture.OpenAsync(superuser);
         // Only the row matters here, so the work and the measurement that it names are left out.
         await ExecuteAsync(connection, "SET session_replication_role = replica");
@@ -559,13 +617,13 @@ public sealed class UpgradeTests(DatabaseFixture database)
                 gen_random_uuid(), gen_random_uuid(), now())
             """);
         var refused = await Assert.ThrowsAsync<PostgresException>(
-            () => context.Database.MigrateAsync("Findings", Token));
+            () => context.Database.MigrateAsync("Cleaning", Token));
         Assert.Contains("findings from measurements", refused.MessageText, StringComparison.Ordinal);
         Assert.Equal(after, await DescribeAsync(connection));
         Assert.Equal(2L, await ReadAsync(connection, Rows));
 
         await ExecuteAsync(connection, "DELETE FROM org.threshold_follow_ups WHERE finding_id IS NOT NULL");
-        await context.Database.MigrateAsync("Findings", Token);
+        await context.Database.MigrateAsync("Cleaning", Token);
         Assert.Equal(before, await DescribeAsync(connection));
         Assert.Equal(1L, await ReadAsync(connection, Rows));
 

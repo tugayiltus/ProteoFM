@@ -177,7 +177,7 @@ public sealed class InspectionForms(ProteoDbContext context)
         return InspectionResult.Of(procedure, [], ProcedureEvaluator.Evaluate(procedure, [])).Score is not null;
     }
 
-    private async Task<CheckedProcedure> ReadProcedureAsync(Guid versionId, CancellationToken cancellationToken)
+    internal async Task<CheckedProcedure> ReadProcedureAsync(Guid versionId, CancellationToken cancellationToken)
     {
         var definition = await context.PublishedProcedures.Where(version => version.Id == versionId)
             .Select(version => version.Definition).SingleAsync(cancellationToken);

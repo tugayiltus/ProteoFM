@@ -6,7 +6,7 @@ namespace ProteoFM.Modules.Identity.PersonalData;
 
 /// <summary>Ends the access of a person to one organization, no matter who ends it.</summary>
 public sealed class MembershipEnd(
-    ProteoDbContext context, IMemberAccessObserver observer, EventRecorder events, PersonalDataClearing clearing)
+    ProteoDbContext context, MemberAccessNotice notice, EventRecorder events, PersonalDataClearing clearing)
 {
     public const string Subject = "member";
 
@@ -19,7 +19,7 @@ public sealed class MembershipEnd(
     {
         await context.RequireOtherAdministratorsAsync(member, cancellationToken);
         await context.Sessions.Where(row => row.UserId == member.UserId).ExecuteDeleteAsync(cancellationToken);
-        await observer.AccessChangedAsync(member.UserId, [], cancellationToken);
+        await notice.AccessChangedAsync(member.UserId, [], cancellationToken);
         member.IsActive = false;
         member.Version++;
         events.Audit(action, Subject, member.Id, actorId);
