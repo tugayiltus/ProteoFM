@@ -3593,6 +3593,71 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/environment-evidence": {
+      "get": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "ExportEnvironmentEvidence",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/last-controls": {
       "get": {
         "tags": [
@@ -5620,6 +5685,73 @@
           },
           {
             "name": "versionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/documents/{documentId}/files": {
+      "post": {
+        "tags": [
+          "FileEndpoints"
+        ],
+        "operationId": "UploadEnvironmentFile",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "documentId",
             "in": "path",
             "required": true,
             "schema": {
@@ -21807,6 +21939,522 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/environment-obligations": {
+      "get": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "ListEnvironmentObligations",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "medium",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EnvironmentMedium"
+            }
+          },
+          {
+            "name": "hasMissing",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfEnvironmentObligationItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "CreateEnvironmentObligation",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEnvironmentObligation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentObligationDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}": {
+      "get": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "GetEnvironmentObligation",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentObligationDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "UpdateEnvironmentObligation",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnvironmentObligationChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentObligationDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/periods": {
+      "get": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "ListEnvironmentPeriods",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EnvironmentPeriodState"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfEnvironmentPeriodItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/periods/{firstDay}/record": {
+      "post": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "RecordEnvironmentPeriod",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "firstDay",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectionDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/thresholds": {
+      "post": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "AddEnvironmentThreshold",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEnvironmentThreshold"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentObligationDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/thresholds/{thresholdId}/approve": {
+      "post": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "ApproveEnvironmentThreshold",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "thresholdId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentObligationDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/thresholds/{thresholdId}/refuse": {
+      "post": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "RefuseEnvironmentThreshold",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "thresholdId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnvironmentThresholdRefusal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentObligationDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/documents": {
+      "post": {
+        "tags": [
+          "EnvironmentEndpoints"
+        ],
+        "operationId": "AddEnvironmentDocument",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEnvironmentDocument"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentObligationDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/calibrations": {
       "get": {
         "tags": [
@@ -31723,6 +32371,604 @@
           }
         }
       },
+      "EnvironmentBreachItem": {
+        "required": [
+          "id",
+          "kind",
+          "periodFirstDay",
+          "documentId",
+          "createdAt",
+          "state",
+          "findingId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EnvironmentBreachKind"
+          },
+          "periodFirstDay": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "documentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FindingState"
+          },
+          "findingId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "EnvironmentBreachKind": {
+        "enum": [
+          "Late",
+          "Threshold",
+          "RenewalLapsed"
+        ]
+      },
+      "EnvironmentCounts": {
+        "required": [
+          "total",
+          "waiting",
+          "missing",
+          "within",
+          "outside",
+          "unjudged"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "missing": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "within": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "outside": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unjudged": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "EnvironmentDocumentItem": {
+        "required": [
+          "id",
+          "name",
+          "documentNumber",
+          "validUntil",
+          "hasEnded",
+          "renewsId",
+          "renewedById",
+          "file",
+          "createdBy",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "documentNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "validUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "hasEnded": {
+            "type": "boolean"
+          },
+          "renewsId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "renewedById": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "file": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EnvironmentFile"
+              }
+            ]
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "EnvironmentFile": {
+        "required": [
+          "id",
+          "name",
+          "contentType",
+          "scanState"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "scanState": {
+            "$ref": "#/components/schemas/FileScanState"
+          }
+        }
+      },
+      "EnvironmentMedium": {
+        "enum": [
+          "Waste",
+          "Water",
+          "Air",
+          "Noise"
+        ]
+      },
+      "EnvironmentObligationChange": {
+        "required": [
+          "version",
+          "name",
+          "source",
+          "responsibleId",
+          "teamId",
+          "endsOn"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "responsibleId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "endsOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "EnvironmentObligationDetails": {
+        "required": [
+          "item",
+          "thresholds",
+          "documents",
+          "breaches",
+          "canChange",
+          "canRecord"
+        ],
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/EnvironmentObligationItem"
+          },
+          "thresholds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentThresholdItem"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentDocumentItem"
+            }
+          },
+          "breaches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentBreachItem"
+            }
+          },
+          "canChange": {
+            "type": "boolean"
+          },
+          "canRecord": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EnvironmentObligationItem": {
+        "required": [
+          "id",
+          "version",
+          "facilityId",
+          "facilityName",
+          "medium",
+          "name",
+          "source",
+          "responsible",
+          "team",
+          "procedureId",
+          "procedureTitle",
+          "fieldId",
+          "fieldLabel",
+          "unit",
+          "periodUnit",
+          "periodEvery",
+          "startsOn",
+          "graceDays",
+          "endsOn",
+          "counts"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "medium": {
+            "$ref": "#/components/schemas/EnvironmentMedium"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "responsible": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PersonItem"
+              }
+            ]
+          },
+          "team": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EnvironmentTeam"
+              }
+            ]
+          },
+          "procedureId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "procedureTitle": {
+            "type": "string"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fieldLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "periodUnit": {
+            "$ref": "#/components/schemas/RecurrenceUnit"
+          },
+          "periodEvery": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "graceDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endsOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/EnvironmentCounts"
+          }
+        }
+      },
+      "EnvironmentPeriodItem": {
+        "required": [
+          "firstDay",
+          "lastDay",
+          "dueAt",
+          "state",
+          "isLate",
+          "value",
+          "unit",
+          "thresholdNumber",
+          "recordedAt",
+          "recordedBy",
+          "inspectionId"
+        ],
+        "type": "object",
+        "properties": {
+          "firstDay": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/EnvironmentPeriodState"
+          },
+          "isLate": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "thresholdNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "recordedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "recordedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "inspectionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "EnvironmentPeriodState": {
+        "enum": [
+          "Waiting",
+          "Missing",
+          "Within",
+          "Outside",
+          "Unjudged"
+        ]
+      },
+      "EnvironmentTeam": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "EnvironmentThresholdItem": {
+        "required": [
+          "id",
+          "number",
+          "least",
+          "most",
+          "basis",
+          "state",
+          "isCurrent",
+          "writtenBy",
+          "writtenAt",
+          "decidedBy",
+          "decidedAt",
+          "refusalReason",
+          "canDecide"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "least": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "most": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/EnvironmentThresholdState"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "writtenBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "writtenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "refusalReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "canDecide": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EnvironmentThresholdRefusal": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "EnvironmentThresholdState": {
+        "enum": [
+          "Draft",
+          "Approved",
+          "Refused"
+        ]
+      },
       "EscalationItem": {
         "required": [
           "id",
@@ -38622,6 +39868,144 @@
           }
         }
       },
+      "NewEnvironmentDocument": {
+        "required": [
+          "name",
+          "documentNumber",
+          "validUntil",
+          "renewsId"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "documentNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "validUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "renewsId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "NewEnvironmentObligation": {
+        "required": [
+          "facilityId",
+          "medium",
+          "name",
+          "source",
+          "responsibleId",
+          "teamId",
+          "procedureId",
+          "fieldId",
+          "periodUnit",
+          "periodEvery",
+          "startsOn",
+          "graceDays",
+          "endsOn"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medium": {
+            "$ref": "#/components/schemas/EnvironmentMedium"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "responsibleId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "procedureId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "periodUnit": {
+            "$ref": "#/components/schemas/RecurrenceUnit"
+          },
+          "periodEvery": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "graceDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endsOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "NewEnvironmentThreshold": {
+        "required": [
+          "least",
+          "most",
+          "basis"
+        ],
+        "type": "object",
+        "properties": {
+          "least": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "most": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "basis": {
+            "type": "string"
+          }
+        }
+      },
       "NewEscalationRuleSet": {
         "required": [
           "facilityId",
@@ -39999,6 +41383,13 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "environmentObligationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -40037,7 +41428,9 @@
           "IncidentReturned",
           "WorkPermitSubmitted",
           "WorkPermitDecided",
-          "WorkPermitEnded"
+          "WorkPermitEnded",
+          "EnvironmentBreached",
+          "EnvironmentDocumentEnding"
         ]
       },
       "NotificationPreferences": {
@@ -40755,6 +42148,44 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DowntimeItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfEnvironmentObligationItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentObligationItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfEnvironmentPeriodItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentPeriodItem"
             }
           },
           "total": {
@@ -42250,7 +43681,8 @@
           "ManageVisitors",
           "RequestWorkPermits",
           "ApproveWorkPermits",
-          "StartWorkPermits"
+          "StartWorkPermits",
+          "ApproveEnvironmentLimits"
         ]
       },
       "PermissionScope": {
@@ -52701,6 +54133,9 @@
     },
     {
       "name": "FindingEndpoints"
+    },
+    {
+      "name": "EnvironmentEndpoints"
     },
     {
       "name": "LastControlEndpoints"
