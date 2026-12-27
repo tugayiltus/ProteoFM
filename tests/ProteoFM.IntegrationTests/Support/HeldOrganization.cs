@@ -97,7 +97,8 @@ public sealed class HeldOrganization : IAsyncDisposable
         await command.ExecuteNonQueryAsync(Token);
     }
 
-    private async Task WaitForBlockedRequestAsync()
+    /// <summary>Waits until a request is blocked, and keeps holding.</summary>
+    public async Task WaitForBlockedRequestAsync()
     {
         await using var command = new NpgsqlCommand(
             "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))",

@@ -187,8 +187,17 @@ public sealed class PartService(
             ? throw FieldChecks.NotSupported("equivalentId")
             : WriteAsync(active, key, collection, LinkExists, async token =>
             {
-                await LockAsync(id, token);
-                if (!await context.Parts.AnyAsync(row => row.Id == equivalent.EquivalentId, token))
+                // Two people can link the same two parts in opposite directions. Nobody waits in a circle, because both
+                // parts are held in the same order.
+                var parts = await context.Parts.FromSql(
+                    $"SELECT * FROM org.parts WHERE id IN ({id}, {equivalent.EquivalentId}) ORDER BY id FOR UPDATE")
+                    .ToListAsync(token);
+                if (!parts.Exists(row => row.Id == id))
+                {
+                    throw StockReader.NotFound();
+                }
+
+                if (parts.Count == 1)
                 {
                     throw FieldChecks.NotSupported("equivalentId");
                 }

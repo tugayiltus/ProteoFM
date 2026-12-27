@@ -41,6 +41,29 @@ public sealed class PartCatalogTests(DatabaseFixture database) : StockTestBase(d
         Assert.Empty((await Admin.ReadAsync($"parts/{right}")).GetProperty("equivalents").EnumerateArray());
     }
 
+    /// <summary>
+    /// The first request waits for the part with the smaller identifier. The other part is still free then, so it does not
+    /// hold what the second request needs.
+    /// </summary>
+    [Fact]
+    public async Task TwoPartsCanStandInForEachOtherAtTheSameMoment()
+    {
+        var parts = new[] { await AddPartAsync("L-1"), await AddPartAsync("R-1") };
+        var (first, second) = (parts.Min(), parts.Max());
+
+        await using var held = await HeldOrganization.HoldRecordAsync(
+            Database, Organization, "SELECT 1 FROM org.parts WHERE id = $1 FOR UPDATE", first);
+        var backward = LinkAsync(second, first);
+        await held.WaitForBlockedRequestAsync();
+        var forward = LinkAsync(first, second);
+        await held.ChangeWhenBlockedAsync("SELECT 1 FROM org.parts WHERE id = $1 FOR UPDATE NOWAIT", second);
+
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), ((await backward).Status, (await forward).Status));
+
+        Task<Answer> LinkAsync(Guid part, Guid equivalentId) => Admin.PostAsync(
+            $"parts/{part}/equivalents", new { equivalentId, reason = "Fits as well." });
+    }
+
     [Fact]
     public async Task APartIsFoundByEachOfItsNames()
     {
