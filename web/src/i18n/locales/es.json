@@ -833,7 +833,9 @@
     "home": "Ir al resumen",
     "wait_one": "Inténtelo de nuevo en {{count}} segundo.",
     "wait_many": "Inténtelo de nuevo en {{count}} segundos.",
-    "wait_other": "Inténtelo de nuevo en {{count}} segundos."
+    "wait_other": "Inténtelo de nuevo en {{count}} segundos.",
+    "closedTitle": "Esta página no está abierta para usted",
+    "closedHelp": "Sus roles no incluyen esta página. Pida ayuda a un administrador si la necesita."
   },
   "problem": {
     "network": "No hay conexión con el servidor. Revise su red e inténtelo de nuevo.",
@@ -1891,7 +1893,13 @@
     "responded": "Primera respuesta",
     "resolutionDue": "Terminar antes de",
     "paused": "Plazo detenido desde",
-    "late": "con retraso"
+    "late": "con retraso",
+    "quick": {
+      "title": "Menú rápido",
+      "scan": "Escanear",
+      "request": "Avisar de un problema con texto o foto",
+      "schedule": "Plan de trabajo"
+    }
   },
   "workPage": {
     "comments": "Comentarios",
@@ -2095,7 +2103,11 @@
     "warningWatch": "Avería abierta",
     "warningAlert": "Parado",
     "lastFault": "Última avería",
-    "noFault": "Sin averías conocidas"
+    "noFault": "Sin averías conocidas",
+    "byDepartment": "Trabajo por departamento",
+    "allWork": "Todos los departamentos juntos",
+    "noDepartment": "Sin departamento",
+    "noDepartmentWork": "No hay trabajo en este periodo."
   },
   "reports": {
     "title": "Informe de órdenes de trabajo",
@@ -2646,7 +2658,25 @@
       "Off": "Una persona asigna todo el trabajo.",
       "Proposal": "El plan propone personas. Una persona decide.",
       "Automatic": "El trabajo nuevo va a una persona adecuada con tiempo libre. Lo asignado a mano se mantiene."
-    }
+    },
+    "work": "Trabajo",
+    "notThere": "Este trabajo no puede pasar ahora a «{{column}}». Estos pasos son posibles:",
+    "moveStep": "{{column}}: {{step}}",
+    "cannotAssign": "Ahora no puede asignar este trabajo.",
+    "assignOne": "Asignar {{title}}",
+    "columnsBy": "Columnas",
+    "groups": {
+      "state": "Por estado",
+      "person": "Por persona"
+    },
+    "total_one": "{{count}} trabajo en este periodo",
+    "total_other": "{{count}} trabajos en este periodo",
+    "total_many": "{{count}} trabajos en este periodo",
+    "beside": "Otros estados",
+    "besideHelp": "Este trabajo no está en ninguna de las columnas de abajo. Pulse un contador para verlo.",
+    "morePeople_one": "Mostrar {{count}} persona más",
+    "morePeople_other": "Mostrar {{count}} personas más",
+    "morePeople_many": "Mostrar {{count}} personas más"
   },
   "schedule": {
     "title": "Plan de trabajo",
@@ -2733,7 +2763,13 @@
     "handoverBy": "{{name}}, {{time}}",
     "release": "Quitar",
     "releaseHelp": "El trabajo vuelve al trabajo abierto. Su estado se mantiene.",
-    "released": "{{work}} vuelve a estar abierto."
+    "released": "{{work}} vuelve a estar abierto.",
+    "person": "Persona",
+    "everybody": "Todos",
+    "planned": "Planificado",
+    "actual": "Trabajado",
+    "since": "Desde las {{from}}, sigue en curso",
+    "plannedAndActual": "«Planificado» es un tiempo reservado. «Trabajado» es el tiempo que alguien dedicó de verdad al trabajo. Una pausa no cuenta."
   },
   "procedures": {
     "title": "Procedimientos",
@@ -4565,5 +4601,53 @@
     "all_one": "Mostrar todo: {{count}}",
     "all_other": "Mostrar todo: {{count}}",
     "all_many": "Mostrar todo: {{count}}"
+  },
+  "workColumn": {
+    "New": "Nuevo",
+    "Read": "Leído",
+    "Started": "Empezado",
+    "Paused": "En pausa",
+    "Finished": "Terminado",
+    "Cancelled": "Cancelado",
+    "Postponed": "Aplazado",
+    "InReview": "Pendiente de revisión",
+    "Rejected": "Rechazado",
+    "WaitingForApproval": "Pendiente de aprobación"
+  },
+  "support": {
+    "title": "Ayuda y traspaso",
+    "help": "Una solicitud no cambia nada del trabajo. Decide un planificador.",
+    "ask": "Pedir ayuda",
+    "askHelp": "El trabajo sigue siendo suyo hasta que decida un planificador. Para una interrupción, pause el trabajo.",
+    "send": "Enviar la solicitud",
+    "kind": "¿Qué necesita?",
+    "kinds": {
+      "Support": "Ayuda",
+      "Handover": "Traspaso a otra persona"
+    },
+    "attempted": "Lo que se intentó",
+    "attemptedHelp": "Para que nadie tenga que empezar de cero.",
+    "need": "Conocimiento necesario",
+    "needHelp": "Por ejemplo: electricista de media tensión.",
+    "states": {
+      "Waiting": "Pendiente de un planificador",
+      "Approved": "Aprobado",
+      "Refused": "Rechazado",
+      "Lapsed": "Ya no hace falta"
+    },
+    "byAt": "{{name}}, {{time}}",
+    "decided": "Decidido por {{by}}",
+    "givenTo": "El trabajo pasó a {{name}}.",
+    "note": "Nota",
+    "noteHelp": "La lee la persona que la pidió.",
+    "approve": "Aprobar",
+    "refuse": "Rechazar",
+    "approveHelp": {
+      "Support": "El trabajo sigue con la misma persona. Diga en la nota quién ayuda y cuándo.",
+      "Handover": "La nueva persona recibe el trabajo. El tiempo en curso termina, lo hecho se conserva y la persona anterior pierde el acceso, salvo que otro rol se lo dé."
+    },
+    "refuseHelp": "El trabajo sigue con la persona que lo tiene.",
+    "newPerson": "Nueva persona",
+    "waiting": "Solicitudes de ayuda"
   }
 }

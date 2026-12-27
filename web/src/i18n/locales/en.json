@@ -825,7 +825,9 @@
     "notFoundHelp": "The address is wrong, or the page has moved.",
     "home": "Go to the overview",
     "wait_one": "Try again in {{count}} second.",
-    "wait_other": "Try again in {{count}} seconds."
+    "wait_other": "Try again in {{count}} seconds.",
+    "closedTitle": "This page is not open to you",
+    "closedHelp": "Your roles do not include this page. Ask an administrator when you need it."
   },
   "problem": {
     "network": "There is no connection to the server. Check your network and try again.",
@@ -1872,7 +1874,13 @@
     "responded": "First response",
     "resolutionDue": "To be finished by",
     "paused": "Clock paused since",
-    "late": "late"
+    "late": "late",
+    "quick": {
+      "title": "Quick menu",
+      "scan": "Scan",
+      "request": "Report a problem in words or a photo",
+      "schedule": "Work schedule"
+    }
   },
   "workPage": {
     "comments": "Comments",
@@ -2071,7 +2079,11 @@
     "warningWatch": "Open fault",
     "warningAlert": "It stands",
     "lastFault": "Last fault",
-    "noFault": "No fault known"
+    "noFault": "No fault known",
+    "byDepartment": "Work by department",
+    "allWork": "All departments together",
+    "noDepartment": "Without a department",
+    "noDepartmentWork": "No work in this period."
   },
   "reports": {
     "title": "Work order report",
@@ -2618,7 +2630,23 @@
       "Off": "A person assigns all work.",
       "Proposal": "The work schedule proposes people. A person decides.",
       "Automatic": "New work gets a fitting person with free time. What a person assigned by hand stays."
-    }
+    },
+    "work": "Work",
+    "notThere": "This work cannot go to “{{column}}” now. These steps are possible:",
+    "moveStep": "{{column}}: {{step}}",
+    "cannotAssign": "You cannot assign this work now.",
+    "assignOne": "Assign {{title}}",
+    "columnsBy": "Columns",
+    "groups": {
+      "state": "By state",
+      "person": "By person"
+    },
+    "total_one": "{{count}} piece of work in this period",
+    "total_other": "{{count}} pieces of work in this period",
+    "beside": "Other states",
+    "besideHelp": "This work stands in none of the columns below. Press a counter to show it.",
+    "morePeople_one": "Show {{count}} more person",
+    "morePeople_other": "Show {{count}} more people"
   },
   "schedule": {
     "title": "Work schedule",
@@ -2704,7 +2732,13 @@
     "handoverBy": "{{name}}, {{time}}",
     "release": "Take out",
     "releaseHelp": "The work goes back to the open work. Its state stays.",
-    "released": "{{work}} is open again."
+    "released": "{{work}} is open again.",
+    "person": "Person",
+    "everybody": "Everybody",
+    "planned": "Planned",
+    "actual": "Worked",
+    "since": "Since {{from}}, still at work",
+    "plannedAndActual": "“Planned” is a booked time. “Worked” is the time that somebody really spent on the work. A pause does not count."
   },
   "procedures": {
     "title": "Procedures",
@@ -4503,5 +4537,53 @@
     "open": "Open the page of the work",
     "all_one": "Show all: {{count}}",
     "all_other": "Show all: {{count}}"
+  },
+  "workColumn": {
+    "New": "New",
+    "Read": "Read",
+    "Started": "Started",
+    "Paused": "Paused",
+    "Finished": "Finished",
+    "Cancelled": "Cancelled",
+    "Postponed": "Postponed",
+    "InReview": "Waiting for a review",
+    "Rejected": "Rejected",
+    "WaitingForApproval": "Waiting for approval"
+  },
+  "support": {
+    "title": "Support and handover",
+    "help": "A request changes nothing about the work. A planner decides about it.",
+    "ask": "Ask for support",
+    "askHelp": "The work stays yours until a planner has decided. To stop for a while, pause the work instead.",
+    "send": "Send the request",
+    "kind": "What do you need?",
+    "kinds": {
+      "Support": "Support",
+      "Handover": "Handover to somebody else"
+    },
+    "attempted": "What was tried",
+    "attemptedHelp": "So nobody has to start from the beginning.",
+    "need": "Skill that is needed",
+    "needHelp": "For example: electrician for medium voltage.",
+    "states": {
+      "Waiting": "Waiting for a planner",
+      "Approved": "Approved",
+      "Refused": "Refused",
+      "Lapsed": "No longer needed"
+    },
+    "byAt": "{{name}}, {{time}}",
+    "decided": "Decided by {{by}}",
+    "givenTo": "The work went to {{name}}.",
+    "note": "Note",
+    "noteHelp": "The person who asked reads it.",
+    "approve": "Approve",
+    "refuse": "Refuse",
+    "approveHelp": {
+      "Support": "The work stays with the same person. Say in the note who helps and when.",
+      "Handover": "The new person gets the work. The running time ends, what was done stays, and the earlier person loses access unless another role gives it."
+    },
+    "refuseHelp": "The work stays with the person who has it.",
+    "newPerson": "New person",
+    "waiting": "Requests for support"
   }
 }

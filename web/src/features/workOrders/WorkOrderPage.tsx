@@ -35,6 +35,7 @@ import { Comments } from './Comments';
 import { DependentWork } from './DependentWork';
 import { Recurrence } from './Recurrence';
 import { ReviewActions } from './ReviewActions';
+import { SupportRequests } from './SupportRequests';
 import { WorkPdf } from './WorkPdf';
 import { WorkProcedure } from './WorkProcedure';
 import { WorkProgress } from './WorkProgress';
@@ -112,6 +113,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { status, facilityId, timeZone, asset, category, dueAt, estimateMinutes, assignee, team, department, files } = workOrder;
   return (
     <VStack gap={6}>
+      <SupportRequests workOrder={workOrder} />
       <FieldConditions workOrder={workOrder} />
       <SettingsGroup title={t('requests.status')}>
         <HStack gap={1} wrap="wrap">

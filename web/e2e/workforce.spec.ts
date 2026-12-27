@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { problem } from '../test/fakeApi';
-import { ECE, PUMP_CHECK } from '../test/workOrders';
+import { FakeApi, problem } from '../test/fakeApi';
+import { account, NORTH } from '../test/people';
+import { onWorkBoard } from '../test/workBoard';
+import { ECE, JOB, PUMP_CHECK } from '../test/workOrders';
 import { BOOKINGS, CAPACITY, DISPATCH, FILTER, LAMP, PUMP_BOOKING } from '../test/workforce';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -90,5 +92,56 @@ test('open work gets people from the proposals, and refused work says why', asyn
   await expect(dialog).toBeHidden();
   const refused = page.getByRole('list', { name: '1 record was not changed.' });
   await expect(refused.getByText('The person already has other work at this time.')).toBeVisible();
+  await expectUsable(page);
+});
+
+const START = `POST /orgs/${NORTH.id}/work-orders/${JOB.id}/start`;
+const given = () => ({ ...JOB, status: 'Assigned' as const });
+
+test('the board moves work with the keyboard only on a narrow screen', async ({ page }) => {
+  await page.setViewportSize(NARROW);
+  let job: typeof JOB = given();
+  const api = onWorkBoard(server(), () => [job]).on({
+    [START]: () => {
+      job = { ...JOB, version: 8 };
+      return job;
+    },
+  });
+  await open(page, '/workforce', api);
+  await expectUsable(page);
+  await press(page, page.getByRole('button', { name: `Move ${JOB.title}` }));
+  const dialog = page.getByRole('dialog', { name: 'Move the work' });
+  await expect(dialog.getByRole('button', { name: 'Read: Mark as seen' })).toBeVisible();
+  await expectUsable(page);
+  await press(page, dialog.getByRole('button', { name: 'Started: Start the work' }));
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Started', exact: true }).getByRole('link', { name: JOB.title })).toBeVisible();
+  await expect(page.getByRole('button', { name: `Move ${JOB.title}` })).toBeFocused();
+  expect(api.sent(START)).toEqual([{ version: JOB.version }]);
+});
+
+test('a card that the mouse drops after a change in another tab is refused and loaded again', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  let job: typeof JOB = given();
+  const api = onWorkBoard(server(), () => [job]).on({ [START]: problem(409, 'version.conflict') });
+  await open(page, '/workforce', api);
+  const card = page.getByRole('region', { name: 'New', exact: true }).getByRole('listitem');
+  await expect(card).toBeVisible();
+  job = { ...JOB, status: 'OnHold', version: 12 };
+  await card.dragTo(page.getByRole('region', { name: 'Started', exact: true }));
+  const dialog = page.getByRole('dialog', { name: 'Move the work' });
+  await dialog.getByRole('button', { name: 'Started: Start the work' }).click();
+  await expect(dialog.getByRole('alert').getByText('Someone else has changed this in the meantime.')).toBeVisible();
+  await expectUsable(page);
+  await dialog.getByRole('button', { name: 'Load the current version' }).click();
+  await expect(page.getByRole('region', { name: 'Paused', exact: true }).getByRole('link', { name: JOB.title })).toBeVisible();
+});
+
+test('a page that the menu does not have stays closed, also on a narrow screen', async ({ page }) => {
+  await page.setViewportSize(NARROW);
+  const technician = account({ permissions: [{ permission: 'ViewWorkOrders', facilityIds: null }] });
+  await open(page, '/workforce', new FakeApi({ 'GET /me': technician }));
+  await expect(page.getByRole('heading', { level: 1, name: 'This page is not open to you' })).toBeVisible();
+  await expect(page.getByRole('alert').getByText('You are not allowed to do this.')).toBeVisible();
   await expectUsable(page);
 });

@@ -825,7 +825,9 @@
     "notFoundHelp": "Adres yanlış veya sayfa taşındı.",
     "home": "Genel bakışa git",
     "wait_one": "{{count}} saniye sonra yeniden deneyin.",
-    "wait_other": "{{count}} saniye sonra yeniden deneyin."
+    "wait_other": "{{count}} saniye sonra yeniden deneyin.",
+    "closedTitle": "Bu sayfa size açık değil",
+    "closedHelp": "Rolleriniz bu sayfayı içermiyor. Gerekirse bir yöneticiye sorun."
   },
   "problem": {
     "network": "Sunucuya bağlantı yok. Ağınızı kontrol edip yeniden deneyin.",
@@ -1872,7 +1874,13 @@
     "responded": "İlk yanıt",
     "resolutionDue": "Bitirilmesi gereken tarih",
     "paused": "Sürenin durduğu an",
-    "late": "gecikti"
+    "late": "gecikti",
+    "quick": {
+      "title": "Hızlı menü",
+      "scan": "Tara",
+      "request": "Yazı veya fotoğrafla sorun bildir",
+      "schedule": "İş planı"
+    }
   },
   "workPage": {
     "comments": "Yorumlar",
@@ -2071,7 +2079,11 @@
     "warningWatch": "Açık arıza",
     "warningAlert": "Duruyor",
     "lastFault": "Son arıza",
-    "noFault": "Bilinen arıza yok"
+    "noFault": "Bilinen arıza yok",
+    "byDepartment": "Departmanlara göre iş",
+    "allWork": "Bütün departmanlar birlikte",
+    "noDepartment": "Departmanı yok",
+    "noDepartmentWork": "Bu dönemde iş yok."
   },
   "reports": {
     "title": "İş emri raporu",
@@ -2618,7 +2630,23 @@
       "Off": "Tüm işleri bir kişi atar.",
       "Proposal": "İş planı kişi önerir. Kararı bir kişi verir.",
       "Automatic": "Yeni iş, uygun ve boş zamanı olan kişiye gider. Elle yapılan atama değişmez."
-    }
+    },
+    "work": "İşler",
+    "notThere": "Bu iş şu an “{{column}}” sütununa geçemez. Şu adımlar olur:",
+    "moveStep": "{{column}}: {{step}}",
+    "cannotAssign": "Bu işi şu an atayamazsınız.",
+    "assignOne": "Ata: {{title}}",
+    "columnsBy": "Sütunlar",
+    "groups": {
+      "state": "Duruma göre",
+      "person": "Kişiye göre"
+    },
+    "total_one": "Bu dönemde {{count}} iş",
+    "total_other": "Bu dönemde {{count}} iş",
+    "beside": "Diğer durumlar",
+    "besideHelp": "Bu işler alttaki sütunlarda yok. Görmek için sayaca basın.",
+    "morePeople_one": "{{count}} kişi daha göster",
+    "morePeople_other": "{{count}} kişi daha göster"
   },
   "schedule": {
     "title": "İş planı",
@@ -2704,7 +2732,13 @@
     "handoverBy": "{{name}}, {{time}}",
     "release": "Plandan çıkar",
     "releaseHelp": "İş açık işlere döner. Durumu değişmez.",
-    "released": "{{work}} yeniden açık işlerde."
+    "released": "{{work}} yeniden açık işlerde.",
+    "person": "Kişi",
+    "everybody": "Herkes",
+    "planned": "Planlanan",
+    "actual": "Çalışılan",
+    "since": "{{from}} saatinden beri sürüyor",
+    "plannedAndActual": "“Planlanan” ayrılmış süredir. “Çalışılan” işte gerçekten geçen süredir. Duraklama sayılmaz."
   },
   "procedures": {
     "title": "Prosedürler",
@@ -4503,5 +4537,53 @@
     "open": "İşin sayfasını aç",
     "all_one": "Tümünü göster: {{count}}",
     "all_other": "Tümünü göster: {{count}}"
+  },
+  "workColumn": {
+    "New": "Yeni",
+    "Read": "Okundu",
+    "Started": "Başladı",
+    "Paused": "Duraklatıldı",
+    "Finished": "Bitti",
+    "Cancelled": "İptal",
+    "Postponed": "Ertelendi",
+    "InReview": "Kontrol bekliyor",
+    "Rejected": "Reddedildi",
+    "WaitingForApproval": "Onay bekliyor"
+  },
+  "support": {
+    "title": "Destek ve devir",
+    "help": "Talep işte hiçbir şeyi değiştirmez. Kararı planlayıcı verir.",
+    "ask": "Destek iste",
+    "askHelp": "Planlayıcı karar verene kadar iş sizde kalır. Bir süre durmak için işi duraklatın.",
+    "send": "Talebi gönder",
+    "kind": "Neye ihtiyacınız var?",
+    "kinds": {
+      "Support": "Destek",
+      "Handover": "Başkasına devir"
+    },
+    "attempted": "Denenen çözüm",
+    "attemptedHelp": "Kimse baştan başlamasın diye.",
+    "need": "Gereken uzmanlık",
+    "needHelp": "Örneğin: orta gerilim elektrikçisi.",
+    "states": {
+      "Waiting": "Planlayıcı bekliyor",
+      "Approved": "Onaylandı",
+      "Refused": "Reddedildi",
+      "Lapsed": "Artık gerekmiyor"
+    },
+    "byAt": "{{name}}, {{time}}",
+    "decided": "Karar veren: {{by}}",
+    "givenTo": "İş şu kişiye geçti: {{name}}.",
+    "note": "Not",
+    "noteHelp": "Talep eden kişi bunu okur.",
+    "approve": "Onayla",
+    "refuse": "Reddet",
+    "approveHelp": {
+      "Support": "İş aynı kişide kalır. Kimin ne zaman yardım edeceğini notta yazın.",
+      "Handover": "İş yeni kişiye geçer. Açık süre kapanır, yapılanlar kalır, eski kişi başka bir rolü yoksa erişimini kaybeder."
+    },
+    "refuseHelp": "İş, elinde olan kişide kalır.",
+    "newPerson": "Yeni kişi",
+    "waiting": "Destek talepleri"
   }
 }

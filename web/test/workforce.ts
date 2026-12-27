@@ -3,7 +3,7 @@ import type { FakeApi } from './fakeApi';
 import { SITE } from './locations';
 import { NORTH } from './people';
 import { INSPECTION } from './workCatalog';
-import { CAN, ECE, PUMP_CHECK, workItem } from './workOrders';
+import { CAN, ECE, JOB, PUMP_CHECK, workItem } from './workOrders';
 
 type Schemas = components['schemas'];
 type Person = Schemas['PersonCapacity'];
@@ -65,10 +65,18 @@ export const HIDDEN_BOOKING: Schemas['CapacityBooking'] = {
   id: id('f403'), startsAt: '2027-01-21T05:00:00Z', endsAt: '2027-01-21T15:00:00Z', shiftId: DAY_SHIFT.id, shiftOn: '2027-01-21', isAutomatic: false, version: 1, work: null,
 };
 
-export const CAN_LOAD: Person = {
-  id: CAN.id, name: CAN.name, shifts: [WEDNESDAY_LOAD, THURSDAY_LOAD, dayLoad('2027-01-22', 0)], absences: [ABSENCE], bookings: [PUMP_BOOKING, HIDDEN_BOOKING],
+/** Can also worked on something that nobody had planned, and paused after half an hour. */
+export const UNPLANNED: Schemas['WorkedTime'] = {
+  id: id('f411'), startedAt: '2027-01-20T06:15:00Z', endedAt: '2027-01-20T06:45:00Z',
+  work: { id: JOB.id, number: JOB.number, title: JOB.title, status: 'OnHold', priority: JOB.priority, facilityId: JOB.facilityId, version: JOB.version },
 };
-export const ECE_LOAD: Person = { id: ECE.id, name: ECE.name, shifts: [NIGHT_LOAD], absences: [], bookings: [NIGHT_BOOKING] };
+/** Work that the planner may not see and that still goes on. */
+export const HIDDEN_WORKED: Schemas['WorkedTime'] = { id: id('f412'), startedAt: '2027-01-21T05:30:00Z', endedAt: null, work: null };
+
+export const CAN_LOAD: Person = {
+  id: CAN.id, name: CAN.name, shifts: [WEDNESDAY_LOAD, THURSDAY_LOAD, dayLoad('2027-01-22', 0)], absences: [ABSENCE], bookings: [PUMP_BOOKING, HIDDEN_BOOKING], worked: [UNPLANNED, HIDDEN_WORKED],
+};
+export const ECE_LOAD: Person = { id: ECE.id, name: ECE.name, shifts: [NIGHT_LOAD], absences: [], bookings: [NIGHT_BOOKING], worked: [] };
 
 const poolItem = (last: string, name: string, more: Partial<Schemas['PoolItem']>): Schemas['PoolItem'] => ({
   work: { ...workItem(PUMP_CHECK), id: id(last), number: `2026-000${last.slice(-2)}`, title: name, assigneeName: null, dueAt: null, version: 6 },
@@ -119,8 +127,9 @@ export function onWorkforce(api: FakeApi): FakeApi {
       const days = Number(query.get('days'));
       const end = new Date(Date.parse(from) + days * DAY_MS).toISOString().slice(0, from.length);
       const isShown = (day: string) => from <= day && day < end;
-      const items = [CAN_LOAD, ECE_LOAD].map((person) => ({
-        ...person, shifts: person.shifts.filter(({ on }) => isShown(on)), bookings: person.bookings.filter(({ shiftOn }) => isShown(shiftOn)),
+      const member = query.get('memberId');
+      const items = [CAN_LOAD, ECE_LOAD].filter((person) => !member || person.id === member).map((person) => ({
+        ...person, worked: person.worked.filter(({ startedAt }) => isShown(startedAt.slice(0, from.length))), shifts: person.shifts.filter(({ on }) => isShown(on)), bookings: person.bookings.filter(({ shiftOn }) => isShown(shiftOn)),
       }));
       return { timeZone: ZONE, from, days, items, total: items.length };
     },

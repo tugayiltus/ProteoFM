@@ -15,11 +15,12 @@ import { PeopleTab } from './PeopleTab';
 import { ShiftsTab } from './ShiftsTab';
 import { SitePicker } from './SitePicker';
 import { SkillsTab } from './SkillsTab';
+import { WorkTab } from './WorkTab';
 import { SCHEDULE_ADDRESS, usePlannedSites } from './workforce';
 
-const TABS = ['people', 'shifts', 'skills', 'assignment'] as const;
+const TABS = ['work', 'people', 'shifts', 'skills', 'assignment'] as const;
 
-/** The people of a site, their shifts and skills, and how far the assistant may assign work. */
+/** The work of a site, its people, their shifts and skills, and how far the assistant may assign work. */
 export default function WorkforcePage() {
   const { t } = useTranslation();
   const { timeZone } = useSignedIn().organization;
@@ -27,7 +28,7 @@ export default function WorkforcePage() {
   const panelId = useId();
   const { sites, error } = usePlannedSites();
   const site = sites?.find(({ id }) => id === address.id('site')) ?? sites?.[0];
-  const tab = oneOf(TABS, address.text('tab')) ?? 'people';
+  const tab = oneOf(TABS, address.text('tab')) ?? 'work';
   // Another section is another list, so its search, state and page start again.
   const change = (values: Record<string, string>) => address.changeAll({ search: null, state: null, ...values });
   return (
@@ -42,6 +43,7 @@ export default function WorkforcePage() {
             {TABS.map((value) => <Tab key={value} value={value} label={t(`workforce.${value}`)} panelId={panelId} />)}
           </TabList>
           <VStack id={panelId} role="tabpanel" aria-label={t(`workforce.${tab}`)}>
+            {tab === 'work' && <WorkTab key={site.id} site={site.id} address={address} />}
             {tab === 'people' && <PeopleTab key={site.id} site={{ ...site, timeZone: site.timeZone ?? timeZone }} address={address} />}
             {tab === 'shifts' && <ShiftsTab key={site.id} site={site.id} address={address} />}
             {tab === 'skills' && <SkillsTab address={address} />}

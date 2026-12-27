@@ -82,6 +82,7 @@ const PRIVATE = [
   '/meters', '/meters?search=pump&overdue=yes', '/meters/new', `/meters/new?asset=${BOOSTER.id}`,
   ...[CYCLES, HEAT].map(({ meter }) => `/meters/${meter.id}`), `/meters/${CYCLES.meter.id}/edit`,
   ...['day', 'week', 'month'].map((view) => `/work-schedule?view=${view}&day=2027-01-20`), '/work-schedule?by=status&day=2027-01-20',
+  `/work-schedule?person=${CAN.id}&day=2027-01-20`, '/workforce', '/workforce?by=person&also=Postponed,InReview,WaitingForApproval,Rejected',
   ...['people', 'shifts', 'skills', 'assignment'].map((tab) => `/workforce?tab=${tab}`),
   '/cleaning/rounds', `/cleaning/rounds?show=mine&status=Late&site=${SITE.id}&program=${MORNING_CLEANING.id}&page=2`,
   ...[WAITING_CLEANING, MAKE_UP, MISSED_CLEANING].map(({ id }) => `/cleaning/rounds/${id}`),

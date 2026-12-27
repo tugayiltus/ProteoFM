@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
@@ -7,10 +7,10 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { listOf } from '../../../test/queries';
+import { drag, listOf } from '../../../test/queries';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { WORK_TYPES } from '../../../test/workCatalog';
-import { CAN, ECE } from '../../../test/workOrders';
+import { CAN, ECE, JOB } from '../../../test/workOrders';
 import {
   BOOKINGS, CAN_LOAD, CAPACITY, DISPATCH, ECE_LOAD, FILTER, LAMP, LIFT, NIGHT_BOOKING, PLAN, POLICY, POOL, PREVIEW,
   PUMP_BOOKING, WEDNESDAY_LOAD, onWorkforce,
@@ -53,17 +53,6 @@ async function choose(user: UserEvent, work: string, action: string) {
   await user.click(trigger);
   // jsdom knows no popover, so the open menu still counts as hidden.
   await user.click(await listOf(trigger).findByRole('menuitem', { name: action, hidden: true }));
-}
-
-/** The browser gives a drag its data store, jsdom has none. */
-function drag(source: HTMLElement, target: HTMLElement) {
-  const dataTransfer = { setData: () => undefined };
-  const start = createEvent.dragStart(source);
-  Object.defineProperty(start, 'dataTransfer', { value: dataTransfer });
-  fireEvent(source, start);
-  fireEvent.dragOver(target);
-  fireEvent.drop(target);
-  fireEvent.dragEnd(source);
 }
 
 const linkOf = (cell: HTMLElement, name: string) => within(cell).getByRole('link', { name });
@@ -115,6 +104,30 @@ test('the week and the month begin on the first day of the profile', async () =>
   await openApp(`${WEEK}&view=month`, schedule(preferences));
   expect(await screen.findByRole('link', { name: 'Dec 27' })).toBeInTheDocument();
   expect((await board('Days of the month')).getAllByRole('columnheader')[0]).toHaveTextContent('Sunday');
+});
+
+test('planned and worked time stand beside each other, and words tell them apart', async () => {
+  await openApp(WEEK, schedule());
+  const wednesday = within(await cellOf(WEDNESDAY, CAN.name));
+  expect(wednesday.getByRole('link', { name: 'Check the pump' })).toBeInTheDocument();
+  expect(wednesday.getByRole('link', { name: JOB.title })).toHaveAttribute('href', `/work-orders/${JOB.id}`);
+  expect(wednesday.getByText('Planned')).toBeInTheDocument();
+  expect(wednesday.getByText('Worked')).toBeInTheDocument();
+  expect(wednesday.getByText('09:15 to 09:45')).toBeInTheDocument();
+  const thursday = within(await cellOf(THURSDAY, CAN.name));
+  expect(thursday.getByText('Since 08:30, still at work')).toBeInTheDocument();
+});
+
+test('the schedule of one person asks the server for that person only', async () => {
+  const server = schedule();
+  const app = await openApp(WEEK, server);
+  await board();
+  await app.user.click(screen.getByRole('combobox', { name: /^Person/ }));
+  await app.user.click(await screen.findByRole('option', { name: ECE.name, hidden: true }));
+  await waitFor(() => expect(app.address()).toContain(`person=${ECE.id}`));
+  await waitFor(async () => expect((await board()).queryByRole('columnheader', { name: CAN.name })).not.toBeInTheDocument());
+  expect((await board()).getByRole('columnheader', { name: ECE.name })).toBeInTheDocument();
+  expect(queryOf(server.asked(`GET ${CAPACITY}`).at(-1))).toMatchObject({ memberId: ECE.id, from: '2027-01-18' });
 });
 
 test('people and states show the same work with the same filters', async () => {

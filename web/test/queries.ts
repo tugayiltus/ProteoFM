@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { expect } from 'vitest';
 
@@ -37,4 +37,15 @@ export async function chooseEntry(user: UserEvent, field: HTMLElement, option: s
   await user.click(field);
   await user.click(await screen.findByRole('option', { name: option, hidden: true }));
   await waitFor(() => expect(screen.getByRole('button', { name: new RegExp(option) })).toHaveFocus());
+}
+
+/** The browser gives a drag its data store, jsdom has none. */
+export function drag(source: HTMLElement, target: HTMLElement) {
+  const dataTransfer = { setData: () => undefined };
+  const start = createEvent.dragStart(source);
+  Object.defineProperty(start, 'dataTransfer', { value: dataTransfer });
+  fireEvent(source, start);
+  fireEvent.dragOver(target);
+  fireEvent.drop(target);
+  fireEvent.dragEnd(source);
 }

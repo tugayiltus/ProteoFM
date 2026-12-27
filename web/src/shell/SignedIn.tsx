@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAccount } from '../api/session';
 import { AppFrame } from './AppFrame';
+import { ClosedPage } from './ErrorPages';
 import { ProblemBanner } from './ProblemBanner';
+import { isClosedPage } from './closedPages';
 import { useLanguageOf } from './useLanguage';
 
 /** Lets only a signed-in person through, in the language of that person. */
@@ -35,5 +37,9 @@ export function SignedIn() {
     );
   }
 
-  return <AppFrame account={account} languageError={languageError}><Outlet context={account} /></AppFrame>;
+  return (
+    <AppFrame account={account} languageError={languageError}>
+      {isClosedPage(account, pathname) ? <ClosedPage /> : <Outlet context={account} />}
+    </AppFrame>
+  );
 }

@@ -16,7 +16,7 @@ import type { WorkFilter } from './workFilter';
 interface Props { address: ReturnType<typeof useAddressFilter>; filter: WorkFilter }
 
 /** The filters that stand in no field of the page, such as those that a figure or the week brings along. Each one can be taken away. */
-export function CountedBy({ address, filter: { measure, type, stage, source, category, department, person, asset, period } }: Props) {
+export function CountedBy({ address, filter: { measure, type, stage, column, source, category, department, person, asset, period } }: Props) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const days = usePeriodText()(period);
@@ -32,6 +32,7 @@ export function CountedBy({ address, filter: { measure, type, stage, source, cat
   const tokens = [
     measure && { name: 'measure', label: t(`workMeasure.${measure}`) },
     stage && { name: 'stage', label: t(`workStage.${stage}`) },
+    column && { name: 'column', label: t(`workColumn.${column}`) },
     type && { name: 'type', label: knownType ? typeName(t, knownType) : t('approvals.workType') },
     source && { name: 'source', label: t(`workSource.${source}`) },
     category && { name: 'category', label: record(t('requests.category'), categories?.find(({ id }) => id === category)?.name) },
