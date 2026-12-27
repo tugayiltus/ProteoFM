@@ -266,7 +266,7 @@ test('the form of the last control is chosen, saved and taken away again', async
   await chooseEntry(user, screen.getByRole('combobox', { name: /^Form of the last control/ }), 'PMP-1 Pump round');
   await save(user);
   await waitFor(() => expect(saved().at(-1)?.definition.lastControlProcedureId).toBe(PUMP_ROUND.id));
-  await user.click(screen.getByRole('button', { name: /^Clear Form of the last control/ }));
+  await user.click(screen.getByRole('button', { name: 'Clear selection' }));
   await save(user);
   await waitFor(() => expect(saved().at(-1)?.definition.lastControlProcedureId).toBeNull());
 });
