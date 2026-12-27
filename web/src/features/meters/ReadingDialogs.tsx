@@ -9,21 +9,31 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
 import { useStatusName } from '../workOrders/useStatusName';
 import { NumberField, TimeField } from './MeterInputs';
-import { openWorkOf, useMeterChanges, type MeterDetails, type MeterLine } from './meters';
+import { openWorkOf, useMeterChanges, type MeterDetails, type MeterLine, type MeterWork } from './meters';
 import { useAmounts } from './useAmounts';
 import { useMeterFields } from './useMeterFields';
 
 interface Props { meter: MeterDetails; onClose: () => void }
 
-/** Writes down what a meter shows. A reading that comes late keeps its own time. */
-export function RecordDialog({ meter: { meter, ...details }, onClose }: Props) {
+interface EntryProps {
+  /** What is read: a meter or a measurement. */
+  subject: { name: string; unit: string; present: { value: number } | null };
+  /** The open work during which it can be read. */
+  work: readonly MeterWork[];
+  workHelp: string;
+  valueHelp?: string;
+  record: (reading: { value: number; unit: string; observedAt: string | null; workOrderId: string | null }) => Promise<unknown>;
+  onReload: () => void;
+  onClose: () => void;
+}
+
+/** Writes down what an instrument shows. A reading that comes late keeps its own time. */
+export function ReadingEntry({ subject: { name, unit, present }, work, workHelp, valueHelp, record, onReload, onClose }: EntryProps) {
   const { t } = useTranslation();
   const statusName = useStatusName();
   const formId = useId();
   const amount = useAmounts();
   const fields = useMeterFields();
-  const { record, refresh } = useMeterChanges(meter.id);
-  const work = openWorkOf({ meter, ...details });
   const form = useForm({
     initial: { value: '', observedAt: fields.now, workOrderId: '' },
     required: ['value', 'observedAt'],
@@ -31,7 +41,7 @@ export function RecordDialog({ meter: { meter, ...details }, onClose }: Props) {
       fields.check(['value', 'observedAt']);
       await record({
         value: Number(value),
-        unit: meter.unit,
+        unit,
         // Without a time the server takes its own, so a clock that is wrong or stands still does no harm.
         observedAt: observedAt === fields.now ? null : fields.instantFrom('observedAt', observedAt),
         workOrderId: workOrderId || null,
@@ -42,19 +52,26 @@ export function RecordDialog({ meter: { meter, ...details }, onClose }: Props) {
   return (
     <EditDialog
       title={t('meters.record')}
-      subtitle={meter.name}
+      subtitle={name}
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
       form={formId}
-      onReload={() => void refresh()}
+      onReload={onReload}
       onClose={onClose}
     >
       <Unconfirmed error={form.error} />
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
-          {meter.present && <Text>{t('meters.presentIs', { value: amount(meter.present.value, meter.unit) })}</Text>}
-          <NumberField name="value" label={t('meters.value')} units={meter.unit} field={form.field('value')} fields={fields} />
+          {present && <Text>{t('meters.presentIs', { value: amount(present.value, unit) })}</Text>}
+          <NumberField
+            name="value"
+            label={t('meters.value')}
+            {...(valueHelp && { description: valueHelp })}
+            units={unit}
+            field={form.field('value')}
+            fields={fields}
+          />
           <TimeField
             name="observedAt"
             label={t('meters.readAt')}
@@ -66,7 +83,7 @@ export function RecordDialog({ meter: { meter, ...details }, onClose }: Props) {
             <Selector
               {...form.field('workOrderId')}
               label={t('meters.duringWork')}
-              description={t('meters.duringWorkHelp')}
+              description={workHelp}
               placeholder={t('meters.withoutWork')}
               options={work.map(({ id, number, status }) => ({ value: id, label: `${number} · ${statusName(status)}` }))}
               value={form.values.workOrderId || null}
@@ -77,6 +94,23 @@ export function RecordDialog({ meter: { meter, ...details }, onClose }: Props) {
         </VStack>
       </form>
     </EditDialog>
+  );
+}
+
+/** Writes down what a meter shows. */
+export function RecordDialog({ meter: details, onClose }: Props) {
+  const { t } = useTranslation();
+  const { meter } = details;
+  const { record, refresh } = useMeterChanges(meter.id);
+  return (
+    <ReadingEntry
+      subject={meter}
+      work={openWorkOf(details)}
+      workHelp={t('meters.duringWorkHelp')}
+      record={record}
+      onReload={() => void refresh()}
+      onClose={onClose}
+    />
   );
 }
 

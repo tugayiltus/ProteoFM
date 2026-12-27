@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -11,6 +12,28 @@ namespace ProteoFM.Modules.Reports;
 public sealed record StageCounts(int New, int Read, int Started, int Completed);
 
 public sealed record DepartmentStages(Guid Id, string Name, StageCounts Stages);
+
+/// <summary>How much work is in each column of the board. Every record is in one of them.</summary>
+public sealed record ColumnCounts(
+    int New, int Read, int Started, int Paused, int Finished, int Cancelled, int Postponed, int InReview);
+
+/// <summary>The work of one person or of one department.</summary>
+/// <param name="Id">Empty for the work that has none.</param>
+/// <param name="Name">Empty for the work that has none.</param>
+/// <param name="Total">The sum of the columns.</param>
+public sealed record WorkShare(Guid? Id, string? Name, int Total, ColumnCounts Columns);
+
+/// <summary>
+/// The work of some days, once by its state, once by its person and once by the department that holds it. All three come
+/// from the same rows as the list, so each of them adds up to the total of the list (ADR-0064).
+/// </summary>
+/// <param name="Rejected">Requests that were rejected on these days. They are in no other figure.</param>
+/// <param name="WaitingForApproval">Requests that wait, in no other figure. Empty for somebody who decides about none.</param>
+/// <param name="People">Work without a person comes first, then the people by name.</param>
+/// <param name="Departments">The departments by name. Work that a team or nobody holds comes last.</param>
+public sealed record WorkDistribution(
+    int Total, ColumnCounts Columns, int Rejected, int? WaitingForApproval, IReadOnlyList<WorkShare> People,
+    IReadOnlyList<WorkShare> Departments);
 
 /// <summary>The open work of one relation. The relations may overlap, so they are never added up.</summary>
 public sealed record WorkGroupCount(WorkOrderGroup Group, int Open);
@@ -78,7 +101,7 @@ public sealed record WorkDay(DateOnly Date, int Due, int Completed);
 /// <summary>Reads the figures of the start page for managers and technicians, and those of the week.</summary>
 public sealed class WorkOverviewService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader works, WorkOrderReportService reports,
-    AssetReader assets, TimeProvider clock)
+    AssetReader assets, PersonDirectory people, TimeProvider clock)
 {
     private const int DaysOfWeek = 7;
     private const int ShownAssets = 5;
@@ -100,7 +123,7 @@ public sealed class WorkOverviewService(
                 await StagesAsync(person, person.Filter with { Period = WorkPeriod.Today }, token),
                 await StagesAsync(person, person.Filter, token),
                 await StagesAsync(person, chosen, token),
-                await ReadDepartmentsAsync(person, chosen, token),
+                await ReadDepartmentStagesAsync(person, chosen, token),
                 await ReadGroupsAsync(person, open, token),
                 await ReadTypesAsync(person, token),
                 await ReadFirstDayAsync(
@@ -147,6 +170,40 @@ public sealed class WorkOverviewService(
         }, cancellationToken);
     }
 
+    /// <summary>The work of the board: how much is in each column, with each person and with each department.</summary>
+    /// <param name="active">The person who sees the work.</param>
+    /// <param name="filter">Which work counts. Without days, that of today.</param>
+    /// <param name="cancellationToken">Ends the reading.</param>
+    public Task<WorkDistribution> ReadDistributionAsync(
+        ActiveSession active, WorkOrderFilter filter, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(filter);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var chosen = filter with { Period = filter.Period ?? WorkPeriod.Today };
+            var person = new Reading(grants, active.UserId, chosen);
+            var cells = await ReadCellsAsync(person, chosen, token);
+            var assignees = cells.Select(cell => cell.AssigneeId).OfType<Guid>().Distinct().ToArray();
+            var named = await people.ReadSortedAsync(assignees, active.Language, token);
+            var departments = (await ReadDepartmentsAsync(cells, token))
+                .ConvertAll(row => ShareOf(row.Id, row.Name, cells.Where(cell => cell.DepartmentId == row.Id)));
+            WorkCell[] free = [.. cells.Where(cell => cell.AssigneeId is null)];
+            WorkCell[] held = [.. cells.Where(cell => cell.DepartmentId is null)];
+            return new WorkDistribution(
+                cells.Sum(cell => cell.Count), ColumnsOf(cells),
+                await CountAsync(person, chosen with { Column = WorkColumn.Rejected }, token),
+                ScopeAt(grants, Permission.ManageWorkOrders, filter.FacilityId) is null
+                    ? null
+                    : await CountAsync(person, chosen with { Measure = WorkMeasure.WaitingForApproval }, token),
+                [
+                    ShareOf(null, null, free),
+                    .. named.Select(row => ShareOf(row.Id, row.Name, cells.Where(cell => cell.AssigneeId == row.Id))),
+                ],
+                held.Length == 0 ? departments : [.. departments, ShareOf(null, null, held)]);
+        }, cancellationToken);
+    }
+
     /// <summary>Where the grants give a permission, or null when they do not give it at the chosen site.</summary>
     private static AccessScope? ScopeAt(IReadOnlyCollection<AccessGrant> grants, Permission permission, Guid? facilityId)
     {
@@ -188,23 +245,49 @@ public sealed class WorkOverviewService(
         return Sum(counts.Select(row => (row.Key, row.Count)));
     }
 
-    private async Task<IReadOnlyList<DepartmentStages>> ReadDepartmentsAsync(
+    private async Task<IReadOnlyList<DepartmentStages>> ReadDepartmentStagesAsync(
         Reading person, WorkOrderFilter filter, CancellationToken cancellationToken)
     {
-        var counts = await (await StagedAsync(person, filter, cancellationToken))
-            .Where(row => row.DepartmentId != null).GroupBy(row => new { row.DepartmentId, row.Status })
-            .Select(group => new { group.Key.DepartmentId, group.Key.Status, Count = group.Count() })
-            .ToListAsync(cancellationToken);
-        var ids = counts.Select(row => row.DepartmentId).Distinct().ToArray();
-        var departments = await context.Departments.Where(row => ids.Contains(row.Id))
-            .OrderBy(row => row.Name).ThenBy(row => row.Id).Select(row => new { row.Id, row.Name })
-            .ToListAsync(cancellationToken);
+        var cells = await ReadCellsAsync(person, filter, cancellationToken);
         return
         [
-            .. departments.Select(department => new DepartmentStages(
+            .. (await ReadDepartmentsAsync(cells, cancellationToken)).Select(department => new DepartmentStages(
                 department.Id, department.Name,
-                Sum(counts.Where(row => row.DepartmentId == department.Id).Select(row => (row.Status, row.Count))))),
+                Sum(cells.Where(cell => cell.DepartmentId == department.Id).Select(cell => (cell.Status, cell.Count))))),
         ];
+    }
+
+    /// <summary>The one query behind the cards of the departments, the columns by person and those by state.</summary>
+    private async Task<List<WorkCell>> ReadCellsAsync(
+        Reading person, WorkOrderFilter filter, CancellationToken cancellationToken) =>
+        await (await StagedAsync(person, filter, cancellationToken))
+            .GroupBy(row => new { row.Status, row.AssigneeId, row.DepartmentId })
+            .Select(group => new WorkCell(
+                group.Key.Status, group.Key.AssigneeId, group.Key.DepartmentId, group.Count()))
+            .ToListAsync(cancellationToken);
+
+    private async Task<List<NamedReference>> ReadDepartmentsAsync(
+        List<WorkCell> cells, CancellationToken cancellationToken)
+    {
+        var ids = cells.Select(cell => cell.DepartmentId).OfType<Guid>().Distinct().ToArray();
+        return await context.Departments.Where(row => ids.Contains(row.Id))
+            .OrderBy(row => row.Name).ThenBy(row => row.Id).Select(row => new NamedReference(row.Id, row.Name))
+            .ToListAsync(cancellationToken);
+    }
+
+    private static WorkShare ShareOf(Guid? id, string? name, IEnumerable<WorkCell> cells)
+    {
+        WorkCell[] own = [.. cells];
+        return new WorkShare(id, name, own.Sum(cell => cell.Count), ColumnsOf(own));
+    }
+
+    private static ColumnCounts ColumnsOf(IEnumerable<WorkCell> cells)
+    {
+        var columns = cells.ToLookup(cell => WorkLabels.ColumnOf(cell.Status), cell => cell.Count);
+        return new ColumnCounts(
+            columns[WorkColumn.New].Sum(), columns[WorkColumn.Read].Sum(), columns[WorkColumn.Started].Sum(),
+            columns[WorkColumn.Paused].Sum(), columns[WorkColumn.Finished].Sum(), columns[WorkColumn.Cancelled].Sum(),
+            columns[WorkColumn.Postponed].Sum(), columns[WorkColumn.InReview].Sum());
     }
 
     private async Task<IReadOnlyList<WorkGroupCount>> ReadGroupsAsync(
@@ -275,4 +358,7 @@ public sealed class WorkOverviewService(
 
     /// <summary>Who asks, and for which site.</summary>
     private sealed record Reading(IReadOnlyCollection<AccessGrant> Grants, Guid UserId, WorkOrderFilter Filter);
+
+    /// <summary>The records with the same state, person and department.</summary>
+    private sealed record WorkCell(WorkOrderStatus Status, Guid? AssigneeId, Guid? DepartmentId, int Count);
 }

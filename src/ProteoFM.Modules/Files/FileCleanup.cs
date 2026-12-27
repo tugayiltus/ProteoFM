@@ -156,12 +156,19 @@ public sealed partial class FileCleanup(
             // The piece of evidence stays and says that it has no file any more.
             await context.InspectionEvidence.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(piece => piece.FileId, (Guid?)null), token);
+            await context.Qualifications.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(proof => proof.FileId, (Guid?)null), token);
             await context.FieldProofs.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(proof => proof.FileId, (Guid?)null), token);
 
             // The version of the certificate stays too, and can get another file.
             await context.CertificateVersions.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(version => version.FileId, (Guid?)null), token);
+
+            // The paper of the vendor and its dates stay. What a vendor added or was shown loses only the link.
+            await context.VendorDocuments.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(paper => paper.FileId, (Guid?)null), token);
+            await context.VendorFiles.Where(row => row.FileId == file.Id && due.Any()).ExecuteDeleteAsync(token);
             if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;

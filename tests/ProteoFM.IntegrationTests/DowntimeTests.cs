@@ -179,7 +179,8 @@ public sealed class DowntimeTests(DatabaseFixture database) : DowntimeTestBase(d
         await LimitToAsync(limited.Member, "calibration");
 
         var hidden = await limited.Client.ReadAsync(address);
-        Assert.Equal(JsonValueKind.Null, ValuesOf(hidden).GetProperty("work").ValueKind);
+        Assert.Equal(
+            JsonValueKind.Null, ValuesOf(hidden.GetProperty("downtime")).GetProperty("work").ValueKind);
         Assert.DoesNotContain(work.ToString(), hidden.GetRawText(), StringComparison.Ordinal);
         Assert.Contains(work.ToString(), (await Planner.ReadAsync(address)).GetRawText(), StringComparison.Ordinal);
     }

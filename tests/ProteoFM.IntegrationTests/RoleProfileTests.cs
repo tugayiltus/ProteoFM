@@ -163,7 +163,4 @@ public sealed class RoleProfileTests(DatabaseFixture database) : WorkOrderTestBa
             version = await MemberVersionAsync(member),
             grants = grants.Select(grant => new { profileId = grant.Profile, facilityId = grant.Facility }),
         });
-
-    private async Task<int> MemberVersionAsync(Guid member) =>
-        (int)(await Organization.ExecuteAsync("SELECT version FROM identity.memberships WHERE id = $1", member))!;
 }

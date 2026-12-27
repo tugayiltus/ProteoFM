@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.HttpResults;
+using ProteoFM.Api.Vendors;
 using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.Api.Auth;
@@ -17,11 +18,11 @@ internal static class AuthEndpoints
     public static void MapAuth(this IEndpointRouteBuilder routes)
     {
         routes.MapGet("/antiforgery", GetAntiforgeryToken).WithName("GetAntiforgeryToken").AllowAnonymous();
-        routes.MapGet("/me", GetMeAsync).WithName("GetMe");
+        routes.MapGet("/me", GetMeAsync).WithName("GetMe").OpenForVendors();
         routes.MapPost("/auth/local/sign-in", SignInAsync).WithName("SignInLocal").AllowAnonymous()
             .RequireRateLimiting(SignInRateLimit.PolicyName);
-        routes.MapPost("/auth/sign-out", SignOutAsync).WithName("SignOut");
-        routes.MapPost("/auth/organization", SwitchOrganizationAsync).WithName("SwitchOrganization");
+        routes.MapPost("/auth/sign-out", SignOutAsync).WithName("SignOut").OpenForVendors();
+        routes.MapPost("/auth/organization", SwitchOrganizationAsync).WithName("SwitchOrganization").OpenForVendors();
     }
 
     private static Ok<AntiforgeryResponse> GetAntiforgeryToken(HttpContext http, IAntiforgery antiforgery)

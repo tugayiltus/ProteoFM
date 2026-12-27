@@ -5,8 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAccount } from '../api/session';
 import { AppFrame } from './AppFrame';
+import { ClosedPage } from './ErrorPages';
 import { ProblemBanner } from './ProblemBanner';
+import { VendorFrame } from './VendorFrame';
+import { isClosedPage } from './closedPages';
 import { useLanguageOf } from './useLanguage';
+import { isVendorAddress, VENDOR_HOME } from './vendorAddresses';
 
 /** Lets only a signed-in person through, in the language of that person. */
 export function SignedIn() {
@@ -35,5 +39,16 @@ export function SignedIn() {
     );
   }
 
-  return <AppFrame account={account} languageError={languageError}><Outlet context={account} /></AppFrame>;
+  // A person of a vendor stays outside: every other address leads to the own jobs.
+  if (account.vendorId !== null) {
+    return isVendorAddress(pathname)
+      ? <VendorFrame account={account} languageError={languageError}><Outlet context={account} /></VendorFrame>
+      : <Navigate replace to={VENDOR_HOME} />;
+  }
+
+  return (
+    <AppFrame account={account} languageError={languageError}>
+      {isClosedPage(account, pathname) ? <ClosedPage /> : <Outlet context={account} />}
+    </AppFrame>
+  );
 }

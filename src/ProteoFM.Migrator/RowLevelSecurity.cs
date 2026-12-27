@@ -2016,6 +2016,126 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// The limits, the alarms and the decisions about readings are history: rows are added, and an alarm only gets its end. The worker
+    /// asks for a reading like for every other meter, so it needs none of these tables.
+    /// </summary>
+    public const string Measurements =
+        """
+        ALTER TABLE org.measurement_definitions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_definitions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_definitions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (decimals, device_id, reviews_invalid_device) ON org.measurement_definitions TO proteofm_api;
+
+        ALTER TABLE org.measurement_limits ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_limits FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_limits USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.measurement_limits TO proteofm_api;
+
+        ALTER TABLE org.measurement_alarms ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_alarms FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_alarms USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (ending_reading_id, ended_at) ON org.measurement_alarms TO proteofm_api;
+
+        ALTER TABLE org.measurement_reviews ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_reviews FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_reviews USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.measurement_reviews TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows only meters of an asset, and takes every reading as a good one of its meter. So the way back stops while
+    /// there is a measurement or a reading that another system sent, before it takes anything away.
+    /// </summary>
+    public const string MeasurementsDown =
+        """
+        ALTER TABLE org.measurement_definitions NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_readings NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.measurement_definitions) THEN
+                RAISE EXCEPTION 'There are measurements. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.meter_readings WHERE origin IS NOT NULL) THEN
+                RAISE EXCEPTION 'There are readings of another system. The version before cannot keep their names.';
+            END IF;
+        END $$;
+        ALTER TABLE org.meter_readings FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// A recipient without an account finds a link by the hash of its code, before the organization is known. A link can only be
+    /// withdrawn. What was opened, held, isolated and decided is only added, so a decision about a batch stays as it was.
+    /// </summary>
+    public const string Results =
+        """
+        ALTER TABLE org.result_links ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.result_links FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.result_links USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY result_link_by_code ON org.result_links FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.result_code_hash', true), ''), 'hex'));
+        CREATE POLICY only_open_ones_change ON org.result_links AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (revoked_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (revoked_at, version) ON org.result_links TO proteofm_api;
+
+        ALTER TABLE org.result_link_openings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.result_link_openings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.result_link_openings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.result_link_openings TO proteofm_api;
+
+        ALTER TABLE org.hold_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.hold_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.hold_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT,
+            UPDATE (trigger, batch_field_id, product_field_id, isolation_title, changed_by, changed_at, version)
+            ON org.hold_rules TO proteofm_api;
+
+        ALTER TABLE org.quality_holds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_holds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_holds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_holds TO proteofm_api;
+
+        ALTER TABLE org.quality_hold_isolations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_hold_isolations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_hold_isolations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_hold_isolations TO proteofm_api;
+
+        ALTER TABLE org.quality_hold_decisions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_hold_decisions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_hold_decisions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_hold_decisions TO proteofm_api;
+        """;
+
+    /// <summary>The version before would forget that a batch is held, so the way back stops while it could lose something.</summary>
+    public const string ResultsDown =
+        """
+        ALTER TABLE org.result_links NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.hold_rules NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_holds NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.result_links) THEN
+                RAISE EXCEPTION 'There are links to results. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.quality_holds) THEN
+                RAISE EXCEPTION 'There are held batches. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.hold_rules) THEN
+                RAISE EXCEPTION 'There are rules that hold batches. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
+
+    /// <summary>
     /// The saved filters and the way to see dates belong to one person, so the API reaches only the rows of that person.
     /// The worker reads the limits by work type and moves late work, so it changes nothing but what such a move changes.
     /// Organizations that are there already get the new kinds of work.
@@ -2083,6 +2203,844 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// The ledger of stock is only added to. The worker reads the balances of every organization that changed, and proposes
+    /// orders inside the organization of the balance. It holds the part and the store while it compares, which needs the
+    /// right to change a column, but no change passes. A person decides about a proposal once.
+    /// </summary>
+    public const string Parts =
+        """
+        ALTER TABLE org.parts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.parts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.parts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (sku, normalized_sku, name, category, barcode, unit, properties, supplier_code,
+            supplier_name, lead_time_days, minimum_stock, maximum_stock, reorder_point, unit_cost, currency, is_active,
+            version) ON org.parts TO proteofm_api;
+        GRANT SELECT, UPDATE (version) ON org.parts TO proteofm_worker;
+        CREATE POLICY worker_only_locks ON org.parts AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
+
+        ALTER TABLE org.part_equivalents ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_equivalents FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.part_equivalents USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.part_equivalents TO proteofm_api;
+
+        ALTER TABLE org.part_assets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_assets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.part_assets USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.part_assets TO proteofm_api;
+
+        ALTER TABLE org.warehouses ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.warehouses FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.warehouses USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (code, name, is_active, version) ON org.warehouses TO proteofm_api;
+        GRANT SELECT, UPDATE (version) ON org.warehouses TO proteofm_worker;
+        CREATE POLICY worker_only_locks ON org.warehouses AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
+
+        ALTER TABLE org.bins ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.bins FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.bins USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (code, is_active, version) ON org.bins TO proteofm_api;
+
+        ALTER TABLE org.stock_balances ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_balances FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_balances USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.stock_balances FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND check_due_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (on_hand, reserved, check_due_at) ON org.stock_balances TO proteofm_api;
+        GRANT SELECT, UPDATE (check_due_at) ON org.stock_balances TO proteofm_worker;
+
+        -- The ledger. No role of the application can change a line or take one away.
+        ALTER TABLE org.stock_movements ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_movements FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_movements USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.stock_movements TO proteofm_api;
+
+        ALTER TABLE org.part_needs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_needs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.part_needs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (quantity, changed_by, changed_at, version) ON org.part_needs TO proteofm_api;
+
+        ALTER TABLE org.stock_reservations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_reservations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_reservations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (remaining, closed_at) ON org.stock_reservations TO proteofm_api;
+
+        ALTER TABLE org.stock_proposals ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_proposals FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_proposals USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_ones_change ON org.stock_proposals AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (state = 'Open') WITH CHECK (true);
+        GRANT SELECT, UPDATE (state, decided_by, decided_at, reason, version) ON org.stock_proposals TO proteofm_api;
+        GRANT SELECT, INSERT ON org.stock_proposals TO proteofm_worker;
+
+        GRANT UPDATE (stock) ON org.notification_preferences TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows neither parts nor stores. So the way back stops while there is one, before it takes anything
+    /// away. Nothing else of this version can be there without a part or a store.
+    /// </summary>
+    public const string PartsDown =
+        """
+        ALTER TABLE org.parts NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.warehouses NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.role_assignments NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.parts) OR EXISTS (SELECT 1 FROM org.warehouses) THEN
+                RAISE EXCEPTION 'There are parts or stores. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM identity.role_assignments WHERE role = 'StoreKeeper')
+                OR EXISTS (SELECT 1 FROM identity.invitation_grants WHERE role = 'StoreKeeper') THEN
+                RAISE EXCEPTION 'There are store keepers. The version before does not know this role.';
+            END IF;
+        END $$;
+        ALTER TABLE identity.role_assignments FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// Service zones, qualifications and leave. The days of a qualification never change, only its document does. The worker
+    /// reads what decides who may do work. It knows no leave, because only the absence counts.
+    /// </summary>
+    public const string RegionalPlanning =
+        """
+        ALTER TABLE org.service_zones ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_zones FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_zones USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.service_zone_places ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_zone_places FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_zone_places USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.service_zone_members ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_zone_members FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_zone_members USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.qualifications ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.qualifications FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.qualifications USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.leave_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.leave_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.leave_requests USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        GRANT SELECT, INSERT, UPDATE (name, is_active, version) ON org.service_zones TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE ON org.service_zone_places, org.service_zone_members TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE, UPDATE (file_id) ON org.qualifications TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE, UPDATE (status, absence_id, decided_by, decided_at, version)
+            ON org.leave_requests TO proteofm_api;
+        GRANT UPDATE (needs_qualification) ON org.skills TO proteofm_api;
+
+        GRANT SELECT ON org.service_zones, org.service_zone_places, org.service_zone_members, org.qualifications,
+            org.leave_requests TO proteofm_worker;
+        -- The worker takes the document away when the scan refuses it.
+        GRANT UPDATE (file_id) ON org.qualifications TO proteofm_worker;
+        """;
+
+    public const string RegionalPlanningDown =
+        """
+        -- The version before does not know this purpose and these kinds. The owner sees rows only while the rules do not bind it.
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.files WHERE purpose = 'Qualification';
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE kind LIKE 'Leave%';
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// A message is only added. The worker finds out who takes part in a conversation and who has muted it, and has no right
+    /// on the messages, so no text can reach a mail. A file waits for its message like the photo of a form for its request.
+    /// </summary>
+    public const string Messages =
+        """
+        ALTER TABLE org.conversations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.conversations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.conversations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (last_sequence, last_message_at) ON org.conversations TO proteofm_api;
+        GRANT SELECT ON org.conversations TO proteofm_worker;
+
+        ALTER TABLE org.messages ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.messages FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.messages USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.messages TO proteofm_api;
+
+        ALTER TABLE org.conversation_receipts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.conversation_receipts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.conversation_receipts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE, UPDATE (read_sequence, is_muted) ON org.conversation_receipts TO proteofm_api;
+        GRANT SELECT ON org.conversation_receipts TO proteofm_worker;
+        GRANT SELECT (is_active) ON org.departments TO proteofm_worker;
+
+        ALTER TABLE org.presences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.presences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.presences USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE, UPDATE (last_seen_at) ON org.presences TO proteofm_api;
+
+        GRANT UPDATE (messages, email_comments, email_mentions, email_overdue, email_status, email_messages)
+            ON org.notification_preferences TO proteofm_api;
+
+        DROP POLICY only_answer_files_change ON org.files;
+        CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (purpose IN ('Answer', 'MessageDraft')) WITH CHECK (purpose IN ('Request', 'Message'));
+        GRANT UPDATE (message_id) ON org.files TO proteofm_api;
+        DROP POLICY worker_unused_answers ON org.files;
+        CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND purpose IN ('Answer', 'MessageDraft')
+                AND created_at < now() - interval '1 day');
+        """;
+
+    /// <summary>
+    /// The version before knows no messages, so the way back stops while there is one, before it takes anything away. A file
+    /// without its message goes, and so do the notifications about a conversation.
+    /// </summary>
+    public const string MessagesDown =
+        """
+        ALTER TABLE org.messages NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.messages) THEN
+                RAISE EXCEPTION 'There are messages. The version before cannot keep them.';
+            END IF;
+        END $$;
+        DROP POLICY worker_unused_answers ON org.files;
+        CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND purpose = 'Answer' AND created_at < now() - interval '1 day');
+        REVOKE UPDATE (message_id) ON org.files FROM proteofm_api;
+        DROP POLICY only_answer_files_change ON org.files;
+        CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (purpose = 'Answer') WITH CHECK (purpose = 'Request');
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.files WHERE purpose = 'MessageDraft';
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE conversation_id IS NOT NULL;
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        REVOKE SELECT (is_active) ON org.departments FROM proteofm_worker;
+        """;
+
+    /// <summary>The words can change because the clearing of personal data takes them out. Nobody deletes a request.</summary>
+    public const string SupportRequests =
+        """
+        ALTER TABLE org.work_support_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_support_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_support_requests USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (attempted, need, state, decided_at, decided_by, decision_note, to_membership_id)
+            ON org.work_support_requests TO proteofm_api;
+        """;
+
+    /// <summary>A request holds what somebody wrote, so the way back stops while there is one.</summary>
+    public const string SupportRequestsDown =
+        """
+        ALTER TABLE org.work_support_requests NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.work_support_requests) THEN
+                RAISE EXCEPTION 'There are requests for support. The version before cannot keep them.';
+            END IF;
+        END $$;
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE kind IN ('SupportRequested', 'SupportDecided');
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// Vendors with their documents, contracts, jobs and people. A person of a vendor carries the vendor in the session of the
+    /// database, so two vendors of an organization stay apart even when a query forgets to ask (ADR-0063).
+    /// </summary>
+    public const string Vendors =
+        """
+        -- The vendor whose person is at work, or nothing for the people of the organization. A policy with it only takes away:
+        -- the rows still have to belong to the organization.
+        CREATE FUNCTION platform.current_vendor_id() RETURNS uuid LANGUAGE sql STABLE PARALLEL SAFE
+            AS $$ SELECT nullif(current_setting('app.vendor_id', true), '')::uuid $$;
+
+        ALTER TABLE org.vendors ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendors FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendors USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_reads_own ON org.vendors AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR id = (SELECT platform.current_vendor_id()))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (kind, name, external_code, service_area, website, address, contact_name, contact_email,
+            contact_phone, is_active, version) ON org.vendors TO proteofm_api;
+        GRANT SELECT ON org.vendors TO proteofm_worker;
+
+        ALTER TABLE org.vendor_sites ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_sites FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_sites USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.vendor_sites AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.vendor_sites TO proteofm_api;
+        GRANT SELECT ON org.vendor_sites TO proteofm_worker;
+
+        ALTER TABLE org.vendor_categories ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_categories FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_categories USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.vendor_categories AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.vendor_categories TO proteofm_api;
+
+        ALTER TABLE org.vendor_parts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_parts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_parts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.vendor_parts AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.vendor_parts TO proteofm_api;
+
+        ALTER TABLE org.vendor_assets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_assets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_assets USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.vendor_assets AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.vendor_assets TO proteofm_api;
+
+        ALTER TABLE org.vendor_documents ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_documents FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_documents USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.vendor_documents AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.vendor_documents FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (valid_until, notice_days, next_notice_at, file_id, withdrawn_at, version)
+            ON org.vendor_documents TO proteofm_api;
+        GRANT SELECT, UPDATE (next_notice_at, file_id) ON org.vendor_documents TO proteofm_worker;
+
+        ALTER TABLE org.vendor_contracts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_contracts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_contracts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_reads_own ON org.vendor_contracts AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id()))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.vendor_contracts FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (name, number, starts_on, ends_on, response_minutes, service_minutes, notice_days,
+            next_notice_at, ended_at, end_reason, version) ON org.vendor_contracts TO proteofm_api;
+        GRANT SELECT, UPDATE (next_notice_at) ON org.vendor_contracts TO proteofm_worker;
+
+        ALTER TABLE org.vendor_jobs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_jobs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_jobs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_own ON org.vendor_jobs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id()))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id()));
+        -- A vendor changes a job only while it is open, and never gives itself one.
+        CREATE POLICY vendor_changes_open_ones ON org.vendor_jobs AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR closed_at IS NULL) WITH CHECK (true);
+        CREATE POLICY vendor_adds_none ON org.vendor_jobs AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (status, internal_note, responded_at, planned_arrival_at, submitted_at, return_reason,
+            closed_at, close_reason, version) ON org.vendor_jobs TO proteofm_api;
+
+        ALTER TABLE org.vendor_updates ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_updates FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_updates USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        -- What the organization wrote down about an outside service stays inside.
+        CREATE POLICY vendor_own ON org.vendor_updates AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL
+                OR (vendor_id = (SELECT platform.current_vendor_id()) AND source = 'Portal'))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL
+                OR (vendor_id = (SELECT platform.current_vendor_id()) AND source = 'Portal'));
+        GRANT SELECT, INSERT ON org.vendor_updates TO proteofm_api;
+
+        ALTER TABLE org.vendor_files ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_files FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_files USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_own ON org.vendor_files AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id()))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL
+                OR (vendor_id = (SELECT platform.current_vendor_id()) AND source = 'Portal'));
+        CREATE POLICY vendor_takes_none_away ON org.vendor_files AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.vendor_files TO proteofm_api;
+        GRANT SELECT, DELETE ON org.vendor_files TO proteofm_worker;
+
+        ALTER TABLE org.vendor_ratings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_ratings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_ratings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.vendor_ratings AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        -- A rating stays as it was given. No role of the application can change one.
+        GRANT SELECT, INSERT ON org.vendor_ratings TO proteofm_api;
+
+        ALTER TABLE org.vendor_accesses ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_accesses FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_accesses USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_reads_own ON org.vendor_accesses AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id()))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (membership_id, valid_until, ended_at, version) ON org.vendor_accesses TO proteofm_api;
+
+        ALTER TABLE org.vendor_access_jobs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.vendor_access_jobs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.vendor_access_jobs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_reads_own ON org.vendor_access_jobs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id()))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.vendor_access_jobs TO proteofm_api;
+
+        -- A person of a vendor reaches the work and the files behind the jobs of this vendor, whatever a query asks for.
+        CREATE POLICY vendor_work ON org.work_orders AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (SELECT 1 FROM org.vendor_jobs j
+                WHERE j.tenant_id = work_orders.tenant_id AND j.work_order_id = work_orders.id
+                    AND j.vendor_id = (SELECT platform.current_vendor_id())))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY vendor_reads_shared ON org.files AS RESTRICTIVE FOR SELECT TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (SELECT 1 FROM org.vendor_files f
+                WHERE f.tenant_id = files.tenant_id AND f.file_id = files.id
+                    AND f.vendor_id = (SELECT platform.current_vendor_id())));
+        CREATE POLICY vendor_adds_evidence ON org.files AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL OR (purpose = 'Work' AND EXISTS (
+                SELECT 1 FROM org.vendor_jobs j
+                WHERE j.tenant_id = files.tenant_id AND j.work_order_id = files.work_order_id AND j.closed_at IS NULL
+                    AND j.vendor_id = (SELECT platform.current_vendor_id()))));
+        CREATE POLICY vendor_changes_none ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY vendor_takes_none_away ON org.files AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL);
+
+        -- A linked asset stands at a site that the vendor covers.
+        CREATE FUNCTION org.check_vendor_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM org.assets a JOIN org.vendor_sites s ON s.tenant_id = a.tenant_id
+                    AND s.facility_id = a.facility_id
+                WHERE a.tenant_id = NEW.tenant_id AND a.id = NEW.asset_id AND s.vendor_id = NEW.vendor_id) THEN
+                RAISE EXCEPTION 'The asset stands at a site that the vendor does not cover.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_vendor_assets_site';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE CONSTRAINT TRIGGER tr_vendor_assets_site AFTER INSERT ON org.vendor_assets DEFERRABLE INITIALLY DEFERRED
+            FOR EACH ROW EXECUTE FUNCTION org.check_vendor_asset();
+
+        -- A person of a vendor has no role, team or department, or the limits of the portal would have a way around them.
+        CREATE FUNCTION identity.check_not_of_vendor() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM identity.memberships m WHERE m.tenant_id = NEW.tenant_id AND m.id = NEW.membership_id
+                AND m.vendor_id IS NOT NULL) THEN
+                RAISE EXCEPTION 'A person of a vendor cannot have this.'
+                    USING ERRCODE = 'check_violation', CONSTRAINT = 'tr_' || TG_TABLE_NAME || '_not_of_vendor';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER tr_role_assignments_not_of_vendor BEFORE INSERT OR UPDATE ON identity.role_assignments
+            FOR EACH ROW EXECUTE FUNCTION identity.check_not_of_vendor();
+        CREATE TRIGGER tr_team_members_not_of_vendor BEFORE INSERT OR UPDATE ON org.team_members
+            FOR EACH ROW EXECUTE FUNCTION identity.check_not_of_vendor();
+        CREATE TRIGGER tr_department_members_not_of_vendor BEFORE INSERT OR UPDATE ON org.department_members
+            FOR EACH ROW EXECUTE FUNCTION identity.check_not_of_vendor();
+        """;
+
+    /// <summary>
+    /// The version before knows neither vendors nor people who are limited to one. So the way back stops while there is one,
+    /// before it takes anything away.
+    /// </summary>
+    public const string VendorsDown =
+        """
+        ALTER TABLE org.vendors NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.memberships NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.role_assignments NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.vendors) THEN
+                RAISE EXCEPTION 'There are vendors. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM identity.memberships WHERE vendor_id IS NOT NULL) THEN
+                RAISE EXCEPTION 'There are people of vendors. The version before would not limit them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM identity.role_assignments WHERE role = 'Purchaser')
+                OR EXISTS (SELECT 1 FROM identity.invitation_grants WHERE role = 'Purchaser') THEN
+                RAISE EXCEPTION 'There are purchasers. The version before does not know this role.';
+            END IF;
+        END $$;
+        ALTER TABLE identity.memberships FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.role_assignments FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants FORCE ROW LEVEL SECURITY;
+
+        DROP TRIGGER tr_role_assignments_not_of_vendor ON identity.role_assignments;
+        DROP TRIGGER tr_team_members_not_of_vendor ON org.team_members;
+        DROP TRIGGER tr_department_members_not_of_vendor ON org.department_members;
+        DROP FUNCTION identity.check_not_of_vendor();
+        DROP POLICY vendor_work ON org.work_orders;
+        DROP POLICY vendor_reads_shared ON org.files;
+        DROP POLICY vendor_adds_evidence ON org.files;
+        DROP POLICY vendor_changes_none ON org.files;
+        DROP POLICY vendor_takes_none_away ON org.files;
+        """;
+
+    /// <summary>Runs after the tables of the vendors are gone, because their triggers and policies need these.</summary>
+    public const string VendorFunctionsDown =
+        """
+        DROP FUNCTION org.check_vendor_asset();
+        DROP FUNCTION platform.current_vendor_id();
+        """;
+
+    /// <summary>
+    /// The tables of the purchases (ADR-0067). Receipts and decisions only grow, the lines of a version stay once it was
+    /// submitted, and a vendor reads nothing but its own sent orders.
+    /// </summary>
+    public const string Purchases =
+        """
+        ALTER TABLE org.purchase_queues ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_queues FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_queues USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.purchase_queues AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (kind, name, is_active, version) ON org.purchase_queues TO proteofm_api;
+
+        ALTER TABLE org.purchase_queue_categories ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_queue_categories FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_queue_categories USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.purchase_queue_categories AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.purchase_queue_categories TO proteofm_api;
+
+        ALTER TABLE org.purchase_queue_members ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_queue_members FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_queue_members USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.purchase_queue_members AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.purchase_queue_members TO proteofm_api;
+
+        ALTER TABLE org.purchase_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_requests USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.purchase_requests AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (state, order_id, cancel_reason, version) ON org.purchase_requests TO proteofm_api;
+        GRANT SELECT ON org.purchase_requests TO proteofm_worker;
+
+        ALTER TABLE org.supplier_catalog_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.supplier_catalog_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.supplier_catalog_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.supplier_catalog_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.supplier_catalog_versions TO proteofm_api;
+
+        ALTER TABLE org.supplier_offers ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.supplier_offers FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.supplier_offers USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.supplier_offers AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (withdrawn_at, version) ON org.supplier_offers TO proteofm_api;
+
+        ALTER TABLE org.quote_lines ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quote_lines FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quote_lines USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.quote_lines AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.quote_lines TO proteofm_api;
+
+        ALTER TABLE org.purchase_order_counters ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_order_counters FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_order_counters USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.purchase_order_counters AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (last) ON org.purchase_order_counters TO proteofm_api;
+
+        -- A vendor sees its own orders, and only while the last version is the one that was sent.
+        ALTER TABLE org.purchase_orders ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_orders FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_orders USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_own ON org.purchase_orders AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL
+                OR (vendor_id = (SELECT platform.current_vendor_id()) AND sent_version = current_version))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL
+                OR (vendor_id = (SELECT platform.current_vendor_id()) AND sent_version = current_version));
+        CREATE POLICY vendor_adds_none ON org.purchase_orders AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT,
+            UPDATE (state, current_version, sent_version, sent_at, closed_at, close_reason, version) ON org.purchase_orders TO proteofm_api;
+        GRANT SELECT ON org.purchase_orders TO proteofm_worker;
+
+        ALTER TABLE org.purchase_order_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_order_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_order_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_reads_sent ON org.purchase_order_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (
+                SELECT 1 FROM org.purchase_orders AS sent
+                WHERE sent.tenant_id = purchase_order_versions.tenant_id AND sent.id = purchase_order_versions.order_id
+                    AND sent.sent_version = purchase_order_versions.number))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        -- A decision is final. What changes later is another version.
+        CREATE POLICY only_undecided_change ON org.purchase_order_versions AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (decision IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT,
+            UPDATE (currency, delivery_address, invoice_address, note, net_total, tax_total, gross_total, submitted_by,
+                submitted_at, decision, decided_by, decided_at, decision_reason) ON org.purchase_order_versions TO proteofm_api;
+
+        ALTER TABLE org.purchase_order_lines ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_order_lines FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_order_lines USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_reads_sent ON org.purchase_order_lines AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (
+                SELECT 1 FROM org.purchase_orders AS sent
+                WHERE sent.tenant_id = purchase_order_lines.tenant_id AND sent.id = purchase_order_lines.order_id
+                    AND sent.sent_version = purchase_order_lines.version_number))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_drafts_grow ON org.purchase_order_lines AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (
+                SELECT 1 FROM org.purchase_order_versions AS draft
+                WHERE draft.tenant_id = purchase_order_lines.tenant_id AND draft.order_id = purchase_order_lines.order_id
+                    AND draft.number = purchase_order_lines.version_number AND draft.submitted_at IS NULL));
+        CREATE POLICY only_drafts_shrink ON org.purchase_order_lines AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (EXISTS (
+                SELECT 1 FROM org.purchase_order_versions AS draft
+                WHERE draft.tenant_id = purchase_order_lines.tenant_id AND draft.order_id = purchase_order_lines.order_id
+                    AND draft.number = purchase_order_lines.version_number AND draft.submitted_at IS NULL));
+        GRANT SELECT, INSERT, DELETE ON org.purchase_order_lines TO proteofm_api;
+        GRANT SELECT ON org.purchase_order_lines TO proteofm_worker;
+
+        ALTER TABLE org.purchase_order_updates ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_order_updates FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_order_updates USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_own ON org.purchase_order_updates AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id()))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL
+                OR (vendor_id = (SELECT platform.current_vendor_id()) AND source = 'Portal'));
+        GRANT SELECT, INSERT ON org.purchase_order_updates TO proteofm_api;
+
+        ALTER TABLE org.purchase_receipts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_receipts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_receipts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.purchase_receipts AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.purchase_receipts TO proteofm_api;
+
+        ALTER TABLE org.purchase_receipt_lines ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_receipt_lines FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.purchase_receipt_lines USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY vendor_reads_sent ON org.purchase_receipt_lines AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (
+                SELECT 1 FROM org.purchase_orders AS sent
+                WHERE sent.tenant_id = purchase_receipt_lines.tenant_id AND sent.id = purchase_receipt_lines.order_id
+                    AND sent.sent_version = purchase_receipt_lines.version_number))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.purchase_receipt_lines TO proteofm_api;
+        GRANT SELECT ON org.purchase_receipt_lines TO proteofm_worker;
+
+        GRANT UPDATE (opens_orders) ON org.vendor_accesses TO proteofm_api;
+        """;
+
+    /// <summary>Runs before the tables go. It keeps an organization with orders on this version.</summary>
+    public const string PurchasesDown =
+        """
+        ALTER TABLE org.purchase_orders NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.purchase_requests NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.import_batches NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.purchase_orders) OR EXISTS (SELECT 1 FROM org.purchase_requests) THEN
+                RAISE EXCEPTION 'There are purchases. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.import_batches WHERE kind = 'Offers') THEN
+                RAISE EXCEPTION 'There are imported catalogues. The version before does not know them.';
+            END IF;
+        END $$;
+        ALTER TABLE org.import_batches FORCE ROW LEVEL SECURITY;
+        REVOKE UPDATE (opens_orders) ON org.vendor_accesses FROM proteofm_api;
+        DROP POLICY vendor_reads_sent ON org.purchase_receipt_lines;
+        DROP POLICY only_drafts_shrink ON org.purchase_order_lines;
+        DROP POLICY only_drafts_grow ON org.purchase_order_lines;
+        DROP POLICY vendor_reads_sent ON org.purchase_order_lines;
+        DROP POLICY vendor_reads_sent ON org.purchase_order_versions;
+        """;
+
+    /// <summary>
+    /// Costs, budgets and the life of assets (ADR-0068). Lines, rates, events and versions of a budget are only added to, so nobody
+    /// has the right to change or delete one. A person of a vendor sees none of it.
+    /// </summary>
+    public const string Costs =
+        """
+        ALTER TABLE org.cost_rates ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cost_rates FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cost_rates USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.cost_rates AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.cost_rates TO proteofm_api;
+
+        ALTER TABLE org.cost_entries ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cost_entries FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cost_entries USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.cost_entries AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.cost_entries TO proteofm_api;
+
+        ALTER TABLE org.budgets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.budgets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.budgets USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.budgets AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.budgets TO proteofm_api;
+
+        ALTER TABLE org.budget_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.budget_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.budget_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.budget_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.budget_versions TO proteofm_api;
+
+        ALTER TABLE org.asset_events ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_events FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.asset_events USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.asset_events AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.asset_events TO proteofm_api;
+
+        ALTER TABLE org.asset_transfers ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_transfers FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.asset_transfers USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.asset_transfers AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.asset_transfers TO proteofm_api;
+
+        GRANT UPDATE (version) ON org.budgets TO proteofm_api;
+
+        -- A closed transfer is history.
+        CREATE POLICY only_open_change ON org.asset_transfers AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (closed_at IS NULL) WITH CHECK (true);
+        GRANT UPDATE (status, from_accepted_by, from_accepted_at, to_accepted_by, to_accepted_at, to_location_id,
+            serial_choice, new_serial_number, closed_by, closed_at, close_reason, version) ON org.asset_transfers TO proteofm_api;
+        GRANT UPDATE (facility_id) ON org.assets TO proteofm_api;
+        GRANT DELETE ON org.place_centers TO proteofm_api;
+
+        -- A line names an asset of its site. Work that stayed at the old site, and a line that is taken back, keep their asset.
+        CREATE FUNCTION org.check_cost_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.assets a WHERE a.tenant_id = NEW.tenant_id AND a.id = NEW.asset_id
+                    AND a.facility_id <> NEW.facility_id)
+                AND NOT EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = NEW.tenant_id
+                    AND w.id = NEW.work_order_id AND w.asset_id = NEW.asset_id)
+                AND NOT EXISTS (SELECT 1 FROM org.cost_entries c WHERE c.tenant_id = NEW.tenant_id
+                    AND c.id = NEW.reverses_id AND c.asset_id = NEW.asset_id) THEN
+                RAISE EXCEPTION 'The asset stands in another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cost_entries_asset_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.cost_entries FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL) EXECUTE FUNCTION org.check_cost_asset();
+
+        -- A rate of a site counts only there, and a job of a vendor is paid at its own work.
+        CREATE FUNCTION org.check_cost_source() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.cost_rates r WHERE r.tenant_id = NEW.tenant_id AND r.id = NEW.rate_id
+                AND r.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The rate is for another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cost_entries_rate_facility';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.vendor_jobs j WHERE j.tenant_id = NEW.tenant_id AND j.id = NEW.vendor_job_id
+                AND (j.facility_id <> NEW.facility_id OR j.work_order_id <> NEW.work_order_id)) THEN
+                RAISE EXCEPTION 'The job belongs to other work.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cost_entries_job_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_source_on_insert BEFORE INSERT ON org.cost_entries FOR EACH ROW
+            WHEN (NEW.rate_id IS NOT NULL OR NEW.vendor_job_id IS NOT NULL) EXECUTE FUNCTION org.check_cost_source();
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.asset_events FOR EACH ROW
+            EXECUTE FUNCTION org.check_inspection_asset();
+
+        -- A transfer starts where the asset stands.
+        CREATE FUNCTION org.check_transfer_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.assets a WHERE a.tenant_id = NEW.tenant_id AND a.id = NEW.asset_id
+                AND a.facility_id <> NEW.from_facility_id) THEN
+                RAISE EXCEPTION 'The asset stands in another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_asset_transfers_asset_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.asset_transfers FOR EACH ROW
+            EXECUTE FUNCTION org.check_transfer_asset();
+        """;
+
+    /// <summary>Runs before the tables go. It keeps an organization with costs or with history of assets on this version.</summary>
+    public const string CostsDown =
+        """
+        ALTER TABLE org.cost_rates NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.cost_entries NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.budgets NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_events NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_transfers NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.cost_entries) OR EXISTS (SELECT 1 FROM org.cost_rates)
+                OR EXISTS (SELECT 1 FROM org.budgets) THEN
+                RAISE EXCEPTION 'There are costs. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.asset_events) OR EXISTS (SELECT 1 FROM org.asset_transfers) THEN
+                RAISE EXCEPTION 'There is history of assets. The version before cannot keep it.';
+            END IF;
+        END $$;
+        REVOKE DELETE ON org.place_centers FROM proteofm_api;
+        REVOKE UPDATE (facility_id) ON org.assets FROM proteofm_api;
+        DROP TRIGGER check_asset_on_insert ON org.asset_transfers;
+        DROP FUNCTION org.check_transfer_asset();
+        DROP TRIGGER check_asset_on_insert ON org.asset_events;
+        DROP TRIGGER check_source_on_insert ON org.cost_entries;
+        DROP FUNCTION org.check_cost_source();
+        DROP TRIGGER check_asset_on_insert ON org.cost_entries;
+        DROP FUNCTION org.check_cost_asset();
+        """;
+
+    /// <summary>
     /// The own roles, the names of the states and the rules belong to one organization. A published version and a run are
     /// never changed. The worker runs the rules, so it reads the rights of their publisher.
     /// </summary>
@@ -2129,6 +3087,22 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT ON org.rule_runs TO proteofm_worker;
 
         GRANT SELECT (is_active) ON org.work_types TO proteofm_worker;
+
+        -- A person of a vendor has the portal only: no own role, and nothing of the names and the rules.
+        CREATE TRIGGER tr_role_profile_grants_not_of_vendor BEFORE INSERT OR UPDATE ON identity.role_profile_grants
+            FOR EACH ROW EXECUTE FUNCTION identity.check_not_of_vendor();
+        CREATE POLICY not_for_vendors ON identity.role_profiles AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON identity.role_profile_grants AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.status_names AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.automation_rules AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.automation_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.rule_runs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         """;
 
     /// <summary>

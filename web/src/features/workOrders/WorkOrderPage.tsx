@@ -21,12 +21,16 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { WorkLastControls } from '../controls/WorkLastControls';
+import { WorkCosts } from '../costs/WorkCosts';
 import { FieldConditions } from '../fieldRules/FieldConditions';
 import { WorkFindings } from '../findings/WorkFindings';
 import { WorkInspection } from '../inspections/WorkInspection';
+import { WorkParts } from '../parts/WorkParts';
+import { PurchaseNeeds } from '../purchasing/PurchaseNeeds';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { ApprovalSteps } from '../requests/ApprovalSteps';
 import { Photos } from '../requests/Photos';
+import { WorkVendor } from '../vendors/WorkVendor';
 import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
 import { CancelDialog } from './CancelDialog';
@@ -35,6 +39,7 @@ import { Comments } from './Comments';
 import { DependentWork } from './DependentWork';
 import { Recurrence } from './Recurrence';
 import { ReviewActions } from './ReviewActions';
+import { SupportRequests } from './SupportRequests';
 import { WorkPdf } from './WorkPdf';
 import { WorkProcedure } from './WorkProcedure';
 import { WorkProgress } from './WorkProgress';
@@ -114,6 +119,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { status, facilityId, timeZone, asset, category, dueAt, estimateMinutes, assignee, team, department, files } = workOrder;
   return (
     <VStack gap={6}>
+      <SupportRequests workOrder={workOrder} />
       <FieldConditions workOrder={workOrder} />
       <SettingsGroup title={t('requests.status')}>
         <HStack gap={1} wrap="wrap">
@@ -166,6 +172,10 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <WorkInspection workOrder={workOrder} />
       <WorkProgress workOrder={workOrder} />
       <DependentWork workOrder={workOrder} />
+      <WorkParts workOrder={workOrder} />
+      <PurchaseNeeds workOrder={workOrder} />
+      <WorkCosts workOrder={workOrder} />
+      <WorkVendor workOrder={workOrder} />
       <WorkFindings workOrder={workOrder} />
       <WorkLastControls workOrder={workOrder} />
       <Comments workOrder={workOrder} />

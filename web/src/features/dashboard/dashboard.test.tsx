@@ -8,6 +8,7 @@ import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { DASHBOARD, OVERVIEW, PORTAL_DASHBOARD, SUMMARY } from '../../../test/reports';
+import { DISTRIBUTION, NO_WORK } from '../../../test/workBoard';
 import { INSPECTION } from '../../../test/workCatalog';
 import { PUMP_CHECK } from '../../../test/workOrders';
 
@@ -52,6 +53,20 @@ test('the days of the address go to the server and into every link', async () =>
   });
   expect(screen.getByText(/^Jan 4, 2027 to Jan 5, 2027, counted on Jan 4, 2027/)).toBeInTheDocument();
   expect(Object.fromEntries(new URLSearchParams(server.asked(FIGURES)[0]))).toEqual({ from: '2027-01-04', to: '2027-01-05' });
+});
+
+test('each department has a card with its work and its states', async () => {
+  const columns = { new: 2, read: 0, started: 1, paused: 1, finished: 0, cancelled: 0, postponed: 0, inReview: 0 };
+  const department = { id: '0199b3a0-0000-7000-8000-000000000091', name: 'Operations', total: 4, columns };
+  const none = { id: null, name: null, total: 1, columns: { ...columns, new: 1, started: 0, paused: 0 } };
+  const server = figures({ [DISTRIBUTION]: () => ({ ...NO_WORK, total: 5, departments: [department, none] }) });
+  await openApp(`/dashboard?site=${SITE.id}`, server);
+  expect(targetOf(await figure('Operations: 4'))).toEqual({ path: '/work-orders', filters: { department: department.id, site: SITE.id, today: 'true' } });
+  expect(screen.getByText('New: 2, Started: 1, Paused: 1')).toBeInTheDocument();
+  expect(screen.getByText('All departments together: 5')).toBeInTheDocument();
+  expect(screen.getByText('Without a department')).toBeInTheDocument();
+  // The list has no filter for work without a department, so this card leads nowhere.
+  expect(screen.queryByRole('link', { name: /^Without a department/ })).not.toBeInTheDocument();
 });
 
 test('today takes the days away, and stays pressed because nothing else is chosen', async () => {

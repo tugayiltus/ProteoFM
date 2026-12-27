@@ -34,10 +34,8 @@ async function takePosition(): Promise<Taken> {
 }
 
 /** Says that the person has arrived or has finished. The browser is asked for the place only when the person ticks the box and presses the button. */
-export function VisitStepForm({ visit, step, onSending, onDone }: {
+export function VisitStepForm({ visit, step, onDone }: {
   visit: VisitItem; step: VisitStep;
-  /** The form goes away with its step, so the page has to know when that happens. */
-  onSending: (isSending: boolean) => void;
   onDone: (outcome: StepOutcome) => void;
 }) {
   const { t } = useTranslation();
@@ -50,7 +48,6 @@ export function VisitStepForm({ visit, step, onSending, onDone }: {
   const form = useForm({
     initial: { note: '' },
     submit: async ({ note }) => {
-      onSending(true);
       try {
         const place = taken.current ?? (isWanted ? await takePosition() : { position: null, problem: null });
         taken.current = place;
@@ -65,8 +62,6 @@ export function VisitStepForm({ visit, step, onSending, onDone }: {
         }
 
         throw error;
-      } finally {
-        onSending(false);
       }
     },
   });

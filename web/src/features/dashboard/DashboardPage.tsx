@@ -16,6 +16,7 @@ import { isEmpty, periodOf } from '../reports/period';
 import { useDashboard, useWorkOverview } from '../reports/reports';
 import { countedWorkAddress, newWorkOrderAddress, WORK_ORDERS_ADDRESS } from '../workOrders/workOrders';
 import { DailySections, WarningSection } from './DailySections';
+import { DepartmentSection } from './DepartmentSection';
 import { AssetSection, ActivitySection } from './OtherSections';
 import { WorkSections } from './WorkSections';
 
@@ -65,6 +66,7 @@ export default function DashboardPage() {
         </VStack>
       )}
       {data && overview && <DailySections overview={overview} site={site} period={period} />}
+      {data && isAllowedSomewhere(account, 'ViewWorkOrders') && <DepartmentSection address={address} site={site} period={period} />}
       {data?.summary && <WorkSections dashboard={data} summary={data.summary} site={site} period={period} />}
       {data?.criticalAssets && <AssetSection critical={data.criticalAssets} site={site} />}
       {data && overview && <WarningSection assets={overview.criticalAssets} />}

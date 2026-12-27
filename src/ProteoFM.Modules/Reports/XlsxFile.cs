@@ -171,6 +171,7 @@ public static class XlsxFile
         DateTime => DateLength,
         string text => text.Length,
         int number => Number(number).Length,
+        decimal number => Number(number).Length,
         _ => 0,
     };
 
@@ -185,6 +186,9 @@ public static class XlsxFile
                 case null:
                     break;
                 case int number:
+                    xml.WriteElementString("v", Main, Number(number));
+                    break;
+                case decimal number:
                     xml.WriteElementString("v", Main, Number(number));
                     break;
                 case DateTime time:
@@ -242,4 +246,6 @@ public static class XlsxFile
     private static string RelationId(int index) => $"rId{Number(index + 1)}";
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static string Number(decimal value) => value.ToString("0.####", CultureInfo.InvariantCulture);
 }

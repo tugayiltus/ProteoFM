@@ -229,7 +229,7 @@ public sealed class FindingReader(
         };
     }
 
-    private async Task<IReadOnlyList<FindingItem>> ToItemsAsync(
+    internal async Task<IReadOnlyList<FindingItem>> ToItemsAsync(
         IReadOnlyCollection<Finding> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId,
         CancellationToken cancellationToken)
     {

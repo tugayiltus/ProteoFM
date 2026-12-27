@@ -2,6 +2,7 @@ import { weekFrom } from '../src/features/maintenance/days';
 import { EMPTY_OVERVIEW } from './overview';
 import { NORTH, SOUTH } from './people';
 import { NOT_OFFERED } from './trial';
+import { NO_WORK } from './workBoard';
 
 /** What a request gets back: a body for status 200, or a complete response. Undefined means "no content". */
 export type Reply = object | undefined;
@@ -13,11 +14,15 @@ const API = '/api/v1';
 export const problem = (status: number, code: string, more: object = {}, headers: Record<string, string> = {}) =>
   Response.json({ status, code, ...more }, { status, headers });
 
-/** What a server answers when nobody wrote a field rule, no place has a center and no work needs a last control. */
+/** What a server answers when nobody wrote a field rule, no place has a center no work needs a last control or support, none went to a vendor and nothing has cost anything. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/last-controls$/, []],
+  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/support-requests$/, []],
+  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/vendor-jobs$/, []],
+  [/^GET \/orgs\/[^/]+\/costs$/, { items: [], total: 0, isWithoutLabour: false }],
+  [/^GET \/orgs\/[^/]+\/costs\/summary$/, { totals: [], uncountedMinutes: 0, unpricedMovements: 0, isWithoutLabour: false }],
   [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
 ];
 
@@ -43,6 +48,8 @@ export class FakeApi {
         weekFrom(query?.get('from') ?? '').map((date) => ({ date, due: 0, completed: 0 }))
       ),
       [`GET /orgs/${NORTH.id}/dashboard/overview`]: () => EMPTY_OVERVIEW,
+      [`GET /orgs/${NORTH.id}/reports/work-distribution`]: () => NO_WORK,
+      [`GET /orgs/${NORTH.id}/support-requests`]: () => ({ items: [], total: 0 }),
       // An installation sends no text messages until its operator turns them on.
       'GET /profile/phone': () => ({ isAvailable: false, number: null, isConfirmed: false }),
       [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: false }),

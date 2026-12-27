@@ -1,7 +1,6 @@
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { useTranslation } from 'react-i18next';
+import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import type { Form } from '../../shell/useForm';
-import { isClockTime } from '../../shell/zonedTime';
 
 /** A day with a time, as the clocks of the site show it. */
 export function MomentInput({ label, timeZone, input, onEntryErrorChange }: {
@@ -10,11 +9,11 @@ export function MomentInput({ label, timeZone, input, onEntryErrorChange }: {
   const { t } = useTranslation();
   const { value, htmlName: _name, onChange, ...more } = input;
   return (
-    <DateTimeInput
+    <DateAndTimeInput
       label={label}
       description={t('workOrders.dueHelp', { zone: timeZone })}
-      value={isClockTime(value) ? value : undefined}
-      onChange={(next) => onChange(next ?? '')}
+      value={value}
+      onChange={onChange}
       onEntryErrorChange={onEntryErrorChange}
       {...more}
     />

@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Controls;
+using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
@@ -41,7 +42,7 @@ public sealed record WorkOrderSubmission(int Version, string Solution, Guid? Clo
 /// <summary>What the assigned technician does with the work in the field.</summary>
 public sealed class ExecutionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    WorkOrderReader reader, WorkTimer timer, EvidenceCheck evidence, SlaClock slaClock, Notifier notifier,
+    WorkOrderReader reader, WorkTimer timer, CostRecorder costs, EvidenceCheck evidence, SlaClock slaClock, Notifier notifier,
     BookingKeeper bookings, FieldRuleGate fieldRules, LastControls lastControls, TimeProvider clock)
 {
     private const int LongestMinutes = 24 * 60;
@@ -191,6 +192,7 @@ public sealed class ExecutionService(
                 Note = Trimmed(time.Note),
             };
             context.Add(entry);
+            await costs.CountTimeAsync([entry], token);
             events.Audit("work_order.time_added", WorkOrder.Subject, id, active.UserId, new { entry.Minutes });
             idempotency.Complete(key, location);
             await context.SaveChangesAsync(token);

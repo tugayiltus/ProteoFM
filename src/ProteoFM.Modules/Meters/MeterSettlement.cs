@@ -20,7 +20,7 @@ public sealed class MeterSettlement(ProteoDbContext context, ScheduledWork work,
     internal async Task SettleAsync(Meter meter, CancellationToken cancellationToken)
     {
         if (await context.FindPresentAsync(meter, cancellationToken) is not { } present
-            || await work.FindPlaceAsync(meter.AssetId, cancellationToken) is not { } place)
+            || await FindPlaceAsync(meter, cancellationToken) is not { } place)
         {
             return;
         }
@@ -115,7 +115,7 @@ public sealed class MeterSettlement(ProteoDbContext context, ScheduledWork work,
             return;
         }
 
-        if (await work.FindPlaceAsync(meter.AssetId, cancellationToken) is not { } place)
+        if (await FindPlaceAsync(meter, cancellationToken) is not { } place)
         {
             // The asset can come back, so the worker looks again after one interval.
             meter.AskAt = now.AddDays(meter.IntervalDays);
@@ -140,6 +140,51 @@ public sealed class MeterSettlement(ProteoDbContext context, ScheduledWork work,
         meter.AskAt = now + LookAgain;
         events.Audit("work_order.metered", WorkOrder.Subject, made.Id, null, new { meterId = meter.Id });
     }
+
+    /// <summary>
+    /// Only a reading that is the present one moves the next one and answers the work that asked for it. It is not saved yet,
+    /// or does not count yet.
+    /// </summary>
+    /// <returns>The work that asked for it, unless it is finished.</returns>
+    internal async Task<Guid?> AnswerAsync(Meter meter, MeterReading reading, CancellationToken cancellationToken)
+    {
+        var present = await context.FindPresentAsync(meter, cancellationToken);
+        if (present is not null
+            && (reading.Epoch < present.Epoch
+                || (reading.Epoch == present.Epoch && reading.ObservedAt < present.ObservedAt)))
+        {
+            return null;
+        }
+
+        meter.NextReadingAt = reading.ObservedAt.AddDays(meter.IntervalDays);
+        meter.AskAt = meter.IsActive ? meter.NextReadingAt : null;
+        var asked = await context.MeterReadingTasks.SingleOrDefaultAsync(
+            row => row.MeterId == meter.Id && row.AnsweredAt == null, cancellationToken);
+        var now = clock.GetUtcNow();
+        if (asked is null || meter.NextReadingAt <= now)
+        {
+            return null;
+        }
+
+        asked.AnsweredAt = now;
+        return await FindUnfinishedAsync(asked, cancellationToken);
+    }
+
+    /// <returns>The work that asks for a reading now, or null.</returns>
+    internal async Task<Guid?> FindAskingAsync(Guid meterId, CancellationToken cancellationToken) =>
+        await context.MeterReadingTasks.AsNoTracking().SingleOrDefaultAsync(
+            row => row.MeterId == meterId && row.AnsweredAt == null, cancellationToken) is { } asked
+            ? await FindUnfinishedAsync(asked, cancellationToken) : null;
+
+    private Task<Guid?> FindUnfinishedAsync(MeterReadingTask asked, CancellationToken cancellationToken) =>
+        context.WorkOrders.Unfinished().Where(row => row.Id == asked.WorkOrderId).Select(row => (Guid?)row.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+
+    /// <returns>Null when the asset or the location, or the site, is out of use.</returns>
+    internal Task<WorkPlace?> FindPlaceAsync(Meter meter, CancellationToken cancellationToken) =>
+        meter.AssetId is { } assetId
+            ? work.FindPlaceAsync(assetId, cancellationToken)
+            : work.FindPlaceAtAsync(meter.LocationId!.Value, cancellationToken);
 
     /// <summary>One row for each period, so the unique index refuses a second one, whatever went wrong before.</summary>
     private async Task CrossAsync(

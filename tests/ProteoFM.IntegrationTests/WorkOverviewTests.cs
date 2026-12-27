@@ -18,12 +18,12 @@ public sealed class WorkOverviewTests(DatabaseFixture database) : WorkOrderTestB
         var team = await CreateTeamAsync(person.Member);
         await CreateWorkAsync();
         await CreateWorkAsync(person.Member, team);
-        var begun = await CreateWorkAsync(person.Member);
-        await ActAsync(person.Client, begun, "start");
         var done = await CreateWorkAsync(person.Member);
         await ActAsync(person.Client, done, "start");
         await ActAsync(person.Client, done, "submit", version => new { version, solution = "New seal." });
         await ActAsync(Admin, done, "close");
+        var begun = await CreateWorkAsync(person.Member);
+        await ActAsync(person.Client, begun, "start");
         await RequestAsync(person.Client);
 
         var page = await Admin.ReadAsync(Overview);
