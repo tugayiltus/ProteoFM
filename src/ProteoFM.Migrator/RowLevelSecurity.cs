@@ -1815,4 +1815,73 @@ internal static class RowLevelSecurity
         ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
         ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
         """;
+
+    /// <summary>
+    /// A recipient without an account finds a link by the hash of its code, before the organization is known. A link can only be
+    /// withdrawn. What was opened, held, isolated and decided is only added, so a decision about a batch stays as it was.
+    /// </summary>
+    public const string Results =
+        """
+        ALTER TABLE org.result_links ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.result_links FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.result_links USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY result_link_by_code ON org.result_links FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.result_code_hash', true), ''), 'hex'));
+        CREATE POLICY only_open_ones_change ON org.result_links AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (revoked_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (revoked_at, version) ON org.result_links TO proteofm_api;
+
+        ALTER TABLE org.result_link_openings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.result_link_openings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.result_link_openings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.result_link_openings TO proteofm_api;
+
+        ALTER TABLE org.hold_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.hold_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.hold_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT,
+            UPDATE (trigger, batch_field_id, product_field_id, isolation_title, changed_by, changed_at, version)
+            ON org.hold_rules TO proteofm_api;
+
+        ALTER TABLE org.quality_holds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_holds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_holds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_holds TO proteofm_api;
+
+        ALTER TABLE org.quality_hold_isolations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_hold_isolations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_hold_isolations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_hold_isolations TO proteofm_api;
+
+        ALTER TABLE org.quality_hold_decisions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_hold_decisions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_hold_decisions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_hold_decisions TO proteofm_api;
+        """;
+
+    /// <summary>The version before would forget that a batch is held, so the way back stops while it could lose something.</summary>
+    public const string ResultsDown =
+        """
+        ALTER TABLE org.result_links NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.hold_rules NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_holds NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.result_links) THEN
+                RAISE EXCEPTION 'There are links to results. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.quality_holds) THEN
+                RAISE EXCEPTION 'There are held batches. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.hold_rules) THEN
+                RAISE EXCEPTION 'There are rules that hold batches. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
 }

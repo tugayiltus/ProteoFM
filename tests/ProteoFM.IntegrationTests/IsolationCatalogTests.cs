@@ -77,6 +77,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.findings.field_id", // Stands inside the version that the inspection asks.
         "org.guest_links.definition_ids", // Checked when they are written, and only compared after that.
         "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
+        "org.hold_rules.batch_field_id", // Stands inside the version that the inspection asks.
+        "org.hold_rules.changed_by", // History.
+        "org.hold_rules.product_field_id", // Stands inside the version that the inspection asks.
         "org.inspection_answers.answered_by", // History.
         "org.inspection_answers.field_id", // Stands inside the version that the inspection asks.
         "org.inspection_evidence.created_by", // History.
@@ -106,9 +109,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.place_checks.condition_id", // Stands inside the version of the rules. It is only compared.
         "org.place_checks.reviewed_by", // History.
         "org.place_checks.target_id", // An asset or a location that may be gone. It is only compared.
+        "org.quality_hold_decisions.decided_by", // History. Only the name is shown.
+        "org.quality_hold_isolations.confirmed_by", // The same.
         "org.request_definitions.department_ids", // Checked when they are written, and only compared after that.
         "org.request_definitions.facility_ids", // Checked when they are written, and only compared after that.
         "org.request_routes.rule_id", // A rule inside the published version. It is only looked up there.
+        "org.result_links.created_by", // History. Only the name is shown.
         "org.time_entries.user_id", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
         "org.work_order_comments.author_id", // History.
@@ -298,6 +304,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY worker_late_steps ON org.request_approval_steps FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND due_at IS NOT NULL AND decided_at IS NULL AND escalated_at IS
             NULL);
+        CREATE POLICY result_link_by_code ON org.result_links FOR SELECT TO proteofm_api USING (code_hash =
+            decode(nullif(current_setting('app.result_code_hash', true), ''), 'hex'));
+        CREATE POLICY only_open_ones_change ON org.result_links AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (revoked_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_only_locks ON org.request_categories AS RESTRICTIVE FOR UPDATE TO proteofm_worker
             USING (true) WITH CHECK (false);
         CREATE POLICY only_samples_go ON org.sla_periods AS RESTRICTIVE FOR DELETE TO proteofm_api

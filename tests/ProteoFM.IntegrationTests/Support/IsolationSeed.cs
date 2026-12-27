@@ -487,6 +487,34 @@ internal static class IsolationSeed
         WHERE work.tenant_id = $1 AND work.facility_id = {{Site}} AND version.tenant_id = $1 LIMIT 1
         """,
 
+        $"""
+        WITH link AS (
+            INSERT INTO org.result_links (tenant_id, id, facility_id, inspection_id, recipient_name, recipient_email, code_hash,
+                created_by, created_at, expires_at, version)
+            SELECT $1, gen_random_uuid(), facility_id, id, 'R', 'r@example.test', sha256($1::text::bytea), {Person}, now(),
+                now() + interval '7 days', 1
+            FROM org.inspections WHERE tenant_id = $1 RETURNING id)
+        INSERT INTO org.result_link_openings (tenant_id, id, link_id, kind, opened_at)
+        SELECT $1, gen_random_uuid(), id, 'View', now() FROM link
+        """,
+        $"""
+        INSERT INTO org.hold_rules (tenant_id, procedure_id, trigger, batch_field_id, isolation_title, changed_by, changed_at,
+            version)
+        SELECT $1, id, 'CriticalOnly', gen_random_uuid(), 'I', {Person}, now(), 1
+        FROM org.procedures WHERE tenant_id = $1 LIMIT 1
+        """,
+        $"""
+        WITH hold AS (
+            INSERT INTO org.quality_holds (tenant_id, id, facility_id, inspection_id, batch, opened_at)
+            SELECT $1, gen_random_uuid(), facility_id, id, 'B', now() FROM org.inspections WHERE tenant_id = $1
+            RETURNING id),
+        isolation AS (
+            INSERT INTO org.quality_hold_isolations (tenant_id, hold_id, place, confirmed_by, confirmed_at)
+            SELECT $1, id, 'P', {Person}, now() FROM hold)
+        INSERT INTO org.quality_hold_decisions (tenant_id, hold_id, outcome, reason, decided_by, decided_at)
+        SELECT $1, id, 'Rejected', 'R', {Person}, now() FROM hold
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

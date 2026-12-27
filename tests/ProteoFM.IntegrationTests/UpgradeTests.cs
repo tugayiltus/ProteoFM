@@ -74,6 +74,10 @@ public sealed class UpgradeTests(DatabaseFixture database)
         GoForthAndBackAsync("Controls", "Measurements");
 
     [Fact]
+    public Task TheResultsMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Measurements", "Results");
+
+    [Fact]
     public async Task TheWayBackStopsWhileALocationHasFiles()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
@@ -535,6 +539,54 @@ public sealed class UpgradeTests(DatabaseFixture database)
         }
 
         await context.Database.MigrateAsync("Inspections", Token);
+    }
+
+    [Fact]
+    public async Task TheWayBackStopsWhileABatchIsHeldOrAResultIsShared()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Results", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddLink =
+            """
+            INSERT INTO org.result_links (tenant_id, id, facility_id, inspection_id, recipient_name, recipient_email, code_hash,
+                created_by, created_at, expires_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'N', 'n@example.test',
+                sha256('N'), gen_random_uuid(), now(), now() + interval '1 day', 1)
+            """;
+        const string AddHold =
+            """
+            INSERT INTO org.quality_holds (tenant_id, id, facility_id, inspection_id, opened_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), now())
+            """;
+        const string AddRule =
+            """
+            INSERT INTO org.hold_rules (tenant_id, procedure_id, trigger, batch_field_id, isolation_title, changed_by, changed_at,
+                version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 'EveryFailure', gen_random_uuid(), 'I', gen_random_uuid(), now(), 1)
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.result_links", AddLink, "There are links to results"),
+            ("org.quality_holds", AddHold, "There are held batches"),
+            ("org.hold_rules", AddRule, "There are rules that hold batches"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(
+                () => context.Database.MigrateAsync("Measurements", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Measurements", Token);
     }
 
     [Fact]
