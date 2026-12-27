@@ -54,6 +54,26 @@ public sealed partial class GatewayTests(DatabaseFixture database) : IDisposable
         Assert.DoesNotMatch(Encoding(), gateway[..start]);
     }
 
+    /// <summary>Messages need the microphone and a live connection. Both are for the own pages only, and a recording is heard from memory.</summary>
+    [Fact]
+    public async Task TheGatewayAllowsTheMicrophoneAndTheLiveConnectionOnlyForItsOwnPages()
+    {
+        var gateway = await File.ReadAllTextAsync(
+            RepositoryFile.Locate("deploy/Caddyfile"), TestContext.Current.CancellationToken);
+        var permissions = Assert.Single(HeaderOf(gateway, "Permissions-Policy"));
+        var content = Assert.Single(HeaderOf(gateway, "Content-Security-Policy")).Split("; ");
+
+        Assert.Contains("microphone=(self)", permissions.Split(", "));
+        Assert.Contains("default-src 'none'", content);
+        Assert.Contains("connect-src 'self'", content);
+        Assert.Contains("media-src blob:", content);
+    }
+
+    private static List<string> HeaderOf(string gateway, string name) =>
+    [
+        .. HeaderLine().Matches(gateway).Where(line => line.Groups[1].Value == name).Select(line => line.Groups[2].Value),
+    ];
+
     private static List<string> AddressesOf(IEnumerable<RouteEndpoint> endpoints, Func<RouteEndpoint, bool> isChosen) =>
     [
         .. endpoints.Where(isChosen).Select(endpoint => "/" + Parameter().Replace(endpoint.RoutePattern.RawText!, "x").Trim('/')),
@@ -73,6 +93,9 @@ public sealed partial class GatewayTests(DatabaseFixture database) : IDisposable
 
     [GeneratedRegex(@"^\s*(encode|timeouts)\b", RegexOptions.Multiline)]
     private static partial Regex Encoding();
+
+    [GeneratedRegex(@"^\s*(\S+) ""(.+)""\s*$", RegexOptions.Multiline)]
+    private static partial Regex HeaderLine();
 
     [GeneratedRegex(@"\{[^}]*\}")]
     private static partial Regex Parameter();
