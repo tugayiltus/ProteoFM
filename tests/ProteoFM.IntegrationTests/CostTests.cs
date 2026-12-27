@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -69,6 +70,35 @@ public sealed class CostTests(DatabaseFixture database) : CostTestBase(database)
         await AddRateAsync(300);
 
         Assert.Equal(600, (await SumAsync(Admin)).Total);
+        Assert.Equal(0, (await Admin.ReadAsync($"{Costs}/summary")).GetProperty("uncountedMinutes").GetInt32());
+    }
+
+    /// <summary>
+    /// A planner takes the work away while the first rate is being stored. The timer that ends with it waits for that rate and
+    /// is counted with it, not with the next one.
+    /// </summary>
+    [Fact]
+    public async Task TimeThatEndsWhileARateIsAddedIsCountedWithIt()
+    {
+        var work = await StartWorkAsync(Machine);
+        Api.Clock.Advance(TimeSpan.FromMinutes(20));
+        var version = await VersionOfAsync("work_orders", work);
+        await using var blocker = await DatabaseFixture.OpenAsync(Database.SuperuserConnection);
+        await using var transaction = await blocker.BeginTransactionAsync(Token);
+        await using var hold = new NpgsqlCommand("LOCK TABLE org.cost_rates IN SHARE MODE", blocker);
+        await hold.ExecuteNonQueryAsync(Token);
+
+        // The rate has looked for open time and waits to be stored. The end of the timer waits for the rate.
+        var rate = AddRateAsync(300);
+        await WaitForAsync(blocker);
+        var taken = Admin.PutAsync(
+            $"work-orders/{work}/assignment", new { version, assigneeId = (Guid?)null, teamId = (Guid?)null });
+        await WaitForAsync(blocker, 2);
+        await transaction.CommitAsync(Token);
+        await rate;
+        await SucceedAsync(taken);
+
+        Assert.Equal(100, (await SumAsync(Admin)).Labour);
         Assert.Equal(0, (await Admin.ReadAsync($"{Costs}/summary")).GetProperty("uncountedMinutes").GetInt32());
     }
 

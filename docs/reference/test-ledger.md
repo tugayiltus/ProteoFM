@@ -715,8 +715,9 @@ answer of the vendor.
 | S4-T: a new rate does not change the past | `CostTests.ANewRateNeverChangesCountedTime` | Written, not run yet |
 | S4-T: nothing moves before both sites accepted | `AssetTransferTests.NothingMovesBeforeBothSitesAccepted`, `AssetTransferTests.TwoDifferentPeopleAcceptEachAtTheirOwnSite` | Written, not run yet |
 | S4-E: cost before the move stays at the old site | `AssetTransferTests.CostBeforeTheMoveStaysAtTheOldSite` | Written, not run yet |
-| S4-E: a person chooses on a clash of the serial number | `AssetTransferTests.APersonChoosesOnAClashOfTheSerialNumber` | Written, not run yet |
+| S4-E: a person chooses on a clash of the serial number | `AssetTransferTests.APersonChoosesOnAClashOfTheSerialNumber`, `AssetTransferTests.AClashThatCameAfterTheNewSiteAcceptedStopsTheMove` | Written, not run yet |
 | S4-E: a calculated value writes no accounting entry | `AssetValueTests.TheCalculationWritesNothing` | Written, not run yet |
+| S4: time that ends while a rate is added is counted with it | `CostTests.TimeThatEndsWhileARateIsAddedIsCountedWithIt` | Written, not run yet |
 | S4: planned stands against actual | `BudgetTests.PlannedStandsAgainstActualInItsOwnCurrency` | Written, not run yet |
 | S4: labour is hidden from whoever may not read its rate | `CostAccessTests.ACostReaderFindsNoLabourInAnyForm`, `CostAccessTests.OneLineThatIsLeftOutMarksTheSum`, `CostAccessTests.ARateOfTheOwnSiteShowsTheLabour` | Written, not run yet |
 | S4: a sum tells nothing of hidden work | `CostAccessTests.NoSumTellsOfHiddenWork` | Written, not run yet |

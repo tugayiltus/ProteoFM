@@ -83,3 +83,9 @@ scenario for planning and makes no accounting entry.
 - A rate that is added at the same moment as a timer stops can leave that time uncounted until the next rate is added.
 - Rates of two skills in different currencies are compared by their number only.
 - The clash of a serial number is checked when the new site accepts and not again when the old site accepts later.
+
+## Amendment 2026-12-27
+
+Two of the risks are closed. A change by a planner that ends a timer now waits for a rate that is being added, as the steps of
+the technician did before, so the time is counted with that rate. The serial number is checked again at the moment of the move.
+When the new site got the same number after it accepted, the person who completes the move for the old site chooses.

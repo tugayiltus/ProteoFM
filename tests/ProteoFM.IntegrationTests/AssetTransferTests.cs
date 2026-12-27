@@ -113,6 +113,36 @@ public sealed class AssetTransferTests(DatabaseFixture database) : CostTestBase(
         Assert.Equal("SN-1", await SerialOfAsync(twin));
     }
 
+    /// <summary>
+    /// The number was free when the new site accepted. When the old site accepts last, it is checked again, and the person who
+    /// completes the move chooses. Before that the old site has no say in it.
+    /// </summary>
+    [Theory]
+    [InlineData("Keep", null, "SN-1")]
+    [InlineData("Replace", "SN-2", "SN-2")]
+    [InlineData("Clear", null, null)]
+    public async Task AClashThatCameAfterTheNewSiteAcceptedStopsTheMove(
+        string serialChoice, string? newSerialNumber, string? result)
+    {
+        var asset = await AddMachineAsync("AHU-2", new { serialNumber = "SN-1" });
+        var transfer = await RequestAsync(asset);
+        var choice = new { serialChoice, newSerialNumber };
+        Assert.Equal(["serialChoice"], (await AcceptOldAsync(transfer, choice)).Fields);
+        await SucceedAsync(AcceptNewAsync(transfer));
+        Assert.Equal(["serialChoice"], (await AcceptOldAsync(transfer, choice)).Fields);
+        await AddMachineAsync("AHU-3", new { serialNumber = "SN-1", facilityId = north });
+
+        Assert.Equal(Refused("asset_transfer.serial_clash"), (await AcceptOldAsync(transfer)).Refusal);
+        Assert.Equal(
+            Refused("asset_transfer.serial_clash"),
+            (await AcceptOldAsync(transfer, new { serialChoice = "Replace", newSerialNumber = "SN-1" })).Refusal);
+        Assert.Equal(Organization.FacilityId, await SiteOfAsync(asset));
+        await SucceedAsync(AcceptOldAsync(transfer, choice));
+
+        Assert.Equal(north, await SiteOfAsync(asset));
+        Assert.Equal(result, await SerialOfAsync(asset));
+    }
+
     /// <summary>A plan would send work to the wrong site by itself. The people end it, the move never does so silently.</summary>
     [Fact]
     public async Task ARunningPlanStopsTheMove()
@@ -208,7 +238,8 @@ public sealed class AssetTransferTests(DatabaseFixture database) : CostTestBase(
             $"{Transfers}/{transfer}/accept",
             Join(new { facilityId = facility, version = await VersionOfAsync("asset_transfers", transfer) }, more));
 
-    private Task<Answer> AcceptOldAsync(Guid transfer) => AcceptAsync(oldHead, transfer, Organization.FacilityId);
+    private Task<Answer> AcceptOldAsync(Guid transfer, object? more = null) =>
+        AcceptAsync(oldHead, transfer, Organization.FacilityId, more);
 
     private Task<Answer> AcceptNewAsync(Guid transfer, object? more = null) => AcceptAsync(newHead, transfer, north, more);
 

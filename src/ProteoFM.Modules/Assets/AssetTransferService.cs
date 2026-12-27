@@ -159,11 +159,7 @@ public sealed class AssetTransferService(
             }
             else
             {
-                if ((acceptance.ToLocationId, acceptance.SerialChoice) != (null, null))
-                {
-                    throw FieldChecks.NotSupported(acceptance.ToLocationId is null ? "serialChoice" : "toLocationId");
-                }
-
+                await AcceptAtOldSiteAsync(transfer, asset, acceptance, token);
                 (transfer.FromAcceptedBy, transfer.FromAcceptedAt) = (active.UserId, clock.GetUtcNow());
             }
 
@@ -223,18 +219,58 @@ public sealed class AssetTransferService(
             throw FieldChecks.NotSupported("toLocationId");
         }
 
-        var serial = acceptance.SerialChoice == SerialChoice.Replace
-            ? acceptance.NewSerialNumber!.Trim()
-            : acceptance.SerialChoice is null ? asset.SerialNumber : null;
-        if (serial is not null && await context.Assets.AnyAsync(
-            row => row.FacilityId == transfer.ToFacilityId && row.SerialNumber == serial, cancellationToken))
+        transfer.ToLocationId = acceptance.ToLocationId;
+        Choose(transfer, acceptance);
+        await RequireFreeSerialAsync(transfer, asset, cancellationToken);
+    }
+
+    /// <summary>
+    /// The new site gives the place and decides about the serial number. Only when its decision no longer fits, because the
+    /// number was taken there since, the person who completes the move decides again.
+    /// </summary>
+    private async Task AcceptAtOldSiteAsync(
+        AssetTransfer transfer, Asset asset, TransferAcceptance acceptance, CancellationToken cancellationToken)
+    {
+        if (acceptance.ToLocationId is not null)
+        {
+            throw FieldChecks.NotSupported("toLocationId");
+        }
+
+        if (acceptance.SerialChoice is null)
+        {
+            return;
+        }
+
+        if (transfer.ToAcceptedBy is null || !await IsSerialTakenAsync(transfer, asset, cancellationToken))
+        {
+            throw FieldChecks.NotSupported("serialChoice");
+        }
+
+        Choose(transfer, acceptance);
+    }
+
+    private static void Choose(AssetTransfer transfer, TransferAcceptance acceptance) =>
+        (transfer.SerialChoice, transfer.NewSerialNumber) = (acceptance.SerialChoice, acceptance.NewSerialNumber?.Trim());
+
+    private static string? SerialAfterMove(AssetTransfer transfer, Asset asset) => transfer.SerialChoice switch
+    {
+        SerialChoice.Replace => transfer.NewSerialNumber,
+        SerialChoice.Clear => null,
+        _ => asset.SerialNumber,
+    };
+
+    /// <summary>Whoever chose to keep the number knows that two assets have it.</summary>
+    private async Task<bool> IsSerialTakenAsync(AssetTransfer transfer, Asset asset, CancellationToken cancellationToken) =>
+        transfer.SerialChoice != SerialChoice.Keep && SerialAfterMove(transfer, asset) is { } serial
+        && await context.Assets.AnyAsync(
+            row => row.FacilityId == transfer.ToFacilityId && row.SerialNumber == serial, cancellationToken);
+
+    private async Task RequireFreeSerialAsync(AssetTransfer transfer, Asset asset, CancellationToken cancellationToken)
+    {
+        if (await IsSerialTakenAsync(transfer, asset, cancellationToken))
         {
             throw Conflict("asset_transfer.serial_clash");
         }
-
-        transfer.ToLocationId = acceptance.ToLocationId;
-        transfer.SerialChoice = acceptance.SerialChoice;
-        transfer.NewSerialNumber = acceptance.SerialChoice == SerialChoice.Replace ? serial : null;
     }
 
     private async Task MoveAsync(AssetTransfer transfer, Asset asset, Guid userId, CancellationToken cancellationToken)
@@ -247,15 +283,12 @@ public sealed class AssetTransferService(
             throw Conflict("asset.place_inactive");
         }
 
+        // The new site may have got an asset with this number after it accepted.
+        await RequireFreeSerialAsync(transfer, asset, cancellationToken);
         var responsible = await KeepAsync(asset.ResponsibleId, transfer.ToFacilityId, cancellationToken);
         var maintainer = await KeepAsync(asset.MaintainerId, transfer.ToFacilityId, cancellationToken);
         var inspector = await KeepAsync(asset.InspectorId, transfer.ToFacilityId, cancellationToken);
-        var serial = transfer.SerialChoice switch
-        {
-            SerialChoice.Replace => transfer.NewSerialNumber,
-            SerialChoice.Clear => null,
-            _ => asset.SerialNumber,
-        };
+        var serial = SerialAfterMove(transfer, asset);
 
         // The measured point belongs to the old place.
         await context.PlaceCenters.Where(row => row.AssetId == asset.Id).ExecuteDeleteAsync(cancellationToken);
