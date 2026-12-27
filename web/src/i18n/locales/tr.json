@@ -192,7 +192,8 @@
     "parts": "Parçalar",
     "warehouses": "Depolar",
     "vendors": "Tedarikçiler",
-    "purchasing": "Satın alma"
+    "purchasing": "Satın alma",
+    "costs": "Maliyetler"
   },
   "home": {
     "title": "Genel bakış",
@@ -5183,5 +5184,82 @@
     "returnHelp": "Mallar depodan çıkar. Açık sipariş onları yeniden bekler.",
     "reverse": "Teslimatı geri al",
     "reverseHelp": "Teslimat yanlışlıkla kaydedildiyse kullanın. Teslimatın tamamı stoktan çıkar."
+  },
+  "costs": {
+    "title": "Maliyetler",
+    "help": "İşin, parçaların ve dış hizmetlerin maliyeti. Her satır, maliyetin oluştuğu tesiste kalır.",
+    "line": "Maliyet",
+    "kind": "Maliyet türü",
+    "anyKind": "Tüm türler",
+    "kindHelp": "İşçilik kaydedilen süreden, parçalar stoktan gelir. Yalnızca ikisinde de olmayanı girin.",
+    "kinds": {
+      "Labour": "İşçilik",
+      "Part": "Parçalar",
+      "OutsideService": "Dış hizmet",
+      "Other": "Diğer maliyet"
+    },
+    "purpose": "Ne için",
+    "origin": "Süre veya miktar",
+    "amount": "Tutar",
+    "day": "Gün",
+    "description": "Ne içindi?",
+    "none": "Eşleşen maliyet yok.",
+    "oneAsset": "Yalnızca bir varlığın maliyetleri gösteriliyor.",
+    "oneWork": "Yalnızca bir iş emrinin maliyetleri gösteriliyor.",
+    "noLabour": "İşçilik dahil değil",
+    "noLabourHelp": "Buradaki her saat ücretini göremezsiniz. Bu yüzden satırlar ve toplamlar eksik.",
+    "totals": "Para birimine göre toplamlar",
+    "total": "Genel toplam",
+    "partTotal": "İşçiliğin tamamı olmadan toplam",
+    "leftOut": "Dahil değil",
+    "partOnly": "Yalnızca bir kısmı",
+    "uncounted_one": "{{count}} dakika işin henüz saat ücreti yok, bu yüzden toplamlarda yer almıyor.",
+    "uncounted_other": "{{count}} dakika işin henüz saat ücreti yok, bu yüzden toplamlarda yer almıyor.",
+    "unpriced_one": "{{count}} parça hareketinin fiyatı yok, bu yüzden toplamlarda yer almıyor.",
+    "unpriced_other": "{{count}} parça hareketinin fiyatı yok, bu yüzden toplamlarda yer almıyor.",
+    "minutes": "{{minutes}} dk",
+    "time": "{{minutes}} dk, saati {{price}}",
+    "quantity": "{{quantity}}, birim fiyatı {{price}}",
+    "vendor": "Tedarikçi: {{name}}",
+    "reversed": "Geri alındı",
+    "reversal": "Daha önceki bir satırı geri alır",
+    "add": "Maliyet ekle",
+    "reverse": "Maliyeti geri al",
+    "reverseOne": "{{amount}} geri al",
+    "reverseHelp": "{{amount}} tutarındaki satır listede kalır. İkinci bir satır tutarı geri alır ve gerekçenizi gösterir."
+  },
+  "rates": {
+    "title": "Saat ücretleri",
+    "help": "Bir saatlik işin maliyeti. Önce kişinin, sonra yetkinliğin, sonra tesisin ücreti geçerlidir. Daha önce sayılmış iş kendi ücretini korur.",
+    "none": "Henüz saat ücreti yok. O zamana kadar iş maliyet olarak sayılmaz.",
+    "owner": "Kimin ücreti",
+    "ownerHelp": "Kişinin veya yetkinliğin ücreti her tesiste geçerlidir. Yalnızca tüm kuruluşta yetkisi olan biri ekleyebilir.",
+    "owners": {
+      "facility": "Tesis",
+      "person": "Kişi",
+      "skill": "Yetkinlik"
+    },
+    "unknown": "Artık kayıtlarda yok",
+    "hourlyRate": "Bir saatin ücreti",
+    "startsOn": "Başlangıç günü",
+    "startsOnHelp": "Ücret, daha sonraki bir ücret başlayana kadar geçerlidir. Geri alınamaz, yalnızca yenisi eklenebilir.",
+    "current": "Bugün geçerli",
+    "add": "Ücret ekle"
+  },
+  "budgets": {
+    "title": "Bütçeler",
+    "help": "Bir departmanın bir tesiste ne kadar harcayabileceği ve işlerinin ve varlıklarının bu sürede gerçekte ne kadar tuttuğu.",
+    "none": "Eşleşen bütçe yok.",
+    "on": "Şu günü içeren",
+    "planned": "Planlanan",
+    "actual": "Harcanan",
+    "left": "Kalan",
+    "leftUnknown": "İşçiliğin tamamını göremediğiniz için gösterilmiyor",
+    "over": "Planlanandan fazla",
+    "otherCurrencies": "Başka para birimlerinde de maliyet var.",
+    "history": "Önceki planlar",
+    "add": "Bütçe ekle",
+    "change": "Planı değiştir",
+    "changeOne": "{{name}} planını değiştir"
   }
 }

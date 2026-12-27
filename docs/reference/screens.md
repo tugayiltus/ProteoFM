@@ -1348,6 +1348,42 @@ connection shows.
 - **Who:** `ManageWorkOrders`. The filters by team and department also need `ViewTeams`.
 - **Tests:** `workSchedule.test.tsx`, `schedule.test.ts`, `workforce.spec.ts`, `screens.spec.ts`.
 
+## `/costs` Costs
+
+- **Who:** `ViewStockCosts` for the site. A line of a work also needs the right to open that work. `ManageCosts` adds and takes back.
+- **List:** kind, day, work, asset, department and vendor, how the amount came about, and the amount. Work and asset are links for
+  whoever may open them.
+- **Sums:** one row for each currency, counted by the server over every page. Currencies are never added up.
+- **Labour:** when a line of labour is left out because the person may not read its rate, the page says so. The column shows
+  "Left out" or "Only a part of it", and the sum is called "Sum without all labour".
+- **Not counted:** minutes without a rate and movements of parts without a price are named above the sums.
+- **Filter:** site, kind, department and days stand in the address, `asset` and `work` come from other pages. The filter counts for the
+  lines, the sums and the file.
+- **Own cost:** only an outside service or another expense. Labour comes from the recorded time and parts from the stock.
+- **Taking back:** needs a reason and adds a second line below zero. Nothing is deleted.
+- **API:** `GET` and `POST /costs`, `GET /costs/summary`, `GET /costs/export`, `POST /costs/{id}/reverse`.
+- **Tests:** `costs.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `CostTests`, `CostAccessTests`.
+
+## `/costs/rates` Hourly rates
+
+- **Who:** `ManageCosts`. The list holds the rates that the person may read. The rate of a person or a skill needs the right in the whole
+  organization, and also `ViewMembers` or `ManageWorkOrders` to find them.
+- **List:** whose rate it is, the price of one hour and the first day. The rate that counts today is marked. Old rates stay, because
+  time was counted with them.
+- **New rate:** counts from its first day until a later one begins. It cannot be withdrawn.
+- **API:** `GET` and `POST /cost-rates`.
+- **Tests:** `budgets.test.tsx`, `screens.spec.ts`, `CostTests`, `CostAccessTests`.
+
+## `/budgets` Budgets
+
+- **Who:** `ViewStockCosts` for the site. `ManageCosts` adds and changes, and `ViewTeams` finds the department.
+- **List:** department, site, days, planned, spent and left, all counted by the server. More than planned is said in words. Costs in
+  other currencies are named, not added.
+- **Labour:** where labour is left out, the list explains why nothing is left to show. It never shows zero instead.
+- **New plan:** needs a reason. The plans before it can be opened in the row.
+- **API:** `GET` and `POST /budgets`, `PUT /budgets/{id}`.
+- **Tests:** `budgets.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `BudgetTests`.
+
 ## `/field-service` Field service
 
 - **Calls:** telephone calls, requests of departments and requests of the portal in one table. A column tells them apart. Each

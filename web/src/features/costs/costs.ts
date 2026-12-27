@@ -27,11 +27,11 @@ export interface CostFilter {
 }
 
 /** Leaves out what nobody has chosen. */
-const given = <T extends object>(filter: T) => (
+export const given = <T extends object>(filter: T) => (
   Object.fromEntries(Object.entries(filter).filter(([, value]) => value !== null)) as { [K in keyof T]?: NonNullable<T[K]> }
 );
 
-const root = (orgId: string) => ['orgs', orgId, 'costs'] as const;
+export const costsRoot = (orgId: string) => ['orgs', orgId, 'costs'] as const;
 
 /** Whether a person entered this line and nobody has taken it back yet. The server has the last word. */
 export const isReversible = ({ kind, reversesId, isReversed }: CostItem) => (
@@ -41,14 +41,14 @@ export const isReversible = ({ kind, reversesId, isReversed }: CostItem) => (
 export function useRefreshCosts() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: root(orgId) });
+  return () => client.invalidateQueries({ queryKey: costsRoot(orgId) });
 }
 
 export function useCosts(filter: CostFilter, page: number) {
   const orgId = useOrgId();
   const query = { ...given(filter), page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...root(orgId), 'list', query],
+    queryKey: [...costsRoot(orgId), 'list', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/costs', { params: { path: { orgId }, query }, signal })),
     placeholderData: (previous) => previous,
   });
@@ -59,7 +59,7 @@ export function useCostSummary(filter: CostFilter) {
   const orgId = useOrgId();
   const query = given(filter);
   return useQuery({
-    queryKey: [...root(orgId), 'summary', query],
+    queryKey: [...costsRoot(orgId), 'summary', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/costs/summary', { params: { path: { orgId }, query }, signal })),
   });
 }
@@ -80,12 +80,11 @@ export function useCostExport(filter: CostFilter) {
   });
 }
 
-/** The changes of the costs. Each one counts once, also when it is sent again after a lost connection. */
-export function useCostChanges() {
+/** Sends one change. It counts once, also when it is sent again after a lost connection. */
+export function useSendCost() {
   const orgId = useOrgId();
   const refresh = useRefreshCosts();
-  const path = { orgId };
-  const send = async (what: string, body: object, request: (headers: Record<string, string>) => Promise<unknown>) => {
+  return async (what: string, body: object, request: (headers: Record<string, string>) => Promise<unknown>) => {
     try {
       await sendOnce(['costs', orgId, what, body], request);
     } catch (error) {
@@ -95,6 +94,13 @@ export function useCostChanges() {
 
     await refresh();
   };
+}
+
+/** The changes of the lines of cost. */
+export function useCostChanges() {
+  const orgId = useOrgId();
+  const send = useSendCost();
+  const path = { orgId };
   return {
     add: (body: Schemas['NewCost']) => send('add', body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/costs', { params: { path }, headers, body }))

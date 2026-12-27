@@ -16,6 +16,7 @@ import { oneOf, type Entry } from '../assets/assets';
 import { SiteFilter } from '../reports/SiteFilter';
 import { periodAddress, periodOf, withDay } from '../reports/period';
 import { CostExport } from './CostExport';
+import { CostLinks } from './CostLinks';
 import { CostTable } from './CostTable';
 import { CostTotals } from './CostTotals';
 import { NewCostDialog } from './NewCostDialog';
@@ -44,6 +45,7 @@ export default function CostsPage() {
   return (
     <Page title={t('costs.title')}>
       <Text color="secondary">{t('costs.help')}</Text>
+      <CostLinks />
       {isAllowedSomewhere(account, 'ManageCosts') && <HStack><Button label={t('costs.add')} onClick={() => setIsAdding(true)} /></HStack>}
       {(assetId ?? workOrderId) && (
         <HStack gap={2} wrap="wrap">

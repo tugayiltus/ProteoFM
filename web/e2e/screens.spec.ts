@@ -3,6 +3,7 @@ import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
 import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { OUTSIDE, RESTING, VESSEL, YEARLY } from '../test/controls';
+import { MANAGING_COSTS, onCosts } from '../test/costs';
 import { problem } from '../test/fakeApi';
 import { CAN_ON_SITE, HIDDEN_VISIT, MY_VISIT } from '../test/fieldService';
 import { FINDING_LIST, PROGRAM } from '../test/findings';
@@ -161,6 +162,19 @@ const PURCHASES = [
 for (const path of PURCHASES) {
   test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
     await open(page, path, onPurchases(server()).on({ 'GET /me': administrator({ permissions: APPROVING }) }));
+    await expectGoodScreen(page);
+  });
+}
+
+/** The pages of the costs, for a person who may do everything there. */
+const COST_PAGES = [
+  '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`,
+  '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
+];
+
+for (const path of COST_PAGES) {
+  test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
+    await open(page, path, onCosts(server()).on({ 'GET /me': administrator({ permissions: MANAGING_COSTS }) }));
     await expectGoodScreen(page);
   });
 }

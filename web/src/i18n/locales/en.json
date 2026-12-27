@@ -192,7 +192,8 @@
     "parts": "Parts",
     "warehouses": "Stores",
     "vendors": "Vendors",
-    "purchasing": "Purchasing"
+    "purchasing": "Purchasing",
+    "costs": "Costs"
   },
   "home": {
     "title": "Overview",
@@ -5183,5 +5184,82 @@
     "returnHelp": "The goods leave the store. An open order expects them again.",
     "reverse": "Reverse delivery",
     "reverseHelp": "Use this when the delivery was booked by mistake. The whole delivery leaves the stock again."
+  },
+  "costs": {
+    "title": "Costs",
+    "help": "What work, parts and outside services have cost. Each line stays at the site where the cost arose.",
+    "line": "Cost",
+    "kind": "Kind of cost",
+    "anyKind": "All kinds",
+    "kindHelp": "Labour comes from the recorded time and parts from the stock. Enter only what is in neither of them.",
+    "kinds": {
+      "Labour": "Labour",
+      "Part": "Parts",
+      "OutsideService": "Outside service",
+      "Other": "Other cost"
+    },
+    "purpose": "For what",
+    "origin": "Time or quantity",
+    "amount": "Amount",
+    "day": "Day",
+    "description": "What was it for?",
+    "none": "No costs match.",
+    "oneAsset": "Only the costs of one asset are shown.",
+    "oneWork": "Only the costs of one work order are shown.",
+    "noLabour": "Labour is left out",
+    "noLabourHelp": "You may not see every hourly rate here. So the lines and the sums are not complete.",
+    "totals": "Sums by currency",
+    "total": "Total",
+    "partTotal": "Sum without all labour",
+    "leftOut": "Left out",
+    "partOnly": "Only a part of it",
+    "uncounted_one": "{{count}} minute of work has no hourly rate yet, so it is not in the sums.",
+    "uncounted_other": "{{count}} minutes of work have no hourly rate yet, so they are not in the sums.",
+    "unpriced_one": "{{count}} movement of parts has no price, so it is not in the sums.",
+    "unpriced_other": "{{count}} movements of parts have no price, so they are not in the sums.",
+    "minutes": "{{minutes}} min",
+    "time": "{{minutes}} min at {{price}} an hour",
+    "quantity": "{{quantity}} at {{price}} per unit",
+    "vendor": "Vendor: {{name}}",
+    "reversed": "Taken back",
+    "reversal": "Takes back an earlier line",
+    "add": "Add a cost",
+    "reverse": "Take back a cost",
+    "reverseOne": "Take back {{amount}}",
+    "reverseHelp": "The line of {{amount}} stays in the list. A second line takes the amount back and shows your reason."
+  },
+  "rates": {
+    "title": "Hourly rates",
+    "help": "What one hour of work costs. The rate of a person counts first, then the one of a skill, then the one of the site. Work that is already counted keeps its rate.",
+    "none": "There is no hourly rate yet. Work is not counted as a cost until there is one.",
+    "owner": "Rate of",
+    "ownerHelp": "A rate of a person or a skill counts at every site. Only somebody with the right in the whole organization can add it.",
+    "owners": {
+      "facility": "Site",
+      "person": "Person",
+      "skill": "Skill"
+    },
+    "unknown": "Not in the records any more",
+    "hourlyRate": "Price of one hour",
+    "startsOn": "Counts from",
+    "startsOnHelp": "The rate counts until a later one begins. It cannot be withdrawn, only followed by a new one.",
+    "current": "Counts today",
+    "add": "Add a rate"
+  },
+  "budgets": {
+    "title": "Budgets",
+    "help": "What a department may spend at a site, and what its work and assets have really cost in that time.",
+    "none": "No budgets match.",
+    "on": "Contains the day",
+    "planned": "Planned",
+    "actual": "Spent",
+    "left": "Left",
+    "leftUnknown": "Not shown, because you may not see all labour",
+    "over": "More than planned",
+    "otherCurrencies": "There are costs in other currencies too.",
+    "history": "Earlier plans",
+    "add": "Add a budget",
+    "change": "Change the plan",
+    "changeOne": "Change the plan of {{name}}"
   }
 }

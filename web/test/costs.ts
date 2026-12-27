@@ -2,8 +2,10 @@ import type { components } from '../src/api/schema';
 import { BOOSTER } from './assets';
 import type { FakeApi } from './fakeApi';
 import { OTHER_SITE, SITE } from './locations';
+import { BORA } from './members';
 import { SMALL_SEAL } from './parts';
 import { NORTH } from './people';
+import { ELECTRIC } from './teams';
 import { PUMP_CARE } from './vendors';
 import { PUMP_CHECK } from './workOrders';
 
@@ -59,9 +61,32 @@ export const SUMMARY_WITHOUT_LABOUR: Schemas['CostSummary'] = {
   ...SUMMARY, totals: [{ currency: 'TRY', labour: null, parts: 500, outsideService: 250, other: 0, total: 750 }], isWithoutLabour: true,
 };
 
+export const RATES = `/orgs/${NORTH.id}/cost-rates`;
+export const SITE_RATE: Schemas['RateItem'] = {
+  id: id('d201'), membershipId: null, skillId: null, facilityId: SITE.id, name: SITE.name, hourlyRate: 300, currency: 'TRY', startsOn: '2026-12-01',
+  isCurrent: true, createdAt: '2026-12-01T08:00:00Z',
+};
+/** What an hour cost before. Its time was counted with it. */
+export const EARLIER_RATE: Schemas['RateItem'] = { ...SITE_RATE, id: id('d202'), hourlyRate: 250, startsOn: '2026-01-01', isCurrent: false };
+export const PERSONAL_RATE: Schemas['RateItem'] = { ...SITE_RATE, id: id('d203'), membershipId: BORA.id, facilityId: null, name: 'Bora Kaya', hourlyRate: 420 };
+
+export const BUDGETS = `/orgs/${NORTH.id}/budgets`;
+export const ELECTRIC_BUDGET: Schemas['BudgetItem'] = {
+  id: id('d301'), facilityId: SITE.id, departmentId: ELECTRIC.id, departmentName: ELECTRIC.name, startsOn: '2026-01-01', endsOn: '2026-12-31', currency: 'TRY',
+  amount: 1200, actual: 1350, left: -150, hasOtherCurrencies: true, isWithoutLabour: false, version: 2,
+  versions: [
+    { number: 1, amount: 1000, reason: null, createdAt: '2025-12-20T08:00:00Z' },
+    { number: 2, amount: 1200, reason: 'A second pump', createdAt: '2026-06-01T08:00:00Z' },
+  ],
+};
+/** The same budget for a person who may not read every hourly rate. */
+export const BUDGET_WITHOUT_LABOUR: Schemas['BudgetItem'] = { ...ELECTRIC_BUDGET, actual: 750, left: null, isWithoutLabour: true };
+
 /** The costs for a person who may read the hourly rates. */
 export function onCosts(api: FakeApi) {
   return api.on({
+    [`GET ${RATES}`]: () => page([PERSONAL_RATE, SITE_RATE, EARLIER_RATE]),
+    [`GET ${BUDGETS}`]: () => page([ELECTRIC_BUDGET]),
     [`GET ${COSTS}`]: () => ({ ...page(COST_LINES), isWithoutLabour: false }),
     [`GET ${COST_SUMMARY}`]: () => SUMMARY,
   });

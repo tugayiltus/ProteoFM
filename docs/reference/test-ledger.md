@@ -712,13 +712,15 @@ answer of the vendor.
 | The page of a vendor shows what was really bought, by currency, and no zero when nothing was bought | `PurchaseReceiptTests.TheSpendingCountsWhatStayed`, `vendors.test.tsx` | Written, not run yet |
 | The role of the purchaser can be given and tried in the preview of a service | `members.test.tsx`, `requestCatalog.test.tsx` | Written, not run yet |
 | S4-T: two filters, one returned, and two hours cost 1,100 | `CostTests.TwoFiltersOneReturnedAndTwoHoursAreElevenHundred` | Written, not run yet |
-| S4-T: a new rate does not change the past | `CostTests.ANewRateNeverChangesCountedTime` | Written, not run yet |
+| S4-T: a new rate does not change the past | `CostTests.ANewRateNeverChangesCountedTime`, `budgets.test.tsx` | Written, not run yet |
 | S4-T: nothing moves before both sites accepted | `AssetTransferTests.NothingMovesBeforeBothSitesAccepted`, `AssetTransferTests.TwoDifferentPeopleAcceptEachAtTheirOwnSite` | Written, not run yet |
 | S4-E: cost before the move stays at the old site | `AssetTransferTests.CostBeforeTheMoveStaysAtTheOldSite` | Written, not run yet |
 | S4-E: a person chooses on a clash of the serial number | `AssetTransferTests.APersonChoosesOnAClashOfTheSerialNumber`, `AssetTransferTests.AClashThatCameAfterTheNewSiteAcceptedStopsTheMove` | Written, not run yet |
 | S4-E: a calculated value writes no accounting entry | `AssetValueTests.TheCalculationWritesNothing` | Written, not run yet |
 | S4: time that ends while a rate is added is counted with it | `CostTests.TimeThatEndsWhileARateIsAddedIsCountedWithIt` | Written, not run yet |
-| S4: planned stands against actual | `BudgetTests.PlannedStandsAgainstActualInItsOwnCurrency` | Written, not run yet |
+| S4: a sum without labour is never shown as complete | `costs.test.tsx`, `costs.spec.ts` | Written, not run yet |
+| S4: an own cost is taken back for a reason | `costs.test.tsx`, `costs.spec.ts` | Written, not run yet |
+| S4: planned stands against actual | `BudgetTests.PlannedStandsAgainstActualInItsOwnCurrency`, `budgets.test.tsx`, `costs.spec.ts` | Written, not run yet |
 | S4: labour is hidden from whoever may not read its rate | `CostAccessTests.ACostReaderFindsNoLabourInAnyForm`, `CostAccessTests.OneLineThatIsLeftOutMarksTheSum`, `CostAccessTests.ARateOfTheOwnSiteShowsTheLabour` | Written, not run yet |
 | S4: a sum tells nothing of hidden work | `CostAccessTests.NoSumTellsOfHiddenWork` | Written, not run yet |
 | S4: the vendor of an event needs its own right | `AssetLifeTests.TheVendorNeedsTheRightToSeeVendors`, `AssetLifeTests.AHiddenVendorIsRefusedLikeAnUnknownOne` | Written, not run yet |

@@ -192,7 +192,8 @@
     "parts": "Teile",
     "warehouses": "Lager",
     "vendors": "Dienstleister",
-    "purchasing": "Einkauf"
+    "purchasing": "Einkauf",
+    "costs": "Kosten"
   },
   "home": {
     "title": "Übersicht",
@@ -5183,5 +5184,82 @@
     "returnHelp": "Die Ware verlässt das Lager. Eine offene Bestellung erwartet sie wieder.",
     "reverse": "Lieferung stornieren",
     "reverseHelp": "Für eine irrtümlich gebuchte Lieferung. Die ganze Lieferung verlässt den Bestand wieder."
+  },
+  "costs": {
+    "title": "Kosten",
+    "help": "Was Arbeit, Teile und Fremdleistungen gekostet haben. Jede Zeile bleibt bei dem Standort, an dem die Kosten entstanden sind.",
+    "line": "Kosten",
+    "kind": "Kostenart",
+    "anyKind": "Alle Arten",
+    "kindHelp": "Arbeit kommt aus der erfassten Zeit und Teile aus dem Lager. Erfassen Sie nur, was in beiden fehlt.",
+    "kinds": {
+      "Labour": "Arbeit",
+      "Part": "Teile",
+      "OutsideService": "Fremdleistung",
+      "Other": "Sonstige Kosten"
+    },
+    "purpose": "Wofür",
+    "origin": "Zeit oder Menge",
+    "amount": "Betrag",
+    "day": "Tag",
+    "description": "Wofür war es?",
+    "none": "Keine Kosten passen dazu.",
+    "oneAsset": "Es werden nur die Kosten einer Anlage gezeigt.",
+    "oneWork": "Es werden nur die Kosten eines Auftrags gezeigt.",
+    "noLabour": "Arbeit ist nicht enthalten",
+    "noLabourHelp": "Sie dürfen hier nicht jeden Stundensatz sehen. Deshalb sind die Zeilen und die Summen nicht vollständig.",
+    "totals": "Summen je Währung",
+    "total": "Gesamt",
+    "partTotal": "Summe ohne die ganze Arbeit",
+    "leftOut": "Nicht enthalten",
+    "partOnly": "Nur ein Teil davon",
+    "uncounted_one": "{{count}} Minute Arbeit hat noch keinen Stundensatz und fehlt deshalb in den Summen.",
+    "uncounted_other": "{{count}} Minuten Arbeit haben noch keinen Stundensatz und fehlen deshalb in den Summen.",
+    "unpriced_one": "{{count}} Bewegung von Teilen hat keinen Preis und fehlt deshalb in den Summen.",
+    "unpriced_other": "{{count}} Bewegungen von Teilen haben keinen Preis und fehlen deshalb in den Summen.",
+    "minutes": "{{minutes}} Min.",
+    "time": "{{minutes}} Min. zu {{price}} je Stunde",
+    "quantity": "{{quantity}} zu {{price}} je Einheit",
+    "vendor": "Dienstleister: {{name}}",
+    "reversed": "Zurückgenommen",
+    "reversal": "Nimmt eine frühere Zeile zurück",
+    "add": "Kosten erfassen",
+    "reverse": "Kosten zurücknehmen",
+    "reverseOne": "{{amount}} zurücknehmen",
+    "reverseHelp": "Die Zeile über {{amount}} bleibt in der Liste. Eine zweite Zeile nimmt den Betrag zurück und zeigt Ihren Grund."
+  },
+  "rates": {
+    "title": "Stundensätze",
+    "help": "Was eine Stunde Arbeit kostet. Zuerst zählt der Satz einer Person, dann der einer Fähigkeit, dann der des Standorts. Bereits gezählte Arbeit behält ihren Satz.",
+    "none": "Es gibt noch keinen Stundensatz. Bis dahin zählt Arbeit nicht als Kosten.",
+    "owner": "Satz für",
+    "ownerHelp": "Der Satz einer Person oder Fähigkeit zählt an jedem Standort. Nur wer das Recht in der ganzen Organisation hat, kann ihn erfassen.",
+    "owners": {
+      "facility": "Standort",
+      "person": "Person",
+      "skill": "Fähigkeit"
+    },
+    "unknown": "Nicht mehr vorhanden",
+    "hourlyRate": "Preis einer Stunde",
+    "startsOn": "Gilt ab",
+    "startsOnHelp": "Der Satz gilt, bis ein späterer beginnt. Er kann nicht zurückgezogen, nur durch einen neuen abgelöst werden.",
+    "current": "Gilt heute",
+    "add": "Satz erfassen"
+  },
+  "budgets": {
+    "title": "Budgets",
+    "help": "Was eine Abteilung an einem Standort ausgeben darf und was ihre Arbeit und Anlagen in dieser Zeit wirklich gekostet haben.",
+    "none": "Keine Budgets passen dazu.",
+    "on": "Enthält den Tag",
+    "planned": "Geplant",
+    "actual": "Ausgegeben",
+    "left": "Übrig",
+    "leftUnknown": "Nicht gezeigt, weil Sie nicht die ganze Arbeit sehen dürfen",
+    "over": "Mehr als geplant",
+    "otherCurrencies": "Es gibt auch Kosten in anderen Währungen.",
+    "history": "Frühere Pläne",
+    "add": "Budget erfassen",
+    "change": "Plan ändern",
+    "changeOne": "Plan von {{name}} ändern"
   }
 }

@@ -1,0 +1,60 @@
+import { expect, test, type Page } from '@playwright/test';
+import {
+  BUDGETS, COST_SUMMARY, COSTS, CRANE, ELECTRIC_BUDGET, MANAGING_COSTS, onCosts, READING_COSTS, SUMMARY_WITHOUT_LABOUR,
+} from '../test/costs';
+import { administrator } from '../test/people';
+import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+
+/** The narrowest screen that every page must fit. */
+const NARROW = { width: 320, height: 640 };
+
+const expectUsable = async (page: Page) => {
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+};
+const press = async (page: Page, target: ReturnType<Page['getByRole']>) => {
+  await target.focus();
+  await page.keyboard.press('Enter');
+};
+const costs = (permissions = MANAGING_COSTS) => onCosts(server()).on({ 'GET /me': administrator({ permissions }) });
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize(NARROW);
+});
+
+test('a wrong cost is taken back on a phone with the keyboard only', async ({ page }) => {
+  const route = `POST ${COSTS}/${CRANE.id}/reverse`;
+  const api = costs().on({ [route]: () => CRANE });
+  await open(page, '/costs', api);
+  await expectUsable(page);
+  await press(page, page.getByRole('button', { name: 'Take back TRY 250.00' }));
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox', { name: /^Reason/ }).fill('Paid twice');
+  await expectUsable(page);
+  await press(page, dialog.getByRole('button', { name: 'Take back a cost' }));
+  await expect(dialog).toBeHidden();
+  expect(api.sent(route)).toEqual([{ reason: 'Paid twice' }]);
+});
+
+test('whoever may not read the rates is told on a phone that labour is left out', async ({ page }) => {
+  await open(page, '/costs', costs(READING_COSTS).on({ [`GET ${COST_SUMMARY}`]: () => SUMMARY_WITHOUT_LABOUR }));
+  await expect(page.getByText('Labour is left out', { exact: true })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Sum without all labour' })).toBeVisible();
+  await expectUsable(page);
+});
+
+test('a budget gets a new plan on a phone with the keyboard only', async ({ page }) => {
+  const route = `PUT ${BUDGETS}/${ELECTRIC_BUDGET.id}`;
+  const api = costs().on({ [route]: () => ELECTRIC_BUDGET });
+  await open(page, '/budgets', api);
+  await expect(page.getByText('More than planned', { exact: true })).toBeVisible();
+  await expectUsable(page);
+  await press(page, page.getByRole('button', { name: `Change the plan of ${ELECTRIC_BUDGET.departmentName}` }));
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('spinbutton', { name: /^Planned/ }).fill('1500');
+  await dialog.getByRole('textbox', { name: /^Reason/ }).fill('The crane was dear');
+  await expectUsable(page);
+  await press(page, dialog.getByRole('button', { name: 'Save' }));
+  await expect(dialog).toBeHidden();
+  expect(api.sent(route)).toEqual([{ amount: 1500, reason: 'The crane was dear', version: ELECTRIC_BUDGET.version }]);
+});
