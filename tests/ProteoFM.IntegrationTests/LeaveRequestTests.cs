@@ -323,6 +323,49 @@ public sealed class LeaveRequestTests(DatabaseFixture database) : PlanningTestBa
         Assert.Empty(DeputiesOf(conflict));
     }
 
+    /// <summary>A deputy does only the types of the own limit, also when both pieces of work have no category.</summary>
+    [Fact]
+    public async Task ADeputyWithALimitTakesOnlyWorkOfItsTypes()
+    {
+        var second = await SignInAsync("second", Role.Technician);
+        await AddDayShiftAsync(Member, second.Member);
+        await LimitToAsync(second.Member, "corrective");
+        var inside = await AddPlacedWorkAsync();
+        var outside = await AddPlacedWorkAsync(type: await TypeOfAsync("calibration"));
+        await BookAsync(inside, Member, At(Tomorrow, Eight));
+        await BookAsync(outside, Member, At(Tomorrow, Noon));
+        var leave = await AskForLeaveAsync(Technician, Tomorrow, Tomorrow);
+
+        var impact = await ReadImpactAsync(leave.Id);
+
+        Assert.Equal((2, 1), TotalsOf(impact));
+        Assert.Equal([outside, inside], ConflictsOf(impact).Select(WorkOf));
+        Assert.Empty(DeputiesOf(ConflictsOf(impact)[0]));
+        Assert.Equal([second.Member], DeputiesOf(ConflictsOf(impact)[1]));
+    }
+
+    /// <summary>Booked work outside the limit of the planner takes time. Open work outside it is not mentioned.</summary>
+    [Fact]
+    public async Task APlannerWithALimitReadsOtherWorkAsATimeWithoutAContent()
+    {
+        var calibration = await TypeOfAsync("calibration");
+        await AddDayShiftAsync(Member);
+        await BookAsync(await AddPlacedWorkAsync(type: calibration), Member, At(Tomorrow, Noon));
+        await AddPlacedWorkAsync(dueAt: At(Tomorrow, Eight), type: calibration);
+        var narrow = await SignInAsync("narrow", Role.Planner);
+        await LimitToAsync(narrow.Member, "corrective");
+        var leave = await AskForLeaveAsync(Technician, Tomorrow, Tomorrow);
+        Assert.Equal((2, 2), TotalsOf(await ReadImpactAsync(leave.Id)));
+
+        var impact = await narrow.Client.ReadAsync($"leave-requests/{leave.Id}/impact");
+
+        Assert.Equal((1, 0), TotalsOf(impact));
+        var conflict = Assert.Single(ConflictsOf(impact));
+        Assert.Equal(At(Tomorrow, Noon), conflict.GetProperty("startsAt").GetDateTimeOffset());
+        Assert.Equal(JsonValueKind.Null, conflict.GetProperty("work").ValueKind);
+        Assert.Empty(DeputiesOf(conflict));
+    }
+
     [Fact]
     public async Task ARequestSentTwiceIsOneRequest()
     {

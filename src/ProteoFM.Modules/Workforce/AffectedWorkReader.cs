@@ -84,10 +84,10 @@ public sealed class AffectedWorkReader(
             DayOf(plans.Max(plan => plan.Time.EndsAt)), zone, cancellationToken);
         var rules = await persons.ReadAsync(
             facilityId, assignees, works.Select(row => row.LocationId), zone, cancellationToken);
-        var allowed = new Dictionary<Guid, HashSet<Guid>>();
-        foreach (var work in works.DistinctBy(row => row.CategoryId))
+        var allowed = new Dictionary<WorkKind, HashSet<Guid>>();
+        foreach (var work in works.DistinctBy(WorkKind.Of))
         {
-            allowed[work.CategoryId ?? Guid.Empty] = await assignments.TechniciansFor(work)
+            allowed[WorkKind.Of(work)] = await assignments.TechniciansFor(work)
                 .Where(member => assignees.Contains(member.Id)).Select(member => member.Id)
                 .ToHashSetAsync(cancellationToken);
         }
@@ -103,7 +103,7 @@ public sealed class AffectedWorkReader(
         string? ReasonOf(Plan plan)
         {
             var person = plan.Work.AssigneeId!.Value;
-            if (!allowed[plan.Work.CategoryId ?? Guid.Empty].Contains(person))
+            if (!allowed[WorkKind.Of(plan.Work)].Contains(person))
             {
                 return ScheduleRefusals.NoPermission;
             }

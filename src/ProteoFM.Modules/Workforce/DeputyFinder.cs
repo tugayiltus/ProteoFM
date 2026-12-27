@@ -27,7 +27,7 @@ public sealed class DeputyFinder(
         var found = new Dictionary<CoverNeed, Cover>(ReferenceEqualityComparer.Instance);
         foreach (var site in needs.GroupBy(need => need.Work.FacilityId))
         {
-            var candidates = new Dictionary<(Guid?, Guid?, Guid?), HashSet<Guid>>();
+            var candidates = new Dictionary<(Guid?, Guid?, WorkKind), HashSet<Guid>>();
             foreach (var need in site.Where(need => !candidates.ContainsKey(QueueOf(need.Work))))
             {
                 candidates[QueueOf(need.Work)] = await assistant.CandidatesFor(need.Work)
@@ -72,6 +72,6 @@ public sealed class DeputyFinder(
         : !time.Absences.Any(need.Time.Overlaps);
 
     /// <summary>Everything that decides who may have the work by right.</summary>
-    private static (Guid? Team, Guid? Department, Guid? Category) QueueOf(IAssignableWork work) =>
-        (work.TeamId, work.DepartmentId, work.CategoryId);
+    private static (Guid? Team, Guid? Department, WorkKind Kind) QueueOf(IAssignableWork work) =>
+        (work.TeamId, work.DepartmentId, WorkKind.Of(work));
 }

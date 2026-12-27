@@ -139,8 +139,10 @@ public sealed class MaintenanceCalendar(
 
     /// <summary>
     /// The coming periods without a work order that somebody has by a plan, and those that nobody has in the sites of
-    /// the scope. The plans of this person in other sites are among them, without being visible.
+    /// the scope. Plans of this person in other sites, and those of a type outside the limit of the reader, are among them
+    /// without being visible. What nobody has is left out then.
     /// </summary>
+    /// <param name="userId">Who reads. The limit by work type of this person holds.</param>
     /// <param name="since">Not before now, because a period that is late does not come any more.</param>
     /// <param name="until">Does not belong to the time.</param>
     /// <param name="most">
@@ -148,18 +150,22 @@ public sealed class MaintenanceCalendar(
     /// the earliest ones.
     /// </param>
     internal async Task<ComingPeriods> ReadComingAsync(
-        AccessScope scope, Guid membershipId, DateTimeOffset since, DateTimeOffset until, int most,
+        AccessScope scope, Guid userId, Guid membershipId, DateTimeOffset since, DateTimeOffset until, int most,
         CancellationToken cancellationToken)
     {
         var isEverywhere = scope.IsWholeOrganization;
         var sites = scope.FacilityIds ?? [];
+        var limits = await context.ReadLimitsAsync(userId, cancellationToken);
+        var isLimited = limits is not null;
+        List<Guid> types = [.. limits ?? new HashSet<Guid>()];
         var found = await (
             from plan in context.MaintenancePlans.AsNoTracking()
             join revision in context.CurrentRevisions() on plan.Id equals revision.PlanId
             join asset in context.Assets on plan.AssetId equals asset.Id
             where plan.SuspendedAt == null && asset.SampleSetId == null
                 && (revision.AssigneeId == membershipId
-                    || (revision.AssigneeId == null && (isEverywhere || sites.Contains(asset.FacilityId))))
+                    || (revision.AssigneeId == null && (isEverywhere || sites.Contains(asset.FacilityId))
+                        && (!isLimited || types.Contains(revision.WorkTypeId))))
             orderby revision.AssigneeId == null, revision.Priority != WorkPriority.VeryHigh, plan.NextAt, plan.Id
             select new { Plan = plan, Revision = revision, asset.FacilityId, asset.LocationId })
             .Take(most + 1).ToListAsync(cancellationToken);
@@ -188,6 +194,7 @@ public sealed class MaintenanceCalendar(
             join revision in context.MaintenancePlanRevisions on row.RevisionId equals revision.Id
             where ids.Contains(row.PlanId) && row.State == MaintenanceOccurrenceState.Planned
                 && row.DueAt >= since && row.DueAt < until
+                && (revision.AssigneeId != null || !isLimited || types.Contains(revision.WorkTypeId))
             orderby revision.Priority != WorkPriority.VeryHigh, row.DueAt, row.Id
             select new { Occurrence = row, Revision = revision }).Take(most + 1).ToListAsync(cancellationToken);
         var known = recorded.Concat(moved.Select(row => row.Occurrence)).DistinctBy(row => row.Id)
@@ -217,7 +224,7 @@ public sealed class MaintenanceCalendar(
             return new(
                 revision.PlanId, periodOn, revision.Title, revision.Priority, dueAt, revision.EstimateMinutes,
                 revision.AssigneeId, place.FacilityId, place.LocationId, revision.CategoryId, revision.WorkTypeId,
-                revision.TeamId, revision.DepartmentId, visible.Contains(revision.PlanId));
+                revision.TeamId, revision.DepartmentId, visible.Contains(revision.PlanId) && (!isLimited || types.Contains(revision.WorkTypeId)));
         }
 
         // The rows come in the order of the queue, so nothing is counted beyond the first one that has no room.

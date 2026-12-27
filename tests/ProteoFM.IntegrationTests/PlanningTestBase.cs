@@ -62,13 +62,13 @@ public abstract class PlanningTestBase(DatabaseFixture database) : ScheduleTestB
     }
 
     protected async Task<Guid> AddPlacedWorkAsync(
-        Guid? location = null, DateTimeOffset? dueAt = null, Guid? assignee = null)
+        Guid? location = null, DateTimeOffset? dueAt = null, Guid? assignee = null, Guid? type = null)
     {
         var created = await Planner.PostAsync("work-orders", new
         {
             facilityId = Organization.FacilityId,
             locationId = location,
-            workTypeId = WorkType,
+            workTypeId = type ?? WorkType,
             priority = "Medium",
             title = "Fuse is hot",
             description = "In the main board.",

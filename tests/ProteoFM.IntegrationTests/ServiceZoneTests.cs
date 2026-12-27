@@ -52,6 +52,32 @@ public sealed class ServiceZoneTests(DatabaseFixture database) : PlanningTestBas
         await BookAsync(work, Member, At(Tomorrow, Eight));
     }
 
+    /// <summary>The right with its limit by work type comes first, then the zone, everywhere where people are chosen.</summary>
+    [Fact]
+    public async Task ALimitByWorkTypeAndAZoneHoldTogether()
+    {
+        var both = await SignInAsync("both", Role.Technician);
+        var elsewhere = await SignInAsync("elsewhere", Role.Technician);
+        var neither = await SignInAsync("neither", Role.Technician);
+        await AddDayShiftAsync(Member, both.Member, elsewhere.Member, neither.Member);
+        await AddZoneAsync("Site", null, Member, both.Member);
+        await LimitToAsync(Member, "calibration");
+        await LimitToAsync(both.Member, "corrective");
+        await LimitToAsync(neither.Member, "calibration");
+        var work = await AddPlacedWorkAsync();
+
+        Assert.Equal(
+            Refused("schedule.no_permission"), (await TryBookAsync(work, Member, At(Tomorrow, Eight))).Refusal);
+        Assert.Equal(
+            Refused("schedule.no_zone"), (await TryBookAsync(work, elsewhere.Member, At(Tomorrow, Eight))).Refusal);
+        Assert.Equal(
+            Refused("schedule.no_permission"), (await TryBookAsync(work, neither.Member, At(Tomorrow, Eight))).Refusal);
+        var candidate = Assert.Single(
+            (await Planner.ReadAsync($"work-orders/{work}/visit-candidates")).EnumerateArray());
+        Assert.Equal(both.Member, candidate.GetProperty("membershipId").GetGuid());
+        await BookAsync(work, both.Member, At(Tomorrow, Eight));
+    }
+
     [Fact]
     public async Task TheZoneNamesItsPlacesAndPeople()
     {

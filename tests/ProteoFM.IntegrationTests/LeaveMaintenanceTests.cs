@@ -113,6 +113,32 @@ public sealed class LeaveMaintenanceTests(DatabaseFixture database) : PlanningTe
     }
 
     /// <summary>
+    /// What the person has by a plan is a time without a name for a planner whose limit leaves its type out. What nobody has
+    /// is not mentioned then.
+    /// </summary>
+    [Fact]
+    public async Task MaintenanceOutsideTheLimitOfThePlannerIsATimeWithoutAName()
+    {
+        var calibration = await TypeOfAsync("calibration");
+        await PlanAsync(Daily() with { LocalMinute = Noon, WorkTypeId = calibration });
+        await PlanAsync(
+            Daily() with { AssigneeId = null, LocalMinute = Eight, WorkTypeId = calibration }, await AddAssetAsync("P-2"));
+        var narrow = await SignInAsync("narrow", Role.Planner);
+        await LimitToAsync(narrow.Member, "corrective");
+        var leave = await AskForLeaveAsync(Technician, Tomorrow, Tomorrow);
+        Assert.Equal((2, 2), TotalsOf(await ReadImpactAsync(leave.Id)));
+
+        var impact = await narrow.Client.ReadAsync($"leave-requests/{leave.Id}/impact");
+
+        Assert.Equal((1, 0), TotalsOf(impact));
+        Assert.True(impact.GetProperty("isComplete").GetBoolean());
+        var conflict = Assert.Single(ConflictsOf(impact));
+        Assert.Equal(At(Tomorrow, Noon), conflict.GetProperty("dueAt").GetDateTimeOffset());
+        Assert.Equal(JsonValueKind.Null, conflict.GetProperty("maintenance").ValueKind);
+        Assert.Empty(DeputiesOf(conflict));
+    }
+
+    /// <summary>
     /// Seven daily plans have more periods in a year than one look reads. The very urgent ones are read all the same,
     /// also those at the end of the year.
     /// </summary>

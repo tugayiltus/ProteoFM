@@ -60,7 +60,7 @@ public sealed class LeaveImpactReader(
         var open = period with { StartsAt = period.StartsAt > now ? period.StartsAt : now };
         var coming = open.StartsAt < open.EndsAt
             ? await calendar.ReadComingAsync(
-                scope, leave.MembershipId, open.StartsAt, open.EndsAt, MostPeriods, cancellationToken)
+                scope, active.UserId, leave.MembershipId, open.StartsAt, open.EndsAt, MostPeriods, cancellationToken)
             : new ComingPeriods([], true);
         List<Conflict> found =
         [

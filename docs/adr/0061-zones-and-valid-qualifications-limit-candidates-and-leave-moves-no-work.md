@@ -117,4 +117,19 @@ changes, existing work must not go to somebody else unseen.
 
 ## Related
 
-ADR-0027 (files), ADR-0052 (bookings and the assistant), ADR-0056 (visits and positions)
+ADR-0027 (files), ADR-0052 (bookings and the assistant), ADR-0054 (limits by work type), ADR-0056 (visits and positions)
+
+## Amendment 2026-12-27
+
+The limits by work type of ADR-0054 hold in the regional planning too.
+
+- A limit is part of the first condition, the right. A person who may not see the type of the work is no candidate and no
+  deputy, and booking them is refused with `schedule.no_permission`, also when they serve the zone. The order of the
+  conditions and the codes stay as they are.
+- Affected work and the look at a leave read work through `WorkOrderReader.Visible`. A booking of the person outside the
+  limit of the planner is a time without content, like work of another site. Open work outside the limit is not mentioned.
+- A coming period of maintenance that the person has by a plan is a time without a name when its type is outside the limit
+  of the planner. A period that nobody has is left out then, because only the planners of that type can act on it.
+- So a planner with a limit can approve a leave without knowing which hidden work is in the way. The time is shown, and a
+  planner who sees the type finds the work in the list of affected work.
+- Zones, skills, qualifications and leave are settings or belong to the person. They name no work and are not limited.

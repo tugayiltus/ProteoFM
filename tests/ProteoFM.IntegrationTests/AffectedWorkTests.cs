@@ -121,4 +121,24 @@ public sealed class AffectedWorkTests(DatabaseFixture database) : PlanningTestBa
         Assert.Equal(Forbidden, (await manager.Client.GetAsync(path)).Refusal);
         Assert.Empty(ItemsOf(await manager.Client.ReadAsync($"workforce/affected?facilityId={other}")));
     }
+
+    /// <summary>Two pieces of work without a category differ by their type, so one answer does not count for both.</summary>
+    [Fact]
+    public async Task ALaterLimitByWorkTypeAffectsOnlyTheWorkOfOtherTypes()
+    {
+        var calibration = await TypeOfAsync("calibration");
+        await AddPlacedWorkAsync(dueAt: At(Tomorrow, Eight), assignee: Member);
+        var outside = await AddPlacedWorkAsync(dueAt: At(Tomorrow, Noon), assignee: Member, type: calibration);
+        var narrow = await SignInAsync("narrow", Role.Planner);
+        Assert.Empty(await ReadAffectedAsync());
+
+        await LimitToAsync(Member, "corrective");
+        await LimitToAsync(narrow.Member, "corrective");
+
+        Assert.Equal([(outside, Member, "schedule.no_permission")], await ReadAffectedAsync());
+        // A planner with a limit does not hear of work outside it, neither by name nor by number.
+        var seen = await narrow.Client.ReadAsync($"workforce/affected?facilityId={Organization.FacilityId}");
+        Assert.Empty(ItemsOf(seen));
+        Assert.Equal(0, seen.GetProperty("total").GetInt32());
+    }
 }

@@ -138,12 +138,14 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
     /// <summary>From now on this member sees and does only work of one type.</summary>
     protected async Task LimitToAsync(Guid member, string typeKey)
     {
-        var type = await Organization.ExecuteAsync(
-            "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = $2", Organization.Id, typeKey);
+        var type = await TypeOfAsync(typeKey);
         var version = await Organization.ExecuteAsync("SELECT version FROM identity.memberships WHERE id = $1", member);
         var saved = await Admin.PutAsync($"work-type-grants/{member}", new { version, workTypeIds = new[] { type } });
         Assert.True(saved.Status == HttpStatusCode.OK, $"limit: {saved.Status} {saved.Body}");
     }
+
+    protected async Task<Guid> TypeOfAsync(string key) => (Guid)(await Organization.ExecuteAsync(
+        "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = $2", Organization.Id, key))!;
 
     protected async Task<Answer> AssignAsync(Guid id, Guid? assignee, Guid? team = null)
     {
