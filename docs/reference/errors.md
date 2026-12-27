@@ -132,6 +132,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request_definition.required` | 409 | Choose a service of this category for your request. | The category offers this person at least one service, so a request without a form is refused. |
 | `request_definition.too_many_files` | 409 | A form can have at most ten file fields. Remove some before you publish. | Every such field takes one photo, and a request takes at most ten. |
 | `request_routing.contradiction` | 409 | Two rules of the same rank fit the same requests but give different results. Change their order or their conditions. | Raised at the publication. `errors` names both rules as `rules.<id>`. |
+| `quality_hold.already_isolated` | 409 | Somebody has already confirmed that this batch stands apart. | Somebody confirmed it before. The first confirmation stands. |
+| `quality_hold.decided` | 409 | The decision about this batch was already taken. | A batch is released or rejected once. The decision cannot be changed. |
+| `quality_hold.not_isolated` | 409 | Confirm first that the batch stands apart. | A batch is released only after somebody confirmed that it stood apart. It can be rejected at any time. |
+| `result_link.closed` | 409 | This link was already withdrawn. | A link is withdrawn once. |
+| `result_link.invalid` | 400 | This link is not valid. Ask the person who sent it for a new one. | The link never existed, ended or was withdrawn, or its place or organization is closed. The answer does not say which. |
+| `result_link.not_handed_in` | 409 | Hand in the inspection first. | Only the result of a finished inspection can be shared. |
+| `result_link.sensitive` | 409 | This work is sensitive, so its result cannot be shared. | Work of a sensitive category stays with its teams, and nobody outside reads about it. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |

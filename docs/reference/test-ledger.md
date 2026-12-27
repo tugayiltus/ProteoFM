@@ -571,7 +571,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | M5 (F2) | Examination and calibration | M5-T, A16-T | Tests of the server are written and not run yet, see the table of M5. The pages are planned |
 | M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Written |
 | D2 (F2) | Measurements, reading tasks and alarms | D2-T | Written. The check of an ended calibration waits for M5 |
-| D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
+| D3 (F2) | Inspection results and quality records | D3-T, A12-T | Server written (ADR-0060). The pages are open |
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Planned |
 | M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Planned |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Planned |

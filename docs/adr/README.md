@@ -56,3 +56,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0050](0050-meters-make-work-once-for-each-crossing.md) | A meter makes work once for each crossing, and a period of use follows from the finished work | accepted | 2026-12-26 |
 | [0055](0055-controls-certificates-calibrations-and-the-last-control.md) | A control runs beside maintenance, and only a new control changes a failed one | accepted | 2026-12-26 |
 | [0057](0057-a-measurement-is-a-gauge-with-limits-and-one-open-alarm.md) | A measurement is a gauge with limits and at most one open alarm | accepted | 2026-12-27 |
+| [0060](0060-a-result-shows-three-values-and-a-held-batch-waits-for-a-decision.md) | A result shows three separate values, and a held batch waits for a decision of its own | accepted | 2026-12-27 |
