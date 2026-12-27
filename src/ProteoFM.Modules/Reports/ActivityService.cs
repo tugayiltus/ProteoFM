@@ -52,19 +52,19 @@ public sealed class ActivityService(
         }, cancellationToken);
     }
 
-    internal static bool CanRead(IReadOnlyCollection<Grant> grants) =>
+    internal static bool CanRead(IReadOnlyCollection<AccessGrant> grants) =>
         AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null
         || AccessRules.ScopeOf(grants, Permission.ViewAssets) is not null;
 
     internal async Task<IReadOnlyList<ActivityItem>> ReadLatestAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid? facilityId, int count,
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid? facilityId, int count,
         CancellationToken cancellationToken) =>
         await ReadAsync(
             await QueryAsync(grants, userId, new ActivityFilter(FacilityId: facilityId), cancellationToken), 0, count,
             cancellationToken);
 
     private async Task<IQueryable<AuditEvent>> QueryAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, ActivityFilter filter, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, ActivityFilter filter, CancellationToken cancellationToken)
     {
         var seenWork = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is null
             ? context.WorkOrders.Where(row => false)

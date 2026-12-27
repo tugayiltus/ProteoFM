@@ -100,7 +100,7 @@ public sealed class DowntimeReader(
     }
 
     internal async Task<List<DowntimeItem>> ToItemsAsync(
-        List<Downtime> rows, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        List<Downtime> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var ids = rows.ConvertAll(row => row.Id);
         var corrected = await context.DowntimeCorrections.Where(row => ids.Contains(row.DowntimeId))
@@ -113,7 +113,7 @@ public sealed class DowntimeReader(
 
     private Task<T> ExecuteAsync<T>(
         ActiveSession active,
-        Func<AccessScope, IReadOnlyCollection<Grant>, CancellationToken, Task<T>> read,
+        Func<AccessScope, IReadOnlyCollection<AccessGrant>, CancellationToken, Task<T>> read,
         CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync(
             active,
@@ -137,7 +137,7 @@ public sealed class DowntimeReader(
 
     /// <summary>Gives the names to the identifiers. Work that the person may not see is left out.</summary>
     private async Task<List<DowntimeValues>> ReadValuesAsync(
-        List<KnownValues> rows, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        List<KnownValues> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var modeIds = rows.Select(row => row.FailureModeId).OfType<Guid>().Distinct().ToList();
         var modes = await context.FailureModes.AsNoTracking().Where(row => modeIds.Contains(row.Id))

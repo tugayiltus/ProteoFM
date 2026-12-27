@@ -238,7 +238,7 @@ public sealed class WorkOrderReader(
     /// this, so that they show the same records.
     /// </summary>
     internal async Task<IQueryable<WorkOrder>> QueryAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
     {
         if (filter.Source is { } source && !WorkLabels.Offered.Contains(source))
         {
@@ -279,7 +279,7 @@ public sealed class WorkOrderReader(
     /// waits without a person in one of their queues. A limit by work type narrows both (ADR-0054), and work of a sensitive
     /// category is left out for all but its teams.
     /// </summary>
-    internal IQueryable<WorkOrder> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    internal IQueryable<WorkOrder> Visible(IReadOnlyCollection<AccessGrant> grants, Guid userId)
     {
         var seen = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders)
             ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
@@ -300,7 +300,7 @@ public sealed class WorkOrderReader(
     }
 
     /// <summary>As <see cref="Visible"/>, but whoever has no right to see work anywhere sees none instead of a refusal.</summary>
-    internal IQueryable<WorkOrder> VisibleOrNone(IReadOnlyCollection<Grant> grants, Guid userId) =>
+    internal IQueryable<WorkOrder> VisibleOrNone(IReadOnlyCollection<AccessGrant> grants, Guid userId) =>
         AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is null
             ? context.WorkOrders.Where(row => false)
             : Visible(grants, userId);
@@ -313,12 +313,12 @@ public sealed class WorkOrderReader(
             member.DepartmentId == row.DepartmentId && member.MembershipId == membershipId));
 
     internal async Task<WorkOrder> FindAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
         await Visible(grants, userId).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
         ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
 
     internal async Task<WorkOrderDetails> DescribeAsync(
-        WorkOrder row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        WorkOrder row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var place = row.LocationId ?? row.FacilityId;
         var paths = await locations.PathAsync([place], cancellationToken);
@@ -420,7 +420,7 @@ public sealed class WorkOrderReader(
 
     /// <summary>True for the assigned person, as long as they are a technician of the facility.</summary>
     internal async Task<bool> IsWorkerAsync(
-        WorkOrder row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        WorkOrder row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         row.AssigneeId is { } assignee && AssignmentRules.IsTechnician(grants, row.FacilityId)
         && await MembershipsOf(userId).AnyAsync(id => id == assignee, cancellationToken);
 

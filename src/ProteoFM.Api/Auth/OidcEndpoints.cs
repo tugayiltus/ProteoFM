@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+using ProteoFM.Api.Vendors;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
 
@@ -37,13 +38,13 @@ internal static partial class OidcEndpoints
         var group = routes.MapGroup("/auth/oidc/{providerId:guid}");
         group.MapGet("/challenge", ChallengeAsync).WithName("StartOidcSignIn").AllowAnonymous();
         group.MapGet("/callback", FinishAsync).WithName("FinishOidcSignIn").AllowAnonymous();
-        group.MapPost("/logout", LogOutAsync).WithName("SignOutOidc");
+        group.MapPost("/logout", LogOutAsync).WithName("SignOutOidc").OpenForVendors();
 
         // The provider's server calls this. It has no cookies, and its signature proves who it is.
         group.MapPost("/backchannel-logout", LogOutFromProviderAsync).WithName("EndOidcSessions")
             .AllowAnonymous().DisableAntiforgery();
-        routes.MapPost("/profile/identities/{providerId:guid}", StartLinkAsync).WithName("LinkIdentity");
-        routes.MapPost("/profile/reauthenticate", StartConfirmationAsync).WithName("StartReauthentication");
+        routes.MapPost("/profile/identities/{providerId:guid}", StartLinkAsync).WithName("LinkIdentity").OpenForVendors();
+        routes.MapPost("/profile/reauthenticate", StartConfirmationAsync).WithName("StartReauthentication").OpenForVendors();
     }
 
     /// <summary>Uses the identity that the handler has validated instead of the handler's own sign-in.</summary>

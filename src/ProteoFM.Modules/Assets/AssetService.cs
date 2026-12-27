@@ -81,8 +81,8 @@ public sealed record OperatingStatusChange
 
 /// <summary>Changes assets. Writes in one organization wait for each other, so the tree stays a tree.</summary>
 public sealed class AssetService(
-    ProteoDbContext context, OrganizationAccess access, AssetReader reader, PersonDirectory people,
-    IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    ProteoDbContext context, OrganizationAccess access, AssetReader reader, AssetLife life,
+    PersonDirectory people, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     private const string CodeTaken = "asset.code_taken";
 
@@ -117,6 +117,7 @@ public sealed class AssetService(
             };
             await ApplyAsync(active, asset, original, request, token);
             context.Add(asset);
+            life.RecordCard(asset, AssetLife.Card.Empty, active.UserId);
             events.Audit("asset.created", AssetReader.Subject, asset.Id, active.UserId, new { request.CopyOf });
             return asset;
         }, cancellationToken);
@@ -185,6 +186,7 @@ public sealed class AssetService(
             };
             Copy(input, asset);
             context.Add(asset);
+            life.RecordCard(asset, AssetLife.Card.Empty, active.UserId);
             context.AddRange(Entered(input).Select(value => NewValue(asset, value)));
             events.Audit("asset.created", AssetReader.Subject, id, active.UserId, new { input.CopyOf });
         }
@@ -202,7 +204,9 @@ public sealed class AssetService(
         {
             var asset = await FindAsync(scope, id, change.Version, token);
             var oldCategoryId = asset.CategoryId;
+            var before = AssetLife.Card.Of(asset);
             await ApplyAsync(active, asset, asset, change, token);
+            life.RecordCard(asset, before, active.UserId);
             asset.Version++;
             events.Audit(
                 "asset.updated", AssetReader.Subject, id, active.UserId,
@@ -266,6 +270,7 @@ public sealed class AssetService(
             {
                 asset.IsActive = false;
                 asset.Version++;
+                await life.RecordNowAsync(asset, AssetEventKind.Retirement, active.UserId, null, token);
                 events.Audit(AssetReader.Deactivated, AssetReader.Subject, id, active.UserId);
             }
 

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
@@ -13,11 +14,12 @@ public sealed record NotificationTarget(Guid UserId, NotificationKind Kind);
 /// <summary>What the outbox carries: identifiers only.</summary>
 internal sealed record NotificationRequest(
     int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
-    Guid? FileId = null, Guid? FindingId = null, Guid? ControlPlanId = null,
-    Guid? CertificateId = null, Guid? RoundId = null, Guid? PatrolRoundId = null, Guid? IncidentId = null);
+    Guid? FileId = null, Guid? FindingId = null, Guid? LeaveRequestId = null, Guid? ControlPlanId = null,
+    Guid? CertificateId = null, Guid? RoundId = null, Guid? ProposalId = null, Guid? VendorId = null,
+    Guid? ConversationId = null, Guid? PatrolRoundId = null, Guid? IncidentId = null);
 
 /// <summary>
-/// The way to tell people about work, findings and their files, for the API and the worker. Rights and preferences are checked when the event is
+/// The way to tell people about work, findings, their files, leaves, low stock, vendors and messages, for the API and the worker. Rights and preferences are checked when the event is
 /// delivered, so a caller names everybody whom it concerns.
 /// </summary>
 public sealed class Notifier(ProteoDbContext context, EventRecorder events, WorkOrderAccess people)
@@ -50,11 +52,23 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
         Request(new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], FindingId: findingId));
 
+    /// <summary>The same for a leave. The text names neither a reason nor the work that is in the way.</summary>
+    internal void NotifyAboutLeave(
+        Guid leaveId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], LeaveRequestId: leaveId));
+
     /// <summary>The same for a round of cleaning.</summary>
     internal void NotifyAboutRound(
         Guid roundId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
         Request(new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], RoundId: roundId));
+
+    /// <summary>The same for a message. Only the conversation is named, and nothing of the text.</summary>
+    internal void NotifyAboutMessage(
+        Guid conversationId, string eventKey, Guid actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], ConversationId: conversationId));
 
     /// <summary>The same for a patrol.</summary>
     internal void NotifyAboutPatrol(
@@ -77,6 +91,32 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
     internal void NotifyAboutCertificate(Guid certificateId, string eventKey, IEnumerable<NotificationTarget> targets) =>
         Request(new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, ActorId: null, [.. targets], CertificateId: certificateId));
+
+    /// <summary>Tells the people who receive goods at a facility that an order is proposed. Each proposal is told once.</summary>
+    internal async Task NotifyAboutProposalAsync(StockProposal proposal, CancellationToken cancellationToken)
+    {
+        var users = await HoldersOfAsync(
+            proposal.FacilityId, context.HoldersOf(Permission.ReceiveStock), default, cancellationToken);
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, $"stock_low:{proposal.Id}", ActorId: null,
+            [.. users.Select(user => new NotificationTarget(user, NotificationKind.StockLow))],
+            ProposalId: proposal.Id));
+    }
+
+    /// <summary>Tells whoever manages vendors at one of its sites that a paper of the vendor ends soon.</summary>
+    internal async Task NotifyAboutVendorAsync(
+        Guid vendorId, string eventKey, NotificationKind kind, CancellationToken cancellationToken)
+    {
+        var managers = context.HoldersOf(Permission.ManageVendors);
+        var people = await context.Memberships.Where(member => member.IsActive && managers.Any(grant =>
+                grant.MembershipId == member.Id
+                && (grant.FacilityId == null || context.VendorSites.Any(
+                    site => site.VendorId == vendorId && site.FacilityId == grant.FacilityId))))
+            .Select(member => member.UserId).ToListAsync(cancellationToken);
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, ActorId: null,
+            [.. people.Select(user => new NotificationTarget(user, kind))], VendorId: vendorId));
+    }
 
     /// <summary>Tells the person who added a file that it stays closed for good.</summary>
     internal void NotifyFileClosed(Guid fileId, Guid addedBy, NotificationKind kind)
@@ -106,8 +146,18 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
     internal async Task NotifyEscalationAsync(
         WorkOrder work, Escalation escalation, CancellationToken cancellationToken)
     {
+        var users = await RecipientsOfAsync(work, escalation.Recipients, cancellationToken);
+        Notify(
+            work, $"escalated:{escalation.Id}", escalation.ActorUserId,
+            users.Select(user => new NotificationTarget(user, NotificationKind.Escalated)));
+    }
+
+    /// <summary>The people behind the names that rules use. The same person can stand there more than once.</summary>
+    internal async Task<List<Guid>> RecipientsOfAsync(
+        WorkOrder work, IEnumerable<EscalationRecipient> recipients, CancellationToken cancellationToken)
+    {
         List<Guid> users = [];
-        foreach (var recipient in escalation.Recipients)
+        foreach (var recipient in recipients)
         {
             users.AddRange(await (recipient switch
             {
@@ -115,13 +165,11 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
                 EscalationRecipient.Planner => PlannersOfAsync(work, cancellationToken),
                 EscalationRecipient.FacilityAdmin => HoldersOfAsync(work, Role.FacilityAdmin, cancellationToken),
                 EscalationRecipient.OrgAdmin => HoldersOfAsync(work, Role.OrgAdmin, cancellationToken),
-                _ => throw new InvalidOperationException("The recipient of the escalation is unknown."),
+                _ => throw new InvalidOperationException("The recipient is unknown."),
             }));
         }
 
-        Notify(
-            work, $"escalated:{escalation.Id}", escalation.ActorUserId,
-            users.Select(user => new NotificationTarget(user, NotificationKind.Escalated)));
+        return users;
     }
 
     /// <summary>
@@ -184,14 +232,21 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
         return users.Count > 0
             ? users
             : await HoldersOfAsync(
-                facilityId, AccessRules.RolesWith(Permission.ManageWorkOrders), kind, cancellationToken);
+                facilityId, context.HoldersOf(Permission.ManageWorkOrders), kind, cancellationToken);
     }
 
     internal Task<List<Guid>> HoldersOfAsync(
         Guid facilityId, List<Role> roles, WorkKind kind, CancellationToken cancellationToken) =>
-        context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(grant =>
-                grant.MembershipId == member.Id && roles.Contains(grant.Role)
-                && (grant.FacilityId == null || grant.FacilityId == facilityId)))
+        HoldersOfAsync(
+            facilityId,
+            context.RoleAssignments.Where(row => roles.Contains(row.Role))
+                .Select(row => new PermissionHolder { MembershipId = row.MembershipId, FacilityId = row.FacilityId }),
+            kind, cancellationToken);
+
+    private Task<List<Guid>> HoldersOfAsync(
+        Guid facilityId, IQueryable<PermissionHolder> holders, WorkKind kind, CancellationToken cancellationToken) =>
+        context.Memberships.Where(member => member.IsActive && holders.Any(grant =>
+                grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId)))
             .Doing(context, kind.TypeId).WhoMayHandle(context, kind.CategoryId, facilityId)
             .Select(member => member.UserId).ToListAsync(cancellationToken);
 

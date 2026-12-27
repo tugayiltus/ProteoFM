@@ -14,6 +14,7 @@ import { SubmitDialog } from '../field/SubmitDialog';
 import { CancelDialog } from '../workOrders/CancelDialog';
 import { ReviewDialog } from '../workOrders/ReviewDialog';
 import { useStep, type Step } from '../workOrders/fulfilment';
+import { useStatusName } from '../workOrders/useStatusName';
 import {
   STATUS_COLORS, useRefreshWorkOrders, useWorkOrder, workOrderAddress, type WorkColumn, type WorkOrderDetails, type WorkOrderItem,
 } from '../workOrders/workOrders';
@@ -43,6 +44,7 @@ export function WorkMoveDialog({ item, target, onClose }: {
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { data, error } = useWorkOrder(item.id);
   const refresh = useRefreshWorkOrders();
   const step = useStep(item);
@@ -73,7 +75,7 @@ export function WorkMoveDialog({ item, target, onClose }: {
       {data && (
         <HStack gap={2} vAlign="center">
           <Text>{t('workBoard.state')}</Text>
-          <Badge variant={STATUS_COLORS[item.status]} label={t(`workStatus.${item.status}`)} />
+          <Badge variant={STATUS_COLORS[item.status]} label={statusName(item.status)} />
         </HStack>
       )}
       {data && target && !wanted && moves.length > 0 && <Text>{t('workforce.notThere', { column: t(`workColumn.${target}`) })}</Text>}

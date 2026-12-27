@@ -164,7 +164,7 @@ public sealed class HandoverService(
 
     private Task<HandoverDetails> ChangeAsync(
         ActiveSession active, Guid id, WriteKey? key, string location,
-        Func<SecurityHandover, List<Grant>, DateTimeOffset, CancellationToken, Task> change,
+        Func<SecurityHandover, List<AccessGrant>, DateTimeOffset, CancellationToken, Task> change,
         CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync(active, async (_, token) =>
         {
@@ -196,7 +196,7 @@ public sealed class HandoverService(
         : row.WithdrawnAt is not null ? HandoverState.Withdrawn : HandoverState.Waiting;
 
     private async Task<HandoverDetails> DescribeAsync(
-        SecurityHandover row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        SecurityHandover row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var isWaiting = StateOf(row) == HandoverState.Waiting;
         var item = (await ToItemsAsync([row], cancellationToken)).Single();

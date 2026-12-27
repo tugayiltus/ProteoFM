@@ -20,6 +20,7 @@ internal static class InspectionEndpoints
         group.MapGet("/procedures", ListProceduresAsync).WithName("ListInspectionProcedures");
         group.MapGet("/{id:guid}", GetAsync).WithName("GetInspection");
         group.MapGet("/{id:guid}/procedure", GetProcedureAsync).WithName("GetInspectionProcedure");
+        group.MapGet("/{id:guid}/result", GetResultAsync).WithName("GetInspectionResult");
         group.MapGet("/{id:guid}/pdf", DownloadPdfAsync).WithName("DownloadInspectionPdf")
             .Produces<byte[]>(contentType: InspectionPdf.ContentType);
         group.MapPost("/{id:guid}/start", StartAsync).WithName("StartInspection");
@@ -124,6 +125,10 @@ internal static class InspectionEndpoints
         TypedResults.Ok(await inspections.SignAsync(
             http.GetSession(), id, piece, body, WriteKeys.Read(http.Request, $"SignInspection:{piece}", body),
             $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<InspectionResultPage>> GetResultAsync(
+        Guid id, HttpContext http, InspectionResultReader results, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await results.ReadAsync(http.GetSession(), id, cancellationToken));
 
     private static async Task<FileContentHttpResult> DownloadPdfAsync(
         Guid id, HttpContext http, InspectionPdfService inspections, CancellationToken cancellationToken,

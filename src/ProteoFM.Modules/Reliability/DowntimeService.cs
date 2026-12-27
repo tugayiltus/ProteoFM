@@ -206,7 +206,7 @@ public sealed class DowntimeService(
 
     /// <summary>Checks and sets everything that depends on other values or records.</summary>
     private async Task ApplyAsync(
-        ActiveSession active, Downtime downtime, DowntimeInput request, IReadOnlyCollection<Grant> grants,
+        ActiveSession active, Downtime downtime, DowntimeInput request, IReadOnlyCollection<AccessGrant> grants,
         CancellationToken cancellationToken)
     {
         if (downtime.StartedAt > clock.GetUtcNow())
@@ -253,7 +253,7 @@ public sealed class DowntimeService(
     /// stays, because the person does not know that a correction would remove it.
     /// </summary>
     private async Task SetWorkAsync(
-        ActiveSession active, Downtime downtime, Guid? workId, IReadOnlyCollection<Grant> grants,
+        ActiveSession active, Downtime downtime, Guid? workId, IReadOnlyCollection<AccessGrant> grants,
         CancellationToken cancellationToken)
     {
         if (workId == downtime.WorkOrderId)
@@ -282,7 +282,7 @@ public sealed class DowntimeService(
 
     private Task<DowntimeItem> WriteAsync(
         ActiveSession active, Permission permission, Guid assetId, WriteKey? key, string collection,
-        Func<Asset, IReadOnlyCollection<Grant>, CancellationToken, Task<Downtime>> change,
+        Func<Asset, IReadOnlyCollection<AccessGrant>, CancellationToken, Task<Downtime>> change,
         CancellationToken cancellationToken) =>
         access.ExecuteAsync(active, permission, async (_, token) =>
         {

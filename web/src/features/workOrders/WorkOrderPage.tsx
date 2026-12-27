@@ -21,12 +21,17 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { WorkLastControls } from '../controls/WorkLastControls';
+import { WorkCosts } from '../costs/WorkCosts';
 import { FieldConditions } from '../fieldRules/FieldConditions';
 import { WorkFindings } from '../findings/WorkFindings';
 import { WorkInspection } from '../inspections/WorkInspection';
+import { WorkParts } from '../parts/WorkParts';
+import { PurchaseNeeds } from '../purchasing/PurchaseNeeds';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { ApprovalSteps } from '../requests/ApprovalSteps';
 import { Photos } from '../requests/Photos';
+import { TranslatedText } from '../translations/TranslatedText';
+import { WorkVendor } from '../vendors/WorkVendor';
 import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
 import { CancelDialog } from './CancelDialog';
@@ -40,6 +45,7 @@ import { WorkPdf } from './WorkPdf';
 import { WorkProcedure } from './WorkProcedure';
 import { WorkProgress } from './WorkProgress';
 import { myJobAddress } from './fulfilment';
+import { useStatusName } from './useStatusName';
 import {
   editWorkOrderAddress, STATUS_COLORS, useWorkOrder, useWorkOrderHistory, WORK_ORDERS_ADDRESS,
   workOrderAction, type WorkOrderDetails, type WorkOrderHistoryItem,
@@ -108,6 +114,7 @@ function History({ id, isGuest }: { id: string; isGuest: boolean }) {
 /** Everything that is known about one work order. The page of the technician shows it too. */
 export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { dateTime, dateTimeIn } = useDates();
   const account = useSignedIn();
   const { status, facilityId, timeZone, asset, category, dueAt, estimateMinutes, assignee, team, department, files } = workOrder;
@@ -117,7 +124,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <FieldConditions workOrder={workOrder} />
       <SettingsGroup title={t('requests.status')}>
         <HStack gap={1} wrap="wrap">
-          <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
+          <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
           {workOrder.isSample && <SampleMark />}
         </HStack>
         {workOrder.cancelReason && <Text>{workOrder.cancelReason}</Text>}
@@ -136,7 +143,10 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
         </MetadataList>
       </SettingsGroup>
       <SettingsGroup title={t('workOrders.what')}>
-        <Text>{workOrder.description}</Text>
+        <TranslatedText
+          kind="Work" shown="description"
+          source={{ id: workOrder.id, texts: { title: workOrder.title, description: workOrder.description } }}
+        />
         <MetadataList>
           <MetadataListItem label={t('requests.place')}>{placeName(workOrder.place)}</MetadataListItem>
           {asset && (
@@ -166,6 +176,10 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <WorkInspection workOrder={workOrder} />
       <WorkProgress workOrder={workOrder} />
       <DependentWork workOrder={workOrder} />
+      <WorkParts workOrder={workOrder} />
+      <PurchaseNeeds workOrder={workOrder} />
+      <WorkCosts workOrder={workOrder} />
+      <WorkVendor workOrder={workOrder} />
       <WorkFindings workOrder={workOrder} />
       <WorkLastControls workOrder={workOrder} />
       <Comments workOrder={workOrder} />

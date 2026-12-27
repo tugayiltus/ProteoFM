@@ -4,16 +4,18 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
-import { stepsOf } from '../procedures/answers';
-import { isOfType, labelOf, type Field } from '../procedures/definition';
+import { SectionName } from '../procedures/SectionName';
+import { isAnswer, stepsOf } from '../procedures/answers';
+import { isOfType, type Field } from '../procedures/definition';
+import { readLabel, readOptions, type ReadPart } from '../procedures/readPart';
 import { EvidenceFile } from './EvidenceFile';
 import { SignatureEvidence } from './SignatureEvidence';
 import type { InspectionDetails, QuestionForm } from './inspections';
 import { questionId } from './questionId';
 import { useAnswerText } from './useAnswerText';
 
-/** One question with its answer and its files, to read only. */
-function Reading({ field, inspection }: { field: Field; inspection: InspectionDetails }) {
+/** One question with its answer and its files, to read only. What a person wrote stays as it is. */
+function Reading({ field, inspection, read }: { field: Field; inspection: InspectionDetails; read: ReadPart }) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   const write = useAnswerText();
@@ -21,13 +23,17 @@ function Reading({ field, inspection }: { field: Field; inspection: InspectionDe
   const given = answers.find(({ fieldId }) => fieldId === field.id);
   const pieces = inspection.evidence.filter((piece) => piece.fieldId === field.id && piece.removedAt === null);
   const isOwnKind = isOfType(field, 'photo', 'sound', 'file', 'signature');
+  const label = readLabel(field, read);
+  const answerLang = given?.answer && isAnswer(given.answer, 'choice') ? readOptions(field, read)[0]?.lang : undefined;
   return (
-    <VStack id={questionId(field.id)} tabIndex={-1} gap={1} role="group" aria-label={labelOf(field)}>
-      <Text type="label">{labelOf(field)}</Text>
+    <VStack id={questionId(field.id)} tabIndex={-1} gap={1} role="group" aria-label={label.text}>
+      <Text type="label"><span lang={label.lang}>{label.text}</span></Text>
       {given?.answer
         ? (
           <>
-            <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{write(field, given.answer)}</Text>
+            <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+              <span lang={answerLang}>{write(field, given.answer, read)}</span>
+            </Text>
             <Text type="supporting" color="secondary">
               {t('inspections.answered', { name: given.answeredByName ?? '–', time: dateTimeIn(timeZone, given.answeredAt) })}
             </Text>
@@ -51,7 +57,7 @@ function Reading({ field, inspection }: { field: Field; inspection: InspectionDe
 }
 
 /** The answers of an inspection for somebody who does not fill it in, or after it was handed in. */
-export function InspectionReading({ inspection, form }: { inspection: InspectionDetails; form: QuestionForm }) {
+export function InspectionReading({ inspection, form, read }: { inspection: InspectionDetails; form: QuestionForm; read: ReadPart }) {
   const { t } = useTranslation();
   const states = new Map(inspection.fields.map((state) => [state.fieldId, state]));
   return (
@@ -61,8 +67,8 @@ export function InspectionReading({ inspection, form }: { inspection: Inspection
           <Heading level={2}>{t(`procedures.phase.${phase}`)}</Heading>
           {sections.map(({ section, fields }) => (
             <VStack key={section.id} gap={4}>
-              <Heading level={3}>{[section.number, section.code, section.title].filter(Boolean).join(' ')}</Heading>
-              {fields.map((field) => <Reading key={field.id} field={field} inspection={inspection} />)}
+              <Heading level={3}><SectionName section={section} read={read} /></Heading>
+              {fields.map((field) => <Reading key={field.id} field={field} inspection={inspection} read={read} />)}
             </VStack>
           ))}
         </VStack>

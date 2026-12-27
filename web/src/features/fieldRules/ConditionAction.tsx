@@ -10,7 +10,7 @@ import { Done } from '../../shell/Done';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { Upload } from '../files/Upload';
-import { IMAGE_TYPES } from '../files/files';
+import { IMAGE_TYPES, SOUND_TYPES } from '../files/files';
 import { useSendFile } from '../workOrders/fulfilment';
 import type { WorkOrderDetails } from '../workOrders/workOrders';
 import { LiveCamera } from './LiveCamera';
@@ -20,7 +20,6 @@ import { SignatureDialog } from './SignatureDialog';
 import { SoundRecorder } from './SoundRecorder';
 import { NO_LIVE_PICTURE, useRecordCondition, useUploadForProof, withOwnName, type FieldConditionItem } from './conditions';
 
-const SOUND_TYPES = 'audio/mpeg,audio/mp4,audio/ogg,audio/wav';
 
 interface Props { workOrder: WorkOrderDetails; condition: FieldConditionItem }
 

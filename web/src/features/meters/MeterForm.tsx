@@ -19,9 +19,8 @@ import { clockTime } from '../../shell/zonedTime';
 import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, oneOf, type Entry } from '../assets/assets';
 import type { LocationItem } from '../locations/locations';
-import { WorkTypePicker } from '../workCatalog/CatalogPickers';
 import { typeName } from '../workCatalog/workCatalog';
-import { NumberField, TeamPicker, TimeField } from './MeterInputs';
+import { ReadingPlanFields } from './ReadingPlanFields';
 import { METER_KINDS, type MeterDetails, type MeterTerms } from './meters';
 import { useMeterFields } from './useMeterFields';
 
@@ -149,43 +148,15 @@ export function MeterForm({ tree, edited, asset: firstAsset = null, onSave, onRe
             )}
             {edited && <CheckboxInput label={t('meters.inUse')} value={isActive} onChange={setIsActive} />}
           </SettingsGroup>
-          <SettingsGroup title={t('meters.readings')} help={t('meters.readingsHelp')}>
-            <NumberField
-              name="intervalDays"
-              label={t('meters.interval')}
-              units={t('join.days')}
-              field={form.field('intervalDays')}
-              fields={fields}
-              isInteger
-            />
-            <TimeField
-              name="nextReadingAt"
-              label={t('meters.next')}
-              description={t('workOrders.dueHelp', { zone: fields.timeZone })}
-              field={form.field('nextReadingAt')}
-              fields={fields}
-            />
-            <TextInput {...form.field('readingTitle')} label={t('meters.readingTitle')} />
-            <WorkTypePicker
-              value={type}
-              onChange={(next) => {
-                setType(next);
-                form.set('readingWorkTypeId', next?.id ?? '');
-              }}
-              status={form.field('readingWorkTypeId').status}
-            />
-            {site && (
-              <TeamPicker
-                site={site}
-                value={team}
-                onChange={(next) => {
-                  setTeam(next);
-                  form.set('readingTeamId', next?.id ?? '');
-                }}
-                status={form.field('readingTeamId').status}
-              />
-            )}
-          </SettingsGroup>
+          <ReadingPlanFields
+            site={site}
+            form={form}
+            fields={fields}
+            type={type}
+            onType={setType}
+            team={team}
+            onTeam={setTeam}
+          />
           <HStack gap={2}>
             <Button type="submit" variant="primary" label={t('common.save')} isLoading={form.isPending} />
           </HStack>

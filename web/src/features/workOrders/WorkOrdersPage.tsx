@@ -29,6 +29,7 @@ import { SavedFilters } from './SavedFilters';
 import { WeekStrip } from './WeekStrip';
 import { WorkOrderTable } from './WorkOrderTable';
 import { useBulk } from './useBulk';
+import { useStatusName } from './useStatusName';
 import { useWorkFilter, useWorkOrders, type WorkFilter } from './workFilter';
 import { newWorkOrderAddress, SHOWN, WORK_STATUSES } from './workOrders';
 
@@ -39,6 +40,7 @@ const VIEWS = ['list', 'board'] as const;
 /** The filters that a person needs every day. The list and the board share them. */
 function DailyFilters({ address, filter }: Props) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const account = useSignedIn();
   const { data: tree } = useLocationTree();
   const canSeeTeams = isAllowedSomewhere(account, 'ViewTeams');
@@ -61,7 +63,7 @@ function DailyFilters({ address, filter }: Props) {
         label={t('requests.status')}
         value={filter.status}
         placeholder={t('workOrders.anyStatus')}
-        options={WORK_STATUSES.map((value) => ({ value, label: t(`workStatus.${value}`) }))}
+        options={WORK_STATUSES.map((value) => ({ value, label: statusName(value) }))}
         onChange={(value) => address.change('status', value)}
         hasClear
       />
@@ -116,6 +118,9 @@ function WorkList({ address, filter }: Props) {
         searchLabel={t('approvals.search')}
         filters={<DailyFilters address={address} filter={filter} />}
         none={t('workOrders.none')}
+        // Whoever does not plan follows their own requests in the portal, so the empty list leads there.
+        noneActions={filter.shown === 'MyRequests' && isAllowedSomewhere(account, 'CreateRequests')
+          && <Button label={t('nav.requests')} href="/portal/requests" />}
         error={error}
         data={data}
       >

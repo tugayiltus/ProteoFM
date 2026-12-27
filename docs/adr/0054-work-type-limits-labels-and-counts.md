@@ -95,3 +95,9 @@ The schedule, calls, visits, meters, downtimes, planned maintenance, last contro
 A booking of hidden work is busy time without a name. It outlasts a new limit, like the assignment, but nobody arrives at
 work of a type that they may not see any more. A visit that already runs can be finished by its technician.
 `WorkTypeFieldTests` walks through the schedule, the calls and the visits; the others have a test beside their own.
+
+Measurements, held batches, results and their links follow it as well. An alarm belongs to its measurement, so it stays visible
+without the name of its hidden work. A held batch stays visible to whoever sees its inspection, also without that name, and
+nobody confirms the isolation through work that they may not see any more. A link that somebody made for a person outside keeps
+working when the limit of its author changes, because the limit belongs to the author and not to the result. It ends when it
+expires or is withdrawn.

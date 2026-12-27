@@ -47,6 +47,8 @@ public sealed class LookupKey
 
     public static LookupKey GuestCodeHash(byte[] hash) => new("app.guest_code_hash", Convert.ToHexString(hash));
 
+    public static LookupKey ResultCodeHash(byte[] hash) => new("app.result_code_hash", Convert.ToHexString(hash));
+
     public static LookupKey GuestKeyHash(byte[] hash) => new("app.guest_key_hash", Convert.ToHexString(hash));
 
     public static LookupKey RegistrationAddress(string normalizedEmail) =>
@@ -136,10 +138,11 @@ public sealed class TenantSession(ProteoDbContext context, TenantContext current
     {
         var tenantId = scope.TenantId.ToString();
         var userId = scope.UserId?.ToString() ?? string.Empty;
+        var vendorId = scope.VendorId?.ToString() ?? string.Empty;
 
-        // The third argument keeps both values inside this transaction, so a pooled connection forgets them.
+        // The third argument keeps the values inside this transaction, so a pooled connection forgets them.
         await context.Database.ExecuteSqlAsync(
-            $"SELECT set_config('app.tenant_id', {tenantId}, true), set_config('app.user_id', {userId}, true)",
+            $"SELECT set_config('app.tenant_id', {tenantId}, true), set_config('app.user_id', {userId}, true), set_config('app.vendor_id', {vendorId}, true)",
             cancellationToken);
         current.Current = scope;
     }

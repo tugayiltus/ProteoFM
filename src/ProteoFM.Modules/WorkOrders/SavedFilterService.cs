@@ -45,7 +45,7 @@ public sealed class SavedFilterService(
         {
             if (await Of(active).CountAsync(token) >= MostFilters)
             {
-                throw new RejectedException(RejectionKind.Conflict, "saved_filter.too_many");
+                throw new RejectedException(RejectionKind.Conflict, "saved_filter.limit_reached");
             }
 
             var row = new SavedFilter

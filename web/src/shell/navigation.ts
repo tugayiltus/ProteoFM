@@ -1,17 +1,23 @@
 import {
   AdjustmentsHorizontalIcon,
+  ArchiveBoxIcon,
   ArrowPathIcon,
   ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
+  BanknotesIcon,
   Bars3Icon,
   BeakerIcon,
   BellAlertIcon,
   BellIcon,
+  BoltIcon,
   BookOpenIcon,
+  BriefcaseIcon,
   BuildingOffice2Icon,
+  BuildingStorefrontIcon,
   CalendarDaysIcon,
   CalendarIcon,
   ChartBarIcon,
+  ChatBubbleLeftRightIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
   CheckCircleIcon,
@@ -31,11 +37,13 @@ import {
   IdentificationIcon,
   InboxStackIcon,
   KeyIcon,
+  LanguageIcon,
   LinkIcon,
   ListBulletIcon,
   LockClosedIcon,
   MapIcon,
   MapPinIcon,
+  PauseCircleIcon,
   PresentationChartBarIcon,
   PresentationChartLineIcon,
   QrCodeIcon,
@@ -44,6 +52,7 @@ import {
   ScaleIcon,
   ShieldCheckIcon,
   ShieldExclamationIcon,
+  ShoppingCartIcon,
   SparklesIcon,
   TableCellsIcon,
   TagIcon,
@@ -57,15 +66,21 @@ import { isTrialOffered, type Entitlement } from '../api/entitlement';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import { REPORT_ADDRESS } from '../features/cleaning/report';
 import { CHECKS_ADDRESS } from '../features/controls/controls';
+import { COSTS_ADDRESS } from '../features/costs/costs';
 import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
+import { canUseMessages, MESSAGES_ADDRESS } from '../features/messages/messages';
+import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
+import { canSeeRequests, ORDERS_ADDRESS, PURCHASING_ADDRESS } from '../features/purchasing/purchasing';
+import { HOLDS_ADDRESS } from '../features/quality/holds';
 import { HANDOVERS_ADDRESS } from '../features/security/handovers';
 import { INCIDENTS_ADDRESS } from '../features/security/incidents';
 import { PATROLS_ADDRESS } from '../features/security/patrols';
 import { INCIDENT_REPORT_ADDRESS, PATROL_REPORT_ADDRESS } from '../features/security/reports';
 import { VISITORS_ADDRESS } from '../features/security/visitors';
+import { VENDORS_ADDRESS } from '../features/vendors/vendors';
 import type en from '../i18n/locales/en.json';
 
 export interface NavigationItem { href: string; text: keyof typeof en.nav; icon: typeof HomeIcon }
@@ -100,10 +115,15 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: CHECKS_ADDRESS, text: 'checks', icon: ScaleIcon });
   }
 
+  if (canUseMessages(account)) {
+    groups[0]?.items.push({ href: MESSAGES_ADDRESS, text: 'messages', icon: ChatBubbleLeftRightIcon });
+  }
+
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
     groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
+    groups[0]?.items.push({ href: HOLDS_ADDRESS, text: 'qualityHolds', icon: PauseCircleIcon });
     groups[0]?.items.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });
     groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
     groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
@@ -121,6 +141,27 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ManageWorkOrders')) {
     groups[0]?.items.push({ href: '/field-service', text: 'fieldService', icon: TruckIcon });
+    groups[0]?.items.push({ href: '/workforce', text: 'workforce', icon: UsersIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewStock')) {
+    groups[0]?.items.push({ href: PARTS_ADDRESS, text: 'parts', icon: ArchiveBoxIcon });
+    groups[0]?.items.push({ href: WAREHOUSES_ADDRESS, text: 'warehouses', icon: BuildingStorefrontIcon });
+  }
+
+  if (canSeeRequests(account)) {
+    groups[0]?.items.push({ href: PURCHASING_ADDRESS, text: 'purchasing', icon: ShoppingCartIcon });
+  } else if (isAllowedSomewhere(account, 'ReceiveStock')) {
+    // Whoever only receives has no requests, but the orders that were sent.
+    groups[0]?.items.push({ href: ORDERS_ADDRESS, text: 'purchasing', icon: ShoppingCartIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewStockCosts')) {
+    groups[0]?.items.push({ href: COSTS_ADDRESS, text: 'costs', icon: BanknotesIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewVendors')) {
+    groups[0]?.items.push({ href: VENDORS_ADDRESS, text: 'vendors', icon: BriefcaseIcon });
   }
 
   if (canReadProcedures(account)) {
@@ -153,12 +194,12 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
     groups[0]?.items.push({ href: '/work-schedule', text: 'workSchedule', icon: CalendarIcon });
-    groups[0]?.items.push({ href: '/workforce', text: 'workforce', icon: UsersIcon });
     groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
+    groups[0]?.items.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
@@ -219,7 +260,9 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   }
 
   if (isAllowed(account, 'ManageOrgSettings')) {
+    administration.push({ href: '/admin/workflows', text: 'workflows', icon: BoltIcon });
     administration.push({ href: '/admin/finding-rule', text: 'findingRule', icon: ExclamationTriangleIcon });
+    administration.push({ href: '/settings/translations', text: 'translations', icon: LanguageIcon });
     administration.push({ href: '/admin/organization', text: 'organization', icon: Cog6ToothIcon });
     administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });
   }

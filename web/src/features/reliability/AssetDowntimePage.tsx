@@ -24,6 +24,7 @@ import { Waiting } from '../assets/Waiting';
 import { assetAddress, useAsset, type AssetDetails } from '../assets/assets';
 import { PeriodFilter } from '../reports/PeriodFilter';
 import { periodOf } from '../reports/period';
+import { useStatusName } from '../workOrders/useStatusName';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { ConditionChart } from './ConditionChart';
 import { DowntimeDialog } from './DowntimeDialog';
@@ -43,6 +44,7 @@ type Open = { what: 'record' } | { what: 'end' | 'correct' | 'details'; item: Do
 function Downtimes({ asset }: { asset: AssetDetails }) {
   const { timeZone } = asset;
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { dateTimeIn } = useDates();
   const account = useSignedIn();
   const address = useAddressFilter();
@@ -103,7 +105,7 @@ function Downtimes({ asset }: { asset: AssetDetails }) {
               renderCell: ({ values: { work } }) => (work ? (
                 <VStack gap={0}>
                   <Link href={workOrderAddress(work.id)}>{`${work.number} ${work.title}`}</Link>
-                  <Text type="supporting" color="secondary">{t(`workStatus.${work.status}`)}</Text>
+                  <Text type="supporting" color="secondary">{statusName(work.status)}</Text>
                 </VStack>
               ) : '–'),
             },

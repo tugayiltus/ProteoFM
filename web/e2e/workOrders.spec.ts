@@ -182,6 +182,6 @@ test('on a screen of 320 px a filter is kept under a name with the keyboard only
   await page.keyboard.press('Enter');
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(`/work-orders?priority=High&saved=${id}`);
-  await expect(page.getByRole('combobox', { name: /^Saved filter/ })).toContainText('Urgent');
+  await expect(page.getByRole('button', { name: /^Saved filter/ })).toContainText('Urgent');
   expect(api.sent(`POST ${filters}`)).toEqual([{ name: 'Urgent', filter: { priority: 'High' } }]);
 });

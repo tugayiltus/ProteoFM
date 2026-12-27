@@ -4,7 +4,9 @@ import { expect, test } from 'vitest';
 import { FakeApi } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, WHOLE_ORGANIZATION } from '../../../test/people';
-import { CHECKS, evaluate, FORM, LEAKS, PRESSURE, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
+import { CAUSE, CHECKS, evaluate, FORM, LEAKS, PRESSURE, PROCEDURES, procedureServer, PUMP_ROUND, versionIdOf } from '../../../test/procedures';
+import { FAILED_STEP, READ } from '../../../test/translations';
+import type { TranslationItem } from '../translations/translations';
 
 const ONE = `${PROCEDURES}/${PUMP_ROUND.id}`;
 const PAGE = `/procedures/${PUMP_ROUND.id}/preview`;
@@ -54,8 +56,41 @@ test('a published version is evaluated as that version, and nothing but the prev
   await openApp(`${PAGE}?version=1`, server);
   expect(await screen.findByRole('heading', { name: 'Phone preview of First pump round' })).toBeInTheDocument();
   expect(await screen.findByRole('radio', { name: 'Yes' })).toBeInTheDocument();
+  await waitFor(() => expect(server.sent(READ)).toHaveLength(1));
   const writes = server.calls.map(({ route }) => route).filter((route) => !route.startsWith('GET'));
-  expect(new Set(writes)).toEqual(new Set([`POST ${ONE}/versions/1/preview`]));
+  // The other one only reads the translation of this version.
+  expect(new Set(writes)).toEqual(new Set([READ, `POST ${ONE}/versions/1/preview`]));
+});
+
+test('a published version is shown in its approved translation, and what is tried stays through its arrival', async () => {
+  const part = (partId: string, original: Record<string, string>, texts: Record<string, string>): TranslationItem => ({
+    ...FAILED_STEP, id: versionIdOf(1), partId, language: 'de', state: 'Reviewed', code: null, original, texts,
+  });
+  let arrive: (items: TranslationItem[]) => void = () => undefined;
+  const server = library(READER).on({ [READ]: () => new Promise((resolve) => { arrive = resolve; }) });
+  const { user } = await openApp(`${PAGE}?version=1`, server);
+  await user.click(await screen.findByRole('radio', { name: 'Yes' }));
+  const cause = await screen.findByRole('textbox', { name: /Where does it leak/ });
+  await user.type(cause, 'At the seal');
+  await waitFor(() => expect(server.sent(READ)).toEqual([{ items: [{ kind: 'Instruction', id: versionIdOf(1) }], language: 'en' }]));
+  arrive([
+    part(versionIdOf(1), { title: 'First pump round', description: '' }, { title: 'Erste Pumpenrunde', description: '' }),
+    part(LEAKS, { label: 'Does the pump leak?', instructions: 'Look below the seal.' }, { label: 'Leckt die Pumpe?', instructions: 'Unter der Dichtung nachsehen.' }),
+    part(CAUSE, { label: 'Where does it leak?' }, { label: 'Wo leckt sie?' }),
+  ]);
+  expect(await screen.findByRole('textbox', { name: /Wo leckt sie/ })).toBe(cause);
+  expect(cause).toHaveValue('At the seal');
+  expect(screen.getByText('Unter der Dichtung nachsehen.')).toHaveAttribute('lang', 'de');
+  expect(screen.getByText('Erste Pumpenrunde')).toHaveAttribute('lang', 'de');
+  await user.click(screen.getByRole('button', { name: 'Show the original' }));
+  expect(screen.getByRole('textbox', { name: /Where does it leak/ })).toHaveValue('At the seal');
+});
+
+test('a draft stays as it is written and asks for no translation', async () => {
+  const server = library();
+  await openApp(PAGE, server);
+  expect(await screen.findByRole('radio', { name: 'Yes' })).toBeInTheDocument();
+  expect(server.sent(READ)).toEqual([]);
 });
 
 test('a person who may not see drafts gets the newest version', async () => {

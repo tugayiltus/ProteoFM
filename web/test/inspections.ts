@@ -18,6 +18,8 @@ export const INSPECTIONS = `/orgs/${NORTH.id}/inspections`;
 export const POSITION = id('c1');
 export const PICTURES = id('c2');
 export const SIGNED = id('c3');
+/** The published version that every inspection here asks. */
+export const FORM_VERSION = id('f1');
 export const EVIDENCE_IDS = [id('e1'), id('e2'), id('e3'), id('e4')];
 const NOW = '2027-01-04T09:30:00Z';
 const PICTURE_TYPES = ['image/jpeg', 'image/png'];
@@ -109,7 +111,7 @@ export function inspectionServer({ item = OPEN, answers = [], pieces = [], defin
     [`GET ${one}`]: details,
     [`GET /orgs/${NORTH.id}/findings`]: () => ({ items: [], total: 0 }),
     [`GET /orgs/${NORTH.id}/compliance-documents`]: () => ({ items: [], total: 0 }),
-    [`GET ${one}/procedure`]: { number: 2, title: 'Pump round', description: '', publishedAt: '2026-12-01T08:00:00Z', definition, files: [] },
+    [`GET ${one}/procedure`]: { versionId: FORM_VERSION, number: 2, title: 'Pump round', description: '', publishedAt: '2026-12-01T08:00:00Z', definition, files: [] },
     [`POST ${one}/start`]: (body) => guarded(body, () => {
       state.item = { ...state.item, startedAt: NOW };
       state.more = { ...state.more, canStart: false, canAnswer: true };

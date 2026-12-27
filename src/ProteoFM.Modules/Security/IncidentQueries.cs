@@ -35,11 +35,11 @@ internal static class IncidentQueries
             """, cancellationToken);
 
     /// <summary>The scope of a permission, or the refusal that every page of the security desk gives without it.</summary>
-    public static AccessScope Require(this IReadOnlyCollection<Grant> grants, Permission permission) =>
+    public static AccessScope Require(this IReadOnlyCollection<AccessGrant> grants, Permission permission) =>
         AccessRules.ScopeOf(grants, permission) ?? throw SecurityRefusals.Forbidden();
 
     /// <summary>Whoever opens the incidents of a facility and plans its work supervises its guards.</summary>
-    public static bool Supervises(this IReadOnlyCollection<Grant> grants, Guid facilityId) =>
+    public static bool Supervises(this IReadOnlyCollection<AccessGrant> grants, Guid facilityId) =>
         AccessRules.IsAllowed(grants, Permission.HandleIncidents, facilityId)
         && AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId);
 }

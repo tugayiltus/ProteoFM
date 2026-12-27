@@ -7,7 +7,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isPassing } from '../../api/queries';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { SectionName } from '../procedures/SectionName';
 import { stepsOf } from '../procedures/answers';
+import { InstructionNotices } from '../translations/InstructionNotices';
+import { useInstruction } from '../translations/useInstruction';
 import { HandIn } from './HandIn';
 import { InspectionQuestion } from './InspectionQuestion';
 import type { InspectionDetails, QuestionForm } from './inspections';
@@ -31,6 +34,8 @@ export function InspectionForm({ inspection, form, answers: { queue, drafts, for
   const [isChecked, setIsChecked] = useState(false);
   const [pending, onPending] = usePending();
   const changes = useEvidenceChanges(inspection.id);
+  const instruction = useInstruction(form);
+  const { read } = instruction;
   const states = new Map(inspection.fields.map((state) => [state.fieldId, state]));
   const waiting = Object.values(drafts);
   const stopped = waiting.filter(({ state }) => state === 'failed' || state === 'conflict').length;
@@ -48,12 +53,13 @@ export function InspectionForm({ inspection, form, answers: { queue, drafts, for
           endContent={canRetry ? <Button label={t('inspections.save.allAgain')} onClick={() => queue.retryAll()} /> : undefined}
         />
       )}
+      <InstructionNotices instruction={instruction} />
       {stepsOf(form.definition.sections, states).map(({ phase, sections }) => (
         <VStack key={phase} gap={5} role="group" aria-label={t(`procedures.phase.${phase}`)}>
           <Heading level={2}>{t(`procedures.phase.${phase}`)}</Heading>
           {sections.map(({ section, fields }) => (
             <VStack key={section.id} gap={5}>
-              <Heading level={3}>{[section.number, section.code, section.title].filter(Boolean).join(' ')}</Heading>
+              <Heading level={3}><SectionName section={section} read={read} /></Heading>
               {fields.map((field) => {
                 const state = states.get(field.id);
                 return state && (
@@ -69,6 +75,7 @@ export function InspectionForm({ inspection, form, answers: { queue, drafts, for
                     isSaved={isSaved}
                     changes={changes}
                     onPending={onPending}
+                    read={read}
                   />
                 );
               })}
@@ -77,7 +84,7 @@ export function InspectionForm({ inspection, form, answers: { queue, drafts, for
         </VStack>
       ))}
       {!isSaved && stopped === 0 && <Text type="supporting" color="secondary">{t('inspections.save.waiting')}</Text>}
-      <HandIn inspection={inspection} form={form} isSaved={waiting.length === 0 && pending.size === 0} onCheck={() => setIsChecked(true)} isChecked={isChecked} />
+      <HandIn inspection={inspection} form={form} isSaved={waiting.length === 0 && pending.size === 0} onCheck={() => setIsChecked(true)} isChecked={isChecked} read={read} />
     </VStack>
   );
 }

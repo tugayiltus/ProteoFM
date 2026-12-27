@@ -1,15 +1,15 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { VStack } from '@astryxdesign/core/Stack';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
 import { isPassing } from '../../api/queries';
+import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import { EditDialog } from '../../shell/EditDialog';
 import { useForm } from '../../shell/useForm';
-import { clockTime, isClockTime, latestClearTime, onlyInstantOf } from '../../shell/zonedTime';
+import { clockTime, latestClearTime, onlyInstantOf } from '../../shell/zonedTime';
 import { useOrgId } from '../assets/assets';
 import { isSettled, useSendWork, useUnconfirmedTime } from './fulfilment';
 import { useRefreshWorkOrders, type WorkOrderDetails } from './workOrders';
@@ -109,12 +109,12 @@ export function TimeDialog({ workOrder: { id, title, timeZone }, onClose }: { wo
           {ENDS.map((name) => {
             const { value, htmlName: _name, onChange, isRequired, ...status } = form.field(name);
             return (
-              <DateTimeInput
+              <DateAndTimeInput
                 key={name}
                 label={t(`fieldWork.${name}`)}
                 description={t('workOrders.dueHelp', { zone: timeZone })}
-                value={isClockTime(value) ? value : undefined}
-                onChange={(next) => onChange(next ?? '')}
+                value={value}
+                onChange={onChange}
                 onEntryErrorChange={(error) => {
                   wrongEntries.current[name] = error !== null;
                 }}

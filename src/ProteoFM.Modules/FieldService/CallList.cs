@@ -41,7 +41,7 @@ public sealed class CallList(
     }
 
     internal async Task<IQueryable<WorkOrder>> QueryAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, CallFilter filter, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, CallFilter filter, CancellationToken cancellationToken)
     {
         var scope = AccessRules.ScopeOf(grants, Permission.ManageWorkOrders)
             ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");

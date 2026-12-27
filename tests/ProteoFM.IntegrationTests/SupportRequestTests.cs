@@ -11,7 +11,7 @@ namespace ProteoFM.IntegrationTests;
 /// notifications go out for every organization.
 /// </summary>
 [Collection(nameof(RunsAlone))]
-public sealed class SupportRequestTests(DatabaseFixture database) : ScheduleTestBase(database)
+public sealed class SupportRequestTests(DatabaseFixture database) : PlanningTestBase(database)
 {
     private const int Worked = 5;
     private const string Attempted = "The seal was changed twice.";
@@ -113,6 +113,58 @@ public sealed class SupportRequestTests(DatabaseFixture database) : ScheduleTest
         Assert.Equal(NotFound, (await Technician.PostAsync(
             $"work-orders/{work}/start", new { version = await WorkVersionAsync(work) })).Refusal);
         await ActAsync(next.Client, work, "start");
+    }
+
+    /// <summary>Nobody gets work by a handover that would stand in the list of affected work at once.</summary>
+    [Theory]
+    [InlineData("schedule.no_zone")]
+    [InlineData("schedule.no_work_type")]
+    [InlineData("schedule.no_skill")]
+    [InlineData("schedule.absent")]
+    public async Task AHandoverKeepsTheConditionsOfTheWork(string reason)
+    {
+        var next = await SignInAsync("next", Role.Technician);
+        var able = await SignInAsync("able", Role.Technician);
+        var work = await AddPlacedWorkAsync(dueAt: At(Tomorrow, Noon), assignee: Member);
+        await ActAsync(Technician, work, "start");
+        var asked = await AskAsync(work, "Handover");
+        switch (reason)
+        {
+            case "schedule.no_zone":
+                await AddZoneAsync("Site", null, Member, able.Member);
+                break;
+            case "schedule.no_work_type":
+                await SetProfileAsync(next.Member, [], await TypeOfAsync("calibration"));
+                break;
+            case "schedule.no_skill":
+                await QualifyAsync(able.Member, await AddQualifiedSkillAsync());
+                break;
+            default:
+                await ApproveAsync(await AskForLeaveAsync(next.Client, Tomorrow, Tomorrow));
+                break;
+        }
+
+        var refused = await ApproveAsync(work, asked.Id, next.Member);
+
+        Assert.Equal(Refused(reason), refused.Refusal);
+        await StaysWithThePersonAsync(work);
+        Assert.Equal(HttpStatusCode.OK, (await ApproveAsync(work, asked.Id, able.Member)).Status);
+        Assert.Equal(able.Member, AssigneeOf(await ReadWorkAsync(work)));
+        Assert.Empty(await ReadAffectedAsync());
+    }
+
+    [Fact]
+    public async Task AHandoverGoesToNobodyWhoseLimitHidesTheWork()
+    {
+        var next = await SignInAsync("next", Role.Technician);
+        var work = await BeginAsync();
+        var asked = await AskAsync(work, "Handover");
+        await LimitToAsync(next.Member, "calibration");
+
+        var refused = await ApproveAsync(work, asked.Id, next.Member);
+
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), refused.Refusal);
+        await StaysWithThePersonAsync(work);
     }
 
     /// <summary>One planner names one person, another one somebody else, at the same moment.</summary>
@@ -290,6 +342,14 @@ public sealed class SupportRequestTests(DatabaseFixture database) : ScheduleTest
         await Planner.PostAsync(
             $"{Of(work)}/{id}/approve",
             new { version = version ?? await WorkVersionAsync(work), assigneeId = next, note });
+
+    /// <summary>A refused approval leaves the request, the person and the running time as they were.</summary>
+    private async Task StaysWithThePersonAsync(Guid work)
+    {
+        Assert.Equal("Waiting", TextOf(await ReadOnlyAsync(work), "state"));
+        Assert.Equal(Member, AssigneeOf(await ReadWorkAsync(work)));
+        Assert.Equal(1, await CountAsync("org.time_entries", "ended_at IS NULL"));
+    }
 
     private Task<Answer> RefuseAsync(Guid work, Guid id) =>
         Planner.PostAsync($"{Of(work)}/{id}/refuse", new { note = "Nobody else is free." });

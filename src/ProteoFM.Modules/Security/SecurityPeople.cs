@@ -7,8 +7,6 @@ namespace ProteoFM.Modules.Security;
 /// <summary>The members of a facility who can take over a shift or receive a visitor.</summary>
 public sealed class SecurityPeople(ProteoDbContext context, OrganizationAccess access)
 {
-    private static readonly List<Role> Handlers = AccessRules.RolesWith(Permission.HandleIncidents);
-
     public Task<IReadOnlyList<SecurityPerson>> ListAsync(
         ActiveSession active, Guid facilityId, CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync<IReadOnlyList<SecurityPerson>>(active, async (grants, token) =>
@@ -39,9 +37,11 @@ public sealed class SecurityPeople(ProteoDbContext context, OrganizationAccess a
         context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(
             grant => grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId)));
 
-    private IQueryable<Guid> HandlersOf(Guid facilityId) =>
-        context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(
-                grant => grant.MembershipId == member.Id && Handlers.Contains(grant.Role)
-                    && (grant.FacilityId == null || grant.FacilityId == facilityId)))
+    private IQueryable<Guid> HandlersOf(Guid facilityId)
+    {
+        var handlers = context.HoldersOf(Permission.HandleIncidents);
+        return context.Memberships.Where(member => member.IsActive && handlers.Any(
+                grant => grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId)))
             .Select(member => member.UserId);
+    }
 }

@@ -209,7 +209,7 @@ public sealed class IncidentService(
 
     private Task<IncidentDetails> ChangeAsync(
         ActiveSession active, Guid id, WriteKey? key, string location,
-        Func<SecurityIncident, List<Grant>, DateTimeOffset, CancellationToken, Task> change,
+        Func<SecurityIncident, List<AccessGrant>, DateTimeOffset, CancellationToken, Task> change,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -226,7 +226,7 @@ public sealed class IncidentService(
         }, cancellationToken);
     }
 
-    private async Task<SecurityIncident> HoldAsync(List<Grant> grants, Guid id, CancellationToken cancellationToken)
+    private async Task<SecurityIncident> HoldAsync(List<AccessGrant> grants, Guid id, CancellationToken cancellationToken)
     {
         var allowed = grants.Require(Permission.HandleIncidents).FacilityIds;
         await context.LockIncidentAsync(id, cancellationToken);

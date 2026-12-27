@@ -25,7 +25,7 @@ export interface BookingDialogProps {
 
 /** Gives work a person and a time, or moves it to others. A drop and the keyboard end in the same dialog. */
 export function BookingDialog({ subject, site, timeZone, target, onPlace, onDone, onClose }: BookingDialogProps & {
-  subject: { item: PoolItem } | { booking: OpenBooking };
+  subject: { item: Pick<PoolItem, 'estimateMinutes'> & Pick<OpenBooking, 'work'> } | { booking: Pick<OpenBooking, 'id' | 'version' | 'startsAt' | 'endsAt' | 'work'> };
 }) {
   const { t } = useTranslation();
   const formId = useId();

@@ -14,6 +14,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { UnreadEntries, useUnreadEntries } from '../../shell/unreadEntries';
 import { ConflictDialog } from './ConflictDialog';
 import { FieldPanel } from './FieldPanel';
 import { SectionList, SectionPanel } from './SectionPanel';
@@ -66,6 +67,7 @@ function DraftEditor({ service, draft }: { service: ServiceItem; draft: ServiceD
   const { t } = useTranslation();
   const navigate = useNavigate();
   const editor = useDraftEditor(service.id, draft);
+  const { hasUnread, report } = useUnreadEntries();
   const { definition, saved, change, isUnsaved } = editor;
   const [place, setPlace] = useState<Place>({ sectionId: null, fieldId: null, add: null, visit: 0 });
   // Counts the questions, so that publishing can be asked for again after a refusal. Zero means that nobody asks.
@@ -86,10 +88,10 @@ function DraftEditor({ service, draft }: { service: ServiceItem; draft: ServiceD
       actions={(
         <>
           <Button
-            label={t('common.save')} variant="primary" isDisabled={!isUnsaved || !service.isActive} isLoading={editor.isSaving}
+            label={t('common.save')} variant="primary" isDisabled={!isUnsaved || hasUnread || !service.isActive} isLoading={editor.isSaving}
             onClick={editor.save}
           />
-          <Button label={t('requestCatalog.step.publish.action')} isDisabled={!isReady || !service.isActive} onClick={() => setPublishing((last) => last + 1)} />
+          <Button label={t('requestCatalog.step.publish.action')} isDisabled={!isReady || hasUnread || !service.isActive} onClick={() => setPublishing((last) => last + 1)} />
           <Link href={serviceAddress(service.id)}>{t('requestCatalog.toService')}</Link>
         </>
       )}
@@ -123,54 +125,56 @@ function DraftEditor({ service, draft }: { service: ServiceItem; draft: ServiceD
       <Text type="supporting" color="secondary">{t(isUnsaved ? 'requestCatalog.saveFirst' : 'requestCatalog.editorHelp')}</Text>
       {isReady && <Link href={previewAddress(service.id)}>{t('requestCatalog.previewDraft')}</Link>}
       <FaultList definition={definition} faults={faults} isUnsaved={isUnsaved} onChoose={go} />
-      <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
-        <VStack gap={6}>
-          <SectionList
-            definition={definition}
-            chosen={section?.id ?? null}
-            faults={faults}
-            addVisit={visitOf('section')}
-            onChange={change}
-            onChoose={(id) => go(id, null)}
-          />
-          {section && (
-            <SectionPanel
-              key={section.id}
-              section={section}
+      <UnreadEntries value={report}>
+        <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
+          <VStack gap={6}>
+            <SectionList
               definition={definition}
-              chosen={field?.id ?? null}
+              chosen={section?.id ?? null}
               faults={faults}
-              visit={place.fieldId ? 0 : visitOf(null)}
-              addVisit={visitOf('field')}
-              onChange={(next) => change(changeSection(definition, next))}
-              onChoose={(id) => go(section.id, id)}
+              addVisit={visitOf('section')}
+              onChange={change}
+              onChoose={(id) => go(id, null)}
+            />
+            {section && (
+              <SectionPanel
+                key={section.id}
+                section={section}
+                definition={definition}
+                chosen={field?.id ?? null}
+                faults={faults}
+                visit={place.fieldId ? 0 : visitOf(null)}
+                addVisit={visitOf('field')}
+                onChange={(next) => change(changeSection(definition, next))}
+                onChoose={(id) => go(section.id, id)}
+                onRemove={() => {
+                  const before = sections[sections.indexOf(section) - 1];
+                  change({ ...definition, sections: sections.filter(({ id }) => id !== section.id) });
+                  go(before?.id ?? null, null, before ? null : 'section');
+                }}
+              />
+            )}
+          </VStack>
+          {section && field && (
+            <FieldPanel
+              key={field.id}
+              field={field}
+              sectionId={section.id}
+              definition={definition}
+              faults={faults.filter(({ fieldId }) => fieldId === field.id)}
+              visit={place.visit}
+              onChange={(next) => change(changeField(definition, next, section.id))}
+              onMove={(sectionId) => change(changeField(definition, field, sectionId))}
               onRemove={() => {
-                const before = sections[sections.indexOf(section) - 1];
-                change({ ...definition, sections: sections.filter(({ id }) => id !== section.id) });
-                go(before?.id ?? null, null, before ? null : 'section');
+                const before = section.fields[section.fields.indexOf(field) - 1];
+                change(changeSection(definition, { ...section, fields: section.fields.filter(({ id }) => id !== field.id) }));
+                go(section.id, before?.id ?? null, before ? null : 'field');
               }}
             />
           )}
-        </VStack>
-        {section && field && (
-          <FieldPanel
-            key={field.id}
-            field={field}
-            sectionId={section.id}
-            definition={definition}
-            faults={faults.filter(({ fieldId }) => fieldId === field.id)}
-            visit={place.visit}
-            onChange={(next) => change(changeField(definition, next, section.id))}
-            onMove={(sectionId) => change(changeField(definition, field, sectionId))}
-            onRemove={() => {
-              const before = section.fields[section.fields.indexOf(field) - 1];
-              change(changeSection(definition, { ...section, fields: section.fields.filter(({ id }) => id !== field.id) }));
-              go(section.id, before?.id ?? null, before ? null : 'field');
-            }}
-          />
-        )}
-        {section && !field && <EmptyState title={t(section.fields.length > 0 ? 'requestCatalog.chooseField' : 'requestCatalog.noFields')} />}
-      </Grid>
+          {section && !field && <EmptyState title={t(section.fields.length > 0 ? 'requestCatalog.chooseField' : 'requestCatalog.noFields')} />}
+        </Grid>
+      </UnreadEntries>
     </Page>
   );
 }

@@ -8,6 +8,7 @@ import { chosenFile, PHOTO } from '../../../test/files';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { listOf } from '../../../test/queries';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CLOSURE_CODES } from '../../../test/workCatalog';
 import { BY_HAND, JOB, MEASURED, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
 import type { WorkOrderDetails } from '../workOrders/workOrders';
@@ -393,6 +394,17 @@ test('a time that the clock shows twice is neither offered nor sent', async () =
   expect(server.sent(ADD_TIME)).toEqual([]);
 });
 
+test('time by hand is not sent while its end cannot be read', async () => {
+  const server = field(JOB);
+  const { user } = await openApp(PAGE, server);
+  const dialog = await openDialog(user, 'Add time');
+  await enterTimes(user, dialog, '8:15 AM', '8:45 AM');
+  await enterNoTime(user, dialog.getByRole('textbox', { name: /^End time/ }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectUnreadRefused();
+  expect(server.sent(ADD_TIME)).toEqual([]);
+});
+
 test('a photo that was not confirmed stays chosen and is sent again with the same key', async () => {
   const upload = `POST ${ONE}/files`;
   const server = field(JOB, { [upload]: lost });
@@ -624,8 +636,9 @@ test.each([
 });
 
 test.each([
-  ['a technician', ['ViewWorkOrders'], []],
-  ['a technician who may scan and ask', ['ViewWorkOrders', 'CreateRequests'], ['Scan', 'Report a problem in words or a photo']],
+  ['a technician', ['ViewWorkOrders'], ['Messages']],
+  ['a technician who may scan and ask', ['ViewWorkOrders', 'CreateRequests'], ['Scan', 'Report a problem in words or a photo', 'Messages']],
+  ['a planner', ['ViewWorkOrders', 'ManageWorkOrders'], ['Messages', 'Work schedule']],
 ] as const)('the quick menu shows %s only what the menu has', async (_who, permissions, entries) => {
   await openApp('/field/my-jobs', field(JOB, {
     'GET /me': account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) }), [LIST]: () => items([]),
