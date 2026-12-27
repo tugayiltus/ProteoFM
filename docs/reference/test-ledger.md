@@ -711,6 +711,16 @@ answer of the vendor.
 | A vendor accepts, ships and follows a partial delivery, and reads only what was sent to it | `PurchasePortalTests.AVendorFollowsItsOrder`, `PurchasePortalTests.AVendorSeesNothingOfTheInside`, `PurchasePortalTests.AVendorReadsOnlyWhatWasSentToIt`, `portalOrders.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
 | The page of a vendor shows what was really bought, by currency, and no zero when nothing was bought | `PurchaseReceiptTests.TheSpendingCountsWhatStayed`, `vendors.test.tsx` | Written, not run yet |
 | The role of the purchaser can be given and tried in the preview of a service | `members.test.tsx`, `requestCatalog.test.tsx` | Written, not run yet |
+| S4-T: two filters, one returned, and two hours cost 1,100 | `CostTests.TwoFiltersOneReturnedAndTwoHoursAreElevenHundred` | Written, not run yet |
+| S4-T: a new rate does not change the past | `CostTests.ANewRateNeverChangesCountedTime` | Written, not run yet |
+| S4-T: nothing moves before both sites accepted | `AssetTransferTests.NothingMovesBeforeBothSitesAccepted`, `AssetTransferTests.TwoDifferentPeopleAcceptEachAtTheirOwnSite` | Written, not run yet |
+| S4-E: cost before the move stays at the old site | `AssetTransferTests.CostBeforeTheMoveStaysAtTheOldSite` | Written, not run yet |
+| S4-E: a person chooses on a clash of the serial number | `AssetTransferTests.APersonChoosesOnAClashOfTheSerialNumber` | Written, not run yet |
+| S4-E: a calculated value writes no accounting entry | `AssetValueTests.TheCalculationWritesNothing` | Written, not run yet |
+| S4: planned stands against actual | `BudgetTests.PlannedStandsAgainstActualInItsOwnCurrency` | Written, not run yet |
+| S4: labour is hidden from whoever may not read its rate | `CostAccessTests.ACostReaderFindsNoLabourInAnyForm`, `CostAccessTests.OneLineThatIsLeftOutMarksTheSum`, `CostAccessTests.ARateOfTheOwnSiteShowsTheLabour` | Written, not run yet |
+| S4: a sum tells nothing of hidden work | `CostAccessTests.NoSumTellsOfHiddenWork` | Written, not run yet |
+| S4: the vendor of an event needs its own right | `AssetLifeTests.TheVendorNeedsTheRightToSeeVendors`, `AssetLifeTests.AHiddenVendorIsRefusedLikeAnUnknownOne` | Written, not run yet |
 
 ## Planned cards
 
@@ -743,7 +753,7 @@ answer of the vendor.
 | S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Written |
 | S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Written |
 | S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Written, not run yet |
-| S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Planned |
+| S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Server written |
 | WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Planned |
 | D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
 | S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Planned |

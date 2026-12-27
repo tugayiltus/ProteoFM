@@ -135,6 +135,18 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `purchase.request_taken` | 409 | Another order already has one of these requests, or it was cancelled. | A request belongs to one order at most. |
 | `purchase.vendor_code_repeated` | 409 | The offer names the same product code twice. | A product code of the vendor stands once in an offer. |
 | `purchase.wrong_status` | 409 | The purchase is in another state by now. Load it again. | The step does not fit the state of the order, the request or the offer. |
+| `asset.place_inactive` | 409 | The site or the place of this asset is out of use. Choose another place first. | An asset comes back into use or moves to a place that is inactive. |
+| `asset_transfer.already_accepted` | 409 | This site has already accepted the move. | A site accepts the same move twice. |
+| `asset_transfer.closed` | 409 | This move has already ended. Load it again. | A step is taken on a move that is complete, refused or cancelled. |
+| `asset_transfer.has_parts` | 409 | This asset has parts. Move them or take them off first. | An asset with parts below it does not move, because they would stay at the old site. |
+| `asset_transfer.open` | 409 | A move of this asset is already waiting. | An asset has one open move at a time. |
+| `asset_transfer.second_person` | 409 | Somebody else has to accept for the other site. | The same person accepts a move for both sites. |
+| `asset_transfer.serial_clash` | 409 | Another asset of the new site has this serial number. Choose what happens with it. | The new site accepts without a choice: keep the number, replace it or clear it. |
+| `asset_transfer.still_running` | 409 | Something still runs for this asset at the old site. End it first. | A maintenance plan, a meter, a downtime or a checkpoint of an inspection is still active. |
+| `budget.overlaps` | 409 | This department already has a budget for part of this time. | Budgets of one site, department and currency do not share a day. |
+| `cost.already_counted` | 409 | The cost of this job of a vendor is already counted. | A job of a vendor is paid once. Take the first line back to correct it. |
+| `cost.already_reversed` | 409 | This cost was already taken back. | A line is taken back once. |
+| `cost.not_reversible` | 409 | Only a cost that somebody entered can be taken back here. | Time and parts are corrected where they were recorded. A line that takes back another one stays. |
 | `registration.invalid` | 400 | This link is not valid any more. Ask for a new email. | The answer is the same for an unknown, used or expired code. |
 | `report.export_too_large` | 422 | This report has more than 10,000 records. Choose a shorter period or more filters, then try again. | A file is never cut. |
 | `request.invalid` | 400 | The request is not valid. | The request cannot be read. |
