@@ -648,6 +648,8 @@ The tests are written and have not run yet.
 | Requirement | Tests | State |
 | --- | --- | --- |
 | M10-T: a narrower right narrows list, search, counters, files, PDF and export together | `WorkTypeGrantTests.ALimitNarrowsEverythingTogether` | Written, not run yet |
+| M10-T: the schedule, calls, their export, visits and the day show hidden work only as busy time, and nobody takes, plans or begins it | `WorkTypeFieldTests` | Written, not run yet |
+| M10-T: meters, downtimes, planned maintenance, last controls and cleaning rounds follow the limit | `MeterAccessTests.WorkOutsideTheLimitOfAPersonIsNoWorkOfTheMeterForThem`, `DowntimeTests.ADowntimeDoesNotNameWorkOutsideTheLimit`, `ReliabilityTests.ThePlannedMaintenanceLeavesOutTypesOutsideTheLimit`, `LastControlTests.TheControlFollowsTheLimitOfItsWork`, `LastControlTests.NobodyOutsideTheLimitGetsAControl`, `CleaningFollowUpTests.AFollowUpOutsideTheLimitOfTheReaderIsHidden` | Written, not run yet |
 | M10-T: a move on the board uses the present transitions, also with the keyboard only | `board.test.tsx`, `workOrders.spec.ts` | Written, not run yet |
 | M10-E: work in two groups does not raise the total | `WorkOverviewTests.WorkInTwoGroupsCountsOnce` | Written, not run yet |
 | M10-E: priority and delay are not told by colour alone | `board.test.tsx` | Written, not run yet |

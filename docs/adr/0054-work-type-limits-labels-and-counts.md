@@ -90,3 +90,8 @@ Approvers and notices follow the limit. A request has the type `service_request`
 see that type are asked to approve it, and routing rules refuse others. A notice for planners goes first to those who may see
 the work, then to the managers and then to anybody else who may see it, so that hidden work is neither forgotten nor
 hinted at. The responsible person of a finding always hears of it.
+
+The schedule, calls, visits, meters, downtimes, planned maintenance, last controls and cleaning rounds follow the limit too.
+A booking of hidden work is busy time without a name. It outlasts a new limit, like the assignment, but nobody arrives at
+work of a type that they may not see any more. A visit that already runs can be finished by its technician.
+`WorkTypeFieldTests` walks through the schedule, the calls and the visits; the others have a test beside their own.
