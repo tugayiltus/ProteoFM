@@ -7,6 +7,7 @@ const EVERY_RIGHT = {
   ManageMembers: true, ManageOrgSettings: true, ViewMembers: true, AssignRoles: true, ViewTeams: true, ManageTeams: true, ManageCategories: true,
   ImportData: true, ViewLocations: true, ManageLocations: true, ViewAssets: true, ManageAssets: true, ManageLabels: true, ViewAssetNames: true,
   CreateRequests: true, ViewWorkOrders: true, ManageWorkOrders: true, ManageSla: true, ViewReports: true, ManagePersonalData: true,
+  HandleIncidents: true, ManageVisitors: true,
 } as const satisfies Record<Permission, true>;
 
 /** The server lets these people read what stands in the menu only for those who change it. The page shows them no button. */

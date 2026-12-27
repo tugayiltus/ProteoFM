@@ -11,7 +11,7 @@ export type Role = components['schemas']['Role'];
 export type SiteRole = Exclude<Role, 'OrgAdmin'>;
 
 /** The roles that are given for single sites. */
-export const SITE_ROLES = ['FacilityAdmin', 'Planner', 'Technician', 'Requester'] as const satisfies readonly SiteRole[];
+export const SITE_ROLES = ['FacilityAdmin', 'Planner', 'Technician', 'SecurityGuard', 'Requester'] as const satisfies readonly SiteRole[];
 export const ROLES: readonly Role[] = ['OrgAdmin', ...SITE_ROLES];
 
 export interface MemberFilter { search: string; role: Role | null; site: string | null; state: StateFilter; page: number }

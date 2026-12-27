@@ -22,6 +22,7 @@ import { roundAddress as cleaningRoundAddress } from '../cleaning/rounds';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { InspectionFindings } from '../findings/InspectionFindings';
 import { allFields, labelOf } from '../procedures/definition';
+import { patrolAddress } from '../security/patrols';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { CancelInspectionDialog } from './CancelInspectionDialog';
 import { InspectionForm } from './InspectionForm';
@@ -33,6 +34,15 @@ import {
 } from './inspections';
 import { roundAddress } from './rounds';
 import { useAnswerQueue } from './useAnswerQueue';
+
+/** Where the round of an inspection is shown. Cleaning and patrols have pages of their own. */
+function addressOfRound({ isCleaningRound, isPatrolRound }: InspectionDetails['item'], roundId: string) {
+  if (isPatrolRound) {
+    return patrolAddress(roundId);
+  }
+
+  return isCleaningRound ? cleaningRoundAddress(roundId) : roundAddress(roundId);
+}
 
 /** What is inspected, by whom and when. */
 function Facts({ inspection: { item, handedInByName, cancelledAt, cancelReason } }: { inspection: InspectionDetails }) {
@@ -136,7 +146,7 @@ function Inspection({ id }: { id: string }) {
         <>
           {data?.canCancel && <Button label={t('inspections.cancel')} onClick={() => setIsCancelling(true)} />}
           {data?.item.roundId && (
-            <Link href={(data.item.isCleaningRound ? cleaningRoundAddress : roundAddress)(data.item.roundId)}>{t('inspectionRounds.back')}</Link>
+            <Link href={addressOfRound(data.item, data.item.roundId)}>{t('inspectionRounds.back')}</Link>
           )}
           <Link href={INSPECTIONS_ADDRESS}>{t('inspections.all')}</Link>
         </>
