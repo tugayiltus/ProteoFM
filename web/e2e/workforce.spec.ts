@@ -32,13 +32,13 @@ test('work is moved to another person with the keyboard only on a narrow screen'
   await expect(dialog.getByText('After: 105 of 480 min')).toBeVisible();
   await expectUsable(page);
 
-  await dialog.getByRole('combobox', { name: /^Person/ }).focus();
+  await dialog.getByRole('button', { name: /^Person/ }).focus();
   await page.keyboard.press('Enter');
   await page.keyboard.type('Ece');
   await expect(page.getByRole('option')).toHaveText([/Ece Arslan/]);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(dialog.getByRole('combobox', { name: /^Person/ })).toHaveText(/Ece Arslan/);
+  await expect(dialog.getByRole('button', { name: /^Person/ })).toHaveText(/Ece Arslan/);
   await press(page, dialog.getByRole('button', { name: 'Move' }));
   await expect(dialog).toBeHidden();
   expect(api.sent(MOVE)).toMatchObject([{ version: PUMP_BOOKING.version, membershipId: ECE.id, minutes: 45 }]);
@@ -58,7 +58,7 @@ test('work that the mouse drops on a taken time goes back with its reason', asyn
   await expect(can.getByRole('link', { name: PUMP_CHECK.title })).toBeVisible();
   await card.dragTo(ece.getByText('60 of 480 min booked'));
   const dialog = page.getByRole('dialog', { name: 'Move' });
-  await expect(dialog.getByRole('combobox', { name: /^Person/ })).toHaveText(/Ece Arslan/);
+  await expect(dialog.getByRole('button', { name: /^Person/ })).toHaveText(/Ece Arslan/);
   await dialog.getByRole('button', { name: 'Move' }).click();
   await expect(dialog.getByRole('alert').getByText('The person already has other work at this time.')).toBeVisible();
   expect(api.sent(MOVE)).toMatchObject([{ membershipId: ECE.id }]);

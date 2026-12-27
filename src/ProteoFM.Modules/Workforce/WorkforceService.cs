@@ -36,9 +36,8 @@ public sealed class WorkforceService(
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
             RequireScope(scope, facilityId);
-            var rows = Named(assignments.TechniciansOf(facilityId), search);
-            var found = await rows.OrderByText(row => row.Name, active.Language).ThenBy(row => row.Id)
-                .Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            var rows = Named(assignments.TechniciansOf(facilityId), search, active.Language);
+            var found = await rows.Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<WorkforcePerson>(await DescribeAsync(found, token), await rows.CountAsync(token));
         }, cancellationToken);
     }
@@ -141,8 +140,8 @@ public sealed class WorkforceService(
         }, cancellationToken);
     }
 
-    /// <summary>The people with their names, limited to those whose name holds the text.</summary>
-    internal IQueryable<NamedReference> Named(IQueryable<Membership> members, string? search)
+    /// <summary>The people by name, limited to those whose name holds the text.</summary>
+    internal IQueryable<NamedReference> Named(IQueryable<Membership> members, string? search, string language)
     {
         var rows = members.Join(
             context.MemberProfiles, member => member.UserId, profile => profile.UserId,
@@ -154,7 +153,9 @@ public sealed class WorkforceService(
                 row.DisplayName.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
         }
 
-        return rows.Select(row => new NamedReference(row.Id, row.DisplayName));
+        // The order stands before the record is made, because the database cannot order by a part of a record.
+        return rows.OrderByText(row => row.DisplayName, language).ThenBy(row => row.Id)
+            .Select(row => new NamedReference(row.Id, row.DisplayName));
     }
 
     internal static void RequireScope(AccessScope scope, Guid facilityId)
@@ -183,8 +184,8 @@ public sealed class WorkforceService(
 
             idempotency.Complete(key, await change(token));
             await context.SaveOrRejectAsync("version.conflict", token);
-            var person = await Named(context.Memberships.Where(member => member.Id == membershipId), null)
-                .SingleAsync(token);
+            var person = await Named(
+                context.Memberships.Where(member => member.Id == membershipId), null, active.Language).SingleAsync(token);
             return (await DescribeAsync([person], token))[0];
         }, cancellationToken);
 
