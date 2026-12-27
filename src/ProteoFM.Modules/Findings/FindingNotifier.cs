@@ -3,6 +3,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Findings;
 
@@ -57,23 +58,32 @@ public sealed class FindingNotifier(ProteoDbContext context, Notifier notifier)
                 EscalationRecipient.Assignee => ResponsibleOfAsync(row, cancellationToken),
                 EscalationRecipient.Planner => PlannersOfAsync(row, cancellationToken),
                 EscalationRecipient.FacilityAdmin =>
-                    notifier.HoldersOfAsync(row.FacilityId, [Role.FacilityAdmin], cancellationToken),
+                    HoldersOfAsync(row, Role.FacilityAdmin, cancellationToken),
                 EscalationRecipient.OrgAdmin =>
-                    notifier.HoldersOfAsync(row.FacilityId, [Role.OrgAdmin], cancellationToken),
+                    HoldersOfAsync(row, Role.OrgAdmin, cancellationToken),
                 _ => throw new InvalidOperationException("The recipient of the escalation is unknown."),
             }));
         }
 
-        return users;
+        // When a limit hides the finding from all of them, whoever is responsible still knows it.
+        return users.Count > 0 ? users : await ResponsibleOfAsync(row, cancellationToken);
     }
 
-    /// <summary>A finding is hidden together with the work that it comes from, so the type of that work decides.</summary>
     private async Task<List<Guid>> PlannersOfAsync(Finding row, CancellationToken cancellationToken) =>
-        await notifier.PlannersOfAsync(
-            row.FacilityId,
-            await context.WorkOrders.Where(work => work.Id == row.WorkOrderId).Select(work => (Guid?)work.WorkTypeId)
-                .SingleOrDefaultAsync(cancellationToken),
-            cancellationToken);
+        await notifier.PlannersOfAsync(row.FacilityId, await KindOfAsync(row, cancellationToken), cancellationToken);
+
+    /// <summary>Whoever has the role and may see the finding. Without one, its planners.</summary>
+    private async Task<List<Guid>> HoldersOfAsync(Finding row, Role role, CancellationToken cancellationToken)
+    {
+        var kind = await KindOfAsync(row, cancellationToken);
+        var users = await notifier.HoldersOfAsync(row.FacilityId, [role], kind, cancellationToken);
+        return users.Count > 0 ? users : await notifier.PlannersOfAsync(row.FacilityId, kind, cancellationToken);
+    }
+
+    /// <summary>A finding is hidden together with the work that it comes from, so the kind of that work decides.</summary>
+    private Task<WorkKind> KindOfAsync(Finding row, CancellationToken cancellationToken) =>
+        context.WorkOrders.Where(work => work.Id == row.WorkOrderId)
+            .Select(work => new WorkKind(work.WorkTypeId, work.CategoryId)).SingleOrDefaultAsync(cancellationToken);
 
     private Task<List<Guid>> ResponsibleOfAsync(Finding row, CancellationToken cancellationToken) =>
         context.Memberships.Where(member => member.Id == row.ResponsibleId)

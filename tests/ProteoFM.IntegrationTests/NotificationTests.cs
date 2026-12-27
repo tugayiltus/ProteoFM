@@ -407,6 +407,43 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
         Assert.Empty(await ListAsync(planner));
     }
 
+    /// <summary>The only planner is in none of the teams of the category, so the notice goes on to somebody who is.</summary>
+    [Theory]
+    [InlineData(Role.FacilityAdmin)]
+    [InlineData(Role.Technician)]
+    public async Task APlannerOutsideTheTeamsDoesNotKeepTheNoticeFromThem(Role role)
+    {
+        var planner = await SignInAsync("planner", Role.Planner);
+        var inside = await SignInAsync("inside", role);
+        await CreateSensitiveWorkAsync(inside.Member, remindAt: Api.Clock.GetUtcNow());
+
+        await RemindAsync();
+        await DeliverAsync();
+
+        Assert.Equal(["Reminder"], (await ListAsync(inside)).Select(row => TextOf(row, "kind")));
+        Assert.Empty(await ListAsync(planner));
+        Assert.Empty(await ListAsync(tech));
+    }
+
+    /// <summary>The level names the administrator of the site. That one may not see the work, so its planner hears of it.</summary>
+    [Fact]
+    public async Task AnEscalationToSomebodyOutsideTheTeamsGoesToThePlannerInside()
+    {
+        var planner = await SignInAsync("planner", Role.Planner);
+        var inside = await SignInAsync("inside", Role.Planner);
+        var manager = await SignInAsync("manager", Role.FacilityAdmin);
+        await PromiseAsync((25, ["FacilityAdmin"]));
+        await CreateSensitiveWorkAsync(inside.Member);
+
+        Api.Clock.Advance(TimeSpan.FromMinutes(61));
+        await RunDueAsync();
+        await DeliverAsync();
+
+        Assert.Single(await EscalatedAsync(inside));
+        Assert.Empty(await EscalatedAsync(planner));
+        Assert.Empty(await EscalatedAsync(manager));
+    }
+
     [Fact]
     public async Task ReminderOfOpenWorkGoesToThePlannerAndFinishedWorkHasNone()
     {
@@ -605,6 +642,26 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
             description = "Water below the pump.",
             remindAt,
         });
+    }
+
+    /// <summary>Open work of a team with one person. The category is closed to everybody else.</summary>
+    private async Task CreateSensitiveWorkAsync(Guid handler, DateTimeOffset? remindAt = null)
+    {
+        var category = (await Admin.PostAsync("request-categories", new { name = "Private", priority = "High" })).Id;
+        var team = await CreateTeamAsync(handler);
+        var created = await Admin.PostAsync("work-orders", new
+        {
+            facilityId = Organization.FacilityId,
+            workTypeId = WorkType,
+            categoryId = category,
+            priority = "Medium",
+            title = "The safe stands open",
+            description = "In the back office.",
+            remindAt,
+            assignment = new { teamId = team },
+        });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(category, team)).Status);
     }
 
     private async Task<int> RemindAsync()

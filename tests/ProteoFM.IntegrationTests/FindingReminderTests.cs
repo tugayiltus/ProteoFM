@@ -84,12 +84,43 @@ public sealed class FindingReminderTests(DatabaseFixture database, MailFixture m
         // The responsible person still hears of it, because the correction is theirs.
         Assert.Equal(["FindingAssigned", "FindingDue", "FindingOverdue"], await KindsAsync(outsider));
         Assert.Contains("FindingOverdue", await KindsAsync(handler));
+
+        // The level names somebody who may not see the finding. The planner inside the teams hears of it instead.
+        Assert.Contains("FindingEscalated", await KindsAsync(handler));
         Assert.DoesNotContain("FindingOverdue", await KindsAsync(Planner));
         Assert.DoesNotContain("FindingEscalated", await KindsAsync(superior));
         Assert.DoesNotContain(
             Title, (await Admin.ReadAsync("notifications")).GetRawText(), StringComparison.Ordinal);
         await mail.WaitAsync(Planner.Email, 0);
         await mail.WaitAsync(superior.Email, 0);
+    }
+
+    /// <summary>Nobody who plans may see the finding any more, so the responsible person hears of each level.</summary>
+    [Fact]
+    public async Task TheResponsiblePersonHearsOfItWhenNoPlannerMaySeeIt()
+    {
+        var handler = await SignInAsync("handler", Role.Planner);
+        var superior = await SignInAsync("superior", Role.FacilityAdmin);
+        await EscalateAtAsync(200, "FacilityAdmin");
+        var id = await WriteAtWorkAsync(handler.Client, await SensitiveWorkAsync(handler), "The safe stands open.");
+        Done(await TryAssignFindingAsync(handler.Client, id, Technician.Member));
+        await SetTeamAsync(
+            (Guid)(await Organization.ExecuteAsync(
+                "SELECT team_id FROM org.team_members WHERE membership_id = $1", handler.Member))!, Technician.Member);
+
+        await PassAsync(TimeSpan.FromDays(7));
+        for (var sweep = 0; sweep < 3; sweep++)
+        {
+            await SweepAsync();
+        }
+
+        await DeliverAsync();
+        Assert.Contains("FindingEscalated", await KindsAsync(Technician));
+        foreach (var person in new[] { handler, superior, Planner })
+        {
+            Assert.DoesNotContain("FindingOverdue", await KindsAsync(person));
+            Assert.DoesNotContain("FindingEscalated", await KindsAsync(person));
+        }
     }
 
     [Fact]
