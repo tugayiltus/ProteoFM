@@ -6,6 +6,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Purchasing;
+using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Costs;
@@ -45,7 +46,8 @@ public sealed class CostService(
         {
             var rows = costs.Find(grants, active.UserId, filter);
             return new Page<CostItem>(
-                await costs.ReadAsync(rows, page.Offset, page.Size, token), await rows.CountAsync(token));
+                await costs.ReadAsync(rows, grants, page.Offset, page.Size, token),
+                await costs.Listed(rows, grants).CountAsync(token));
         }, cancellationToken);
     }
 
@@ -115,7 +117,7 @@ public sealed class CostService(
                 throw FieldChecks.NotSupported("departmentId");
             }
 
-            await CheckVendorAsync(cost, token);
+            await CheckVendorAsync(cost, grants, token);
             var line = new CostEntry
             {
                 Id = Guid.CreateVersion7(),
@@ -196,9 +198,11 @@ public sealed class CostService(
             row => row.Id == id && row.FacilityId == cost.FacilityId && row.SampleSetId == null, cancellationToken)
         ?? throw FieldChecks.NotSupported("workOrderId");
 
-    private async Task CheckVendorAsync(NewCost cost, CancellationToken cancellationToken)
+    private async Task CheckVendorAsync(
+        NewCost cost, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
     {
-        if (cost.VendorId is { } vendorId && !await context.Vendors.AnyAsync(row => row.Id == vendorId, cancellationToken))
+        if (cost.VendorId is { } vendorId
+            && !await context.SeesVendorAsync(grants, vendorId, cost.FacilityId, cancellationToken))
         {
             throw FieldChecks.NotSupported("vendorId");
         }
@@ -235,7 +239,9 @@ public sealed class CostService(
             context.Add(line);
             idempotency.Complete(key, $"{collection}/{line.Id}");
             await context.SaveOrRejectAsync("version.conflict", token);
-            return (await costs.ReadAsync(context.CostEntries.Where(row => row.Id == line.Id), 0, 1, token))[0];
+            return (await costs.ReadAsync(
+                context.CostEntries.Where(row => row.Id == line.Id), await context.ReadGrantsAsync(active.UserId, token), 0, 1,
+                token))[0];
         }, cancellationToken);
 }
 

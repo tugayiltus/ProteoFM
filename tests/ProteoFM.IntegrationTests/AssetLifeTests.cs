@@ -114,6 +114,50 @@ public sealed class AssetLifeTests(DatabaseFixture database) : CostTestBase(data
         Assert.Equal(Forbidden, (await AddEventAsync(Machine, "Purchase", null, Technician)).Refusal);
     }
 
+    /// <summary>Who the vendor is and what was agreed stays with those who see vendors. That there was an event does not.</summary>
+    [Fact]
+    public async Task TheVendorNeedsTheRightToSeeVendors()
+    {
+        var vendorId = await AddVendorAsync("Alpha");
+        foreach (var kind in new[] { "Contract", "Warranty", "Insurance", "Renewal", "Purchase" })
+        {
+            await SucceedAsync(
+                AddEventAsync(Machine, kind, new { vendorId, reference = $"REF {kind}", note = $"NOTE {kind}" }),
+                HttpStatusCode.Created);
+        }
+
+        var seen = await Technician.ReadAsync($"assets/{Machine}/events");
+
+        Assert.Equal(5, ItemsOf(seen).Count);
+        Assert.All(ItemsOf(seen), row =>
+        {
+            Assert.Equal(JsonValueKind.Null, row.GetProperty("vendorId").ValueKind);
+            Assert.Equal(JsonValueKind.Null, row.GetProperty("vendorName").ValueKind);
+            var isPurchase = TextOf(row, "kind") == "Purchase";
+            Assert.Equal(isPurchase ? "REF Purchase" : null, row.GetProperty("reference").GetString());
+            Assert.Equal(isPurchase ? "NOTE Purchase" : null, row.GetProperty("note").GetString());
+        });
+        Assert.All(await EventsAsync(Machine), row => Assert.Equal("Alpha", TextOf(row, "vendorName")));
+    }
+
+    /// <summary>A vendor of another site is refused with the same answer as one that does not exist.</summary>
+    [Fact]
+    public async Task AHiddenVendorIsRefusedLikeAnUnknownOne()
+    {
+        var other = await Admin.AddFacilityAsync("NORTH");
+        var hidden = await AddVendorAsync("Beta", new { facilityIds = new[] { other } });
+        var head = (await SignInAtAsync("head", Organization.FacilityId, Role.FacilityAdmin)).Client;
+
+        var refused = await AddEventAsync(Machine, "Contract", new { vendorId = hidden }, head);
+        var unknown = await AddEventAsync(Machine, "Contract", new { vendorId = Guid.NewGuid() }, head);
+
+        Assert.Equal(["vendorId"], refused.Fields);
+        Assert.Equal(
+            (unknown.Status, unknown.Body.GetProperty("errors").ToString()),
+            (refused.Status, refused.Body.GetProperty("errors").ToString()));
+        Assert.Empty(await EventsAsync(Machine));
+    }
+
     [Fact]
     public async Task AnotherSiteDoesNotSeeTheHistory()
     {

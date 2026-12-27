@@ -22,13 +22,14 @@ public sealed class CostExportService(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var rows = costs.Find(grants, active.UserId, filter);
-            if (await rows.Take(ReportExportService.LargestExport + 1).CountAsync(token) > ReportExportService.LargestExport)
+            if (await costs.Listed(rows, grants).Take(ReportExportService.LargestExport + 1).CountAsync(token)
+                > ReportExportService.LargestExport)
             {
                 throw new RejectedException(RejectionKind.Mismatch, "report.export_too_large");
             }
 
             var sites = await context.Facilities.ToDictionaryAsync(row => row.Id, row => row.Name, token);
-            var lines = await costs.ReadAsync(rows, 0, ReportExportService.LargestExport, token);
+            var lines = await costs.ReadAsync(rows, grants, 0, ReportExportService.LargestExport, token);
             var sheet = new XlsxSheet(
                 texts.Costs.Sheet, texts.Costs.Columns,
                 lines.ConvertAll(row => (IReadOnlyList<object?>)

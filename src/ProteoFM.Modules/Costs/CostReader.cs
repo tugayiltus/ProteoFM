@@ -15,13 +15,19 @@ public sealed record CostFilter(
 
 /// <param name="CostOn">The day in the time zone of the site.</param>
 /// <param name="Amount">Below zero for a return and for a line that takes another back.</param>
-/// <param name="UnitPrice">The price of one hour or of one unit of the part.</param>
+/// <param name="Minutes">Only for a person who may read the rate of the line.</param>
+/// <param name="UnitPrice">The price of one hour or of one unit of the part. The hour only for whoever may read the rate.</param>
+/// <param name="VendorId">Only with the right to see vendors at the site.</param>
 /// <param name="ReversesId">The line that this one takes back.</param>
+/// <param name="IsTotal">
+/// True: all labour of the work whose rates the person may not read, as one amount. The day is the last one of it.
+/// </param>
 public sealed record CostItem(
     Guid Id, Guid FacilityId, Guid? AssetId, string? AssetName, Guid? WorkOrderId, string? WorkOrderNumber,
     Guid? DepartmentId, string? DepartmentName, CostKind Kind, DateOnly CostOn, decimal Amount, string Currency,
     int? Minutes, decimal? Quantity, decimal? UnitPrice, Guid? PartId, string? PartName, Guid? VendorId, string? VendorName,
-    Guid? VendorJobId, string? Description, Guid? ReversesId, bool IsReversed, DateTimeOffset CreatedAt);
+    Guid? VendorJobId, string? Description, Guid? ReversesId, bool IsReversed, bool IsTotal,
+    DateTimeOffset CreatedAt);
 
 /// <summary>The cost in one currency. Amounts in different currencies are never added up.</summary>
 public sealed record CostTotal(
@@ -65,10 +71,27 @@ public sealed class CostReader(ProteoDbContext context, WorkOrderReader workOrde
             && (from == null || row.CostOn >= from) && (to == null || row.CostOn <= to));
     }
 
-    internal async Task<List<CostItem>> ReadAsync(
-        IQueryable<CostEntry> rows, int offset, int size, CancellationToken cancellationToken)
+    /// <summary>
+    /// The lines as the person may see them one by one. Labour whose rate they may not read leaves one line for each work and
+    /// currency, because minutes with an amount, or one line for each entry, would tell what a colleague earns.
+    /// </summary>
+    internal IQueryable<CostEntry> Listed(IQueryable<CostEntry> rows, IReadOnlyCollection<Grant> grants)
     {
-        var found = await rows.OrderByDescending(row => row.CostOn).ThenByDescending(row => row.CreatedAt)
+        var closed = WithClosedRate(rows, grants);
+        return rows.Where(row => !closed.Any(line => line.Id == row.Id)
+            || row.Id == closed.Where(line => line.FacilityId == row.FacilityId && line.WorkOrderId == row.WorkOrderId
+                    && line.Currency == row.Currency)
+                .OrderByDescending(line => line.CostOn).ThenByDescending(line => line.CreatedAt)
+                .ThenByDescending(line => line.Id).Select(line => line.Id).First());
+    }
+
+    internal async Task<List<CostItem>> ReadAsync(
+        IQueryable<CostEntry> rows, IReadOnlyCollection<Grant> grants, int offset, int size,
+        CancellationToken cancellationToken)
+    {
+        var closed = WithClosedRate(rows, grants);
+        var vendors = AccessRules.ScopeOf(grants, Permission.ViewVendors);
+        var found = await Listed(rows, grants).OrderByDescending(row => row.CostOn).ThenByDescending(row => row.CreatedAt)
             .ThenByDescending(row => row.Id).Skip(offset).Take(size)
             .Select(row => new
             {
@@ -82,13 +105,32 @@ public sealed class CostReader(ProteoDbContext context, WorkOrderReader workOrde
                 Vendor = context.Vendors.Where(vendor => vendor.Id == row.VendorId).Select(vendor => vendor.Name)
                     .FirstOrDefault(),
                 IsReversed = context.CostEntries.Any(other => other.ReversesId == row.Id),
+                IsTotal = closed.Any(line => line.Id == row.Id),
+                Total = closed.Where(line => line.FacilityId == row.FacilityId && line.WorkOrderId == row.WorkOrderId
+                    && line.Currency == row.Currency).Sum(line => line.Amount),
             }).AsNoTracking().ToListAsync(cancellationToken);
-        return found.ConvertAll(row => new CostItem(
-            row.Line.Id, row.Line.FacilityId, row.Line.AssetId, row.Asset, row.Line.WorkOrderId,
-            row.Work is { } work ? string.Create(CultureInfo.InvariantCulture, $"{work.Year}-{work.Sequence:D5}") : null,
-            row.Line.DepartmentId, row.Department, row.Line.Kind, row.Line.CostOn, row.Line.Amount, row.Line.Currency,
-            row.Line.Minutes, row.Line.Quantity, row.Line.UnitPrice, row.Line.PartId, row.Part, row.Line.VendorId, row.Vendor,
-            row.Line.VendorJobId, row.Line.Description, row.Line.ReversesId, row.IsReversed, row.Line.CreatedAt));
+        return found.ConvertAll(row =>
+        {
+            var seesVendor = vendors?.Includes(row.Line.FacilityId) == true;
+            return new CostItem(
+                row.Line.Id, row.Line.FacilityId, row.Line.AssetId, row.Asset, row.Line.WorkOrderId,
+                row.Work is { } work ? string.Create(CultureInfo.InvariantCulture, $"{work.Year}-{work.Sequence:D5}") : null,
+                row.Line.DepartmentId, row.Department, row.Line.Kind, row.Line.CostOn,
+                row.IsTotal ? row.Total : row.Line.Amount, row.Line.Currency, row.IsTotal ? null : row.Line.Minutes,
+                row.Line.Quantity, row.IsTotal ? null : row.Line.UnitPrice, row.Line.PartId, row.Part,
+                seesVendor ? row.Line.VendorId : null, seesVendor ? row.Vendor : null, seesVendor ? row.Line.VendorJobId : null,
+                row.Line.Description, row.Line.ReversesId, row.IsReversed, row.IsTotal, row.Line.CreatedAt);
+        });
+    }
+
+    /// <summary>Labour at a rate that the person may not read. A rate of a site needs the right there, any other everywhere.</summary>
+    private IQueryable<CostEntry> WithClosedRate(IQueryable<CostEntry> rows, IReadOnlyCollection<Grant> grants)
+    {
+        var scope = AccessRules.ScopeOf(grants, Permission.ManageCosts);
+        var everywhere = scope?.IsWholeOrganization == true;
+        var sites = (scope?.FacilityIds ?? []).ToArray();
+        return rows.Where(row => row.Kind == CostKind.Labour && !everywhere && !context.CostRates.Any(
+            rate => rate.Id == row.RateId && rate.FacilityId != null && sites.Contains(rate.FacilityId.Value)));
     }
 
     internal static async Task<List<CostTotal>> SumAsync(IQueryable<CostEntry> rows, CancellationToken cancellationToken)

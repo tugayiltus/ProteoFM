@@ -5,6 +5,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Purchasing;
+using ProteoFM.Modules.Vendors;
 
 namespace ProteoFM.Modules.Assets;
 
@@ -14,6 +15,7 @@ namespace ProteoFM.Modules.Assets;
 /// </summary>
 /// <param name="EndsOn">The last day of a contract, a warranty, an insurance or a renewal.</param>
 /// <param name="Amount">Needs the right to see costs at the site. It is a note for the history and no line of cost.</param>
+/// <param name="VendorId">A vendor that the person may see at the site. A hidden one is refused like an unknown one.</param>
 /// <param name="Version">The version of the asset.</param>
 public sealed record NewAssetEvent(
     [property: JsonRequired] AssetEventKind Kind, [property: JsonRequired] DateOnly OccurredOn,
@@ -22,6 +24,10 @@ public sealed record NewAssetEvent(
 
 /// <param name="FacilityId">The site at that time.</param>
 /// <param name="Amount">Null also when the person may not see costs at that site.</param>
+/// <param name="VendorId">Null also when the person may not see vendors at that site.</param>
+/// <param name="VendorName">Null also when the person may not see vendors at that site.</param>
+/// <param name="Reference">Of an agreement with somebody outside: only with the right to see vendors at that site.</param>
+/// <param name="Note">Of an agreement with somebody outside: only with the right to see vendors at that site.</param>
 public sealed record AssetEventItem(
     Guid Id, AssetEventKind Kind, DateOnly OccurredOn, DateOnly? EndsOn, Guid FacilityId, string FacilityName,
     decimal? Amount, string? Currency, Guid? VendorId, string? VendorName, string? Reference, string? Note, Guid? TransferId,
@@ -78,7 +84,7 @@ public sealed class AssetLifeService(
                 throw FieldChecks.NotSupported("amount");
             }
 
-            if (step.VendorId is { } vendorId && !await context.Vendors.AnyAsync(row => row.Id == vendorId, token))
+            if (step.VendorId is { } vendorId && !await context.SeesVendorAsync(grants, vendorId, asset.FacilityId, token))
             {
                 throw FieldChecks.NotSupported("vendorId");
             }
@@ -170,8 +176,7 @@ public sealed class AssetLifeService(
             errors["occurredOn"] = ["not_supported"];
         }
 
-        var lasts = step.Kind is AssetEventKind.Contract or AssetEventKind.Warranty or AssetEventKind.Insurance
-            or AssetEventKind.Renewal;
+        var lasts = IsAgreement(step.Kind);
         if (step.EndsOn is { } endsOn && (!lasts || endsOn < step.OccurredOn || endsOn > LastDay))
         {
             errors["endsOn"] = ["not_supported"];
@@ -215,6 +220,7 @@ public sealed class AssetLifeService(
         CancellationToken cancellationToken)
     {
         var costs = AccessRules.ScopeOf(grants, Permission.ViewStockCosts);
+        var vendors = AccessRules.ScopeOf(grants, Permission.ViewVendors);
         var found = await rows.OrderByDescending(row => row.OccurredOn).ThenByDescending(row => row.RecordedAt)
             .ThenByDescending(row => row.Id).Skip(offset).Take(size)
             .Select(row => new
@@ -229,12 +235,18 @@ public sealed class AssetLifeService(
         return found.ConvertAll(row =>
         {
             var seesCost = costs?.Includes(row.Step.FacilityId) == true;
+            var seesVendor = vendors?.Includes(row.Step.FacilityId) == true;
+            var seesTerms = seesVendor || !IsAgreement(row.Step.Kind);
             return new AssetEventItem(
                 row.Step.Id, row.Step.Kind, row.Step.OccurredOn, row.Step.EndsOn, row.Step.FacilityId, row.Site,
-                seesCost ? row.Step.Amount : null, seesCost ? row.Step.Currency : null, row.Step.VendorId, row.Vendor,
-                row.Step.Reference, row.Step.Note, row.Step.TransferId, row.Person, row.Step.RecordedAt);
+                seesCost ? row.Step.Amount : null, seesCost ? row.Step.Currency : null, seesVendor ? row.Step.VendorId : null,
+                seesVendor ? row.Vendor : null, seesTerms ? row.Step.Reference : null, seesTerms ? row.Step.Note : null, row.Step.TransferId, row.Person, row.Step.RecordedAt);
         });
     }
+
+    /// <summary>An agreement with somebody outside. It has an end, and its terms are for those who see vendors.</summary>
+    private static bool IsAgreement(AssetEventKind kind) =>
+        kind is AssetEventKind.Contract or AssetEventKind.Warranty or AssetEventKind.Insurance or AssetEventKind.Renewal;
 
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }
