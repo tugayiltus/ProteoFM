@@ -59,6 +59,21 @@ erDiagram
   identity_memberships ||--o{ org_bookings : ""
   org_shifts ||--o{ org_bookings : ""
   org_work_orders ||--o{ org_bookings : ""
+  org_cleaning_rounds ||--o{ org_cleaning_checks : ""
+  platform_tenants ||--o{ org_cleaning_checks : ""
+  org_inspection_round_checkpoints ||--o{ org_cleaning_confirmations : ""
+  platform_tenants ||--o{ org_cleaning_confirmations : ""
+  org_cleaning_programs ||--o{ org_cleaning_follow_ups : ""
+  org_locations ||--o{ org_cleaning_follow_ups : ""
+  platform_tenants ||--o{ org_cleaning_follow_ups : ""
+  org_work_orders ||--o{ org_cleaning_follow_ups : ""
+  org_inspection_programs ||--o{ org_cleaning_programs : ""
+  org_locations ||--o{ org_cleaning_programs : ""
+  platform_tenants ||--o{ org_cleaning_programs : ""
+  org_cleaning_rounds ||--o{ org_cleaning_rounds : ""
+  org_inspection_rounds ||--o{ org_cleaning_rounds : ""
+  org_locations ||--o{ org_cleaning_rounds : ""
+  platform_tenants ||--o{ org_cleaning_rounds : ""
   platform_tenants ||--o{ org_closure_codes : ""
   org_compliance_documents ||--o{ org_compliance_documents : ""
   org_inspections ||--o{ org_compliance_documents : ""
@@ -194,6 +209,7 @@ erDiagram
   platform_tenants ||--o{ org_meters : ""
   org_work_types ||--o{ org_meters : ""
   platform_tenants ||--o{ org_notification_preferences : ""
+  org_cleaning_rounds ||--o{ org_notifications : ""
   org_findings ||--o{ org_notifications : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
@@ -964,6 +980,120 @@ API: read, add, change. Worker: read, add.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.cleaning_checks
+
+What the supervisor decided about a round that ended. It is made once and never changed.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `round_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `verdict` | character varying(50) | no |  |
+| `reason` | character varying(1000) | yes | Needed when places are cleaned again. |
+| `checked_by` | uuid | no |  |
+| `checked_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, round_id` refers to `org.cleaning_rounds`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.cleaning_confirmations
+
+Who read the label of a checkpoint, and when. The first one stays.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `checkpoint_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `confirmed_by` | uuid | no |  |
+| `confirmed_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, checkpoint_id` refers to `org.inspection_round_checkpoints`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.cleaning_follow_ups
+
+The one open work for whatever is reported at a place of a program. A row that has ended never changes.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `program_id` | uuid | no |  |
+| `location_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `reports` | integer | no | How many hand-ins reported something while the work was open. |
+| `opened_at` | timestamp with time zone | no |  |
+| `reported_at` | timestamp with time zone | no |  |
+| `closed_at` | timestamp with time zone | yes | When a report found that the work had ended and began a new row. Work can be over while this is still empty. |
+
+`tenant_id, program_id` refers to `org.cleaning_programs`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.cleaning_programs
+
+What a program of cleaning says besides its rounds. A program of inspections with a row here is one of cleaning.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `program_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `zone_id` | uuid | no | The place that holds every checkpoint of the program. |
+| `shift` | character varying(200) | no | The name of the time of day at which the round is done. It does not point to a shift of persons. |
+| `products` | text[] | no |  |
+| `equipment` | text[] | no |  |
+
+`tenant_id, facility_id, program_id` refers to `org.inspection_programs`.
+
+`tenant_id, facility_id, zone_id` refers to `org.locations`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.cleaning_rounds
+
+What stands beside a round of cleaning, as it was when the round was made.
+
+API: read, add, change. Worker: read, add, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `round_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `zone_id` | uuid | no |  |
+| `shift` | character varying(200) | no |  |
+| `products` | text[] | no |  |
+| `equipment` | text[] | no |  |
+| `repeats` | character varying(50) | yes | Why the round repeats places of an earlier one: they were left out, the check sent them back, or nobody began the round. One round for each reason. |
+| `repeats_round_id` | uuid | yes |  |
+| `notice_at` | timestamp with time zone | yes | When the worker tells that the round is late. Empty after that, and after the round has ended. |
+
+`tenant_id, facility_id, repeats_round_id` refers to `org.cleaning_rounds`.
+
+`tenant_id, facility_id, round_id` refers to `org.inspection_rounds`.
+
+`tenant_id, facility_id, zone_id` refers to `org.locations`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.closure_codes
 
 How work ended, chosen when it is delivered.
@@ -1430,6 +1560,7 @@ API: read, add, change. Worker: read, change.
 | `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `origin_work_order_id` | uuid | yes | For a finding of a cleaning round, the work about the same matter whose category counts for new work. Stored with the report, or with the first work of the matter when there was none yet. Empty for the finding of that first work. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -1444,6 +1575,8 @@ API: read, add, change. Worker: read, change.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, facility_id, corrective_work_order_id` refers to `org.work_orders`.
+
+`tenant_id, facility_id, origin_work_order_id` refers to `org.work_orders`.
 
 `tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
 
@@ -1733,7 +1866,7 @@ API: read, add, change. Worker: read, add.
 
 One filling of a published procedure, for work or on its own. After the hand-in or the cancellation no role of the application can change it.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -2124,6 +2257,9 @@ API: read, change. Worker: read, add.
 | `read_at` | timestamp with time zone | yes |  |
 | `file_id` | uuid | yes | A file that was refused. It has no foreign key, because the record goes at the end of the quarantine. |
 | `finding_id` | uuid | yes | Set exactly when the event is about a finding. |
+| `round_id` | uuid | yes |  |
+
+`tenant_id, round_id` refers to `org.cleaning_rounds`.
 
 `tenant_id, finding_id` refers to `org.findings`.
 
