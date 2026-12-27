@@ -232,7 +232,9 @@ public sealed class VendorRecordTests(DatabaseFixture database) : VendorTestBase
     {
         var vendor = await AddVendorAsync("Alpha", new
         {
-            contactName = "Sam Desk", contactEmail = "sam@vendor.example", contactPhone = "+100000",
+            contactName = "Sam Desk",
+            contactEmail = "sam@vendor.example",
+            contactPhone = "+100000",
         });
         var path = $"vendors/{vendor}/clear-contact";
         Assert.Equal(Forbidden, (await (await SignInAsync("buyer", Role.Purchaser)).Client.PostAsync(path, new { version = 1 })).Refusal);
