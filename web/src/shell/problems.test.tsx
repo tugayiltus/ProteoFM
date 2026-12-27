@@ -24,7 +24,7 @@ const PAGES = [
   `/inspection-programs/${MORNING.id}/edit`, '/reports/inspections',
   `/admin/work-types/${INSPECTION.id}/rules`,
   '/dashboard', '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
-  '/notifications', '/profile/notifications',
+  '/notifications', '/profile/notifications', '/settings/translations', '/settings/translations?tab=glossary',
   '/checks', '/checks?view=certificates', '/checks?view=measurements', '/checks?view=lastControls', `/checks/controls/${YEARLY.id}`,
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,

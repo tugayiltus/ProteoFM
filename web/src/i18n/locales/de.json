@@ -187,7 +187,8 @@
     "findingRule": "Regel für Feststellungen",
     "checks": "Prüfungen",
     "workTypeLimits": "Grenzen nach Arbeitsart",
-    "workflows": "Regeln, Rollen und Status"
+    "workflows": "Regeln, Rollen und Status",
+    "translations": "Übersetzungen"
   },
   "home": {
     "title": "Übersicht",
@@ -4659,6 +4660,67 @@
       "changeFor": "Namen ändern von {{name}}",
       "editTitle": "Namen des Status {{name}}",
       "editHelp": "Eine leere Sprache zeigt den Namen der App."
+    }
+  },
+  "translations": {
+    "title": "Übersetzungen",
+    "sections": "Bereiche der Übersetzungen",
+    "tab": {
+      "settings": "Einstellungen",
+      "glossary": "Glossar"
+    },
+    "off": "Die Übersetzung ist aus. Jeder Text bleibt in der Sprache, in der er geschrieben wurde, und kein Inhalt geht an einen Übersetzungsserver.",
+    "languages": "Sprachen",
+    "languagesHelp": "Arbeiten, Kommentare, Vorlagen und Verfahren erscheinen in der Sprache der lesenden Person. Das Original bleibt immer lesbar.",
+    "isOn": "Inhalte übersetzen",
+    "sourceLanguage": "Sprache der Originale",
+    "sourceHelp": "Die Sprache, in der die Personen Ihrer Organisation schreiben.",
+    "targetLanguages": "Zielsprachen",
+    "provider": "Übersetzungsserver",
+    "providerHelp": "Die Texte gehen nur an diesen Server. Der Betreiber der Installation muss seine Adresse freigegeben haben.",
+    "providerKind": "Anbieter",
+    "address": "Adresse des Servers",
+    "addressHelp": "Ohne Abfrageteil, zum Beispiel https://translate.example.org",
+    "key": "Zugangsschlüssel",
+    "keyHelp": "Nur wenn der Server einen verlangt. Er wird verschlüsselt gespeichert und nie wieder angezeigt.",
+    "keyKept": "Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten. Eine neue Adresse entfernt ihn.",
+    "removeKey": "Gespeicherten Schlüssel entfernen",
+    "review": "Prüfung durch eine Person",
+    "reviewHelp": "Verfahren warten immer auf eine Freigabe, weil sie Sicherheitsanweisungen sind.",
+    "needsReview": "Auch alle anderen Übersetzungen erst nach einer Freigabe zeigen",
+    "never": "Was nie an den Server geht",
+    "neverHelp": "Diese Texte bleiben in der Originalsprache, oder eine Marke steht für sie, während der Rest übersetzt wird.",
+    "neverSent": {
+      "sensitive": "Arbeiten in sensiblen Kategorien, Vorfälle und Arbeiten, die nur manche sehen dürfen, außer Sie erlauben es unten.",
+      "marks": "Namen von Personen, Standorten, Orten und Anlagen, Codes, Adressen und Zahlen mit ihren Einheiten.",
+      "evidence": "Antworten in Verfahren, Unterschriften und andere Nachweise.",
+      "mails": "Titel in E-Mails behalten die Originalsprache."
+    },
+    "sendsSensitive": "Auch sensible Texte senden",
+    "sendsSensitiveHelp": "Nur wenn der Server sie sehen darf. Namen und Codes werden weiterhin durch Marken ersetzt.",
+    "glossaryHelp": "Diese Wörter werden immer so übersetzt, wie sie hier stehen. Eine neue Version beendet die freigegebenen Übersetzungen, und sie werden neu erstellt.",
+    "version": "Version {{number}}, veröffentlicht {{time}}",
+    "noVersion": "Noch keine Version wurde veröffentlicht.",
+    "draft": "Die Liste hat Änderungen, die erst nach dem Veröffentlichen gelten.",
+    "publish": "Neue Version veröffentlichen",
+    "published": "Die neue Version ist veröffentlicht.",
+    "noTerms": "Noch keine Begriffe",
+    "noTermsHelp": "Fügen Sie die Wörter hinzu, die immer gleich übersetzt werden müssen.",
+    "term": "Begriff",
+    "termHelp": "So, wie er im Original steht.",
+    "termTexts": "Das Wort in mindestens einer anderen Sprache:",
+    "words": "Übersetzungen",
+    "addTerm": "Begriff hinzufügen",
+    "newTerm": "Neuer Begriff",
+    "changeTerm": "Begriff ändern",
+    "change": "Ändern",
+    "changeName": "Ändern: {{term}}",
+    "removeName": "Entfernen: {{term}}",
+    "keepTerm": "In die Liste übernehmen",
+    "termFault": {
+      "needed": "Füllen Sie dieses Feld aus.",
+      "twice": "Die Liste enthält diesen Begriff bereits.",
+      "noText": "Schreiben Sie das Wort in mindestens einer Sprache."
     }
   }
 }

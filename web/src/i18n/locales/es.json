@@ -187,7 +187,8 @@
     "findingRule": "Regla de los hallazgos",
     "checks": "Controles",
     "workTypeLimits": "Límites por tipo de trabajo",
-    "workflows": "Reglas, roles y estados"
+    "workflows": "Reglas, roles y estados",
+    "translations": "Traducciones"
   },
   "home": {
     "title": "Resumen",
@@ -4724,6 +4725,67 @@
       "changeFor": "Cambiar nombres de {{name}}",
       "editTitle": "Nombres del estado {{name}}",
       "editHelp": "Un idioma vacío muestra el nombre de la aplicación."
+    }
+  },
+  "translations": {
+    "title": "Traducciones",
+    "sections": "Partes de las traducciones",
+    "tab": {
+      "settings": "Ajustes",
+      "glossary": "Glosario"
+    },
+    "off": "La traducción está desactivada. Cada texto queda en el idioma en que se escribió y ningún contenido va a un servidor de traducción.",
+    "languages": "Idiomas",
+    "languagesHelp": "Los trabajos, comentarios, plantillas y procedimientos se muestran en el idioma de quien lee. El original siempre se puede leer.",
+    "isOn": "Traducir el contenido",
+    "sourceLanguage": "Idioma de los originales",
+    "sourceHelp": "El idioma en que escriben las personas de su organización.",
+    "targetLanguages": "Idiomas a los que se traduce",
+    "provider": "Servidor de traducción",
+    "providerHelp": "Los textos van solo a este servidor. El operador de la instalación debe haber aprobado su dirección.",
+    "providerKind": "Proveedor",
+    "address": "Dirección del servidor",
+    "addressHelp": "Sin parámetros, por ejemplo https://translate.example.org",
+    "key": "Clave de acceso",
+    "keyHelp": "Solo si el servidor la pide. Se guarda cifrada y no se vuelve a mostrar.",
+    "keyKept": "Hay una clave guardada. Déjelo vacío para conservarla. Una dirección nueva la elimina.",
+    "removeKey": "Eliminar la clave guardada",
+    "review": "Revisión por una persona",
+    "reviewHelp": "Los procedimientos siempre esperan una aprobación, porque son instrucciones de seguridad.",
+    "needsReview": "Mostrar también las demás traducciones solo después de una aprobación",
+    "never": "Lo que nunca va al servidor",
+    "neverHelp": "Estos textos quedan en el idioma original, o una marca los sustituye mientras se traduce el resto.",
+    "neverSent": {
+      "sensitive": "Los trabajos de categorías sensibles, los incidentes y los trabajos que solo ven algunas personas, salvo que lo permita abajo.",
+      "marks": "Nombres de personas, sedes, lugares y activos, códigos, direcciones y números con sus unidades.",
+      "evidence": "Las respuestas de los procedimientos, las firmas y otras pruebas.",
+      "mails": "Los títulos en los correos conservan el idioma original."
+    },
+    "sendsSensitive": "Enviar también los textos sensibles",
+    "sendsSensitiveHelp": "Solo si el servidor puede verlos. Los nombres y códigos se siguen sustituyendo por marcas.",
+    "glossaryHelp": "Estas palabras se traducen siempre como están aquí. Una versión nueva pone fin a las traducciones aprobadas, que se vuelven a hacer.",
+    "version": "Versión {{number}}, publicada el {{time}}",
+    "noVersion": "Todavía no se ha publicado ninguna versión.",
+    "draft": "La lista tiene cambios que solo cuentan cuando los publique.",
+    "publish": "Publicar una versión nueva",
+    "published": "La versión nueva está publicada.",
+    "noTerms": "Todavía no hay términos",
+    "noTermsHelp": "Añada las palabras que deben traducirse siempre igual.",
+    "term": "Término",
+    "termHelp": "Tal como aparece en el original.",
+    "termTexts": "La palabra en al menos otro idioma:",
+    "words": "Traducciones",
+    "addTerm": "Añadir un término",
+    "newTerm": "Término nuevo",
+    "changeTerm": "Cambiar el término",
+    "change": "Cambiar",
+    "changeName": "Cambiar {{term}}",
+    "removeName": "Quitar {{term}}",
+    "keepTerm": "Pasar a la lista",
+    "termFault": {
+      "needed": "Rellene este campo.",
+      "twice": "La lista ya tiene este término.",
+      "noText": "Escriba la palabra en al menos un idioma."
     }
   }
 }

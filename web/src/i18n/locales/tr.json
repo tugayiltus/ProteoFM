@@ -187,7 +187,8 @@
     "findingRule": "Bulgu kuralı",
     "checks": "Kontroller",
     "workTypeLimits": "İş türü sınırları",
-    "workflows": "Kurallar, roller ve durumlar"
+    "workflows": "Kurallar, roller ve durumlar",
+    "translations": "Çeviriler"
   },
   "home": {
     "title": "Genel bakış",
@@ -4659,6 +4660,67 @@
       "changeFor": "{{name}} adlarını değiştir",
       "editTitle": "{{name}} durumunun adları",
       "editHelp": "Boş bırakılan dilde uygulamanın adı görünür."
+    }
+  },
+  "translations": {
+    "title": "Çeviriler",
+    "sections": "Çevirilerin bölümleri",
+    "tab": {
+      "settings": "Ayarlar",
+      "glossary": "Sözlük"
+    },
+    "off": "Çeviri kapalı. Her metin yazıldığı dilde kalır ve hiçbir içerik çeviri sunucusuna gitmez.",
+    "languages": "Diller",
+    "languagesHelp": "İşler, yorumlar, şablonlar ve prosedürler okuyanın dilinde gösterilir. Asıl metin her zaman okunabilir.",
+    "isOn": "İçeriği çevir",
+    "sourceLanguage": "Asıl metinlerin dili",
+    "sourceHelp": "Kurumunuzdaki kişilerin yazdığı dil.",
+    "targetLanguages": "Çevrilecek diller",
+    "provider": "Çeviri sunucusu",
+    "providerHelp": "Metinler yalnızca bu sunucuya gider. Kurulumu işleten kişi adresini onaylamış olmalıdır.",
+    "providerKind": "Sağlayıcı",
+    "address": "Sunucunun adresi",
+    "addressHelp": "Sorgu bölümü olmadan, örneğin https://translate.example.org",
+    "key": "Erişim anahtarı",
+    "keyHelp": "Yalnızca sunucu isterse. Şifreli saklanır ve bir daha gösterilmez.",
+    "keyKept": "Bir anahtar kayıtlı. Kalması için boş bırakın. Yeni bir adres kayıtlı anahtarı siler.",
+    "removeKey": "Kayıtlı anahtarı sil",
+    "review": "Bir kişinin kontrolü",
+    "reviewHelp": "Prosedürler güvenlik talimatı olduğu için her zaman onay bekler.",
+    "needsReview": "Diğer çevirileri de yalnızca onaydan sonra göster",
+    "never": "Sunucuya hiç gitmeyenler",
+    "neverHelp": "Bu metinler asıl dilinde kalır ya da gerisi çevrilirken yerlerine bir işaret konur.",
+    "neverSent": {
+      "sensitive": "Hassas kategorilerdeki işler, olaylar ve yalnızca bazı kişilerin görebildiği işler; aşağıda izin vermediğiniz sürece.",
+      "marks": "Kişi, tesis, yer ve varlık adları, kodlar, adresler ve birimleriyle sayılar.",
+      "evidence": "Prosedürlerdeki yanıtlar, imzalar ve diğer kanıtlar.",
+      "mails": "E-postalardaki başlıklar asıl dilinde kalır."
+    },
+    "sendsSensitive": "Hassas metinleri de gönder",
+    "sendsSensitiveHelp": "Yalnızca sunucunun görmesinde sakınca yoksa. Adların ve kodların yerine yine işaret konur.",
+    "glossaryHelp": "Bu sözcükler her zaman burada yazıldığı gibi çevrilir. Yeni bir sürüm onaylı çevirileri geçersiz kılar ve çeviriler yeniden yapılır.",
+    "version": "Sürüm {{number}}, yayınlanma: {{time}}",
+    "noVersion": "Henüz bir sürüm yayınlanmadı.",
+    "draft": "Listede, yalnızca yayınladığınızda geçerli olacak değişiklikler var.",
+    "publish": "Yeni sürüm yayınla",
+    "published": "Yeni sürüm yayınlandı.",
+    "noTerms": "Henüz terim yok",
+    "noTermsHelp": "Her zaman aynı şekilde çevrilmesi gereken sözcükleri ekleyin.",
+    "term": "Terim",
+    "termHelp": "Asıl metinde geçtiği gibi.",
+    "termTexts": "Sözcüğün en az bir başka dildeki karşılığı:",
+    "words": "Çeviriler",
+    "addTerm": "Terim ekle",
+    "newTerm": "Yeni terim",
+    "changeTerm": "Terimi değiştir",
+    "change": "Değiştir",
+    "changeName": "Değiştir: {{term}}",
+    "removeName": "Kaldır: {{term}}",
+    "keepTerm": "Listeye al",
+    "termFault": {
+      "needed": "Bu alanı doldurun.",
+      "twice": "Listede bu terim zaten var.",
+      "noText": "Sözcüğü en az bir dilde yazın."
     }
   }
 }

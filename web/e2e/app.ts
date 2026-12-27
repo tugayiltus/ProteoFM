@@ -37,6 +37,7 @@ import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { inspectionRounds } from '../test/rounds';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
+import { onTranslations } from '../test/translations';
 import { CLEANING, CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
 import { workflowAnswers } from '../test/workflows';
@@ -216,7 +217,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onControls(onFieldService(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))))))));
+  return onTranslations(onControls(onFieldService(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

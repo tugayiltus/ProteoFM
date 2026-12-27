@@ -187,7 +187,8 @@
     "findingRule": "Règle des constats",
     "checks": "Contrôles",
     "workTypeLimits": "Limites par type de travail",
-    "workflows": "Règles, rôles et états"
+    "workflows": "Règles, rôles et états",
+    "translations": "Traductions"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -4724,6 +4725,67 @@
       "changeFor": "Modifier les noms de {{name}}",
       "editTitle": "Noms de l’état {{name}}",
       "editHelp": "Une langue vide affiche le nom de l’application."
+    }
+  },
+  "translations": {
+    "title": "Traductions",
+    "sections": "Parties des traductions",
+    "tab": {
+      "settings": "Réglages",
+      "glossary": "Glossaire"
+    },
+    "off": "La traduction est désactivée. Chaque texte reste dans sa langue d’origine, et aucun contenu ne part vers un serveur de traduction.",
+    "languages": "Langues",
+    "languagesHelp": "Les travaux, commentaires, modèles et procédures s’affichent dans la langue du lecteur. L’original reste toujours lisible.",
+    "isOn": "Traduire le contenu",
+    "sourceLanguage": "Langue des originaux",
+    "sourceHelp": "La langue dans laquelle les membres de votre organisation écrivent.",
+    "targetLanguages": "Langues de traduction",
+    "provider": "Serveur de traduction",
+    "providerHelp": "Les textes ne vont qu’à ce serveur. L’exploitant de l’installation doit avoir approuvé son adresse.",
+    "providerKind": "Fournisseur",
+    "address": "Adresse du serveur",
+    "addressHelp": "Sans paramètres, par exemple https://translate.example.org",
+    "key": "Clé d’accès",
+    "keyHelp": "Seulement si le serveur en demande une. Elle est chiffrée et n’est plus jamais affichée.",
+    "keyKept": "Une clé est enregistrée. Laissez vide pour la garder. Une nouvelle adresse la supprime.",
+    "removeKey": "Supprimer la clé enregistrée",
+    "review": "Contrôle par une personne",
+    "reviewHelp": "Les procédures attendent toujours une approbation, car ce sont des consignes de sécurité.",
+    "needsReview": "N’afficher les autres traductions qu’après approbation aussi",
+    "never": "Ce qui ne part jamais vers le serveur",
+    "neverHelp": "Ces textes restent dans la langue d’origine, ou une marque les remplace pendant la traduction du reste.",
+    "neverSent": {
+      "sensitive": "Les travaux de catégories sensibles, les incidents et les travaux que seules certaines personnes voient, sauf si vous l’autorisez ci-dessous.",
+      "marks": "Les noms de personnes, de sites, de lieux et d’équipements, les codes, les adresses et les nombres avec leurs unités.",
+      "evidence": "Les réponses dans les procédures, les signatures et les autres preuves.",
+      "mails": "Les titres dans les e-mails gardent la langue d’origine."
+    },
+    "sendsSensitive": "Envoyer aussi les textes sensibles",
+    "sendsSensitiveHelp": "Seulement si le serveur peut les voir. Les noms et les codes restent remplacés par des marques.",
+    "glossaryHelp": "Ces mots sont toujours traduits comme indiqué ici. Une nouvelle version met fin aux traductions approuvées, qui sont refaites.",
+    "version": "Version {{number}}, publiée le {{time}}",
+    "noVersion": "Aucune version n’a encore été publiée.",
+    "draft": "La liste a des modifications qui ne comptent qu’après leur publication.",
+    "publish": "Publier une nouvelle version",
+    "published": "La nouvelle version est publiée.",
+    "noTerms": "Pas encore de termes",
+    "noTermsHelp": "Ajoutez les mots qui doivent toujours être traduits de la même façon.",
+    "term": "Terme",
+    "termHelp": "Tel qu’il figure dans l’original.",
+    "termTexts": "Le mot dans au moins une autre langue :",
+    "words": "Traductions",
+    "addTerm": "Ajouter un terme",
+    "newTerm": "Nouveau terme",
+    "changeTerm": "Modifier le terme",
+    "change": "Modifier",
+    "changeName": "Modifier {{term}}",
+    "removeName": "Retirer {{term}}",
+    "keepTerm": "Mettre dans la liste",
+    "termFault": {
+      "needed": "Remplissez ce champ.",
+      "twice": "La liste contient déjà ce terme.",
+      "noText": "Écrivez le mot dans au moins une langue."
     }
   }
 }

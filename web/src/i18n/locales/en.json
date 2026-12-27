@@ -187,7 +187,8 @@
     "findingRule": "Rule for findings",
     "checks": "Checks",
     "workTypeLimits": "Work type limits",
-    "workflows": "Rules, roles and states"
+    "workflows": "Rules, roles and states",
+    "translations": "Translations"
   },
   "home": {
     "title": "Overview",
@@ -4659,6 +4660,67 @@
       "changeFor": "Change names of {{name}}",
       "editTitle": "Names of the state {{name}}",
       "editHelp": "An empty language shows the name of the app."
+    }
+  },
+  "translations": {
+    "title": "Translations",
+    "sections": "Parts of the translations",
+    "tab": {
+      "settings": "Settings",
+      "glossary": "Glossary"
+    },
+    "off": "Translation is off. Every text stays in the language in which it was written, and no content goes to a translation server.",
+    "languages": "Languages",
+    "languagesHelp": "Work, comments, templates and procedures are shown in the language of the reader. The original can always be read.",
+    "isOn": "Translate content",
+    "sourceLanguage": "Language of the originals",
+    "sourceHelp": "The language in which people in your organization write.",
+    "targetLanguages": "Languages to translate into",
+    "provider": "Translation server",
+    "providerHelp": "The texts go to this server only. The operator of the installation must have approved its address.",
+    "providerKind": "Provider",
+    "address": "Address of the server",
+    "addressHelp": "Without a query, for example https://translate.example.org",
+    "key": "Access key",
+    "keyHelp": "Only when the server asks for one. It is stored encrypted and never shown again.",
+    "keyKept": "A key is stored. Leave this empty to keep it. A new address removes the stored key.",
+    "removeKey": "Remove the stored key",
+    "review": "Check by a person",
+    "reviewHelp": "Procedures always wait for an approval, because they are safety instructions.",
+    "needsReview": "Show every other translation only after an approval too",
+    "never": "What never goes to the server",
+    "neverHelp": "These texts stay in the original language, or a mark stands for them while the rest is translated.",
+    "neverSent": {
+      "sensitive": "Work in sensitive categories, incidents and work that only some people may see, unless you allow it below.",
+      "marks": "Names of people, sites, places and assets, codes, addresses, and numbers with their units.",
+      "evidence": "Answers in procedures, signatures and other evidence.",
+      "mails": "Titles in e-mails keep the original language."
+    },
+    "sendsSensitive": "Send sensitive texts as well",
+    "sendsSensitiveHelp": "Only when the server may see them. Names and codes are still replaced by marks.",
+    "glossaryHelp": "These words are always translated as written here. A new version ends the approved translations, and they are made again.",
+    "version": "Version {{number}}, published {{time}}",
+    "noVersion": "No version has been published yet.",
+    "draft": "The list has changes that count only once you publish them.",
+    "publish": "Publish a new version",
+    "published": "The new version is published.",
+    "noTerms": "No terms yet",
+    "noTermsHelp": "Add the words that must always be translated in the same way.",
+    "term": "Term",
+    "termHelp": "As it stands in the original.",
+    "termTexts": "The word in at least one other language:",
+    "words": "Translations",
+    "addTerm": "Add a term",
+    "newTerm": "New term",
+    "changeTerm": "Change the term",
+    "change": "Change",
+    "changeName": "Change {{term}}",
+    "removeName": "Remove {{term}}",
+    "keepTerm": "Put into the list",
+    "termFault": {
+      "needed": "Fill in this field.",
+      "twice": "The list already has this term.",
+      "noText": "Write the word in at least one language."
     }
   }
 }

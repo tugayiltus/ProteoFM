@@ -393,6 +393,17 @@ connection shows.
   inspections that are handed in and measurements outside of their limits from now on. A change by somebody else in the meantime is not overwritten.
 - **Tests:** `findings.test.tsx`, `screens.spec.ts`, `CorrectiveWorkTests`.
 
+## `/settings/translations` Translations
+
+- **Who:** `ManageOrgSettings` for the whole organization.
+- **Settings:** translation is off at first, and the page says so. It asks for the language of the originals, the languages
+  to translate into, the server and its key, and whether a person approves every translation. A stored key is never shown.
+  The page names what never goes to the server (ADR-0070).
+- **`?tab=glossary`:** terms with their words. Changes are kept on the page until they are published together as the next
+  version. A version that somebody else has published in the meantime is not overwritten.
+- **API:** `GET` and `PUT /orgs/{orgId}/settings/translations`, `GET` and `POST /orgs/{orgId}/settings/translations/glossary`.
+- **Tests:** `translations.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `TranslationSettingsTests`.
+
 ## `/admin/organization` Organization
 
 - **Who:** `ManageOrgSettings`. Every member sees the name and the logo in the navigation.
