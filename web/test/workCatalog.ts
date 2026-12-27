@@ -18,3 +18,5 @@ export const INSPECTION: WorkTypeItem = { id: id('d3'), key: 'inspection', name:
 export const SERVICE_REQUEST: WorkTypeItem = { id: id('d4'), key: 'service_request', name: null, isActive: true, version: 1 };
 export const CLEANING: WorkTypeItem = { id: id('d5'), key: null, name: 'Cleaning', isActive: true, version: 3 };
 export const WORK_TYPES = [INSPECTION, SERVICE_REQUEST, CLEANING];
+/** Out of use, but still named where somebody was limited to it. */
+export const NO_LONGER_USED: WorkTypeItem = { id: id('d8'), key: null, name: 'Old kind', isActive: false, version: 4 };

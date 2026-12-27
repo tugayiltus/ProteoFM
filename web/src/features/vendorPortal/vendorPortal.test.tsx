@@ -5,6 +5,7 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { chosenFile } from '../../../test/files';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH, SOUTH } from '../../../test/people';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { OFFERED, personOf, PORTAL, portalLine, PUMP_CARE, SUBMITTED } from '../../../test/vendors';
 
 const ONE = `${PORTAL}/${OFFERED.id}`;
@@ -112,6 +113,34 @@ test('the arrival is planned as a time at the organization', async () => {
   const [sent] = server.sent(STEP) as [{ step: string; plannedArrivalAt: string }];
   expect(sent.step).toBe('PlanArrival');
   expect(Date.parse(sent.plannedArrivalAt)).toBe(Date.parse('2027-01-05T07:15:00Z'));
+});
+
+test('a text that is no day never sends the arrival before it', async () => {
+  const server = portal({ [`GET ${ONE}`]: () => ACCEPTED });
+  const app = await openApp(PAGE, server);
+  await press(app, 'Plan the arrival');
+  const dialog = await dialogOf('Plan the arrival');
+  const day = dialog.getByRole<HTMLInputElement>('combobox', { name: /^Planned arrival/ });
+  await app.user.type(day, '2027-01-05{Enter}');
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await app.user.click(dialog.getByRole('button', { name: 'Plan the arrival' }));
+
+  expect(await dialog.findByText('Check this value.')).toBeInTheDocument();
+  expect(server.sent(STEP)).toEqual([]);
+});
+
+test('a text that is no time never sends the arrival before it', async () => {
+  const server = portal({ [`GET ${ONE}`]: () => ACCEPTED });
+  const app = await openApp(PAGE, server);
+  await press(app, 'Plan the arrival');
+  const dialog = await dialogOf('Plan the arrival');
+  await app.user.type(dialog.getByRole('combobox', { name: /^Planned arrival/ }), '2027-01-05{Enter}');
+  await enterNoTime(app.user, dialog.getByRole('textbox', { name: /^Planned arrival/ }));
+  await app.user.click(dialog.getByRole('button', { name: 'Plan the arrival' }));
+
+  await expectUnreadRefused();
+  expect(server.sent(STEP)).toEqual([]);
 });
 
 test.each([

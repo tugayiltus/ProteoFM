@@ -104,7 +104,7 @@ public sealed class VisitTests(DatabaseFixture database) : FieldServiceTestBase(
         Assert.Equal(isKept ? ["Arrive"] : [], StepsOf(arrived.Body));
         Assert.Equal(
             isKept ? 1 : 0,
-            await CountAsync(Positions, "measured_at <= (SELECT arrived_at FROM org.visits LIMIT 1)"));
+            await CountAsync(Positions, "measured_at <= (SELECT arrived_at FROM org.visits WHERE tenant_id = $1)"));
         Assert.Equal(isKept ? 1 : 0, await CountAsync(Positions));
         Assert.True(IsEmpty(await Planner.ReadAsync($"visits/{visit.Id}"), "keptPositions"));
     }

@@ -18,6 +18,9 @@ internal static class NotificationEndpoints
         organization.MapGet("/notification-preferences", ReadPreferencesAsync).WithName("GetNotificationPreferences");
         organization.MapPut("/notification-preferences", UpdatePreferencesAsync)
             .WithName("UpdateNotificationPreferences").AllowAfterTrial();
+        organization.MapGet("/notification-preferences/mail", ReadMailPreferencesAsync).WithName("GetMailPreferences");
+        organization.MapPut("/notification-preferences/mail", UpdateMailPreferencesAsync)
+            .WithName("UpdateMailPreferences").AllowAfterTrial();
     }
 
     private static async Task<Ok<Page<NotificationItem>>> ListAsync(
@@ -52,4 +55,13 @@ internal static class NotificationEndpoints
         NotificationPreferences preferences, HttpContext http, NotificationService service,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.UpdatePreferencesAsync(http.GetSession(), preferences, cancellationToken));
+
+    private static async Task<Ok<MailPreferences>> ReadMailPreferencesAsync(
+        HttpContext http, NotificationService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ReadMailPreferencesAsync(http.GetSession(), cancellationToken));
+
+    private static async Task<Ok<MailPreferences>> UpdateMailPreferencesAsync(
+        MailPreferences preferences, HttpContext http, NotificationService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.UpdateMailPreferencesAsync(http.GetSession(), preferences, cancellationToken));
 }

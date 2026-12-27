@@ -14,6 +14,11 @@ public sealed class Skill : ITenantOwned
     /// <summary>The kinds of work that need it. Checked when they are written, and only compared after that.</summary>
     public required List<Guid> WorkTypeIds { get; set; }
 
+    /// <summary>
+    /// True when having the skill is not enough: a <see cref="Qualification"/> has to be valid for the whole time of the work.
+    /// </summary>
+    public bool NeedsQualification { get; set; }
+
     /// <summary>A skill out of use is needed by no work.</summary>
     public bool IsActive { get; set; } = true;
 

@@ -5,12 +5,16 @@ import { expectAlert } from '../../test/alerts';
 import { BOOSTER } from '../../test/assets';
 import { VESSEL, YEARLY } from '../../test/controls';
 import { FakeApi, problem } from '../../test/fakeApi';
+import { FAILED } from '../../test/inspections';
 import { LABEL_CODE } from '../../test/labels';
 import { ROOM } from '../../test/locations';
 import { ACTIVE_PLAN } from '../../test/maintenance';
+import { COLD_STORE } from '../../test/measurements';
 import { CYCLES } from '../../test/meters';
 import { openApp } from '../../test/openApp';
 import { administrator, WHOLE_ORGANIZATION } from '../../test/people';
+import { PUMP_ROUND } from '../../test/procedures';
+import { HELD } from '../../test/quality';
 import { LEAK } from '../../test/requests';
 import { MORNING, WAITING_ROUND } from '../../test/rounds';
 import { INSPECTION } from '../../test/workCatalog';
@@ -22,9 +26,10 @@ const PAGES = [
   '/admin/join-requests', '/admin/guest-links', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/request-categories', '/admin/request-routing', '/admin/request-routing/versions/2', '/admin/closure-codes', '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/work-types', '/admin/templates', '/admin/organization',
   '/inspection-rounds', `/inspection-rounds/${WAITING_ROUND.id}`, '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`,
   `/inspection-programs/${MORNING.id}/edit`, '/reports/inspections',
+  `/inspections/${FAILED.id}/result`, '/quality-holds', `/quality-holds/${HELD.id}`, `/procedures/${PUMP_ROUND.id}/hold-rule`,
   `/admin/work-types/${INSPECTION.id}/rules`,
   '/dashboard', '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
-  '/notifications', '/profile/notifications',
+  '/notifications', '/profile/notifications', '/messages',
   '/checks', '/checks?view=certificates', '/checks?view=measurements', '/checks?view=lastControls', `/checks/controls/${YEARLY.id}`,
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
@@ -32,11 +37,14 @@ const PAGES = [
   '/purchasing', '/purchasing/queues', '/purchasing/comparison', '/purchasing/offers', '/purchasing/offers/new',
   '/purchasing/orders', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501/edit',
   '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
+  '/measurements', '/measurements/new', `/measurements/${COLD_STORE.measurement.id}`, `/measurements/${COLD_STORE.measurement.id}/edit`,
 ];
 
 /** The person is signed in, and every other question gets the same answer. */
 function refusing(refuse: () => Response): FakeApi {
-  const api = new FakeApi({ 'GET /me': administrator({ permissions: WHOLE_ORGANIZATION }) });
+  const api = new FakeApi({ 'GET /me': administrator({
+    permissions: [...WHOLE_ORGANIZATION, { permission: 'ViewReports', facilityIds: null }],
+  }) });
   const answer = api.handle;
   api.handle = async (input, init) =>
     (new URL(new Request(input, init).url).pathname.endsWith('/me') ? await answer(input, init) : refuse());

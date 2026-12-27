@@ -44,7 +44,7 @@ test('work goes to a vendor under an open contract, for chosen people only', asy
   const dialog = await dialogOf('Give to a vendor');
   await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Vendor/ }), PUMP_CARE.name);
 
-  const contract = dialog.getByRole('button', { name: /^Contract/ });
+  const contract = dialog.getByRole('combobox', { name: /^Contract/ });
   await waitFor(() => expect(contract).not.toHaveAttribute('aria-disabled', 'true'));
   await app.user.click(contract);
   // The contract that ended early is no choice.
@@ -53,7 +53,7 @@ test('work goes to a vendor under an open contract, for chosen people only', asy
   await app.user.click(await contracts.findByRole('option', { name: /Pump service/, hidden: true }));
   await app.user.type(dialog.getByRole('textbox', { name: /^Instructions/ }), 'Change the seal.');
   await app.user.type(dialog.getByRole('textbox', { name: /^Internal note/ }), 'Check the bill.');
-  const people = dialog.getByRole('combobox', { name: /^People of the vendor/ });
+  const people = dialog.getByRole('button', { name: /^People of the vendor/ });
   await app.user.click(people);
   await app.user.click(await listOf(people).findByRole('option', { name: /Leo Brandt/, hidden: true }));
   await app.user.click(dialog.getByRole('button', { name: 'Give to a vendor', hidden: true }));
@@ -106,7 +106,7 @@ test('the service is approved after a question, and rated once after that', asyn
 
   await press(app, 'Rate the service');
   const dialog = await dialogOf('Rate the service');
-  const score = dialog.getByRole('button', { name: /^Rating/ });
+  const score = dialog.getByRole('combobox', { name: /^Rating/ });
   await app.user.click(score);
   await app.user.click(await listOf(score).findByRole('option', { name: '4', hidden: true }));
   await app.user.type(dialog.getByRole('textbox', { name: /^Comment/ }), 'Clean work');
@@ -150,7 +150,7 @@ test('one file goes out on purpose, and can be taken back', async () => {
   const app = await openApp(PAGE, server);
   await press(app, 'Share a file');
   const dialog = await dialogOf('Share a file');
-  const file = dialog.getByRole('button', { name: /^File/ });
+  const file = dialog.getByRole('combobox', { name: /^File/ });
   await app.user.click(file);
   await app.user.click(await listOf(file).findByRole('option', { name: MANUAL.name, hidden: true }));
   await app.user.click(dialog.getByRole('button', { name: 'Share a file', hidden: true }));

@@ -148,7 +148,7 @@ public sealed class InspectionProgramService(
     {
         await places.FindAsync(facilityId, null, null, cancellationToken);
         await RefuseSamplesAsync(facilityId, terms, cancellationToken);
-        await assignments.RequireAsync(new Assignment(null, terms.TeamId, null), facilityId, categoryId: null, cancellationToken);
+        await assignments.RequireAsync(new Assignment(null, terms.TeamId, null), facilityId, kind: default, cancellationToken);
 
         // Always in the same order, so that two transactions never wait for each other.
         foreach (var procedureId in terms.Checkpoints.Select(checkpoint => checkpoint.ProcedureId).Distinct().Order())
@@ -178,7 +178,7 @@ public sealed class InspectionProgramService(
     {
         await places.FindAsync(facilityId, checkpoint.LocationId, checkpoint.AssetId, cancellationToken);
         await assignments.RequireAsync(
-            new Assignment(checkpoint.AssigneeId, null, null), facilityId, categoryId: null, cancellationToken);
+            new Assignment(checkpoint.AssigneeId, null, null), facilityId, kind: default, cancellationToken);
         var isKnown = known.Contains(checkpoint.ProcedureId);
         if (!await context.Procedures.AnyAsync(
             row => row.Id == checkpoint.ProcedureId && (row.IsActive || isKnown)

@@ -82,3 +82,18 @@ and still is a stranger there.
   held back by the guard and the services alone.
 - The title of the work and the name of the place go out. Whoever writes something private there gives it to the vendor. The
   description does not go out for that reason.
+
+## Amendment 2026-12-27
+
+The limits by type of work (ADR-0054), messages, support requests and saved filters came after this decision was written.
+
+- **The record of a vendor follows the limits by type.** The jobs and the figures of a vendor leave out work whose type the
+  person may not see. A buyer who may not open work orders still sees the number, the state and the site of the other jobs,
+  without title and link. Giving a job, reading it and changing it already went through the visible work.
+  An access takes no new job of a hidden type. A job that a live access has already may stay, and the access names it only by its id. Opening
+  a closed access again checks every job.
+- **A person of a vendor is no candidate.** The list of the limits by type, the target of a routing rule, a condition for
+  one person and the responsible person of a procedure accept only members without a vendor. The other lists of people ask
+  for a role, and a person of a vendor has none.
+- **The later parts stay closed by the guard.** Parts, messages, schedules, support requests and saved filters have no mark
+  for vendors, and the test that calls every endpoint of the running API covers them.

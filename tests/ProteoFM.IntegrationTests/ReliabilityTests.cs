@@ -120,6 +120,32 @@ public sealed class ReliabilityTests(DatabaseFixture database) : DowntimeTestBas
         Assert.Equal((1, 1), Maintenance(seen));
     }
 
+    /// <summary>With work its type decides, and before there is work the one that the plan promises.</summary>
+    [Fact]
+    public async Task ThePlannedMaintenanceLeavesOutTypesOutsideTheLimit()
+    {
+        var limited = await SignInAsync("limited", Role.Planner);
+        var plan = await PlanAsync(Daily());
+        var day = Today.AddDays(1);
+        await GoToAsync(At(day));
+        await SweepAsync();
+        Assert.Single(await WorkOfAsync(plan));
+        await GoToAsync(At(day, Noon));
+        var person = new OrganizationClient(await Api.SignInAsync(Organization, limited.Email), Organization);
+        Assert.Equal((1, 0), await SeenAsync());
+
+        await LimitToAsync(limited.Member, "calibration");
+        Assert.Equal((0, 0), await SeenAsync());
+
+        await Organization.ExecuteAsync(
+            "UPDATE org.maintenance_occurrences SET state = 'Missed', work_order_id = NULL WHERE plan_id = $1", plan);
+        Assert.Equal((0, 0), await SeenAsync());
+        Assert.Equal((1, 0), Maintenance(await FiguresAsync(Pump, Text(day), Text(day))));
+
+        async Task<(int Due, int Done)> SeenAsync() => Maintenance(
+            (await person.ReadAsync($"assets/{Pump}/reliability?from={Text(day)}&to={Text(day)}")).GetProperty("figures"));
+    }
+
     [Fact]
     public async Task NothingCountsBeforeTheDayOfCommissioning()
     {

@@ -159,23 +159,38 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request_definition.required` | 409 | Choose a service of this category for your request. | The category offers this person at least one service, so a request without a form is refused. |
 | `request_definition.too_many_files` | 409 | A form can have at most ten file fields. Remove some before you publish. | Every such field takes one photo, and a request takes at most ten. |
 | `request_routing.contradiction` | 409 | Two rules of the same rank fit the same requests but give different results. Change their order or their conditions. | Raised at the publication. `errors` names both rules as `rules.<id>`. |
+| `quality_hold.already_isolated` | 409 | Somebody has already confirmed that this batch stands apart. | Somebody confirmed it before. The first confirmation stands. |
+| `quality_hold.decided` | 409 | The decision about this batch was already taken. | A batch is released or rejected once. The decision cannot be changed. |
+| `quality_hold.not_isolated` | 409 | Confirm first that the batch stands apart. | A batch is released only after somebody confirmed that it stood apart. It can be rejected at any time. |
+| `result_link.closed` | 409 | This link was already withdrawn. | A link is withdrawn once. |
+| `result_link.invalid` | 400 | This link is not valid. Ask the person who sent it for a new one. | The link never existed, ended or was withdrawn, or its place or organization is closed. The answer does not say which. |
+| `result_link.not_handed_in` | 409 | Hand in the inspection first. | Only the result of a finished inspection can be shared. |
+| `result_link.sensitive` | 409 | This work is sensitive, so its result cannot be shared. | Work of a sensitive category stays with its teams, and nobody outside reads about it. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
+| `saved_filter.name_taken` | 409 | You already have a filter with this name. | A name is unique for each person. |
+| `saved_filter.limit_reached` | 409 | You can keep 50 filters. Remove one first. | The limit counts for each person. |
 | `schedule.absent` | 409 | The person is not there at this time. Choose another time or person. | An absence covers a part of the time. |
 | `schedule.already_booked` | 409 | This work already has a time. Move it instead. |  |
 | `schedule.assignment_off` | 409 | The assignment help is off for this site. | The mode of the site is `Off`, so nobody can dispatch work there. |
 | `schedule.estimate_missing` | 422 | This work has no estimate. Add one first. | A booking without a length takes the estimate. |
+| `schedule.leave_closed` | 409 | This leave has already been decided or is over. | Only a waiting leave is decided, and only a waiting or approved one is cancelled. |
+| `schedule.leave_overlap` | 409 | There is already a leave on these days. | Another waiting or approved leave of the same person has one of the days. |
 | `schedule.left_by_hand` | 409 | A person took this work back by hand. Assign it by hand. | Only a reason in the pool. No request gets it as an answer. |
 | `schedule.no_permission` | 409 | Nobody has the right to do this work here. | Nobody with the role of a technician may handle the work, or the chosen person may not. |
 | `schedule.no_skill` | 409 | The person does not have the skill that this work needs. | For the assistant it means that no candidate has the skill. |
 | `schedule.no_time` | 409 | Nobody who fits has enough free time in the next two weeks. |  |
 | `schedule.no_work_type` | 409 | The person does not do this type of work. | For the assistant it means that no candidate does this type. |
+| `schedule.no_zone` | 409 | The person does not serve this area. | The place lies in a service zone without the person, or in none while the person serves another part of the site. |
+| `schedule.not_qualified` | 409 | The person has no valid qualification for the whole time of this work. | A needed skill asks for a qualification that is valid from the first to the last day of the booking. |
 | `schedule.outside_shift` | 409 | The time is not inside a shift of this person. | The whole booking has to lie in one shift. |
+| `schedule.own_leave` | 409 | Another planner has to decide about your own leave. | A planner decided about their own leave, or wrote or removed their own absence, while somebody else is active who may decide about it. Without such a person the planner decides alone. |
 | `schedule.overlap` | 409 | The person already has other work at this time. | The database also refuses the second of two bookings at the same moment. |
 | `schedule.policy_changed` | 409 | The rules for assigning work have changed. Load the preview again. | A dispatch names the version of the rules that the preview showed. |
 | `schedule.same_shift` | 409 | Choose another shift for the handover. | Inside of one shift, a booking is moved and not handed over. |
 | `schedule.shift_name_taken` | 409 | This site already has a shift with this name. |  |
 | `schedule.skill_name_taken` | 409 | A skill with this name already exists. |  |
 | `schedule.wrong_team` | 409 | This person is not in the team or department of the work. | A handover also names a new team when the work goes to its queue. |
+| `schedule.zone_name_taken` | 409 | A service zone with this name already exists. |  |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
@@ -186,6 +201,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `stock.reservation_closed` | 409 | This reservation has ended. | The reservation was used up or released. |
 | `stock.return_too_large` | 409 | This is more than what was issued and has not come back yet. | All returns of one issue together are never more than what was issued. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
+| `support_request.decided` | 409 | This request was already decided, or the work is with somebody else now. | Somebody decided first, or the work went to somebody else on another way. |
+| `support_request.waiting` | 409 | A request for this work already waits for a decision. | One request of each piece of work waits at a time. |
 | `team.inactive` | 409 | This team is inactive. Activate it first. | An inactive team takes no new members and no new leader. |
 | `team.leader_not_member` | 409 | The leader has to be a member of the team. |  |
 | `team.name_taken` | 409 | A team of this site already has this name. | A name is unique in its site. |
@@ -233,6 +250,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `control.already_assigned` | 409 | Somebody has this last control already, or it is over. Load the list again. | The last control was cancelled, or it has an inspection that was not cancelled. |
 | `control.not_independent` | 409 | This person took part in the work. Choose somebody else for the last control. | The chosen person has or had the work, delivered it, recorded time on it, or corrected or verified a finding of it. |
 | `control.prevention_required` | 422 | A last control failed. Write what keeps this from happening again. | The correction belongs to a finding of a last control, so it also needs a preventive action. `errors` names the field. |
+| `conversation.person_gone` | 409 | The other person can no longer read messages here. | The other person of a conversation has no access any more. The history stays, and nobody writes into it. |
 | `certificate.has_file` | 409 | This version already has a file. Renew the certificate to add another one. | A version of a certificate takes one file, because nothing of it changes later. |
 | `calibration.already_recorded` | 409 | This measurement is already recorded. | The same device, name, reference value and moment were recorded before. Nothing was added, also no second finding. |
 | `finding.critical_question` | 422 | The procedure calls this question critical, so its severity stays critical. | The procedure calls the question critical, so nobody lowers the severity. |
@@ -272,7 +290,17 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `field_rule.wrong_person` | 422 | Another person is authorized for this. | The rules of the type of work name one person. |
 | `inspection_round.missed` | 409 | Nobody began this round in time. Start a new one by hand. | The window of a round that was not begun is over. |
 | `inspection_round.not_next` | 409 | Settle the checkpoints in their order. Load the round again. | An earlier checkpoint is not settled, or this one is. |
+| `measurement.not_waiting` | 409 | This reading does not wait for a decision. Load the page again. | The reading counts already, or a planner decided about it before. |
+| `measurement.out_of_use` | 409 | This measurement or its place is out of use. | The measurement, its asset or its location is not active. |
+| `measurement.reading_differs` | 409 | A reading with this identifier was stored with another value or time. | The origin and the identifier name one reading of the meter or the measurement. The same value and time are answered with the stored reading. |
+| `measurement.wrong_work` | 422 | This work does not belong to the measurement, or it is finished. | A reading names only open work that asked for a reading of this measurement. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
+| `message.too_many_connections` | 409 | Messages are open in too many windows. Close one of them. | A person has at most 8 live connections at once. |
+| `message.too_many_files` | 422 | A message takes at most 10 files. | `errors.fileIds` holds it. |
+| `message.too_many_mentions` | 422 | A message names at most 20 people. | `errors.mentions` holds it. |
+| `message.wrong_file` | 422 | One of the files is not there any more. Add it again. | `errors.fileIds` holds it. The file was sent by somebody else, belongs to a message already, or went because nobody used it for a day. |
+| `message.wrong_mention` | 422 | One of these people does not take part in this conversation. | `errors.mentions` holds it. Nobody names themselves. |
+| `message.wrong_work` | 422 | This work does not exist, or you may not see it. | `errors.workOrderId` holds it. The answer does not say which of the two is true. |
 | `meter.already_corrected` | 409 | This reading was corrected before. Load the page again. | The wrong line stays in the history, and only one line replaces it. Correct the newer line. |
 | `meter.category_in_use` | 409 | A rule of a meter uses this category. Take another category for sensitive requests. | Everybody who sees an asset reads the rules of its meters, so a rule names no sensitive category. |
 | `meter.counter_only` | 422 | This is possible only for a counter, not for a measured value. | A reset and a rule by use need a value that only rises, for example hours. |
@@ -291,6 +319,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.dependent_open` | 422 | Work for another team is needed first and is not finished yet. | Required work for another team has to be closed, rejected or cancelled before the main work is delivered. |
 | `work_order.has_main` | 409 | This work already belongs to other work. | Work has at most one main work, so that its costs count once. |
 | `work_order.inspection_open` | 422 | The inspection of this work is still open. Hand it in first. | Work is delivered while an inspection of it is open. The inspection is handed in or cancelled first. |
+| `work_type_grant.not_allowed` | 403 | Your access does not include this kind of work. | An administrator limited the person to other kinds (ADR-0054). Work of a hidden kind that is there already answers `not_found`. |
+| `work_type_grant.own_limit` | 403 | Another administrator has to change your own limit. | Nobody narrows or lifts their own limit, also no administrator (ADR-0054). |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |

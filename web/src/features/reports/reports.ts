@@ -13,6 +13,9 @@ import { periodQuery, type Period } from './period';
 
 export type Dashboard = components['schemas']['Dashboard'];
 export type ExportFormat = components['schemas']['ExportFormat'];
+export type WorkOverview = components['schemas']['WorkOverview'];
+export type WorkDistribution = components['schemas']['WorkDistribution'];
+export type WorkShare = components['schemas']['WorkShare'];
 export type WorkOrderReport = components['schemas']['WorkOrderReport'];
 
 /** The figures count work, so they stand under the work orders and are read again with them. */
@@ -25,6 +28,33 @@ export function useDashboard({ site, period }: { site: string | null; period: Pe
   return useQuery({
     queryKey: [...reportRoot(orgId), 'dashboard', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/dashboard', { params: { path: { orgId }, query }, signal })),
+  });
+}
+
+/** The daily view of the same work. Whoever sees no work has none. */
+export function useWorkOverview({ site, period }: { site: string | null; period: Period }, isNeeded: boolean) {
+  const orgId = useOrgId();
+  const query = { ...(site && { facilityId: site }), ...periodQuery(period) };
+  return useQuery({
+    queryKey: [...reportRoot(orgId), 'overview', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/dashboard/overview', { params: { path: { orgId }, query }, signal })),
+    enabled: isNeeded,
+  });
+}
+
+export interface DistributionFilter { site: string | null; team: string | null; department: string | null; type: string | null; period: Period }
+
+/** How the work of some days is spread over states, people and departments. One answer counts all of it, so the figures agree. */
+export function useWorkDistribution({ site, team, department, type, period }: DistributionFilter, isNeeded = true) {
+  const orgId = useOrgId();
+  const query = {
+    ...(site && { facilityId: site }), ...(team && { teamId: team }), ...(department && { departmentId: department }), ...(type && { workTypeId: type }),
+    ...periodQuery(period),
+  };
+  return useQuery({
+    queryKey: [...reportRoot(orgId), 'distribution', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/reports/work-distribution', { params: { path: { orgId }, query }, signal })),
+    enabled: isNeeded,
   });
 }
 

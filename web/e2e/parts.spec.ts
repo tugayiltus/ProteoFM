@@ -91,7 +91,7 @@ test('a store keeper counts and transfers on a phone with the keyboard only', as
   await dialog.getByRole('spinbutton', { name: /^Counted quantity/ }).fill('5');
   await dialog.getByRole('textbox', { name: /^Reason/ }).fill('One had fallen behind the shelf.');
   await expectUsable(page);
-  await press(page, dialog.getByRole('button', { name: 'Count' }));
+  await press(page, dialog.getByRole('button', { name: 'Count', exact: true }));
   await expect(dialog).toBeHidden();
   await expect(page.getByText('5 pcs')).toBeVisible();
   expect(api.sent(count)).toEqual([{ partId: SMALL_SEAL.id, binId: SHELF.id, counted: 5, reason: 'One had fallen behind the shelf.' }]);
@@ -100,7 +100,7 @@ test('a store keeper counts and transfers on a phone with the keyboard only', as
   await choose(page, dialog.getByRole('button', { name: /^Bin/ }), DRAWER.code);
   await dialog.getByRole('spinbutton', { name: /^Quantity/ }).fill('2');
   await expectUsable(page);
-  await press(page, dialog.getByRole('button', { name: 'Transfer' }));
+  await press(page, dialog.getByRole('button', { name: 'Transfer', exact: true }));
   await expect(dialog).toBeHidden();
   await expect(page.getByText(DRAWER.code)).toBeVisible();
   expect(api.sent(transfer)).toEqual([{ partId: SMALL_SEAL.id, fromBinId: SHELF.id, toBinId: DRAWER.id, quantity: 2, reason: null }]);
@@ -125,7 +125,7 @@ test('a planner reserves a part for work, and the rest of an issue comes back', 
   const dialog = page.getByRole('dialog');
   await choose(page, dialog.getByRole('button', { name: /^Bin/ }), 'Main store · A-01 (available: 1 pcs)');
   await expectUsable(page);
-  await press(page, dialog.getByRole('button', { name: 'Reserve' }));
+  await press(page, dialog.getByRole('button', { name: 'Reserve', exact: true }));
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('table', { name: 'Parts' }).getByText('4 pcs')).toBeVisible();
   expect(api.sent(reserve)).toEqual([{ workOrderId: PUMP_CHECK.id, partId: SMALL_SEAL.id, binId: SHELF.id, quantity: 1 }]);
@@ -133,7 +133,7 @@ test('a planner reserves a part for work, and the rest of an issue comes back', 
   await press(page, page.getByRole('button', { name: 'Take back SEAL-25' }));
   await dialog.getByRole('spinbutton', { name: /^Quantity/ }).fill('1');
   await expectUsable(page);
-  await press(page, dialog.getByRole('button', { name: 'Take back' }));
+  await press(page, dialog.getByRole('button', { name: 'Take back', exact: true }));
   await expect(dialog).toBeHidden();
   expect(api.sent(back)).toEqual([{ issueId: ISSUED.id, binId: SHELF.id, quantity: 1, reason: null }]);
   await expectUsable(page);
@@ -161,7 +161,7 @@ test('a technician reserves a part for the own job on a phone with the keyboard 
   const dialog = page.getByRole('dialog');
   await choose(page, dialog.getByRole('button', { name: /^Bin/ }), 'Main store · A-01 (available: 1 pcs)');
   await expectUsable(page);
-  await press(page, dialog.getByRole('button', { name: 'Reserve' }));
+  await press(page, dialog.getByRole('button', { name: 'Reserve', exact: true }));
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('table', { name: 'Parts' }).getByText('4 pcs')).toBeVisible();
   expect(api.sent(reserve)).toEqual([{ workOrderId: PUMP_CHECK.id, partId: SMALL_SEAL.id, binId: SHELF.id, quantity: 1 }]);

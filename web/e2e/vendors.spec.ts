@@ -79,7 +79,7 @@ test('an ended contract cannot be written to from an old page', async ({ page })
   expect(written).toEqual([]);
   await expectUsable(page);
 
-  await page.getByRole('link', { name: 'All your jobs' }).click();
+  await page.getByRole('link', { name: 'All your jobs', exact: true }).click();
   await expect(page.getByText('No open jobs', { exact: true })).toBeVisible();
 });
 

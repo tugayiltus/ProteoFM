@@ -10,10 +10,19 @@ export function useMoment(timeZone: string) {
     watch: (error: object | null) => {
       isWrong.current = error !== null;
     },
-    instantOf: (name: string, clock: string) => {
+    /** An unchanged time goes back as it came, because the field knows no seconds. An unread text leaves the value unchanged, too. */
+    instantOf: (name: string, clock: string, before?: { clock: string; instant: string }) => {
+      if (isWrong.current) {
+        throw refused({ [name]: ['invalid'] });
+      }
+
+      if (clock === before?.clock) {
+        return before.instant;
+      }
+
       const instant = onlyInstantOf(clock, timeZone);
-      if (isWrong.current || instant === null) {
-        throw refused({ [name]: [isWrong.current ? 'invalid' : 'clock_change'] });
+      if (instant === null) {
+        throw refused({ [name]: ['clock_change'] });
       }
 
       return instant;

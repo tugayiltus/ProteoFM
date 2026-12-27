@@ -1,5 +1,8 @@
+import { weekFrom } from '../src/features/maintenance/days';
+import { EMPTY_OVERVIEW } from './overview';
 import { NORTH, SOUTH } from './people';
 import { NOT_OFFERED } from './trial';
+import { NO_WORK } from './workBoard';
 
 /** What a request gets back: a body for status 200, or a complete response. Undefined means "no content". */
 export type Reply = object | undefined;
@@ -11,11 +14,12 @@ const API = '/api/v1';
 export const problem = (status: number, code: string, more: object = {}, headers: Record<string, string> = {}) =>
   Response.json({ status, code, ...more }, { status, headers });
 
-/** What a server answers when nobody wrote a field rule, no place has a center, no work needs a last control and none went to a vendor. */
+/** What a server answers when nobody wrote a field rule, no place has a center and no work needs a last control or support and none went to a vendor. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/last-controls$/, []],
+  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/support-requests$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/vendor-jobs$/, []],
   [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
 ];
@@ -34,6 +38,16 @@ export class FakeApi {
       'GET /registration': () => ({ isOpen: false }),
       [`GET /orgs/${NORTH.id}/settings/setup-tour`]: () => ({ isOpen: false, steps: [] }),
       [`GET /orgs/${NORTH.id}/join-links/mail-limit`]: () => ({ isReached: false }),
+      // A person who has chosen nothing sees dates as the language writes them.
+      [`GET /orgs/${NORTH.id}/user-preferences`]: () => ({ dateFormat: 'Language', weekStart: 'Language' }),
+      // The list of work asks for both: the person keeps no filter, and nothing is due in the week.
+      [`GET /orgs/${NORTH.id}/saved-filters`]: () => ({ items: [], total: 0 }),
+      [`GET /orgs/${NORTH.id}/work-orders/week`]: (_body, _path, query) => (
+        weekFrom(query?.get('from') ?? '').map((date) => ({ date, due: 0, completed: 0 }))
+      ),
+      [`GET /orgs/${NORTH.id}/dashboard/overview`]: () => EMPTY_OVERVIEW,
+      [`GET /orgs/${NORTH.id}/reports/work-distribution`]: () => NO_WORK,
+      [`GET /orgs/${NORTH.id}/support-requests`]: () => ({ items: [], total: 0 }),
       // An installation sends no text messages until its operator turns them on.
       'GET /profile/phone': () => ({ isAvailable: false, number: null, isConfirmed: false }),
       [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: false }),

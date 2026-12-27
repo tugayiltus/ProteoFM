@@ -78,7 +78,7 @@ public sealed partial class CertificateSweep(IServiceScopeFactory scopes, TimePr
             return now + ControlSweep.PauseWhileOutOfUse;
         }
 
-        var users = await notifier.PlannersOfAsync(asset.FacilityId, cancellationToken);
+        var users = await notifier.PlannersOfAsync(asset.FacilityId, default, cancellationToken);
         notifier.NotifyAboutCertificate(
             certificate.Id, $"certificate_ending:{certificate.Id}:{certificate.Version}",
             users.Select(user => new NotificationTarget(user, NotificationKind.CertificateEnding)));

@@ -56,7 +56,10 @@ public sealed class VisitReader(
         }, cancellationToken);
     }
 
-    /// <summary>The visits of the signed-in person.</summary>
+    /// <summary>
+    /// The visits of the signed-in person. One that waits at a site where they are no longer a technician is not open: they
+    /// cannot begin it.
+    /// </summary>
     public Task<Page<VisitItem>> ListOwnAsync(
         ActiveSession active, VisitView view, PageRequest page, CancellationToken cancellationToken)
     {
@@ -65,12 +68,21 @@ public sealed class VisitReader(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var isOpen = view is VisitView.Open;
+            var technician = grants.Where(grant => grant.Role == Role.Technician).ToList();
+            var isEverywhere = technician.Exists(grant => grant.FacilityId is null);
+            var sites = technician.ConvertAll(grant => grant.FacilityId);
             var rows = context.Visits.AsNoTracking()
                 .Join(OwnBookings(active.UserId), visit => visit.BookingId, booking => booking.Id,
-                    (visit, booking) => new { Visit = visit, booking.StartsAt, booking.ReleasedAt })
+                    (visit, booking) => new
+                    {
+                        Visit = visit,
+                        booking.StartsAt,
+                        IsWaiting = booking.ReleasedAt == null && (isEverywhere || context.WorkOrders.Any(work =>
+                            work.Id == booking.WorkOrderId && sites.Contains(work.FacilityId))),
+                    })
                 .Where(row => isOpen
                     == (row.Visit.FinishedAt == null && row.Visit.ClosedAt == null
-                        && (row.Visit.ArrivedAt != null || row.ReleasedAt == null)));
+                        && (row.Visit.ArrivedAt != null || row.IsWaiting)));
             var sorted = isOpen
                 ? rows.OrderBy(row => row.StartsAt).ThenBy(row => row.Visit.Id)
                 : rows.OrderByDescending(row => row.StartsAt).ThenByDescending(row => row.Visit.Id);

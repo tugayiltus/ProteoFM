@@ -36,6 +36,24 @@ public sealed record MeterTerms(
 
         return errors;
     }
+
+    /// <summary>The work type and the team are written only after they were checked.</summary>
+    internal void WriteTo(Meter meter, bool isActive, Guid userId)
+    {
+        if (isActive)
+        {
+            meter.ReadingWorkTypeId = ReadingWorkTypeId;
+            meter.ReadingTeamId = ReadingTeamId;
+        }
+
+        meter.Name = Name.Trim();
+        meter.IntervalDays = IntervalDays;
+        meter.ReadingTitle = ReadingTitle.Trim();
+        meter.NextReadingAt = NextReadingAt.ToUniversalTime();
+        meter.IsActive = isActive;
+        meter.ChangedBy = userId;
+        meter.AskAt = isActive ? meter.NextReadingAt : null;
+    }
 }
 
 /// <param name="AssetId">The meter stays with this asset.</param>
@@ -56,8 +74,13 @@ public sealed record MeterChange(
 /// <param name="Unit">The unit in which it was read. Another one than that of the meter is refused.</param>
 /// <param name="ObservedAt">When the meter was read. Null means now.</param>
 /// <param name="WorkOrderId">Open work of this meter during which it was read. Null for none.</param>
+/// <param name="Origin">The system that sends it, at most 50 characters. Null for a person who types it in.</param>
+/// <param name="ExternalId">
+/// The identifier of that system, at most 200 characters. The same reading counts once, also when it was sent to a measurement.
+/// </param>
 public sealed record NewMeterReading(
-    [property: JsonRequired] decimal Value, string Unit, DateTimeOffset? ObservedAt, Guid? WorkOrderId);
+    [property: JsonRequired] decimal Value, string Unit, DateTimeOffset? ObservedAt, Guid? WorkOrderId,
+    string? Origin = null, string? ExternalId = null);
 
 /// <param name="Value">The right value. The time stays.</param>
 /// <param name="Reason">Why the first value was wrong.</param>

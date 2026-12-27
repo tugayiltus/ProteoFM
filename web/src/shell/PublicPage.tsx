@@ -29,11 +29,17 @@ function LanguageChoice() {
 }
 
 /** The frame of a page that needs no session. */
-export function PublicPage({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+export function PublicPage({ title, intro, width = CARD_WIDTH, children }: {
+  title: string;
+  intro?: string;
+  /** The widest that the page gets, in pixels. A page to read takes more than a form. */
+  width?: number;
+  children: ReactNode;
+}) {
   return (
     <AppShell height="auto" mobileNav={false}>
       <Center axis="both" padding={4} minHeight="100dvh">
-        <VStack gap={4} hAlign="stretch" width="100%" maxWidth={CARD_WIDTH}>
+        <VStack gap={4} hAlign="stretch" width="100%" maxWidth={width}>
           <VStack gap={2} hAlign="center">
             <Icon icon={BuildingOffice2Icon} size="lg" />
             <Text type="body" weight="bold" size="lg">{PRODUCT_NAME}</Text>

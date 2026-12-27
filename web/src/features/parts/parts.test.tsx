@@ -182,7 +182,7 @@ test('an asset is linked to the part', async () => {
   const site = inDialog().getByRole('button', { name: /^Site/ });
   await app.user.click(site);
   await app.user.click(await listOf(site).findByRole('option', { name: SITE.name, hidden: true }));
-  await chooseEntry(app.user, await inDialog().findByRole('combobox', { name: /^Asset/ }), `${BOOSTER.code} · ${BOOSTER.name}`);
+  await chooseEntry(app.user, await inDialog().findByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
   await app.user.click(inDialog().getByRole('button', { name: 'Add' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ assetId: BOOSTER.id }]));
 });

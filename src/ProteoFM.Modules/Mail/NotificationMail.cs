@@ -1,15 +1,18 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Mail;
 
-/// <summary>Sends a notification by mail, if its person may still see the work and still wants mail.</summary>
+/// <summary>Sends a notification by mail, if its person may still see what it is about and still wants mail.</summary>
 public sealed class NotificationMail(
-    ProteoDbContext context, NotificationAccess access, SmtpMailSender sender, IOptions<MailOptions> options)
+    ProteoDbContext context, NotificationAccess access, PersonDirectory people, SmtpMailSender sender,
+    IOptions<MailOptions> options)
     : IOutboxConsumer
 {
     public string Name => "notification-mail";
@@ -23,12 +26,27 @@ public sealed class NotificationMail(
         var row = await context.Notifications.AsNoTracking()
             .SingleAsync(row => row.Id == request.NotificationId, cancellationToken);
         var preferences = await access.PreferencesOfAsync(row.UserId, cancellationToken);
+        var mail = await access.MailPreferencesOfAsync(row.UserId, cancellationToken);
         var person = await context.MemberProfiles.Where(profile => profile.UserId == row.UserId)
             .Select(profile => new { profile.Email, profile.Locale }).SingleOrDefaultAsync(cancellationToken);
-        if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind)
-            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.ControlPlanId,
-                row.CertificateId, row.RoundId, row.ProposalId, row.VendorId, row.Kind, cancellationToken))
+        if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind) || !mail.Allows(row.Kind)
+            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.LeaveRequestId,
+                row.ControlPlanId, row.CertificateId, row.RoundId, row.ProposalId, row.VendorId, row.ConversationId, row.Kind, cancellationToken))
         {
+            return;
+        }
+
+        if (row.LeaveRequestId is { } leaveId)
+        {
+            var leave = await context.LeaveRequests.AsNoTracking().SingleAsync(one => one.Id == leaveId, cancellationToken);
+            var days = string.Create(
+                CultureInfo.InvariantCulture, $"{leave.FirstDay:yyyy-MM-dd} – {leave.LastDay:yyyy-MM-dd}");
+            var name = row.Kind is NotificationKind.LeaveRequested
+                ? (await people.ReadAsync([leave.MembershipId], cancellationToken))[0].Name
+                : null;
+            await SendWithoutNumberAsync(
+                message, address, person.Locale, row.Kind, name is null ? days : $"{name}, {days}",
+                options.Value.CreateLeaveLink(isOwn: name is null), cancellationToken);
             return;
         }
 
@@ -79,6 +97,20 @@ public sealed class NotificationMail(
                 options.Value.CreateCleaningRoundLink(roundId));
         }
 
+        if (row.ConversationId is { } conversationId)
+        {
+            // Who has written or in which department. Nothing of the message goes into a mail.
+            return (
+                await context.Conversations.Where(conversation => conversation.Id == conversationId)
+                    .Select(conversation => context.Departments
+                        .Where(department => department.Id == conversation.DepartmentId)
+                        .Select(department => department.Name).SingleOrDefault())
+                    .SingleAsync(cancellationToken)
+                ?? await context.MemberProfiles.Where(profile => profile.UserId == row.ActorId)
+                    .Select(profile => profile.DisplayName).SingleOrDefaultAsync(cancellationToken),
+                options.Value.CreateConversationLink(conversationId));
+        }
+
         if (row.ControlPlanId is { } planId)
         {
             return (
@@ -118,7 +150,7 @@ public sealed class NotificationMail(
             options.Value.CreateNotificationsLink());
     }
 
-    /// <summary>For a file, a finding, a round, a control, low stock or a vendor, which have no number.</summary>
+    /// <summary>For a file, a finding, a round, a control, a leave, low stock, a vendor or a conversation, which have no number.</summary>
     private async Task SendWithoutNumberAsync(
         OutboxMessage message, string address, string? locale, NotificationKind kind, string name,
         string link, CancellationToken cancellationToken)

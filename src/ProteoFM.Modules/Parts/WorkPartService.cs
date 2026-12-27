@@ -276,7 +276,10 @@ public sealed class WorkPartService(
         }
     }
 
-    /// <summary>False for sensitive work that is not theirs. The answer is then the same as for work that does not exist.</summary>
+    /// <summary>
+    /// False for work that <see cref="StockReader.UnhiddenWork"/> leaves out. The answer is then the same as for work that does
+    /// not exist.
+    /// </summary>
     private Task<bool> MayHearOfAsync(
         Guid workOrderId, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
         stock.UnhiddenWork(StockView.Of(grants, userId)).AnyAsync(row => row.Id == workOrderId, cancellationToken);

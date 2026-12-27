@@ -1,12 +1,12 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
-import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
+import { EditorNumberInput } from '../../shell/EditorNumberInput';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { AssetPicker, DepartmentPicker } from '../assets/RecordPicker';
 import type { Entry } from '../assets/assets';
@@ -144,7 +144,7 @@ export function RuleEditor({ rule, names, faults, visit, onChange, onRemove }: P
             chooseDepartment: (next) => setTarget({ departmentId: next?.id ?? null, ...(next && { teamId: null }) }),
           }}
         />
-        <NumberInput
+        <EditorNumberInput
           label={t('requestRouting.estimate')} value={result.estimateMinutes ?? null} min={1} isIntegerOnly hasClear
           onChange={(estimateMinutes) => setResult({ estimateMinutes })}
           {...status('estimateMinutes')}

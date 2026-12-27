@@ -5,6 +5,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Vendors;
 
@@ -75,7 +76,7 @@ public sealed class VendorAccessService(
         return WriteAsync(active, vendorId, key, async (vendor, token) =>
         {
             RequireActive(vendor);
-            await CheckJobsAsync(vendorId, request.JobIds, token);
+            await CheckJobsAsync(active, vendorId, accessId: null, request.JobIds, token);
             var invitation = await invitations.AddForVendorAsync(
                 active, vendorId, request.Email, validUntil, token);
             var row = new VendorAccess
@@ -111,10 +112,15 @@ public sealed class VendorAccessService(
             var row = await LockAsync(vendorId, id, change.Version, token);
             var opensOrders = change.OpensOrders ?? row.OpensOrders;
             Check(change.ValidUntil, change.JobIds, opensOrders);
-            await CheckJobsAsync(vendorId, change.JobIds, token);
-            if (row.MembershipId is { } memberId)
+            var member = row.MembershipId is { } memberId
+                ? await context.Memberships.SingleAsync(person => person.Id == memberId, token)
+                : null;
+            // Opening an access again gives its work away anew, so only a live one keeps what this member may not see.
+            var isLive = row.EndedAt is null && row.ValidUntil > clock.GetUtcNow() && member is not { IsActive: false };
+            await CheckJobsAsync(active, vendorId, isLive ? id : null, change.JobIds, token);
+            if (member is not null)
             {
-                await ReopenAsync(memberId, active.UserId, token);
+                await ReopenAsync(member, active.UserId, token);
             }
             else if (row.EndedAt is not null)
             {
@@ -206,9 +212,8 @@ public sealed class VendorAccessService(
         return row;
     }
 
-    private async Task ReopenAsync(Guid memberId, Guid actorId, CancellationToken cancellationToken)
+    private async Task ReopenAsync(Membership member, Guid actorId, CancellationToken cancellationToken)
     {
-        var member = await context.Memberships.SingleAsync(row => row.Id == memberId, cancellationToken);
         if (member.IsActive)
         {
             return;
@@ -225,11 +230,21 @@ public sealed class VendorAccessService(
         events.Audit("member.activated", MembershipEnd.Subject, member.Id, actorId);
     }
 
-    private async Task CheckJobsAsync(Guid vendorId, IReadOnlyList<Guid> jobIds, CancellationToken cancellationToken)
+    /// <summary>
+    /// The jobs are open jobs of the vendor. A new one is of a type of work that the member may see (ADR-0054); one that
+    /// a live access has already may stay.
+    /// </summary>
+    private async Task CheckJobsAsync(
+        ActiveSession active, Guid vendorId, Guid? accessId, IReadOnlyList<Guid> jobIds,
+        CancellationToken cancellationToken)
     {
         var ids = jobIds.ToArray();
+        var ofTypes = context.WorkOrders.WithinTypes(context, active.UserId);
         if (await context.VendorJobs.CountAsync(
-            row => ids.Contains(row.Id) && row.VendorId == vendorId && row.ClosedAt == null, cancellationToken)
+            row => ids.Contains(row.Id) && row.VendorId == vendorId && row.ClosedAt == null
+                && (ofTypes.Any(work => work.Id == row.WorkOrderId)
+                    || context.VendorAccessJobs.Any(link => link.AccessId == accessId && link.JobId == row.Id)),
+            cancellationToken)
             != ids.Length)
         {
             throw FieldChecks.NotSupported("jobIds");

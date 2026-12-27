@@ -78,7 +78,8 @@ public sealed class WorkOrderService(
 
             var place = await places.FindAsync(work.FacilityId, work.LocationId, work.AssetId, token);
             await RequireCatalogAsync(active, work.FacilityId, work.CategoryId, work.WorkTypeId, current: null, token);
-            await assignments.RequireAsync(assignment, work.FacilityId, work.CategoryId, token);
+            await context.RequireWorkTypeAsync(active.UserId, work.WorkTypeId, token);
+            await assignments.RequireAsync(assignment, work.FacilityId, new(work.WorkTypeId, work.CategoryId), token);
             var procedureVersionId = await versions.ForNewWorkAsync(work.TemplateId, work.Procedure, token);
             var id = Guid.CreateVersion7();
             var fieldRuleVersionId = await fieldRules.CreateAsync(
@@ -141,6 +142,12 @@ public sealed class WorkOrderService(
 
             var place = await places.FindAsync(row, change.LocationId, change.AssetId, token);
             await RequireCatalogAsync(active, row.FacilityId, change.CategoryId, change.WorkTypeId, row, token);
+            await context.RequireWorkTypeAsync(active.UserId, change.WorkTypeId, token);
+            if (change.WorkTypeId != row.WorkTypeId)
+            {
+                await assignments.RequireTypeAsync(row.AssigneeId, change.WorkTypeId, token);
+            }
+
             row.LocationId = place;
             row.AssetId = change.AssetId;
             row.CategoryId = change.CategoryId;
@@ -199,15 +206,18 @@ public sealed class WorkOrderService(
 
     private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
 
+    /// <param name="holdsGrants">Shares the organization before the work is locked. Nobody is cleared until the end.</param>
     internal Task<WorkOrderDetails> ChangeAsync(
         ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
         Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken,
-        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null)
+        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null,
+        bool holdsGrants = false)
     {
         ArgumentNullException.ThrowIfNull(active);
-        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        return access.ExecuteForMemberAsync(active, async (read, token) =>
         {
             await idempotency.EnterAsync(key, token);
+            var grants = holdsGrants ? await context.HoldGrantsAsync(active, token) : read;
             await context.LockWorkOrderAsync(id, token);
             var row = await reader.FindAsync(grants, active.UserId, id, token);
             if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId))
@@ -259,8 +269,8 @@ public sealed class WorkOrderService(
             if (current is not null)
             {
                 await assignments.RequireAsync(
-                    new Assignment(current.AssigneeId, current.TeamId, current.DepartmentId), facilityId, categoryId,
-                    cancellationToken);
+                    new Assignment(current.AssigneeId, current.TeamId, current.DepartmentId), facilityId,
+                    new(null, categoryId), cancellationToken);
             }
         }
         else if (await context.IsSensitiveAsync(current?.CategoryId, cancellationToken))

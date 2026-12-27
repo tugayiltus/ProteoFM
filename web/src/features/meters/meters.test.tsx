@@ -10,6 +10,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 import { NIGHT, TEAMS } from '../../../test/teams';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -131,6 +132,17 @@ test('a technician enters a reading during a work, but finds nothing to manage',
   expect(server.sent(route)).toEqual([{ value: 41250.5, unit: 'cycles', observedAt: null, workOrderId: REACHED.openWork?.id }]);
 });
 
+test('a reading is not sent while its time cannot be read', async () => {
+  const server = meters();
+  const app = await openApp(pageOf(CYCLES), server);
+  await press(app, 'Enter a reading');
+  await app.user.type(screen.getByRole('spinbutton', { name: /^Reading/ }), '41250.5');
+  await enterNoTime(app.user, screen.getByRole('textbox', { name: /^Time of the reading/ }));
+  await save(app);
+  await expectUnreadRefused();
+  expect(server.sent(`POST ${ONE}/readings`)).toEqual([]);
+});
+
 test('a reading that is sent again after a lost connection keeps its key, so it counts once', async () => {
   const route = `POST ${ONE}/readings`;
   let isOnline = false;
@@ -242,6 +254,18 @@ test('a reset names the version, the new start and the reason', async () => {
   ]));
 });
 
+test('a counter is not reset while the time of the reset cannot be read', async () => {
+  const server = meters();
+  const app = await openApp(pageOf(CYCLES), server);
+  await press(app, 'Reset the counter');
+  const dialog = within(screen.getByRole('dialog'));
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The counter was replaced.');
+  await enterNoTime(app.user, dialog.getByRole('textbox', { name: /^Time of the reset/ }));
+  await app.user.click(dialog.getByRole('button', { name: 'Reset the counter' }));
+  await expectUnreadRefused();
+  expect(server.sent(`POST ${ONE}/reset`)).toEqual([]);
+});
+
 test('a rule by use is added with its target team and title, and begins with the present value', async () => {
   const route = `POST ${ONE}/rules`;
   const server = meters({ [route]: () => CYCLES });
@@ -328,6 +352,15 @@ test('an edited meter keeps the time that nobody changed, and a conflict can be 
 
   await press(app, 'Load the current version');
   await waitFor(() => expect(screen.getByRole('spinbutton', { name: /^Time between readings/ })).toHaveValue('30'));
+});
+
+test('a meter is not saved while the time of the next reading cannot be read', async () => {
+  const server = meters();
+  const app = await openApp(`${pageOf(CYCLES)}/edit`, server);
+  await enterNoTime(app.user, await screen.findByRole('textbox', { name: /^Next reading/ }));
+  await press(app, 'Save');
+  await expectUnreadRefused();
+  expect(server.sent(`PUT ${ONE}`)).toEqual([]);
 });
 
 test('a meter out of use shows its history but takes no reading', async () => {

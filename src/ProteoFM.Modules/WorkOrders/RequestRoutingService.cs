@@ -343,7 +343,8 @@ public sealed class RequestRoutingService(
 
     /// <summary>
     /// A rule with a facility is checked against the people and queues of it. For a rule without one the last approval
-    /// checks the target, because only the request tells the facility. An approver has to be able to decide somewhere.
+    /// checks the target, because only the request tells the facility. An approver has to be able to decide somewhere,
+    /// and to see requests at all.
     /// </summary>
     private async Task CheckPeopleAsync(
         Dictionary<string, string[]> errors, RoutingRule rule, Guid? facilityId, Guid? categoryId,
@@ -351,13 +352,17 @@ public sealed class RequestRoutingService(
     {
         var target = rule.Result.Target;
         var approvers = (rule.Result.Approvers ?? []).Select(approver => approver.ApproverId).ToList();
+        var kind = new WorkKind(
+            await context.WorkTypes.Where(type => type.Key == WorkType.ServiceRequest).Select(type => type.Id)
+                .SingleAsync(cancellationToken),
+            categoryId);
         IQueryable<Membership> deciders;
         if (facilityId is { } place)
         {
-            deciders = people.DecidersOf(place, categoryId);
+            deciders = people.DecidersOf(place, kind);
             try
             {
-                await assignments.RequireAsync(target, place, categoryId, cancellationToken);
+                await assignments.RequireAsync(target, place, new(null, categoryId), cancellationToken);
             }
             catch (RejectedException)
             {
@@ -367,10 +372,10 @@ public sealed class RequestRoutingService(
         }
         else
         {
-            deciders = people.DecidersAnywhere(categoryId);
+            deciders = people.DecidersAnywhere(kind);
             Refuse(errors, $"{NameOf(rule)}.target",
                 (target.AssigneeId is { } person && !await context.Memberships.AnyAsync(
-                    row => row.Id == person && row.IsActive, cancellationToken))
+                    row => row.Id == person && row.IsActive && row.VendorId == null, cancellationToken))
                 || (target.TeamId is { } team && !await context.Teams.AnyAsync(
                     row => row.Id == team && row.IsActive, cancellationToken))
                 || (target.DepartmentId is { } department && !await context.Departments.AnyAsync(

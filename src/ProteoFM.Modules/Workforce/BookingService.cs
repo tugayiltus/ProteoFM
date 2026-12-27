@@ -414,7 +414,7 @@ public sealed class BookingService(
         if (change.TeamId is not null)
         {
             await assignments.RequireAsync(
-                new Assignment(null, change.TeamId, null), work.FacilityId, work.CategoryId, cancellationToken);
+                new Assignment(null, change.TeamId, null), work.FacilityId, WorkKind.Of(work), cancellationToken);
         }
 
         var teamId = change.TeamId ?? work.TeamId;
