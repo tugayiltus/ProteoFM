@@ -144,7 +144,9 @@
     "part_property_double": "This property is already in the list.",
     "import_vendor_missing": "There is no active vendor with this code at the site.",
     "import_part_missing": "There is no active part with this number.",
-    "import_wrong_number": "Write the number with digits and a point, for example 12.50."
+    "import_wrong_number": "Write the number with digits and a point, for example 12.50.",
+    "purchase_more_than_ordered": "This is more than what the order still expects.",
+    "purchase_more_than_received": "This is more than what is left of this receipt."
   },
   "nav": {
     "main": "Main navigation",

@@ -72,9 +72,9 @@ export default function OffersPage() {
   const [part, setPart] = useState<PartEntry | null>(null);
   const isWithdrawn = address.text('withdrawn') === 'true';
   const { data, error } = useSupplierOffers({ vendorId: address.id('vendor'), partId: address.id('part'), isWithdrawn }, address.page);
-  // A withdrawn offer leaves the list, and its button with it.
-  const [leaving, setLeaving] = useState<string | null>(null);
-  useFocusAfter(leaving !== null && Boolean(data?.items.some(({ id }) => id === leaving)));
+  // A withdrawn offer leaves the list, and its button with it. Only after that the question gives the focus back.
+  const [isLeaving, setLeaving] = useState(false);
+  useFocusAfter(isLeaving);
   return (
     <Page title={t('purchases.offers')} actions={<PurchasingLinks />}>
       <Text color="secondary">{t('purchases.offersHelp')}</Text>
@@ -140,8 +140,8 @@ export default function OffersPage() {
                     label={t('purchases.withdrawOne', { name })}
                     question={t('purchases.withdrawHelp')}
                     onConfirm={() => {
-                      setLeaving(id);
-                      return withdrawOffer(id, version);
+                      setLeaving(true);
+                      return withdrawOffer(id, version).finally(() => setLeaving(false));
                     }}
                     isRepeatable
                   />
