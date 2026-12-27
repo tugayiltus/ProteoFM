@@ -549,6 +549,19 @@ internal static class IsolationSeed
         INSERT INTO org.assignment_checks (tenant_id, work_order_id, code, checked_at)
         SELECT $1, id, 'schedule.no_time', now() FROM work
         """,
+        $"""
+        WITH conversation AS (
+            INSERT INTO org.conversations (tenant_id, id, kind, department_id, last_sequence, last_message_at, created_at)
+            SELECT $1, gen_random_uuid(), 'Department', id, 1, now(), now() FROM org.departments WHERE tenant_id = $1
+            LIMIT 1 RETURNING id),
+        message AS (
+            INSERT INTO org.messages (tenant_id, id, conversation_id, sequence, author_id, text, mentioned_ids, created_at)
+            SELECT $1, gen_random_uuid(), id, 1, {Person}, 'M', '{"{}"}', now() FROM conversation),
+        receipt AS (
+            INSERT INTO org.conversation_receipts (tenant_id, conversation_id, user_id, read_sequence, is_muted)
+            SELECT $1, id, {Person}, 1, false FROM conversation)
+        INSERT INTO org.presences (tenant_id, user_id, last_seen_at) VALUES ($1, {Person}, now())
+        """,
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """
