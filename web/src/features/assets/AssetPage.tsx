@@ -27,6 +27,7 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PlaceCenter } from '../fieldRules/PlaceCenter';
 import { AssetMaintenance } from '../maintenance/AssetMaintenance';
+import { partsOfAssetAddress } from '../parts/parts';
 import { newRequestAddress } from '../requests/requests';
 import { newWorkOrderAddress } from '../workOrders/workOrders';
 import { AssetFiles } from './AssetFiles';
@@ -189,6 +190,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
           {isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId) && (
             <Button label={t('workOrders.new')} href={newWorkOrderAddress(id)} />
           )}
+          {isAllowedIn(account, 'ViewStock', asset.facilityId) && <Link href={partsOfAssetAddress(id)}>{t('parts.ofAsset')}</Link>}
           <Link href="/assets">{t('assets.all')}</Link>
         </>
       )}

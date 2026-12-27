@@ -7,6 +7,7 @@ export type OldAddress<To extends string = string> = { from: string; to: To };
 export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/aktiviteler', to: '/activity' },
   { from: '/bildirimler', to: '/notifications' },
+  { from: '/depolar', to: '/warehouses' },
   { from: '/formlar', to: '/forms' },
   { from: '/is-emirleri/yeni', to: '/work-orders/new' },
   { from: '/is-emirleri', to: '/work-orders' },
@@ -17,6 +18,7 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/lokasyonlar', to: '/locations' },
   { from: '/operasyon/onay', to: '/operations/approvals' },
   { from: '/panel', to: '/dashboard' },
+  { from: '/parcalar', to: '/parts' },
   { from: '/portal/talepler/yeni', to: '/portal/requests/new' },
   { from: '/portal/talepler', to: '/portal/requests' },
   { from: '/profil/bildirimler', to: '/profile/notifications' },
@@ -67,7 +69,6 @@ export const movedTrialPages: readonly OldAddress<TrialPath>[] = [
  */
 export const plannedPages: readonly OldAddress[] = [
   { from: '/butceler', to: '/budgets' },
-  { from: '/depolar', to: '/warehouses' },
   { from: '/entegrasyonlar', to: '/integrations' },
   { from: '/guvenilirlik', to: '/reliability' },
   { from: '/is-gucu', to: '/workforce' },
@@ -77,7 +78,6 @@ export const plannedPages: readonly OldAddress[] = [
   { from: '/mesajlar', to: '/messages' },
   { from: '/olcumler', to: '/measurements' },
   { from: '/panolar', to: '/dashboards' },
-  { from: '/parcalar', to: '/parts' },
   { from: '/raporlar/operasyon', to: '/reports/operations' },
   { from: '/raporlar', to: '/reports' },
   { from: '/saha-servis', to: '/field-service' },

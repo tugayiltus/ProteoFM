@@ -1,4 +1,5 @@
 import {
+  ArchiveBoxIcon,
   ArrowPathIcon,
   ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
@@ -8,6 +9,7 @@ import {
   BellIcon,
   BookOpenIcon,
   BuildingOffice2Icon,
+  BuildingStorefrontIcon,
   CalendarDaysIcon,
   ChartBarIcon,
   ChatBubbleLeftEllipsisIcon,
@@ -48,6 +50,7 @@ import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
+import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import type en from '../i18n/locales/en.json';
 
@@ -88,6 +91,11 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
     groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
     groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewStock')) {
+    groups[0]?.items.push({ href: PARTS_ADDRESS, text: 'parts', icon: ArchiveBoxIcon });
+    groups[0]?.items.push({ href: WAREHOUSES_ADDRESS, text: 'warehouses', icon: BuildingStorefrontIcon });
   }
 
   if (canReadProcedures(account)) {
