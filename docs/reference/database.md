@@ -95,6 +95,11 @@ erDiagram
   org_control_plans ||--o{ org_control_records : ""
   identity_memberships ||--o{ org_control_records : ""
   platform_tenants ||--o{ org_control_records : ""
+  org_conversations ||--o{ org_conversation_receipts : ""
+  platform_tenants ||--o{ org_conversation_receipts : ""
+  org_departments ||--o{ org_conversations : ""
+  identity_memberships ||--o{ org_conversations : ""
+  platform_tenants ||--o{ org_conversations : ""
   org_departments ||--o{ org_department_members : ""
   identity_memberships ||--o{ org_department_members : ""
   org_departments ||--o{ org_departments : ""
@@ -131,6 +136,7 @@ erDiagram
   org_assets ||--o{ org_files : ""
   org_facilities ||--o{ org_files : ""
   org_locations ||--o{ org_files : ""
+  org_messages ||--o{ org_files : ""
   org_parts ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
   org_work_orders ||--o{ org_files : ""
@@ -227,6 +233,9 @@ erDiagram
   org_meters ||--o{ org_measurement_definitions : ""
   org_meters ||--o{ org_measurement_limits : ""
   org_meter_readings ||--o{ org_measurement_reviews : ""
+  org_conversations ||--o{ org_messages : ""
+  platform_tenants ||--o{ org_messages : ""
+  org_work_orders ||--o{ org_messages : ""
   org_meter_readings ||--o{ org_meter_crossings : ""
   org_meter_rules ||--o{ org_meter_crossings : ""
   org_work_orders ||--o{ org_meter_crossings : ""
@@ -249,6 +258,7 @@ erDiagram
   org_certificates ||--o{ org_notifications : ""
   org_cleaning_rounds ||--o{ org_notifications : ""
   org_control_plans ||--o{ org_notifications : ""
+  org_conversations ||--o{ org_notifications : ""
   org_findings ||--o{ org_notifications : ""
   org_leave_requests ||--o{ org_notifications : ""
   org_stock_proposals ||--o{ org_notifications : ""
@@ -269,6 +279,7 @@ erDiagram
   org_field_rule_versions ||--o{ org_place_checks : ""
   platform_tenants ||--o{ org_place_checks : ""
   org_work_orders ||--o{ org_place_checks : ""
+  platform_tenants ||--o{ org_presences : ""
   org_files ||--o{ org_procedure_files : ""
   org_procedures ||--o{ org_procedure_files : ""
   platform_tenants ||--o{ org_procedure_files : ""
@@ -1394,6 +1405,50 @@ API: read, add. Worker: nothing.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.conversation_receipts
+
+What a person has read and muted in a conversation. There is no row before the first of them.
+
+API: read, add, change, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `conversation_id` (key) | uuid | no |  |
+| `user_id` (key) | uuid | no |  |
+| `read_sequence` | bigint | no |  |
+| `is_muted` | boolean | no |  |
+
+`tenant_id, conversation_id` refers to `org.conversations`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.conversations
+
+The talk of two members, or of a department. The comments of work are not kept here (ADR-0062).
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `department_id` | uuid | yes | Set exactly for a department. Who takes part is not stored: it is always the members of the department at that moment. |
+| `first_membership_id` | uuid | yes | The two memberships of a direct conversation, in a fixed order, so a pair has only one. |
+| `second_membership_id` | uuid | yes |  |
+| `last_sequence` | bigint | no | The number of the latest message. A message takes the next number under a lock on this row, so there is never a gap. |
+| `last_message_at` | timestamp with time zone | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, first_membership_id` refers to `identity.memberships`.
+
+`tenant_id, second_membership_id` refers to `identity.memberships`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.department_members
 
 Which members belong to a department. A person can belong to several.
@@ -1695,7 +1750,7 @@ API: read, add, change, delete. Worker: read, change, delete.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure`, `Inspection`, `Logo`, `Qualification` or `Answer`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. An answer waits for its request, and becomes a file of it. |
+| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure`, `Inspection`, `Certificate`, `Logo`, `Qualification`, `Answer`, `MessageDraft` or `Message`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. An answer waits for its request, and becomes a file of it. A draft waits for its message in the same way. |
 | `asset_id` | uuid | yes | Set exactly when the purpose is `Asset`. |
 | `name` | character varying(205) | no |  |
 | `content_type` | character varying(50) | no |  |
@@ -1711,12 +1766,15 @@ API: read, add, change, delete. Worker: read, change, delete.
 | `location_id` | uuid | yes | The building, floor or area. For the purpose `Location` exactly this or `owner_facility_id` is set. |
 | `owner_facility_id` | uuid | yes | The facility that has the file itself. Empty for every other file, also for one of a location inside. |
 | `part_id` | uuid | yes | The part of a photo. Set exactly when the purpose is a part. |
+| `message_id` | uuid | yes | Set exactly for the file of a message. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
 `tenant_id, owner_facility_id` refers to `org.facilities`.
 
 `tenant_id, location_id` refers to `org.locations`.
+
+`tenant_id, message_id` refers to `org.messages`.
 
 `tenant_id, part_id` refers to `org.parts`.
 
@@ -2503,6 +2561,30 @@ API: read, add. Worker: nothing.
 
 `tenant_id, reading_id` refers to `org.meter_readings`.
 
+## org.messages
+
+What was written. A message is only added. The worker has no right on this table, so no text reaches a mail.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `conversation_id` | uuid | no |  |
+| `sequence` | bigint | no | Counts from 1 inside its conversation. A client that was away asks for what follows its last number. |
+| `author_id` | uuid | no |  |
+| `text` | character varying(2000) | no |  |
+| `mentioned_ids` | uuid[] | no | The memberships of the people it names. |
+| `work_order_id` | uuid | yes | A link to work. Whoever may not see the work sees only that there is a link. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, conversation_id` refers to `org.conversations`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.meter_crossings
 
 One time that a rule was met. It makes one work order.
@@ -2668,6 +2750,12 @@ API: read, add, change. Worker: read.
 | `status` | boolean | no |  |
 | `email` | boolean | no | Whether each notification also goes out by mail. |
 | `stock` | boolean | no | Parts that run low. On for every row from before this choice existed. |
+| `email_comments` | boolean | no |  |
+| `email_mentions` | boolean | no |  |
+| `email_messages` | boolean | no | This and the other `email_` columns choose which notifications also come by mail. `email` turns all of them off. |
+| `email_overdue` | boolean | no |  |
+| `email_status` | boolean | no |  |
+| `messages` | character varying(50) | no | Which messages make a notification: `All`, `Direct`, `Mentions` or `Silent`. |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -2682,7 +2770,7 @@ API: read, change. Worker: read, add.
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
 | `user_id` | uuid | no |  |
-| `work_order_id` | uuid | yes | Empty exactly when the event is about a file, a finding, a leave, a control or a certificate. |
+| `work_order_id` | uuid | yes | Empty exactly when the event is about a file, a finding, a leave, a control, a certificate, a round of cleaning, low stock or a conversation. |
 | `kind` | character varying(50) | no | Why the person is told. It decides about the text, the preference and the link. |
 | `event_key` | character varying(200) | no | Names the event. Unique for each person, so a second delivery adds nothing. |
 | `actor_id` | uuid | yes | The user who caused the event. Empty for the system. |
@@ -2695,12 +2783,15 @@ API: read, change. Worker: read, add.
 | `control_plan_id` | uuid | yes | Set exactly when the event is about a control. |
 | `proposal_id` | uuid | yes | The proposed order. Set exactly when the notification is about low stock. |
 | `leave_request_id` | uuid | yes | Set exactly when the event is about a leave. The notification goes with the leave. |
+| `conversation_id` | uuid | yes | The conversation of a message. Neither the message nor its text is named. |
 
 `tenant_id, certificate_id` refers to `org.certificates`.
 
 `tenant_id, round_id` refers to `org.cleaning_rounds`.
 
 `tenant_id, control_plan_id` refers to `org.control_plans`.
+
+`tenant_id, conversation_id` refers to `org.conversations`.
 
 `tenant_id, finding_id` refers to `org.findings`.
 
@@ -2859,6 +2950,20 @@ API: read, add, change. Worker: read, change.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.presences
+
+When a live connection of a person last gave a sign. It says nothing about the duty.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `user_id` (key) | uuid | no |  |
+| `last_seen_at` | timestamp with time zone | no | After 90 seconds without a new sign the person counts as not connected. |
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.procedure_files
 
