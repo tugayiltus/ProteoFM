@@ -5,10 +5,8 @@ import { SITE } from '../test/locations';
 import { NORTH } from '../test/people';
 import { INSPECTION } from '../test/workCatalog';
 import { DRIP, ECE, JOB, PUMP_CHECK, workItem } from '../test/workOrders';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
-const PHONE = { width: 360, height: 740 };
-const SMALLEST = { width: 320, height: 740 };
 const LIST = `GET /orgs/${NORTH.id}/work-orders`;
 const CREATE = `POST /orgs/${NORTH.id}/work-orders`;
 const CANCEL = `POST /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/cancel`;
@@ -16,7 +14,7 @@ const ASSIGN = `PUT /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/assignment`;
 const CLAIM = `POST /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/claim`;
 
 test('on a phone an asset gets new work', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [CREATE]: () => Response.json({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 1 }, { status: 201 }) });
   await open(page, `/assets/${BOOSTER.id}`, api);
   await page.getByRole('link', { name: 'New work order' }).click();
@@ -36,7 +34,7 @@ test('on a phone an asset gets new work', async ({ page }) => {
 });
 
 test('on a phone work is cancelled with the keyboard only', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [CANCEL]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Cancelled', version: 5 }) });
   await open(page, `/work-orders/${PUMP_CHECK.id}`, api);
   await page.getByRole('button', { name: 'Cancel the work order' }).focus();
@@ -55,7 +53,7 @@ test('on a phone work is cancelled with the keyboard only', async ({ page }) => 
 });
 
 test('on a phone work is given to a technician with the keyboard only', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [ASSIGN]: () => ({ ...PUMP_CHECK, assignee: ECE, status: 'Assigned', version: 5 }) });
   await open(page, `/work-orders/${PUMP_CHECK.id}`, api);
   await page.getByRole('button', { name: 'Assign the work' }).focus();
@@ -77,7 +75,7 @@ test('on a phone work is given to a technician with the keyboard only', async ({
 });
 
 test('on a phone a technician takes work out of the queue', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const own = { ...PUMP_CHECK, canEdit: false, canCancel: false, canAssign: false, canClaim: true };
   const api = server().on({
     [`GET /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}`]: () => own,
@@ -92,7 +90,7 @@ test('on a phone a technician takes work out of the queue', async ({ page }) => 
 });
 
 test('on a phone several records go to a technician, and the refused one says why', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const assign = `POST /orgs/${NORTH.id}/work-orders/bulk/assign`;
   const api = server().on({
     [assign]: () => [{ id: PUMP_CHECK.id, isDone: true, code: null }, { id: DRIP.id, isDone: false, code: 'work_order.wrong_status' }],
@@ -118,7 +116,7 @@ test('on a phone several records go to a technician, and the refused one says wh
 });
 
 test('on a screen of 320 px work moves on the board with the keyboard only', async ({ page }) => {
-  await page.setViewportSize(SMALLEST);
+  await page.setViewportSize(NARROW_SCREEN);
   const one = `/orgs/${NORTH.id}/work-orders/${JOB.id}`;
   const start = `POST ${one}/start`;
   let job: typeof JOB = { ...JOB, status: 'Assigned' };
@@ -158,7 +156,7 @@ test('on a screen of 320 px work moves on the board with the keyboard only', asy
 });
 
 test('on a screen of 320 px a filter is kept under a name with the keyboard only', async ({ page }) => {
-  await page.setViewportSize(SMALLEST);
+  await page.setViewportSize(NARROW_SCREEN);
   const filters = `/orgs/${NORTH.id}/saved-filters`;
   const id = '0199b3a0-0000-7000-8000-00000000f102';
   let kept: object[] = [];

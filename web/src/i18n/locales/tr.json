@@ -16,7 +16,10 @@
     "saved": "Değişiklikleriniz kaydedildi.",
     "reload": "Güncel sürümü yükle",
     "add": "Ekle",
-    "choose": "Seç"
+    "choose": "Seç",
+    "open": "Aç",
+    "join": "Katıl",
+    "disconnect": "Bağlantısını kes"
   },
   "language": {
     "label": "Dil",

@@ -2,11 +2,11 @@
 
 One section for each screen that exists. Later cards add theirs. Test ids name a test file and, after the colon, the
 part that proves the point. For every screen `screens.spec.ts` checks accessibility in light and dark, no sideways
-scrolling at 360 px and at 200% text, in Chromium and WebKit.
+scrolling at 320 px and at 200% text, in Chromium and WebKit.
 
 ## Common rules
 
-- Platform: web, from 360 px. Below the width of the side navigation the menu is the page `/menu`.
+- Platform: web, from 320 px. Below the width of the side navigation the menu is the page `/menu`.
 - Waiting, empty, error and refused states have a text, not only a color. Errors come from `docs/reference/errors.md`.
 - A form names every wrong field and moves the focus to the first one. A saved change is announced to screen readers.
 - After a move inside the app the focus is on the heading of the new page.

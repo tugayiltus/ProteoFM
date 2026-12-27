@@ -133,7 +133,7 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
           <SegmentedControl label={t('schedule.by')} value={by} onChange={(next) => change({ by: next })}>
             {GROUPS.map((one) => <SegmentedControlItem key={one} value={one} label={t(`schedule.groups.${one}`)} />)}
           </SegmentedControl>
-          <HStack gap={2}>
+          <HStack gap={2} wrap="wrap">
             <Button label={t('maintenance.earlier')} onClick={() => change({ day: stepFrom(view, day, -1) })} />
             <Button label={t('maintenance.today')} onClick={() => change({ day: null })} />
             <Button label={t('maintenance.later')} onClick={() => change({ day: stepFrom(view, day, 1) })} />

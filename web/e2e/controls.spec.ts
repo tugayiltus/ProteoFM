@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test';
 import { BOOSTER } from '../test/assets';
 import { BEYOND, CONTROLS, FAILED_CONTROL, PASSED_RECORD, VESSEL, YEARLY } from '../test/controls';
 import { PUMP_CHECK } from '../test/workOrders';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 test.beforeEach(async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
 });
 
 test('on a phone a control is found, recorded, and its certificate and measurement are read', async ({ page }) => {

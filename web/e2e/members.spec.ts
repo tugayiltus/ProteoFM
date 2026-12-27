@@ -3,7 +3,7 @@ import { OTHER_SITE, SITE } from '../test/locations';
 import { BORA, LIMITED_MEMBERS } from '../test/members';
 import { NORTH } from '../test/people';
 import { CLEANING, INSPECTION, NO_LONGER_USED, WORK_TYPES } from '../test/workCatalog';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ROLES = `PUT /orgs/${NORTH.id}/members/${BORA.id}/roles`;
 const row = (page: Page) => page.getByRole('row', { name: new RegExp(BORA.displayName) });
@@ -32,7 +32,7 @@ test('a role is given for a further site with the keyboard only', async ({ page 
 });
 
 test('the dialog fits a phone, and Escape does not lose a choice', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
   await open(page, '/admin/roles', server());
   await row(page).getByRole('button', { name: 'Change roles' }).click();
   const dialog = page.getByRole('dialog');
@@ -47,7 +47,7 @@ test('the dialog fits a phone, and Escape does not lose a choice', async ({ page
 });
 
 test('on a screen of 320 px a person is limited to kinds of work with the keyboard only', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
   const [, limited] = LIMITED_MEMBERS;
   const save = `PUT /orgs/${NORTH.id}/work-type-grants/${limited.id}`;
   const types = [...WORK_TYPES, NO_LONGER_USED];
