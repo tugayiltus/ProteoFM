@@ -1563,6 +1563,6 @@ with. **Tests:** `trial.test.tsx`, `flows.spec.ts`, `evidence.spec.ts`.
 
 - An address of the menu that the menu of this person does not have shows "This page is not open to you" and asks the server for
   nothing. Pages below an entry are decided by the server, which refuses the data in every case.
-- Two pages stay open by a link, because the server lets more people read them than change them: `/admin/categories` with
-  `ViewAssets` and `/admin/request-catalog` with `ViewLocations`.
+- Three pages stay open by a link, because the server lets more people read them than change them: `/admin/categories` with
+  `ViewAssets`, `/admin/request-catalog` with `ViewLocations` and `/inspection-programs` with `ViewWorkOrders`.
 - **Tests:** `closedPages.test.tsx`, `workforce.spec.ts`.
