@@ -401,8 +401,12 @@ connection shows.
   The page names what never goes to the server (ADR-0070).
 - **`?tab=glossary`:** terms with their words. Changes are kept on the page until they are published together as the next
   version. A version that somebody else has published in the meantime is not overwritten.
-- **API:** `GET` and `PUT /orgs/{orgId}/settings/translations`, `GET` and `POST /orgs/{orgId}/settings/translations/glossary`.
-- **Tests:** `translations.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `TranslationSettingsTests`.
+- **`?tab=review`:** the 100 oldest translations that wait for a person, also those that the server could not make. The
+  original stands beside the translation, and the person approves it as it is or with a corrected text. A changed number, unit,
+  code or name is refused beside the corrected field. When a translation does not wait any more, only what the person wrote stays.
+- **API:** `GET` and `PUT /orgs/{orgId}/settings/translations`, `GET` and `POST /orgs/{orgId}/settings/translations/glossary`,
+  `GET /orgs/{orgId}/translations/review`, `POST /orgs/{orgId}/translations/{id}/approve`.
+- **Tests:** `translations.test.tsx`, `reviewTranslations.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `TranslationSettingsTests`.
 
 ## `/admin/organization` Organization
 

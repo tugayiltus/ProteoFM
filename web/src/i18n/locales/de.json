@@ -122,7 +122,8 @@
     "service_call_wrong_point": "Prüfen Sie die beiden Zahlen.",
     "location_code_taken": "Dieser Code wird bereits verwendet.",
     "location_inactive": "Dieser Ort ist inaktiv. Wählen Sie einen anderen.",
-    "location_parent_kind": "Diese Art von Ort passt dort nicht hin. Wählen Sie einen anderen."
+    "location_parent_kind": "Diese Art von Ort passt dort nicht hin. Wählen Sie einen anderen.",
+    "translation_changed_terms": "Hier fehlt ein Code, ein Name, eine Einheit oder eine Zahl, oder etwas davon ist anders. Schreiben Sie es genau wie im Original."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -4667,7 +4668,8 @@
     "sections": "Bereiche der Übersetzungen",
     "tab": {
       "settings": "Einstellungen",
-      "glossary": "Glossar"
+      "glossary": "Glossar",
+      "review": "Freigaben"
     },
     "off": "Die Übersetzung ist aus. Jeder Text bleibt in der Sprache, in der er geschrieben wurde, und kein Inhalt geht an einen Übersetzungsserver.",
     "languages": "Sprachen",
@@ -4721,6 +4723,49 @@
       "needed": "Füllen Sie dieses Feld aus.",
       "twice": "Die Liste enthält diesen Begriff bereits.",
       "noText": "Schreiben Sie das Wort in mindestens einer Sprache."
+    },
+    "reviewTabHelp": "Niemand sieht diese Übersetzungen, bevor eine Person sie freigibt. Das Original ist immer lesbar.",
+    "check": "{{kind}}, Übersetzung: {{language}}",
+    "option": "Auswahl {{number}}",
+    "originalOf": "{{field}}, Original ({{language}})",
+    "original": "Original",
+    "what": "Text",
+    "state": "Stand",
+    "waits": "Wartet auf eine Freigabe",
+    "openName": "Prüfen: {{text}}",
+    "open": "Prüfen",
+    "approve": "Freigeben",
+    "approved": "Die Übersetzung ist freigegeben.",
+    "gone": "Diese Übersetzung wartet nicht mehr. Jemand hat sie freigegeben, oder das Original hat sich geändert.",
+    "goneTyped": "Diese Übersetzung wartet nicht mehr. Unten steht nur, was Sie geschrieben haben, damit Sie es kopieren können.",
+    "writeIt": "Schreiben Sie die Übersetzung selbst. Damit ist sie auch freigegeben.",
+    "noReviews": "Nichts wartet auf eine Freigabe",
+    "noReviewsHelp": "Eine Übersetzung erscheint hier, sobald jemand den Text in einer anderen Sprache geöffnet hat.",
+    "oldest": "Das sind die {{number}} ältesten Übersetzungen. Weitere erscheinen, wenn diese freigegeben sind.",
+    "machine": "Maschinelle Übersetzung",
+    "reviewed": "Übersetzung, von einer Person geprüft",
+    "showOriginal": "Original zeigen",
+    "showTranslation": "Übersetzung zeigen",
+    "waiting": "Die Übersetzung wird gerade erstellt. Bis dahin lesen Sie das Original.",
+    "waitsForApproval": "Die Übersetzung wartet auf die Freigabe durch eine Person. Bis dahin lesen Sie das Original.",
+    "failed": "Es gibt keine Übersetzung, deshalb lesen Sie das Original.",
+    "kind": {
+      "Work": "Arbeit",
+      "Report": "Arbeitsbericht",
+      "Comment": "Kommentar",
+      "Template": "Vorlage",
+      "Notice": "Mitteilung",
+      "Instruction": "Verfahren"
+    },
+    "field": {
+      "name": "Name",
+      "title": "Titel",
+      "label": "Frage",
+      "text": "Text",
+      "solution": "Lösung",
+      "description": "Beschreibung",
+      "instructions": "Anleitung",
+      "note": "Hinweis"
     }
   }
 }

@@ -122,7 +122,8 @@
     "service_call_wrong_point": "Vérifiez les deux nombres.",
     "location_code_taken": "Ce code est déjà utilisé.",
     "location_inactive": "Ce lieu est inactif. Choisissez-en un autre.",
-    "location_parent_kind": "Ce type de lieu ne convient pas à cet endroit. Choisissez-en un autre."
+    "location_parent_kind": "Ce type de lieu ne convient pas à cet endroit. Choisissez-en un autre.",
+    "translation_changed_terms": "Un code, un nom, une unité ou un nombre manque ici ou a changé. Écrivez-le exactement comme dans l’original."
   },
   "nav": {
     "main": "Navigation principale",
@@ -4732,7 +4733,8 @@
     "sections": "Parties des traductions",
     "tab": {
       "settings": "Réglages",
-      "glossary": "Glossaire"
+      "glossary": "Glossaire",
+      "review": "Approbations"
     },
     "off": "La traduction est désactivée. Chaque texte reste dans sa langue d’origine, et aucun contenu ne part vers un serveur de traduction.",
     "languages": "Langues",
@@ -4786,6 +4788,49 @@
       "needed": "Remplissez ce champ.",
       "twice": "La liste contient déjà ce terme.",
       "noText": "Écrivez le mot dans au moins une langue."
+    },
+    "reviewTabHelp": "Personne ne voit ces traductions avant qu’une personne les approuve. L’original reste toujours lisible.",
+    "check": "{{kind}}, traduction : {{language}}",
+    "option": "Choix {{number}}",
+    "originalOf": "{{field}}, original ({{language}})",
+    "original": "Original",
+    "what": "Texte",
+    "state": "État",
+    "waits": "Attend une approbation",
+    "openName": "Contrôler : {{text}}",
+    "open": "Contrôler",
+    "approve": "Approuver",
+    "approved": "La traduction est approuvée.",
+    "gone": "Cette traduction n’attend plus. Quelqu’un l’a approuvée, ou son original a changé.",
+    "goneTyped": "Cette traduction n’attend plus. Ci-dessous se trouve seulement ce que vous avez écrit, pour que vous puissiez le copier.",
+    "writeIt": "Écrivez vous-même la traduction. Elle est alors approuvée.",
+    "noReviews": "Rien n’attend une approbation",
+    "noReviewsHelp": "Une traduction apparaît ici dès que quelqu’un a ouvert le texte dans une autre langue.",
+    "oldest": "Voici les {{number}} traductions les plus anciennes. D’autres apparaissent quand celles-ci sont approuvées.",
+    "machine": "Traduction automatique",
+    "reviewed": "Traduction contrôlée par une personne",
+    "showOriginal": "Afficher l’original",
+    "showTranslation": "Afficher la traduction",
+    "waiting": "La traduction est en cours. En attendant, vous lisez l’original.",
+    "waitsForApproval": "La traduction attend l’approbation d’une personne. En attendant, vous lisez l’original.",
+    "failed": "Il n’y a pas de traduction, vous lisez donc l’original.",
+    "kind": {
+      "Work": "Intervention",
+      "Report": "Compte rendu",
+      "Comment": "Commentaire",
+      "Template": "Modèle",
+      "Notice": "Notification",
+      "Instruction": "Procédure"
+    },
+    "field": {
+      "name": "Nom",
+      "title": "Titre",
+      "label": "Question",
+      "text": "Texte",
+      "solution": "Solution",
+      "description": "Description",
+      "instructions": "Consignes",
+      "note": "Remarque"
     }
   }
 }

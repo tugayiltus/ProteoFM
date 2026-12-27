@@ -122,7 +122,8 @@
     "service_call_wrong_point": "İki sayıyı kontrol edin.",
     "location_code_taken": "Bu kod zaten kullanılıyor.",
     "location_inactive": "Bu yer pasif. Başka bir yer seçin.",
-    "location_parent_kind": "Bu türde bir konum oraya konamaz. Başka bir yer seçin."
+    "location_parent_kind": "Bu türde bir konum oraya konamaz. Başka bir yer seçin.",
+    "translation_changed_terms": "Burada bir kod, ad, birim veya sayı eksik ya da değişmiş. Özgün metindeki gibi yazın."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -4667,7 +4668,8 @@
     "sections": "Çevirilerin bölümleri",
     "tab": {
       "settings": "Ayarlar",
-      "glossary": "Sözlük"
+      "glossary": "Sözlük",
+      "review": "Onaylar"
     },
     "off": "Çeviri kapalı. Her metin yazıldığı dilde kalır ve hiçbir içerik çeviri sunucusuna gitmez.",
     "languages": "Diller",
@@ -4721,6 +4723,49 @@
       "needed": "Bu alanı doldurun.",
       "twice": "Listede bu terim zaten var.",
       "noText": "Sözcüğü en az bir dilde yazın."
+    },
+    "reviewTabHelp": "Bir kişi onaylayana kadar bu çevirileri kimse görmez. Özgün metin her zaman okunabilir.",
+    "check": "{{kind}}, çeviri: {{language}}",
+    "option": "Seçenek {{number}}",
+    "originalOf": "{{field}}, özgün metin ({{language}})",
+    "original": "Özgün metin",
+    "what": "Metin",
+    "state": "Durum",
+    "waits": "Onay bekliyor",
+    "openName": "İncele: {{text}}",
+    "open": "İncele",
+    "approve": "Onayla",
+    "approved": "Çeviri onaylandı.",
+    "gone": "Bu çeviri artık beklemiyor. Biri onu onayladı veya özgün metin değişti.",
+    "goneTyped": "Bu çeviri artık beklemiyor. Aşağıda yalnızca sizin yazdıklarınız var, isterseniz kopyalayın.",
+    "writeIt": "Çeviriyi kendiniz yazın. Böylece onaylanmış da olur.",
+    "noReviews": "Onay bekleyen bir şey yok",
+    "noReviewsHelp": "Biri metni başka bir dilde açınca çeviri burada görünür.",
+    "oldest": "Bunlar en eski {{number}} çeviri. Bunlar onaylanınca yenileri görünür.",
+    "machine": "Makine çevirisi",
+    "reviewed": "Bir kişinin kontrol ettiği çeviri",
+    "showOriginal": "Özgün metni göster",
+    "showTranslation": "Çeviriyi göster",
+    "waiting": "Çeviri hazırlanıyor. O zamana kadar özgün metni okursunuz.",
+    "waitsForApproval": "Çeviri bir kişinin onayını bekliyor. O zamana kadar özgün metni okursunuz.",
+    "failed": "Çeviri yok, bu yüzden özgün metni okuyorsunuz.",
+    "kind": {
+      "Work": "İş",
+      "Report": "İş raporu",
+      "Comment": "Yorum",
+      "Template": "Şablon",
+      "Notice": "Bildirim",
+      "Instruction": "Prosedür"
+    },
+    "field": {
+      "name": "Ad",
+      "title": "Başlık",
+      "label": "Soru",
+      "text": "Metin",
+      "solution": "Çözüm",
+      "description": "Açıklama",
+      "instructions": "Talimat",
+      "note": "Not"
     }
   }
 }

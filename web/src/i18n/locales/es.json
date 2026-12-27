@@ -122,7 +122,8 @@
     "service_call_wrong_point": "Compruebe los dos números.",
     "location_code_taken": "Este código ya está en uso.",
     "location_inactive": "Esta ubicación está inactiva. Elija otra.",
-    "location_parent_kind": "Este tipo de ubicación no encaja ahí. Elija otra."
+    "location_parent_kind": "Este tipo de ubicación no encaja ahí. Elija otra.",
+    "translation_changed_terms": "Falta aquí un código, un nombre, una unidad o un número, o ha cambiado. Escríbalo exactamente como en el original."
   },
   "nav": {
     "main": "Navegación principal",
@@ -4732,7 +4733,8 @@
     "sections": "Partes de las traducciones",
     "tab": {
       "settings": "Ajustes",
-      "glossary": "Glosario"
+      "glossary": "Glosario",
+      "review": "Aprobaciones"
     },
     "off": "La traducción está desactivada. Cada texto queda en el idioma en que se escribió y ningún contenido va a un servidor de traducción.",
     "languages": "Idiomas",
@@ -4786,6 +4788,49 @@
       "needed": "Rellene este campo.",
       "twice": "La lista ya tiene este término.",
       "noText": "Escriba la palabra en al menos un idioma."
+    },
+    "reviewTabHelp": "Nadie ve estas traducciones hasta que una persona las aprueba. El original se puede leer siempre.",
+    "check": "{{kind}}, traducción: {{language}}",
+    "option": "Opción {{number}}",
+    "originalOf": "{{field}}, original ({{language}})",
+    "original": "Original",
+    "what": "Texto",
+    "state": "Estado",
+    "waits": "Espera una aprobación",
+    "openName": "Revisar: {{text}}",
+    "open": "Revisar",
+    "approve": "Aprobar",
+    "approved": "La traducción está aprobada.",
+    "gone": "Esta traducción ya no espera. Alguien la ha aprobado, o su original ha cambiado.",
+    "goneTyped": "Esta traducción ya no espera. Abajo está solo lo que usted ha escrito, para que pueda copiarlo.",
+    "writeIt": "Escriba usted la traducción. Con eso queda aprobada.",
+    "noReviews": "Nada espera una aprobación",
+    "noReviewsHelp": "Una traducción aparece aquí cuando alguien ha abierto el texto en otro idioma.",
+    "oldest": "Estas son las {{number}} traducciones más antiguas. Aparecen más cuando estas están aprobadas.",
+    "machine": "Traducción automática",
+    "reviewed": "Traducción revisada por una persona",
+    "showOriginal": "Mostrar el original",
+    "showTranslation": "Mostrar la traducción",
+    "waiting": "La traducción se está haciendo. Hasta entonces usted lee el original.",
+    "waitsForApproval": "La traducción espera la aprobación de una persona. Hasta entonces usted lee el original.",
+    "failed": "No hay traducción, por eso usted lee el original.",
+    "kind": {
+      "Work": "Trabajo",
+      "Report": "Informe del trabajo",
+      "Comment": "Comentario",
+      "Template": "Plantilla",
+      "Notice": "Aviso",
+      "Instruction": "Procedimiento"
+    },
+    "field": {
+      "name": "Nombre",
+      "title": "Título",
+      "label": "Pregunta",
+      "text": "Texto",
+      "solution": "Solución",
+      "description": "Descripción",
+      "instructions": "Instrucciones",
+      "note": "Nota"
     }
   }
 }

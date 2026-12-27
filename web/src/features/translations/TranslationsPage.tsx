@@ -6,9 +6,10 @@ import { Page } from '../../shell/Page';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { oneOf } from '../assets/assets';
 import { GlossaryTab } from './GlossaryTab';
+import { ReviewTab } from './ReviewTab';
 import { SettingsTab } from './SettingsTab';
 
-const TABS = ['settings', 'glossary'] as const;
+const TABS = ['settings', 'glossary', 'review'] as const;
 
 /** How the content of an organization reaches people who read another language. */
 export default function TranslationsPage() {
@@ -24,6 +25,7 @@ export default function TranslationsPage() {
       <VStack id={panelId} gap={6} role="tabpanel" aria-label={t(`translations.tab.${tab}`)}>
         {tab === 'settings' && <SettingsTab />}
         {tab === 'glossary' && <GlossaryTab />}
+        {tab === 'review' && <ReviewTab />}
       </VStack>
     </Page>
   );
