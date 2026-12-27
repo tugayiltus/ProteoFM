@@ -2277,6 +2277,371 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-type-grants": {
+      "get": {
+        "tags": [
+          "WorkTypeGrantEndpoints"
+        ],
+        "operationId": "ListWorkTypeGrants",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limited",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfMemberWorkTypes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-type-grants/{memberId}": {
+      "put": {
+        "tags": [
+          "WorkTypeGrantEndpoints"
+        ],
+        "operationId": "SetWorkTypeGrants",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkTypeGrantChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberWorkTypes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/user-preferences": {
+      "get": {
+        "tags": [
+          "UserPreferenceEndpoints"
+        ],
+        "operationId": "GetUserPreferences",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPreferences"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "UserPreferenceEndpoints"
+        ],
+        "operationId": "UpdateUserPreferences",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserPreferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPreferences"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/saved-filters": {
+      "get": {
+        "tags": [
+          "SavedFilterEndpoints"
+        ],
+        "operationId": "ListSavedFilters",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSavedFilterItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SavedFilterEndpoints"
+        ],
+        "operationId": "CreateSavedFilter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSavedFilter"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedFilterItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/saved-filters/{id}": {
+      "put": {
+        "tags": [
+          "SavedFilterEndpoints"
+        ],
+        "operationId": "UpdateSavedFilter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedFilterChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedFilterItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "SavedFilterEndpoints"
+        ],
+        "operationId": "DeleteSavedFilter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/approvals": {
       "get": {
         "tags": [
@@ -3367,6 +3732,174 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/dashboard/overview": {
+      "get": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "operationId": "GetWorkOverview",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/week": {
+      "get": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "operationId": "GetWorkWeek",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkOrderGroup"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkDay"
+                  }
                 }
               }
             }
@@ -5239,6 +5772,56 @@
         "responses": {
           "200": {
             "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/locations/{id}/copy": {
+      "post": {
+        "tags": [
+          "LocationEndpoints"
+        ],
+        "operationId": "CopyLocation",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationCopy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
             "content": {
               "application/json": {
                 "schema": {
@@ -13094,6 +13677,20 @@
             }
           },
           {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkSource"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkStage"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -13377,6 +13974,14 @@
             "name": "facilityId",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -24014,6 +24619,42 @@
           }
         }
       },
+      "AssetFault": {
+        "required": [
+          "id",
+          "code",
+          "name",
+          "operatingStatus",
+          "lastFaultAt",
+          "warning"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "operatingStatus": {
+            "$ref": "#/components/schemas/OperatingStatus"
+          },
+          "lastFaultAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "warning": {
+            "$ref": "#/components/schemas/AssetWarning"
+          }
+        }
+      },
       "AssetHistoryItem": {
         "required": [
           "id",
@@ -24342,6 +24983,13 @@
             }
           }
         }
+      },
+      "AssetWarning": {
+        "enum": [
+          "None",
+          "Watch",
+          "Alert"
+        ]
       },
       "Assignment": {
         "required": [
@@ -27182,6 +27830,14 @@
           "ScanLabel"
         ]
       },
+      "DateFormat": {
+        "enum": [
+          "Language",
+          "DayMonthYear",
+          "MonthDayYear",
+          "YearMonthDay"
+        ]
+      },
       "DayOfWeek": {
         "enum": [
           "Sunday",
@@ -27311,6 +27967,26 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "DepartmentStages": {
+        "required": [
+          "id",
+          "name",
+          "stages"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "stages": {
+            "$ref": "#/components/schemas/StageCounts"
           }
         }
       },
@@ -28064,6 +28740,16 @@
             "items": {
               "$ref": "#/components/schemas/EscalationRecipient"
             }
+          },
+          "handover": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EscalationTarget"
+              }
+            ]
           }
         }
       },
@@ -28123,6 +28809,29 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "EscalationTarget": {
+        "required": [
+          "teamId",
+          "assigneeId"
+        ],
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "assigneeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -32178,6 +32887,29 @@
           }
         }
       },
+      "LocationCopy": {
+        "required": [
+          "parentId",
+          "code",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "parentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "LocationDetails": {
         "required": [
           "id",
@@ -33253,6 +33985,49 @@
               "type": "string",
               "format": "uuid"
             }
+          }
+        }
+      },
+      "MemberWorkTypes": {
+        "required": [
+          "id",
+          "displayName",
+          "email",
+          "isActive",
+          "version",
+          "workTypes",
+          "isOwn"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkTypeReference"
+            }
+          },
+          "isOwn": {
+            "type": "boolean"
           }
         }
       },
@@ -35063,6 +35838,21 @@
           }
         }
       },
+      "NewSavedFilter": {
+        "required": [
+          "name",
+          "filter"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/SavedWorkFilter"
+          }
+        }
+      },
       "NewServiceCall": {
         "required": [
           "work",
@@ -36656,6 +37446,25 @@
           }
         }
       },
+      "PageOfMemberWorkTypes": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberWorkTypes"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfMeterHistoryItem": {
         "required": [
           "items",
@@ -36971,6 +37780,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RequestLocation"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfSavedFilterItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedFilterItem"
             }
           },
           "total": {
@@ -42117,6 +42945,45 @@
           }
         }
       },
+      "RepairTarget": {
+        "required": [
+          "actualHours",
+          "targetHours",
+          "count",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "actualHours": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "targetHours": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RepairTargetState"
+          }
+        }
+      },
+      "RepairTargetState": {
+        "enum": [
+          "NoData",
+          "Reached",
+          "Missed"
+        ]
+      },
       "RepairTime": {
         "required": [
           "averageHours",
@@ -43185,6 +44052,203 @@
           }
         }
       },
+      "SavedFilterChange": {
+        "required": [
+          "version",
+          "name",
+          "filter"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/SavedWorkFilter"
+          }
+        }
+      },
+      "SavedFilterItem": {
+        "required": [
+          "id",
+          "name",
+          "filter",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/SavedWorkFilter"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SavedWorkFilter": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkOrderStatus"
+              }
+            ]
+          },
+          "priority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkPriority"
+              }
+            ]
+          },
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "departmentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "assigneeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "workTypeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "unassigned": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "isRequest": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "group": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkOrderGroup"
+              }
+            ]
+          },
+          "measure": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkMeasure"
+              }
+            ]
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkSource"
+              }
+            ]
+          },
+          "stage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkStage"
+              }
+            ]
+          },
+          "today": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
       "ServiceCallDetails": {
         "required": [
           "work",
@@ -43736,6 +44800,33 @@
           }
         }
       },
+      "StageCounts": {
+        "required": [
+          "new",
+          "read",
+          "started",
+          "completed"
+        ],
+        "type": "object",
+        "properties": {
+          "new": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "read": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "started": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "StepApproval": {
         "required": [
           "version",
@@ -44179,6 +45270,21 @@
           }
         }
       },
+      "UserPreferences": {
+        "required": [
+          "dateFormat",
+          "weekStart"
+        ],
+        "type": "object",
+        "properties": {
+          "dateFormat": {
+            "$ref": "#/components/schemas/DateFormat"
+          },
+          "weekStart": {
+            "$ref": "#/components/schemas/WeekStart"
+          }
+        }
+      },
       "VerificationOutcome": {
         "enum": [
           "Passed",
@@ -44508,6 +45614,36 @@
           }
         }
       },
+      "WeekStart": {
+        "enum": [
+          "Language",
+          "Monday",
+          "Saturday",
+          "Sunday"
+        ]
+      },
+      "WorkDay": {
+        "required": [
+          "date",
+          "due",
+          "completed"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "due": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "WorkforcePerson": {
         "required": [
           "id",
@@ -44577,6 +45713,22 @@
               "type": "string",
               "format": "uuid"
             }
+          }
+        }
+      },
+      "WorkGroupCount": {
+        "required": [
+          "group",
+          "open"
+        ],
+        "type": "object",
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/WorkOrderGroup"
+          },
+          "open": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -44653,6 +45805,8 @@
           "WaitingForApproval",
           "Completed",
           "Cancelled",
+          "Due",
+          "CompletedLastSevenDays",
           null
         ]
       },
@@ -45153,6 +46307,7 @@
           "MyDepartments",
           "MyRequests",
           "CreatedByMe",
+          "AllMine",
           null
         ]
       },
@@ -45237,6 +46392,11 @@
           "timeZone",
           "createdAt",
           "facilityId",
+          "workType",
+          "createdByName",
+          "estimateMinutes",
+          "source",
+          "remainingMinutes",
           "version",
           "isSample"
         ],
@@ -45306,6 +46466,39 @@
           "facilityId": {
             "type": "string",
             "format": "uuid"
+          },
+          "workType": {
+            "$ref": "#/components/schemas/WorkTypeReference"
+          },
+          "createdByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "estimateMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkSource"
+              }
+            ]
+          },
+          "remainingMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "version": {
             "type": "integer",
@@ -45829,6 +47022,87 @@
           }
         }
       },
+      "WorkOverview": {
+        "required": [
+          "today",
+          "allTime",
+          "period",
+          "departments",
+          "groups",
+          "types",
+          "completedSince",
+          "highPriority",
+          "veryHighPriority",
+          "waitingForApproval",
+          "repairTarget",
+          "criticalAssets"
+        ],
+        "type": "object",
+        "properties": {
+          "today": {
+            "$ref": "#/components/schemas/StageCounts"
+          },
+          "allTime": {
+            "$ref": "#/components/schemas/StageCounts"
+          },
+          "period": {
+            "$ref": "#/components/schemas/StageCounts"
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepartmentStages"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkGroupCount"
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkTypeFigures"
+            }
+          },
+          "completedSince": {
+            "type": "string",
+            "format": "date"
+          },
+          "highPriority": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "veryHighPriority": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "waitingForApproval": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "repairTarget": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RepairTarget"
+              }
+            ]
+          },
+          "criticalAssets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssetFault"
+            }
+          }
+        }
+      },
       "WorkPriority": {
         "enum": [
           "None",
@@ -45836,6 +47110,27 @@
           "Medium",
           "High",
           "VeryHigh"
+        ]
+      },
+      "WorkSource": {
+        "enum": [
+          "AutomaticAlarm",
+          "Event",
+          "StockThreshold",
+          "Template",
+          "AiFaultDetection",
+          "AiPrediction",
+          "AiAnomaly",
+          null
+        ]
+      },
+      "WorkStage": {
+        "enum": [
+          "New",
+          "Read",
+          "Started",
+          "Completed",
+          null
         ]
       },
       "WorkTypeChange": {
@@ -45867,6 +47162,50 @@
           "count": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "WorkTypeFigures": {
+        "required": [
+          "workType",
+          "waiting",
+          "completed"
+        ],
+        "type": "object",
+        "properties": {
+          "workType": {
+            "$ref": "#/components/schemas/WorkTypeReference"
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "WorkTypeGrantChange": {
+        "required": [
+          "version",
+          "workTypeIds"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workTypeIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -45975,6 +47314,15 @@
     },
     {
       "name": "ReliabilityEndpoints"
+    },
+    {
+      "name": "WorkTypeGrantEndpoints"
+    },
+    {
+      "name": "UserPreferenceEndpoints"
+    },
+    {
+      "name": "SavedFilterEndpoints"
     },
     {
       "name": "ApprovalEndpoints"
