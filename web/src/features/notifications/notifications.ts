@@ -6,16 +6,25 @@ import { useOrgId } from '../assets/assets';
 import { roundAddress } from '../cleaning/rounds';
 import { certificateAddress, controlAddress } from '../controls/controls';
 import { findingAddress } from '../findings/findings';
+import { conversationAddress } from '../messages/messages';
 import { requestAddress } from '../requests/requests';
 
 export type NotificationItem = components['schemas']['NotificationItem'];
+export type MailPreferences = components['schemas']['MailPreferences'];
+export type MessageChoice = components['schemas']['MessageChoice'];
 export type NotificationPreferences = components['schemas']['NotificationPreferences'];
 
 const notificationRoot = (orgId: string) => ['orgs', orgId, 'notifications'] as const;
 const preferencesKey = (orgId: string) => ['orgs', orgId, 'notification-preferences'] as const;
+const mailKey = (orgId: string) => [...preferencesKey(orgId), 'mail'] as const;
+const messageKey = (orgId: string) => [...preferencesKey(orgId), 'messages'] as const;
 
 /** Where a notification leads. A person who asked for the work reads it in the portal. */
-export function notificationAddress({ kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId }: NotificationItem): string | null {
+export function notificationAddress({ kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId, conversationId }: NotificationItem): string | null {
+  if (conversationId) {
+    return conversationAddress(conversationId);
+  }
+
   if (cleaningRoundId) {
     return roundAddress(cleaningRoundId);
   }
@@ -77,5 +86,45 @@ export function useSavePreferences() {
     mutationFn: (body: NotificationPreferences) =>
       unwrap(api.PUT('/api/v1/orgs/{orgId}/notification-preferences', { params: { path: { orgId } }, body })),
     onSuccess: (saved) => client.setQueryData(preferencesKey(orgId), saved),
+  });
+}
+
+/** Which notifications also go out by email. */
+export function useMailPreferences() {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: mailKey(orgId),
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/notification-preferences/mail', { params: { path: { orgId } } })),
+  });
+}
+
+export function useSaveMailPreferences() {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: MailPreferences) => (
+      unwrap(api.PUT('/api/v1/orgs/{orgId}/notification-preferences/mail', { params: { path: { orgId } }, body }))
+    ),
+    onSuccess: (saved) => client.setQueryData(mailKey(orgId), saved),
+  });
+}
+
+/** Which messages of the conversations make a notification. */
+export function useMessagePreference() {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: messageKey(orgId),
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/messages/preference', { params: { path: { orgId } } })),
+  });
+}
+
+export function useSaveMessagePreference() {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (messages: MessageChoice) => (
+      unwrap(api.PUT('/api/v1/orgs/{orgId}/messages/preference', { params: { path: { orgId } }, body: { messages } }))
+    ),
+    onSuccess: (saved) => client.setQueryData(messageKey(orgId), saved),
   });
 }

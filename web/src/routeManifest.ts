@@ -82,6 +82,8 @@ export const routePaths = [
   '/field-service/calls/new',
   '/field-service/calls/:id',
   '/field-service/visits/:id',
+  '/messages',
+  '/messages/:id',
   '/notifications',
   '/profile/notifications',
   '/field/my-jobs',

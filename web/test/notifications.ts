@@ -45,6 +45,11 @@ export const LATE_CLEANING: NotificationItem = {
   id: id('f108'), kind: 'CleaningRoundLate', actorName: null, workOrderId: null, cleaningRoundId: WAITING_CLEANING.id, number: null, title: 'Laboratory cleaning',
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
+/** About a message. It says who wrote and where, never what. */
+export const NEW_MESSAGE: NotificationItem = {
+  id: id('f109'), kind: 'MessageReceived', actorName: 'Bora Kaya', workOrderId: null, conversationId: id('e201'), number: null, title: 'Workshop',
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
 
 export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, email: false };

@@ -5,11 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { useSignedIn } from '../../shell/useSignedIn';
+import { canUseMessages } from '../messages/messages';
+import { MessageSettings } from './MessageSettings';
 import { usePreferences, useSavePreferences, type NotificationPreferences } from './notifications';
 
 /** What the signed-in person wants to be told. Each switch is saved at once. */
 export default function PreferencesPage() {
   const { t } = useTranslation();
+  const account = useSignedIn();
   const { data, error } = usePreferences();
   const save = useSavePreferences();
   // While a change is on its way the page shows it. A refused one goes back.
@@ -35,6 +39,7 @@ export default function PreferencesPage() {
             {choice('overdue')}
             {choice('status')}
           </SettingsGroup>
+          {canUseMessages(account) && <MessageSettings />}
           <SettingsGroup title={t('preferences.ways')} help={t('preferences.waysHelp')}>
             {choice('email')}
           </SettingsGroup>

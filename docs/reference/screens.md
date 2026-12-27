@@ -132,6 +132,35 @@ Side effects: a new password ends all other sessions. Removing a connection asks
   closing as the last administrator.
 - **Side effects:** leaving and closing end the session. The audit trail and the outbox get an event for each of them.
 
+## `/messages` Messages
+
+- **Purpose:** the conversations of the signed-in person with single persons and with the own departments, the one with the latest message first.
+- **Who:** members who may see work orders somewhere. Guests and people who only ask for work do not get the page.
+- **Shows:** name, person or department, time of the latest message, unread messages and whether the conversation is muted. The search looks into
+  the names only. "New conversation" opens the one conversation with a person or a department; a second time leads to the same one.
+- **Navigation:** the entry shows how many messages are unread, in all conversations together. A muted conversation counts too.
+- **Live:** one connection for the whole app (`usePresenceSync.ts`) names numbers only. The texts are read with the rights of the reader. When it is
+  away for more than five seconds a notice says so, and what was missed is read as soon as it is back.
+- **API:** `GET /conversations`, `POST /conversations`, `GET /conversations/people`, `GET /conversations/departments`, `GET /messages/live`.
+- **Tests:** `messages.test.tsx`, `live.test.tsx`, `messages.spec.ts` (against the real server), `screens.spec.ts`, `MessageTests`, `MessageLiveTests`.
+
+## `/messages/:id` One conversation
+
+- **Thread:** the latest messages first on the screen, older ones by a button. A line marks where the new ones began when the page was opened.
+  Only what others write while the page is open is read out, politely.
+- **Sending:** a message stands as "Sending", "Sent" or "Not sent". "Try again" uses the same key, so nothing arrives twice. A refused message can go
+  back into the field. What is written stays when the person looks at another page, until the browser window is closed or loaded again.
+- **More in a message:** up to 10 files with the state of the virus check, a sound recording that can be heard and thrown away before it is added, up
+  to 20 mentioned people of the conversation, and one work order. A reader who may not see the work order learns only that there is one.
+  The microphone is asked for when the person begins a recording, never before.
+- **People:** connected or last seen, and on duty or off duty, are two separate facts. They are read again every 30 seconds while somebody uses the page.
+- **Read marks:** the page tells the server how far the person has read, only while the window is visible. Nobody sees the mark of another person.
+- **End:** when the person leaves the organization, the department or loses the right, everything of the conversation goes from the screen and from the memory.
+  A sentence says so, and the heading gets the focus.
+- **API:** `GET /conversations/{id}`, `/people` and `/messages` below it, `POST /conversations/{id}/messages`, `PUT /conversations/{id}/read`,
+  `PUT /conversations/{id}/mute`, `POST /messages/files`, `GET /files/{id}/content`, `DELETE /files/{id}`.
+- **Tests:** `messages.test.tsx`, `live.test.tsx`, `messages.spec.ts` (against the real server), `screens.spec.ts`, `MessageTests`, `MessageFileTests`.
+
 ## `/notifications` Notifications
 
 - **Who:** every member, only their own.
@@ -149,9 +178,11 @@ Side effects: a new password ends all other sessions. Removing a connection asks
 - **Who:** every member, only for themselves and the current organization.
 - **Switches:** comments, mentions, delays and reminders, status changes, and email. They count separately, and each one is
   saved at once. Email needs the kind of event to be turned on too.
+- **Messages:** all, direct ones and mentions, only mentions, or none make a notification, and one switch says whether they also go out by email.
+  Only members who can use the messages see this part. Without email the notification still stands in the app.
 - **Refused:** a switch that was not saved goes back, and the page says why.
-- **API:** `GET` and `PUT /notification-preferences`.
-- **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`.
+- **API:** `GET` and `PUT` of `/notification-preferences`, `/notification-preferences/mail` and `/messages/preference`.
+- **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`, `MessageNotificationTests`.
 
 ## `/admin/authentication` Sign-in connections
 
