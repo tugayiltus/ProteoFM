@@ -598,6 +598,23 @@ The server says for every record whether it is a sample, and the pages show it a
 The link from a downtime to a corrective action is a connection point without code and without a test: a corrective action
 has no record yet (ADR-0051).
 
+## S7, own roles, names of states and rules
+
+`Written` means that the tests are written and wait for their first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| S7-T: nobody gives a permission that they do not have, also not through a role that is widened later | `RoleProfileTests.NobodyGivesAPermissionThatTheyDoNotHave`, `RoleProfileTests.NobodyWidensARoleThatOthersHave`, `AccessRulesTests` | Written |
+| S7-T: an own name of a state changes neither the promise nor the closing rules | `StatusNameTests.AnOwnNameChangesNeitherThePromiseNorTheClosing`, `StatusNameTests.TheExportAndTheFilterKeepTheState` | Written |
+| S7-T: the same event and version of a rule run once | `AutomationTests.TheSameEventAndVersionRunOnce` | Written |
+| The last administrator stays, and the roles of the app stay as they were | `RoleProfileTests.TheLastAdministratorStays`, `RoleProfileTests.TheRolesOfTheAppStayAsTheyWere` | Written |
+| What a rule does starts no other rule | `AutomationTests.WhatARuleDoesStartsNoOtherRule` | Written |
+| An action passes the same checks as one of a person, and a refused one stands in the history | `AutomationTests.ARefusedActionStandsInTheHistory`, `AutomationTests.ARuleKeepsToTheTeamsOfASensitiveCategory`, `AutomationTests.ARuleEndsWithTheRightsOfItsPublisher` | Written |
+| Assign, tell people and follow-up work | `AutomationTests.ARuleGivesNewWorkToATechnician`, `AutomationTests.AChangeOfTheStateTellsThePlannersOnce`, `AutomationTests.AFollowUpStandsInTheSamePlaceAndNamesItsSource` | Written |
+| A trial writes nothing, a published version never changes, and a stopped rule does nothing | `AutomationTests.ATrialAnswersAndWritesNothing`, `AutomationTests.APublishedVersionNeverChanges`, `AutomationTests.AStoppedRuleDoesNothingAndAnOldVersionEnds` | Written |
+| Rules, trial, versions, history, own roles and names of states in the web app | `workflows.test.tsx`, `ownRoles.test.tsx`, `workflows.spec.ts`, `screens.spec.ts` | Written |
+| Isolation, and a trial that is over is read-only | `IsolationCatalogTests`, `TrialReadOnlyTests` | Written |
+
 ## M8, workforce and work schedule
 
 The state changes to Passed with the first green run.
@@ -703,7 +720,7 @@ The tests are written and have not run yet.
 | S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | Planned |
 | WB6 (F3) | Operation reports | WB6-T, A23-T | Planned |
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
-| S7 (F3) | Own roles, states and rules | S7-T | Planned |
+| S7 (F3) | Own roles, states and rules | S7-T | Written |
 | G10 (F3) | Automatic translation of content | G10-T | Planned |
 | N3 (F3) | Free trial | N3-T | Passed |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | Planned |

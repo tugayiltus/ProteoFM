@@ -186,7 +186,8 @@
     "findings": "Feststellungen",
     "findingRule": "Regel für Feststellungen",
     "checks": "Prüfungen",
-    "workTypeLimits": "Grenzen nach Arbeitsart"
+    "workTypeLimits": "Grenzen nach Arbeitsart",
+    "workflows": "Regeln, Rollen und Status"
   },
   "home": {
     "title": "Übersicht",
@@ -546,7 +547,12 @@
     "choose": "Standorte wählen",
     "handOver": "Verwaltung übergeben",
     "handOverQuestion": "{{name}} wird Administrator der ganzen Organisation und erhält eine Nachricht. Sie behalten Ihre eigene Rolle, bis sie entzogen wird oder Sie austreten.",
-    "handedOver": "{{name}} ist jetzt Administrator."
+    "handedOver": "{{name}} ist jetzt Administrator.",
+    "ownRoles": "Eigene Rollen",
+    "ownRolesFor": "Eigene Rollen von {{name}}",
+    "ownRolesHelp": "Eine eigene Rolle steht neben den anderen Rollen. Sie vergeben nur, was Sie am selben Ort selbst haben.",
+    "ownRolesNone": "Diese Organisation hat noch keine eigenen Rollen.",
+    "wholeOrganization": "Ganze Organisation"
   },
   "departments": {
     "title": "Abteilungen",
@@ -1092,7 +1098,14 @@
     "visit_not_arrived": "Erfassen Sie zuerst die Ankunft.",
     "visit_too_early": "Der Tag dieses Besuchs ist noch nicht gekommen.",
     "visit_wrong_position": "Diese Position kann nicht stimmen. Machen Sie ohne sie weiter.",
-    "work_type_grant_own_limit": "Ihre eigene Begrenzung muss jemand anderes aus der Administration ändern."
+    "work_type_grant_own_limit": "Ihre eigene Begrenzung muss jemand anderes aus der Administration ändern.",
+    "automation_name_taken": "Es gibt schon eine Regel mit diesem Namen.",
+    "automation_not_in_force": "Diese Regel gilt nicht mehr.",
+    "automation_too_many": "Eine Organisation kann höchstens 100 Regeln haben.",
+    "role_not_held": "Sie können nur Rechte vergeben, die Sie am selben Ort selbst haben.",
+    "role_profile_name_taken": "Es gibt schon eine Rolle mit diesem Namen.",
+    "role_profile_too_many": "Eine Organisation kann höchstens 100 eigene Rollen haben.",
+    "status_name_taken": "Ein anderer Status hat schon diesen Namen. Zwei Status brauchen verschiedene Namen."
   },
   "assets": {
     "title": "Anlagen",
@@ -1973,7 +1986,8 @@
       "FindingEscalated": "Eine Korrektur braucht Aufmerksamkeit",
       "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig",
       "CleaningRoundLate": "Ein Reinigungsrundgang ist verspätet",
-      "CleaningPlaceLeftOut": "Ein Reinigungsrundgang endete, ohne dass alle Orte gereinigt wurden"
+      "CleaningPlaceLeftOut": "Ein Reinigungsrundgang endete, ohne dass alle Orte gereinigt wurden",
+      "RuleNotice": "Eine Regel weist Sie auf diese Arbeit hin"
     }
   },
   "preferences": {
@@ -4496,5 +4510,150 @@
     "open": "Seite der Arbeit öffnen",
     "all_one": "Alle zeigen: {{count}}",
     "all_other": "Alle zeigen: {{count}}"
+  },
+  "workflows": {
+    "title": "Regeln, Rollen und Status",
+    "sections": "Teile dieser Seite",
+    "tab": {
+      "rules": "Regeln",
+      "roles": "Eigene Rollen",
+      "states": "Namen der Status"
+    },
+    "rules": {
+      "help": "Eine Regel tut selbst genau eine Sache, wenn eine Arbeit zu ihr passt. Sie arbeitet mit Ihren Rechten, wenn Sie sie veröffentlichen, und startet nie eine andere Regel.",
+      "add": "Regel hinzufügen",
+      "edit": "Entwurf ändern",
+      "editTitle": "Entwurf von {{name}}",
+      "editHelp": "Die geltende Version bleibt, wie sie ist, bis Sie den Entwurf veröffentlichen.",
+      "name": "Name der Regel",
+      "none": "Noch keine Regeln",
+      "noneHelp": "Ohne Regel machen die Personen alles selbst.",
+      "state": "Zustand",
+      "inForce": "Version {{number}} gilt",
+      "stopped": "Gestoppt",
+      "unpublished": "Noch nicht veröffentlicht",
+      "toRules": "Alle Regeln",
+      "trigger": "Wann",
+      "triggers": {
+        "WorkCreated": "Neue Arbeit oder neue Anfrage",
+        "StatusChanged": "Jemand ändert den Status einer Arbeit"
+      },
+      "condition": "Für welche Arbeit",
+      "conditionHelp": "Alles Gewählte muss passen. Was leer bleibt, ist egal.",
+      "every": "Jede Arbeit",
+      "any": "Egal",
+      "newStatus": "Neuer Status",
+      "origin": "Woher sie kommt",
+      "request": "Eine Anfrage aus dem Portal",
+      "notRequest": "Keine Anfrage",
+      "action": "Dann",
+      "actions": {
+        "Assign": "Die Arbeit zuweisen",
+        "Notify": "Personen benachrichtigen",
+        "FollowUp": "Folgearbeit anlegen"
+      },
+      "targetKind": "Wer die Arbeit bekommt",
+      "nobody": "Noch niemand",
+      "team": "Team",
+      "person": "Person",
+      "recipients": "Wer benachrichtigt wird",
+      "recipientMissing": "Wählen Sie mindestens eine Angabe.",
+      "followUp": {
+        "title": "Titel der neuen Arbeit",
+        "description": "Was zu tun ist",
+        "descriptionHelp": "Nummer und Titel der ersten Arbeit stehen davor. Ort, Anlage und Kategorie bleiben gleich.",
+        "priority": "Priorität der neuen Arbeit",
+        "days": "Tage bis zur Fälligkeit"
+      },
+      "draft": "Entwurf",
+      "try": "Entwurf ausprobieren",
+      "tryHelp": "Die Probe vergleicht den Entwurf mit der Arbeit, wie sie jetzt ist. Sie ändert nichts und benachrichtigt niemanden.",
+      "trial": "Ergebnis der Probe",
+      "checked_one": "{{count}} der neuesten Arbeiten wurde geprüft, {{fitting}} passen.",
+      "checked_other": "Die neuesten {{count}} Arbeiten wurden geprüft, {{fitting}} passen.",
+      "shown_one": "Nur die neueste wird gezeigt.",
+      "shown_other": "Nur die neuesten {{count}} werden gezeigt.",
+      "fitsNone": "Keine jetzige Arbeit passt zum Entwurf.",
+      "result": "Ergebnis",
+      "would": "Würde ausgeführt",
+      "wouldNot": "Würde abgelehnt: {{reason}}",
+      "publish": "Entwurf veröffentlichen",
+      "publishQuestion": "Ab jetzt entscheidet der Entwurf über neue Ereignisse. Er arbeitet mit Ihren Rechten und endet mit ihnen. Eine veröffentlichte Version ändert sich nie.",
+      "stop": "Regel stoppen",
+      "stopQuestion": "Die Regel tut nichts mehr. Was sie getan hat, bleibt. Veröffentlichen Sie den Entwurf, um sie wieder zu starten.",
+      "versions": "Versionen",
+      "versionsNone": "Noch keine Version ist veröffentlicht.",
+      "version": "Version {{number}}",
+      "publishedAt": "Veröffentlicht {{time}} von {{name}}",
+      "formerMember": "einem früheren Mitglied",
+      "runs": "Was die Regel getan hat",
+      "runsNone": "Noch keine Arbeit hat zu dieser Regel gepasst.",
+      "hidden": "Eine Arbeit, die Sie nicht sehen können",
+      "done": "Ausgeführt",
+      "refused": "Abgelehnt: {{reason}}",
+      "made": "Neue Arbeit: {{number}}",
+      "refusal": {
+        "automation_publisher": "Wer die Regel veröffentlicht hat, darf diese Arbeit nicht planen.",
+        "automation_nobody": "Es gibt niemanden zum Benachrichtigen.",
+        "automation_already_there": "Die Arbeit ist schon dort.",
+        "automation_booked": "Für die Arbeit ist Zeit einer anderen Person geplant.",
+        "automation_not_in_force": "Die Regel wurde gestoppt oder ersetzt, bevor dieses Ereignis an der Reihe war.",
+        "trial_ended": "Die kostenlose Testphase ist beendet.",
+        "work_order_wrong_status": "Der Status der Arbeit lässt es nicht zu.",
+        "work_order_wrong_target": "Team, Person, Ort oder Arbeitsart passt nicht mehr.",
+        "work_type_grant_not_allowed": "Wer die Regel veröffentlicht hat, darf diese Arbeitsart nicht sehen.",
+        "unknown": "Der Server hat es nicht zugelassen."
+      }
+    },
+    "roles": {
+      "help": "Eine eigene Rolle ist ein Teil der Rechte unter einem eigenen Namen. Die Rollen der App bleiben, wie sie sind. Vergeben Sie eigene Rollen auf der Seite Rollen.",
+      "toMembers": "Rollen an Mitglieder vergeben",
+      "add": "Rolle hinzufügen",
+      "editTitle": "Rolle {{name}} ändern",
+      "editHelp": "Die Änderung gilt sofort für alle, die die Rolle haben.",
+      "name": "Name der Rolle",
+      "active": "In Gebrauch",
+      "activeHelp": "Eine Rolle außer Gebrauch gibt nichts. Wer sie hat, behält sie für später.",
+      "inactive": "Außer Gebrauch",
+      "permissions": "Rechte",
+      "permissionsHelp": "Sie sehen die Rechte, die Sie in der ganzen Organisation haben. Mitglieder und Einstellungen bleiben bei den Administratoren.",
+      "missing": "Wählen Sie mindestens ein Recht.",
+      "none": "Noch keine eigenen Rollen",
+      "noneHelp": "Die Rollen der App decken die üblichen Aufgaben ab.",
+      "members_one": "{{count}} Mitglied",
+      "members_other": "{{count}} Mitglieder",
+      "permission": {
+        "ManageMembers": "Mitglieder verwalten",
+        "ManageOrgSettings": "Einstellungen der Organisation verwalten",
+        "ViewMembers": "Mitglieder sehen",
+        "AssignRoles": "Rollen vergeben",
+        "ViewTeams": "Teams und Abteilungen sehen",
+        "ManageTeams": "Teams verwalten",
+        "ManageCategories": "Kategorien und Listen verwalten",
+        "ImportData": "Daten importieren",
+        "ViewLocations": "Standorte und Orte sehen",
+        "ManageLocations": "Standorte und Orte verwalten",
+        "ViewAssets": "Anlagen sehen",
+        "ManageAssets": "Anlagen verwalten",
+        "ManageLabels": "Etiketten verwalten",
+        "ViewAssetNames": "Namen der Anlagen sehen",
+        "CreateRequests": "Anfragen senden",
+        "ViewWorkOrders": "Arbeit sehen",
+        "ManageWorkOrders": "Arbeit planen und ändern",
+        "ManageSla": "Serviceziele verwalten",
+        "ViewReports": "Berichte sehen",
+        "ManagePersonalData": "Über personenbezogene Daten entscheiden"
+      }
+    },
+    "states": {
+      "help": "Geben Sie einem Status das Wort, das Ihre Leute benutzen. Nur der Name ändert sich: Was in einem Status erlaubt ist, zugesagte Zeiten, Regeln für den Abschluss und Exporte bleiben gleich.",
+      "base": "Status der App",
+      "own": "Eigene Namen",
+      "nameIn": "{{language}}: {{name}}",
+      "change": "Namen ändern",
+      "changeFor": "Namen ändern von {{name}}",
+      "editTitle": "Namen des Status {{name}}",
+      "editHelp": "Eine leere Sprache zeigt den Namen der App."
+    }
   }
 }

@@ -26,6 +26,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `auth.required` | 401 | Your session has ended. Sign in again. | There is no session, or it has ended. |
 | `auth.token_invalid` | 400 | This link has expired or was already used. | A mailed link that is old, used or changed. |
 | `auth.verification_failed` | 400 | The password or the code is not correct. | The current password was not confirmed. |
+| `automation.name_taken` | 409 | There is already a rule with this name. | A name is unique among the rules of an organization. |
+| `automation.not_in_force` | 409 | This rule is not in force any more. | Only a rule that runs can be stopped (ADR-0065). |
+| `automation.too_many` | 409 | An organization can have at most 100 rules. | Counts rules that are stopped too. |
 | `bulk.invalid_items` | 422 | Choose 1 to 50 different records. | The list of a bulk action is empty, too long, or names a record twice. |
 | `category.attribute_in_use` | 409 | Assets have a value for this field, so its type and unit cannot change. | Remove the field and add a new one instead. |
 | `category.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
@@ -144,6 +147,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request_definition.required` | 409 | Choose a service of this category for your request. | The category offers this person at least one service, so a request without a form is refused. |
 | `request_definition.too_many_files` | 409 | A form can have at most ten file fields. Remove some before you publish. | Every such field takes one photo, and a request takes at most ten. |
 | `request_routing.contradiction` | 409 | Two rules of the same rank fit the same requests but give different results. Change their order or their conditions. | Raised at the publication. `errors` names both rules as `rules.<id>`. |
+| `role.not_held` | 403 | You can only give permissions that you have yourself in the same place. | Nobody makes, changes, gives or takes a role with a permission that they do not have in the same place (ADR-0065). |
+| `role_profile.name_taken` | 409 | There is already a role with this name. | A name is unique among the own roles of an organization. |
+| `role_profile.too_many` | 409 | An organization can have at most 100 own roles. | Counts roles out of use too. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
 | `saved_filter.name_taken` | 409 | You already have a filter with this name. | A name is unique for each person. |
 | `saved_filter.too_many` | 409 | You can keep 50 filters. Remove one first. | The limit counts for each person. |
@@ -166,6 +172,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
+| `status_name.taken` | 409 | Another state already has this name. Two states need different names. | A name is unique in each language (ADR-0065). |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
 | `team.inactive` | 409 | This team is inactive. Activate it first. | An inactive team takes no new members and no new leader. |
 | `team.leader_not_member` | 409 | The leader has to be a member of the team. |  |

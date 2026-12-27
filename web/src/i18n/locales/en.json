@@ -186,7 +186,8 @@
     "findings": "Findings",
     "findingRule": "Rule for findings",
     "checks": "Checks",
-    "workTypeLimits": "Work type limits"
+    "workTypeLimits": "Work type limits",
+    "workflows": "Rules, roles and states"
   },
   "home": {
     "title": "Overview",
@@ -546,7 +547,12 @@
     "choose": "Choose sites",
     "handOver": "Hand over administration",
     "handOverQuestion": "{{name}} becomes an administrator of the whole organization and gets a message. You keep your own role until it is taken away or you leave.",
-    "handedOver": "{{name}} is an administrator now."
+    "handedOver": "{{name}} is an administrator now.",
+    "ownRoles": "Own roles",
+    "ownRolesFor": "Own roles of {{name}}",
+    "ownRolesHelp": "An own role stays beside the other roles. You give only what you have yourself in the same place.",
+    "ownRolesNone": "This organization has no own roles yet.",
+    "wholeOrganization": "Whole organization"
   },
   "departments": {
     "title": "Departments",
@@ -1092,7 +1098,14 @@
     "visit_not_arrived": "Record the arrival first.",
     "visit_too_early": "The day of this visit has not come yet.",
     "visit_wrong_position": "This position cannot be right. Continue without it.",
-    "work_type_grant_own_limit": "Another administrator has to change your own limit."
+    "work_type_grant_own_limit": "Another administrator has to change your own limit.",
+    "automation_name_taken": "There is already a rule with this name.",
+    "automation_not_in_force": "This rule is not in force any more.",
+    "automation_too_many": "An organization can have at most 100 rules.",
+    "role_not_held": "You can only give permissions that you have yourself in the same place.",
+    "role_profile_name_taken": "There is already a role with this name.",
+    "role_profile_too_many": "An organization can have at most 100 own roles.",
+    "status_name_taken": "Another state already has this name. Two states need different names."
   },
   "assets": {
     "title": "Assets",
@@ -1973,7 +1986,8 @@
       "FindingEscalated": "A correction needs attention",
       "FindingReopened": "A correction was not enough and is needed again",
       "CleaningRoundLate": "A cleaning round is late",
-      "CleaningPlaceLeftOut": "A cleaning round ended without all of its places"
+      "CleaningPlaceLeftOut": "A cleaning round ended without all of its places",
+      "RuleNotice": "A rule points you to this work"
     }
   },
   "preferences": {
@@ -4496,5 +4510,150 @@
     "open": "Open the page of the work",
     "all_one": "Show all: {{count}}",
     "all_other": "Show all: {{count}}"
+  },
+  "workflows": {
+    "title": "Rules, roles and states",
+    "sections": "Parts of this page",
+    "tab": {
+      "rules": "Rules",
+      "roles": "Own roles",
+      "states": "Names of states"
+    },
+    "rules": {
+      "help": "A rule does one thing by itself when work fits it. It works with your rights when you publish it, and never starts another rule.",
+      "add": "Add rule",
+      "edit": "Change the draft",
+      "editTitle": "Draft of {{name}}",
+      "editHelp": "The version in force stays as it is until you publish the draft.",
+      "name": "Name of the rule",
+      "none": "No rules yet",
+      "noneHelp": "Without a rule people do everything themselves.",
+      "state": "State",
+      "inForce": "Version {{number}} in force",
+      "stopped": "Stopped",
+      "unpublished": "Not published yet",
+      "toRules": "All rules",
+      "trigger": "When",
+      "triggers": {
+        "WorkCreated": "New work or a new request",
+        "StatusChanged": "Somebody changes the state of work"
+      },
+      "condition": "For which work",
+      "conditionHelp": "All choices have to fit. What you leave empty does not matter.",
+      "every": "All work",
+      "any": "Does not matter",
+      "newStatus": "New state",
+      "origin": "Where it comes from",
+      "request": "A request from the portal",
+      "notRequest": "Not a request",
+      "action": "Then",
+      "actions": {
+        "Assign": "Assign the work",
+        "Notify": "Tell people",
+        "FollowUp": "Create follow-up work"
+      },
+      "targetKind": "Who gets the work",
+      "nobody": "Nobody yet",
+      "team": "Team",
+      "person": "Person",
+      "recipients": "Who is told",
+      "recipientMissing": "Choose at least one of them.",
+      "followUp": {
+        "title": "Title of the new work",
+        "description": "What has to be done",
+        "descriptionHelp": "The number and the title of the first work come before it. Place, asset and category stay the same.",
+        "priority": "Priority of the new work",
+        "days": "Days until it is due"
+      },
+      "draft": "Draft",
+      "try": "Try the draft",
+      "tryHelp": "The trial compares the draft with work as it is now. It changes nothing and tells nobody.",
+      "trial": "Result of the trial",
+      "checked_one": "{{count}} of the newest pieces of work was checked, {{fitting}} fit.",
+      "checked_other": "The newest {{count}} pieces of work were checked, {{fitting}} fit.",
+      "shown_one": "Only the newest one is shown.",
+      "shown_other": "Only the newest {{count}} are shown.",
+      "fitsNone": "No present work fits the draft.",
+      "result": "Result",
+      "would": "Would be done",
+      "wouldNot": "Would be refused: {{reason}}",
+      "publish": "Publish the draft",
+      "publishQuestion": "From now on the draft decides about new events. It works with your rights and ends with them. A published version never changes.",
+      "stop": "Stop the rule",
+      "stopQuestion": "The rule does nothing any more. What it has done stays. Publish the draft to start it again.",
+      "versions": "Versions",
+      "versionsNone": "No version is published yet.",
+      "version": "Version {{number}}",
+      "publishedAt": "Published {{time}} by {{name}}",
+      "formerMember": "a former member",
+      "runs": "What the rule did",
+      "runsNone": "No work has fitted this rule yet.",
+      "hidden": "Work that you cannot see",
+      "done": "Done",
+      "refused": "Refused: {{reason}}",
+      "made": "New work: {{number}}",
+      "refusal": {
+        "automation_publisher": "The person who published the rule may not plan this work.",
+        "automation_nobody": "There is nobody to tell.",
+        "automation_already_there": "The work is there already.",
+        "automation_booked": "The work has a planned time of another person.",
+        "automation_not_in_force": "The rule was stopped or replaced before it came to this event.",
+        "trial_ended": "The free trial is over.",
+        "work_order_wrong_status": "The state of the work does not allow it.",
+        "work_order_wrong_target": "The team, person, place or kind of work does not fit any more.",
+        "work_type_grant_not_allowed": "The person who published the rule may not see this kind of work.",
+        "unknown": "The server did not allow it."
+      }
+    },
+    "roles": {
+      "help": "An own role is a part of the permissions under a name of your own. The roles of the app stay as they are. Give own roles on the Roles page.",
+      "toMembers": "Give roles to members",
+      "add": "Add role",
+      "editTitle": "Change the role {{name}}",
+      "editHelp": "The change holds at once for everybody who has the role.",
+      "name": "Name of the role",
+      "active": "In use",
+      "activeHelp": "A role out of use gives nothing. Whoever has it keeps it for later.",
+      "inactive": "Out of use",
+      "permissions": "Permissions",
+      "permissionsHelp": "You see the permissions that you have in the whole organization. Members and settings stay with administrators.",
+      "missing": "Choose at least one permission.",
+      "none": "No own roles yet",
+      "noneHelp": "The roles of the app cover the usual tasks.",
+      "members_one": "{{count}} member",
+      "members_other": "{{count}} members",
+      "permission": {
+        "ManageMembers": "Manage members",
+        "ManageOrgSettings": "Manage the settings of the organization",
+        "ViewMembers": "See members",
+        "AssignRoles": "Give roles",
+        "ViewTeams": "See teams and departments",
+        "ManageTeams": "Manage teams",
+        "ManageCategories": "Manage categories and lists",
+        "ImportData": "Import data",
+        "ViewLocations": "See locations",
+        "ManageLocations": "Manage locations",
+        "ViewAssets": "See assets",
+        "ManageAssets": "Manage assets",
+        "ManageLabels": "Manage labels",
+        "ViewAssetNames": "See the names of assets",
+        "CreateRequests": "Send requests",
+        "ViewWorkOrders": "See work",
+        "ManageWorkOrders": "Plan and change work",
+        "ManageSla": "Manage service targets",
+        "ViewReports": "See reports",
+        "ManagePersonalData": "Decide about personal data"
+      }
+    },
+    "states": {
+      "help": "Give a state the word that your people use. Only the name changes: what is allowed in a state, promised times, closing rules and exports stay as they are.",
+      "base": "State of the app",
+      "own": "Own names",
+      "nameIn": "{{language}}: {{name}}",
+      "change": "Change names",
+      "changeFor": "Change names of {{name}}",
+      "editTitle": "Names of the state {{name}}",
+      "editHelp": "An empty language shows the name of the app."
+    }
   }
 }

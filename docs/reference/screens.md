@@ -233,6 +233,10 @@ connection shows.
   **Open access** works without a question. Both need `ManageMembers`.
 - **Change roles:** one dialog with all roles of a person, saved in one step. Only sites that the person at the screen
   manages are offered. The organization administrator is offered only with rights in the whole organization.
+- **Own roles:** a second dialog gives the roles that the organization made itself, for the whole organization or for sites. They
+  stand beside the roles of the app. **API:** `GET` and `PUT /members/{id}/role-profiles` (ADR-0065). The server refuses a role
+  with a permission that the person at the screen does not have in that place. **Tests:** `ownRoles.test.tsx`,
+  `workflows.spec.ts`, `RoleProfileTests`.
 - **Unsaved choice:** Escape does not close the dialog, and leaving the page asks first. When another person changed the
   roles meanwhile, saving is refused and the list can be read again.
 - **Hand over administration:** asks first and gives another active member the role for the whole organization, with an
@@ -251,6 +255,35 @@ connection shows.
 - **Own limit:** it is shown without the button to change it. Another administrator changes it, also on the server.
 - **What it narrows:** list, search, counters, files, PDF and export together. It never adds a right.
 - **Tests:** `workTypeLimits.test.tsx`, `members.spec.ts`, `screens.spec.ts`, `WorkTypeGrantTests`.
+
+## `/admin/workflows` Rules, roles and states
+
+- **Who:** `ManageOrgSettings` for the whole organization. Own roles need `AssignRoles` too. The part of the page stands in the
+  address as `tab` (ADR-0065).
+- **Rules:** name, trigger, action, and whether a version is in force. **API:** `GET` and `POST /automation-rules`. A form
+  writes the draft: when, for which work, and one action. Assign, notify and follow-up work are the only actions. After a rule
+  is added, its own page opens.
+- **Own roles:** a name and a part of the permissions. **API:** `GET` and `POST /role-profiles`, `PUT /role-profiles/{id}`. Only
+  the permissions that the person has in the whole organization are offered. A permission that the role has already stays
+  visible, and the server refuses a change of a role that gives more than the person has. A role out of use gives nothing.
+- **Names of states:** every state with its own name in each language. **API:** `PUT /status-names/{status}`. The names come
+  with the account, so every page shows them at once. An empty language shows the name of the app. Only the name changes.
+- **Tests:** `workflows.test.tsx`, `workflows.spec.ts`, `screens.spec.ts`, `RoleProfileTests`, `StatusNameTests`,
+  `AutomationTests`.
+
+## `/admin/workflows/:id` One rule
+
+- **Who:** `ManageOrgSettings` for the whole organization. **API:** `GET` and `PUT /automation-rules/{id}`, `/publish`,
+  `/disable`, `/versions`, `/runs`, and `POST /automation-rules/simulate`.
+- **Draft:** what the rule would do, in words. Changing it does not touch the version in force.
+- **Trial:** compares the draft with the newest 200 pieces of work that the person sees and shows up to 20 that fit, each with
+  "would be done" or the reason of the refusal. It writes nothing and tells nobody. The result goes away when the draft changes.
+- **Publish and stop:** both ask first. Publishing makes a new version that never changes. A rule that was stopped starts again
+  when its draft is published.
+- **Versions:** each one can be opened and read as it was, with the time and the person.
+- **What the rule did:** every event that fitted, with the version, the work, and the result. A refused action stands there with
+  its reason. Work that the person may not see is not named.
+- **Tests:** `workflows.test.tsx`, `workflows.spec.ts`, `screens.spec.ts`, `AutomationTests`.
 
 ## `/admin/departments` and `/admin/teams`
 
