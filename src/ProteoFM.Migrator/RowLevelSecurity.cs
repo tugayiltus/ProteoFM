@@ -2081,4 +2081,74 @@ internal static class RowLevelSecurity
         REVOKE UPDATE (team_id, department_id) ON org.work_orders FROM proteofm_worker;
         REVOKE SELECT, UPDATE (ended_at, minutes) ON org.time_entries FROM proteofm_worker;
         """;
+
+    /// <summary>
+    /// The own roles, the names of the states and the rules belong to one organization. A published version and a run are
+    /// never changed. The worker runs the rules, so it reads the rights of their publisher.
+    /// </summary>
+    public const string Workflows =
+        """
+        ALTER TABLE identity.role_profiles ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.role_profiles FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.role_profiles USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, permissions, is_active, version) ON identity.role_profiles TO proteofm_api;
+
+        ALTER TABLE identity.role_profile_grants ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.role_profile_grants FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.role_profile_grants USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON identity.role_profile_grants TO proteofm_api;
+        GRANT SELECT ON identity.role_profiles, identity.role_profile_grants TO proteofm_worker;
+
+        ALTER TABLE org.status_names ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.status_names FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.status_names USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.status_names TO proteofm_api;
+
+        ALTER TABLE org.automation_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.automation_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.automation_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, definition, published_number, is_active, version) ON org.automation_rules
+            TO proteofm_api;
+
+        ALTER TABLE org.automation_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.automation_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.automation_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.automation_versions TO proteofm_api;
+        GRANT SELECT ON org.automation_rules, org.automation_versions TO proteofm_worker;
+
+        ALTER TABLE org.rule_runs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.rule_runs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.rule_runs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT ON org.rule_runs TO proteofm_api;
+        GRANT SELECT, INSERT ON org.rule_runs TO proteofm_worker;
+
+        GRANT SELECT (is_active) ON org.work_types TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// Whoever has only an own role would lose every right without a word, so the way back stops while there is one. Rules
+    /// stop it too, because nobody would notice that their work stays undone.
+    /// </summary>
+    public const string WorkflowsDown =
+        """
+        ALTER TABLE identity.role_profile_grants NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.automation_rules NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM identity.role_profile_grants) THEN
+                RAISE EXCEPTION 'There are people with an own role. The version before cannot keep it.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.automation_rules WHERE is_active) THEN
+                RAISE EXCEPTION 'There are rules in force. The version before cannot run them.';
+            END IF;
+        END $$;
+
+        REVOKE SELECT (is_active) ON org.work_types FROM proteofm_worker;
+        """;
 }
