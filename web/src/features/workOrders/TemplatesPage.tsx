@@ -16,6 +16,7 @@ import { RowMenu } from '../../shell/RowMenu';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { TranslatedText } from '../translations/TranslatedText';
 import { typeName } from '../workCatalog/workCatalog';
 import { TemplateDialog } from './TemplateDialog';
 import { useRefreshTemplates, useTemplates, type WorkOrderTemplateItem } from './templates';
@@ -28,6 +29,8 @@ const ACTIONS_WIDTH = 90;
 
 type Row = WorkOrderTemplateItem & Record<string, unknown>;
 type Open = { what: 'add' } | { what: 'edit' | 'deactivate'; item: WorkOrderTemplateItem } | null;
+
+const textsOf = ({ id, name, title, description }: WorkOrderTemplateItem) => ({ id, texts: { name, title, description } });
 
 /** What the form of new work can start with. */
 export default function TemplatesPage() {
@@ -78,7 +81,7 @@ export default function TemplatesPage() {
               width: proportional(2, { minWidth: NAME_WIDTH }),
               renderCell: (item) => (
                 <VStack gap={0}>
-                  <Text weight="semibold">{item.name}</Text>
+                  <TranslatedText kind="Template" shown="name" isName source={textsOf(item)} all={data?.items.map(textsOf) ?? []} />
                   {!item.isActive && <HStack><Badge label={t('departments.inactive')} /></HStack>}
                 </VStack>
               ),
