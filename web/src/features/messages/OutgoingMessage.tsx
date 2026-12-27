@@ -5,7 +5,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { isPassing } from '../../api/queries';
 import { ProblemBanner } from '../../shell/ProblemBanner';
-import { MessageFrame, Written } from './ThreadMessage';
+import { MessageFrame, Small, Written } from './ThreadMessage';
 import type { Outgoing } from './outgoing';
 
 /** A message that the server has not confirmed yet. Sending it again is safe, because it keeps its key. */
@@ -27,9 +27,9 @@ export function OutgoingMessage({ message, onSendAgain, onChange, onRemove }: {
         metadata={<Text type="supporting" color="secondary" role="status">{t(error ? 'messages.notSent' : 'messages.sending')}</Text>}
       >
         {text && <Written>{text}</Written>}
-        {people.length > 0 && <Text type="supporting">{t('messages.named', { names: people.map((person) => person.name).join(', ') })}</Text>}
-        {files.map((file) => <Text key={file.id} type="supporting">{file.name}</Text>)}
-        {work && <Text type="supporting">{work.label}</Text>}
+        {people.length > 0 && <Small>{t('messages.named', { names: people.map((person) => person.name).join(', ') })}</Small>}
+        {files.map((file) => <Small key={file.id}>{file.name}</Small>)}
+        {work && <Small>{work.label}</Small>}
       </MessageFrame>
       {error && (
         <>
