@@ -40,7 +40,7 @@ test('a qualification stands with its days and its document, and one that ended 
 test('a qualification without a last day has no end', async () => {
   const route = `POST ${PROOFS}`;
   const { user, server, dialog } = await openQualifications({ [route]: () => [ELECTRICAL_PROOF] });
-  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Skill/ }), ELECTRICAL.name);
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Skill/ }), ELECTRICAL.name);
   await user.type(dialog.getByLabelText(/^Valid from/), '2027-01-31{Enter}');
   await user.click(dialog.getByRole('button', { name: 'Add qualification' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ skillId: ELECTRICAL.id, validFrom: '2027-01-31', validUntil: null }]));
@@ -49,7 +49,7 @@ test('a qualification without a last day has no end', async () => {
 test('a last day that cannot be read is not taken for no end', async () => {
   const route = `POST ${PROOFS}`;
   const { user, server, dialog } = await openQualifications({ [route]: () => [ELECTRICAL_PROOF] });
-  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Skill/ }), ELECTRICAL.name);
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Skill/ }), ELECTRICAL.name);
   await user.type(dialog.getByLabelText(/^Valid from/), '2027-01-31{Enter}');
   await user.type(dialog.getByLabelText(/^Valid until/), 'soon{Enter}');
   await user.click(dialog.getByRole('button', { name: 'Add qualification' }));
