@@ -712,6 +712,8 @@ The amounts wait for S3 and S4. Until then the page of a vendor says that no spe
 | Documents are added, renewed and withdrawn, and their file is sent, refused or sent again | `vendorRecords.test.tsx` | Written, not run yet |
 | A person is invited for chosen jobs and a limited time, and the access is changed, sent again and ended | `vendors.test.tsx`, `vendorRecords.test.tsx` | Written, not run yet |
 | The role of the purchaser can be given and tried in the preview of a service | `members.test.tsx`, `requestCatalog.test.tsx` | Written, not run yet |
+| S2 and ADR-0054: jobs of other types of work are neither listed, counted nor given away | `VendorRecordTests.TheRecordLeavesOutJobsOfOtherTypesOfWork`, `VendorPortalTests.WorkOfAnotherTypeIsNeverGivenAway`, `VendorPortalTests.AnAccessGetsNoJobOfAnotherType` | Written, not run yet |
+| S2: a person of a vendor is no candidate in the lists of the organization | `VendorIsolationTests.APersonOfAVendorStandsInNoListAndGetsNothing`, `VendorIsolationTests.ARuleOrAProcedureNamesNobodyOfAVendor` | Written, not run yet |
 
 ## D4, regional planning, qualifications and leave
 

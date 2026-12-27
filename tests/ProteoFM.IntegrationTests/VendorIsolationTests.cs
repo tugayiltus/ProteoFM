@@ -90,6 +90,95 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
         Assert.Contains("memberIds", joined.Fields);
     }
 
+    /// <summary>
+    /// The way back: the organization finds a person of a vendor in none of its lists of people, and gives them nothing.
+    /// </summary>
+    [Fact]
+    public async Task APersonOfAVendorStandsInNoListAndGetsNothing()
+    {
+        var hired = await HireAsync("Alpha");
+        var outsider = (Guid)(await Organization.ExecuteAsync(
+            "SELECT membership_id FROM org.vendor_accesses WHERE id = $1", hired.Access))!;
+        var site = $"facilityId={Organization.FacilityId}";
+        foreach (var path in new[]
+        {
+            "members", "work-type-grants", "conversations/people", $"workforce?{site}", $"work-orders/assignees?{site}",
+            $"work-orders/{hired.Work}/mention-candidates", $"work-orders/{hired.Work}/pdf/recipients",
+        })
+        {
+            var list = (await Admin.ReadAsync(path)).ToString();
+            Assert.False(list.Contains($"{outsider}", StringComparison.OrdinalIgnoreCase), path);
+            Assert.False(list.Contains(hired.Email, StringComparison.OrdinalIgnoreCase), path);
+        }
+
+        var limit = await Admin.PutAsync(
+            $"work-type-grants/{outsider}",
+            new { version = await MemberVersionAsync(outsider), workTypeIds = new[] { WorkType } });
+        Assert.Equal(NotFound, limit.Refusal);
+        var work = await Admin.PutAsync(
+            $"work-orders/{await CreateWorkOfAsync(Category)}/assignment", new { version = 1, assigneeId = outsider });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, work.Status);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Admin.PostAsync("conversations", new { personId = outsider })).Status);
+    }
+
+    /// <summary>A plan for later may not name a person of a vendor either.</summary>
+    [Fact]
+    public async Task ARuleOrAProcedureNamesNobodyOfAVendor()
+    {
+        var hired = await HireAsync("Alpha");
+        var outsider = (Guid)(await Organization.ExecuteAsync(
+            "SELECT membership_id FROM org.vendor_accesses WHERE id = $1", hired.Access))!;
+
+        var rule = Guid.NewGuid();
+        var routing = await Admin.PutAsync("request-routing", new
+        {
+            version = (await Admin.ReadAsync("request-routing")).GetProperty("version").GetInt32(),
+            rules = new[]
+            {
+                new
+                {
+                    id = rule,
+                    name = "Rule",
+                    order = 1,
+                    conditions = new { categoryId = Category },
+                    result = new { target = new { assigneeId = outsider } },
+                },
+            },
+        });
+        Assert.Equal([$"rules.{rule}.target"], routing.Fields);
+
+        var rules = $"work-types/{WorkType}/field-rules";
+        var draft = await SucceedAsync(Admin.PutAsync($"{rules}/draft", new
+        {
+            version = (await Admin.ReadAsync(rules)).GetProperty("version").GetInt32(),
+            conditions = new[] { new { id = Guid.NewGuid(), stage = "Start", kind = "AuthorizedPerson", memberId = outsider } },
+        }));
+        Assert.Equal("UnknownTarget", TextOf(Assert.Single(RowsOf(draft.Body, "faults")), "kind"));
+
+        var procedure = await SucceedAsync(
+            Admin.PostAsync("procedures", new { code = "P-1", title = "Check the pump" }), HttpStatusCode.Created);
+        var saved = await SucceedAsync(Admin.PutAsync($"procedures/{procedure.Id}/draft", new
+        {
+            version = 1,
+            definition = new
+            {
+                sections = new[]
+                {
+                    new
+                    {
+                        id = Guid.NewGuid(),
+                        title = "Pump",
+                        fields = new[]
+                        {
+                            new { type = "text", id = Guid.NewGuid(), phase = "Work", label = "Remarks", responsibleId = outsider },
+                        },
+                    },
+                },
+            },
+        }));
+        Assert.Equal("UnknownPerson", TextOf(Assert.Single(RowsOf(saved.Body, "faults")), "kind"));
+    }
+
     [Fact]
     public async Task AnAssetOfAVendorStandsAtOneOfItsSites()
     {
