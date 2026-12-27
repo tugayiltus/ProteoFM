@@ -20,8 +20,10 @@ import { CYCLES, HEAT } from '../test/meters';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
 import { NORTH } from '../test/people';
 import { PUMP_ROUND } from '../test/procedures';
+import { HOLD_LIST } from '../test/quality';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
+import { RESULT_CODE } from '../test/results';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import { FILTER_CHANGE } from '../test/templates';
 import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
@@ -37,6 +39,7 @@ const PUBLIC = [
   '/register', `/register/confirm#code=${REGISTRATION_CODE}`, `/organizations/new?attempt=${ATTEMPT}`,
   '/join', `/join#code=${LINK_CODE}`, `/join/request#code=${PROOF_CODE}`,
   '/guest/requests/new', `/guest/requests/new#code=${GUEST_CODE}`, '/guest/requests/status', `/guest/requests/status#key=${TRACKING_KEY}`,
+  '/guest/results', `/guest/results#code=${RESULT_CODE}`,
 ];
 const PRIVATE = [
   '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/profile/data', '/notifications', '/profile/notifications', '/admin/authentication',
@@ -65,6 +68,8 @@ const PRIVATE = [
   `/portal/requests/${LEAK.id}`,
   `/portal/requests/${REFUSED.id}`, '/operations/approvals', '/operations/approvals?age=3&page=2',
   '/inspections', `/inspections?show=mine&status=Late&site=${SITE.id}&page=2`, '/inspections/new', `/inspections/${OPEN.id}`, `/inspections/${FAILED.id}`,
+  `/inspections/${FAILED.id}/result`, '/quality-holds', `/quality-holds?status=Rejected&site=${SITE.id}&page=2`,
+  ...HOLD_LIST.map(({ id }) => `/quality-holds/${id}`), `/procedures/${PUMP_ROUND.id}/hold-rule`,
   '/inspection-rounds', `/inspection-rounds?show=mine&status=Late&program=${MORNING.id}&page=2`,
   ...[WAITING_ROUND, FINISHED_ROUND, MISSED_ROUND].map(({ id }) => `/inspection-rounds/${id}`),
   '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`, `/inspection-programs/${MORNING.id}/edit`,

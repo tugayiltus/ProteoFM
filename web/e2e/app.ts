@@ -30,11 +30,13 @@ import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people'
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { LEAKS, procedureServer } from '../test/procedures';
+import { onQuality } from '../test/quality';
 import { reliabilityAnswers } from '../test/reliability';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
+import { onResults } from '../test/results';
 import { inspectionRounds } from '../test/rounds';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
@@ -186,7 +188,7 @@ export function server(locale = 'en') {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
     }
   }
-  api.on({
+  onResults(api).on({
     ...FILLED.routes,
     ...FINISHED.routes,
     [`GET ${INSPECTIONS}`]: (_body, _path, query) => (query?.has('workOrderId') ? { items: [], total: 0 } : { items: [OPEN, LATE, FAILED], total: 60 }),
@@ -213,9 +215,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onMeasurements(
+  return onQuality(onMeasurements(
     onControls(onFieldService(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api))))))))),
-  );
+  ));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
