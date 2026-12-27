@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { isPassing } from '../../api/queries';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { Field } from '../procedures/definition';
+import type { ReadPart } from '../procedures/readPart';
 import type { AnswerQueue, Draft } from './answerQueue';
 import type { InspectionDetails } from './inspections';
 import { useAnswerText } from './useAnswerText';
@@ -16,15 +17,16 @@ interface Props {
   /** What the server has for this question. */
   saved: InspectionDetails['answers'][number] | undefined;
   queue: AnswerQueue;
+  read: ReadPart;
 }
 
 /** Says whether an answer has reached the server, and what the person can do when it has not. */
-export function SaveState({ field, draft, saved, queue }: Props) {
+export function SaveState({ field, draft, saved, queue, read }: Props) {
   const { t } = useTranslation();
   const write = useAnswerText();
   if (draft?.state === 'conflict') {
-    const theirs = saved?.answer ? write(field, saved.answer) : t('inspections.noAnswer');
-    const mine = draft.answer ? write(field, draft.answer) : t('inspections.noAnswer');
+    const theirs = saved?.answer ? write(field, saved.answer, read) : t('inspections.noAnswer');
+    const mine = draft.answer ? write(field, draft.answer, read) : t('inspections.noAnswer');
     return (
       <Banner
         status="warning"

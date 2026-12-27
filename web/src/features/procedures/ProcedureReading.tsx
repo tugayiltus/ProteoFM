@@ -6,9 +6,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { stepsOf } from './answers';
 import { isOfType, typeOf, type Definition, type Field } from './definition';
-
-/** Gives one text of a section or a question as the reader gets it, by the name that the server gives it, with its language. */
-export type ReadPart = (partId: string, name: string, original: string) => { text: string; lang: string | undefined };
+import { readInstructions, readLabel, readOptions, readSection, type ReadPart } from './readPart';
 
 /** What an answer has to look like, in one line. */
 function rulesOf(t: TFunction, field: Field): string {
@@ -27,13 +25,12 @@ function rulesOf(t: TFunction, field: Field): string {
 /** One question to read, without a place for its answer. */
 function Question({ field, read }: { field: Field; read: ReadPart }) {
   const { t } = useTranslation();
-  const options = isOfType(field, 'singleChoice', 'multipleChoice') ? field.options : [];
-  const choices = options.map((option) => read(field.id, `option.${option.id}`, option.label));
-  const label = read(field.id, 'label', field.label);
-  const instructions = field.instructions && read(field.id, 'instructions', field.instructions);
+  const choices = readOptions(field, read);
+  const label = readLabel(field, read);
+  const instructions = readInstructions(field, read);
   return (
     <ListItem
-      label={<span lang={label.lang}>{[field.itemCode, label.text].filter(Boolean).join(' ')}</span>}
+      label={<span lang={label.lang}>{label.text}</span>}
       description={(
         <VStack gap={1}>
           <Text type="supporting" color="secondary">{rulesOf(t, field)}</Text>
@@ -58,8 +55,7 @@ export function ProcedureReading({ definition, read }: { definition: Definition;
         <VStack key={phase} gap={3} role="group" aria-label={t(`procedures.phase.${phase}`)}>
           <Heading level={4} accessibilityLevel={3}>{t(`procedures.phase.${phase}`)}</Heading>
           {sections.map(({ section, fields }) => {
-            const { text, lang } = read(section.id, 'title', section.title);
-            const name = [section.number, section.code, text].filter(Boolean).join(' ');
+            const { text: name, lang } = readSection(section, read);
             return (
               <VStack key={section.id} gap={1}>
                 <Text type="label"><span lang={lang}>{name}</span></Text>

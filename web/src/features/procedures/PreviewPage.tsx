@@ -11,6 +11,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { PhoneForm } from './PhoneForm';
 import { useProcedureFiles } from './procedureFiles';
 import { canWriteProcedures, editProcedureAddress, procedureAddress, useDraft, useProcedure, useVersion } from './procedures';
+import { readOriginal } from './readPart';
 
 /** Without a number in the address the draft is meant. */
 const numberOf = (text: string | null) => (text !== null && /^[1-9]\d{0,8}$/.test(text) ? Number(text) : null);
@@ -57,9 +58,10 @@ export default function PreviewPage() {
         <PhoneForm
           key={`${number} ${round}`}
           tried={{ id, number }}
-          title={title}
+          title={{ text: title, lang: undefined }}
           definition={definition}
           files={files}
+          read={readOriginal}
           onRestart={() => setRound((last) => last + 1)}
         />
       )}

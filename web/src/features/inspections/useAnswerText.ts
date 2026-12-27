@@ -2,12 +2,13 @@ import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
 import { isAnswer, type Answer } from '../procedures/answers';
 import { isOfType, type Field } from '../procedures/definition';
+import { readOptions, readOriginal, type ReadPart } from '../procedures/readPart';
 
 /** Writes an answer in words, for a person who reads it. A file is shown beside its question, so it has no words. */
 export function useAnswerText() {
   const { t, i18n } = useTranslation();
   const { day } = useDates();
-  return (field: Field, answer: Answer): string => {
+  return (field: Field, answer: Answer, read: ReadPart = readOriginal): string => {
     const number = (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 20 }).format(value);
     if (isAnswer(answer, 'notApplicable')) {
       return t('inspections.notApplicableBecause', { reason: answer.reason });
@@ -23,8 +24,7 @@ export function useAnswerText() {
     }
 
     if (isAnswer(answer, 'choice')) {
-      const options = isOfType(field, 'singleChoice', 'multipleChoice') ? field.options : [];
-      return options.filter(({ id }) => answer.optionIds.includes(id)).map(({ label }) => label).join(', ');
+      return readOptions(field, read).filter(({ id }) => answer.optionIds.includes(id)).map(({ text }) => text).join(', ');
     }
 
     if (isAnswer(answer, 'date')) {

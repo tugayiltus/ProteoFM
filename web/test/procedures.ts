@@ -51,6 +51,8 @@ export const VERSIONS: PublishedProcedureItem[] = [
   { number: 1, title: 'First pump round', description: '', publishedAt: '2026-11-01T08:00:00Z' },
 ];
 
+export const versionIdOf = (number: number) => id(`e${number}`);
+
 /** Stands for the evaluation of the server: a leak asks for its place, and a high pressure is marked. */
 export function evaluate({ answers }: { answers: Schemas['ProcedureAnswer'][] }, definition = FORM): Schemas['ProcedureEvaluation'] {
   const given = new Map(answers.map((answer) => [answer.fieldId, answer]));
@@ -122,7 +124,7 @@ export function procedureServer({ item = PUMP_ROUND, definition = FORM, files = 
     [`POST ${one}/activate`]: (body) => guarded(body, () => (state.item = { ...state.item, isActive: true })),
   };
   for (const { number, title, description, publishedAt } of VERSIONS) {
-    routes[`GET ${one}/versions/${number}`] = { number, title, description, publishedAt, definition, files };
+    routes[`GET ${one}/versions/${number}`] = { versionId: versionIdOf(number), number, title, description, publishedAt, definition, files };
     routes[`POST ${one}/versions/${number}/preview`] = (body) => evaluate(body as Schemas['ProcedurePreview'], definition);
   }
 
