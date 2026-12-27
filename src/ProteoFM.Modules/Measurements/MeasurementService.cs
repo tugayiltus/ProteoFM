@@ -93,14 +93,15 @@ public sealed class MeasurementService(
                 }
 
                 // A device that went out of use since then can stay. Its readings wait for a planner.
-                if (change.Terms.DeviceId != held.Definition.DeviceId)
+                var deviceId = change.Terms.DeviceId ?? await FindHiddenDeviceAsync(held, token);
+                if (deviceId != held.Definition.DeviceId)
                 {
-                    await RequireDeviceAsync(held.Scope, change.Terms.DeviceId, token);
+                    await RequireDeviceAsync(held.Scope, deviceId, token);
                 }
 
                 change.Terms.Reading.WriteTo(held.Meter, change.IsActive, active.UserId);
                 held.Definition.Decimals = change.Terms.Decimals;
-                held.Definition.DeviceId = change.Terms.DeviceId;
+                held.Definition.DeviceId = deviceId;
                 held.Definition.ReviewsInvalidDevice = change.Terms.ReviewsInvalidDevice;
                 events.Audit("measurement.changed", MeterSettlement.Subject, id, active.UserId);
                 return null;
@@ -167,6 +168,12 @@ public sealed class MeasurementService(
 
         return place.IsSample ? throw WorkOrderRefusals.SampleNotAllowed() : place.FacilityId;
     }
+
+    /// <returns>The device, when the person was not shown that there is one, so that saving does not remove it unseen.</returns>
+    private async Task<Guid?> FindHiddenDeviceAsync(HeldMeasurement held, CancellationToken cancellationToken) =>
+        held.Definition.DeviceId is { } id
+            && !await assets.Within(MeasurementReader.ScopeOf(held.Grants)).AnyAsync(row => row.Id == id, cancellationToken)
+                ? id : null;
 
     private async Task RequireDeviceAsync(AccessScope scope, Guid? deviceId, CancellationToken cancellationToken)
     {

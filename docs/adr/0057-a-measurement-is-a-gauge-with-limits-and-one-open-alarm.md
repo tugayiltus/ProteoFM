@@ -33,7 +33,8 @@ handled already may be handled again.
 - **An invalid device leads to a review.** `IDeviceCheck` answers why a device was not valid at a time. The check that exists looks
   at the state of the device as an asset. The calibrations of measuring devices register a second one. Unless the measurement says
   otherwise, such a reading waits: it is no present value, answers no task and opens no alarm until a planner accepts it. The
-  decision is a row of its own with a person and a reason.
+  decision is a row of its own with a person and a reason. A planner who does not see the device, because it stands at another
+  site, is not shown one, and a change by this person keeps it.
 - **A message is handled once for its meter.** A reading can carry the name of its origin and the identifier there. The pair is
   unique for each meter, whichever path it came in by. The same message is answered with the stored reading, and one with another
   value or time is refused. The origin is what the sender says and proves nothing; an authenticated origin comes with the

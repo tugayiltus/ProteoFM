@@ -1,5 +1,7 @@
 using System.Net;
+using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Meters;
 
@@ -161,6 +163,33 @@ public sealed class MeasurementReviewTests(DatabaseFixture database) : Measureme
         Assert.Equal("required", CodeOf(await DecideAsync(measurement, waiting, isAccepted: true, reason: " "), "reason"));
         Assert.Equal(NotWaiting, (await DecideAsync(measurement, counted, isAccepted: true)).Refusal);
         Assert.Equal(NotFound, (await DecideAsync(measurement, Guid.NewGuid(), isAccepted: true)).Refusal);
+    }
+
+    [Fact]
+    public async Task APlannerWhoDoesNotSeeTheDeviceKeepsItWhenSaving()
+    {
+        var (measurement, device) = await AddWithDeviceAsync();
+        await MoveAssetAsync(device, await Admin.AddFacilityAsync("NORTH"));
+        var local = (await SignInAsync("plans", Role.Planner)).Client;
+        var seen = await local.ReadAsync($"measurements/{measurement}");
+        Assert.True(IsEmpty(seen, "device"));
+
+        await SaveWithoutDeviceAsync(local, measurement, seen);
+
+        var kept = await ReadMeasurementAsync(measurement);
+        Assert.Equal(device, kept.GetProperty("device").GetProperty("id").GetGuid());
+
+        // Whoever sees the device can take it away.
+        await SaveWithoutDeviceAsync(Planner, measurement, kept);
+        Assert.True(IsEmpty(await ReadMeasurementAsync(measurement), "device"));
+    }
+
+    private async Task SaveWithoutDeviceAsync(OrganizationClient person, Guid measurement, JsonElement seen)
+    {
+        var saved = await person.PutAsync(
+            $"measurements/{measurement}",
+            new { version = seen.GetProperty("version").GetInt32(), isActive = true, terms = VoltageTerms() });
+        Assert.True(saved.Status == HttpStatusCode.OK, $"{saved.Status} {saved.Body}");
     }
 
     private async Task<(Guid Measurement, Guid Device)> AddWithDeviceAsync(int intervalDays = Interval)
