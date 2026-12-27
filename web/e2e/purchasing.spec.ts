@@ -103,7 +103,7 @@ test('a store keeper receives the rest of an order on a phone', async ({ page })
   await dialog.getByRole('combobox', { name: /^Bin/ }).click();
   await page.getByRole('option', { name: SHELF.code }).click();
   await press(page, dialog.getByRole('button', { name: 'Book' }));
-  await expect(dialog.getByText('This is more than what the order still expects.')).toBeVisible();
+  await expect(dialog.getByRole('group').getByText('This is more than what the order still expects.')).toBeVisible();
   expect(api.sent(route)).toEqual([]);
 
   await dialog.getByRole('spinbutton', { name: /^Quantity/ }).fill('6');
