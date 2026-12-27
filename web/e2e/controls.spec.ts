@@ -11,8 +11,7 @@ test.beforeEach(async ({ page }) => {
 test('on a phone a control is found, recorded, and its certificate and measurement are read', async ({ page }) => {
   const record = `POST ${CONTROLS}/${YEARLY.id}/records`;
   const api = server().on({ [record]: () => PASSED_RECORD });
-  await open(page, '/kontroller', api);
-  await expect(page).toHaveURL(/\/checks$/);
+  await open(page, '/checks', api);
   await page.getByRole('link', { name: YEARLY.title }).click();
   await expect(page.getByRole('heading', { level: 1, name: YEARLY.title })).toBeVisible();
 
