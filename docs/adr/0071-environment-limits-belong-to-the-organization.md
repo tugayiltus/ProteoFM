@@ -77,3 +77,18 @@ There is no empty column and no empty page for it today.
 
 ## References
 - ADR-0058 (measurements outside their limits), ADR-0069 (a second person decides).
+
+## Amendment 2026-12-27: vendors, own roles and the worker
+
+Vendors with an access (ADR-0063), own roles (ADR-0065) and work permits (ADR-0069) came below this decision.
+
+- **A person of a vendor reads nothing of it, in the database too.** The five tables have the policy `not_for_vendors`. What an
+  organization measures and owes the authorities is not for its vendors. The corrective work of a case can still go to a vendor
+  like other work.
+- **An own role can decide on limits.** `ApproveEnvironmentLimits` is offered for own roles like other permissions. The rule that
+  nobody decides on their own limits holds there too.
+- **Whoever plans by an own role is told like a planner,** at the sites of that role. The notices follow the permission and no
+  longer the name of a role.
+- **The notices can be turned off** with the reminders and promised times. The case itself stays in the list of findings.
+- **An obligation has no type of work.** So the limits of a person by type of work do not hide it. They hold for the corrective
+  work that comes from its case.

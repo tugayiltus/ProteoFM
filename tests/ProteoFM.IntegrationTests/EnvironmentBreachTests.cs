@@ -1,5 +1,7 @@
 using System.Net;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -242,6 +244,76 @@ public sealed class EnvironmentBreachTests(DatabaseFixture database) : Environme
 
         Assert.Empty(await ToldAsync(Planner.Client, Breached));
         Assert.Single(await BreachesAsync(id));
+    }
+
+    /// <summary>The rule of the organization holds for a case of the worker as well, with the rights of the worker.</summary>
+    [Fact]
+    public async Task TheWorkerOpensCorrectiveWorkByTheRule()
+    {
+        var rule = await Admin.PutAsync("finding-rule", new { version = 0, automaticWork = "EveryFailure" });
+        Assert.True(rule.Status == HttpStatusCode.OK, $"rule: {rule.Status} {rule.Body}");
+        var id = await ObligationAsync();
+
+        await PassAsync(TimeSpan.FromDays(Week + Grace));
+        await LookAsync();
+        await LookAsync();
+
+        var breach = Assert.Single(await BreachesAsync(id));
+        Assert.Equal(1L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.findings WHERE id = $1 AND corrective_work_order_id IS NOT NULL",
+            breach.GetProperty("findingId").GetGuid()));
+    }
+
+    /// <summary>Whoever plans by an own role is told like a planner.</summary>
+    [Fact]
+    public async Task AnOwnRoleThatPlansHearsOfABreach()
+    {
+        var clerk = await SignInAsync("clerk", Role.Requester);
+        var guest = await SignInAsync("guest", Role.Requester);
+        await GiveOwnRoleAsync(clerk, "Environment", nameof(Permission.ViewWorkOrders), nameof(Permission.ManageWorkOrders));
+        await ObligationAsync();
+
+        await PassAsync(TimeSpan.FromDays(Week + Grace));
+        await LookAsync();
+
+        Assert.Single(await ToldAsync(clerk.Client, Breached));
+        Assert.Empty(await ToldAsync(guest.Client, Breached));
+    }
+
+    /// <summary>The policies hold also for a query that forgets the vendor.</summary>
+    [Fact]
+    public async Task TheDatabaseHidesTheEnvironmentFromAVendor()
+    {
+        var id = await ObligationAsync();
+        await LimitAsync(id, least: null, most: 50);
+        var added = await AddDocumentAsync(id, until: null);
+        Assert.True(added.Status is HttpStatusCode.OK or HttpStatusCode.Created, $"document: {added.Status} {added.Body}");
+        await PassAsync(TimeSpan.FromDays(Week + Grace));
+        await LookAsync();
+        await using var connection = await DatabaseFixture.OpenAsync(Database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+
+        foreach (var table in new[]
+        {
+            "environment_obligations", "environment_thresholds", "environment_periods", "environment_breaches",
+            "environment_documents",
+        })
+        {
+            Assert.NotEqual(0L, await CountAsync(connection, table, vendor: null));
+            Assert.Equal(0L, await CountAsync(connection, table, Guid.CreateVersion7()));
+        }
+    }
+
+    private async Task<long> CountAsync(NpgsqlConnection connection, string table, Guid? vendor)
+    {
+        await using var enter = new NpgsqlCommand(
+            "SELECT set_config('app.tenant_id', $1, true), set_config('app.vendor_id', $2, true)", connection)
+        {
+            Parameters = { new() { Value = $"{Organization.Id}" }, new() { Value = $"{vendor}" } },
+        };
+        await enter.ExecuteNonQueryAsync(Token);
+        await using var command = new NpgsqlCommand($"SELECT count(*) FROM org.{table}", connection);
+        return (long)(await command.ExecuteScalarAsync(Token))!;
     }
 
     private Task GoToAsync(DateOnly day, int hour) =>

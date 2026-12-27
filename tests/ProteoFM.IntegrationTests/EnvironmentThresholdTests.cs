@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Npgsql;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -72,6 +73,22 @@ public sealed class EnvironmentThresholdTests(DatabaseFixture database) : Enviro
 
         Assert.Equal(HttpStatusCode.OK, (await DecideAsync(Admin, id, draft, "approve")).Status);
         Assert.Equal(decided, (await DecideAsync(Admin, id, draft, "refuse")).Refusal);
+    }
+
+    /// <summary>An own role decides with the permission alone. Planning is not enough.</summary>
+    [Fact]
+    public async Task AnOwnRoleDecidesOnLimitsOnlyWithThePermission()
+    {
+        var clerk = await SignInAsync("clerk", Role.Requester);
+        string[] planning = [nameof(Permission.ViewWorkOrders), nameof(Permission.ManageWorkOrders)];
+        var id = await ObligationAsync();
+        var draft = NewestLimits((await WriteLimitsAsync(Planner.Client, id, null, 50)).Body);
+
+        await GiveOwnRoleAsync(clerk, "Planning", planning);
+        Assert.Equal(Forbidden, (await DecideAsync(clerk.Client, id, draft, "approve")).Refusal);
+
+        await GiveOwnRoleAsync(clerk, "Limits", [.. planning, nameof(Permission.ApproveEnvironmentLimits)]);
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(clerk.Client, id, draft, "approve")).Status);
     }
 
     [Fact]
