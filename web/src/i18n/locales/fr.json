@@ -5140,7 +5140,8 @@
       "Revise": "Créer une nouvelle version",
       "RecordAnswer": "Enregistrer la réponse du fournisseur",
       "Cancel": "Annuler la commande",
-      "CancelRest": "Annuler le reste"
+      "CancelRest": "Annuler le reste",
+      "Receive": "Réceptionner la marchandise"
     },
     "questions": {
       "Send": "{{vendor}} voit alors cette version et peut y répondre.",
@@ -5188,6 +5189,24 @@
     "sources": {
       "Portal": "Version {{number}}, réponse dans le portail",
       "Organization": "Version {{number}}, enregistrée par l’organisation"
-    }
+    },
+    "book": "Enregistrer",
+    "receiveHelp": "Saisissez seulement ce qui est arrivé. Laissez vide une ligne dont rien n’est arrivé.",
+    "stillExpected": "Encore attendu : {{amount}}",
+    "stillThere": "{{amount}} de cette livraison dans l’emplacement {{bin}}",
+    "deliveryNote": "Numéro du bon de livraison",
+    "deliveryNoteOf": "Bon de livraison {{note}}",
+    "receipts": "Livraisons",
+    "receiptsHelp": "Ce qui a été enregistré reste dans cette liste. Un retour ou une annulation est une nouvelle entrée.",
+    "receiptKinds": {
+      "Receipt": "Reçue",
+      "Return": "Renvoyée",
+      "Reversal": "Annulée"
+    },
+    "receiptLine": "{{sku}} : {{amount}}, emplacement {{bin}}",
+    "returnGoods": "Renvoyer la marchandise",
+    "returnHelp": "La marchandise quitte le magasin. Une commande ouverte l’attend de nouveau.",
+    "reverse": "Annuler la livraison",
+    "reverseHelp": "À utiliser quand la livraison a été enregistrée par erreur. Toute la livraison quitte le stock."
   }
 }

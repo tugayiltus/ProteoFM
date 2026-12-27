@@ -5075,7 +5075,8 @@
       "Revise": "Yeni sürüm oluştur",
       "RecordAnswer": "Tedarikçinin cevabını kaydet",
       "Cancel": "Siparişi iptal et",
-      "CancelRest": "Kalanı iptal et"
+      "CancelRest": "Kalanı iptal et",
+      "Receive": "Mal kabul et"
     },
     "questions": {
       "Send": "{{vendor}} bu sürümü görür ve cevaplayabilir.",
@@ -5123,6 +5124,24 @@
     "sources": {
       "Portal": "Sürüm {{number}}, portalda cevaplandı",
       "Organization": "Sürüm {{number}}, kuruluş tarafından kaydedildi"
-    }
+    },
+    "book": "Kaydet",
+    "receiveHelp": "Yalnızca gelenleri girin. Hiç gelmeyen satırı boş bırakın.",
+    "stillExpected": "Hâlâ beklenen: {{amount}}",
+    "stillThere": "Bu teslimattan {{bin}} gözünde {{amount}} var",
+    "deliveryNote": "İrsaliye numarası",
+    "deliveryNoteOf": "İrsaliye {{note}}",
+    "receipts": "Teslimatlar",
+    "receiptsHelp": "Kaydedilenler bu listede kalır. İade veya geri alma yeni bir kayıttır.",
+    "receiptKinds": {
+      "Receipt": "Teslim alındı",
+      "Return": "İade edildi",
+      "Reversal": "Geri alındı"
+    },
+    "receiptLine": "{{sku}}: {{amount}}, göz {{bin}}",
+    "returnGoods": "Malı iade et",
+    "returnHelp": "Mallar depodan çıkar. Açık sipariş onları yeniden bekler.",
+    "reverse": "Teslimatı geri al",
+    "reverseHelp": "Teslimat yanlışlıkla kaydedildiyse kullanın. Teslimatın tamamı stoktan çıkar."
   }
 }

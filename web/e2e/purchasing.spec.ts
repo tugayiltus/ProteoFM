@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../test/locations';
-import { SMALL_SEAL } from '../test/parts';
+import { SHELF, SMALL_SEAL } from '../test/parts';
 import { administrator } from '../test/people';
 import {
-  APPROVING, ASKING, BUYING, COMPARISONS, DRAFT, DRAFT_DETAILS, onPurchases, ORDER, PURCHASE_NEEDS, REQUESTS, SHORTAGE, WORK_REQUEST,
+  APPROVING, ASKING, BUYING, COMPARISONS, DRAFT, DRAFT_DETAILS, onPurchases, ORDER, PARTLY_DETAILS, PURCHASE_NEEDS, REQUESTS, SHORTAGE, WORK_REQUEST,
 } from '../test/purchasing';
 import { PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
@@ -79,5 +79,36 @@ test('an order waits for somebody else on a phone with the keyboard only', async
   await expect(page.getByText(/Nobody approves an own order\./)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await expectUsable(page);
+});
+
+test('a store keeper receives the rest of an order on a phone', async ({ page }) => {
+  const route = `POST ${ORDER}/receive`;
+  let details = PARTLY_DETAILS;
+  const api = onPurchases(server()).on({
+    'GET /me': administrator({ permissions: APPROVING }),
+    [`GET ${ORDER}`]: () => details,
+    [route]: () => {
+      details = { ...PARTLY_DETAILS, order: { ...PARTLY_DETAILS.order, state: 'Received', version: PARTLY_DETAILS.order.version + 1 }, actions: [] };
+      return details;
+    },
+  });
+  await open(page, `/purchasing/orders/${DRAFT.id}`, api);
+  await expectUsable(page);
+  await press(page, page.getByRole('button', { name: 'Receive goods' }));
+  const dialog = page.getByRole('dialog');
+  await expectUsable(page);
+  await dialog.getByRole('spinbutton', { name: /^Quantity/ }).fill('7');
+  await dialog.getByRole('combobox', { name: /^Bin/ }).click();
+  await page.getByRole('option', { name: SHELF.code }).click();
+  await press(page, dialog.getByRole('button', { name: 'Book' }));
+  await expect(dialog.getByText('This is more than what the order still expects.')).toBeVisible();
+  expect(api.sent(route)).toEqual([]);
+
+  await dialog.getByRole('spinbutton', { name: /^Quantity/ }).fill('6');
+  await press(page, dialog.getByRole('button', { name: 'Book' }));
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Receive goods' })).toHaveCount(0);
+  expect(api.sent(route)).toMatchObject([{ orderVersion: 2, lines: [{ binId: SHELF.id, quantity: 6 }] }]);
   await expectUsable(page);
 });

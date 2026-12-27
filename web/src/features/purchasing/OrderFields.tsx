@@ -13,7 +13,7 @@ import type { OrderLine } from './purchasing';
 import type { useLines } from './useLines';
 
 /** The part of an order that a new version can change. */
-export function OrderFields({ form, numbers, lines: { lines, add, remove }, facilityId, vendorId, parts, before = [] }: {
+export function OrderFields({ form, numbers, lines: { lines, add, remove }, facilityId, vendorId, parts, before }: {
   form: Form<string>; numbers: Numbers; lines: ReturnType<typeof useLines>; facilityId: string; vendorId: string;
   /** The parts of the first lines. */
   parts: readonly PartEntry[]; before?: readonly OrderLine[];
@@ -36,7 +36,7 @@ export function OrderFields({ form, numbers, lines: { lines, add, remove }, faci
               facilityId={facilityId}
               vendorId={vendorId}
               first={parts[start] ?? null}
-              before={before[start]}
+              before={before?.[start]}
             >
               {lines.length > 1 && (
                 <HStack>

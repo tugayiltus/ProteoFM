@@ -7,17 +7,8 @@ import { DayInput } from '../assets/DayInput';
 import { oneOf } from '../assets/assets';
 import { useNumbers } from '../parts/useNumbers';
 import { VendorDialog } from '../vendors/VendorDialog';
-import type { AnswerKind, Order, VendorAnswer } from './purchasing';
-
-/** The answers that fit the state of an order. */
-export const answersFor = (state: Order['state']): AnswerKind[] => {
-  switch (state) {
-    case 'Sent': return ['Accepted', 'Declined'];
-    case 'Accepted': return ['Shipped', 'Declined'];
-    case 'PartlyReceived': return ['Shipped'];
-    default: return [];
-  }
-};
+import { answersFor } from './answers';
+import type { Order, VendorAnswer } from './purchasing';
 
 /** What the vendor says about an order. The vendor writes it in the portal, or a purchaser after a call. */
 export function AnswerDialog({ order, subtitle, send, refresh, onClose }: {

@@ -2,7 +2,7 @@ import type { components } from '../src/api/schema';
 import type { FakeApi } from './fakeApi';
 import { SITE } from './locations';
 import { ADA } from './members';
-import { LARGE_SEAL, MAIN_STORE, SMALL_SEAL } from './parts';
+import { LARGE_SEAL, MAIN_STORE, SHELF, SMALL_SEAL } from './parts';
 import { NORTH } from './people';
 import { FLOW_WORKS, onVendors, PUMP_CARE } from './vendors';
 import { HEATING, WATER } from './workCatalog';
@@ -123,6 +123,25 @@ export const SENT_DETAILS: Schemas['PurchaseOrderDetails'] = {
   ],
   actions: ['Revise', 'RecordAnswer', 'Receive', 'Cancel'],
 };
+
+const RECEIPT: Schemas['PurchaseReceiptItem'] = {
+  id: id('c801'), kind: 'Receipt', orderVersion: 2, sourceId: null, deliveryNote: 'LS-41', reason: null, recordedBy: 'Deniz Ak',
+  recordedAt: '2026-12-28T08:00:00Z', mayReverse: true,
+  lines: [{
+    id: id('c901'), orderLineId: id('c602'), partId: SMALL_SEAL.id, bin: { id: SHELF.id, name: SHELF.code }, quantity: 4, returnable: 4, movementId: id('ca01'),
+  }],
+};
+/** Four of ten have arrived. */
+export const PARTLY_DETAILS: Schemas['PurchaseOrderDetails'] = {
+  ...SENT_DETAILS,
+  order: { ...SENT_DETAILS.order, state: 'PartlyReceived', version: 12 },
+  versions: SENT_DETAILS.versions.map((version) => (version.number === 2
+    ? { ...version, lines: version.lines.map((line) => ({ ...line, received: 4 })) }
+    : version)),
+  receipts: [RECEIPT],
+  actions: ['RecordAnswer', 'Receive', 'Cancel'],
+};
+export const RECEIPTS = `/orgs/${NORTH.id}/purchase-receipts`;
 
 /** Answers everything that the pages of the purchases ask for. */
 export function onPurchases(api: FakeApi) {

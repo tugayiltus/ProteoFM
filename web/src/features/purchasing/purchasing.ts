@@ -21,6 +21,7 @@ export type OrderVersion = Schemas['PurchaseOrderVersionItem'];
 export type OrderLine = OrderVersion['lines'][number];
 export type OrderUpdate = Schemas['PurchaseOrderUpdateItem'];
 export type OrderContent = Omit<Schemas['PurchaseOrderChange'], 'version'>;
+export type Receipt = Schemas['PurchaseReceiptItem'];
 export type VendorAnswer = Schemas['VendorAnswer'];
 export type AnswerKind = Schemas['PurchaseUpdateKind'];
 export type PurchaseRequest = Schemas['PurchaseRequestItem'];
@@ -215,6 +216,15 @@ export function usePurchaseChanges() {
     )),
     cancelOrder: (id: string, body: Schemas['PurchaseOrderReason']) => send(`cancel order ${id}`, body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/purchase-orders/{id}/cancel', { params: one(id), headers, body }))
+    )),
+    receiveOrder: (id: string, body: Schemas['NewPurchaseReceipt']) => send(`receive order ${id}`, body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/purchase-orders/{id}/receive', { params: one(id), headers, body }))
+    )),
+    returnGoods: (id: string, body: Schemas['NewPurchaseReturn']) => send(`return receipt ${id}`, body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/purchase-receipts/{id}/return', { params: one(id), headers, body }))
+    )),
+    reverseReceipt: (id: string, body: Schemas['PurchaseOrderReason']) => send(`reverse receipt ${id}`, body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/purchase-receipts/{id}/reverse', { params: one(id), headers, body }))
     )),
     cancelRequest: (id: string, body: Schemas['PurchaseRequestCancellation']) => send(`cancel request ${id}`, body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/purchase-requests/{id}/cancel', { params: one(id), headers, body }))

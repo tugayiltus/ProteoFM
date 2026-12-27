@@ -9,17 +9,20 @@ import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useFocusAfter } from '../../shell/useFocusAfter';
-import { AnswerDialog, answersFor } from './AnswerDialog';
+import { AnswerDialog } from './AnswerDialog';
+import { ReceiveDialog } from './ReceiveDialog';
 import { ReasonDialog } from './ReasonDialog';
+import { answersFor } from './answers';
 import { editOrderAddress, usePurchaseChanges, useRefreshPurchases, type OrderDetails } from './purchasing';
 
 /** The steps that go with one press. Sending and revising ask first, because the vendor sees what comes of them. */
 type Step = 'Submit' | 'Approve' | 'Send' | 'Revise';
-type Asked = 'Send' | 'Revise' | 'Reject' | 'Cancel' | 'RecordAnswer';
+type Asked = 'Send' | 'Revise' | 'Reject' | 'Cancel' | 'RecordAnswer' | 'Receive';
 
 /** What the person can do with the order now. The server decides which steps there are. */
-export function OrderSteps({ details: { order, actions } }: { details: OrderDetails }) {
+export function OrderSteps({ details }: { details: OrderDetails }) {
   const { t } = useTranslation();
+  const { order, actions } = details;
   const changes = usePurchaseChanges();
   const refresh = useRefreshPurchases();
   const [asked, setAsked] = useState<Asked | null>(null);
@@ -64,6 +67,7 @@ export function OrderSteps({ details: { order, actions } }: { details: OrderDeta
           {can('Decide') && direct('Approve')}
           {can('Decide') && ask('Reject')}
           {can('Send') && ask('Send', true)}
+          {can('Receive') && ask('Receive', true)}
           {can('Change') && <Link href={editOrderAddress(id)}>{t('purchases.do.Change')}</Link>}
           {can('Revise') && ask('Revise')}
           {can('RecordAnswer') && answersFor(state).length > 0 && ask('RecordAnswer')}
@@ -81,6 +85,7 @@ export function OrderSteps({ details: { order, actions } }: { details: OrderDeta
         isActionLoading={step.isPending}
         onAction={() => question && go(question)}
       />
+      {asked === 'Receive' && <ReceiveDialog details={details} onClose={close} />}
       {asked === 'Reject' && (
         <ReasonDialog
           title={t('purchases.do.Reject')}

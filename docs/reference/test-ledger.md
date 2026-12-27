@@ -692,9 +692,9 @@ answer of the vendor.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| S3-T: an order of ten is received with four and six | `PurchaseReceiptTests.FourAndSixFillAnOrderOfTen` | Written, not run yet |
-| S3-T: a repeat of the first receipt leaves four in stock | `PurchaseReceiptTests.ARepeatedReceiptBooksOnce`, `PurchaseReceiptTests.TwoReceiptsAtTheSameMomentBookOnce` | Written, not run yet |
-| S3-T: more than ordered and the own approval are refused | `PurchaseReceiptTests.MoreThanOrderedIsRefused`, `PurchaseOrderTests.NobodyApprovesTheOwnOrder`, `orders.test.tsx` | Written, not run yet |
+| S3-T: an order of ten is received with four and six | `PurchaseReceiptTests.FourAndSixFillAnOrderOfTen`, `receipts.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
+| S3-T: a repeat of the first receipt leaves four in stock | `PurchaseReceiptTests.ARepeatedReceiptBooksOnce`, `PurchaseReceiptTests.TwoReceiptsAtTheSameMomentBookOnce`, `receipts.test.tsx` | Written, not run yet |
+| S3-T: more than ordered and the own approval are refused | `PurchaseReceiptTests.MoreThanOrderedIsRefused`, `receipts.test.tsx`, `PurchaseOrderTests.NobodyApprovesTheOwnOrder`, `orders.test.tsx` | Written, not run yet |
 | S3-T: the rest is cancelled for a reason | `PurchaseReceiptTests.TheRestIsCancelledForAReason`, `orders.test.tsx` | Written, not run yet |
 | S3-E: a pack of ten for 900 and a single one for 95 show 90 and 95 | `PurchaseOfferTests.PacksAndSinglesAreComparedByTheUnit`, `offers.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
 | S3-E: an expired offer cannot be chosen | `PurchaseOfferTests.AnExpiredOfferCannotBeChosen`, `offers.test.tsx` | Written, not run yet |

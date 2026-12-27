@@ -436,10 +436,14 @@ connection shows.
 - **Steps:** submit, approve, reject with a reason, send, make a new version, record an answer of the vendor, cancel or cancel
   the rest with a reason. The server names the steps that the person may take; the page shows no other.
 - **Four eyes:** nobody approves the own order. The purchaser reads that somebody else decides.
+- **Goods:** a delivery names the bin and the quantity of each line that arrived. More than ordered is refused beside the
+  field. A second try after a lost connection sends the same delivery, so it books once. The dialog keeps what was typed.
+- **Return and reversal:** a new entry with a reason. Nothing is taken out of the list of deliveries.
 - **Versions:** the current one with its totals and lines. Earlier versions stay below with their prices and decisions.
 - **API:** `GET /purchase-orders/{id}`, `POST /purchase-orders/{id}/submit`, `/approve`, `/reject`, `/send`, `/revise`,
-  `/vendor-answer`, `/cancel`.
-- **Tests:** `orders.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOrderTests`.
+  `/vendor-answer`, `/cancel`, `/receive`, `POST /purchase-receipts/{id}/return`, `/reverse`.
+- **Tests:** `orders.test.tsx`, `receipts.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOrderTests`,
+  `PurchaseReceiptTests`.
 
 ## `/purchasing/orders/:id/edit` Change purchase order
 

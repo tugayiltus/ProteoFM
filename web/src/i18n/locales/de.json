@@ -5075,7 +5075,8 @@
       "Revise": "Neue Fassung anlegen",
       "RecordAnswer": "Antwort des Lieferanten eintragen",
       "Cancel": "Bestellung stornieren",
-      "CancelRest": "Rest stornieren"
+      "CancelRest": "Rest stornieren",
+      "Receive": "Ware annehmen"
     },
     "questions": {
       "Send": "{{vendor}} sieht dann diese Fassung und kann darauf antworten.",
@@ -5123,6 +5124,24 @@
     "sources": {
       "Portal": "Fassung {{number}}, im Portal beantwortet",
       "Organization": "Fassung {{number}}, von der Organisation eingetragen"
-    }
+    },
+    "book": "Buchen",
+    "receiveHelp": "Geben Sie nur ein, was angekommen ist. Lassen Sie eine Position leer, von der nichts kam.",
+    "stillExpected": "Noch erwartet: {{amount}}",
+    "stillThere": "{{amount}} dieser Lieferung auf Lagerplatz {{bin}}",
+    "deliveryNote": "Nummer des Lieferscheins",
+    "deliveryNoteOf": "Lieferschein {{note}}",
+    "receipts": "Lieferungen",
+    "receiptsHelp": "Was gebucht wurde, bleibt in dieser Liste. Eine Rückgabe oder ein Storno ist ein neuer Eintrag.",
+    "receiptKinds": {
+      "Receipt": "Erhalten",
+      "Return": "Zurückgeschickt",
+      "Reversal": "Storniert"
+    },
+    "receiptLine": "{{sku}}: {{amount}}, Lagerplatz {{bin}}",
+    "returnGoods": "Ware zurückschicken",
+    "returnHelp": "Die Ware verlässt das Lager. Eine offene Bestellung erwartet sie wieder.",
+    "reverse": "Lieferung stornieren",
+    "reverseHelp": "Für eine irrtümlich gebuchte Lieferung. Die ganze Lieferung verlässt den Bestand wieder."
   }
 }

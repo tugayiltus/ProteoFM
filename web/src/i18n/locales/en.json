@@ -5075,7 +5075,8 @@
       "Revise": "Make a new version",
       "RecordAnswer": "Record the vendor’s answer",
       "Cancel": "Cancel order",
-      "CancelRest": "Cancel the rest"
+      "CancelRest": "Cancel the rest",
+      "Receive": "Receive goods"
     },
     "questions": {
       "Send": "{{vendor}} then sees this version and can answer it.",
@@ -5123,6 +5124,24 @@
     "sources": {
       "Portal": "Version {{number}}, answered in the portal",
       "Organization": "Version {{number}}, recorded by the organization"
-    }
+    },
+    "book": "Book",
+    "receiveHelp": "Enter only what arrived. Leave a line empty when nothing of it came.",
+    "stillExpected": "Still expected: {{amount}}",
+    "stillThere": "{{amount}} of this delivery in bin {{bin}}",
+    "deliveryNote": "Number of the delivery note",
+    "deliveryNoteOf": "Delivery note {{note}}",
+    "receipts": "Deliveries",
+    "receiptsHelp": "What was booked stays in this list. A return or a reversal is a new entry.",
+    "receiptKinds": {
+      "Receipt": "Received",
+      "Return": "Sent back",
+      "Reversal": "Reversed"
+    },
+    "receiptLine": "{{sku}}: {{amount}}, bin {{bin}}",
+    "returnGoods": "Send goods back",
+    "returnHelp": "The goods leave the store. An open order expects them again.",
+    "reverse": "Reverse delivery",
+    "reverseHelp": "Use this when the delivery was booked by mistake. The whole delivery leaves the stock again."
   }
 }

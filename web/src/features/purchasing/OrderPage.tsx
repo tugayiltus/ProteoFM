@@ -15,13 +15,14 @@ import { vendorAddress } from '../vendors/vendors';
 import { AnswerList } from './AnswerList';
 import { OrderSteps } from './OrderSteps';
 import { OrderVersions } from './OrderVersions';
+import { ReceiptList } from './ReceiptList';
 import { ORDER_COLORS, ORDERS_ADDRESS, useOrder, type OrderDetails } from './purchasing';
 
 function OrderContent({ details }: { details: OrderDetails }) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const { dateTime } = useDates();
-  const { order, sentAt, sentVersion, closedAt, closeReason, updates } = details;
+  const { order, sentAt, sentVersion, closedAt, closeReason, updates, receipts } = details;
   const { vendor, warehouse, queue, state } = order;
   return (
     <VStack gap={6}>
@@ -39,6 +40,7 @@ function OrderContent({ details }: { details: OrderDetails }) {
         {closedAt && <MetadataListItem label={t('purchases.orderStates.Closed')}>{dateTime(closedAt)}</MetadataListItem>}
         {closeReason && <MetadataListItem label={t('approvals.reason')}>{closeReason}</MetadataListItem>}
       </MetadataList>
+      {receipts.length > 0 && <SettingsGroup title={t('purchases.receipts')} help={t('purchases.receiptsHelp')}><ReceiptList details={details} /></SettingsGroup>}
       <OrderVersions details={details} />
       {sentAt && <SettingsGroup title={t('purchases.vendorAnswers')}><AnswerList updates={updates} /></SettingsGroup>}
     </VStack>

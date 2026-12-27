@@ -5140,7 +5140,8 @@
       "Revise": "Crear una versión nueva",
       "RecordAnswer": "Registrar la respuesta del proveedor",
       "Cancel": "Cancelar pedido",
-      "CancelRest": "Cancelar el resto"
+      "CancelRest": "Cancelar el resto",
+      "Receive": "Recibir mercancía"
     },
     "questions": {
       "Send": "{{vendor}} verá esta versión y podrá responderla.",
@@ -5188,6 +5189,24 @@
     "sources": {
       "Portal": "Versión {{number}}, respondida en el portal",
       "Organization": "Versión {{number}}, registrada por la organización"
-    }
+    },
+    "book": "Registrar",
+    "receiveHelp": "Introduzca solo lo que ha llegado. Deje vacía la línea de la que no llegó nada.",
+    "stillExpected": "Aún se espera: {{amount}}",
+    "stillThere": "{{amount}} de esta entrega en la ubicación {{bin}}",
+    "deliveryNote": "Número del albarán",
+    "deliveryNoteOf": "Albarán {{note}}",
+    "receipts": "Entregas",
+    "receiptsHelp": "Lo registrado permanece en esta lista. Una devolución o una anulación es una entrada nueva.",
+    "receiptKinds": {
+      "Receipt": "Recibido",
+      "Return": "Devuelto",
+      "Reversal": "Anulado"
+    },
+    "receiptLine": "{{sku}}: {{amount}}, ubicación {{bin}}",
+    "returnGoods": "Devolver mercancía",
+    "returnHelp": "La mercancía sale del almacén. Un pedido abierto vuelve a esperarla.",
+    "reverse": "Anular la entrega",
+    "reverseHelp": "Úselo cuando la entrega se registró por error. Toda la entrega sale de nuevo del almacén."
   }
 }
