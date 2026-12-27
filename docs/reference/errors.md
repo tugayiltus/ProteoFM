@@ -206,6 +206,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `inspection_round.missed` | 409 | Nobody began this round in time. Start a new one by hand. | The window of a round that was not begun is over. |
 | `inspection_round.not_next` | 409 | Settle the checkpoints in their order. Load the round again. | An earlier checkpoint is not settled, or this one is. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
+| `meter.already_corrected` | 409 | This reading was corrected before. Load the page again. | The wrong line stays in the history, and only one line replaces it. Correct the newer line. |
+| `meter.category_in_use` | 409 | A rule of a meter uses this category. Take another category for sensitive requests. | Everybody who sees an asset reads the rules of its meters, so a rule names no sensitive category. |
+| `meter.counter_only` | 422 | This is possible only for a counter, not for a measured value. | A reset and a rule by use need a value that only rises, for example hours. |
+| `meter.nothing_to_reset` | 409 | This meter has no reading yet. Enter the first reading. | The first reading says where a counter begins. |
+| `meter.out_of_use` | 409 | This meter or its asset is out of use. | The meter or its asset is not active. |
+| `meter.unit_mismatch` | 422 | This meter counts in another unit. Load the page again and check the value. | A value is never converted. The unit of a meter cannot change. |
+| `meter.wrong_work` | 422 | This work does not belong to the meter, or it is finished. | A reading names only open work that a rule or a due reading of this meter made. |
 | `phone.code_invalid` | 400 | This code is not valid any more. Enter the newest one, or ask for another. | The code is wrong, used, replaced by a newer one, older than 10 minutes, for another number, or was tried five times. The answer does not say which. |
 | `phone.limit` | 409 | No more text messages can be sent for now. Try again tomorrow. | One number and one person get 5 messages in 24 hours, one organization causes `Sms__MostMessagesPerDay`. A guest sees it only for the own requests, and nobody learns in the profile that a number is full. |
 | `phone.too_soon` | 409 | A message was sent a moment ago. Wait one minute before you ask for another. | 60 seconds pass between two messages. |

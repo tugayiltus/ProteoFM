@@ -4980,6 +4980,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/meters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMeters"];
+        put?: never;
+        post: operations["CreateMeter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMeter"];
+        put: operations["ChangeMeter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMeterHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecordMeterReading"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/readings/{readingId}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CorrectMeterReading"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ResetMeter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddMeterRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/rules/{ruleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeMeterRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -7371,6 +7499,152 @@ export interface components {
             version: number;
             memberIds: string[];
         };
+        MeterChange: {
+            /** Format: int32 */
+            version: number;
+            isActive: boolean;
+            terms: components["schemas"]["MeterTerms"];
+        };
+        /** @enum {unknown} */
+        MeterCondition: "Above" | "Below" | "Equal" | "EveryUse";
+        MeterCorrection: {
+            /** Format: double */
+            value: number;
+            reason: string;
+        };
+        MeterDetails: {
+            meter: components["schemas"]["MeterItem"];
+            /** Format: int32 */
+            version: number;
+            /** Format: int32 */
+            intervalDays: number;
+            readingTitle: string;
+            readingWorkType: components["schemas"]["WorkTypeReference"];
+            readingTeam: components["schemas"]["NamedReference"];
+            readingWork: null | components["schemas"]["MeterWork"];
+            rules: components["schemas"]["MeterRuleDetails"][];
+        };
+        MeterHistoryItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["MeterReadingKind"];
+            /** Format: int32 */
+            epoch: number;
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            observedAt: string;
+            /** Format: date-time */
+            recordedAt: string;
+            recordedBy: null | string;
+            work: null | components["schemas"]["MeterWork"];
+            /** Format: uuid */
+            correctsId: null | string;
+            /** Format: uuid */
+            correctedById: null | string;
+            reason: null | string;
+        };
+        MeterItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit: string;
+            kind: components["schemas"]["MeterKind"];
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            isActive: boolean;
+            present: null | components["schemas"]["MeterValue"];
+            /** Format: date-time */
+            nextReadingAt: string;
+            isOverdue: boolean;
+        };
+        /** @enum {unknown} */
+        MeterKind: "Counter" | "Gauge";
+        /** @enum {unknown} */
+        MeterReadingKind: "Reading" | "Reset";
+        MeterReset: {
+            /** Format: int32 */
+            version: number;
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            observedAt: null | string;
+            reason: string;
+        };
+        MeterRuleChange: {
+            /** Format: int32 */
+            version: number;
+            isActive: boolean;
+            terms: components["schemas"]["MeterRuleTerms"];
+        };
+        MeterRuleDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            condition: components["schemas"]["MeterCondition"];
+            /** Format: double */
+            threshold: number;
+            isActive: boolean;
+            title: string;
+            description: string;
+            workType: components["schemas"]["WorkTypeReference"];
+            category: null | components["schemas"]["NamedReference"];
+            priority: components["schemas"]["WorkPriority"];
+            team: components["schemas"]["NamedReference"];
+            use: null | components["schemas"]["MeterUseState"];
+            openWork: null | components["schemas"]["MeterWork"];
+        };
+        MeterRuleTerms: {
+            /** Format: double */
+            threshold: number;
+            /** Format: double */
+            startValue: null | number;
+            title: string;
+            description: string;
+            /** Format: uuid */
+            workTypeId: string;
+            /** Format: uuid */
+            categoryId: null | string;
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: uuid */
+            teamId: string;
+        };
+        MeterTerms: {
+            name: string;
+            /** Format: int32 */
+            intervalDays: number;
+            /** Format: date-time */
+            nextReadingAt: string;
+            readingTitle: string;
+            /** Format: uuid */
+            readingWorkTypeId: string;
+            /** Format: uuid */
+            readingTeamId: string;
+        };
+        MeterUseState: {
+            /** Format: double */
+            lastValue: number;
+            /** Format: date-time */
+            lastAt: null | string;
+            /** Format: double */
+            target: number;
+            /** Format: double */
+            remaining: null | number;
+        };
+        MeterValue: {
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            observedAt: string;
+        };
+        MeterWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["WorkOrderStatus"];
+        };
         MfaSetup: {
             key: string;
             uri: string;
@@ -7553,6 +7827,26 @@ export interface components {
             /** Format: uuid */
             assetId: string;
             terms: components["schemas"]["MaintenanceTerms"];
+        };
+        NewMeter: {
+            /** Format: uuid */
+            assetId: string;
+            unit: string;
+            kind: components["schemas"]["MeterKind"];
+            terms: components["schemas"]["MeterTerms"];
+        };
+        NewMeterReading: {
+            /** Format: double */
+            value: number;
+            unit: string;
+            /** Format: date-time */
+            observedAt: null | string;
+            /** Format: uuid */
+            workOrderId: null | string;
+        };
+        NewMeterRule: {
+            condition: components["schemas"]["MeterCondition"];
+            terms: components["schemas"]["MeterRuleTerms"];
         };
         NewOrganization: {
             name: string;
@@ -7953,6 +8247,16 @@ export interface components {
         };
         PageOfMemberItem: {
             items: components["schemas"]["MemberItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMeterHistoryItem: {
+            items: components["schemas"]["MeterHistoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMeterItem: {
+            items: components["schemas"]["MeterItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -19453,6 +19757,274 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MaintenanceCount"][];
+                };
+            };
+        };
+    };
+    ListMeters: {
+        parameters: {
+            query?: {
+                search?: string;
+                facilityId?: string;
+                assetId?: string;
+                overdue?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMeterItem"];
+                };
+            };
+        };
+    };
+    CreateMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMeter"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    GetMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ChangeMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ListMeterHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMeterHistoryItem"];
+                };
+            };
+        };
+    };
+    RecordMeterReading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMeterReading"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    CorrectMeterReading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                readingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterCorrection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ResetMeter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterReset"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    AddMeterRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMeterRule"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
+                };
+            };
+        };
+    };
+    ChangeMeterRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterRuleChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterDetails"];
                 };
             };
         };
