@@ -154,7 +154,8 @@ public sealed class InvitationAcceptance(
             .Select(row => row.UserId).SingleAsync(cancellationToken);
         var scope = AccessRules.ScopeOf(
             await context.ReadGrantsAsync(inviterId, cancellationToken), Permission.AssignRoles);
-        return scope is not null && grants.All(scope.Covers);
+        return scope is not null && grants.All(scope.Covers)
+            && await context.MayGiveIncidentsAsync(inviterId, grants, cancellationToken);
     }
 
     private sealed record FoundInvitation(Guid TenantId, Guid Id, bool HasAccount);

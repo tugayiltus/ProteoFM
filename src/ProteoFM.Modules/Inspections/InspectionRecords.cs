@@ -59,11 +59,12 @@ public sealed record InspectedWork(Guid Id, string Number, string Title);
 /// <param name="RoundId">The round that it belongs to.</param>
 /// <param name="LastControlOf">The finished work that it looks at once more.</param>
 /// <param name="IsCleaningRound">Whether that round is one of cleaning, which has a page of its own.</param>
+/// <param name="IsPatrolRound">The same for a patrol.</param>
 public sealed record InspectionItem(
     Guid Id, InspectionStatus Status, bool IsLate, BoundProcedure Procedure, InspectedWork? Work, Guid FacilityId,
     IReadOnlyList<string> Path, AssetReference? Asset, string? AssigneeName, DateTimeOffset? DueAt, string TimeZone,
     DateTimeOffset? StartedAt, DateTimeOffset? HandedInAt, decimal? Score, bool? IsNonconforming,
-    bool? IsConforming, int Version, Guid? RoundId, InspectedWork? LastControlOf, bool IsCleaningRound);
+    bool? IsConforming, int Version, Guid? RoundId, InspectedWork? LastControlOf, bool IsCleaningRound, bool IsPatrolRound);
 
 /// <summary>The present answer of one field.</summary>
 /// <param name="Version">How often it was changed. The next change names it.</param>

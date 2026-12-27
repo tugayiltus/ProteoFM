@@ -13,13 +13,15 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
 
     private static readonly List<Role> Viewers = AccessRules.RolesWith(Permission.ViewWorkOrders);
 
+    private static readonly List<Role> Guards = AccessRules.RolesWith(Permission.HandleIncidents);
+
     /// <summary>True for a result that the person reads in the portal, not in the work orders.</summary>
     internal static bool IsForRequester(NotificationKind kind) =>
         kind is NotificationKind.RequestApproved or NotificationKind.RequestRejected;
 
     internal async Task<bool> MayReadAsync(
         Guid userId, Guid? workOrderId, Guid? findingId, Guid? controlPlanId, Guid? certificateId,
-        Guid? roundId, NotificationKind kind, CancellationToken cancellationToken)
+        Guid? roundId, Guid? patrolRoundId, Guid? incidentId, NotificationKind kind, CancellationToken cancellationToken)
     {
         if (controlPlanId is { } plan)
         {
@@ -39,6 +41,16 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
         if (roundId is { } round)
         {
             return await MayHearOfRoundAsync(userId, round, cancellationToken);
+        }
+
+        if (patrolRoundId is { } patrol)
+        {
+            return await MayHearOfPatrolAsync(userId, patrol, cancellationToken);
+        }
+
+        if (incidentId is { } incident)
+        {
+            return await MayHearOfIncidentAsync(userId, incident, cancellationToken);
         }
 
         var membership = context.Memberships.Where(row => row.UserId == userId && row.IsActive);
@@ -102,6 +114,28 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
                         && ((Planners.Contains(grant.Role) && (row.WorkOrderId == null
                                 || context.WorkOrders.Within(context, userId).Any(work => work.Id == row.WorkOrderId)))
                             || (member.Id == row.ResponsibleId && Viewers.Contains(grant.Role))))),
+            cancellationToken);
+
+    /// <summary>A patrol is for whoever plans there or is responsible for one of its points.</summary>
+    private Task<bool> MayHearOfPatrolAsync(Guid userId, Guid patrolId, CancellationToken cancellationToken) =>
+        context.PatrolRounds.AnyAsync(
+            row => row.RoundId == patrolId
+                && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                    && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+                        && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)
+                        && (Planners.Contains(grant.Role)
+                            || (Viewers.Contains(grant.Role) && context.InspectionRoundCheckpoints.Any(
+                                stop => stop.RoundId == patrolId && stop.AssigneeId == member.Id))))),
+            cancellationToken);
+
+    /// <summary>An incident is only for people with the permission for incidents at its facility.</summary>
+    private Task<bool> MayHearOfIncidentAsync(Guid userId, Guid incidentId, CancellationToken cancellationToken) =>
+        context.SecurityIncidents.AnyAsync(
+            row => row.Id == incidentId
+                && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                    && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+                        && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)
+                        && Guards.Contains(grant.Role))),
             cancellationToken);
 
     /// <summary>A round of cleaning is for whoever plans there or is responsible for one of its places.</summary>

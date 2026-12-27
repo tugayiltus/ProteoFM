@@ -24,6 +24,7 @@ using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Reliability;
+using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
@@ -222,6 +223,28 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<CleaningCheck> CleaningChecks => Set<CleaningCheck>();
 
     public DbSet<CleaningFollowUp> CleaningFollowUps => Set<CleaningFollowUp>();
+
+    public DbSet<PatrolProgram> PatrolPrograms => Set<PatrolProgram>();
+
+    public DbSet<PatrolRound> PatrolRounds => Set<PatrolRound>();
+
+    public DbSet<PatrolVisit> PatrolVisits => Set<PatrolVisit>();
+
+    public DbSet<PatrolMiss> PatrolMisses => Set<PatrolMiss>();
+
+    public DbSet<SecurityIncident> SecurityIncidents => Set<SecurityIncident>();
+
+    public DbSet<SecurityIncidentEntry> SecurityIncidentEntries => Set<SecurityIncidentEntry>();
+
+    public DbSet<SecurityIncidentFile> SecurityIncidentFiles => Set<SecurityIncidentFile>();
+
+    public DbSet<SecurityIncidentNotice> SecurityIncidentNotices => Set<SecurityIncidentNotice>();
+
+    public DbSet<SecurityHandover> SecurityHandovers => Set<SecurityHandover>();
+
+    public DbSet<SecurityHandoverIncident> SecurityHandoverIncidents => Set<SecurityHandoverIncident>();
+
+    public DbSet<SecurityVisitor> SecurityVisitors => Set<SecurityVisitor>();
 
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
@@ -449,6 +472,17 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<CleaningConfirmation>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<CleaningCheck>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<CleaningFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PatrolProgram>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PatrolRound>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PatrolVisit>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PatrolMiss>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SecurityIncident>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SecurityIncidentEntry>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SecurityIncidentFile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SecurityIncidentNotice>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SecurityHandover>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SecurityHandoverIncident>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SecurityVisitor>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);

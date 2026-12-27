@@ -9,12 +9,13 @@ namespace ProteoFM.Modules.Inspections;
 /// <summary>Shows a program to whoever plans work in its facility, and to the people who are responsible in it.</summary>
 public sealed class InspectionProgramReader(ProteoDbContext context, OrganizationAccess access, InspectionStops stops)
 {
-    /// <summary>By name. Programs of cleaning have a list of their own.</summary>
+    /// <summary>By name. Programs of cleaning and patrol routes have lists of their own.</summary>
     public Task<Page<InspectionProgramItem>> ListAsync(
         ActiveSession active, Guid? facilityId, PageRequest page, CancellationToken cancellationToken) =>
         ListAsync(
             active, facilityId,
-            rows => rows.Where(row => !context.CleaningPrograms.Any(cleaning => cleaning.ProgramId == row.Id)),
+            rows => rows.Where(row => !context.CleaningPrograms.Any(cleaning => cleaning.ProgramId == row.Id)
+                && !context.PatrolPrograms.Any(patrol => patrol.ProgramId == row.Id)),
             static (items, _) => Task.FromResult(items), page, cancellationToken);
 
     /// <param name="narrow">Which kind of programs the list has.</param>

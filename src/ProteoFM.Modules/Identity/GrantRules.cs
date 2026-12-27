@@ -22,6 +22,19 @@ internal static class GrantRules
             : throw new RejectedException(RejectionKind.Invalid, "member.grant_scope");
     }
 
+    /// <summary>
+    /// Whoever makes somebody a guard opens the incidents of the facility to that person. So it takes the right to open them,
+    /// and an administrator of a facility cannot get around that by giving the role to a second account.
+    /// </summary>
+    public static async Task<bool> MayGiveIncidentsAsync(
+        this ProteoDbContext context, Guid userId, IEnumerable<Grant> added, CancellationToken cancellationToken)
+    {
+        var guards = added.Where(grant => grant.Role == Role.SecurityGuard).ToList();
+        return guards.Count == 0
+            || (AccessRules.ScopeOf(await context.ReadGrantsAsync(userId, cancellationToken), Permission.HandleIncidents)
+                is { } scope && guards.TrueForAll(scope.Covers));
+    }
+
     public static async Task RequireActiveFacilitiesAsync(
         this ProteoDbContext context, IEnumerable<Grant> grants, CancellationToken cancellationToken)
     {

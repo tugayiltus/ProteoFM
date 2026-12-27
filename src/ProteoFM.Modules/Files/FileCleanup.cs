@@ -162,6 +162,10 @@ public sealed partial class FileCleanup(
             // The version of the certificate stays too, and can get another file.
             await context.CertificateVersions.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(version => version.FileId, (Guid?)null), token);
+
+            // The incident goes on saying that somebody added a file.
+            await context.SecurityIncidentFiles.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(evidence => evidence.FileId, (Guid?)null), token);
             if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;

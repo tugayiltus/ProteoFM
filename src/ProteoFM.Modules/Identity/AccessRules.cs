@@ -24,6 +24,12 @@ public enum Permission
 
     /// <summary>Reads and decides what people ask about their own data.</summary>
     ManagePersonalData,
+
+    /// <summary>Opens the incidents of the security with their files, answers them and hands them over (ADR-0066).</summary>
+    HandleIncidents,
+
+    /// <summary>Writes down who visits a facility.</summary>
+    ManageVisitors,
 }
 
 /// <summary>A role at one facility, or in the whole organization when there is no facility.</summary>
@@ -41,6 +47,7 @@ public static class AccessRules
             Permission.ViewLocations, Permission.ManageLocations, Permission.ViewAssets, Permission.ManageAssets,
             Permission.ManageLabels, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
+            Permission.ManageVisitors,
         ],
         [Role.Planner] =
         [
@@ -54,6 +61,11 @@ public static class AccessRules
             Permission.ViewWorkOrders,
         ],
         [Role.Requester] = [Permission.ViewAssetNames, Permission.CreateRequests],
+        [Role.SecurityGuard] =
+        [
+            Permission.ViewLocations, Permission.ViewAssetNames, Permission.CreateRequests, Permission.HandleIncidents,
+            Permission.ManageVisitors,
+        ],
     };
 
     /// <param name="grants">The grants of one active membership.</param>

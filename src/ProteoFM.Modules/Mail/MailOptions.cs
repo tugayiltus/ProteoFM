@@ -58,6 +58,12 @@ public sealed class MailOptions
     /// <summary>Creates a link to a round of cleaning. The page checks the rights of whoever opens it.</summary>
     public string CreateCleaningRoundLink(Guid id) => CreateAddress($"/cleaning/rounds/{id}");
 
+    /// <summary>Creates a link to a patrol. The page checks the rights of whoever opens it.</summary>
+    public string CreatePatrolLink(Guid id) => CreateAddress($"/security/patrols/{id}");
+
+    /// <summary>Creates a link to a security incident. The page checks the rights of whoever opens it.</summary>
+    public string CreateIncidentLink(Guid id) => CreateAddress($"/security/incidents/{id}");
+
     /// <summary>Creates a link to a request in the portal of the person who asked.</summary>
     public string CreateRequestLink(Guid id) => CreateAddress($"/portal/requests/{id}");
 

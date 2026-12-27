@@ -2,7 +2,7 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Why somebody is told about a piece of work, a file, a finding, a round of cleaning or a control.</summary>
+/// <summary>Why somebody is told about a piece of work, a file, a finding, a round of cleaning, a patrol, an incident or a control.</summary>
 public enum NotificationKind
 {
     Assigned,
@@ -69,6 +69,18 @@ public enum NotificationKind
 
     /// <summary>A planner has decided about that request.</summary>
     SupportDecided,
+
+    /// <summary>Nobody visited a point of a patrol in its time.</summary>
+    PatrolPointMissed,
+
+    /// <summary>A security incident was recorded.</summary>
+    IncidentReported,
+
+    /// <summary>Nobody has answered a security incident in time.</summary>
+    IncidentUnanswered,
+
+    /// <summary>The review of a security incident sent it back.</summary>
+    IncidentReturned,
 }
 
 /// <summary>
@@ -83,7 +95,7 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    /// <summary>Null exactly when the notification is about a file, a finding, a round of cleaning, a control or a certificate.</summary>
+    /// <summary>Null exactly when the notification is about a file, a finding, a round of cleaning, a patrol, an incident, a control or a certificate.</summary>
     public required Guid? WorkOrderId { get; init; }
 
     /// <summary>The refused file. Its record can be gone.</summary>
@@ -97,6 +109,12 @@ public sealed class Notification : ITenantOwned
 
     /// <summary>The round of cleaning.</summary>
     public Guid? RoundId { get; init; }
+
+    /// <summary>The patrol.</summary>
+    public Guid? PatrolRoundId { get; init; }
+
+    /// <summary>The security incident.</summary>
+    public Guid? IncidentId { get; init; }
 
     public required NotificationKind Kind { get; init; }
 

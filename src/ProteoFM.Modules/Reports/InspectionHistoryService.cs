@@ -140,9 +140,10 @@ public sealed class InspectionHistoryService(
             """);
     }
 
-    /// <summary>Rounds of cleaning have a report of their own.</summary>
+    /// <summary>Rounds of cleaning and patrols have reports of their own.</summary>
     private IQueryable<InspectionRound> InspectingRounds() =>
-        context.InspectionRounds.Where(round => !context.CleaningRounds.Any(cleaning => cleaning.RoundId == round.Id));
+        context.InspectionRounds.Where(round => !context.CleaningRounds.Any(cleaning => cleaning.RoundId == round.Id)
+            && !context.PatrolRounds.Any(patrol => patrol.RoundId == round.Id));
 
     private IQueryable<Fact> Rounds(DateTimeOffset now) => InspectingRounds().Select(round => new Fact
     {

@@ -14,7 +14,7 @@ public sealed record NotificationTarget(Guid UserId, NotificationKind Kind);
 internal sealed record NotificationRequest(
     int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
     Guid? FileId = null, Guid? FindingId = null, Guid? ControlPlanId = null,
-    Guid? CertificateId = null, Guid? RoundId = null);
+    Guid? CertificateId = null, Guid? RoundId = null, Guid? PatrolRoundId = null, Guid? IncidentId = null);
 
 /// <summary>
 /// The way to tell people about work, findings and their files, for the API and the worker. Rights and preferences are checked when the event is
@@ -55,6 +55,18 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
         Guid roundId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
         Request(new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], RoundId: roundId));
+
+    /// <summary>The same for a patrol.</summary>
+    internal void NotifyAboutPatrol(
+        Guid patrolId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], PatrolRoundId: patrolId));
+
+    /// <summary>The same for a security incident. Nothing that the people get names its content.</summary>
+    internal void NotifyAboutIncident(
+        Guid incidentId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], IncidentId: incidentId));
 
     /// <summary>The same for a control plan. The worker reminds, so nobody has caused it.</summary>
     internal void NotifyAboutControl(Guid controlPlanId, string eventKey, IEnumerable<NotificationTarget> targets) =>

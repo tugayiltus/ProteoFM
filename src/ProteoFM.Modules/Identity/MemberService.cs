@@ -77,6 +77,11 @@ public sealed class MemberService(
                 throw new RejectedException(RejectionKind.Forbidden, "trial.ended");
             }
 
+            if (!await context.MayGiveIncidentsAsync(active.UserId, wanted.Except(before), token))
+            {
+                throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+            }
+
             await context.RequireActiveFacilitiesAsync(wanted.Except(before), token);
             context.RemoveRange(present.Where(row => !wanted.Contains(ToGrant(row))));
             context.AddRange(wanted.Except(before).Select(grant => new RoleAssignment

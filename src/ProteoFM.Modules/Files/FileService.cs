@@ -9,6 +9,7 @@ using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Security;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Files;
@@ -30,8 +31,8 @@ public sealed record FileContent(Stream Content, string ContentType, string Name
 /// </summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
-    WorkOrderReader workOrders, InspectionReader inspections, CertificateReader certificates, IObjectStorage storage,
-    ImageServiceClient images, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    WorkOrderReader workOrders, InspectionReader inspections, CertificateReader certificates, IncidentReader incidents,
+    IObjectStorage storage, ImageServiceClient images, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public const string DeletedEvent = "file.deleted";
     internal const string ThumbnailEnding = "-thumbnail";
@@ -393,6 +394,10 @@ public sealed class FileService(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token)
                     ? found
                     : throw NotFound(),
+                { Purpose: FilePurpose.Incident } => await incidents.HasFileAsync(
+                    AccessRules.ScopeOf(grants, Permission.HandleIncidents) ?? throw NotFound(), id, token)
+                    ? found
+                    : throw NotFound(),
                 _ => await FindOfAssetAsync(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token),
             };
@@ -439,7 +444,7 @@ public sealed class FileService(
                     "location.file_deleted", LocationReader.Subject, PlaceOf(file), active.UserId, new { fileId = id });
             }
             else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection
-                or FilePurpose.Certificate)
+                or FilePurpose.Certificate or FilePurpose.Incident)
             {
                 // It belongs to what the planner decides about or to a history that stays, or goes only through the
                 // procedure that has it.
@@ -560,7 +565,7 @@ public sealed class FileService(
             : FileKinds.IsImage(claimed)
                 || (claimed == FileKinds.Pdf
                     && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Location or FilePurpose.Procedure
-                        or FilePurpose.Inspection or FilePurpose.Certificate)
+                        or FilePurpose.Inspection or FilePurpose.Certificate or FilePurpose.Incident)
                 || (claimed == FileKinds.Video && purpose == FilePurpose.Procedure);
         return fits ? claimed : throw WrongType();
     }

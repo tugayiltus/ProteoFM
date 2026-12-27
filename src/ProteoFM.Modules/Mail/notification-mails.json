@@ -27,6 +27,10 @@
       "CleaningPlaceLeftOut": "A cleaning round ended without all of its places",
       "SupportRequested": "Somebody asks for support or a handover",
       "SupportDecided": "Your request for support or a handover was decided",
+      "PatrolPointMissed": "A point of a patrol was not visited",
+      "IncidentReported": "A security incident was recorded",
+      "IncidentUnanswered": "A security incident waits for an answer",
+      "IncidentReturned": "The review sent a security incident back to you",
       "ApprovalRequested": "A request waits for your decision"
     },
     "body": "Hello,\n\n{line}:\n\n{number} {title}\n\nOpen it here:\n{link}\n\nYou can choose which messages you get in your profile in ProteoFM.\n\n{organization}"
@@ -59,6 +63,10 @@
       "CleaningPlaceLeftOut": "Ein Reinigungsrundgang endete, ohne dass alle Orte gereinigt wurden",
       "SupportRequested": "Jemand bittet um Hilfe oder eine Übergabe",
       "SupportDecided": "Über Ihre Bitte um Hilfe oder Übergabe wurde entschieden",
+      "PatrolPointMissed": "Ein Punkt eines Kontrollgangs wurde nicht besucht",
+      "IncidentReported": "Ein Sicherheitsvorfall wurde erfasst",
+      "IncidentUnanswered": "Ein Sicherheitsvorfall wartet auf eine Reaktion",
+      "IncidentReturned": "Die Prüfung hat Ihnen einen Sicherheitsvorfall zurückgegeben",
       "ApprovalRequested": "Eine Anfrage wartet auf Ihre Entscheidung"
     },
     "body": "Guten Tag,\n\n{line}:\n\n{number} {title}\n\nHier öffnen:\n{link}\n\nWelche Nachrichten Sie erhalten, legen Sie in Ihrem Profil in ProteoFM fest.\n\n{organization}"
@@ -91,6 +99,10 @@
       "CleaningPlaceLeftOut": "Une ronde de nettoyage s'est terminée sans que tous les lieux soient nettoyés",
       "SupportRequested": "Quelqu'un demande de l'aide ou une reprise du travail",
       "SupportDecided": "Votre demande d'aide ou de reprise a reçu une décision",
+      "PatrolPointMissed": "Un point d'une ronde n'a pas été visité",
+      "IncidentReported": "Un incident de sécurité a été enregistré",
+      "IncidentUnanswered": "Un incident de sécurité attend une réponse",
+      "IncidentReturned": "Le contrôle vous a renvoyé un incident de sécurité",
       "ApprovalRequested": "Une demande attend votre décision"
     },
     "body": "Bonjour,\n\n{line} :\n\n{number} {title}\n\nOuvrir ici :\n{link}\n\nVous pouvez choisir les messages que vous recevez dans votre profil ProteoFM.\n\n{organization}"
@@ -123,6 +135,10 @@
       "CleaningPlaceLeftOut": "Una ronda de limpieza terminó sin limpiar todos los lugares",
       "SupportRequested": "Alguien pide ayuda o un traspaso",
       "SupportDecided": "Se decidió sobre su petición de ayuda o traspaso",
+      "PatrolPointMissed": "No se visitó un punto de una ronda",
+      "IncidentReported": "Se registró un incidente de seguridad",
+      "IncidentUnanswered": "Un incidente de seguridad espera una respuesta",
+      "IncidentReturned": "La revisión le devolvió un incidente de seguridad",
       "ApprovalRequested": "Una solicitud espera su decisión"
     },
     "body": "Hola:\n\n{line}:\n\n{number} {title}\n\nÁbralo aquí:\n{link}\n\nPuede elegir qué mensajes recibe en su perfil de ProteoFM.\n\n{organization}"
@@ -155,6 +171,10 @@
       "CleaningPlaceLeftOut": "Bir temizlik turu bazı yerler temizlenmeden bitti",
       "SupportRequested": "Biri destek veya devir istiyor",
       "SupportDecided": "Destek veya devir talebiniz karara bağlandı",
+      "PatrolPointMissed": "Bir devriyenin bir noktasına gidilmedi",
+      "IncidentReported": "Bir güvenlik olayı kaydedildi",
+      "IncidentUnanswered": "Bir güvenlik olayı yanıt bekliyor",
+      "IncidentReturned": "İnceleme bir güvenlik olayını size geri gönderdi",
       "ApprovalRequested": "Bir talep kararınızı bekliyor"
     },
     "body": "Merhaba,\n\n{line}:\n\n{number} {title}\n\nBuradan açın:\n{link}\n\nHangi mesajları alacağınızı ProteoFM profilinizde seçebilirsiniz.\n\n{organization}"

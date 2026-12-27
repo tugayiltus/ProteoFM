@@ -25,6 +25,11 @@ public enum FilePurpose
 
     /// <summary>The paper of a certificate. Which version has it stands in <see cref="Controls.CertificateVersion"/>.</summary>
     Certificate,
+
+    /// <summary>
+    /// Evidence of a security incident. Which one it belongs to stands in <see cref="Security.SecurityIncidentFile"/>.
+    /// </summary>
+    Incident,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>

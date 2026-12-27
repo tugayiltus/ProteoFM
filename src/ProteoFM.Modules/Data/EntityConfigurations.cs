@@ -24,6 +24,7 @@ using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Reliability;
+using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
@@ -1294,10 +1295,13 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
     {
         builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
             "ck_notifications_subject",
-            "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id) = 1 "
+            "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id, patrol_round_id, "
+            + "incident_id) = 1 "
             + "AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
             + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) "
             + "AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) "
+            + "AND (kind LIKE 'Patrol%') = (patrol_round_id IS NOT NULL) "
+            + "AND (kind LIKE 'Incident%') = (incident_id IS NOT NULL) "
             + "AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) "
             + "AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)"));
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
@@ -1312,6 +1316,11 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<CleaningRound>().WithMany().HasForeignKey(row => new { row.TenantId, row.RoundId })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<PatrolRound>().WithMany().HasForeignKey(row => new { row.TenantId, row.PatrolRoundId })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<SecurityIncident>().WithMany().HasForeignKey(row => new { row.TenantId, row.IncidentId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<ControlPlan>().WithMany().HasForeignKey(row => new { row.TenantId, row.ControlPlanId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })

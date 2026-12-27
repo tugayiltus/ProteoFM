@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 
@@ -12,6 +13,9 @@ public sealed class NotificationMail(
     ProteoDbContext context, NotificationAccess access, SmtpMailSender sender, IOptions<MailOptions> options)
     : IOutboxConsumer
 {
+    /// <summary>Stands where the name would be, when the name could say what happened in an incident.</summary>
+    private const string Withheld = "–";
+
     public string Name => "notification-mail";
 
     public string EventType => NotificationDelivery.MailRequestedEvent;
@@ -27,7 +31,7 @@ public sealed class NotificationMail(
             .Select(profile => new { profile.Email, profile.Locale }).SingleOrDefaultAsync(cancellationToken);
         if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind)
             || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.ControlPlanId,
-                row.CertificateId, row.RoundId, row.Kind, cancellationToken))
+                row.CertificateId, row.RoundId, row.PatrolRoundId, row.IncidentId, row.Kind, cancellationToken))
         {
             return;
         }
@@ -79,6 +83,22 @@ public sealed class NotificationMail(
                 options.Value.CreateCleaningRoundLink(roundId));
         }
 
+        if (row.PatrolRoundId is { } patrolId)
+        {
+            return (
+                await context.InspectionRounds.Where(round => round.Id == patrolId)
+                    .Join(
+                        context.InspectionPrograms, round => round.ProgramId, program => program.Id,
+                        (_, program) => program.Name)
+                    .SingleAsync(cancellationToken),
+                options.Value.CreatePatrolLink(patrolId));
+        }
+
+        if (row.IncidentId is { } incidentId)
+        {
+            return (Withheld, options.Value.CreateIncidentLink(incidentId));
+        }
+
         if (row.ControlPlanId is { } planId)
         {
             return (
@@ -96,7 +116,8 @@ public sealed class NotificationMail(
         }
 
         return (
-            await context.Files.Where(file => file.Id == row.FileId).Select(file => file.Name)
+            await context.Files.Where(file => file.Id == row.FileId)
+                .Select(file => file.Purpose == FilePurpose.Incident ? Withheld : file.Name)
                 .SingleOrDefaultAsync(cancellationToken),
             options.Value.CreateNotificationsLink());
     }

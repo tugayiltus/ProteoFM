@@ -84,7 +84,8 @@ public sealed class InvitationService(
         var people = items.Select(item => (item.Id, Input: Validate(item.Input))).ToList();
         var scope = await access.LockAsync(active, Permission.AssignRoles, cancellationToken);
         var allGrants = people.SelectMany(person => person.Input.Grants).ToHashSet();
-        if (!allGrants.All(scope.Covers))
+        if (!allGrants.All(scope.Covers)
+            || !await context.MayGiveIncidentsAsync(active.UserId, allGrants, cancellationToken))
         {
             throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
         }
