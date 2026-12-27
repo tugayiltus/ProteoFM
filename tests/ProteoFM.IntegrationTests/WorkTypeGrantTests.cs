@@ -55,10 +55,19 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
         await HandInAsync(inspection);
         var finding = IdOf(Assert.Single(await FindingsOfAsync(inspection)));
         Assert.Equal(HttpStatusCode.OK, (await Planner.Client.GetAsync($"inspections/{inspection}")).Status);
+        var link = await Planner.Client.PostAsync(
+            $"inspections/{inspection}/result-links",
+            new { recipientName = "Quality", recipientEmail = "quality@customer.example.test", validDays = 7 });
+        Assert.True(link.Status == HttpStatusCode.Created, $"{link.Status} {link.Body}");
+        var openings = $"result-links/{link.Body.GetProperty("link").GetProperty("id").GetGuid()}/openings";
+        Assert.Equal(HttpStatusCode.OK, (await Planner.Client.GetAsync(openings)).Status);
 
         await LimitAsync(Planner.Member, "calibration");
 
         Assert.Equal(NotFound, (await Planner.Client.GetAsync($"inspections/{inspection}")).Refusal);
+        Assert.Equal(NotFound, (await Planner.Client.GetAsync($"inspections/{inspection}/result")).Refusal);
+        Assert.Equal(NotFound, (await Planner.Client.GetAsync($"inspections/{inspection}/result-links")).Refusal);
+        Assert.Equal(NotFound, (await Planner.Client.GetAsync(openings)).Refusal);
         Assert.Empty(ItemsOf(await Planner.Client.ReadAsync("inspections")));
         Assert.Equal(NotFound, (await Planner.Client.GetAsync($"{Findings}/{finding}")).Refusal);
         Assert.Empty(ItemsOf(await Planner.Client.ReadAsync(Findings)));
