@@ -16,8 +16,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.assignment_policies", "org.file_deletions", "org.files", "org.findings", "org.import_batches",
-        "org.inspection_programs", "org.maintenance_plans", "org.meters", "org.place_checks",
+        "org.assignment_policies", "org.cleaning_rounds", "org.file_deletions", "org.files", "org.findings",
+        "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters", "org.place_checks",
         "org.request_approval_steps", "org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox",
     ];
 
@@ -54,6 +54,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
         "org.bookings.created_by", // History. Empty when the assistant made the booking.
+        "org.cleaning_checks.checked_by", // History.
+        "org.cleaning_confirmations.confirmed_by", // History.
         "org.compliance_documents.approved_by", // History.
         "org.compliance_documents.finding_ids", // The snapshot names them. They only hide a document, never open one.
         "org.compliance_documents.form_ids", // The same for the forms.
@@ -214,6 +216,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY worker_due ON org.assignment_policies FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND mode = 'Automatic');
+        CREATE POLICY new_ones_are_open ON org.cleaning_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (closed_at IS NULL);
+        CREATE POLICY only_open_ones_change ON org.cleaning_follow_ups AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (closed_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.cleaning_rounds FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND notice_at IS NOT NULL);
         CREATE POLICY new_ones_have_no_file ON org.compliance_documents AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (stored_at IS NULL);
         CREATE POLICY only_samples_go ON org.escalations AS RESTRICTIVE FOR DELETE TO proteofm_api
@@ -528,7 +536,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     [Theory]
     [InlineData("tenant_id")]
     [InlineData(
-        "facility_id", "fk_findings_assets_tenant_id_asset_id", "fk_inspection_program_checkpoints_assets_tenant_id_asset_id",
+        "facility_id",
+        "fk_cleaning_follow_ups_cleaning_programs_tenant_id_program_id",
+        "fk_cleaning_follow_ups_work_orders_tenant_id_work_order_id",
+        "fk_findings_assets_tenant_id_asset_id", "fk_inspection_program_checkpoints_assets_tenant_id_asset_id",
         "fk_inspection_round_checkpoints_assets_tenant_id_asset_id", "fk_inspections_assets_tenant_id_asset_id",
         "fk_place_centers_assets_tenant_id_asset_id", "fk_work_orders_assets_tenant_id_asset_id")]
     public async Task ARelationKeepsTheOrganizationAndTheSite(string column, params string[] guarded)

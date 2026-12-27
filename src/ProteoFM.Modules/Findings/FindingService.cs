@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
@@ -172,7 +173,7 @@ public sealed class FindingService(
         {
             RequirePlanner(row, grants);
             await correctiveWork.RequireAsync(row, active.UserId, token);
-        }, cancellationToken);
+        }, cancellationToken, token => context.HoldCleaningProgramAsync(id, token));
     }
 
     internal static void RequirePlanner(Finding row, IReadOnlyCollection<Grant> grants)

@@ -120,6 +120,14 @@ test('a late finding keeps its due time while only the severity changes', async 
   expect(api.sent(assign)).toEqual([{ version: 3, severity: 'Low', responsibleId: CAN.id, dueAt }]);
 });
 
+test('a finding whose place has open work already says that it is closed by hand', async () => {
+  const followed = { ...LEAKING, canCreateOrder: false, canCorrect: true, isFollowedElsewhere: true };
+  await openApp(`/findings/${LEAKING.id}`, serverOf(followed));
+  expect(await screen.findByText(/^An earlier report of this place already has open work/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Create corrective work' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Record the correction' })).toBeInTheDocument();
+});
+
 test('corrective work is ordered once, and after a lost answer the same request goes again', async () => {
   const order = change(LEAKING, 'create-order');
   const api = serverOf(LEAKING, { [order]: lost });

@@ -2865,6 +2865,71 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/reports/cleaning": {
+      "get": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "GetCleaningReport",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CleaningReportRow"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/finding-rule": {
       "get": {
         "tags": [
@@ -16186,6 +16251,522 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/cleaning/programs": {
+      "get": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "ListCleaningPrograms",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfCleaningProgramItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "CreateCleaningProgram",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCleaningProgram"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningProgramDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/programs/{id}": {
+      "get": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "GetCleaningProgram",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningProgramDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "ChangeCleaningProgram",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleaningProgramChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningProgramDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/programs/{id}/rounds": {
+      "post": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "StartCleaningRound",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningRoundDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/rounds": {
+      "get": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "ListCleaningRounds",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/InspectionRoundState"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "programId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "zoneId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfCleaningRoundItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}": {
+      "get": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "GetCleaningRound",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningRoundDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/checkpoints/{checkpoint}/confirm": {
+      "post": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "ConfirmCleaningPlace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "checkpoint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleaningArrival"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectionDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/checkpoints/{checkpoint}/leave-out": {
+      "post": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "LeaveOutCleaningPlace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "checkpoint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleaningOmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningRoundDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/check": {
+      "post": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "CheckCleaningRound",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleaningDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningRoundDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/findings": {
       "get": {
         "tags": [
@@ -22986,6 +23567,460 @@
           }
         }
       },
+      "CleaningArrival": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "CleaningCheckItem": {
+        "required": [
+          "verdict",
+          "reason",
+          "checkedByName",
+          "checkedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/CleaningVerdict"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CleaningCheckpointItem": {
+        "required": [
+          "stop",
+          "confirmedAt",
+          "confirmedByName",
+          "followUpWorkOrderId"
+        ],
+        "type": "object",
+        "properties": {
+          "stop": {
+            "$ref": "#/components/schemas/RoundCheckpointItem"
+          },
+          "confirmedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "confirmedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "followUpWorkOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "CleaningDecision": {
+        "required": [
+          "verdict",
+          "reason",
+          "checkpointIds"
+        ],
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/CleaningVerdict"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkpointIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "CleaningOmission": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "CleaningProgramChange": {
+        "required": [
+          "version",
+          "terms",
+          "cleaning"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/InspectionProgramTerms"
+          },
+          "cleaning": {
+            "$ref": "#/components/schemas/CleaningTerms"
+          }
+        }
+      },
+      "CleaningProgramDetails": {
+        "required": [
+          "id",
+          "program",
+          "cleaning",
+          "zoneName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "program": {
+            "$ref": "#/components/schemas/InspectionProgramDetails"
+          },
+          "cleaning": {
+            "$ref": "#/components/schemas/CleaningTerms"
+          },
+          "zoneName": {
+            "type": "string"
+          }
+        }
+      },
+      "CleaningProgramItem": {
+        "required": [
+          "id",
+          "program",
+          "zoneId",
+          "zoneName",
+          "shift"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "program": {
+            "$ref": "#/components/schemas/InspectionProgramItem"
+          },
+          "zoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zoneName": {
+            "type": "string"
+          },
+          "shift": {
+            "type": "string"
+          }
+        }
+      },
+      "CleaningRepeat": {
+        "enum": [
+          "MakeUp",
+          "CleanAgain",
+          "NotStarted",
+          null
+        ]
+      },
+      "CleaningReportRow": {
+        "required": [
+          "facilityId",
+          "facilityName",
+          "zoneId",
+          "zoneName",
+          "shift",
+          "rounds",
+          "completeRounds",
+          "planned",
+          "done",
+          "madeUp",
+          "cleanedAgain"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "zoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zoneName": {
+            "type": "string"
+          },
+          "shift": {
+            "type": "string"
+          },
+          "rounds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completeRounds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "planned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "madeUp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cleanedAgain": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CleaningRoundDetails": {
+        "required": [
+          "id",
+          "item",
+          "nextCheckpointId",
+          "checkpoints",
+          "createdByName",
+          "createdAt",
+          "check",
+          "makeUpRoundId",
+          "againRoundId",
+          "canCheck"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/CleaningRoundItem"
+          },
+          "nextCheckpointId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "checkpoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CleaningCheckpointItem"
+            }
+          },
+          "createdByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "check": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CleaningCheckItem"
+              }
+            ]
+          },
+          "makeUpRoundId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "againRoundId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "canCheck": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CleaningRoundItem": {
+        "required": [
+          "id",
+          "round",
+          "state",
+          "zoneId",
+          "zoneName",
+          "shift",
+          "products",
+          "equipment",
+          "confirmed",
+          "cleaned",
+          "isComplete",
+          "repeats",
+          "repeatsRoundId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "round": {
+            "$ref": "#/components/schemas/InspectionRoundItem"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CleaningRoundState"
+          },
+          "zoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zoneName": {
+            "type": "string"
+          },
+          "shift": {
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirmed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cleaned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isComplete": {
+            "type": "boolean"
+          },
+          "repeats": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CleaningRepeat"
+              }
+            ]
+          },
+          "repeatsRoundId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "CleaningRoundState": {
+        "enum": [
+          "Waiting",
+          "InProgress",
+          "Late",
+          "Missed",
+          "Incomplete",
+          "AwaitingCheck",
+          "Accepted",
+          "SentBack"
+        ]
+      },
+      "CleaningTerms": {
+        "required": [
+          "zoneId",
+          "shift",
+          "products",
+          "equipment"
+        ],
+        "type": "object",
+        "properties": {
+          "zoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shift": {
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CleaningVerdict": {
+        "enum": [
+          "Accepted",
+          "CleanAgain"
+        ]
+      },
       "ClosureCodeChange": {
         "required": [
           "version",
@@ -25221,7 +26256,8 @@
           "canCreateOrder",
           "canCorrect",
           "canVerify",
-          "canReopen"
+          "canReopen",
+          "isFollowedElsewhere"
         ],
         "type": "object",
         "properties": {
@@ -25276,6 +26312,9 @@
             "type": "boolean"
           },
           "canReopen": {
+            "type": "boolean"
+          },
+          "isFollowedElsewhere": {
             "type": "boolean"
           }
         }
@@ -26717,7 +27756,8 @@
           "isNonconforming",
           "isConforming",
           "version",
-          "roundId"
+          "roundId",
+          "isCleaningRound"
         ],
         "type": "object",
         "properties": {
@@ -26823,6 +27863,9 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "isCleaningRound": {
+            "type": "boolean"
           }
         }
       },
@@ -29955,6 +30998,26 @@
           }
         }
       },
+      "NewCleaningProgram": {
+        "required": [
+          "facilityId",
+          "terms",
+          "cleaning"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/InspectionProgramTerms"
+          },
+          "cleaning": {
+            "$ref": "#/components/schemas/CleaningTerms"
+          }
+        }
+      },
       "NewClosureCode": {
         "required": [
           "name"
@@ -31184,6 +32247,13 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "cleaningRoundId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -31209,6 +32279,8 @@
           "FindingOverdue",
           "FindingEscalated",
           "FindingReopened",
+          "CleaningRoundLate",
+          "CleaningPlaceLeftOut",
           "ApprovalRequested"
         ]
       },
@@ -31699,6 +32771,44 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CategoryItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfCleaningProgramItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CleaningProgramItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfCleaningRoundItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CleaningRoundItem"
             }
           },
           "total": {
@@ -41099,6 +42209,9 @@
     },
     {
       "name": "FieldRuleEndpoints"
+    },
+    {
+      "name": "CleaningEndpoints"
     },
     {
       "name": "FindingEndpoints"

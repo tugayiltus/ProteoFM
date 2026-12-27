@@ -864,7 +864,8 @@ connection shows.
 - **Filters:** site and program for every queue. Severity and "only my corrections" for findings, because a form has neither.
 - **One finding:** state, severity, responsible person, due time in the time zone of the site, the work in which it was found
   and the corrective work. Work that the person may not open shows only its number, its state and its team. The page links
-  to the inspection when the person may see it.
+  to the inspection when the person may see it. When open work for the place belongs to an earlier finding, the page says
+  so, and this one is corrected and verified by hand.
 - **Sensitive work:** its findings show only to the teams of its category, to the responsible person and to whoever has the
   corrective work. An administrator outside the teams does not see them either.
 - **Buttons:** each one shows only when the server allows it. Assigning asks for a person, a due time and a severity; the
@@ -1111,6 +1112,49 @@ connection shows.
 - **Automatic assignment:** off, proposal or automatic, for each site. What a person assigned by hand stays.
 - **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`.
 - **Tests:** `workforce.test.tsx`, `screens.spec.ts`.
+
+## `/cleaning/rounds` Cleaning rounds
+
+- **Shows:** program, zone, shift, state and how many places are cleaned.
+- **Filters:** rounds with my places, state, site, and the program when the page of a program leads here. They stay in the
+  address.
+- **Buttons:** open a round, and go to the programs.
+- **Tests:** `rounds.test.tsx`, `cleaning.spec.ts`, `screens.spec.ts`.
+
+## `/cleaning/rounds/:id` One cleaning round
+
+- **Shows:** the places in their order, products and equipment, the progress, and the rounds that belong to it: the one before,
+  the make-up round and the round to clean again.
+- **Next place:** the label is scanned, or its ten characters are typed. The label of another place is refused, and the place
+  stays the next one. A place that was begun goes on without the label.
+- **Leave out:** needs a reason. The server makes a make-up round for the place when the round has ended.
+- **Missed:** when nobody began the round in time, it links to the round that the server made for all of its places.
+- **Complete:** only when every place was cleaned. With two of three the page says that the round is not complete.
+- **Check:** a person who did not clean in the round accepts it, or sends chosen places back with a reason. It happens once.
+- **Nonconformity:** the place links to its photos and answers and to its one follow-up work, for people who may open that work.
+- **Limit:** the photos and answers of a place open at `/inspections/:id`, which leads back to this round.
+- **Tests:** `rounds.test.tsx`, `cleaning.spec.ts`, `notifications.test.tsx`, `screens.spec.ts`.
+
+## `/cleaning/programs` Cleaning programs, `/cleaning/programs/new` and `/cleaning/programs/:id/edit` Form, `/cleaning/programs/:id` One program
+
+- **Shows:** zone, shift, products, equipment, how often the rounds come, the next one, and the places in their order.
+- **Form:** the zone comes first, then its free places. Each place has a procedure, a person and a hint, and the program
+  can have a team. The order can be changed with the keyboard. The site stays after the first saving.
+- **Refused:** the entries stay. What the server says about a place stands at that place until the list changes.
+- **Start a round:** makes one on top of the planned ones. A repeated press after a lost answer makes no second one.
+- **Limit:** the server refuses a procedure that does not ask for a photo before and one after. The picker offers it all the same.
+- **Tests:** `programs.test.tsx`, `cleaning.spec.ts`, `screens.spec.ts`.
+
+## `/reports/cleaning` Cleaning report
+
+- **Who:** `ViewReports`. A person sees only the sites for which they have this right.
+- **Shows:** one line for each zone and shift: rounds, complete rounds, places planned, cleaned, made up for and cleaned again.
+  The counts are numbers in a table, without a picture or a color.
+- **Filters:** first day, last day and site stand in the address. Without a choice it shows this week and the seven before it.
+- **Days in the wrong order:** both days stay, the message stands at the last day, and the server is not asked.
+- **Counting:** a round counts on the day on which it begins, in the time zone of its site. Places of a later round that makes
+  up or cleans again add nothing to the planned ones.
+- **Tests:** `report.test.tsx` of cleaning, `cleaning.spec.ts`, `problems.test.tsx`, `screens.spec.ts`.
 
 ## `/field/my-jobs` My jobs
 

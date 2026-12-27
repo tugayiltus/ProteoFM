@@ -1204,6 +1204,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/reports/cleaning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCleaningReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/finding-rule": {
         parameters: {
             query?: never;
@@ -4660,6 +4676,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/cleaning/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCleaningPrograms"];
+        put?: never;
+        post: operations["CreateCleaningProgram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCleaningProgram"];
+        put: operations["ChangeCleaningProgram"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/programs/{id}/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartCleaningRound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCleaningRounds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCleaningRound"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/checkpoints/{checkpoint}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmCleaningPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/checkpoints/{checkpoint}/leave-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["LeaveOutCleaningPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CheckCleaningRound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/findings": {
         parameters: {
             query?: never;
@@ -6414,6 +6558,125 @@ export interface components {
             id: string;
             label: string;
         };
+        CleaningArrival: {
+            code: string;
+        };
+        CleaningCheckItem: {
+            verdict: components["schemas"]["CleaningVerdict"];
+            reason: null | string;
+            checkedByName: null | string;
+            /** Format: date-time */
+            checkedAt: string;
+        };
+        CleaningCheckpointItem: {
+            stop: components["schemas"]["RoundCheckpointItem"];
+            /** Format: date-time */
+            confirmedAt: null | string;
+            confirmedByName: null | string;
+            /** Format: uuid */
+            followUpWorkOrderId: null | string;
+        };
+        CleaningDecision: {
+            verdict: components["schemas"]["CleaningVerdict"];
+            reason: null | string;
+            checkpointIds: string[];
+        };
+        CleaningOmission: {
+            reason: string;
+        };
+        CleaningProgramChange: {
+            /** Format: int32 */
+            version: number;
+            terms: components["schemas"]["InspectionProgramTerms"];
+            cleaning: components["schemas"]["CleaningTerms"];
+        };
+        CleaningProgramDetails: {
+            /** Format: uuid */
+            id: string;
+            program: components["schemas"]["InspectionProgramDetails"];
+            cleaning: components["schemas"]["CleaningTerms"];
+            zoneName: string;
+        };
+        CleaningProgramItem: {
+            /** Format: uuid */
+            id: string;
+            program: components["schemas"]["InspectionProgramItem"];
+            /** Format: uuid */
+            zoneId: string;
+            zoneName: string;
+            shift: string;
+        };
+        /** @enum {unknown} */
+        CleaningRepeat: "MakeUp" | "CleanAgain" | "NotStarted" | null;
+        CleaningReportRow: {
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            /** Format: uuid */
+            zoneId: string;
+            zoneName: string;
+            shift: string;
+            /** Format: int32 */
+            rounds: number;
+            /** Format: int32 */
+            completeRounds: number;
+            /** Format: int32 */
+            planned: number;
+            /** Format: int32 */
+            done: number;
+            /** Format: int32 */
+            madeUp: number;
+            /** Format: int32 */
+            cleanedAgain: number;
+        };
+        CleaningRoundDetails: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["CleaningRoundItem"];
+            /** Format: uuid */
+            nextCheckpointId: null | string;
+            checkpoints: components["schemas"]["CleaningCheckpointItem"][];
+            createdByName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            check: null | components["schemas"]["CleaningCheckItem"];
+            /** Format: uuid */
+            makeUpRoundId: null | string;
+            /** Format: uuid */
+            againRoundId: null | string;
+            canCheck: boolean;
+        };
+        CleaningRoundItem: {
+            /** Format: uuid */
+            id: string;
+            round: components["schemas"]["InspectionRoundItem"];
+            state: components["schemas"]["CleaningRoundState"];
+            /** Format: uuid */
+            zoneId: string;
+            zoneName: string;
+            shift: string;
+            products: string[];
+            equipment: string[];
+            /** Format: int32 */
+            confirmed: number;
+            /** Format: int32 */
+            cleaned: number;
+            isComplete: boolean;
+            repeats: null | components["schemas"]["CleaningRepeat"];
+            /** Format: uuid */
+            repeatsRoundId: null | string;
+        };
+        /** @enum {unknown} */
+        CleaningRoundState: "Waiting" | "InProgress" | "Late" | "Missed" | "Incomplete" | "AwaitingCheck" | "Accepted" | "SentBack";
+        CleaningTerms: {
+            /** Format: uuid */
+            zoneId: string;
+            shift: string;
+            products: string[];
+            equipment: string[];
+        };
+        /** @enum {unknown} */
+        CleaningVerdict: "Accepted" | "CleanAgain";
         ClosureCodeChange: {
             /** Format: int32 */
             version: number;
@@ -6978,6 +7241,7 @@ export interface components {
             canCorrect: boolean;
             canVerify: boolean;
             canReopen: boolean;
+            isFollowedElsewhere: boolean;
         };
         FindingHistoryItem: {
             /** Format: uuid */
@@ -7381,6 +7645,7 @@ export interface components {
             version: number;
             /** Format: uuid */
             roundId: null | string;
+            isCleaningRound: boolean;
         };
         InspectionProcedure: {
             /** Format: uuid */
@@ -8234,6 +8499,12 @@ export interface components {
             code: string;
             name: string;
         };
+        NewCleaningProgram: {
+            /** Format: uuid */
+            facilityId: string;
+            terms: components["schemas"]["InspectionProgramTerms"];
+            cleaning: components["schemas"]["CleaningTerms"];
+        };
         NewClosureCode: {
             name: string;
         };
@@ -8539,9 +8810,11 @@ export interface components {
             readAt: null | string;
             /** Format: uuid */
             findingId?: null | string;
+            /** Format: uuid */
+            cleaningRoundId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "ApprovalRequested";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -8661,6 +8934,16 @@ export interface components {
         };
         PageOfCategoryItem: {
             items: components["schemas"]["CategoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfCleaningProgramItem: {
+            items: components["schemas"]["CleaningProgramItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfCleaningRoundItem: {
+            items: components["schemas"]["CleaningRoundItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -12910,6 +13193,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlaceCenterDetails"];
+                };
+            };
+        };
+    };
+    GetCleaningReport: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningReportRow"][];
                 };
             };
         };
@@ -19827,6 +20137,267 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InspectionRoundDetails"];
+                };
+            };
+        };
+    };
+    ListCleaningPrograms: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfCleaningProgramItem"];
+                };
+            };
+        };
+    };
+    CreateCleaningProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCleaningProgram"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningProgramDetails"];
+                };
+            };
+        };
+    };
+    GetCleaningProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningProgramDetails"];
+                };
+            };
+        };
+    };
+    ChangeCleaningProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleaningProgramChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningProgramDetails"];
+                };
+            };
+        };
+    };
+    StartCleaningRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningRoundDetails"];
+                };
+            };
+        };
+    };
+    ListCleaningRounds: {
+        parameters: {
+            query?: {
+                mine?: boolean;
+                state?: components["schemas"]["InspectionRoundState"];
+                facilityId?: string;
+                programId?: string;
+                zoneId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfCleaningRoundItem"];
+                };
+            };
+        };
+    };
+    GetCleaningRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningRoundDetails"];
+                };
+            };
+        };
+    };
+    ConfirmCleaningPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                checkpoint: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleaningArrival"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    LeaveOutCleaningPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                checkpoint: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleaningOmission"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningRoundDetails"];
+                };
+            };
+        };
+    };
+    CheckCleaningRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleaningDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningRoundDetails"];
                 };
             };
         };

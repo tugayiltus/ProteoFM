@@ -166,6 +166,7 @@ export default function FindingPage() {
       {data && (
         <>
           {data.item.state === 'AwaitingVerification' && !data.canVerify && <Text color="secondary">{t('findings.waitsForSecond')}</Text>}
+          {data.isFollowedElsewhere && <Text color="secondary">{t('findings.followedElsewhere')}</Text>}
           <Details finding={data} />
           <Corrections finding={data} />
           {data.canSeeInspection && data.item.inspectionId && <ComplianceDocuments source={{ inspectionId: data.item.inspectionId }} />}

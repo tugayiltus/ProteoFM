@@ -3,7 +3,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { APPROVED, COMMENTED, HIDDEN, LATE_CORRECTION, NOTIFICATIONS, PREFERENCES, REFUSED_FILE } from '../../../test/notifications';
+import {
+  APPROVED, COMMENTED, HIDDEN, LATE_CLEANING, LATE_CORRECTION, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
+} from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 
@@ -39,6 +41,13 @@ test('a late correction leads to its finding', async () => {
 
   const late = await row('A correction is overdue');
   expect(late.getByRole('link', { name: 'The seal leaks' })).toHaveAttribute('href', `/findings/${LATE_CORRECTION.findingId}`);
+});
+
+test('a late cleaning round leads to that round', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [LATE_CLEANING], total: 1 } }));
+
+  const late = await row('A cleaning round is late');
+  expect(late.getByRole('link', { name: 'Laboratory cleaning' })).toHaveAttribute('href', `/cleaning/rounds/${LATE_CLEANING.cleaningRoundId}`);
 });
 
 test('work that the person may not see any more has no link', async () => {

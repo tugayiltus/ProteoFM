@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
@@ -7,7 +8,7 @@ namespace ProteoFM.Modules.Findings;
 
 /// <summary>
 /// Makes the one corrective work of a finding, for the button and for the rule. The caller holds the finding, or has just
-/// made it.
+/// made it. For a finding of a cleaning round it holds the program too, and takes that first.
 /// </summary>
 public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works, EventRecorder events)
 {
@@ -23,12 +24,24 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
             AutomaticWork.CriticalOnly => finding.IsCriticalQuestion,
             _ => false,
         };
-        if (isWanted && !await IsSampleAsync(finding, cancellationToken)
-            && await FindTypeAsync(cancellationToken) is { } type
-            && await FindPlaceAsync(finding, cancellationToken) is { } place)
+        if (isWanted)
         {
-            await MakeAsync(finding, type, place, rule!.ChangedBy, actorUserId: null, cancellationToken);
+            await TryMakeAsync(finding, rule!.ChangedBy, cancellationToken);
         }
+    }
+
+    /// <returns>False for a sample, and while the organization has no type of work or the facility is out of use.</returns>
+    internal async Task<bool> TryMakeAsync(Finding finding, Guid authorId, CancellationToken cancellationToken)
+    {
+        if (await IsSampleAsync(finding, cancellationToken)
+            || await FindTypeAsync(cancellationToken) is not { } type
+            || await FindPlaceAsync(finding, cancellationToken) is not { } place)
+        {
+            return false;
+        }
+
+        await MakeAsync(finding, type, place, authorId, actorUserId: null, cancellationToken);
+        return true;
     }
 
     /// <summary>What a planner asks for. The work that is there stays the only one, also when it was cancelled.</summary>
@@ -40,6 +53,11 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
         }
 
         FindingService.RequireOwed(finding);
+        if (await context.HasFollowUpAsync(finding, cancellationToken))
+        {
+            throw CleaningRefusals.WorkExists();
+        }
+
         if (await IsSampleAsync(finding, cancellationToken))
         {
             throw WorkOrderRefusals.SampleNotAllowed();
@@ -47,6 +65,13 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
 
         var type = await FindTypeAsync(cancellationToken) ?? throw FindingRefusals.NoWorkType();
         var place = await FindPlaceAsync(finding, cancellationToken) ?? throw FindingRefusals.WrongTarget("facilityId");
+        if (finding.OriginWorkOrderId is null && finding.LocationId is { } locationId
+            && await context.CleaningProgramOfAsync(finding.InspectionId, cancellationToken) is { } programId)
+        {
+            // The finding can have been closed while the first work of its matter was made, and be open again now.
+            finding.OriginWorkOrderId = await context.FindOriginAsync(programId, locationId, cancellationToken);
+        }
+
         await MakeAsync(finding, type, place, userId, userId, cancellationToken);
     }
 
@@ -78,8 +103,11 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
         var assetId = await context.Assets
             .Where(asset => asset.Id == finding.AssetId && asset.IsActive && asset.FacilityId == finding.FacilityId)
             .Select(asset => (Guid?)asset.Id).SingleOrDefaultAsync(cancellationToken);
+
+        // The work about the same matter gives the category, so that what was hidden stays hidden.
+        var originId = finding.WorkOrderId ?? finding.OriginWorkOrderId;
         var origin = await context.WorkOrders.AsNoTracking()
-            .SingleOrDefaultAsync(work => work.Id == finding.WorkOrderId, cancellationToken);
+            .SingleOrDefaultAsync(work => work.Id == originId, cancellationToken);
         await context.ShareCategoryAsync(origin?.CategoryId, cancellationToken);
         var isSensitive = await context.IsSensitiveAsync(origin?.CategoryId, cancellationToken);
 
@@ -91,6 +119,11 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
                 isSensitive ? origin!.TeamId : null, DepartmentId: null, RecursFromId: null, authorId, KeepsCategory: true),
             place, cancellationToken);
         finding.CorrectiveWorkOrderId = made.Id;
+        if (finding.OriginWorkOrderId is null)
+        {
+            await context.ShareFirstWorkAsync(finding, made.Id, cancellationToken);
+        }
+
         events.Audit("work_order.created", WorkOrder.Subject, made.Id, actorUserId);
         events.Audit("finding.order_created", Finding.Subject, finding.Id, actorUserId, new { WorkOrderId = made.Id });
     }

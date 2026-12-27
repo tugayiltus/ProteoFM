@@ -29,6 +29,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `bulk.invalid_items` | 422 | Choose 1 to 50 different records. | The list of a bulk action is empty, too long, or names a record twice. |
 | `category.attribute_in_use` | 409 | Assets have a value for this field, so its type and unit cannot change. | Remove the field and add a new one instead. |
 | `category.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
+| `cleaning.no_photos` | 422 | The procedure has to ask for a photo before the work and one after it. | The newest version of the procedure has no required photo in the phase before the work or in the one after it. In a form, `errors` names the field. |
+| `cleaning.not_confirmed` | 409 | Scan the label of this place first. | The inspection of a place of a cleaning round begins with the label of the place. |
+| `cleaning.not_to_check` | 409 | This round cannot be checked now. Load it again. | The round has not ended, or somebody has checked it already. |
+| `cleaning.only_left_out` | 422 | A place of a cleaning round can only be cleaned or left out. | "Does not apply" does not exist in cleaning. A place that is not cleaned is left out and made up for. |
+| `cleaning.own_work` | 403 | Another person has to check this round, because you cleaned in it. | Whoever confirmed a place of the round or handed one in cannot check the round. |
+| `cleaning.work_exists` | 409 | There is already open work for this place. | What was reported at the place already has open work. A place of a program has one follow-up at a time. |
+| `cleaning.wrong_place` | 422 | This is not the label of this place. Go to the place and scan its label. | The code is not the valid label of the next place. The answer does not say whether it belongs to another place. |
 | `compliance_document.hidden_content` | 403 | This document holds forms or findings that you may not see. Somebody who plans the work can open it. | The person sees the work or the inspection, but not every form and finding in the record. The answer does not say what is hidden. |
 | `compliance_document.not_ready` | 409 | The document is not ready yet. Try again in a few minutes. | The worker has not put the file into the store. |
 | `compliance_document.nothing_to_repeat` | 409 | The document is already there or still being made. | It can be asked for again an hour after the last request, while there is no file. |

@@ -7,7 +7,8 @@ export interface Period { today: boolean; from: string | null; to: string | null
 const FIRST_DAY = '1900-01-01';
 const LAST_DAY = '2999-12-31';
 
-const possibleDay = (text: string | null) => {
+/** The day that an address names, or nothing when the server would refuse it. */
+export const possibleDay = (text: string | null) => {
   const day = dayOf(text);
   return day !== null && day >= FIRST_DAY && day <= LAST_DAY ? day : null;
 };
