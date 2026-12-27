@@ -9,7 +9,7 @@ import { onParts } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { chooseAction, listOf, rowOf } from '../../../test/queries';
 import {
-  CERTIFICATE, FLOW_WORKS, INSURANCE, INVITED_PERSON, LEO, onVendors, OVERVIEW, PUMP_CARE, SUBMITTED, VENDORS, YEARLY,
+  CERTIFICATE, FLOW_WORKS, INSURANCE, INVITED_PERSON, LEO, onVendors, OVERVIEW, page, PUMP_CARE, SUBMITTED, VENDORS, YEARLY,
 } from '../../../test/vendors';
 import { REQUEST_CATEGORIES, WATER } from '../../../test/workCatalog';
 
@@ -155,7 +155,7 @@ test('a contract shows its targets, and one that ended early says why', async ()
 test('a contract near its end is marked for renewal', async () => {
   // So many days that the warning has begun long ago.
   const soon = { ...YEARLY, noticeDays: 40_000 };
-  await openApp(`${PAGE}?tab=contracts`, vendors({ [`GET ${ONE}/contracts`]: () => [soon] }));
+  await openApp(`${PAGE}?tab=contracts`, vendors({ [`GET ${ONE}/contracts`]: () => page([soon]) }));
 
   expect((await rowOf(YEARLY.name)).getByText('Renew soon')).toBeVisible();
 });
