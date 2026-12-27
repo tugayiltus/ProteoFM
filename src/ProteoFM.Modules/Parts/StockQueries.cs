@@ -23,7 +23,8 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock, Tim
 
     /// <summary>
     /// The parts that lie in a store and that no work took out in the last days. A part that came in for the first time since
-    /// then is not among them, because nobody can say yet whether it moves.
+    /// then is not among them, because nobody can say yet whether it moves. Sensitive work that is hidden from the person counts
+    /// as if it had never taken or returned anything. Otherwise a part that is missing here would tell of it.
     /// </summary>
     public Task<Page<SlowPartItem>> ListSlowAsync(
         ActiveSession active, int days, Guid? facilityId, Guid? warehouseId, PageRequest page,
@@ -39,6 +40,8 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock, Tim
         return stock.ReadAsync(active, async (view, token) =>
         {
             var unhidden = stock.UnhiddenWork(view);
+            var movements = context.StockMovements
+                .Where(row => row.WorkOrderId == null || unhidden.Any(work => work.Id == row.WorkOrderId));
             var rows =
                 from part in context.Parts
                 from store in stock.Warehouses(view.Stock)
@@ -46,9 +49,9 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock, Tim
                     && (warehouseId == null || store.Id == warehouseId)
                     && context.StockBalances.Any(row =>
                         row.PartId == part.Id && row.WarehouseId == store.Id && row.OnHand > 0)
-                    && context.StockMovements.Any(row =>
+                    && movements.Any(row =>
                         row.PartId == part.Id && row.WarehouseId == store.Id && row.MovedAt < since)
-                    && !context.StockMovements.Any(row =>
+                    && !movements.Any(row =>
                         row.PartId == part.Id && row.WarehouseId == store.Id && row.Kind == StockMovementKind.Issue
                         && row.MovedAt >= since)
                 select new { Part = part, Store = store };
@@ -59,9 +62,9 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock, Tim
                     row.Store.FacilityId,
                     context.StockBalances.Where(bin => bin.PartId == row.Part.Id && bin.WarehouseId == row.Store.Id)
                         .Sum(bin => bin.OnHand),
-                    context.StockMovements.Where(line =>
+                    movements.Where(line =>
                         line.PartId == row.Part.Id && line.WarehouseId == row.Store.Id
-                        && line.Kind == StockMovementKind.Issue && unhidden.Any(work => work.Id == line.WorkOrderId))
+                        && line.Kind == StockMovementKind.Issue)
                         .Max(line => (DateTimeOffset?)line.MovedAt),
                     row.Part.UnitCost, row.Part.Currency)).ToListAsync(token);
             return new Page<SlowPartItem>(

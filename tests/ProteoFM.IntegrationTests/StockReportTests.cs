@@ -117,16 +117,7 @@ public sealed class StockReportTests(DatabaseFixture database) : StockTestBase(d
     {
         await ReceiveAsync(part, shelf, 5);
         var handler = await SignInAsync("handler", Role.Planner);
-        var category = (await Admin.PostAsync("request-categories", new { name = "Private", priority = "High" })).Id;
-        var secret = (await Admin.PostAsync("work-orders", new
-        {
-            facilityId = Organization.FacilityId,
-            categoryId = category,
-            workTypeId = WorkType,
-            priority = "Medium",
-            title = "Private",
-            description = "Private.",
-        })).Id;
+        var (secret, category) = await CreatePrivateWorkAsync();
         await UseAsync(secret, 1);
         Assert.Equal(2, (await LedgerAsync()).Length - 1);
         Assert.Equal(
@@ -137,6 +128,56 @@ public sealed class StockReportTests(DatabaseFixture database) : StockTestBase(d
         Assert.Contains(await LedgerAsync(handler.Email), line => line.Contains(";Issued;OIL-5;", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// A part that only hidden work took stays among the slow ones, and what such work returned to another store does not put
+    /// it on the list there. Whoever handles the work sees both.
+    /// </summary>
+    [Fact]
+    public async Task SlowPartsNeverTellOfHiddenSensitiveWork()
+    {
+        await ReceiveAsync(part, shelf, 5);
+        await AgeAsync(200);
+        var other = await AddBinAsync(await AddWarehouseAsync("SIDE"), "S-1");
+        var handler = await SignInAsync("handler", Role.Planner);
+        var technician = (await SignInAsync("tech", Role.Technician)).Client;
+        var (secret, category) = await CreatePrivateWorkAsync();
+        var issue = await UseAsync(secret, 2);
+        var returned = await Admin.PostAsync("stock/return", new { issueId = issue, binId = other, quantity = 1 });
+        Assert.Equal(HttpStatusCode.OK, returned.Status);
+        Assert.Empty(await SlowAsync(Admin));
+        Assert.Equal(
+            HttpStatusCode.OK, (await MakeSensitiveAsync(category, await CreateTeamAsync(handler.Member))).Status);
+
+        foreach (var person in new[] { Admin, technician })
+        {
+            var row = Assert.Single(await SlowAsync(person));
+            Assert.Equal("Store MAIN", TextOf(row, "warehouseName"));
+            Assert.Equal(JsonValueKind.Null, row.GetProperty("lastIssuedAt").ValueKind);
+        }
+
+        Assert.Empty(await SlowAsync(handler.Client));
+
+        await AgeAsync(200);
+        Assert.Equal("Store MAIN", TextOf(Assert.Single(await SlowAsync(Admin)), "warehouseName"));
+        Assert.Equal(2, (await SlowAsync(handler.Client)).Count);
+    }
+
+    /// <summary>Work in a category of its own, which can be made sensitive later.</summary>
+    private async Task<(Guid Work, Guid Category)> CreatePrivateWorkAsync()
+    {
+        var category = (await Admin.PostAsync("request-categories", new { name = "Private", priority = "High" })).Id;
+        var work = await Admin.PostAsync("work-orders", new
+        {
+            facilityId = Organization.FacilityId,
+            categoryId = category,
+            workTypeId = WorkType,
+            priority = "Medium",
+            title = "Private",
+            description = "Private.",
+        });
+        return (work.Id, category);
+    }
+
     private static async Task<IReadOnlyList<JsonElement>> SlowAsync(OrganizationClient person, string query = "") =>
         ItemsOf(await person.ReadAsync($"stock/slow{query}"));
 
@@ -144,13 +185,15 @@ public sealed class StockReportTests(DatabaseFixture database) : StockTestBase(d
     private Task<object?> AgeAsync(int days) => Organization.ExecuteAsync(
         "UPDATE org.stock_movements SET moved_at = moved_at - $2 * interval '1 day' WHERE part_id = $1", part, days);
 
-    private async Task UseAsync(Guid work, decimal quantity)
+    /// <returns>The line of the ledger.</returns>
+    private async Task<Guid> UseAsync(Guid work, decimal quantity)
     {
         var held = await Admin.PostAsync(
             "stock/reserve", new { workOrderId = work, partId = part, binId = shelf, quantity });
         Assert.True(held.Status == HttpStatusCode.Created, $"reserve: {held.Status} {held.Body}");
         var issued = await Admin.PostAsync("stock/issue", new { reservationId = held.Id, quantity });
         Assert.Equal(HttpStatusCode.OK, issued.Status);
+        return issued.Body.GetProperty("movement").GetProperty("id").GetGuid();
     }
 
     private async Task<string[]> LedgerAsync(string? email = null)
