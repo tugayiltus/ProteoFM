@@ -365,6 +365,44 @@ connection shows.
   `GET /stock/movements`.
 - **Tests:** `parts.test.tsx`, `screens.spec.ts`, `PartCatalogTests`, `PartPhotoTests`.
 
+## `/vendors` Vendors
+
+- **Who:** the navigation shows it with `ViewVendors` in at least one site. Adding a vendor needs `ManageVendors`.
+- **List:** name, kind, outside code, the next end of a document and the end of the contract, each with its own warning.
+  Search, state and page stand in the address.
+- **API:** `GET /vendors`.
+- **Tests:** `vendors.test.tsx`, `vendors.spec.ts`, `screens.spec.ts`, `VendorRecordTests`.
+
+## `/vendors/new` New vendor, `/vendors/:id/edit` Change a vendor
+
+- **Who:** `ManageVendors` for the sites of the vendor.
+- **Form:** kind, name, outside code, web address, contact, sites, services, and the related parts and assets.
+- **Conflict:** when somebody else has saved, the page says so and keeps what was typed.
+- **API:** `POST /vendors`, `PUT /vendors/{id}`.
+- **Tests:** `vendors.test.tsx`, `screens.spec.ts`, `VendorRecordTests`.
+
+## `/vendors/:id` One vendor
+
+- **Details:** contact, web address, sites and services covered, related parts and assets, first answer, service level and
+  rating. Spending shows only the amounts that the server gives. Without amounts the page says so and shows no zero.
+- **Contracts, documents:** targets, the warning before a renewal, and for each document its own warning.
+- **Access:** invite a person until a day, send the invitation again, or end the access.
+- **Jobs:** the last jobs of the vendor in the sites that the reader may see.
+- **API:** `GET /vendors/{id}`, `/overview`, `/contracts`, `/documents`, `/accesses`, `/jobs` below it.
+- **Tests:** `vendors.test.tsx`, `screens.spec.ts`, `VendorRecordTests`, `VendorNoticeTests`.
+
+## `/vendor/jobs` Jobs of a vendor, `/vendor/jobs/:id` One of them
+
+- **Who:** a person from outside, whose membership belongs to a vendor (ADR-0063). Every other address leads here, except the
+  pages of the own account.
+- **Frame:** the name of the organization, the own account and signing out. No menu, search or notice from inside.
+- **Steps:** accept, give back with a reason, plan the arrival, report progress, add proof, hand in for review. The page shows
+  only the steps that the state allows.
+- **Closed:** an ended access, a cancelled job or a contract that is over gives one plain message. Nothing of the job stays on
+  the screen. An open page asks again each minute.
+- **API:** `GET /vendor-portal/jobs`, `GET /vendor-portal/jobs/{id}`, `POST` on its `/updates` and `/files`.
+- **Tests:** `vendorPortal.test.tsx`, `vendors.spec.ts`, `screens.spec.ts`, `VendorPortalTests`, `VendorClosingTests`.
+
 ## `/warehouses` Stores
 
 - **Who:** `ViewStock`. Adding a store needs `ManageParts` in its site.
