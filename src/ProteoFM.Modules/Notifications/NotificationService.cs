@@ -121,7 +121,7 @@ public sealed class NotificationService(
     }
 
     private async Task<IReadOnlyList<NotificationItem>> DescribeAsync(
-        List<Notification> rows, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        List<Notification> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var ids = rows.Select(row => row.WorkOrderId).ToList();
         var seesWork = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null;

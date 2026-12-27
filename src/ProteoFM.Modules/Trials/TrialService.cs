@@ -92,7 +92,7 @@ public sealed class TrialService(
             active, (_, token) => gate.MayWriteAsync(token), cancellationToken);
 
     private async Task<Entitlement> DescribeAsync(
-        IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, CancellationToken cancellationToken)
     {
         var period = await FindAsync(cancellationToken);
         var state = StateOf(period);

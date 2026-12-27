@@ -18,9 +18,9 @@ public sealed class BookingKeeper(ProteoDbContext context, BookingRules rules, T
     /// until the visit ends.
     /// </summary>
     public async Task AccessChangedAsync(
-        Guid userId, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+        Guid userId, IReadOnlyCollection<AccessGrant> grants, CancellationToken cancellationToken)
     {
-        var technician = grants.Where(grant => grant.Role == Role.Technician).ToList();
+        var technician = grants.OfType<Grant>().Where(grant => grant.Role == Role.Technician).ToList();
         if (technician.Exists(grant => grant.FacilityId is null))
         {
             return;

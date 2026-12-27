@@ -22,8 +22,9 @@ internal readonly record struct WorkKind(Guid? TypeId, Guid? CategoryId)
 /// <summary>Checks that the chosen person or queue can do work in a facility.</summary>
 public sealed class AssignmentRules(ProteoDbContext context)
 {
-    internal static bool IsTechnician(IReadOnlyCollection<Grant> grants, Guid facilityId) =>
-        grants.Any(grant => grant.Role == Role.Technician && (grant.FacilityId is null || grant.FacilityId == facilityId));
+    internal static bool IsTechnician(IReadOnlyCollection<AccessGrant> grants, Guid facilityId) =>
+        grants.OfType<Grant>().Any(
+            grant => grant.Role == Role.Technician && (grant.FacilityId is null || grant.FacilityId == facilityId));
 
     /// <summary>The members who can be given work of a kind in a facility.</summary>
     internal IQueryable<Membership> TechniciansOf(Guid facilityId, WorkKind kind) => context.Memberships

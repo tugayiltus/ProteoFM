@@ -48,12 +48,12 @@ public sealed class InspectionProgramReader(ProteoDbContext context, Organizatio
     }
 
     internal async Task<InspectionProgram> FindAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
         await Visible(grants, userId).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
         ?? throw InspectionRefusals.NotFound();
 
     internal async Task<InspectionProgramDetails> DescribeAsync(
-        InspectionProgram row, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+        InspectionProgram row, IReadOnlyCollection<AccessGrant> grants, CancellationToken cancellationToken)
     {
         var item = (await ToItemsAsync([row], cancellationToken)).Single();
         var checkpoints = await context.ReadCheckpointsAsync(row.Id, cancellationToken);
@@ -78,7 +78,7 @@ public sealed class InspectionProgramReader(ProteoDbContext context, Organizatio
             row.CreatedAt, plans, plans || AssignmentRules.IsTechnician(grants, row.FacilityId));
     }
 
-    private IQueryable<InspectionProgram> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    private IQueryable<InspectionProgram> Visible(IReadOnlyCollection<AccessGrant> grants, Guid userId)
     {
         var seen = InspectionSight.Of(grants);
         var mine = context.MembershipsOf(userId);

@@ -26,8 +26,24 @@ public enum Permission
     ManagePersonalData,
 }
 
+/// <summary>Something that gives permissions at one facility, or in the whole organization without a facility.</summary>
+public abstract record AccessGrant(Guid? FacilityId)
+{
+    /// <summary>Everything that it gives.</summary>
+    internal abstract IReadOnlySet<Permission> Permissions { get; }
+}
+
 /// <summary>A role at one facility, or in the whole organization when there is no facility.</summary>
-public sealed record Grant(Role Role, Guid? FacilityId);
+public sealed record Grant(Role Role, Guid? FacilityId) : AccessGrant(FacilityId)
+{
+    internal override IReadOnlySet<Permission> Permissions => AccessRules.PermissionsOf(Role);
+}
+
+/// <summary>An own role of the organization. It gives permissions and never makes an administrator or a technician.</summary>
+public sealed record ProfileGrant(IReadOnlySet<Permission> Given, Guid? FacilityId) : AccessGrant(FacilityId)
+{
+    internal override IReadOnlySet<Permission> Permissions => Given;
+}
 
 /// <summary>The role matrix. Everything that is not listed is denied.</summary>
 public static class AccessRules
@@ -59,14 +75,14 @@ public static class AccessRules
     /// <param name="grants">The grants of one active membership.</param>
     /// <param name="permission">The permission the action needs.</param>
     /// <param name="facilityId">The facility of the resource, or null for one that belongs to the organization.</param>
-    public static bool IsAllowed(IEnumerable<Grant> grants, Permission permission, Guid? facilityId) =>
-        grants.Any(grant => RolePermissions[grant.Role].Contains(permission)
+    public static bool IsAllowed(IEnumerable<AccessGrant> grants, Permission permission, Guid? facilityId) =>
+        grants.Any(grant => grant.Permissions.Contains(permission)
             && (grant.FacilityId is null || grant.FacilityId == facilityId));
 
     /// <summary>Tells where the grants give a permission, or null when they give it nowhere.</summary>
-    public static AccessScope? ScopeOf(IEnumerable<Grant> grants, Permission permission)
+    public static AccessScope? ScopeOf(IEnumerable<AccessGrant> grants, Permission permission)
     {
-        var matching = grants.Where(grant => RolePermissions[grant.Role].Contains(permission))
+        var matching = grants.Where(grant => grant.Permissions.Contains(permission))
             .Select(grant => grant.FacilityId).ToList();
         if (matching.Count == 0)
         {
@@ -77,11 +93,20 @@ public static class AccessRules
             matching.Contains(null) ? null : [.. matching.OfType<Guid>().Distinct().Order()]);
     }
 
+    /// <summary>
+    /// Tells whether somebody has everything that a grant gives, in every place where it gives it. Nobody hands on more than
+    /// that (ADR-0065).
+    /// </summary>
+    public static bool Holds(IReadOnlyCollection<AccessGrant> own, AccessGrant wanted) =>
+        wanted.Permissions.All(permission => IsAllowed(own, permission, wanted.FacilityId));
+
+    internal static IReadOnlySet<Permission> PermissionsOf(Role role) => RolePermissions[role];
+
     internal static List<Role> RolesWith(Permission permission) =>
         [.. RolePermissions.Where(role => role.Value.Contains(permission)).Select(role => role.Key)];
 
     /// <summary>Lists every permission that the grants give, with its scope.</summary>
-    public static IReadOnlyList<PermissionScope> Summarize(IReadOnlyCollection<Grant> grants) =>
+    public static IReadOnlyList<PermissionScope> Summarize(IReadOnlyCollection<AccessGrant> grants) =>
     [
         .. from permission in Enum.GetValues<Permission>()
            let scope = ScopeOf(grants, permission)

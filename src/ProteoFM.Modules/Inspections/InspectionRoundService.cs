@@ -22,7 +22,7 @@ public sealed class InspectionRoundService(
     /// <param name="describe">Makes the answer inside the same transaction.</param>
     internal Task<TDetails> StartAsync<TDetails>(
         ActiveSession active, Guid programId, WriteKey? key, string collection,
-        Func<IReadOnlyCollection<Grant>, InspectionRoundDetails, CancellationToken, Task<TDetails>> describe,
+        Func<IReadOnlyCollection<AccessGrant>, InspectionRoundDetails, CancellationToken, Task<TDetails>> describe,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -114,7 +114,7 @@ public sealed class InspectionRoundService(
     /// <param name="describe">Makes the answer inside the same transaction.</param>
     internal Task<TDetails> SettleAsync<TDetails>(
         ActiveSession active, Guid id, Guid checkpointId, CheckpointSettlement settlement, WriteKey? key, string location,
-        Func<IReadOnlyCollection<Grant>, InspectionRoundDetails, CancellationToken, Task<TDetails>> describe,
+        Func<IReadOnlyCollection<AccessGrant>, InspectionRoundDetails, CancellationToken, Task<TDetails>> describe,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -152,7 +152,7 @@ public sealed class InspectionRoundService(
     }
 
     private async Task<(InspectionRound Round, InspectionRoundCheckpoint Checkpoint)> HoldNextAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid id, Guid checkpointId, DateTimeOffset now,
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid id, Guid checkpointId, DateTimeOffset now,
         CancellationToken cancellationToken)
     {
         // Before the round, because the sweep that makes up for a missed round holds this row while it refers to the round.

@@ -148,7 +148,7 @@ public sealed class WorkOverviewService(
     }
 
     /// <summary>Where the grants give a permission, or null when they do not give it at the chosen site.</summary>
-    private static AccessScope? ScopeAt(IReadOnlyCollection<Grant> grants, Permission permission, Guid? facilityId)
+    private static AccessScope? ScopeAt(IReadOnlyCollection<AccessGrant> grants, Permission permission, Guid? facilityId)
     {
         var scope = AccessRules.ScopeOf(grants, permission);
         return facilityId is { } site && scope?.Includes(site) is false ? null : scope;
@@ -274,5 +274,5 @@ public sealed class WorkOverviewService(
     }
 
     /// <summary>Who asks, and for which site.</summary>
-    private sealed record Reading(IReadOnlyCollection<Grant> Grants, Guid UserId, WorkOrderFilter Filter);
+    private sealed record Reading(IReadOnlyCollection<AccessGrant> Grants, Guid UserId, WorkOrderFilter Filter);
 }

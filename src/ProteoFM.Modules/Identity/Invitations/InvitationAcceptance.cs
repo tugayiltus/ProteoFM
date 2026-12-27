@@ -152,9 +152,9 @@ public sealed class InvitationAcceptance(
     {
         var inviterId = await context.Memberships.Where(row => row.Id == invitation.InvitedByMembershipId)
             .Select(row => row.UserId).SingleAsync(cancellationToken);
-        var scope = AccessRules.ScopeOf(
-            await context.ReadGrantsAsync(inviterId, cancellationToken), Permission.AssignRoles);
-        return scope is not null && grants.All(scope.Covers);
+        var own = await context.ReadGrantsAsync(inviterId, cancellationToken);
+        return AccessRules.ScopeOf(own, Permission.AssignRoles) is { } scope
+            && grants.All(grant => scope.Covers(grant) && AccessRules.Holds(own, grant));
     }
 
     private sealed record FoundInvitation(Guid TenantId, Guid Id, bool HasAccount);

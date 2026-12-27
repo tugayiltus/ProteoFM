@@ -80,7 +80,7 @@ public sealed class PdfMailService(
 
     /// <summary>The work, when this person sees it and plans work at its site.</summary>
     private async Task<WorkOrder> FindWorkAsync(
-        IReadOnlyCollection<Grant> grants, ActiveSession active, Guid id, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, ActiveSession active, Guid id, CancellationToken cancellationToken)
     {
         var work = await reader.FindAsync(grants, active.UserId, id, cancellationToken);
         return AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId)

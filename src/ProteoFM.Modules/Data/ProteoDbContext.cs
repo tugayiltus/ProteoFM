@@ -281,6 +281,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
 
+    public DbSet<RoleProfile> RoleProfiles => Set<RoleProfile>();
+
+    public DbSet<RoleProfileGrant> RoleProfileGrants => Set<RoleProfileGrant>();
+
     public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
 
     public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
@@ -359,6 +363,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<PersonalDataRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RoleProfile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RoleProfileGrant>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);

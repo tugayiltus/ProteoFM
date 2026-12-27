@@ -63,6 +63,34 @@ public sealed class AccessRulesTests
         Assert.True(AccessRules.IsAllowed(grants, Permission.CreateRequests, SiteB));
     }
 
+    /// <summary>What somebody hands on is measured by what they have themselves, in the same place.</summary>
+    [Fact]
+    public void NobodyHoldsMoreThanTheirOwnGrantsGive()
+    {
+        AccessGrant[] own = [new Grant(Role.Planner, SiteA), Own(null, Permission.ViewAssets)];
+
+        Assert.True(AccessRules.Holds(own, Own(SiteA, Permission.ManageWorkOrders, Permission.ViewAssets)));
+        Assert.True(AccessRules.Holds(own, Own(null, Permission.ViewAssets)));
+        Assert.True(AccessRules.Holds(own, new Grant(Role.Requester, SiteA)));
+        Assert.False(AccessRules.Holds(own, Own(null, Permission.ManageWorkOrders)));
+        Assert.False(AccessRules.Holds(own, Own(SiteB, Permission.ManageWorkOrders)));
+        Assert.False(AccessRules.Holds(own, Own(SiteA, Permission.ManageLocations)));
+        Assert.False(AccessRules.Holds(own, new Grant(Role.FacilityAdmin, SiteA)));
+        Assert.False(AccessRules.Holds([], Own(SiteA, Permission.ViewAssets)));
+    }
+
+    [Fact]
+    public void AnOwnRoleGivesItsPermissionsAndNoOther()
+    {
+        AccessGrant[] grants = [Own(SiteA, Permission.ManageAssets)];
+
+        Assert.All(Enum.GetValues<Permission>(), permission => Assert.Equal(
+            permission == Permission.ManageAssets, AccessRules.IsAllowed(grants, permission, SiteA)));
+        Assert.False(AccessRules.IsAllowed(grants, Permission.ManageAssets, SiteB));
+    }
+
+    private static ProfileGrant Own(Guid? facilityId, params Permission[] permissions) => new(permissions.ToHashSet(), facilityId);
+
     [Fact]
     public void NoGrantMeansNoAccess() =>
         Assert.All(Enum.GetValues<Permission>(), permission =>

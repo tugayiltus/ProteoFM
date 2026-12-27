@@ -246,6 +246,7 @@ public static class ModuleServices
             .AddScoped<SlaClock>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkTypeGrantService>()
+            .AddScoped<RoleProfileService>()
             .AddScoped<UserPreferenceService>()
             .AddScoped<SavedFilterService>()
             .AddScoped<WorkOverviewService>()

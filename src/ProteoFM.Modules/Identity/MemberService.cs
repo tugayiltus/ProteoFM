@@ -77,6 +77,7 @@ public sealed class MemberService(
                 throw new RejectedException(RejectionKind.Forbidden, "trial.ended");
             }
 
+            await access.RequireHeldAsync(active, wanted.Except(before).Concat(before.Except(wanted)), token);
             await context.RequireActiveFacilitiesAsync(wanted.Except(before), token);
             context.RemoveRange(present.Where(row => !wanted.Contains(ToGrant(row))));
             context.AddRange(wanted.Except(before).Select(grant => new RoleAssignment
@@ -89,8 +90,10 @@ public sealed class MemberService(
                 CreatedAt = clock.GetUtcNow(),
             }));
             member.Version++;
+            var profiles = await context.ReadProfileGrantsAsync(
+                context.RoleProfileGrants.Where(row => row.MembershipId == id), token);
             await notice.AccessChangedAsync(
-                member.UserId, [.. all.Except(present).Select(ToGrant), .. wanted], token);
+                member.UserId, [.. all.Except(present).Select(ToGrant), .. wanted, .. profiles], token);
             events.Audit("member.roles_changed", MembershipEnd.Subject, id, active.UserId, new { Before = before, After = wanted });
             return await SaveAsync(member, scope, key, collection, token);
         }, cancellationToken);

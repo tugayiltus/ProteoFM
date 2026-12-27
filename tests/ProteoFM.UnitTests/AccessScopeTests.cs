@@ -28,7 +28,7 @@ public sealed class AccessScopeTests
     public void AGrantWithoutFacilityCoversTheWholeOrganization()
     {
         var scope = AccessRules.ScopeOf(
-            [new(Role.Technician, SiteA), new(Role.OrgAdmin, null)], Permission.ViewAssets);
+            [new Grant(Role.Technician, SiteA), new Grant(Role.OrgAdmin, null)], Permission.ViewAssets);
 
         Assert.NotNull(scope);
         Assert.True(scope.IsWholeOrganization);
@@ -38,7 +38,7 @@ public sealed class AccessScopeTests
     [Fact]
     public void APermissionThatNoGrantGivesHasNoScope()
     {
-        Assert.Null(AccessRules.ScopeOf([new(Role.Requester, SiteA)], Permission.ViewAssets));
+        Assert.Null(AccessRules.ScopeOf([new Grant(Role.Requester, SiteA)], Permission.ViewAssets));
         Assert.Null(AccessRules.ScopeOf([], Permission.ViewAssetNames));
     }
 }

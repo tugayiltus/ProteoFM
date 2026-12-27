@@ -94,8 +94,18 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
     internal async Task NotifyEscalationAsync(
         WorkOrder work, Escalation escalation, CancellationToken cancellationToken)
     {
+        var users = await RecipientsOfAsync(work, escalation.Recipients, cancellationToken);
+        Notify(
+            work, $"escalated:{escalation.Id}", escalation.ActorUserId,
+            users.Select(user => new NotificationTarget(user, NotificationKind.Escalated)));
+    }
+
+    /// <summary>The people behind the names that rules use. The same person can stand there more than once.</summary>
+    internal async Task<List<Guid>> RecipientsOfAsync(
+        WorkOrder work, IEnumerable<EscalationRecipient> recipients, CancellationToken cancellationToken)
+    {
         List<Guid> users = [];
-        foreach (var recipient in escalation.Recipients)
+        foreach (var recipient in recipients)
         {
             users.AddRange(await (recipient switch
             {
@@ -103,13 +113,11 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
                 EscalationRecipient.Planner => PlannersOfAsync(work, cancellationToken),
                 EscalationRecipient.FacilityAdmin => HoldersOfAsync(work, Role.FacilityAdmin, cancellationToken),
                 EscalationRecipient.OrgAdmin => HoldersOfAsync(work, Role.OrgAdmin, cancellationToken),
-                _ => throw new InvalidOperationException("The recipient of the escalation is unknown."),
+                _ => throw new InvalidOperationException("The recipient is unknown."),
             }));
         }
 
-        Notify(
-            work, $"escalated:{escalation.Id}", escalation.ActorUserId,
-            users.Select(user => new NotificationTarget(user, NotificationKind.Escalated)));
+        return users;
     }
 
     /// <summary>
@@ -172,14 +180,21 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
         return users.Count > 0
             ? users
             : await HoldersOfAsync(
-                facilityId, AccessRules.RolesWith(Permission.ManageWorkOrders), kind, cancellationToken);
+                facilityId, context.HoldersOf(Permission.ManageWorkOrders), kind, cancellationToken);
     }
 
     internal Task<List<Guid>> HoldersOfAsync(
         Guid facilityId, List<Role> roles, WorkKind kind, CancellationToken cancellationToken) =>
-        context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(grant =>
-                grant.MembershipId == member.Id && roles.Contains(grant.Role)
-                && (grant.FacilityId == null || grant.FacilityId == facilityId)))
+        HoldersOfAsync(
+            facilityId,
+            context.RoleAssignments.Where(row => roles.Contains(row.Role))
+                .Select(row => new PermissionHolder { MembershipId = row.MembershipId, FacilityId = row.FacilityId }),
+            kind, cancellationToken);
+
+    private Task<List<Guid>> HoldersOfAsync(
+        Guid facilityId, IQueryable<PermissionHolder> holders, WorkKind kind, CancellationToken cancellationToken) =>
+        context.Memberships.Where(member => member.IsActive && holders.Any(grant =>
+                grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId)))
             .Doing(context, kind.TypeId).WhoMayHandle(context, kind.CategoryId, facilityId)
             .Select(member => member.UserId).ToListAsync(cancellationToken);
 

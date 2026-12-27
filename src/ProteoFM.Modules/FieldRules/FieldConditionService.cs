@@ -299,7 +299,7 @@ public sealed class FieldConditionService(
     /// the stage of the condition is ahead. The place of the start also stays open for a visit that waits for its arrival.
     /// </summary>
     private async Task<(WorkOrder Work, FieldCondition Condition)> FindOwnAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid id, Guid conditionId,
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid id, Guid conditionId,
         CancellationToken cancellationToken)
     {
         await context.LockWorkOrderAsync(id, cancellationToken);
@@ -380,7 +380,7 @@ public sealed class FieldConditionService(
     }
 
     private async Task<IReadOnlyList<FieldConditionItem>> DescribeAsync(
-        WorkOrder work, IReadOnlyCollection<Grant> grants, Guid readerId, CancellationToken cancellationToken)
+        WorkOrder work, IReadOnlyCollection<AccessGrant> grants, Guid readerId, CancellationToken cancellationToken)
     {
         var conditions = await gate.ConditionsOfAsync(work, cancellationToken);
         if (conditions.Count == 0)

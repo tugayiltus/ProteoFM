@@ -244,7 +244,7 @@ public sealed class VisitService(
 
     /// <summary>The work order of a visit that the person may know of: an own one, or one of visible work.</summary>
     private async Task<Guid> FindWorkOrderAsync(
-        Guid userId, IReadOnlyCollection<Grant> grants, Guid id, CancellationToken cancellationToken)
+        Guid userId, IReadOnlyCollection<AccessGrant> grants, Guid id, CancellationToken cancellationToken)
     {
         var seen = works.VisibleOrNone(grants, userId);
         var own = visits.OwnBookings(userId);
@@ -286,6 +286,6 @@ public sealed class VisitService(
 
     /// <param name="DayBegin">When the day of the booking begins at the site. Nobody arrives before it.</param>
     private sealed record OpenVisit(
-        Visit Visit, Booking Booking, WorkOrder Work, IReadOnlyCollection<Grant> Grants, DateTimeOffset DayBegin,
+        Visit Visit, Booking Booking, WorkOrder Work, IReadOnlyCollection<AccessGrant> Grants, DateTimeOffset DayBegin,
         DateTimeOffset Now);
 }

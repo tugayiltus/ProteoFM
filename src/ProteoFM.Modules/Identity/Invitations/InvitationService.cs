@@ -89,6 +89,7 @@ public sealed class InvitationService(
             throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
         }
 
+        await access.RequireHeldAsync(active, allGrants, cancellationToken);
         await context.RequireActiveFacilitiesAsync(allGrants, cancellationToken);
         string[] emails = [.. people.Select(person => person.Input.Email).OfType<string>()];
         if ((await FindMembersAsync(emails, cancellationToken)).Count > 0)
@@ -184,6 +185,7 @@ public sealed class InvitationService(
         ChangeAsync(active, id, version, key, collection, async (invitation, token) =>
         {
             var grants = await context.ReadGrantsOfAsync(id, token);
+            await access.RequireHeldAsync(active, grants, token);
             if (!await context.HaveActiveFacilitiesAsync(grants, token))
             {
                 throw new RejectedException(RejectionKind.Conflict, "invitation.facility_inactive");

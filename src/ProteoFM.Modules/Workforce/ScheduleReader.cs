@@ -71,7 +71,7 @@ public sealed class ScheduleReader(
     /// <summary>The same inside a transaction that is already open.</summary>
     /// <param name="dayField">What the caller calls the first day.</param>
     internal async Task<Capacity> ReadCapacityAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, CapacityFilter filter, PageRequest page,
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, CapacityFilter filter, PageRequest page,
         CancellationToken cancellationToken, string dayField = "from")
     {
         var days = filter.Days ?? 1;
@@ -164,7 +164,7 @@ public sealed class ScheduleReader(
         }, cancellationToken);
     }
 
-    internal static void RequireFacility(IReadOnlyCollection<Grant> grants, Guid facilityId)
+    internal static void RequireFacility(IReadOnlyCollection<AccessGrant> grants, Guid facilityId)
     {
         if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId))
         {
@@ -173,7 +173,7 @@ public sealed class ScheduleReader(
     }
 
     private async Task<ILookup<Guid, CapacityBooking>> ReadBookingsAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, List<Guid> people, DateTimeOffset begin,
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, List<Guid> people, DateTimeOffset begin,
         DateTimeOffset end, CancellationToken cancellationToken)
     {
         // One more day for the night shift of the last day.

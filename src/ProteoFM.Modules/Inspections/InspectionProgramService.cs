@@ -25,7 +25,7 @@ public sealed class InspectionProgramService(
     /// <param name="describe">Makes the answer inside the same transaction.</param>
     internal Task<TDetails> CreateAsync<TDetails>(
         ActiveSession active, NewInspectionProgram request, CleaningTerms? cleaning, WriteKey? key, string collection,
-        Func<IReadOnlyCollection<Grant>, InspectionProgramDetails, CancellationToken, Task<TDetails>> describe,
+        Func<IReadOnlyCollection<AccessGrant>, InspectionProgramDetails, CancellationToken, Task<TDetails>> describe,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -73,7 +73,7 @@ public sealed class InspectionProgramService(
     /// <param name="describe">Makes the answer inside the same transaction.</param>
     internal Task<TDetails> ChangeAsync<TDetails>(
         ActiveSession active, Guid id, InspectionProgramChange change, CleaningTerms? cleaning, WriteKey? key,
-        string location, Func<IReadOnlyCollection<Grant>, InspectionProgramDetails, CancellationToken, Task<TDetails>> describe,
+        string location, Func<IReadOnlyCollection<AccessGrant>, InspectionProgramDetails, CancellationToken, Task<TDetails>> describe,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);

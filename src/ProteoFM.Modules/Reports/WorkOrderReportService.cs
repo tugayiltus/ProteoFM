@@ -90,7 +90,7 @@ public sealed class WorkOrderReportService(
 
     /// <summary>The records of a report. Needs the right for reports besides the right to see the work.</summary>
     internal async Task<IQueryable<WorkOrder>> QueryAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
     {
         var scope = AccessRules.ScopeOf(grants, Permission.ViewReports)
             ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
@@ -130,7 +130,7 @@ public sealed class WorkOrderReportService(
     }
 
     internal async Task<RepairTime> ReadRepairTimeAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken) =>
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken) =>
         await AverageAsync(
             await QueryAsync(grants, userId, filter with { Measure = WorkMeasure.Completed }, cancellationToken),
             cancellationToken);
@@ -139,7 +139,7 @@ public sealed class WorkOrderReportService(
     /// Compares the repairs with the first promise for the same work. Without one there is nothing to reach.
     /// </summary>
     internal async Task<RepairTarget> ReadRepairTargetAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
     {
         var completed = await QueryAsync(
             grants, userId, filter with { Measure = WorkMeasure.Completed }, cancellationToken);

@@ -40,7 +40,10 @@ public sealed class PersonDirectory(ProteoDbContext context)
         IReadOnlyCollection<Guid> membershipIds, Guid facilityId, CancellationToken cancellationToken) =>
         membershipIds.Count == 0 || membershipIds.Count == await context.Memberships
             .CountAsync(
-                member => membershipIds.Contains(member.Id) && member.IsActive && context.RoleAssignments.Any(grant =>
-                    grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId)),
+                member => membershipIds.Contains(member.Id) && member.IsActive && (context.RoleAssignments.Any(grant =>
+                        grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId))
+                    || context.RoleProfileGrants.Any(grant => grant.MembershipId == member.Id
+                        && (grant.FacilityId == null || grant.FacilityId == facilityId)
+                        && context.RoleProfiles.Any(profile => profile.Id == grant.ProfileId && profile.IsActive))),
                 cancellationToken);
 }
