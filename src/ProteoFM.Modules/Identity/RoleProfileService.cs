@@ -74,7 +74,7 @@ public sealed class RoleProfileService(
             await access.RequireHeldAsync(active, [new ProfileGrant(wanted, null)], token);
             if (await context.RoleProfiles.CountAsync(token) >= MostProfiles)
             {
-                throw new RejectedException(RejectionKind.Conflict, "role_profile.too_many");
+                throw new RejectedException(RejectionKind.Conflict, "role_profile.limit_reached");
             }
 
             var profile = new RoleProfile

@@ -1101,10 +1101,10 @@
     "work_type_grant_own_limit": "Ihre eigene Begrenzung muss jemand anderes aus der Administration ändern.",
     "automation_name_taken": "Es gibt schon eine Regel mit diesem Namen.",
     "automation_not_in_force": "Diese Regel gilt nicht mehr.",
-    "automation_too_many": "Eine Organisation kann höchstens 100 Regeln haben.",
+    "automation_limit_reached": "Eine Organisation kann höchstens 100 Regeln haben.",
     "role_not_held": "Sie können nur Rechte vergeben, die Sie am selben Ort selbst haben.",
     "role_profile_name_taken": "Es gibt schon eine Rolle mit diesem Namen.",
-    "role_profile_too_many": "Eine Organisation kann höchstens 100 eigene Rollen haben.",
+    "role_profile_limit_reached": "Eine Organisation kann höchstens 100 eigene Rollen haben.",
     "status_name_taken": "Ein anderer Status hat schon diesen Namen. Zwei Status brauchen verschiedene Namen."
   },
   "assets": {

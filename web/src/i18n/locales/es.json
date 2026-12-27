@@ -1109,10 +1109,10 @@
     "work_type_grant_own_limit": "Otro administrador debe cambiar su propio límite.",
     "automation_name_taken": "Ya hay una regla con este nombre.",
     "automation_not_in_force": "Esta regla ya no está en vigor.",
-    "automation_too_many": "Una organización puede tener como máximo 100 reglas.",
+    "automation_limit_reached": "Una organización puede tener como máximo 100 reglas.",
     "role_not_held": "Solo puede dar permisos que usted mismo tiene en el mismo lugar.",
     "role_profile_name_taken": "Ya hay un rol con este nombre.",
-    "role_profile_too_many": "Una organización puede tener como máximo 100 roles propios.",
+    "role_profile_limit_reached": "Una organización puede tener como máximo 100 roles propios.",
     "status_name_taken": "Otro estado ya tiene este nombre. Dos estados necesitan nombres distintos."
   },
   "assets": {

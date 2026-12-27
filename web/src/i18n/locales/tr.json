@@ -1101,10 +1101,10 @@
     "work_type_grant_own_limit": "Kendi sınırınızı başka bir yönetici değiştirmelidir.",
     "automation_name_taken": "Bu adla bir kural zaten var.",
     "automation_not_in_force": "Bu kural artık yürürlükte değil.",
-    "automation_too_many": "Bir kuruluşun en fazla 100 kuralı olabilir.",
+    "automation_limit_reached": "Bir kuruluşun en fazla 100 kuralı olabilir.",
     "role_not_held": "Yalnız aynı yerde kendinizde olan izinleri verebilirsiniz.",
     "role_profile_name_taken": "Bu adla bir rol zaten var.",
-    "role_profile_too_many": "Bir kuruluşun en fazla 100 özel rolü olabilir.",
+    "role_profile_limit_reached": "Bir kuruluşun en fazla 100 özel rolü olabilir.",
     "status_name_taken": "Başka bir durumun adı zaten bu. İki durumun adı farklı olmalı."
   },
   "assets": {

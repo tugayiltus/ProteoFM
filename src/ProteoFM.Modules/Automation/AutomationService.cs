@@ -101,7 +101,7 @@ public sealed class AutomationService(
         {
             if (await context.AutomationRules.CountAsync(token) >= MostRules)
             {
-                throw new RejectedException(RejectionKind.Conflict, "automation.too_many");
+                throw new RejectedException(RejectionKind.Conflict, "automation.limit_reached");
             }
 
             await RequireKnownAsync(active, definition, token);

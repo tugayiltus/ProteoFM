@@ -1101,10 +1101,10 @@
     "work_type_grant_own_limit": "Another administrator has to change your own limit.",
     "automation_name_taken": "There is already a rule with this name.",
     "automation_not_in_force": "This rule is not in force any more.",
-    "automation_too_many": "An organization can have at most 100 rules.",
+    "automation_limit_reached": "An organization can have at most 100 rules.",
     "role_not_held": "You can only give permissions that you have yourself in the same place.",
     "role_profile_name_taken": "There is already a role with this name.",
-    "role_profile_too_many": "An organization can have at most 100 own roles.",
+    "role_profile_limit_reached": "An organization can have at most 100 own roles.",
     "status_name_taken": "Another state already has this name. Two states need different names."
   },
   "assets": {
