@@ -254,6 +254,7 @@ public sealed class VendorPortalTests(DatabaseFixture database, StorageFixture s
 
         Assert.Contains("jobIds", (await ChangeAsync(hired.Job, other.Id)).Fields);
         await SucceedAsync(ChangeAsync(hired.Job));
+        Assert.Equal([hired.Job], await JobsOfAsync(hired.Client));
 
         await LimitAsync(buyer.Member, "corrective");
         await SucceedAsync(ChangeAsync(hired.Job, other.Id));
@@ -263,6 +264,52 @@ public sealed class VendorPortalTests(DatabaseFixture database, StorageFixture s
             {
                 validUntil = Api.Clock.GetUtcNow().AddDays(30),
                 jobIds = jobs,
+                version = await VersionOfAsync("vendor_accesses", hired.Access),
+            });
+    }
+
+    /// <summary>
+    /// Opening a closed access gives its work away again. So a hidden job is refused like one that does not exist, and
+    /// only a member without that limit opens the access with it.
+    /// </summary>
+    [Theory]
+    [InlineData("ended")]
+    [InlineData("expired")]
+    [InlineData("inactive")]
+    public async Task AClosedAccessOpensNoJobOfAnotherTypeAgain(string reason)
+    {
+        var hired = await HireAsync("Alpha");
+        var buyer = await SignInAsync("limited", Role.Purchaser);
+        await LimitAsync(buyer.Member, "calibration");
+        var path = $"vendors/{hired.Vendor}/accesses/{hired.Access}";
+        switch (reason)
+        {
+            case "ended":
+                await SucceedAsync(Admin.PostAsync(
+                    $"{path}/end", new { version = await VersionOfAsync("vendor_accesses", hired.Access) }));
+                break;
+            case "expired":
+                await SucceedAsync(ChangeAsync(Admin, hired.Job, TimeSpan.FromMinutes(10)));
+                Api.Clock.Advance(TimeSpan.FromMinutes(11));
+                break;
+            default:
+                await Organization.DeactivateMemberAsync(hired.Email);
+                break;
+        }
+
+        var hidden = await ChangeAsync(buyer.Client, hired.Job, TimeSpan.FromDays(30));
+        var unknown = await ChangeAsync(buyer.Client, Guid.NewGuid(), TimeSpan.FromDays(30));
+        Assert.Equal(["jobIds"], hidden.Fields);
+        Assert.Equal(unknown.Refusal, hidden.Refusal);
+        Assert.Equal($"{unknown.Body.GetProperty("errors")}", $"{hidden.Body.GetProperty("errors")}");
+
+        await SucceedAsync(ChangeAsync(Admin, hired.Job, TimeSpan.FromDays(30)));
+
+        async Task<Answer> ChangeAsync(OrganizationClient person, Guid job, TimeSpan time) =>
+            await person.PutAsync(path, new
+            {
+                validUntil = Api.Clock.GetUtcNow() + time,
+                jobIds = new[] { job },
                 version = await VersionOfAsync("vendor_accesses", hired.Access),
             });
     }

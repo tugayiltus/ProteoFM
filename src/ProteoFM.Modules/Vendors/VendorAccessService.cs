@@ -107,10 +107,15 @@ public sealed class VendorAccessService(
         {
             RequireActive(vendor);
             var row = await LockAsync(vendorId, id, change.Version, token);
-            await CheckJobsAsync(active, vendorId, id, change.JobIds, token);
-            if (row.MembershipId is { } memberId)
+            var member = row.MembershipId is { } memberId
+                ? await context.Memberships.SingleAsync(person => person.Id == memberId, token)
+                : null;
+            // Opening an access again gives its work away anew, so only a live one keeps what this member may not see.
+            var isLive = row.EndedAt is null && row.ValidUntil > clock.GetUtcNow() && member is not { IsActive: false };
+            await CheckJobsAsync(active, vendorId, isLive ? id : null, change.JobIds, token);
+            if (member is not null)
             {
-                await ReopenAsync(memberId, active.UserId, token);
+                await ReopenAsync(member, active.UserId, token);
             }
             else if (row.EndedAt is not null)
             {
@@ -201,9 +206,8 @@ public sealed class VendorAccessService(
         return row;
     }
 
-    private async Task ReopenAsync(Guid memberId, Guid actorId, CancellationToken cancellationToken)
+    private async Task ReopenAsync(Membership member, Guid actorId, CancellationToken cancellationToken)
     {
-        var member = await context.Memberships.SingleAsync(row => row.Id == memberId, cancellationToken);
         if (member.IsActive)
         {
             return;
@@ -222,7 +226,7 @@ public sealed class VendorAccessService(
 
     /// <summary>
     /// The jobs are open jobs of the vendor. A new one is of a type of work that the member may see (ADR-0054); one that
-    /// the access has already may stay.
+    /// a live access has already may stay.
     /// </summary>
     private async Task CheckJobsAsync(
         ActiveSession active, Guid vendorId, Guid? accessId, IReadOnlyList<Guid> jobIds,
