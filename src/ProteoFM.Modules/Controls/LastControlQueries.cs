@@ -12,10 +12,13 @@ internal static class LastControlQueries
     public static Task LockLastControlAsync(this ProteoDbContext context, Guid id, CancellationToken cancellationToken) =>
         context.Database.ExecuteSqlAsync($"SELECT 1 FROM org.last_controls WHERE id = {id} FOR UPDATE", cancellationToken);
 
-    /// <summary>Without those of work in a sensitive category whose teams the person does not belong to.</summary>
+    /// <summary>
+    /// Without those of work that the person may not know: of a sensitive category whose teams the person does not belong to,
+    /// or of a type outside the limit of the person.
+    /// </summary>
     public static IQueryable<LastControl> LastControlsKnownTo(this ProteoDbContext context, Guid userId)
     {
-        var works = context.WorkOrders.WithoutForeignSensitive(context, userId);
+        var works = context.WorkOrders.Within(context, userId);
         return context.LastControls.Where(row => works.Any(work => work.Id == row.WorkOrderId));
     }
 

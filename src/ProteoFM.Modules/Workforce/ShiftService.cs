@@ -108,7 +108,7 @@ public sealed class ShiftService(
             var present = await context.ShiftMembers.Where(row => row.ShiftId == id).ToListAsync(token);
             var added = wanted.Except(present.Select(row => row.MembershipId)).ToArray();
             var removed = present.Where(row => !wanted.Contains(row.MembershipId)).ToArray();
-            if (await assignments.TechniciansOf(shift.FacilityId).CountAsync(
+            if (await assignments.TechniciansOf(shift.FacilityId, default).CountAsync(
                 member => added.Contains(member.Id), token) != added.Length)
             {
                 throw FieldChecks.NotSupported("memberIds");

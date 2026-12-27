@@ -27,6 +27,8 @@ using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Measurements;
+using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
@@ -34,6 +36,7 @@ using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
@@ -247,6 +250,10 @@ public static class ModuleServices
             .AddScoped<EscalationService>()
             .AddScoped<SlaClock>()
             .AddScoped<WorkTypeService>()
+            .AddScoped<WorkTypeGrantService>()
+            .AddScoped<UserPreferenceService>()
+            .AddScoped<SavedFilterService>()
+            .AddScoped<WorkOverviewService>()
             .AddScoped<WorkOrderNumbers>()
             .AddScoped<RequestIntake>()
             .AddScoped<RequestService>()
@@ -284,16 +291,29 @@ public static class ModuleServices
             .AddScoped<MeterWriter>()
             .AddScoped<MeterService>()
             .AddScoped<MeterReadingService>()
+            .AddScoped<IDeviceCheck, DeviceInUseCheck>()
+            .AddScoped<IDeviceCheck, CalibrationCheck>()
+            .AddScoped<MeasurementSettlement>()
+            .AddScoped<MeasurementReader>()
+            .AddScoped<MeasurementChart>()
+            .AddScoped<MeasurementWriter>()
+            .AddScoped<MeasurementService>()
+            .AddScoped<MeasurementReadingService>()
             .AddScoped<WorkOrderService>()
             .AddScoped<DependentWork>()
             .AddScoped<AssignmentService>()
-            .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
+            .AddScoped<PersonTimeReader>().AddScoped<PersonRulesReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
             .AddScoped<AssignmentAssistant>()
             .AddScoped<ShiftService>()
             .AddScoped<SkillService>()
             .AddScoped<WorkforceService>()
+            .AddScoped<ServiceZoneService>()
+            .AddScoped<QualificationService>()
+            .AddScoped<DeputyFinder>().AddScoped<LeaveImpactReader>().AddScoped<LeavePlanners>().AddScoped<LeaveService>()
+            .AddScoped<AffectedWorkReader>()
             .AddScoped<ScheduleReader>()
             .AddScoped<BookingService>()
+            .AddScoped<SupportRequestService>()
             .AddScoped<AssignmentPolicyService>()
             .AddScoped<DispatchService>()
             .AddScoped<ServiceCallService>()
@@ -307,6 +327,10 @@ public static class ModuleServices
             .AddScoped<BulkService>()
             .AddScoped<CommentService>()
             .AddScoped<NotificationService>()
+            .AddScoped<ConversationService>()
+            .AddScoped<MessageService>()
+            .AddScoped<PresenceReader>()
+            .AddSingleton<LiveMessages>()
             .AddScoped<TemplateService>()
             .AddScoped<TemplateRules>()
             .AddScoped<TemplateFilling>()
@@ -325,6 +349,12 @@ public static class ModuleServices
             .AddScoped<FieldRuleGate>()
             .AddScoped<FieldConditionService>()
             .AddScoped<InspectionPdfService>()
+            .AddScoped<ResultLinkService>()
+            .AddScoped<SharedResultService>()
+            .AddScoped<HoldRuleService>()
+            .AddScoped<HoldOpening>()
+            .AddScoped<QualityHoldReader>()
+            .AddScoped<QualityHoldService>()
             .AddScoped<PrintPictures>()
             .AddScoped<InspectionStops>()
             .AddScoped<InspectionProgramReader>()
@@ -345,6 +375,7 @@ public static class ModuleServices
             .AddScoped<InspectionFindings>()
             .AddScoped<MeasurementFindings>()
             .AddScoped<FindingReader>()
+            .AddScoped<InspectionResultReader>()
             .AddScoped<ComplianceRecorder>()
             .AddScoped<ComplianceDocumentReader>()
             .AddScoped<FindingWriter>()
@@ -394,13 +425,13 @@ public static class ModuleServices
 
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
-        services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
+        services.AddScoped<AssignmentRules>().AddScoped<WorkTimer>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
             .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<ControlSweep>()
             .AddSingleton<CertificateSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
             .AddScoped<MeterSettlement>().AddSingleton<MeterSweep>()
-            .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
+            .AddScoped<PersonTimeReader>().AddScoped<PersonRulesReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
             .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>()
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
             .AddSingleton<CleaningDelaySweep>()

@@ -8,6 +8,7 @@ import { chosenFile, MANUAL } from '../../../test/files';
 import { BUILDING, details, FLOOR, LOCATION_HISTORY, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
+import { chooseEntry, listOf } from '../../../test/queries';
 import { DRIP, PUMP_CHECK, workItem } from '../../../test/workOrders';
 import type { Permission } from '../../api/session';
 
@@ -344,4 +345,119 @@ test('the history of a location speaks of it in Spanish with the right gender', 
   );
   await openApp(`${at(BUILDING)}?tab=history`, server, 'es');
   expect(await screen.findByRole('cell', { name: 'Creada' })).toBeInTheDocument();
+});
+
+const COPY = `POST ${BUILDING_ROUTE}/copy`;
+const COPIED = {
+  ...BUILDING, id: '0199b3a0-0000-7000-8000-000000000079', facilityId: OTHER_SITE.id, parentId: OTHER_SITE.id, code: 'B2', name: 'Second laboratory',
+};
+
+/** A server whose tree holds the copy as soon as it was made. */
+function copying(answer?: Handler, who = person(null)) {
+  let tree = TREE;
+  return locations({
+    [`GET ${ROOT}/tree`]: () => tree,
+    [`GET ${ROOT}/${COPIED.id}`]: () => details(COPIED),
+    [`GET ${ROOT}/${COPIED.id}/deactivation-impact`]: () => ({ activeLocations: 2, activeAssets: 0 }),
+    [COPY]: (...request) => {
+      tree = [...TREE, COPIED];
+      return answer ? answer(...request) : Response.json(details(COPIED), { status: 201 });
+    },
+  }, who);
+}
+
+async function openCopy(server: FakeApi, item = BUILDING) {
+  const app = await openApp(at(item), server);
+  await app.user.click(await screen.findByRole('button', { name: 'Copy this location' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Copy this location' }));
+  await dialog.findByRole('textbox', { name: /^Name/ });
+  return { ...app, dialog };
+}
+
+test('a location is copied to another site, and the copy opens with the focus on its title', async () => {
+  const server = copying();
+  const { user, dialog, address } = await openCopy(server);
+  expect(dialog.getByText('2 locations below it are copied as well and get new codes.')).toBeInTheDocument();
+  const name = dialog.getByRole('textbox', { name: /^Name/ });
+  expect(name).toHaveValue(BUILDING.name);
+  await user.clear(name);
+  await user.type(name, ` ${COPIED.name} `);
+  await user.type(dialog.getByRole('textbox', { name: /^Code/ }), COPIED.code);
+  const place = dialog.getByRole('button', { name: /^Located in/ });
+  expect(place).toHaveTextContent('Main site');
+  await chooseEntry(user, place, 'West site');
+  await user.click(dialog.getByRole('button', { name: 'Copy' }));
+  await waitFor(() => expect(address()).toBe(at(COPIED)));
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: COPIED.name })).toHaveFocus());
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(server.sent(COPY)).toEqual([{ parentId: OTHER_SITE.id, code: COPIED.code, name: COPIED.name }]);
+});
+
+test.each([
+  ['location.code_taken', 409, 'textbox', /^Code/, 'This code is already in use.'],
+  ['location.inactive', 409, 'button', /^Located in/, 'This place is inactive. Choose another one.'],
+  ['location.parent_kind', 400, 'button', /^Located in/, 'This kind of location does not fit there. Choose another place.'],
+])('the refusal %s stands beside its field, and the entries stay', async (code, status, role, field, text) => {
+  const { user, dialog, address } = await openCopy(copying(() => problem(status, code)));
+  await user.type(dialog.getByRole('textbox', { name: /^Code/ }), COPIED.code);
+  await user.click(dialog.getByRole('button', { name: 'Copy' }));
+  await waitFor(() => expect(dialog.getByRole(role, { name: field })).toHaveAccessibleDescription(new RegExp(text)));
+  expect(dialog.getByRole('textbox', { name: /^Code/ })).toHaveValue(COPIED.code);
+  expect(address()).toBe(at(BUILDING));
+});
+
+test('nothing is sent without a code', async () => {
+  const server = copying();
+  const { user, dialog } = await openCopy(server);
+  await user.click(dialog.getByRole('button', { name: 'Copy' }));
+  await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Code/ })).toHaveFocus());
+  expect(server.sent(COPY)).toEqual([]);
+});
+
+test('after a lost answer the second try makes no second copy and opens the first one', async () => {
+  const keys: (string | null | undefined)[] = [];
+  const server = copying(() => {
+    keys.push(server.calls.at(-1)?.headers.get('Idempotency-Key'));
+    if (keys.length === 1) {
+      throw new TypeError('The connection is lost');
+    }
+    return problem(409, 'idempotency.replayed');
+  });
+  const { user, dialog, address } = await openCopy(server);
+  await user.type(dialog.getByRole('textbox', { name: /^Code/ }), COPIED.code);
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Located in/ }), 'West site');
+  await user.click(dialog.getByRole('button', { name: 'Copy' }));
+  await waitFor(() => expect(keys).toHaveLength(1));
+  await waitFor(() => expect(dialog.getByRole('button', { name: 'Copy' })).toBeEnabled());
+  await user.click(dialog.getByRole('button', { name: 'Copy' }));
+  await waitFor(() => expect(address()).toBe(at(COPIED)));
+  expect(keys[0]).toBeTruthy();
+  expect(keys[1]).toBe(keys[0]);
+});
+
+test('a copy goes only to active places that hold its kind, in sites that the person manages', async () => {
+  const { user, dialog } = await openCopy(copying(undefined, person([SITE.id])), ROOM);
+  expect(dialog.getByText('There is no location below it.')).toBeInTheDocument();
+  const place = dialog.getByRole('button', { name: /^Located in/ });
+  await user.click(place);
+  const places = await listOf(place).findAllByRole('option', { hidden: true });
+  expect(places.map(({ textContent }) => textContent)).toEqual([
+    'Main site', 'Main site / Laboratory', 'Main site / Laboratory / Second floor',
+  ]);
+});
+
+test('a whole site is copied only by somebody with rights in the whole organization', async () => {
+  const whole = await openCopy(copying(), SITE);
+  expect(whole.dialog.queryByRole('button', { name: /^Located in/ })).not.toBeInTheDocument();
+  whole.unmount();
+
+  await openApp(at(SITE), copying(undefined, person([SITE.id])));
+  await nameField();
+  expect(screen.queryByRole('button', { name: 'Copy this location' })).not.toBeInTheDocument();
+});
+
+test('somebody who only sees a location is offered no copy', async () => {
+  await openApp(at(BUILDING), copying(undefined, person(null, ['ViewLocations'])));
+  await screen.findByRole('heading', { level: 1, name: BUILDING.name });
+  expect(screen.queryByRole('button', { name: 'Copy this location' })).not.toBeInTheDocument();
 });

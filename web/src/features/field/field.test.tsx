@@ -622,3 +622,16 @@ test.each([
   await openApp(PAGE, field({ ...JOB, status }));
   expect(await screen.findByText((content) => content.startsWith(text))).toBeInTheDocument();
 });
+
+test.each([
+  ['a technician', ['ViewWorkOrders'], ['Messages']],
+  ['a technician who may scan and ask', ['ViewWorkOrders', 'CreateRequests'], ['Scan', 'Report a problem in words or a photo', 'Messages']],
+  ['a planner', ['ViewWorkOrders', 'ManageWorkOrders'], ['Messages', 'Work schedule']],
+] as const)('the quick menu shows %s only what the menu has', async (_who, permissions, entries) => {
+  await openApp('/field/my-jobs', field(JOB, {
+    'GET /me': account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) }), [LIST]: () => items([]),
+  }));
+  await screen.findByRole('heading', { level: 1 });
+  const menu = screen.queryByRole('group', { name: 'Quick menu' });
+  expect(menu ? within(menu).getAllByRole('link').map(({ textContent }) => textContent) : []).toEqual(entries);
+});

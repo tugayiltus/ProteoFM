@@ -17,6 +17,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { PhoneGroup } from './PhoneGroup';
+import { ViewGroup } from './ViewGroup';
 
 type Profile = components['schemas']['Profile'];
 
@@ -109,6 +110,7 @@ export default function ProfilePage() {
           onReload={() => void refetch().then(() => setReloads((count) => count + 1))}
         />
       )}
+      {profile && <ViewGroup />}
       {profile && <PhoneGroup />}
     </Page>
   );

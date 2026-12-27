@@ -3,9 +3,10 @@ import { useMemo } from 'react';
 import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
+import type { FirstDay } from '../../shell/usePreferences';
 import { clockTime, onlyInstantOf, startOfDay } from '../../shell/zonedTime';
 import { useOrgId } from '../assets/assets';
-import { addDays, addMonths, firstOfMonth, mondayOf, weeksOfMonth } from '../maintenance/days';
+import { addDays, addMonths, firstOfMonth, firstOfWeek, weeksOfMonth } from '../maintenance/days';
 import { todayIn } from '../maintenance/maintenance';
 import { workforceRoot } from './workforce';
 
@@ -14,6 +15,7 @@ export type Capacity = Schemas['Capacity'];
 export type PersonCapacity = Schemas['PersonCapacity'];
 export type CapacityBooking = Schemas['CapacityBooking'];
 export type CapacityWork = Schemas['CapacityWork'];
+export type WorkedTime = Schemas['WorkedTime'];
 export type ShiftLoad = Schemas['ShiftLoad'];
 export type PoolItem = Schemas['PoolItem'];
 export type PoolKind = Schemas['PoolKind'];
@@ -41,9 +43,11 @@ const queryOf = ({ site, team, department }: ScheduleFilter) => ({
 });
 
 /** The shifts, absences and booked times of one page of people. */
-export function useCapacity(filter: ScheduleFilter, search: string, from: string, days: number, page: number) {
+export function useCapacity(filter: ScheduleFilter & { person: string | null }, search: string, from: string, days: number, page: number) {
   const orgId = useOrgId();
-  const query = { ...queryOf(filter), ...(search.trim() && { search: search.trim() }), from, days, page, pageSize: PAGE_SIZE };
+  const query = {
+    ...queryOf(filter), ...(filter.person && { memberId: filter.person }), ...(search.trim() && { search: search.trim() }), from, days, page, pageSize: PAGE_SIZE,
+  };
   return useQuery({
     queryKey: [...workforceRoot(orgId), 'capacity', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/work-schedule/capacity', { params: { path: { orgId }, query }, signal })),
@@ -147,11 +151,26 @@ export function placeBooking(people: PersonCapacity[], placed: Placed | null, ti
   });
 }
 
+/** The day of the clock on which somebody began to work. */
+const startsOn = ({ startedAt }: WorkedTime, day: string, timeZone: string) => clockTime(startedAt, timeZone).startsWith(day);
+
+/** What a person really did on a day, the earliest first. */
+export const workedOn = ({ worked }: Pick<PersonCapacity, 'worked'>, day: string, timeZone: string) => (
+  worked.filter((time) => startsOn(time, day, timeZone)).sort((one, other) => Date.parse(one.startedAt) - Date.parse(other.startedAt))
+);
+
+/** Whether the time began in the hour. */
+export const startsIn = (hour: string, { startedAt }: Pick<WorkedTime, 'startedAt'>) => (
+  Date.parse(hour) <= Date.parse(startedAt) && Date.parse(startedAt) < Date.parse(hour) + HOUR_MS
+);
+
 /** The hours that a day shows, each as the instant at which it starts. A shift that goes on after midnight stays whole. */
 export function hoursOf(people: readonly PersonCapacity[], day: string, timeZone: string): string[] {
   const start = Date.parse(startOfDay(day, timeZone));
-  const spans = people.flatMap(({ shifts, bookings }) => [
+  const spans = people.flatMap(({ shifts, bookings, worked }) => [
     ...shifts.filter(({ on }) => on === day), ...bookings.filter(({ shiftOn }) => shiftOn === day),
+    // The hour in which somebody began to work stands on the board, also outside of the shifts.
+    ...workedOn({ worked }, day, timeZone).map(({ startedAt }) => ({ startsAt: startedAt, endsAt: new Date(Date.parse(startedAt) + MINUTE_MS).toISOString() })),
   ]);
   const [from, to] = spans.length > 0
     ? [Math.min(...spans.map(({ startsAt }) => Date.parse(startsAt))), Math.max(...spans.map(({ endsAt }) => Date.parse(endsAt)))]
@@ -217,14 +236,14 @@ export const SCHEDULE_VIEWS = ['day', 'week', 'month'] as const;
 export type ScheduleView = (typeof SCHEDULE_VIEWS)[number];
 const WEEK = 7;
 
-/** The days of a view: one day, a week from Monday, or all weeks of a month. */
-export function daysOf(view: ScheduleView, day: string): { from: string; to: string; days: number } {
+/** The days of a view: one day, a week from its first day, or all weeks of a month. */
+export function daysOf(view: ScheduleView, day: string, first: FirstDay): { from: string; to: string; days: number } {
   if (view === 'day') {
     return { from: day, to: day, days: 1 };
   }
 
-  const from = mondayOf(view === 'week' ? day : firstOfMonth(day));
-  const days = view === 'week' ? WEEK : weeksOfMonth(day).length * WEEK;
+  const from = firstOfWeek(view === 'week' ? day : firstOfMonth(day), first);
+  const days = view === 'week' ? WEEK : weeksOfMonth(day, first).length * WEEK;
   return { from, to: addDays(from, days - 1), days };
 }
 

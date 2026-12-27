@@ -8,6 +8,7 @@ export const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 export const IMAGE_TYPES = 'image/jpeg,image/png,image/webp';
 export const DOCUMENT_TYPES = `${IMAGE_TYPES},application/pdf`;
+export const SOUND_TYPES = 'audio/mpeg,audio/mp4,audio/ogg,audio/wav';
 
 export const contentAddress = (orgId: string, id: string) => `/api/v1/orgs/${orgId}/files/${id}/content`;
 export const thumbnailAddress = (orgId: string, id: string) => `/api/v1/orgs/${orgId}/files/${id}/thumbnail`;

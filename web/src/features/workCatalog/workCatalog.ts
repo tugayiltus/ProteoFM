@@ -17,6 +17,7 @@ export const PRIORITIES = ['None', 'Low', 'Medium', 'High', 'VeryHigh'] as const
 
 const SYSTEM_TYPES = [
   'preventive', 'corrective', 'predictive', 'calibration', 'inspection', 'compliance', 'emergency', 'service_request',
+  'project_task', 'order_task', 'general', 'downtime', 'condition_monitoring', 'safety_incident', 'periodic',
 ] as const;
 
 interface Filter { search: string; state: StateFilter; page: number }
@@ -63,13 +64,14 @@ export function useActiveClosureCodes() {
 }
 
 /** Every category, also the inactive ones, for a filter. The address of the page holds only the id, so the choice needs them all. */
-export function useAllRequestCategories() {
+export function useAllRequestCategories(isNeeded = true) {
   const orgId = useSignedIn().organization.id;
   return useQuery({
     queryKey: [...categories(orgId), 'all'],
     queryFn: ({ signal }) => readAll((query) => (
       unwrap(api.GET('/api/v1/orgs/{orgId}/request-categories', { params: { path: { orgId }, query }, signal }))
     )),
+    enabled: isNeeded,
   });
 }
 

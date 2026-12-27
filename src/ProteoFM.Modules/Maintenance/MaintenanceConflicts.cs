@@ -192,11 +192,11 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
             && work.Status != WorkOrderStatus.Rejected
         select new MadeWork { Occurrence = row, Work = work, Revision = revision };
 
-    /// <summary>Sensitive work of others still needs its time, but nobody learns which plan it belongs to.</summary>
+    /// <summary>Work that is hidden from the person still needs its time, but nobody learns which plan it belongs to.</summary>
     private async Task<IReadOnlyList<Claim>> ReadClaimsAsync(
         IQueryable<MadeWork> made, Guid userId, CancellationToken cancellationToken)
     {
-        var known = context.WorkOrders.WithoutForeignSensitive(context, userId);
+        var known = context.WorkOrders.Within(context, userId);
         var rows = await made.Select(row => new
         {
             row.Occurrence.PlanId,
@@ -225,7 +225,7 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
     }
 
     /// <summary>What a plan needs at some times.</summary>
-    /// <param name="PlanId">The plan, or null for the sensitive work of others.</param>
+    /// <param name="PlanId">The plan, or null for work that is hidden from the person.</param>
     /// <param name="Windows">All equally long, in order.</param>
     private sealed record Claim(Guid? PlanId, string? Title, Need Need, IReadOnlyList<MaintenanceWindow> Windows)
     {

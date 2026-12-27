@@ -45,7 +45,7 @@ public sealed class MaintenanceRescheduling(
             var now = clock.GetUtcNow();
             var schedule = revision.ToSchedule();
             var target = TargetOf(change, revision, schedule, now);
-            var (row, periods) = await FindAsync(plan, revision, periodOn, token);
+            var (row, periods) = await FindAsync(plan, revision, periodOn, active.UserId, token);
             var work = await FindWorkAsync(scope, active.UserId, row, token);
             MaintenanceConflicts.Refuse(
                 await conflicts.FindAsync(plan, revision, periods, periodOn, target, work, active.UserId, token));
@@ -94,11 +94,13 @@ public sealed class MaintenanceRescheduling(
 
     /// <summary>Finds the record of a period, or starts one for a period that is still to come.</summary>
     private async Task<(MaintenanceOccurrence Row, MaintenancePeriods Periods)> FindAsync(
-        MaintenancePlan plan, MaintenancePlanRevision revision, DateOnly periodOn, CancellationToken cancellationToken)
+        MaintenancePlan plan, MaintenancePlanRevision revision, DateOnly periodOn, Guid userId,
+        CancellationToken cancellationToken)
     {
         var rows = await context.OpenOccurrences().Where(row => row.PlanId == plan.Id).ToListAsync(cancellationToken);
         var row = await context.MaintenanceOccurrences
             .SingleOrDefaultAsync(found => found.PlanId == plan.Id && found.PeriodOn == periodOn, cancellationToken);
+        await RequireTypeAsync(row, revision, userId, cancellationToken);
         if (row?.State is MaintenanceOccurrenceState.Withdrawn)
         {
             throw MaintenancePlanService.WrongState();
@@ -120,6 +122,32 @@ public sealed class MaintenanceRescheduling(
         return (row, new MaintenancePeriods(plan, rows.Union([row])));
     }
 
+    /// <summary>
+    /// A period of a type that the person may not see is not there for them, like in the calendar. Its work can have another
+    /// type than the plan, so the work decides once there is one.
+    /// </summary>
+    private async Task RequireTypeAsync(
+        MaintenanceOccurrence? row, MaintenancePlanRevision revision, Guid userId, CancellationToken cancellationToken)
+    {
+        if (await context.ReadLimitsAsync(userId, cancellationToken) is not { } limits)
+        {
+            return;
+        }
+
+        var typeId = row switch
+        {
+            null => revision.WorkTypeId,
+            { WorkOrderId: { } workId } => await context.WorkOrders.Where(work => work.Id == workId)
+                .Select(work => work.WorkTypeId).SingleAsync(cancellationToken),
+            _ => await context.MaintenancePlanRevisions.Where(used => used.Id == row.RevisionId)
+                .Select(used => used.WorkTypeId).SingleAsync(cancellationToken),
+        };
+        if (!limits.Contains(typeId))
+        {
+            throw new RejectedException(RejectionKind.NotFound, "not_found");
+        }
+    }
+
     /// <summary>Holds the work of a period. It stays at its site when the asset, and the plan with it, goes to another one.</summary>
     /// <returns>Null when there is none yet.</returns>
     private async Task<WorkOrder?> FindWorkAsync(
@@ -132,7 +160,7 @@ public sealed class MaintenanceRescheduling(
 
         await context.LockWorkOrderAsync(workId, cancellationToken);
         var work = await context.WorkOrders.SingleAsync(found => found.Id == workId, cancellationToken);
-        if (!scope.Includes(work.FacilityId) || !await context.WorkOrders.WithoutForeignSensitive(context, userId)
+        if (!scope.Includes(work.FacilityId) || !await context.WorkOrders.Within(context, userId)
             .AnyAsync(found => found.Id == workId, cancellationToken))
         {
             throw new RejectedException(RejectionKind.NotFound, "not_found");

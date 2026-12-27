@@ -71,7 +71,7 @@ public sealed partial class ControlSweep(IServiceScopeFactory scopes, TimeProvid
 
         var users = await context.Memberships.Where(member => member.Id == plan.InspectorId)
             .Select(member => member.UserId).ToListAsync(cancellationToken);
-        users.AddRange(await notifier.PlannersOfAsync(asset.FacilityId, cancellationToken));
+        users.AddRange(await notifier.PlannersOfAsync(asset.FacilityId, default, cancellationToken));
         notifier.NotifyAboutControl(
             plan.Id, $"control_due:{plan.Id}:{plan.NextDueOn:yyyy-MM-dd}:{plan.Version}",
             users.Select(user => new NotificationTarget(user, NotificationKind.ControlDue)));

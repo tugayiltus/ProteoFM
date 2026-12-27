@@ -4,7 +4,7 @@ using ProteoFM.IntegrationTests.Support;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>Asks the database as the role of the API, past every rule of the application.</summary>
-public sealed class WorkforceIsolationTests(DatabaseFixture database) : ScheduleTestBase(database)
+public sealed class WorkforceIsolationTests(DatabaseFixture database) : PlanningTestBase(database)
 {
     private const string SecondBooking =
         "INSERT INTO org.bookings (tenant_id, id, work_order_id, membership_id, starts_at, ends_at, shift_id, shift_on, "
@@ -16,7 +16,9 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Schedule
     private static readonly string[] Tables =
     [
         "org.shifts", "org.shift_members", "org.skills", "org.workforce_profiles", "org.absences", "org.bookings",
-        "org.shift_handovers", "org.assignment_policies", "org.assignment_checks",
+        "org.shift_handovers", "org.assignment_policies", "org.assignment_checks", "org.service_zones",
+        "org.service_zone_places", "org.service_zone_members", "org.qualifications", "org.leave_requests",
+        "org.work_support_requests",
     ];
 
     [Fact]
@@ -40,9 +42,14 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Schedule
     public async Task AnotherOrganizationSeesAndWritesNothing()
     {
         await AddDayShiftAsync(Member);
-        await SetProfileAsync(Member, [await AddSkillAsync()]);
+        await QualifyAsync(Member, await AddQualifiedSkillAsync());
+        await AddZoneAsync("Site", null, Member);
+        await AskForLeaveAsync(Technician, Tomorrow, Tomorrow);
         await BookAsync(await AddWorkAsync(), Member, At(Tomorrow, Noon));
         await SetModeAsync("Proposal");
+        await Technician.PostAsync(
+            $"work-orders/{await CreateWorkAsync(Member)}/support-requests",
+            new { kind = "Support", attempted = "Two seals.", need = "A second person." });
         var other = await TestOrganization.CreateAsync(Database);
 
         foreach (var table in Tables)
@@ -50,7 +57,7 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Schedule
             Assert.Equal(0L, await CountForAsync(other.Id, table));
         }
 
-        foreach (var table in new[] { "org.shifts", "org.skills", "org.bookings", "org.assignment_policies" })
+        foreach (var table in Tables.Except(["org.absences", "org.shift_handovers", "org.assignment_checks"]))
         {
             Assert.Equal(1L, await CountForAsync(Organization.Id, table));
         }
@@ -59,16 +66,18 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Schedule
             other.Id, "UPDATE org.bookings SET released_at = now(), version = version + 1 WHERE tenant_id = $1"));
         var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(
             other.Id,
-            "INSERT INTO org.skills (tenant_id, id, name, work_type_ids, is_active, created_at, version) "
-            + "VALUES ($1, gen_random_uuid(), 'X', '{}', true, now(), 1)"));
+            "INSERT INTO org.skills (tenant_id, id, name, work_type_ids, needs_qualification, is_active, created_at, version) "
+            + "VALUES ($1, gen_random_uuid(), 'X', '{}', false, true, now(), 1)"));
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
     }
 
-    /// <summary>A handover is a record. Nobody writes it again.</summary>
+    /// <summary>A handover is a record. Only the clearing of personal data takes its words away, and nobody writes the rest again.</summary>
     [Theory]
-    [InlineData("UPDATE org.shift_handovers SET reason = 'x' WHERE tenant_id = $1")]
+    [InlineData("UPDATE org.shift_handovers SET created_at = now() WHERE tenant_id = $1")]
     [InlineData("DELETE FROM org.shift_handovers WHERE tenant_id = $1")]
     [InlineData("DELETE FROM org.bookings WHERE tenant_id = $1")]
+    [InlineData("UPDATE org.work_support_requests SET membership_id = membership_id WHERE tenant_id = $1")]
+    [InlineData("DELETE FROM org.work_support_requests WHERE tenant_id = $1")]
     public async Task RecordsStay(string sql)
     {
         var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(Organization.Id, sql));

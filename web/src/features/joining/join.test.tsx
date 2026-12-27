@@ -182,6 +182,31 @@ test('a new link is shown once with its QR code', async () => {
   expect(screen.queryByRole('textbox', { name: 'Link' })).toBeNull();
 });
 
+test('no link is made while its number of requests is no number', async () => {
+  const server = administration({ [ADD_LINK]: () => CREATED });
+  const app = await openApp('/admin/join-requests', server);
+  await app.user.click(await screen.findByRole('button', { name: 'Create a link' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Create a link' }));
+  const site = dialog.getByRole('button', { name: /^Site/ });
+  await app.user.click(site);
+  await app.user.click(await listOf(site).findByRole('option', { name: 'Main site', hidden: true }));
+  const role = dialog.getByRole('combobox', { name: /^Role/ });
+  await app.user.click(role);
+  await app.user.click(await listOf(role).findByRole('option', { name: 'Technician', hidden: true }));
+  const uses = dialog.getByRole('spinbutton', { name: /^Number of requests/ });
+  await app.user.clear(uses);
+  await app.user.type(uses, 'many');
+  await app.user.click(dialog.getByRole('button', { name: 'Save', hidden: true }));
+  await waitFor(() => expect(uses).toHaveAccessibleDescription(/Check this value\./));
+  expect(uses).toBeInvalid();
+  expect(server.sent(ADD_LINK)).toEqual([]);
+
+  await app.user.clear(uses);
+  await app.user.type(uses, '40');
+  await app.user.click(dialog.getByRole('button', { name: 'Save', hidden: true }));
+  await waitFor(() => expect(server.sent(ADD_LINK)).toMatchObject([{ maxUses: 40 }]));
+});
+
 test('a site administrator makes links only for the own site', async () => {
   const app = await openApp('/admin/join-requests', administration({}, person([SITE.id])));
   await (await rowOf('gul@mail.test')).findByText('Technician: Main site');

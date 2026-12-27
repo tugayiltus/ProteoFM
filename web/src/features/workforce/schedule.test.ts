@@ -8,11 +8,17 @@ const PEOPLE = [CAN_LOAD, ECE_LOAD];
 const idsOf = (people: typeof PEOPLE) => people.map(({ bookings }) => bookings.map(({ id }) => id));
 
 test('a view asks for its days, and a month for whole weeks', () => {
-  expect(daysOf('day', '2027-01-20')).toEqual({ from: '2027-01-20', to: '2027-01-20', days: 1 });
-  expect(daysOf('week', '2027-01-20')).toEqual({ from: '2027-01-18', to: '2027-01-24', days: 7 });
-  expect(daysOf('month', '2027-01-20')).toEqual({ from: '2026-12-28', to: '2027-01-31', days: 35 });
+  expect(daysOf('day', '2027-01-20', 'Monday')).toEqual({ from: '2027-01-20', to: '2027-01-20', days: 1 });
+  expect(daysOf('week', '2027-01-20', 'Monday')).toEqual({ from: '2027-01-18', to: '2027-01-24', days: 7 });
+  expect(daysOf('month', '2027-01-20', 'Monday')).toEqual({ from: '2026-12-28', to: '2027-01-31', days: 35 });
   // The longest month still fits into what the server answers.
-  expect(daysOf('month', '2027-05-20').days).toBe(42);
+  expect(daysOf('month', '2027-05-20', 'Monday').days).toBe(42);
+});
+
+test('a week and a month begin on the first day that the person chose', () => {
+  expect(daysOf('week', '2027-01-20', 'Sunday')).toEqual({ from: '2027-01-17', to: '2027-01-23', days: 7 });
+  expect(daysOf('week', '2027-01-20', 'Saturday').from).toBe('2027-01-16');
+  expect(daysOf('month', '2027-01-20', 'Sunday')).toEqual({ from: '2026-12-27', to: '2027-02-06', days: 42 });
 });
 
 test('a step goes one day, one week or one month', () => {

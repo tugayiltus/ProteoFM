@@ -24,6 +24,7 @@ export function BookingCard({ booking, person, timeZone, actions, hasPerson = fa
     return (
       <Card padding={2}>
         <VStack gap={1}>
+          <Text type="supporting" weight="semibold">{t('schedule.planned')}</Text>
           <Text>{time}</Text>
           {hasPerson && <Text>{person.name}</Text>}
           <Text color="secondary">{t('schedule.otherWork')}</Text>
@@ -48,6 +49,7 @@ export function BookingCard({ booking, person, timeZone, actions, hasPerson = fa
       onDragEnd={() => actions.hold(null)}
     >
       <VStack gap={1}>
+        <Text type="supporting" weight="semibold">{t('schedule.planned')}</Text>
         <HStack gap={1} hAlign="between" vAlign="start">
           <Text>{time}</Text>
           <MoreMenu label={t('people.actionsFor', { name: work.title })} items={[item('move'), item('handover'), item('release')]} />

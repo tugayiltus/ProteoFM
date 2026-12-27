@@ -1,10 +1,11 @@
+import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, unwrap } from '../../api/client';
+import { api, ApiError, unwrap } from '../../api/client';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -14,9 +15,12 @@ import { useForm } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
 import { MomentInput } from './MomentInput';
 import { useMoments } from './useMoments';
-import { useRefreshWorkforce, useSendWorkforce, type WorkforcePerson } from './workforce';
+import { OWN_ADDRESS, useRefreshWorkforce, useSendWorkforce, type WorkforcePerson } from './workforce';
 
 const ENDS = ['startsAt', 'endsAt'] as const;
+
+/** Whether the server refused an absence because another planner decides about it. */
+const isOwnLeave = (error: Error | null) => error instanceof ApiError && error.code === 'schedule.own_leave';
 
 /** When a person is not there. Nobody gets work for that time. */
 export function AbsencesDialog({ person: { id, name, absences }, timeZone, onClose }: {
@@ -61,6 +65,7 @@ export function AbsencesDialog({ person: { id, name, absences }, timeZone, onClo
       onClose={onClose}
     >
       <Unconfirmed error={form.error} />
+      {(isOwnLeave(form.error) || isOwnLeave(remove.error)) && <Link href={OWN_ADDRESS}>{t('workforce.toOwnLeave')}</Link>}
       <VStack ref={present} role="group" aria-label={t('workforce.absences')} tabIndex={-1}>
         {absences.length === 0 && <Text color="secondary">{t('workforce.noAbsence')}</Text>}
         {absences.length > 0 && (

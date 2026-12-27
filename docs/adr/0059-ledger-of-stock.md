@@ -71,3 +71,14 @@ halfway. The work already has its own rules for who sees it (ADR-0018, ADR-0045)
 - Until there are orders, an accepted proposal does not count as being on its way. The next change of the stock can propose
   the same part again.
 - The cost of a line is the cost in the catalogue at that moment. It is no valuation of the stock.
+
+## Amendment 2026-12-27: limits by work type
+
+- Everything that shows work through the stock also follows the limits of ADR-0054: needs, reservations, movements, their file
+  and the choice of slow parts. Work of a type outside the limit is treated like sensitive work that is not theirs. This holds
+  for a store keeper too, so a keeper with a limit neither sees nor hands out what is held for work of another type.
+- The totals stay physical, for the reason above. Low stock and proposals speak of a part and not of work, so a limit does not
+  change who hears of them.
+- Visits (ADR-0056) never end work, so what is reserved stays with the work until it is closed or cancelled.
+- When the data of a person is cleared, the movements stay and show the neutral name. Their reasons stay as well: they explain
+  a quantity, and nobody can change a line of the ledger.

@@ -3,12 +3,14 @@ using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Quality;
 
 namespace ProteoFM.Modules.Findings;
 
 /// <summary>Makes the findings of an inspection, in the transaction that takes the inspection.</summary>
 public sealed class InspectionFindings(
-    ProteoDbContext context, CorrectiveWork correctiveWork, CleaningFollowUps followUps, EventRecorder events, TimeProvider clock)
+    ProteoDbContext context, CorrectiveWork correctiveWork, CleaningFollowUps followUps, HoldOpening holds,
+    EventRecorder events, TimeProvider clock)
 {
     /// <summary>
     /// One finding for each failed item. The place and the asset are those that were inspected. In a round of cleaning, one
@@ -55,5 +57,7 @@ public sealed class InspectionFindings(
         {
             await followUps.ReportAsync(programId, made, userId, inspection.HandedInAt!.Value, cancellationToken);
         }
+
+        await holds.OpenAsync(inspection, form, made, userId, cancellationToken);
     }
 }
