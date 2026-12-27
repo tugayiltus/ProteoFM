@@ -22,6 +22,7 @@ import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
 import { onMaintenance } from '../test/maintenance';
 import { MEMBERS } from '../test/members';
+import { onMessages } from '../test/messages';
 import { onMeters } from '../test/meters';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
@@ -212,7 +213,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onControls(onFieldService(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))))))));
+  return onMessages(onControls(onFieldService(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
@@ -227,6 +228,19 @@ export async function open(page: Page, path: string, api: FakeApi) {
     });
     await route.fulfill({ status: answer.status, headers: Object.fromEntries(answer.headers), body: await answer.text() });
     waiting--;
+  });
+  // The fake server cannot keep an answer open. This connection is there and stays silent, except for the greeting of the server.
+  await page.addInitScript(() => {
+    window.EventSource = class extends EventTarget {
+      static readonly CLOSED = 2;
+      onmessage: ((event: { data: string }) => void) | null = null;
+      constructor() {
+        super();
+        setTimeout(() => this.onmessage?.({ data: '{"kind":"Alive"}' }));
+      }
+
+      close = () => undefined;
+    } as unknown as typeof EventSource;
   });
   await page.goto(path);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
