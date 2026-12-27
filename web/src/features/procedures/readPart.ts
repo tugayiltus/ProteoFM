@@ -15,7 +15,7 @@ export function readSection({ id, number, code, title }: Definition['sections'][
 }
 
 /** The question with its number in the form. */
-export function readLabel(field: Field, read: ReadPart): ReadText {
+export function readLabel(field: Pick<Field, 'id' | 'itemCode' | 'label'>, read: ReadPart): ReadText {
   const { text, lang } = read(field.id, 'label', field.label);
   return { text: labelOf({ itemCode: field.itemCode, label: text }), lang };
 }

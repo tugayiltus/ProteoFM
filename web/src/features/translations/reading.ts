@@ -31,6 +31,7 @@ export function useReadings(kind: TranslationItem['kind'], sources: readonly Sou
     queryFn: ({ signal }) => unwrap(api.POST('/api/v1/orgs/{orgId}/translations/read', {
       params: { path: { orgId } }, body: { items: sources.map(({ id }) => ({ kind, id })), language }, signal,
     })),
+    enabled: sources.length > 0,
     refetchInterval: ({ state }) => (state.data?.some(isBeingMade) ? ASK_AGAIN : false),
   });
   const retry = useMutation({

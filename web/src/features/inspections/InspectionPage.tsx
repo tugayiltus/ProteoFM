@@ -21,7 +21,10 @@ import { assetEntry, placeName } from '../assets/assets';
 import { roundAddress as cleaningRoundAddress } from '../cleaning/rounds';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { InspectionFindings } from '../findings/InspectionFindings';
-import { allFields, labelOf } from '../procedures/definition';
+import { allFields } from '../procedures/definition';
+import { readLabel } from '../procedures/readPart';
+import { InstructionNotices } from '../translations/InstructionNotices';
+import { useInstruction } from '../translations/useInstruction';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { CancelInspectionDialog } from './CancelInspectionDialog';
 import { InspectionForm } from './InspectionForm';
@@ -91,18 +94,12 @@ function Start({ inspection: { id, version } }: { inspection: InspectionDetails 
   );
 }
 
-/** The questions of an inspection: to fill in for its technician, to read for everybody else. */
-function Contents({ inspection, form }: { inspection: InspectionDetails; form: QuestionForm }) {
+/** An inspection before its start, after it was handed in or for somebody who does not fill it in. */
+function ReadOnly({ inspection, form, answers }: { inspection: InspectionDetails; form: QuestionForm; answers: ReturnType<typeof useAnswerQueue> }) {
   const { t } = useTranslation();
-  const answers = useAnswerQueue(inspection.id);
+  const instruction = useInstruction(form);
+  const { read } = instruction;
   const { status, work } = inspection.item;
-  // The button that handed the inspection in, or that began it, is gone afterwards.
-  useFocusAfter(inspection.canAnswer);
-  useFocusAfter(inspection.canStart);
-  if (inspection.canAnswer) {
-    return <InspectionForm inspection={inspection} form={form} answers={answers} />;
-  }
-
   const lost = allFields(form.definition).filter(({ id }) => answers.drafts[id]);
   return (
     <VStack gap={6}>
@@ -110,7 +107,7 @@ function Contents({ inspection, form }: { inspection: InspectionDetails; form: Q
         <Banner
           status="warning"
           container="card"
-          title={t('inspections.closedUnsaved', { questions: lost.map(labelOf).join(', ') })}
+          title={t('inspections.closedUnsaved', { questions: lost.map((field) => readLabel(field, read).text).join(', ') })}
           endContent={<Button label={t('inspections.save.giveUp')} onClick={() => lost.forEach(({ id }) => { answers.queue.drop(id); })} />}
         />
       )}
@@ -118,10 +115,22 @@ function Contents({ inspection, form }: { inspection: InspectionDetails; form: Q
       {status === 'Open' && !inspection.canStart && (
         <Text color="secondary">{t(work ? 'inspections.onlyInProgress' : 'inspections.onlyAssignee')}</Text>
       )}
-      {status === 'HandedIn' && <Result inspection={inspection} form={form} />}
-      <InspectionReading inspection={inspection} form={form} />
+      <InstructionNotices instruction={instruction} />
+      {status === 'HandedIn' && <Result inspection={inspection} form={form} read={read} />}
+      <InspectionReading inspection={inspection} form={form} read={read} />
     </VStack>
   );
+}
+
+/** The questions of an inspection: to fill in for its technician, to read for everybody else. */
+function Contents({ inspection, form }: { inspection: InspectionDetails; form: QuestionForm }) {
+  const answers = useAnswerQueue(inspection.id);
+  // The button that handed the inspection in, or that began it, is gone afterwards.
+  useFocusAfter(inspection.canAnswer);
+  useFocusAfter(inspection.canStart);
+  return inspection.canAnswer
+    ? <InspectionForm inspection={inspection} form={form} answers={answers} />
+    : <ReadOnly inspection={inspection} form={form} answers={answers} />;
 }
 
 function Inspection({ id }: { id: string }) {

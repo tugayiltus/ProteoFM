@@ -2,10 +2,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { FakeApi, problem, type Handler } from '../../../test/fakeApi';
-import { answered, FORM_VERSION, INSPECTIONS, inspectionServer, LEAKING, OPEN } from '../../../test/inspections';
+import { answered, evidence, FAILED, FORM_VERSION, INSPECTIONS, inspectionServer, LEAKING, OPEN, PICTURES } from '../../../test/inspections';
 import { openApp } from '../../../test/openApp';
 import { account } from '../../../test/people';
 import { CAUSE, CHECKS, FORM, LEAKS } from '../../../test/procedures';
+import { INSPECTION_RESULT, onResults } from '../../../test/results';
 import { FAILED_STEP, READ } from '../../../test/translations';
 import type { TranslationItem } from '../translations/translations';
 
@@ -108,4 +109,60 @@ test.each([
   expect(await leaks.findByText('Saved')).toBeInTheDocument();
   expect(screen.queryByText(/^This procedure counts as a safety instruction/)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Show the original' })).toBeNull();
+});
+
+/** The inspection after its hand-in: a critical item failed, a choice and a text are answered, and a photo has a note. */
+const HANDED_IN = {
+  item: FAILED, definition: DEFINITION, pieces: [evidence(0, { fieldId: LEAKS, note: 'Below the seal.' })],
+  answers: [
+    answered(LEAKING), answered({ type: 'text', fieldId: CAUSE, value: 'At the seal' }), answered({ type: 'choice', fieldId: STATE, optionIds: ['bad'] }),
+  ],
+  more: { result: { score: 50, points: 10, highestPoints: 20, failedFieldIds: [LEAKS], criticalFieldIds: [LEAKS], isNonconforming: true } },
+};
+const reader = { 'GET /me': account({ permissions: [{ permission: 'ViewWorkOrders' as const, facilityIds: null }] }) };
+
+test('after the hand-in the questions and the list of what failed are translated, and what a person recorded is not', async () => {
+  const api = new FakeApi({ ...reader, ...inspectionServer(HANDED_IN).routes, [READ]: () => APPROVED });
+  const { user } = await openApp(`/inspections/${FAILED.id}`, api);
+  const leaks = within(await screen.findByRole('group', { name: `1.1 ${LEAK_DE.label}` }));
+  expect(leaks.getByText(`1.1 ${LEAK_DE.label}`)).toHaveAttribute('lang', 'de');
+  expect(leaks.getByText('Below the seal.')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: '3 Prüfungen' })).toBeInTheDocument();
+  for (const name of ['Critical failures', 'Failed items']) {
+    expect(within(screen.getByRole('list', { name })).getByText(`1.1 ${LEAK_DE.label}`)).toHaveAttribute('lang', 'de');
+  }
+
+  expect(within(screen.getByRole('group', { name: /Wo leckt sie/ })).getByText('At the seal')).not.toHaveAttribute('lang');
+  // The answer is stored as the key of the choice, so its words follow the reader.
+  expect(within(screen.getByRole('group', { name: CHOICE_DE.label })).getByText('Schlecht')).toHaveAttribute('lang', 'de');
+
+  await user.click(screen.getByRole('button', { name: 'Show the original' }));
+  expect(within(screen.getByRole('group', { name: CHOICE.label })).getByText('Bad')).toHaveAttribute('lang', 'en');
+  expect(within(screen.getByRole('list', { name: 'Failed items' })).getByText(`1.1 ${LEAK.label}`)).toHaveAttribute('lang', 'en');
+});
+
+test('before the start the questions are read in the approved translation', async () => {
+  const server = inspectionServer({ item: { ...OPEN, startedAt: null }, definition: DEFINITION, more: { canStart: true, canAnswer: false } });
+  await openApp(`/inspections/${OPEN.id}`, new FakeApi({ ...reader, ...server.routes, [READ]: () => APPROVED }));
+  expect(await screen.findByRole('group', { name: `1.1 ${LEAK_DE.label}` })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Start the inspection' })).toBeInTheDocument();
+});
+
+test('the result names the open questions by the approved translation, and the reason of a person stays', async () => {
+  const photos = part(PICTURES, { label: 'Photos of the pump' }, { label: 'Fotos der Pumpe' });
+  const api = onResults(new FakeApi(reader)).on({ [READ]: () => [...APPROVED, photos] });
+  await openApp(`/inspections/${FAILED.id}/result`, api);
+  const open = within(await screen.findByRole('list', { name: 'Questions without an answer' }));
+  expect(await open.findByText('Fotos der Pumpe')).toHaveAttribute('lang', 'de');
+  expect(open.getByText('Where were you?')).toBeInTheDocument();
+  const [skipped] = INSPECTION_RESULT.summary.notApplicable;
+  expect(within(screen.getByRole('list', { name: 'Questions that do not apply' })).getByText(skipped?.reason ?? '')).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'Fotos der Pumpe' })).toBeInTheDocument();
+});
+
+test('the result says why a text is still the original', async () => {
+  const waiting = part(LEAKS, LEAK, null, { state: 'Waiting', code: 'translation.not_approved' });
+  await openApp(`/inspections/${FAILED.id}/result`, onResults(new FakeApi(reader)).on({ [READ]: () => [waiting] }));
+  expect(await screen.findByText(/^This procedure counts as a safety instruction/)).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: `1.1 ${LEAK.label}` })).toBeInTheDocument();
 });

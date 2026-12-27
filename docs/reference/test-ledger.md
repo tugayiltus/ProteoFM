@@ -639,6 +639,7 @@ are not translated yet.
 | The list of templates shows their names in the language of the reader | `templates.test.tsx` | Written |
 | The questions of a published procedure are shown in translation only after an approval, and the page says so | `translatedProcedure.test.tsx` | Written |
 | Who fills in an inspection reads questions, help texts, choices and follow-up questions in the approved translation, and answers are sent by key | `translatedInspection.test.tsx` | Written, not run yet |
+| Who reads an inspection before its start or after its hand-in, or its result, sees the approved translation, and what a person recorded stays original | `translatedInspection.test.tsx` | Written, not run yet |
 | The form of an inspection never waits for a translation, and one that arrives keeps what is typed | `translatedInspection.test.tsx` | Written, not run yet |
 | The phone preview shows a published version in its approved translation, and a draft as it is written | `procedurePreview.test.tsx` | Written, not run yet |
 | Open: procedures in an inspection that is only read, translations of messages (S5) and of work permits (G7) | None yet | Planned |
