@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
@@ -9,7 +10,7 @@ import { account, NORTH } from '../../../test/people';
 import {
   APPROVING, BUYING, DRAFT, DRAFT_DETAILS, FIRST_VERSION, onPurchases, ORDER, ORDERS, PACK_OFFER, SENT_DETAILS, WORK_REQUEST,
 } from '../../../test/purchasing';
-import { listOf, rowOf } from '../../../test/queries';
+import { listOf, rowOf, typeOverAndLeave } from '../../../test/queries';
 import { PUMP_CARE } from '../../../test/vendors';
 import type { OrderDetails } from './purchasing';
 
@@ -106,8 +107,13 @@ test('an own price needs its numbers, and a text that is no number sends nothing
   const source = await screen.findByRole('combobox', { name: /^Price from/ });
   await app.user.click(source);
   await app.user.click(await listOf(source).findByRole('option', { name: 'A price that I enter', hidden: true }));
-  await app.user.type(line(1).getByLabelText(/^Price of a pack/), 'nine');
-  await app.user.tab();
+  await press(app, 'Save draft');
+  const price = line(1).getByRole<HTMLInputElement>('spinbutton', { name: /^Price of a pack/ });
+  await waitFor(() => expect(price).toBeInvalid());
+  await typeOverAndLeave(app.user, line(1).getByRole('spinbutton', { name: /^Units in a pack/ }), '10');
+  await typeOverAndLeave(app.user, line(1).getByRole('spinbutton', { name: /^Tax rate/ }), '20');
+  await typeOverAndLeave(app.user, price, '9');
+  await typeOverAndLeave(app.user, price, 'nine');
   await press(app, 'Save draft');
   expect(await line(1).findByText('Enter a number.')).toBeVisible();
   expect(server.sent(`PUT ${ORDER}`)).toEqual([]);
@@ -133,7 +139,7 @@ test('the refusal of the own order stays on the page', async () => {
   const server = purchases({ [`GET ${ORDER}`]: () => DECIDABLE, [`POST ${ORDER}/approve`]: () => problem(403, 'purchase.own_order') }, APPROVING);
   const app = await openApp(ORDER_PAGE, server);
   await press(app, 'Approve');
-  expect(await screen.findByRole('alert')).toBeVisible();
+  await expectAlert('Somebody else has to decide about your own order.');
   expect(screen.getByText('Waits for approval')).toBeVisible();
 });
 

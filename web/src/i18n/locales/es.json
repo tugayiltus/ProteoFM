@@ -143,7 +143,9 @@
     "part_property_double": "Esta característica ya está en la lista.",
     "import_vendor_missing": "No hay ningún proveedor activo con este código en el sitio.",
     "import_part_missing": "No hay ninguna pieza activa con este número.",
-    "import_wrong_number": "Escriba el número con cifras y un punto, por ejemplo 12.50."
+    "import_wrong_number": "Escriba el número con cifras y un punto, por ejemplo 12.50.",
+    "purchase_more_than_ordered": "Es más de lo que el pedido todavía espera.",
+    "purchase_more_than_received": "Es más de lo que queda de esta recepción."
   },
   "nav": {
     "main": "Navegación principal",

@@ -1038,9 +1038,9 @@ public sealed class UpgradeTests(DatabaseFixture database)
             """;
         const string AddImport =
             """
-            INSERT INTO org.import_batches (tenant_id, id, created_by_membership_id, kind, file_hash, mapping_hash,
+            INSERT INTO org.import_batches (tenant_id, id, facility_id, created_by_membership_id, kind, file_hash, mapping_hash,
                 source_hash, status, row_count, valid_count, invalid_count, skipped_count, error_count, created_at, version)
-            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Offers', sha256('F'), sha256('M'), sha256('S'),
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Offers', sha256('F'), sha256('M'), sha256('S'),
                 'Ready', 1, 1, 0, 0, 0, now(), 1)
             """;
         (string Table, string Add, string Reason)[] cases =
