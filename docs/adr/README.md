@@ -64,3 +64,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0064](0064-one-count-for-the-operation-board-and-requests-that-change-nothing.md) | One count for the operation board, and requests for support that change nothing | accepted | 2026-12-27 |
 | [0066](0066-physical-security-with-a-permission-of-its-own.md) | Physical security with a permission of its own | accepted | 2026-12-27 |
 | [0069](0069-dangerous-work-begins-only-under-a-started-permit.md) | Dangerous work begins only under a started permit | accepted | 2026-12-27 |
+| [0071](0071-environment-limits-belong-to-the-organization.md) | The limits of the environment belong to the organization, and a missing value is never within | accepted | 2026-12-27 |

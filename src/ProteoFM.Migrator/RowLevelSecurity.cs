@@ -2298,4 +2298,81 @@ internal static class RowLevelSecurity
         END $$;
         REVOKE UPDATE (hold_reason, hold_note) ON org.work_orders FROM proteofm_worker;
         """;
+
+    /// <summary>
+    /// What was measured, approved or found is only added to. The limits change once, from a draft to a decision, and a period
+    /// gets its result once. The worker finds the obligations that are due before it knows their organization. Then it opens
+    /// the cases inside that organization, also with the work that the rule for findings asks for.
+    /// </summary>
+    public const string EnvironmentDuties =
+        """
+        ALTER TABLE org.environment_obligations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.environment_obligations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.environment_obligations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.environment_obligations FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_look_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (name, source, responsible_id, team_id, ends_on, next_look_at, version)
+            ON org.environment_obligations TO proteofm_api;
+        GRANT SELECT, UPDATE (next_look_at) ON org.environment_obligations TO proteofm_worker;
+
+        ALTER TABLE org.environment_thresholds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.environment_thresholds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.environment_thresholds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_drafts ON org.environment_thresholds AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Draft');
+        CREATE POLICY only_drafts_change ON org.environment_thresholds AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (state = 'Draft') WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (state, decided_by, decided_at, refusal_reason) ON org.environment_thresholds
+            TO proteofm_api;
+
+        ALTER TABLE org.environment_periods ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.environment_periods FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.environment_periods USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_without_a_result ON org.environment_periods AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (recorded_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (value, threshold_id, outcome, recorded_at, recorded_by) ON org.environment_periods
+            TO proteofm_api;
+        GRANT SELECT, INSERT ON org.environment_periods TO proteofm_worker;
+
+        ALTER TABLE org.environment_breaches ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.environment_breaches FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.environment_breaches USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.environment_breaches TO proteofm_api, proteofm_worker;
+
+        ALTER TABLE org.environment_documents ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.environment_documents FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.environment_documents USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_without_a_file ON org.environment_documents AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (file_id IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (file_id) ON org.environment_documents TO proteofm_api;
+        GRANT SELECT, UPDATE (file_id, reminded_at) ON org.environment_documents TO proteofm_worker;
+
+        GRANT INSERT, UPDATE (corrective_work_order_id, origin_work_order_id) ON org.findings TO proteofm_worker;
+        GRANT SELECT ON org.finding_rules TO proteofm_worker;
+        GRANT SELECT (is_active, created_at) ON org.work_types TO proteofm_worker;
+        GRANT SELECT (id) ON org.inspections TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The version before knows no obligations, and would lose what was measured. So the way back stops while there is one.
+    /// </summary>
+    public const string EnvironmentDutiesDown =
+        """
+        ALTER TABLE org.environment_obligations NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.environment_obligations) THEN
+                RAISE EXCEPTION 'There are environment obligations. The version before cannot keep them.';
+            END IF;
+        END $$;
+        REVOKE INSERT, UPDATE (corrective_work_order_id, origin_work_order_id) ON org.findings FROM proteofm_worker;
+        REVOKE SELECT ON org.finding_rules FROM proteofm_worker;
+        REVOKE SELECT (is_active, created_at) ON org.work_types FROM proteofm_worker;
+        REVOKE SELECT (id) ON org.inspections FROM proteofm_worker;
+        """;
 }

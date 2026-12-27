@@ -16,8 +16,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.assignment_policies", "org.certificates", "org.cleaning_rounds", "org.control_plans", "org.file_deletions",
-        "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
+        "org.assignment_policies", "org.certificates", "org.cleaning_rounds", "org.control_plans",
+        "org.environment_obligations", "org.file_deletions", "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
         "org.patrol_rounds", "org.place_checks", "org.request_approval_steps", "org.security_incidents",
         "org.security_visitors", "org.sla_periods", "org.work_order_recurrences", "org.work_orders",
         "org.work_permits", "platform.outbox",
@@ -70,6 +70,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.downtime_corrections.corrected_by", // History. It outlives the person.
         "org.downtimes.ended_by", // History. It outlives the person.
         "org.downtimes.recorded_by", // History. It outlives the person.
+        "org.environment_documents.created_by", // History.
+        "org.environment_obligations.created_by", // History. The cases that the worker opens name this person.
+        "org.environment_obligations.field_id", // Stands inside the versions of the form. Each record compares it again.
+        "org.environment_periods.recorded_by", // History.
+        "org.environment_thresholds.decided_by", // History. Never the person who wrote the limits.
+        "org.environment_thresholds.written_by", // History.
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.field_proofs.condition_id", // Stands inside the version of the rules. It is only compared.
         "org.field_proofs.recorded_by", // History.
@@ -263,6 +269,16 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             WITH CHECK (stored_at IS NULL);
         CREATE POLICY worker_due ON org.control_plans FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        CREATE POLICY only_without_a_file ON org.environment_documents AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (file_id IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.environment_obligations FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_look_at IS NOT NULL);
+        CREATE POLICY only_without_a_result ON org.environment_periods AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (recorded_at IS NULL) WITH CHECK (true);
+        CREATE POLICY new_ones_are_drafts ON org.environment_thresholds AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Draft');
+        CREATE POLICY only_drafts_change ON org.environment_thresholds AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (state = 'Draft') WITH CHECK (true);
         CREATE POLICY only_samples_go ON org.escalations AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = escalations.tenant_id
                 AND w.id = escalations.work_order_id AND w.sample_set_id IS NOT NULL));

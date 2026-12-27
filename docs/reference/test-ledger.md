@@ -710,7 +710,7 @@ The tests are written and have not run yet.
 | WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Written |
 | G6 (F2) | Physical security | G6-T | Tests are written and not run yet, see the rows of G6 |
 | G7 (F2) | Work permits | G7-T | Tests are written and not run yet, see the rows of G7 |
-| G8 (F2) | Environmental duties | G8-T | Planned |
+| G8 (F2) | Environmental duties | G8-T: `EnvironmentPeriodTests`, `EnvironmentThresholdTests`, `EnvironmentBreachTests`, `EnvironmentEvidenceTests` | Server part written, not run yet. Pages planned |
 | G9 (F2) | Continuous location during a shift | G9-T | Planned |
 | S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Planned |
 | S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Planned |

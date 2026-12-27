@@ -144,6 +144,36 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             FROM org.last_controls WHERE facility_id = $2 LIMIT 1
             """,
             "fk_last_controls_last_controls_tenant_id_facility_id_previous_"),
+        ["team of an environment obligation"] = new(
+            "org.teams",
+            """
+            INSERT INTO org.environment_obligations (tenant_id, id, facility_id, medium, name, source, team_id, procedure_id,
+                field_id, unit, period_unit, period_every, starts_on, grace_days, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), $2, 'Air', 'N', 'N', $3, form.id, gen_random_uuid(), 'N', 'Month', 1, '2099-01-01',
+                0, gen_random_uuid(), now(), 1
+            FROM (SELECT id FROM org.procedures WHERE tenant_id = $1 LIMIT 1) form
+            """,
+            "fk_environment_obligations_teams_tenant_id_facility_id_team_id"),
+        ["case of an environment breach"] = new(
+            "org.findings",
+            """
+            WITH obligation AS (
+                INSERT INTO org.environment_obligations (tenant_id, id, facility_id, medium, name, source, responsible_id, procedure_id,
+                    field_id, unit, period_unit, period_every, starts_on, grace_days, created_by, created_at, version)
+                SELECT $1, gen_random_uuid(), $2, 'Air', 'N', 'N', member.id, form.id, gen_random_uuid(), 'N', 'Month', 1, '2099-01-01',
+                    0, gen_random_uuid(), now(), 1
+                FROM (SELECT id FROM org.procedures WHERE tenant_id = $1 LIMIT 1) form,
+                    (SELECT id FROM identity.memberships WHERE tenant_id = $1 LIMIT 1) member
+                RETURNING id),
+            period AS (
+                INSERT INTO org.environment_periods (tenant_id, id, facility_id, obligation_id, first_day, last_day, due_at)
+                SELECT $1, gen_random_uuid(), $2, id, '2099-01-01', '2099-01-31', '2099-02-01Z' FROM obligation
+                RETURNING id, obligation_id)
+            INSERT INTO org.environment_breaches (tenant_id, id, facility_id, obligation_id, period_id, kind, finding_id,
+                created_at)
+            SELECT $1, gen_random_uuid(), $2, obligation_id, id, 'Late', $3, now() FROM period
+            """,
+            "fk_environment_breaches_findings_tenant_id_facility_id_finding"),
         ["last control of an inspection"] = new(
             "org.last_controls",
             """
