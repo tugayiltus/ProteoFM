@@ -139,6 +139,52 @@ public sealed class MaintenanceOverlapTests(DatabaseFixture database) : Maintena
         }
     }
 
+    /// <summary>Work can have another type than its plan. The conflict stays, but its plan has no name for this planner.</summary>
+    [Fact]
+    public async Task HiddenWorkStillNeedsItsTimeWithoutTheNameOfItsPlan()
+    {
+        var limited = await SignInAsync("limited", Role.Planner);
+        await LimitToAsync(limited.Member, "corrective");
+        var (first, work) = await PlanWithEarlyWorkAsync();
+        await StepAsync(first, "suspend", "The pump is lent out.");
+        var second = await DraftAsync(Daily());
+        var client = new OrganizationClient(await Api.SignInAsync(Organization, limited.Email), Organization);
+        var address = $"maintenance-plans/{second}/conflicts";
+        var known = Assert.Single((await client.ReadAsync(address)).EnumerateArray());
+        Assert.Equal(first, known.GetProperty("planId").GetGuid());
+
+        await GiveTypeAsync(work, "calibration");
+
+        var hidden = Assert.Single((await client.ReadAsync(address)).EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, hidden.GetProperty("planId").ValueKind);
+        Assert.Equal(JsonValueKind.Null, hidden.GetProperty("title").ValueKind);
+        var version = (await client.ReadAsync($"maintenance-plans/{second}")).GetProperty("version").GetInt32();
+        Assert.Equal(Conflict, (await client.PostAsync($"maintenance-plans/{second}/publish", new { version })).Refusal);
+        Assert.Equal(
+            first, Assert.Single((await Planner.ReadAsync(address)).EnumerateArray()).GetProperty("planId").GetGuid());
+    }
+
+    /// <summary>The type of the work decides, not the one of its plan.</summary>
+    [Fact]
+    public async Task APlannerMovesAPeriodWhoseWorkTheyMaySee()
+    {
+        var limited = await SignInAsync("limited", Role.Planner);
+        await LimitToAsync(limited.Member, "calibration");
+        var (plan, work) = await PlanWithEarlyWorkAsync();
+        await GiveTypeAsync(work, "calibration");
+        var client = new OrganizationClient(await Api.SignInAsync(Organization, limited.Email), Organization);
+        var period = Today.AddDays(1);
+        var version = (await client.ReadAsync($"maintenance-plans/{plan}")).GetProperty("version").GetInt32();
+
+        var moved = await client.PostAsync(
+            $"maintenance-plans/{plan}/occurrences/{Text(period)}/reschedule",
+            new { version, dueOn = Text(period), localMinute = Noon, reason = "The hall is closed." });
+
+        Assert.Equal(HttpStatusCode.OK, moved.Status);
+        Assert.Equal(
+            At(period, Noon), (await Planner.ReadAsync($"work-orders/{work}")).GetProperty("dueAt").GetDateTimeOffset());
+    }
+
     /// <summary>Both requests wait at the same point, so none can finish before the other one began.</summary>
     [Fact]
     public async Task TwoPeoplePublishOneOfTwoConflictingPlansAtTheSameMoment()

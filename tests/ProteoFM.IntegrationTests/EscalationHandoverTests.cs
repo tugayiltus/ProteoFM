@@ -80,6 +80,46 @@ public sealed class EscalationHandoverTests(DatabaseFixture database) : SlaTestB
         Assert.Equal((null, Member), await HolderAsync(id));
     }
 
+    /// <summary>Neither a person nor a team outside the teams of a sensitive category gets its work, but a team of it does.</summary>
+    [Fact]
+    public async Task SensitiveWorkGoesOnlyToATeamOfItsCategory()
+    {
+        await PublishAsync();
+        var (inside, outside) = (await CreateTeamAsync("Inside"), await CreateTeamAsync("Outside"));
+        var category = await SensitiveCategoryAsync(inside);
+        await PromiseAsync(new { assigneeId = await SecondAsync() }, new { teamId = outside }, new { teamId = inside });
+        var id = await CreateAsync(Member);
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = $2 WHERE id = $1", id, category);
+        var start = Now;
+
+        await AtAsync(start.AddMinutes(121));
+        Assert.Equal((null, Member), await HolderAsync(id));
+        await AtAsync(start.AddMinutes(241));
+        Assert.Equal(2L, await LevelsAsync(id));
+        Assert.Equal((null, Member), await HolderAsync(id));
+        await AtAsync(start.AddMinutes(361));
+
+        Assert.Equal((inside, null), await HolderAsync(id));
+    }
+
+    [Fact]
+    public async Task WhoeverHasTheWorkAlreadyDoesNotGetItAgain()
+    {
+        await PublishAsync();
+        await PromiseAsync(new { assigneeId = Member });
+        var id = await CreateAsync(Member);
+        await MoveAsync(Technician, id, "start", version => new { version });
+        var before = await VersionAsync(id);
+
+        await AtAsync(Now.AddMinutes(121));
+
+        Assert.Equal(1L, await LevelsAsync(id));
+        Assert.Equal("InProgress", (await ReadAsync(id)).GetProperty("status").GetString());
+        Assert.Equal(before, await VersionAsync(id));
+        Assert.Equal(1L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.time_entries WHERE work_order_id = $1 AND ended_at IS NULL", id));
+    }
+
     [Fact]
     public async Task WorkThatWasHandedInStaysWhereItIs()
     {
@@ -114,9 +154,27 @@ public sealed class EscalationHandoverTests(DatabaseFixture database) : SlaTestB
     private async Task PromiseAsync(params object?[] targets) =>
         Assert.Equal(HttpStatusCode.Created, (await Admin.PostAsync(Rules, RuleSet(targets))).Status);
 
-    private async Task<Guid> CreateTeamAsync()
+    private async Task<Guid> SensitiveCategoryAsync(Guid team)
     {
-        var team = await Admin.PostAsync("teams", new { facilityId = Organization.FacilityId, name = "Night" });
+        var category = await Admin.PostAsync("request-categories", new { name = "Private", priority = "High" });
+        Assert.Equal(HttpStatusCode.Created, category.Status);
+        var closed = await Admin.PutAsync($"request-categories/{category.Id}/placement", new
+        {
+            version = 1,
+            parentId = (Guid?)null,
+            position = 0,
+            description = (string?)null,
+            icon = (string?)null,
+            isSensitive = true,
+            teamIds = new[] { team },
+        });
+        Assert.True(closed.Status == HttpStatusCode.OK, $"placement: {closed.Status} {closed.Body}");
+        return category.Id;
+    }
+
+    private async Task<Guid> CreateTeamAsync(string name = "Night")
+    {
+        var team = await Admin.PostAsync("teams", new { facilityId = Organization.FacilityId, name });
         Assert.Equal(HttpStatusCode.Created, team.Status);
         return team.Id;
     }
