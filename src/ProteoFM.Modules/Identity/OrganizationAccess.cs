@@ -39,11 +39,29 @@ public sealed class OrganizationAccess(ProteoDbContext context, ITenantSession s
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(work);
+
+        // The vendor of a membership never changes, so the session of this request knows it (ADR-0063).
+        if (active.VendorId is not null)
+        {
+            throw Forbidden();
+        }
+
         return session.ExecuteAsync(
             new TenantScope(active.TenantId, active.UserId),
             async token => await work(await context.ReadGrantsAsync(active.UserId, token), token),
             cancellationToken);
     }
+
+    /// <summary>
+    /// For the vendor portal only. The database knows the vendor during the work, so it hides the records of others too.
+    /// </summary>
+    internal Task<T> ExecuteForVendorAsync<T>(
+        ActiveSession active, Func<Guid, CancellationToken, Task<T>> work, CancellationToken cancellationToken) =>
+        active.VendorId is { } vendorId
+            ? session.ExecuteAsync(
+                new TenantScope(active.TenantId, active.UserId, vendorId), token => work(vendorId, token),
+                cancellationToken)
+            : throw Forbidden();
 
     /// <summary>
     /// Makes changes that span several records of one organization wait for each other. Has to run inside the work of
@@ -75,10 +93,15 @@ internal static class GrantQueries
     public static async Task<List<Grant>> HoldGrantsAsync(
         this ProteoDbContext context, ActiveSession active, CancellationToken cancellationToken)
     {
-        await context.Database.ExecuteSqlAsync(
-            $"SELECT 1 FROM platform.tenants WHERE id = {active.TenantId} FOR SHARE", cancellationToken);
+        await context.ShareTenantAsync(active.TenantId, cancellationToken);
         return await context.ReadGrantsAsync(active.UserId, cancellationToken);
     }
+
+    /// <summary>Holds the organization together with other writers. Whoever holds it alone waits for all of them.</summary>
+    public static Task ShareTenantAsync(
+        this ProteoDbContext context, Guid tenantId, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM platform.tenants WHERE id = {tenantId} FOR SHARE", cancellationToken);
 
     /// <summary>Reads the grants of the active membership in the current organization.</summary>
     public static Task<List<Grant>> ReadGrantsAsync(

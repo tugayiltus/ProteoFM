@@ -27,6 +27,7 @@ using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
+using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Data;
@@ -447,6 +448,8 @@ internal sealed class MembershipConfiguration : IEntityTypeConfiguration<Members
         builder.HasIndex(row => row.UserId);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Vendor>().WithMany().HasForeignKey(row => new { row.TenantId, row.VendorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -509,6 +512,8 @@ internal sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitat
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.InvitedByMembershipId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Vendor>().WithMany().HasForeignKey(row => new { row.TenantId, row.VendorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -1287,13 +1292,14 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
         builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
             "ck_notifications_subject",
             "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id, "
-            + "proposal_id) = 1 "
+            + "proposal_id, vendor_id) = 1 "
             + "AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
             + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) "
             + "AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) "
             + "AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) "
             + "AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL) "
-            + "AND (kind = 'StockLow') = (proposal_id IS NOT NULL)"));
+            + "AND (kind = 'StockLow') = (proposal_id IS NOT NULL) "
+            + "AND (kind IN ('VendorDocumentEnding', 'VendorContractEnding')) = (vendor_id IS NOT NULL)"));
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.EventKey).HasMaxLength(Lengths.Key);
         builder.HasIndex(row => new { row.TenantId, row.EventKey, row.UserId }).IsUnique();
@@ -1316,6 +1322,8 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
         builder.HasOne<StockProposal>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProposalId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Vendor>().WithMany().HasForeignKey(row => new { row.TenantId, row.VendorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

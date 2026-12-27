@@ -7,8 +7,10 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.Identity;
 
 /// <param name="Language">The language of the person for this one request.</param>
+/// <param name="VendorId">The vendor of a person from outside, who reaches only the vendor portal.</param>
 public sealed record ActiveSession(
-    Guid Id, Guid TenantId, Guid UserId, Guid? ProviderId, DateTimeOffset ExpiresAt, string Language)
+    Guid Id, Guid TenantId, Guid UserId, Guid? ProviderId, DateTimeOffset ExpiresAt, string Language,
+    Guid? VendorId = null)
 {
     /// <summary>The language that is open in the app, or that of the session when the call names none.</summary>
     internal string LanguageFor(string? open) =>
@@ -108,14 +110,15 @@ public sealed class SessionService(
 
         return await session.ExecuteAsync(new TenantScope(stored.TenantId, stored.UserId), async token =>
         {
-            var languages = await context.Memberships.Where(row => row.UserId == stored.UserId && row.IsActive)
+            var member = await context.Memberships.Where(row => row.UserId == stored.UserId && row.IsActive)
                 .Select(row => new
                 {
+                    row.VendorId,
                     Saved = context.Users.Where(user => user.Id == row.UserId).Select(user => user.Locale).Single(),
                     Organization = context.Tenants.Where(tenant => tenant.Id == row.TenantId)
                         .Select(tenant => tenant.DefaultLocale).Single(),
                 }).SingleOrDefaultAsync(token);
-            if (languages is null)
+            if (member is null)
             {
                 return null;
             }
@@ -128,7 +131,7 @@ public sealed class SessionService(
 
             return new ActiveSession(
                 stored.Id, stored.TenantId, stored.UserId, stored.ProviderId, stored.ExpiresAt,
-                Languages.Choose(languages.Saved, browserLanguage, languages.Organization));
+                Languages.Choose(member.Saved, browserLanguage, member.Organization), member.VendorId);
         }, cancellationToken);
     }
 

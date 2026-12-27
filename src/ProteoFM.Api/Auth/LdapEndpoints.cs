@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using ProteoFM.Api.Vendors;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
 
@@ -25,7 +26,7 @@ internal static class LdapEndpoints
     {
         routes.MapPost("/auth/ldap/{providerId:guid}/sign-in", SignInAsync).WithName("SignInLdap").AllowAnonymous()
             .RequireRateLimiting(SignInRateLimit.PolicyName);
-        routes.MapPost("/profile/identities/{providerId:guid}/ldap", LinkAsync).WithName("LinkLdapIdentity")
+        routes.MapPost("/profile/identities/{providerId:guid}/ldap", LinkAsync).WithName("LinkLdapIdentity").OpenForVendors()
             .RequireRateLimiting(SignInRateLimit.PolicyName);
     }
 

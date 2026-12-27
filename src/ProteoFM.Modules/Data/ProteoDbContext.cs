@@ -27,6 +27,7 @@ using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
+using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
 using ProteoFM.Modules.Workforce;
 using ProteoFM.Modules.WorkOrders.Guests;
@@ -239,6 +240,32 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<StockReservation> StockReservations => Set<StockReservation>();
 
     public DbSet<StockProposal> StockProposals => Set<StockProposal>();
+
+    public DbSet<Vendor> Vendors => Set<Vendor>();
+
+    public DbSet<VendorSite> VendorSites => Set<VendorSite>();
+
+    public DbSet<VendorCategory> VendorCategories => Set<VendorCategory>();
+
+    public DbSet<VendorPart> VendorParts => Set<VendorPart>();
+
+    public DbSet<VendorAsset> VendorAssets => Set<VendorAsset>();
+
+    public DbSet<VendorDocument> VendorDocuments => Set<VendorDocument>();
+
+    public DbSet<VendorContract> VendorContracts => Set<VendorContract>();
+
+    public DbSet<VendorJob> VendorJobs => Set<VendorJob>();
+
+    public DbSet<VendorUpdate> VendorUpdates => Set<VendorUpdate>();
+
+    public DbSet<VendorFile> VendorFiles => Set<VendorFile>();
+
+    public DbSet<VendorRating> VendorRatings => Set<VendorRating>();
+
+    public DbSet<VendorAccess> VendorAccesses => Set<VendorAccess>();
+
+    public DbSet<VendorAccessJob> VendorAccessJobs => Set<VendorAccessJob>();
 
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
@@ -479,5 +506,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<PartNeed>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StockReservation>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StockProposal>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Vendor>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorSite>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorCategory>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorPart>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorAsset>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorDocument>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorContract>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorJob>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorUpdate>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorFile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorRating>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorAccess>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VendorAccessJob>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

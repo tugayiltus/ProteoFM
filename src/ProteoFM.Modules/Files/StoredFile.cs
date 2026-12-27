@@ -28,6 +28,9 @@ public enum FilePurpose
 
     /// <summary>A photo that tells a part apart from similar ones.</summary>
     Part,
+
+    /// <summary>The scan of a document of a vendor. The document names it.</summary>
+    Vendor,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>

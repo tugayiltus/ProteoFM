@@ -127,7 +127,8 @@ public sealed class MemberService(
 
     private IQueryable<MemberRow> Apply(MemberFilter filter, AccessScope scope)
     {
-        var rows = context.Memberships.AsNoTracking().Join(
+        // People of a vendor stand with the vendor (ADR-0063).
+        var rows = context.Memberships.AsNoTracking().Where(member => member.VendorId == null).Join(
             context.MemberProfiles, member => member.UserId, profile => profile.UserId,
             (member, profile) => new MemberRow { Member = member, Profile = profile });
         if (scope.FacilityIds is { } facilities)
@@ -184,7 +185,8 @@ public sealed class MemberService(
     private async Task<Membership> FindAsync(
         AccessScope scope, Guid id, int version, CancellationToken cancellationToken)
     {
-        var member = await context.Memberships.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);
+        var member = await context.Memberships.SingleOrDefaultAsync(
+            row => row.Id == id && row.VendorId == null, cancellationToken);
         if (member is null || !(scope.IsWholeOrganization
             || await Visible(scope).AnyAsync(row => row.MembershipId == id, cancellationToken)))
         {

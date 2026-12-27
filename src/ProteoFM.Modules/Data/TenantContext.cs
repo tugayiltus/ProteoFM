@@ -7,7 +7,8 @@ public interface ITenantOwned
 }
 
 /// <summary>The tenant and person a unit of work acts for.</summary>
-public sealed record TenantScope(Guid TenantId, Guid? UserId);
+/// <param name="VendorId">The vendor of a person from outside. The database then opens the rows of that vendor only (ADR-0063).</param>
+public sealed record TenantScope(Guid TenantId, Guid? UserId, Guid? VendorId = null);
 
 /// <summary>Holds the scope of the running unit of work. Empty means no access.</summary>
 public sealed class TenantContext

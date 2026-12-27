@@ -10,6 +10,7 @@ using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Files;
@@ -27,7 +28,8 @@ public sealed record FileContent(Stream Content, string ContentType, string Name
 
 /// <summary>
 /// Keeps the photos and documents of assets and locations, the photos of requests, the evidence of work and of inspections, the
-/// files that explain a procedure, the papers of certificates, the photos of parts and the logo of the organization.
+/// files that explain a procedure, the papers of certificates and vendors, the photos of parts and the logo of the
+/// organization.
 /// </summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
@@ -39,7 +41,7 @@ public sealed class FileService(
     public const int LargestSize = 20 * 1024 * 1024;
     private const int LongestName = 200;
     internal const int MostRequestPhotos = 10;
-    private const int MostWorkFiles = 100;
+    internal const int MostWorkFiles = 100;
     private const string LogoSubject = "organization";
     private static readonly byte[] PdfStart = "%PDF-"u8.ToArray();
 
@@ -427,6 +429,10 @@ public sealed class FileService(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token)
                     ? found
                     : throw NotFound(),
+                { Purpose: FilePurpose.Vendor } => await VendorPaperService.HasFileAsync(
+                    context, AccessRules.ScopeOf(grants, Permission.ViewVendors) ?? throw NotFound(), id, token)
+                    ? found
+                    : throw NotFound(),
                 { Purpose: FilePurpose.Part } =>
                     AccessRules.ScopeOf(grants, Permission.ViewStock) is not null ? found : throw NotFound(),
                 _ => await FindOfAssetAsync(
@@ -489,7 +495,7 @@ public sealed class FileService(
                     "location.file_deleted", LocationReader.Subject, PlaceOf(file), active.UserId, new { fileId = id });
             }
             else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection
-                or FilePurpose.Certificate)
+                or FilePurpose.Certificate or FilePurpose.Vendor)
             {
                 // It belongs to what the planner decides about or to a history that stays, or goes only through the
                 // procedure that has it.
@@ -613,7 +619,7 @@ public sealed class FileService(
             : FileKinds.IsImage(claimed)
                 || (claimed == FileKinds.Pdf
                     && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Location or FilePurpose.Procedure
-                        or FilePurpose.Inspection or FilePurpose.Certificate)
+                        or FilePurpose.Inspection or FilePurpose.Certificate or FilePurpose.Vendor)
                 || (claimed == FileKinds.Video && purpose == FilePurpose.Procedure);
         return fits ? claimed : throw WrongType();
     }
@@ -732,7 +738,7 @@ public sealed class FileService(
     }
 
     /// <summary>The only way to the content for a person. It opens nothing but what the scanner has passed.</summary>
-    private async Task<FileContent> OpenAsync(StoredFile file, bool isThumbnail, CancellationToken cancellationToken)
+    internal async Task<FileContent> OpenAsync(StoredFile file, bool isThumbnail, CancellationToken cancellationToken)
     {
         if (file.ScanState != FileScanState.Clean)
         {
@@ -851,7 +857,12 @@ public sealed class FileService(
         events.PublishRemoval(file);
     }
 
-    private async Task<FileItem> DescribeAsync(StoredFile file, CancellationToken cancellationToken) => new(
+    /// <summary>Takes the scan of a vendor's paper away after a newer one took its place.</summary>
+    internal async Task RemoveVendorFileAsync(Guid id, CancellationToken cancellationToken) =>
+        Remove(await context.Files.SingleAsync(
+            row => row.Id == id && row.Purpose == FilePurpose.Vendor, cancellationToken));
+
+    internal async Task<FileItem> DescribeAsync(StoredFile file, CancellationToken cancellationToken) => new(
         file.Id, file.Name, file.ContentType, file.Size, FileKinds.IsImage(file.ContentType),
         await context.MemberProfiles.Where(profile => profile.UserId == file.CreatedBy)
             .Select(profile => profile.DisplayName).FirstOrDefaultAsync(cancellationToken),

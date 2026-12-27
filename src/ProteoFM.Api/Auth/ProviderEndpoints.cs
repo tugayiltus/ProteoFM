@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Trials;
+using ProteoFM.Api.Vendors;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
 
@@ -25,8 +26,8 @@ internal static class ProviderEndpoints
     {
         routes.MapPost("/auth/providers/discover", DiscoverAsync).WithName("DiscoverAuthProviders").AllowAnonymous()
             .RequireRateLimiting(SignInRateLimit.PolicyName);
-        routes.MapGet("/profile/identities", ListOwnAsync).WithName("ListMyIdentities");
-        routes.MapDelete("/profile/identities/{identityId:guid}", UnlinkOwnAsync).WithName("UnlinkIdentity");
+        routes.MapGet("/profile/identities", ListOwnAsync).WithName("ListMyIdentities").OpenForVendors();
+        routes.MapDelete("/profile/identities/{identityId:guid}", UnlinkOwnAsync).WithName("UnlinkIdentity").OpenForVendors();
 
         var providers = organization.MapGroup("/auth-providers");
         providers.MapGet("", ListAsync).WithName("ListAuthProviders");

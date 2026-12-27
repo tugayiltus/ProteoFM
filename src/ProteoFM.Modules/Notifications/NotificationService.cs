@@ -5,6 +5,7 @@ using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Notifications;
@@ -23,10 +24,11 @@ namespace ProteoFM.Modules.Notifications;
 /// <param name="CertificateId">The same for a certificate.</param>
 /// <param name="CleaningRoundId">The round of cleaning, when the notification is about one that the person may see.</param>
 /// <param name="ProposalId">The proposed order, when the notification is about low stock that the person may see.</param>
+/// <param name="VendorId">The vendor whose document or contract ends, when the person may see it.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
     DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ControlPlanId = null,
-    Guid? CertificateId = null, Guid? CleaningRoundId = null, Guid? ProposalId = null);
+    Guid? CertificateId = null, Guid? CleaningRoundId = null, Guid? ProposalId = null, Guid? VendorId = null);
 
 public sealed record UnreadCount(int Count);
 
@@ -161,6 +163,7 @@ public sealed class NotificationService(
                     (cleaning, place) => new { cleaning.RoundId, place.Name })
                 .ToDictionaryAsync(row => row.RoundId, row => row.Name, cancellationToken);
         var proposals = await DescribeProposalsAsync(rows, grants, cancellationToken);
+        var vendors = await DescribeVendorsAsync(rows, grants, cancellationToken);
         var actorIds = rows.Select(row => row.ActorId).ToList();
         var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
@@ -177,21 +180,36 @@ public sealed class NotificationService(
                 var controlPlanId = row.ControlPlanId is { } plan && controls.ContainsKey(plan) ? row.ControlPlanId : null;
                 var certificateId = row.CertificateId is { } paper && certificates.ContainsKey(paper) ? row.CertificateId : null;
                 var proposalId = row.ProposalId is { } low && proposals.ContainsKey(low) ? row.ProposalId : null;
+                var vendorId = row.VendorId is { } partner && vendors.ContainsKey(partner) ? row.VendorId : null;
                 var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
                     : findingId is { } known ? found[known]
                     : controlPlanId is { } control ? controls[control]
                     : certificateId is { } certificate ? certificates[certificate]
                     : roundId is { } seen ? zones[seen]
-                    : proposalId is { } shown ? proposals[shown] : subject?.Title;
+                    : proposalId is { } shown ? proposals[shown]
+                    : vendorId is { } vendor ? vendors[vendor] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
                 var actor = (subject is not null || findingId is not null || roundId is not null) && !isForRequester && row.ActorId is { } actorId
                     ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
-                    findingId, controlPlanId, certificateId, roundId, proposalId);
+                    findingId, controlPlanId, certificateId, roundId, proposalId, vendorId);
             }),
         ];
+    }
+
+    private async Task<Dictionary<Guid, string>> DescribeVendorsAsync(
+        List<Notification> rows, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+    {
+        if (AccessRules.ScopeOf(grants, Permission.ViewVendors) is not { } scope)
+        {
+            return [];
+        }
+
+        var ids = rows.Select(row => row.VendorId).ToList();
+        return await context.VendorsIn(scope).Where(row => ids.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
     }
 
     /// <summary>The names of the parts, for the proposals of the facilities whose stock the person sees.</summary>

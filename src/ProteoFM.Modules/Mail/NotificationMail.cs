@@ -27,7 +27,7 @@ public sealed class NotificationMail(
             .Select(profile => new { profile.Email, profile.Locale }).SingleOrDefaultAsync(cancellationToken);
         if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind)
             || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.ControlPlanId,
-                row.CertificateId, row.RoundId, row.ProposalId, row.Kind, cancellationToken))
+                row.CertificateId, row.RoundId, row.ProposalId, row.VendorId, row.Kind, cancellationToken))
         {
             return;
         }
@@ -104,13 +104,21 @@ public sealed class NotificationMail(
                 options.Value.CreateNotificationsLink());
         }
 
+        if (row.VendorId is { } vendorId)
+        {
+            return (
+                await context.Vendors.Where(vendor => vendor.Id == vendorId).Select(vendor => vendor.Name)
+                    .SingleAsync(cancellationToken),
+                options.Value.CreateNotificationsLink());
+        }
+
         return (
             await context.Files.Where(file => file.Id == row.FileId).Select(file => file.Name)
                 .SingleOrDefaultAsync(cancellationToken),
             options.Value.CreateNotificationsLink());
     }
 
-    /// <summary>For a file, a finding, a round, a control or low stock, which have no number.</summary>
+    /// <summary>For a file, a finding, a round, a control, low stock or a vendor, which have no number.</summary>
     private async Task SendWithoutNumberAsync(
         OutboxMessage message, string address, string? locale, NotificationKind kind, string name,
         string link, CancellationToken cancellationToken)

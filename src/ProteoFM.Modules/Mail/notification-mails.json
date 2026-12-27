@@ -26,7 +26,10 @@
       "CleaningRoundLate": "A cleaning round is late",
       "CleaningPlaceLeftOut": "A cleaning round ended without all of its places",
       "ApprovalRequested": "A request waits for your decision",
-      "StockLow": "A part runs low and an order is proposed"
+      "StockLow": "A part runs low and an order is proposed",
+      "VendorDocumentEnding": "A document of a vendor ends soon",
+      "VendorContractEnding": "The contract with a vendor ends soon",
+      "VendorReplied": "The vendor replied to a job"
     },
     "body": "Hello,\n\n{line}:\n\n{number} {title}\n\nOpen it here:\n{link}\n\nYou can choose which messages you get in your profile in ProteoFM.\n\n{organization}"
   },
@@ -57,7 +60,10 @@
       "CleaningRoundLate": "Ein Reinigungsrundgang ist verspätet",
       "CleaningPlaceLeftOut": "Ein Reinigungsrundgang endete, ohne dass alle Orte gereinigt wurden",
       "ApprovalRequested": "Eine Anfrage wartet auf Ihre Entscheidung",
-      "StockLow": "Ein Teil wird knapp, eine Bestellung wird vorgeschlagen"
+      "StockLow": "Ein Teil wird knapp, eine Bestellung wird vorgeschlagen",
+      "VendorDocumentEnding": "Ein Dokument eines Dienstleisters läuft bald ab",
+      "VendorContractEnding": "Der Vertrag mit einem Dienstleister endet bald",
+      "VendorReplied": "Der Dienstleister hat auf einen Auftrag geantwortet"
     },
     "body": "Guten Tag,\n\n{line}:\n\n{number} {title}\n\nHier öffnen:\n{link}\n\nWelche Nachrichten Sie erhalten, legen Sie in Ihrem Profil in ProteoFM fest.\n\n{organization}"
   },
@@ -88,7 +94,10 @@
       "CleaningRoundLate": "Une ronde de nettoyage est en retard",
       "CleaningPlaceLeftOut": "Une ronde de nettoyage s'est terminée sans que tous les lieux soient nettoyés",
       "ApprovalRequested": "Une demande attend votre décision",
-      "StockLow": "Une pièce vient à manquer, une commande est proposée"
+      "StockLow": "Une pièce vient à manquer, une commande est proposée",
+      "VendorDocumentEnding": "Un document d’un prestataire arrive bientôt à expiration",
+      "VendorContractEnding": "Le contrat avec un prestataire se termine bientôt",
+      "VendorReplied": "Le prestataire a répondu à une mission"
     },
     "body": "Bonjour,\n\n{line} :\n\n{number} {title}\n\nOuvrir ici :\n{link}\n\nVous pouvez choisir les messages que vous recevez dans votre profil ProteoFM.\n\n{organization}"
   },
@@ -119,7 +128,10 @@
       "CleaningRoundLate": "Una ronda de limpieza va con retraso",
       "CleaningPlaceLeftOut": "Una ronda de limpieza terminó sin limpiar todos los lugares",
       "ApprovalRequested": "Una solicitud espera su decisión",
-      "StockLow": "Una pieza se está agotando y se propone un pedido"
+      "StockLow": "Una pieza se está agotando y se propone un pedido",
+      "VendorDocumentEnding": "Un documento de un proveedor vence pronto",
+      "VendorContractEnding": "El contrato con un proveedor termina pronto",
+      "VendorReplied": "El proveedor ha respondido a un encargo"
     },
     "body": "Hola:\n\n{line}:\n\n{number} {title}\n\nÁbralo aquí:\n{link}\n\nPuede elegir qué mensajes recibe en su perfil de ProteoFM.\n\n{organization}"
   },
@@ -150,7 +162,10 @@
       "CleaningRoundLate": "Bir temizlik turu gecikti",
       "CleaningPlaceLeftOut": "Bir temizlik turu bazı yerler temizlenmeden bitti",
       "ApprovalRequested": "Bir talep kararınızı bekliyor",
-      "StockLow": "Bir parça azalıyor, bir sipariş öneriliyor"
+      "StockLow": "Bir parça azalıyor, bir sipariş öneriliyor",
+      "VendorDocumentEnding": "Bir tedarikçinin belgesinin süresi yakında doluyor",
+      "VendorContractEnding": "Bir tedarikçiyle sözleşme yakında bitiyor",
+      "VendorReplied": "Tedarikçi bir işe yanıt verdi"
     },
     "body": "Merhaba,\n\n{line}:\n\n{number} {title}\n\nBuradan açın:\n{link}\n\nHangi mesajları alacağınızı ProteoFM profilinizde seçebilirsiniz.\n\n{organization}"
   }

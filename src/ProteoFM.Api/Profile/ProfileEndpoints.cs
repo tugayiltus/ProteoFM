@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Vendors;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Phones;
 
@@ -11,13 +12,13 @@ internal static class ProfileEndpoints
 
     public static void MapProfile(this IEndpointRouteBuilder routes)
     {
-        routes.MapGet("/profile", GetAsync).WithName("GetProfile");
-        routes.MapPut("/profile", UpdateAsync).WithName("UpdateProfile");
-        routes.MapPut("/profile/language", ChangeLanguageAsync).WithName("ChangeLanguage");
-        routes.MapGet("/profile/phone", GetPhoneAsync).WithName("GetPhone");
-        routes.MapPut("/profile/phone", ChangePhoneAsync).WithName("ChangePhone");
-        routes.MapPost("/profile/phone/confirm", ConfirmPhoneAsync).WithName("ConfirmPhone");
-        routes.MapDelete("/profile/phone", RemovePhoneAsync).WithName("RemovePhone");
+        routes.MapGet("/profile", GetAsync).WithName("GetProfile").OpenForVendors();
+        routes.MapPut("/profile", UpdateAsync).WithName("UpdateProfile").OpenForVendors();
+        routes.MapPut("/profile/language", ChangeLanguageAsync).WithName("ChangeLanguage").OpenForVendors();
+        routes.MapGet("/profile/phone", GetPhoneAsync).WithName("GetPhone").OpenForVendors();
+        routes.MapPut("/profile/phone", ChangePhoneAsync).WithName("ChangePhone").OpenForVendors();
+        routes.MapPost("/profile/phone/confirm", ConfirmPhoneAsync).WithName("ConfirmPhone").OpenForVendors();
+        routes.MapDelete("/profile/phone", RemovePhoneAsync).WithName("RemovePhone").OpenForVendors();
     }
 
     private static async Task<Ok<Modules.Identity.Profile>> GetAsync(

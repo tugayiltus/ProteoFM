@@ -37,7 +37,7 @@ public sealed class InvitationService(
     public const string MailRequestedEvent = "invitation.mail_requested";
     public const string SmsRequestedEvent = "invitation.sms_requested";
     private const string Subject = "invitation";
-    private const string PendingCode = "invitation.pending";
+    internal const string PendingCode = "invitation.pending";
 
     public Task<Page<InvitationItem>> ListAsync(
         ActiveSession active, InvitationFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -138,6 +138,74 @@ public sealed class InvitationService(
         return added;
     }
 
+    /// <summary>
+    /// Invites a person of a vendor by mail, inside the work of the caller, who holds the organization, has checked the
+    /// right and also saves.
+    /// </summary>
+    internal async Task<Invitation> AddForVendorAsync(
+        ActiveSession active, Guid vendorId, string? address, DateTimeOffset validUntil,
+        CancellationToken cancellationToken)
+    {
+        var email = address?.Trim() ?? string.Empty;
+        RejectedException.ThrowIfAny(CheckEmail(email));
+        if ((await FindMembersAsync([email], cancellationToken)).Count > 0)
+        {
+            throw new RejectedException(RejectionKind.Conflict, "invitation.already_member");
+        }
+
+        await RequireEarlyQuotaAsync(1, cancellationToken);
+        var now = clock.GetUtcNow();
+        var latest = now + Invitation.Lifetime;
+        var invitation = new Invitation
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = active.TenantId,
+            Email = email,
+            NormalizedEmail = Normalize(email),
+            InvitedByMembershipId = await ReadMembershipAsync(active, cancellationToken),
+            CreatedAt = now,
+            ExpiresAt = validUntil < latest ? validUntil : latest,
+            VendorId = vendorId,
+        };
+        context.Add(invitation);
+        await RequestMessageAsync(invitation, active.UserId, cancellationToken);
+        events.Audit(EarlyMailLimit.InvitationCreated, Subject, invitation.Id, active.UserId, new { vendorId });
+        return invitation;
+    }
+
+    /// <summary>
+    /// Sends a new code to a person of a vendor, inside the work of the caller. The code before stops working at once.
+    /// </summary>
+    internal async Task ResendForVendorAsync(
+        ActiveSession active, Guid id, DateTimeOffset validUntil, CancellationToken cancellationToken)
+    {
+        var invitation = await context.Invitations.SingleAsync(row => row.Id == id, cancellationToken);
+        if (invitation.Status != InvitationStatus.Pending)
+        {
+            throw new RejectedException(RejectionKind.Conflict, "invitation.closed");
+        }
+
+        await RequireEarlyQuotaAsync(1, cancellationToken);
+        var latest = clock.GetUtcNow() + Invitation.Lifetime;
+        invitation.CodeHash = null;
+        invitation.ExpiresAt = validUntil < latest ? validUntil : latest;
+        invitation.InvitedByMembershipId = await ReadMembershipAsync(active, cancellationToken);
+        invitation.Version++;
+        await RequestMessageAsync(invitation, active.UserId, cancellationToken);
+        events.Audit(EarlyMailLimit.InvitationResent, Subject, id, active.UserId);
+    }
+
+    /// <summary>Takes an invitation of a vendor back, inside the work of the caller. One that was answered stays as it is.</summary>
+    internal async Task RevokeForVendorAsync(Guid id, Guid actorId, CancellationToken cancellationToken)
+    {
+        var invitation = await context.Invitations.SingleAsync(row => row.Id == id, cancellationToken);
+        if (invitation.Status == InvitationStatus.Pending)
+        {
+            invitation.Version++;
+            Revoke(invitation, actorId);
+        }
+    }
+
     /// <summary>The form in which two spellings of one address are the same.</summary>
     internal string Normalize(string email) => users.NormalizeEmail(email)!;
 
@@ -167,10 +235,7 @@ public sealed class InvitationService(
         CancellationToken cancellationToken) =>
         ChangeAsync(active, id, version, key, collection, (invitation, _) =>
         {
-            invitation.Status = InvitationStatus.Revoked;
-            invitation.CodeHash = null;
-            invitation.PhoneCodeHash = null;
-            events.Audit("invitation.revoked", Subject, id, active.UserId);
+            Revoke(invitation, active.UserId);
             return Task.CompletedTask;
         }, cancellationToken);
 
@@ -196,6 +261,14 @@ public sealed class InvitationService(
             await RequestMessageAsync(invitation, active.UserId, token);
             events.Audit(EarlyMailLimit.InvitationResent, Subject, id, active.UserId);
         }, cancellationToken);
+
+    private void Revoke(Invitation invitation, Guid actorId)
+    {
+        invitation.Status = InvitationStatus.Revoked;
+        invitation.CodeHash = null;
+        invitation.PhoneCodeHash = null;
+        events.Audit("invitation.revoked", Subject, invitation.Id, actorId);
+    }
 
     private async Task RequireEarlyQuotaAsync(int count, CancellationToken cancellationToken)
     {
@@ -269,12 +342,15 @@ public sealed class InvitationService(
         }, cancellationToken);
     }
 
-    /// <summary>Shows a site administrator no invitation that also reaches beyond the own sites.</summary>
+    /// <summary>
+    /// Shows a site administrator no invitation that also reaches beyond the own sites. Those of vendors stand with the
+    /// vendor (ADR-0063).
+    /// </summary>
     private IQueryable<Invitation> Visible(AccessScope scope) => scope.FacilityIds is { } facilities
-        ? context.Invitations.Where(row => !context.InvitationGrants.Any(grant =>
+        ? context.Invitations.Where(row => row.VendorId == null && !context.InvitationGrants.Any(grant =>
             grant.InvitationId == row.Id
             && (grant.FacilityId == null || !facilities.Contains(grant.FacilityId.Value))))
-        : context.Invitations;
+        : context.Invitations.Where(row => row.VendorId == null);
 
     private IQueryable<Invitation> Apply(InvitationFilter filter, AccessScope scope)
     {

@@ -162,6 +162,11 @@ public sealed partial class FileCleanup(
             // The version of the certificate stays too, and can get another file.
             await context.CertificateVersions.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(version => version.FileId, (Guid?)null), token);
+
+            // The paper of the vendor and its dates stay. What a vendor added or was shown loses only the link.
+            await context.VendorDocuments.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(paper => paper.FileId, (Guid?)null), token);
+            await context.VendorFiles.Where(row => row.FileId == file.Id && due.Any()).ExecuteDeleteAsync(token);
             if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;
