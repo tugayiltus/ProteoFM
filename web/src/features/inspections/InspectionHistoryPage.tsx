@@ -14,7 +14,7 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { oneOf } from '../assets/assets';
-import { addDays, mondayOf } from '../maintenance/days';
+import { addDays, firstOfWeek } from '../maintenance/days';
 import { todayIn } from '../maintenance/maintenance';
 import { SiteFilter } from '../reports/SiteFilter';
 import { periodOf } from '../reports/period';
@@ -35,7 +35,7 @@ export default function InspectionHistoryPage() {
   const [today] = useState(() => todayIn(account.organization.timeZone));
   const chosen = periodOf(address.text);
   const to = chosen.to ?? today;
-  const from = chosen.from ?? addDays(mondayOf(to), -DAYS_BACK);
+  const from = chosen.from ?? addDays(firstOfWeek(to, 'Monday'), -DAYS_BACK);
   const by = oneOf(GROUPINGS, address.text('by')) ?? 'Facility';
   const counted = oneOf(COUNTED, address.text('count')) ?? 'rounds';
   const team = address.id('team');

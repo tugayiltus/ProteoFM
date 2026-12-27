@@ -3,7 +3,7 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
-import { periodAddress, periodQuery, type Period } from '../reports/period';
+import { periodAddress, type Period } from '../reports/period';
 import type { WorkPriority } from '../workCatalog/workCatalog';
 
 export type WorkOrderItem = components['schemas']['WorkOrderItem'];
@@ -11,6 +11,7 @@ export type WorkOrderDetails = components['schemas']['WorkOrderDetails'];
 export type WorkOrderHistoryItem = components['schemas']['WorkOrderHistoryItem'];
 export type WorkOrderStatus = components['schemas']['WorkOrderStatus'];
 export type WorkMeasure = components['schemas']['WorkMeasure'];
+export type WorkStage = NonNullable<components['schemas']['WorkStage']>;
 export type TargetName = 'assigneeId' | 'teamId' | 'departmentId';
 
 /** The states that work in the list can have. A request that waits for a decision is no work yet. */
@@ -27,8 +28,13 @@ export const MEASURES = [
   'Open', 'Unassigned', 'Overdue', 'DueToday', 'WaitingForApproval', 'Completed', 'Cancelled',
 ] as const satisfies readonly WorkMeasure[];
 
-/** Whose work the list shows. The last one is no group for the server, but a person looks for it in the same place. */
-export const SHOWN = ['AssignedToMe', 'MyTeams', 'MyDepartments', 'MyRequests', 'CreatedByMe', 'Unassigned'] as const;
+/** What the list can count besides that: the work that is due on a day of the week strip, and the figure of each type for the last seven days. */
+export const COUNTED = [...MEASURES, 'Due', 'CompletedLastSevenDays'] as const satisfies readonly WorkMeasure[];
+/** How far work has come: the columns of the board. Work that waits for a decision, was refused or was cancelled has no stage. */
+export const STAGES = ['New', 'Read', 'Started', 'Completed'] as const satisfies readonly WorkStage[];
+
+/** Whose work the list shows. The first one is all of the next ones together. The last one is no group for the server, but a person looks for it in the same place. */
+export const SHOWN = ['AllMine', 'AssignedToMe', 'MyTeams', 'MyDepartments', 'MyRequests', 'CreatedByMe', 'Unassigned'] as const;
 export type Shown = (typeof SHOWN)[number];
 
 /** The texts of the actions that the history of work and the list of activities name. */
@@ -76,54 +82,27 @@ export const followUpAddress = (templateId: string, { asset, locationId, facilit
   `${WORK_ORDERS_ADDRESS}/new?${new URLSearchParams({ template: templateId, ...(asset && canSeeAssets ? { asset: asset.id } : { location: locationId ?? facilityId }) })}`
 );
 
-interface CountedWork { period: Period; site: string | null; measure?: WorkMeasure; type?: string; team?: string }
+interface CountedWork {
+  period: Period;
+  site: string | null;
+  measure?: WorkMeasure;
+  type?: string;
+  team?: string;
+  stage?: WorkStage;
+  show?: Shown;
+  priority?: WorkPriority;
+  department?: string;
+}
 
 /** The list with the work that a figure has counted. */
-export function countedWorkAddress({ period, site, measure, type, team }: CountedWork) {
-  const filters = Object.entries({ measure, type, team, site, ...periodAddress(period) }).filter((entry): entry is [string, string] => Boolean(entry[1]));
+export function countedWorkAddress({ period, ...filter }: CountedWork) {
+  const { measure, type, team, site, stage, show, priority, department } = filter;
+  const filters = Object.entries({ measure, type, team, site, stage, show, priority, department, ...periodAddress(period) })
+    .filter((entry): entry is [string, string] => Boolean(entry[1]));
   return filters.length > 0 ? `${WORK_ORDERS_ADDRESS}?${new URLSearchParams(filters)}` : WORK_ORDERS_ADDRESS;
 }
 
 export const workOrderRoot = (orgId: string) => ['orgs', orgId, 'work-orders'] as const;
-
-interface Filter {
-  search: string;
-  shown: Shown | null;
-  status: WorkOrderStatus | null;
-  priority: WorkPriority | null;
-  site: string | null;
-  team: string | null;
-  dueFrom: string | null;
-  dueTo: string | null;
-  measure: WorkMeasure | null;
-  type: string | null;
-  period: Period;
-  page: number;
-}
-
-export function useWorkOrders({ search, shown, status, priority, site, team, dueFrom, dueTo, measure, type, period, page }: Filter) {
-  const orgId = useOrgId();
-  const query = {
-    ...(search.trim() && { search: search.trim() }),
-    ...(shown && (shown === 'Unassigned' ? { unassigned: true } : { group: shown })),
-    ...(status && { status }),
-    ...(priority && { priority }),
-    ...(site && { facilityId: site }),
-    ...(team && { teamId: team }),
-    ...(dueFrom && { dueFrom }),
-    ...(dueTo && { dueTo }),
-    ...(measure && { measure }),
-    ...(type && { workTypeId: type }),
-    ...periodQuery(period),
-    page,
-    pageSize: PAGE_SIZE,
-  };
-  return useQuery({
-    queryKey: [...workOrderRoot(orgId), 'list', query],
-    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders', { params: { path: { orgId }, query }, signal })),
-    placeholderData: keepPreviousData,
-  });
-}
 
 export function useWorkOrder(id: string) {
   const orgId = useOrgId();

@@ -13,8 +13,9 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { PeriodFilter } from '../reports/PeriodFilter';
 import { SiteFilter } from '../reports/SiteFilter';
 import { isEmpty, periodOf } from '../reports/period';
-import { useDashboard } from '../reports/reports';
+import { useDashboard, useWorkOverview } from '../reports/reports';
 import { countedWorkAddress, newWorkOrderAddress, WORK_ORDERS_ADDRESS } from '../workOrders/workOrders';
+import { DailySections, WarningSection } from './DailySections';
 import { AssetSection, ActivitySection } from './OtherSections';
 import { WorkSections } from './WorkSections';
 
@@ -42,6 +43,7 @@ export default function DashboardPage() {
   const chosen = periodOf(address.text);
   const period = isEmpty(chosen) ? TODAY : chosen;
   const { data, error } = useDashboard({ site, period });
+  const { data: overview, error: overviewError } = useWorkOverview({ site, period }, isAllowedSomewhere(account, 'ViewWorkOrders'));
   const shortcuts = shortcutsIn(site);
   const hasFigures = FIGURE_RIGHTS.some((right) => isAllowedSomewhere(account, right));
   return (
@@ -52,7 +54,7 @@ export default function DashboardPage() {
           <PeriodFilter address={address} period={chosen} isTodayDefault />
         </HStack>
       )}
-      <ProblemBanner error={error} />
+      <ProblemBanner error={error ?? overviewError} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && data.shortcuts.length > 0 && (
         <VStack gap={2}>
@@ -62,8 +64,10 @@ export default function DashboardPage() {
           </HStack>
         </VStack>
       )}
+      {data && overview && <DailySections overview={overview} site={site} period={period} />}
       {data?.summary && <WorkSections dashboard={data} summary={data.summary} site={site} period={period} />}
       {data?.criticalAssets && <AssetSection critical={data.criticalAssets} site={site} />}
+      {data && overview && <WarningSection assets={overview.criticalAssets} />}
       {data && hasFigures && <ActivitySection items={data.activities} site={site} />}
       {data && !data.summary && !data.criticalAssets && <EmptyState title={t('dashboard.nothing')} headingLevel={2} />}
     </Page>

@@ -62,10 +62,10 @@ that the card covers.
 | F1-07, SRC-L039: a request with place, asset, category and photos, and a label that fills it in | `RequestTests`, `requests.test.tsx`, `requests.spec.ts`, `work.spec.ts` | Passed |
 | F1-08, SRC-L038: own requests with state, message and photos, and withdrawal before the decision | `RequestTests`, `requests.test.tsx` | Passed. Comments stay with the people who see the work; there is no comment that a requester may read. |
 | F1-09: approvals with filters, similar records, internal note, rejection with a reason | `ApprovalTests`, `approvals.test.tsx`, `requests.spec.ts` | Passed |
-| F1-10, SRC-L016, SRC-L017: entry, list and filters of work orders | `WorkOrderTests`, `workOrders.test.tsx`, `workOrders.spec.ts` | Passed. Vendors and the other filters follow with card M10. |
+| F1-10, SRC-L016, SRC-L017: entry, list and filters of work orders | `WorkOrderTests`, `workOrders.test.tsx`, `workOrders.spec.ts` | Passed. The other filters are in card M10, vendors follow with their own card. |
 | F1-11, SRC-L029: assignment to a person, team or department, taking work from a queue, history | `AssignmentTests`, `WorkOrderTests`, `workOrders.test.tsx` | Passed |
 | SRC-L015: work assigned to me, with my teams and departments, from my requests, entered by me | `WorkOrderTests`, `workOrders.test.tsx` | Passed |
-| SRC-L019: eight work types of the start, and own ones | `WorkCatalogTests` | Passed. The other types follow with card M10. |
+| SRC-L019: the work types of the start, and own ones | `WorkCatalogTests` | Passed. The other types are in card M10. |
 | SRC-L020: five priorities | `WorkOrderTests`, `WorkCatalogTests` | Passed |
 | Templates that fill in new work | `TemplateTests`, `templates.test.tsx` | Passed |
 | Assignment and cancellation of up to 50 records, with a result for each | `BulkTests`, `workOrders.test.tsx` | Passed |
@@ -641,6 +641,31 @@ The state changes to Passed with the first green run.
 | M9: work gets a person and a time with the keyboard | `visits.test.tsx`, `fieldService.spec.ts` | Written, not run yet |
 | M9: a visit that nobody can finish ends with a reason | `VisitClosingTests.APlannerEndsTheVisitOfSomebodyWhoIsGone`, `visits.test.tsx` | Written, not run yet |
 
+## M10, operation screens and rights
+
+The tests are written and have not run yet.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M10-T: a narrower right narrows list, search, counters, files, PDF and export together | `WorkTypeGrantTests.ALimitNarrowsEverythingTogether` | Written, not run yet |
+| M10-T: the schedule, calls, their export, visits and the day show hidden work only as busy time, and nobody takes, plans or begins it | `WorkTypeFieldTests` | Written, not run yet |
+| M10-T: meters, downtimes, planned maintenance, last controls and cleaning rounds follow the limit | `MeterAccessTests.WorkOutsideTheLimitOfAPersonIsNoWorkOfTheMeterForThem`, `DowntimeTests.ADowntimeDoesNotNameWorkOutsideTheLimit`, `ReliabilityTests.ThePlannedMaintenanceLeavesOutTypesOutsideTheLimit`, `LastControlTests.TheControlFollowsTheLimitOfItsWork`, `LastControlTests.NobodyOutsideTheLimitGetsAControl`, `CleaningFollowUpTests.AFollowUpOutsideTheLimitOfTheReaderIsHidden` | Written, not run yet |
+| M10-T: measurements, held batches, results and their links follow the limit | `MeasurementAlarmTests.WorkOutsideTheLimitOfAPersonIsNotShownWithItsMeasurement`, `QualityHoldTests.ACaseDoesNotNameWorkOutsideTheLimitOfTheReader`, `QualityHoldTests.ACaseOfWorkOutsideTheLimitIsHidden`, `QualityHoldTests.NobodyConfirmsAnIsolationWhoseWorkANewLimitHides`, `WorkTypeGrantTests.AFormAndAFindingFollowTheirWork` | Written, not run yet |
+| M10-T: a move on the board uses the present transitions, also with the keyboard only | `board.test.tsx`, `workOrders.spec.ts` | Written, not run yet |
+| M10-E: work in two groups does not raise the total | `WorkOverviewTests.WorkInTwoGroupsCountsOnce` | Written, not run yet |
+| M10-E: priority and delay are not told by colour alone | `board.test.tsx` | Written, not run yet |
+| M10-E: a card opens exactly the records that it counted | `WorkOverviewTests.EachFigureOpensItsRecords`, `dashboard.test.tsx` | Written, not run yet |
+| A11-T: notification after the first hour, handover after the second, once with two workers | `EscalationHandoverTests.TheFirstLevelTellsAndTheSecondHandsOverOnce`, `escalations.test.tsx` | Written, not run yet |
+| A11-T: work finished in between is not handed over | `EscalationHandoverTests.WorkThatWasHandedInStaysWhereItIs` | Written, not run yet |
+| E01-T: each of the 22 labels, corrective work counts once, and a safety incident opens no other module | `WorkLabelTests`, `WorkLabelsTests` | Written, not run yet |
+| E02-T: a look at a list marks nothing as read, and the first reading of the assigned person is recorded once | `WorkListTests.ALookAtTheListMarksNothingAsRead`, `WorkListTests.TheFirstReadingIsRecordedOnce` | Written, not run yet |
+| E03-T: another first day changes the view and leaves the due time | `UserPreferenceTests.AnotherFirstDayLeavesTheDueTimeOfTheSite`, `week.test.ts`, `weekStrip.test.tsx` | Written, not run yet |
+| E03-T: without data a target is not reached | `RepairTargetTests.WithoutDataNoTargetIsReached`, `dashboard.test.tsx` | Written, not run yet |
+| The week shows what is due and what was finished, and a number opens its records | `WorkOverviewTests.TheWeekShowsWhatIsDueAndWhatWasFinished`, `weekStrip.test.tsx` | Written, not run yet |
+| A person keeps, opens, changes and deletes filters, and nobody else sees them | `SavedFilterTests`, `savedFilters.test.tsx`, `workOrders.spec.ts` | Written, not run yet |
+| A location is copied with everything below it under new codes, without labels, assets, work and history | `LocationCopyTests`, `LocationCodesTests`, `locations.test.tsx`, `locations.spec.ts` | Written, not run yet |
+| Pages: limits by work type | `workTypeLimits.test.tsx`, `members.spec.ts` | Written, not run yet |
+
 ## S1, parts and stores
 
 | Requirement | Tests | State |
@@ -676,12 +701,12 @@ The state changes to Passed with the first green run.
 | G5 (F2) | Cleaning rounds | G5-T | Tests are written and not run yet, see the table of G5 |
 | M5 (F2) | Examination and calibration | M5-T, A16-T | Tests are written and not run yet, see the table of M5 |
 | M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Written |
-| D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
-| D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
+| D2 (F2) | Measurements, reading tasks and alarms | D2-T | Written |
+| D3 (F2) | Inspection results and quality records | D3-T, A12-T | Written |
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Written |
 | M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Written |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Tests are written and not run yet, see the table of M9 |
-| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Planned |
+| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Tests are written and not run yet |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |
 | WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Planned |
 | G6 (F2) | Physical security | G6-T | Planned |

@@ -373,7 +373,8 @@ public sealed class MaintenancePlanService(
             await RequireProcedureAsync(procedureId, planId, cancellationToken);
         }
 
-        await assignments.RequireAsync(terms.Maintainer, facilityId, terms.CategoryId, cancellationToken);
+        await assignments.RequireAsync(
+            terms.Maintainer, facilityId, new(terms.WorkTypeId, terms.CategoryId), cancellationToken);
     }
 
     /// <summary>

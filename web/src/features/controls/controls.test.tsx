@@ -336,6 +336,8 @@ test('a measurement is sent as it was read, without a judgement of the browser',
   await user.type(dialog.getByRole('spinbutton', { name: /^Tolerance/ }), '0.25');
   await user.type(dialog.getByRole('spinbutton', { name: /^Measured value/ }), '6.2501');
   await user.type(dialog.getByRole('combobox', { name: /^Measured at/ }), '2027-01-04{Enter}');
+  // The day brings the time of now with it.
+  await user.clear(dialog.getByRole('textbox', { name: /^Measured at/ }));
   await user.type(dialog.getByRole('textbox', { name: /^Measured at/ }), '11:00 AM');
   await user.tab();
   await save(user, dialog);

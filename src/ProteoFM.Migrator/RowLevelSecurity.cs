@@ -2016,6 +2016,193 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// The limits, the alarms and the decisions about readings are history: rows are added, and an alarm only gets its end. The worker
+    /// asks for a reading like for every other meter, so it needs none of these tables.
+    /// </summary>
+    public const string Measurements =
+        """
+        ALTER TABLE org.measurement_definitions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_definitions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_definitions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (decimals, device_id, reviews_invalid_device) ON org.measurement_definitions TO proteofm_api;
+
+        ALTER TABLE org.measurement_limits ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_limits FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_limits USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.measurement_limits TO proteofm_api;
+
+        ALTER TABLE org.measurement_alarms ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_alarms FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_alarms USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (ending_reading_id, ended_at) ON org.measurement_alarms TO proteofm_api;
+
+        ALTER TABLE org.measurement_reviews ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_reviews FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_reviews USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.measurement_reviews TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows only meters of an asset, and takes every reading as a good one of its meter. So the way back stops while
+    /// there is a measurement or a reading that another system sent, before it takes anything away.
+    /// </summary>
+    public const string MeasurementsDown =
+        """
+        ALTER TABLE org.measurement_definitions NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_readings NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.measurement_definitions) THEN
+                RAISE EXCEPTION 'There are measurements. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.meter_readings WHERE origin IS NOT NULL) THEN
+                RAISE EXCEPTION 'There are readings of another system. The version before cannot keep their names.';
+            END IF;
+        END $$;
+        ALTER TABLE org.meter_readings FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// A recipient without an account finds a link by the hash of its code, before the organization is known. A link can only be
+    /// withdrawn. What was opened, held, isolated and decided is only added, so a decision about a batch stays as it was.
+    /// </summary>
+    public const string Results =
+        """
+        ALTER TABLE org.result_links ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.result_links FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.result_links USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY result_link_by_code ON org.result_links FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.result_code_hash', true), ''), 'hex'));
+        CREATE POLICY only_open_ones_change ON org.result_links AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (revoked_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (revoked_at, version) ON org.result_links TO proteofm_api;
+
+        ALTER TABLE org.result_link_openings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.result_link_openings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.result_link_openings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.result_link_openings TO proteofm_api;
+
+        ALTER TABLE org.hold_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.hold_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.hold_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT,
+            UPDATE (trigger, batch_field_id, product_field_id, isolation_title, changed_by, changed_at, version)
+            ON org.hold_rules TO proteofm_api;
+
+        ALTER TABLE org.quality_holds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_holds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_holds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_holds TO proteofm_api;
+
+        ALTER TABLE org.quality_hold_isolations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_hold_isolations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_hold_isolations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_hold_isolations TO proteofm_api;
+
+        ALTER TABLE org.quality_hold_decisions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_hold_decisions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_hold_decisions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_hold_decisions TO proteofm_api;
+        """;
+
+    /// <summary>The version before would forget that a batch is held, so the way back stops while it could lose something.</summary>
+    public const string ResultsDown =
+        """
+        ALTER TABLE org.result_links NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.hold_rules NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_holds NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.result_links) THEN
+                RAISE EXCEPTION 'There are links to results. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.quality_holds) THEN
+                RAISE EXCEPTION 'There are held batches. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.hold_rules) THEN
+                RAISE EXCEPTION 'There are rules that hold batches. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
+
+    /// <summary>
+    /// The saved filters and the way to see dates belong to one person, so the API reaches only the rows of that person.
+    /// The worker reads the limits by work type and moves late work, so it changes nothing but what such a move changes.
+    /// Organizations that are there already get the new kinds of work.
+    /// </summary>
+    public const string Operations =
+        """
+        ALTER TABLE org.work_type_grants ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_type_grants FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_type_grants USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.work_type_grants TO proteofm_api;
+        GRANT SELECT ON org.work_type_grants TO proteofm_worker;
+
+        ALTER TABLE org.user_preferences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.user_preferences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.user_preferences TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        GRANT SELECT, INSERT, UPDATE (date_format, week_start) ON org.user_preferences TO proteofm_api;
+
+        ALTER TABLE org.saved_filters ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.saved_filters FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.saved_filters TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        GRANT SELECT, INSERT, UPDATE (name, filter, version), DELETE ON org.saved_filters TO proteofm_api;
+
+        GRANT UPDATE (team_id, department_id) ON org.work_orders TO proteofm_worker;
+        GRANT SELECT, UPDATE (ended_at, minutes) ON org.time_entries TO proteofm_worker;
+
+        ALTER TABLE org.work_types NO FORCE ROW LEVEL SECURITY;
+        INSERT INTO org.work_types (tenant_id, id, key, is_active, created_at, version)
+        SELECT tenants.id, gen_random_uuid(), keys.key, true, now(), 1
+        FROM platform.tenants, unnest(ARRAY['project_task', 'order_task', 'general', 'downtime',
+            'condition_monitoring', 'safety_incident', 'periodic']) AS keys(key);
+        ALTER TABLE org.work_types FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// Without the limits people would see more than they may, so the way back stops while there is one. Work of a new kind
+    /// stops it too, because it keeps its kind.
+    /// </summary>
+    public const string OperationsDown =
+        """
+        ALTER TABLE org.work_type_grants NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.user_preferences NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.saved_filters NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.work_type_grants) THEN
+                RAISE EXCEPTION 'There are limits by work type. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.saved_filters) OR EXISTS (SELECT 1 FROM org.user_preferences) THEN
+                RAISE EXCEPTION 'There are filters or choices of people. The version before cannot keep them.';
+            END IF;
+        END $$;
+
+        ALTER TABLE org.work_types NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.work_types WHERE key IN ('project_task', 'order_task', 'general', 'downtime',
+            'condition_monitoring', 'safety_incident', 'periodic');
+        ALTER TABLE org.work_types FORCE ROW LEVEL SECURITY;
+
+        REVOKE UPDATE (team_id, department_id) ON org.work_orders FROM proteofm_worker;
+        REVOKE SELECT, UPDATE (ended_at, minutes) ON org.time_entries FROM proteofm_worker;
+        """;
+
+    /// <summary>
     /// The ledger of stock is only added to. The worker reads the balances of every organization that changed, and proposes
     /// orders inside the organization of the balance. It holds the part and the store while it compares, which needs the
     /// right to change a column, but no change passes. A person decides about a proposal once.

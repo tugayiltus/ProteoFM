@@ -110,6 +110,13 @@ test('the month shows the load of a day and leads to it', async () => {
   expect(app.address()).toContain('view=day');
 });
 
+test('the week and the month begin on the first day of the profile', async () => {
+  const preferences = { [`GET /orgs/${NORTH.id}/user-preferences`]: () => ({ dateFormat: 'Language', weekStart: 'Sunday' }) };
+  await openApp(`${WEEK}&view=month`, schedule(preferences));
+  expect(await screen.findByRole('link', { name: 'Dec 27' })).toBeInTheDocument();
+  expect((await board('Days of the month')).getAllByRole('columnheader')[0]).toHaveTextContent('Sunday');
+});
+
 test('people and states show the same work with the same filters', async () => {
   const server = schedule();
   const app = await openApp(`${WEEK}&team=${NIGHT.id}`, server);

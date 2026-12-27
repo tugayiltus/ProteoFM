@@ -153,6 +153,29 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             FROM org.procedure_versions version, identity.memberships member LIMIT 1
             """,
             "fk_inspections_last_controls_tenant_id_facility_id_last_contro"),
+        ["inspection of a result link"] = new(
+            "org.inspections",
+            """
+            INSERT INTO org.result_links (tenant_id, id, facility_id, inspection_id, recipient_name, recipient_email, code_hash,
+                created_by, created_at, expires_at, version)
+            VALUES ($1, gen_random_uuid(), $2, $3, 'N', 'n@example.test', sha256('N'), gen_random_uuid(), now(),
+                now() + interval '1 day', 1)
+            """,
+            "fk_result_links_inspections_tenant_id_facility_id_inspection_id"),
+        ["inspection of a held batch"] = new(
+            "org.inspections",
+            """
+            INSERT INTO org.quality_holds (tenant_id, id, facility_id, inspection_id, opened_at)
+            VALUES ($1, gen_random_uuid(), $2, $3, now())
+            """,
+            "fk_quality_holds_inspections_tenant_id_facility_id_inspection_"),
+        ["work that isolates a batch"] = new(
+            "org.work_orders",
+            """
+            INSERT INTO org.quality_holds (tenant_id, id, facility_id, inspection_id, isolation_work_order_id, opened_at)
+            SELECT $1, gen_random_uuid(), $2, id, $3, now() FROM org.inspections WHERE facility_id = $2 LIMIT 1
+            """,
+            "fk_quality_holds_work_orders_tenant_id_facility_id_isolation_w"),
         ["warehouse of a bin"] = new(
             "org.warehouses",
             """
@@ -399,8 +422,8 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         $"""
         INSERT INTO org.cleaning_follow_ups (tenant_id, id, facility_id, program_id, location_id, work_order_id, reports,
             opened_at, reported_at)
-        SELECT $1, gen_random_uuid(), $2, {program}, id, {work}, 1, now(), now()
-        FROM org.locations WHERE facility_id = $2 ORDER BY id LIMIT 1
+        SELECT $1, gen_random_uuid(), $2, {program}, place.id, {work}, 1, now(), now()
+        FROM org.locations place WHERE place.facility_id = $2 ORDER BY place.id LIMIT 1
         """;
 
     private static string NewAsset(string column) =>
@@ -419,6 +442,13 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
     {
         await IsolationSeed.FillAsync(organization);
         await organization.ExecuteAsync("DELETE FROM org.cleaning_follow_ups WHERE tenant_id = $1", organization.Id);
+
+        // An inspection makes one case for a batch, so the relations of a case need an inspection without one.
+        foreach (var table in new[] { "quality_hold_decisions", "quality_hold_isolations", "quality_holds" })
+        {
+            await organization.ExecuteAsync($"DELETE FROM org.{table} WHERE tenant_id = $1", organization.Id);
+        }
+
         await organization.ExecuteAsync(
             """
             WITH site AS (

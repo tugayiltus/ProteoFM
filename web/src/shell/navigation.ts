@@ -1,4 +1,5 @@
 import {
+  AdjustmentsHorizontalIcon,
   ArchiveBoxIcon,
   ArrowPathIcon,
   ArrowsRightLeftIcon,
@@ -35,6 +36,7 @@ import {
   LockClosedIcon,
   MapIcon,
   MapPinIcon,
+  PauseCircleIcon,
   PresentationChartBarIcon,
   PresentationChartLineIcon,
   QrCodeIcon,
@@ -60,6 +62,7 @@ import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
 import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
+import { HOLDS_ADDRESS } from '../features/quality/holds';
 import type en from '../i18n/locales/en.json';
 
 export interface NavigationItem { href: string; text: keyof typeof en.nav; icon: typeof HomeIcon }
@@ -98,6 +101,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
     groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
+    groups[0]?.items.push({ href: HOLDS_ADDRESS, text: 'qualityHolds', icon: PauseCircleIcon });
     groups[0]?.items.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });
     groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
     groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
@@ -143,6 +147,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
+    groups[0]?.items.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
@@ -162,6 +167,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/roles', text: 'roles', icon: IdentificationIcon });
     administration.push({ href: '/admin/invitations', text: 'invitations', icon: EnvelopeIcon });
     administration.push({ href: '/admin/join-requests', text: 'joinRequests', icon: QrCodeIcon });
+  }
+
+  if (isAllowed(account, 'ManageMembers')) {
+    administration.push({ href: '/admin/permissions', text: 'workTypeLimits', icon: AdjustmentsHorizontalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageLocations')) {

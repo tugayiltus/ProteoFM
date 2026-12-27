@@ -24,8 +24,10 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
 import { PlaceCenter } from '../fieldRules/PlaceCenter';
+import { MeasurementsHere } from '../measurements/MeasurementsHere';
 import { newRequestAtAddress } from '../requests/requests';
 import { newWorkOrderAtAddress } from '../workOrders/workOrders';
+import { CopyLocation } from './CopyLocation';
 import { LocationForm, type LocationValues } from './LocationForm';
 import { AssetsHere, Below, History, LocationFiles, WorkHere } from './LocationSections';
 import { ListLink, WaitingForLocation } from './WaitingForLocation';
@@ -35,7 +37,7 @@ import {
   type LocationDetails, type LocationItem,
 } from './locations';
 
-const TABS = ['details', 'below', 'assets', 'openWork', 'pastWork', 'files', 'history'] as const;
+const TABS = ['details', 'below', 'assets', 'measurements', 'openWork', 'pastWork', 'files', 'history'] as const;
 
 function Path({ steps }: { steps: { id: string; name: string }[] }) {
   const { t } = useTranslation();
@@ -194,9 +196,17 @@ function OneLocation({ location }: { location: LocationDetails }) {
   const account = useSignedIn();
   const panelId = useId();
   const address = useAddressFilter();
-  const { id, name, isActive, isSample, facilityId } = location;
+  const { id, name, kind, isActive, isSample, facilityId } = location;
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
-  const tabs = TABS.filter((value) => value !== 'assets' || isAllowedIn(account, 'ViewAssets', facilityId));
+  // A copy of a site is a new site, and only somebody with rights in the whole organization adds one.
+  const mayCopy = kind === 'Facility' ? isAllowed(account, 'ManageLocations') : mayChange;
+  const seesAssets = isAllowedIn(account, 'ViewAssets', facilityId);
+  const isShown = {
+    assets: seesAssets,
+    // A whole site has no single place where something could be measured.
+    measurements: seesAssets && kind !== 'Facility',
+  };
+  const tabs = TABS.filter((value) => (value !== 'assets' && value !== 'measurements') || isShown[value]);
   const tab = oneOf(tabs, address.text('tab')) ?? 'details';
   // The address of the first section is shorter, so a click on it would count as leaving the page.
   const open = (value: string) => {
@@ -210,6 +220,7 @@ function OneLocation({ location }: { location: LocationDetails }) {
       actions={(
         <>
           {mayChange && isActive && <Button label={t('locations.addBelow')} href={newLocationAddress(id)} />}
+          {mayCopy && <CopyLocation location={location} />}
           {isActive && isAllowedIn(account, 'CreateRequests', facilityId) && <Button label={t('requests.report')} href={newRequestAtAddress(id)} />}
           {isActive && isAllowedIn(account, 'ManageWorkOrders', facilityId) && <Button label={t('workOrders.new')} href={newWorkOrderAtAddress(id)} />}
           <Button label={t('labels.label')} href={locationLabelAddress(id)} />
@@ -227,6 +238,9 @@ function OneLocation({ location }: { location: LocationDetails }) {
         {tab === 'details' && <General location={location} />}
         {tab === 'below' && <Below id={id} />}
         {tab === 'assets' && <AssetsHere id={id} />}
+        {tab === 'measurements' && (
+          <MeasurementsHere place={{ location: id }} canAdd={isActive && isAllowedIn(account, 'ManageWorkOrders', facilityId)} />
+        )}
         {(tab === 'openWork' || tab === 'pastWork') && <WorkHere key={tab} id={id} isOpen={tab === 'openWork'} />}
         {tab === 'files' && <LocationFiles id={id} canManage={mayChange} />}
         {tab === 'history' && <History id={id} />}

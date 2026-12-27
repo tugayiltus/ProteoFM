@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { OTHER_SITE, SITE } from '../test/locations';
-import { BORA } from '../test/members';
+import { BORA, LIMITED_MEMBERS } from '../test/members';
 import { NORTH } from '../test/people';
+import { CLEANING, INSPECTION, NO_LONGER_USED } from '../test/workCatalog';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ROLES = `PUT /orgs/${NORTH.id}/members/${BORA.id}/roles`;
@@ -43,4 +44,23 @@ test('the dialog fits a phone, and Escape does not lose a choice', async ({ page
   await page.screenshot({ path: process.env.SHOT ?? 'test-results/roles.png' });
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toBeHidden();
+});
+
+test('on a screen of 320 px a person is limited to kinds of work with the keyboard only', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const [, limited] = LIMITED_MEMBERS;
+  const save = `PUT /orgs/${NORTH.id}/work-type-grants/${limited.id}`;
+  const api = server().on({ [save]: () => limited });
+  await open(page, '/admin/permissions', api);
+  await page.getByRole('button', { name: `Change limit for ${limited.displayName}` }).focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('checkbox', { name: 'Cleaning' }).focus();
+  await page.keyboard.press('Space');
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await dialog.getByRole('button', { name: 'Save' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  expect(api.sent(save)).toEqual([{ version: limited.version, workTypeIds: [INSPECTION.id, NO_LONGER_USED.id, CLEANING.id] }]);
 });

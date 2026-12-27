@@ -9,7 +9,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
-import { addDays, mondayOf } from '../maintenance/days';
+import { addDays, firstOfWeek } from '../maintenance/days';
 import { todayIn } from '../maintenance/maintenance';
 import { SiteFilter } from '../reports/SiteFilter';
 import { possibleDay } from '../reports/period';
@@ -17,7 +17,7 @@ import { ReportTable } from './ReportTable';
 import { useCleaningReport } from './report';
 
 const SITE_RIGHTS = ['ViewReports'] as const;
-/** Without a choice the page shows this week and the seven before it, like the other reports by week. */
+/** Without a choice the page shows this week and the seven before it. Like in the other reports, weeks begin on Monday. */
 const DAYS_BACK = 49;
 
 /** What was planned, cleaned and cleaned again in each zone and shift. */
@@ -27,7 +27,7 @@ export default function ReportPage() {
   const address = useAddressFilter();
   const [today] = useState(() => todayIn(account.organization.timeZone));
   const to = possibleDay(address.text('to')) ?? today;
-  const from = possibleDay(address.text('from')) ?? addDays(mondayOf(to), -DAYS_BACK);
+  const from = possibleDay(address.text('from')) ?? addDays(firstOfWeek(to, 'Monday'), -DAYS_BACK);
   // Both days stay as they were chosen, so that the person sees which one to correct.
   const isReversed = from > to;
   const { data, error } = useCleaningReport({ from, to, site: address.id('site') });

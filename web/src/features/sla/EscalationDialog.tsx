@@ -9,7 +9,9 @@ import { api, ApiError, unwrap } from '../../api/client';
 import { EditDialog } from '../../shell/EditDialog';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { HandoverChoice } from './Handover';
 import { readPercent, RECIPIENTS, useRefreshRuleSets, type EscalationRuleSetItem } from './escalations';
+import { handoverValues, readHandover } from './handoverValues';
 import { useRecipientName } from './useRecipientName';
 
 const INVALID = 400;
@@ -42,6 +44,7 @@ export function EscalationDialog({ source, name, isEverywhereFree, sites, onClos
   const form = useForm<string>({
     initial: {
       facilityId: start?.facilityId ?? (isEverywhereFree || start ? EVERYWHERE : ''),
+      ...Object.assign({}, ...LEVELS.map((number) => handoverValues(number, start?.levels[number - 1]?.handover))) as Record<string, string>,
       ...Object.fromEntries(LEVELS.flatMap((number) => {
         const level = start?.levels[number - 1];
         return [
@@ -58,23 +61,31 @@ export function EscalationDialog({ source, name, isEverywhereFree, sites, onClos
         number,
         text: (values[`percent${number}`] ?? '').trim(),
         recipients: RECIPIENTS.filter((recipient) => values[`${recipient}${number}`] === YES),
+        handover: readHandover(values, number),
       }));
       // A level that is filled in only partly, or that a later one follows, is not left out in silence.
-      const last = rows.findLast(({ text, recipients }) => text !== '' || recipients.length > 0)?.number ?? 0;
+      const last = rows.findLast(({ text, recipients, handover: { target, missing } }) => (
+        text !== '' || recipients.length > 0 || target !== null || missing !== null
+      ))?.number ?? 0;
       const used = rows.filter(({ number }) => number <= last)
         .map((row) => ({ ...row, percent: readPercent(row.text) }));
-      const wrong = used.flatMap(({ number, text, percent, recipients }, index) => {
+      const wrong = used.flatMap(({ number, text, percent, recipients, handover }, index) => {
         const before = used[index - 1]?.percent ?? 0;
         const code = (text === '' && 'required')
           || ((percent === undefined || percent <= before) && WRONG_LEVELS)
           || (recipients.length === 0 && 'escalation_rule_set.no_recipients');
-        return code ? [[number === 1 ? 'levels' : `percent${number}`, [code]]] : [];
+        return [
+          ...(code ? [[number === 1 ? 'levels' : `percent${number}`, [code]]] : []),
+          ...(handover.missing ? [[handover.missing, ['required']]] : []),
+        ];
       });
       if (wrong.length > 0) {
         throw new ApiError(INVALID, 'validation.failed', Object.fromEntries(wrong) as Record<string, string[]>);
       }
 
-      const levels = used.map(({ percent, recipients }) => ({ percent: percent ?? 0, recipients }));
+      const levels = used.map(({ percent, recipients, handover: { target } }) => (
+        { percent: percent ?? 0, recipients, ...(target && { handover: target }) }
+      ));
       const facilityId = values.facilityId === EVERYWHERE ? null : values.facilityId ?? null;
       await (start
         ? unwrap(api.PUT('/api/v1/orgs/{orgId}/escalation-rule-sets/{id}', { params: { path: { orgId, id: start.id } }, body: { version: start.version, levels } }))
@@ -83,6 +94,7 @@ export function EscalationDialog({ source, name, isEverywhereFree, sites, onClos
       onClose();
     },
   });
+  const { facilityId: scope } = form.values;
   return (
     <EditDialog
       title={start ? t('escalations.edit', { name }) : t('escalations.add')}
@@ -100,11 +112,17 @@ export function EscalationDialog({ source, name, isEverywhereFree, sites, onClos
               {...form.field('facilityId')}
               label={t('policies.scope')}
               description={t('escalations.scopeHelp')}
+              onChange={(value) => {
+                form.set('facilityId', value);
+                // A team or a person of another site cannot get the work of this one.
+                LEVELS.forEach((number) => Object.keys(handoverValues(number, null)).forEach((name) => form.set(name, '')));
+              }}
               options={[...(isEverywhereFree ? [{ value: EVERYWHERE, label: t('policies.everywhere') }] : []), ...sites]}
               hasSearch
             />
           )}
           <Text type="supporting">{t('escalations.levelsHelp')}</Text>
+          <Text type="supporting">{t('escalations.handoverHelp')}</Text>
           {LEVELS.map((number) => (
             <VStack key={number} gap={2}>
               <TextInput {...form.field(`percent${number}`)} label={t('escalations.level', { number })} />
@@ -116,6 +134,7 @@ export function EscalationDialog({ source, name, isEverywhereFree, sites, onClos
                   onChange={(value) => form.set(`${recipient}${number}`, value ? YES : '')}
                 />
               ))}
+              <HandoverChoice number={number} form={form} facilityId={scope && scope !== EVERYWHERE ? scope : null} />
             </VStack>
           ))}
         </VStack>

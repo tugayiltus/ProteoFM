@@ -120,11 +120,12 @@ public sealed class ApprovalService(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
+            await context.RequireWorkTypeAsync(active.UserId, approval.WorkTypeId, token);
             var route = (await router.ReadAsync([id], token)).GetValueOrDefault(id)?.Rule.Result;
             var assignment = route is not null && given.IsEmpty ? route.Target : given;
 
             // Also for the target of the rule: the person or the queue can be gone since it was published.
-            await assignments.RequireAsync(assignment, row.FacilityId, row.CategoryId, token);
+            await assignments.RequireAsync(assignment, row.FacilityId, new(approval.WorkTypeId, row.CategoryId), token);
             row.EstimateMinutes = route?.EstimateMinutes ?? row.EstimateMinutes;
             row.Status = WorkOrderRules.StatusFor(assignment.AssigneeId);
             row.Priority = approval.Priority;
@@ -204,7 +205,7 @@ public sealed class ApprovalService(
         RejectedException.ThrowIfAny(errors);
         return DecideStepAsync(active, id, stepId, transfer.Version, WorkOrderAction.Approve, key, location, async (row, step, token) =>
         {
-            var deciders = people.DecidersOf(row.FacilityId, row.CategoryId);
+            var deciders = people.DecidersOf(row.FacilityId, WorkKind.Of(row));
             if (step.DueAt is not { } due || due > clock.GetUtcNow())
             {
                 if (await deciders.AnyAsync(member => member.Id == step.ApproverId, token))
@@ -240,7 +241,7 @@ public sealed class ApprovalService(
             var others = context.RequestApprovalSteps.Where(
                 step => step.WorkOrderId == id && (step.OpenedAt == null || step.DecidedAt != null));
             return await people.ListAsync(
-                people.DecidersOf(row.FacilityId, row.CategoryId).Where(
+                people.DecidersOf(row.FacilityId, WorkKind.Of(row)).Where(
                     member => !others.Any(step => step.ApproverId == member.Id)), search, page, active.Language, token);
         }, cancellationToken);
     }
@@ -305,7 +306,7 @@ public sealed class ApprovalService(
     private async Task<WorkOrder> FindAsync(
         AccessScope scope, Guid userId, Guid id, CancellationToken cancellationToken)
     {
-        var row = await context.WorkOrders.WithoutForeignSensitive(context, userId)
+        var row = await context.WorkOrders.Within(context, userId)
             .SingleOrDefaultAsync(row => row.Id == id && row.IsRequest, cancellationToken);
         return row is not null && scope.Includes(row.FacilityId) ? row : throw NotFound();
     }
@@ -345,8 +346,8 @@ public sealed class ApprovalService(
 
     private IQueryable<WorkOrder> Find(AccessScope scope, Guid userId, ApprovalFilter filter)
     {
-        var rows = context.WorkOrders.AsNoTracking().WithoutForeignSensitive(context, userId).Where(row =>
-            row.Status == WorkOrderStatus.PendingApproval && (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
+        var rows = context.WorkOrders.AsNoTracking().Within(context, userId).Where(row => row.Status == WorkOrderStatus.PendingApproval
+            && (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
             && (filter.CategoryId == null || row.CategoryId == filter.CategoryId)
             && (filter.CreatedBefore == null || row.CreatedAt < filter.CreatedBefore));
         if (scope.FacilityIds is { } ids)
@@ -424,7 +425,7 @@ public sealed class ApprovalService(
     private async Task<IReadOnlyList<SimilarWork>> FindSimilarAsync(
         WorkOrder row, Guid userId, CancellationToken cancellationToken) =>
         [
-            .. (await context.WorkOrders.AsNoTracking().WithoutForeignSensitive(context, userId)
+            .. (await context.WorkOrders.AsNoTracking().Within(context, userId)
                 .Where(other => other.Id != row.Id && other.FacilityId == row.FacilityId
                     && other.Status != WorkOrderStatus.Closed && other.Status != WorkOrderStatus.Rejected
                     && other.Status != WorkOrderStatus.Cancelled

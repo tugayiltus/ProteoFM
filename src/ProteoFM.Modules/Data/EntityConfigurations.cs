@@ -931,6 +931,20 @@ internal sealed class ClosureCodeConfiguration : IEntityTypeConfiguration<Closur
     }
 }
 
+internal sealed class WorkTypeGrantConfiguration : IEntityTypeConfiguration<WorkTypeGrant>
+{
+    public void Configure(EntityTypeBuilder<WorkTypeGrant> builder)
+    {
+        builder.ToTable("work_type_grants", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.MembershipId, row.WorkTypeId });
+        builder.HasIndex(row => new { row.TenantId, row.WorkTypeId });
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkTypeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class FailureModeConfiguration : IEntityTypeConfiguration<FailureMode>
 {
     public void Configure(EntityTypeBuilder<FailureMode> builder)
@@ -1330,6 +1344,31 @@ internal sealed class NotificationPreferenceConfiguration : IEntityTypeConfigura
     }
 }
 
+internal sealed class UserPreferenceConfiguration : IEntityTypeConfiguration<UserPreference>
+{
+    public void Configure(EntityTypeBuilder<UserPreference> builder)
+    {
+        builder.ToTable("user_preferences", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.UserId });
+        builder.Property(row => row.DateFormat).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.WeekStart).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class SavedFilterConfiguration : IEntityTypeConfiguration<SavedFilter>
+{
+    public void Configure(EntityTypeBuilder<SavedFilter> builder)
+    {
+        builder.ToTable("saved_filters", Schemas.Organization);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Filter).IsJson();
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.UserId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrder>
 {
     public void Configure(EntityTypeBuilder<WorkOrder> builder)
@@ -1515,6 +1554,11 @@ internal static class JsonColumns
                 (left, right) => JsonSerializer.Serialize(left, Names) == JsonSerializer.Serialize(right, Names),
                 rows => JsonSerializer.Serialize(rows, Names).GetHashCode(StringComparison.Ordinal),
                 rows => rows.ToList()));
+
+    /// <summary>For a record that is replaced and never changed.</summary>
+    public static PropertyBuilder<T> IsJson<T>(this PropertyBuilder<T> property) where T : class =>
+        property.HasColumnType("jsonb").HasConversion(
+            row => JsonSerializer.Serialize(row, Names), text => JsonSerializer.Deserialize<T>(text, Names)!);
 }
 
 internal sealed class TrialConfiguration : IEntityTypeConfiguration<TrialPeriod>, IEntityTypeConfiguration<SampleSet>

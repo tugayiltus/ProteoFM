@@ -1,8 +1,10 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 using ProteoFM.Modules;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Api;
 
@@ -16,6 +18,12 @@ internal static class ApiContract
 
     private const string OrganizationId = "orgId";
 
+    /// <summary>
+    /// The values that every work order has. The generator describes an enum as it meets it first, and when that is an
+    /// optional filter, the empty value would count for all answers. The filter says by itself that it can be empty.
+    /// </summary>
+    private static readonly string[] AlwaysPresent = [nameof(WorkOrderStatus), nameof(WorkPriority)];
+
     public static void Configure(OpenApiOptions options) =>
         options.AddDocumentTransformer((document, _, _) =>
         {
@@ -23,9 +31,21 @@ internal static class ApiContract
             document.Servers = [];
             document.Info.Title = Brand.Name;
             DeclareOrganization(document);
+            TakeEmptyValuesAway(document);
             NameRoles(document);
             return Task.CompletedTask;
         });
+
+    private static void TakeEmptyValuesAway(OpenApiDocument document)
+    {
+        foreach (var name in AlwaysPresent)
+        {
+            if (document.Components?.Schemas?[name] is OpenApiSchema { Enum: { } values } schema)
+            {
+                schema.Enum = [.. values.Where(value => value?.GetValueKind() is JsonValueKind.String && !JsonNullSentinel.IsJsonNullSentinel(value))];
+            }
+        }
+    }
 
     /// <summary>
     /// The generator describes a type as it meets it first. A form names a role that may be missing, so "null" would

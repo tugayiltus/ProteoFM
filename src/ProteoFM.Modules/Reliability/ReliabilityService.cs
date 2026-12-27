@@ -110,14 +110,21 @@ public sealed class ReliabilityService(
             .Select(row => new { row.AssetId, Stop = new Standstill(row.StartedAt, row.EndedAt, row.IsPlanned) })
             .ToListAsync(cancellationToken)).ToLookup(row => row.AssetId, row => row.Stop);
         // A period whose work this person may not know is not counted at all: as open or done it would tell about the work.
-        var known = context.WorkOrders.WithoutForeignSensitive(context, userId);
+        // Before there is work, the type that the plan promises decides, as in the calendar.
+        var known = context.WorkOrders.Within(context, userId);
+        var limits = await context.ReadLimitsAsync(userId, cancellationToken);
+        var seesAllTypes = limits is null;
+        var types = limits?.ToList() ?? [];
         var due = (await (
             from occurrence in context.MaintenanceOccurrences
             join plan in context.MaintenancePlans on occurrence.PlanId equals plan.Id
+            join revision in context.MaintenancePlanRevisions on occurrence.RevisionId equals revision.Id
             where ids.Contains(plan.AssetId) && occurrence.DueAt >= first && occurrence.DueAt < last
                 && occurrence.State != MaintenanceOccurrenceState.Suspended
                 && occurrence.State != MaintenanceOccurrenceState.Withdrawn
-                && (occurrence.WorkOrderId == null || known.Any(work => work.Id == occurrence.WorkOrderId))
+                && (occurrence.WorkOrderId == null
+                    ? seesAllTypes || types.Contains(revision.WorkTypeId)
+                    : known.Any(work => work.Id == occurrence.WorkOrderId))
             select new
             {
                 plan.AssetId,

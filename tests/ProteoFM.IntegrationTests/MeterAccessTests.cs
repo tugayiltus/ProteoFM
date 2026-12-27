@@ -133,6 +133,22 @@ public sealed class MeterAccessTests(DatabaseFixture database) : MeterTestBase(d
     }
 
     [Fact]
+    public async Task WorkOutsideTheLimitOfAPersonIsNoWorkOfTheMeterForThem()
+    {
+        var meter = await AddMeterAsync();
+        var rule = await AddRuleAsync(meter, "Above", Rule(1));
+        await RecordAsync(meter, 2);
+        var work = Assert.Single(await RuleWorkAsync(rule));
+        await RecordAsync(meter, 3, work: work);
+
+        await LimitToAsync(Member, "calibration");
+
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "meter.wrong_work"), (await ReadingAsync(meter, 4, work: work)).Refusal);
+        await AssertHiddenAsync(Technician, meter);
+    }
+
+    [Fact]
     public async Task WorkInTheOldSiteOfAnAssetIsHiddenFromThePeopleOfTheNewOne()
     {
         var site = await Admin.AddFacilityAsync("NORTH");

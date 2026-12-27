@@ -36,7 +36,7 @@ public sealed class WorkforceService(
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
             RequireScope(scope, facilityId);
-            var rows = Named(assignments.TechniciansOf(facilityId), search, active.Language);
+            var rows = Named(assignments.TechniciansOf(facilityId, default), search, active.Language);
             var found = await rows.Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<WorkforcePerson>(await DescribeAsync(found, token), await rows.CountAsync(token));
         }, cancellationToken);

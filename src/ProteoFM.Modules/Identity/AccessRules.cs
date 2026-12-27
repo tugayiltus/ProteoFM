@@ -25,6 +25,9 @@ public enum Permission
     /// <summary>Reads and decides what people ask about their own data.</summary>
     ManagePersonalData,
 
+    /// <summary>Decides whether a held batch is released or rejected.</summary>
+    DecideQualityHolds,
+
     /// <summary>Looks at parts and at what the stores have of them.</summary>
     ViewStock,
 
@@ -58,6 +61,7 @@ public static class AccessRules
             Permission.ViewLocations, Permission.ManageLocations, Permission.ViewAssets, Permission.ManageAssets,
             Permission.ManageLabels, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
+            Permission.DecideQualityHolds,
             Permission.ViewStock, Permission.ViewStockCosts, Permission.ReceiveStock, Permission.IssueStock,
             Permission.TransferStock, Permission.CountStock, Permission.ManageParts,
         ],

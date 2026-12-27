@@ -78,7 +78,8 @@ public sealed class WorkOrderService(
 
             var place = await places.FindAsync(work.FacilityId, work.LocationId, work.AssetId, token);
             await RequireCatalogAsync(active, work.FacilityId, work.CategoryId, work.WorkTypeId, current: null, token);
-            await assignments.RequireAsync(assignment, work.FacilityId, work.CategoryId, token);
+            await context.RequireWorkTypeAsync(active.UserId, work.WorkTypeId, token);
+            await assignments.RequireAsync(assignment, work.FacilityId, new(work.WorkTypeId, work.CategoryId), token);
             var procedureVersionId = await versions.ForNewWorkAsync(work.TemplateId, work.Procedure, token);
             var id = Guid.CreateVersion7();
             var fieldRuleVersionId = await fieldRules.CreateAsync(
@@ -141,6 +142,12 @@ public sealed class WorkOrderService(
 
             var place = await places.FindAsync(row, change.LocationId, change.AssetId, token);
             await RequireCatalogAsync(active, row.FacilityId, change.CategoryId, change.WorkTypeId, row, token);
+            await context.RequireWorkTypeAsync(active.UserId, change.WorkTypeId, token);
+            if (change.WorkTypeId != row.WorkTypeId)
+            {
+                await assignments.RequireTypeAsync(row.AssigneeId, change.WorkTypeId, token);
+            }
+
             row.LocationId = place;
             row.AssetId = change.AssetId;
             row.CategoryId = change.CategoryId;
@@ -259,8 +266,8 @@ public sealed class WorkOrderService(
             if (current is not null)
             {
                 await assignments.RequireAsync(
-                    new Assignment(current.AssigneeId, current.TeamId, current.DepartmentId), facilityId, categoryId,
-                    cancellationToken);
+                    new Assignment(current.AssigneeId, current.TeamId, current.DepartmentId), facilityId,
+                    new(null, categoryId), cancellationToken);
             }
         }
         else if (await context.IsSensitiveAsync(current?.CategoryId, cancellationToken))

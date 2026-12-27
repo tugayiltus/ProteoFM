@@ -5,7 +5,9 @@ import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { assetEntry, useAsset, useOrgId, type Entry } from '../assets/assets';
 
 /** The asset that a step is about. A procedure belongs to no site, so every asset that the person may see is offered. */
-export function AssetChoice({ value, onChange }: { value: string | null; onChange: (id: string | null) => void }) {
+export function AssetChoice({ value, onChange, placeholder }: {
+  value: string | null; onChange: (id: string | null) => void; placeholder?: string;
+}) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   /** The asset as it was chosen here. The draft holds only the id. */
@@ -26,7 +28,7 @@ export function AssetChoice({ value, onChange }: { value: string | null; onChang
   return (
     <RecordPicker
       label={t('procedures.part.asset')}
-      placeholder={t('procedures.contents.noAsset')}
+      placeholder={placeholder ?? t('procedures.contents.noAsset')}
       none={t('assets.none')}
       find={find}
       value={value === null ? null : entryOf(value)}
