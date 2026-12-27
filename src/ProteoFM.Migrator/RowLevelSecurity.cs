@@ -2151,4 +2151,47 @@ internal static class RowLevelSecurity
 
         REVOKE SELECT (is_active) ON org.work_types FROM proteofm_worker;
         """;
+
+    /// <summary>
+    /// The worker reads the texts that it sends to a translation server, and writes only the outcome. The columns that say
+    /// which text a translation belongs to never change.
+    /// </summary>
+    public const string Translations =
+        """
+        ALTER TABLE org.translation_settings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.translation_settings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.translation_settings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.translation_settings TO proteofm_api;
+        GRANT UPDATE (is_on, source_language, target_languages, provider, address, protected_key, needs_review,
+            sends_sensitive, version) ON org.translation_settings TO proteofm_api;
+        GRANT SELECT ON org.translation_settings TO proteofm_worker;
+
+        ALTER TABLE org.translation_glossaries ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.translation_glossaries FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.translation_glossaries USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.translation_glossaries TO proteofm_api;
+        GRANT SELECT ON org.translation_glossaries TO proteofm_worker;
+
+        ALTER TABLE org.translations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.translations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.translations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.translations TO proteofm_api;
+        GRANT UPDATE (state, texts, code, reviewed_by, reviewed_at, version) ON org.translations TO proteofm_api;
+        GRANT SELECT, DELETE ON org.translations TO proteofm_worker;
+        GRANT UPDATE (state, texts, code, version) ON org.translations TO proteofm_worker;
+
+        GRANT SELECT (tenant_id, id, work_order_id, text) ON org.work_order_comments TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, name, title, description, work_type_id) ON org.work_order_templates TO proteofm_worker;
+        GRANT SELECT (title, description, definition) ON org.procedure_versions TO proteofm_worker;
+        """;
+
+    public const string TranslationsDown =
+        """
+        REVOKE SELECT (tenant_id, id, work_order_id, text) ON org.work_order_comments FROM proteofm_worker;
+        REVOKE SELECT (tenant_id, id, name, title, description, work_type_id) ON org.work_order_templates FROM proteofm_worker;
+        REVOKE SELECT (title, description, definition) ON org.procedure_versions FROM proteofm_worker;
+        """;
 }
