@@ -12,7 +12,8 @@ internal sealed record SlotCheck(string? Refusal, ShiftOccurrence? Shift, Person
 
 /// <summary>The fixed conditions for a booking. They are the same for a planner and for the assistant (ADR-0052).</summary>
 public sealed class BookingRules(
-    ProteoDbContext context, AssignmentRules assignments, PersonTimeReader times, TimeProvider clock)
+    ProteoDbContext context, AssignmentRules assignments, PersonTimeReader times, PersonRulesReader persons,
+    TimeProvider clock)
 {
     /// <summary>No shift is longer than a day, also not when the clock goes back.</summary>
     internal const int LongestBooking = 25 * 60;
@@ -54,7 +55,10 @@ public sealed class BookingRules(
             .Where(row => row.IsActive && row.WorkTypeIds.Any(type => workTypeIds.Contains(type)))
             .OrderBy(row => row.Name).ToListAsync(cancellationToken);
 
-    /// <summary>Goes through the conditions in their order: right, kind of work, skill, shift, absence, other work.</summary>
+    /// <summary>
+    /// Goes through the conditions in their order: right, zone, kind of work, skill, qualification, shift, absence, other
+    /// work.
+    /// </summary>
     /// <param name="ownBookingId">The booking that moves. It does not stand in its own way.</param>
     internal async Task<SlotCheck> CheckAsync(
         WorkOrder work, Guid membershipId, TimeSlot slot, Guid? ownBookingId, CancellationToken cancellationToken)
@@ -65,32 +69,49 @@ public sealed class BookingRules(
             work.FacilityId, [membershipId], on.AddDays(-1), on, zone, cancellationToken))[membershipId]
             .Without(ownBookingId);
         var shift = time.Shifts.FirstOrDefault(row => row.Time.Contains(slot));
-        return new SlotCheck(await RefusalOfAsync(work, membershipId, cancellationToken) ?? RefusalOf(time, shift, slot), shift, time);
+        return new SlotCheck(
+            await RefusalOfAsync(work, membershipId, slot, zone, cancellationToken) ?? RefusalOf(time, shift, slot),
+            shift, time);
     }
 
-    private static string? RefusalOf(PersonTime time, ShiftOccurrence? shift, TimeSlot slot) =>
+    /// <summary>
+    /// Refuses a person who would stand in the list of affected work at once: the place, the kind of work, the skill, the
+    /// qualification and the leave count at the moment at which the work is due. The right is checked by the assignment.
+    /// </summary>
+    internal async Task RequireWithoutTimeAsync(
+        WorkOrder work, Guid membershipId, CancellationToken cancellationToken)
+    {
+        var zone = await times.ZoneOfAsync(work.FacilityId, cancellationToken);
+        var slot = DeputyFinder.DueTimeOf(work, clock.GetUtcNow());
+        var rules = await persons.ReadAsync(
+            work.FacilityId, [membershipId], [work.LocationId], zone, cancellationToken);
+        var isAway = await context.Absences.AnyAsync(
+            row => row.MembershipId == membershipId && row.StartsAt < slot.EndsAt && row.EndsAt > slot.StartsAt,
+            cancellationToken);
+        if ((rules.RefusalOf(work, membershipId, slot) ?? (isAway ? ScheduleRefusals.Absent : null)) is { } refusal)
+        {
+            throw ScheduleRefusals.Refuse(refusal);
+        }
+    }
+
+    /// <param name="shift">The shift that holds the time, or null.</param>
+    internal static string? RefusalOf(PersonTime time, ShiftOccurrence? shift, TimeSlot slot) =>
         shift is null ? ScheduleRefusals.OutsideShift
         : time.Absences.Any(slot.Overlaps) ? ScheduleRefusals.Absent
         : time.Bookings.Any(row => slot.Overlaps(row.Time)) ? ScheduleRefusals.Overlap
         : null;
 
     private async Task<string?> RefusalOfAsync(
-        WorkOrder work, Guid membershipId, CancellationToken cancellationToken)
+        WorkOrder work, Guid membershipId, TimeSlot slot, TimeZoneInfo zone, CancellationToken cancellationToken)
     {
         if (!await assignments.TechniciansFor(work).AnyAsync(member => member.Id == membershipId, cancellationToken))
         {
             return ScheduleRefusals.NoPermission;
         }
 
-        var profile = await context.WorkforceProfiles.AsNoTracking()
-            .SingleOrDefaultAsync(row => row.MembershipId == membershipId, cancellationToken);
-        if (!DoesWorkType(profile, work.WorkTypeId))
-        {
-            return ScheduleRefusals.NoWorkType;
-        }
-
-        return HasSkills(profile, await SkillsForAsync([work.WorkTypeId], cancellationToken))
-            ? null : ScheduleRefusals.NoSkill;
+        var rules = await persons.ReadAsync(
+            work.FacilityId, [membershipId], [work.LocationId], zone, cancellationToken);
+        return rules.RefusalOf(work, membershipId, slot);
     }
 
     internal static bool DoesWorkType(WorkforceProfile? profile, Guid workTypeId) =>

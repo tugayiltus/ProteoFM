@@ -47,6 +47,8 @@ public sealed class LookupKey
 
     public static LookupKey GuestCodeHash(byte[] hash) => new("app.guest_code_hash", Convert.ToHexString(hash));
 
+    public static LookupKey ResultCodeHash(byte[] hash) => new("app.result_code_hash", Convert.ToHexString(hash));
+
     public static LookupKey GuestKeyHash(byte[] hash) => new("app.guest_key_hash", Convert.ToHexString(hash));
 
     public static LookupKey RegistrationAddress(string normalizedEmail) =>

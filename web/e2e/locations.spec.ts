@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { BUILDING, details, FLOOR, ROOM, SITE } from '../test/locations';
+import { problem } from '../test/fakeApi';
+import { BUILDING, details, FLOOR, ROOM, SITE, TREE } from '../test/locations';
 import { NORTH } from '../test/people';
-import { open, server } from './app';
+import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ROOT = `/orgs/${NORTH.id}/locations`;
 
@@ -61,4 +62,47 @@ test('a deep location keeps a readable name on a narrow screen', async ({ page }
   });
   expect(lines).toBeLessThanOrEqual(ROOM.name.split(' ').length);
   await expect(page.getByText('Inactive', { exact: true })).toBeInViewport({ ratio: 1 });
+});
+
+test('on a screen of 320 px a location is copied with the keyboard only', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const copied = { ...BUILDING, id: '0199b3a0-0000-7000-8000-000000000079', code: 'B2', name: 'Second laboratory' };
+  const copy = `POST ${ROOT}/${BUILDING.id}/copy`;
+  let tree = TREE;
+  const api = server().on({
+    [`GET ${ROOT}/tree`]: () => tree,
+    [`GET ${ROOT}/${copied.id}`]: () => details(copied),
+    [`GET ${ROOT}/${copied.id}/deactivation-impact`]: () => ({ activeLocations: 2, activeAssets: 0 }),
+    [copy]: (body) => {
+      if ((body as { code: string }).code === BUILDING.code) {
+        return problem(409, 'location.code_taken');
+      }
+      tree = [...TREE, copied];
+      return Response.json(details(copied), { status: 201 });
+    },
+  });
+  await open(page, `/locations/${BUILDING.id}`, api);
+  await page.getByRole('button', { name: 'Copy this location' }).focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Copy this location' });
+  await dialog.getByRole('textbox', { name: /^Name/ }).focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type(copied.name);
+  await page.keyboard.press('Tab');
+  const code = dialog.getByRole('textbox', { name: /^Code/ });
+  await expect(code).toBeFocused();
+  await page.keyboard.type(BUILDING.code);
+  await page.keyboard.press('Enter');
+  await expect(code).toHaveAccessibleDescription(/This code is already in use\./);
+  await expect(code).toBeFocused();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type(copied.code);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`/locations/${copied.id}$`));
+  await expect(page.getByRole('heading', { level: 1, name: copied.name })).toBeFocused();
+  await expect(dialog).toBeHidden();
+  expect(api.sent(copy)).toEqual([BUILDING.code, copied.code].map((sent) => ({ parentId: SITE.id, code: sent, name: copied.name })));
 });

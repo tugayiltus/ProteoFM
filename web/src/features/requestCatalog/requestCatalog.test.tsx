@@ -6,10 +6,10 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { listOf, rowOf } from '../../../test/queries';
+import { listOf, rowOf, typeOver } from '../../../test/queries';
 import {
   DEFINITIONS, DEVICE, FAULT_TEXT, FAULT_TYPE, form, NEW_ITEM, NO_POWER, onCatalogAdministration, OTHER_FAULT, PLACEMENT, PLACEMENT_ROUTE, POS_DRAFT,
-  POS_ITEM, POS_ROUTE,
+  POS_ITEM, POS_ROUTE, SHELF,
 } from '../../../test/requestCatalog';
 import { DEPARTMENTS, NIGHT, TEAMS } from '../../../test/teams';
 import { REQUEST_CATEGORIES, WATER } from '../../../test/workCatalog';
@@ -76,6 +76,26 @@ test('a new service is created and its draft opens', async () => {
   }]);
 });
 
+test('a service is not saved while its order is no number', async () => {
+  const save = `PUT ${POS_ROUTE}`;
+  const server = catalog({ [save]: () => POS_ITEM });
+  const app = await openApp(SERVICE, server);
+  await press(app, 'Change settings');
+  const dialog = within(await screen.findByRole('dialog'));
+  const order = dialog.getByRole('spinbutton', { name: /^Order/ });
+  await app.user.clear(order);
+  await app.user.type(order, 'first');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectAlert('Check the marked fields.');
+  expect(order).toBeInvalid();
+  expect(server.sent(save)).toEqual([]);
+
+  await app.user.clear(order);
+  await app.user.type(order, '3');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(save)).toMatchObject([{ version: 4, position: 3 }]));
+});
+
 test('a draft gets a section and a field, and is saved with its version', async () => {
   const server = catalog({
     [`GET ${POS_ROUTE}/draft`]: () => ({ ...POS_DRAFT, definition: { sections: [] }, faults: [{ kind: 'NoFields' }] }),
@@ -95,6 +115,33 @@ test('a draft gets a section and a field, and is saved with its version', async 
     version: 4, definition: { sections: [{ title: 'Device', fields: [{ type: 'number', label: 'Shelf', isRequired: true, phase: 'Start' }] }] },
   }]);
   expect(screen.getByRole('button', { name: 'Publish' })).not.toHaveAttribute('aria-disabled');
+});
+
+test('a draft is not saved or published while a limit is no number', async () => {
+  const server = catalog({
+    [`GET ${POS_ROUTE}/draft`]: () => ({ ...POS_DRAFT, definition: form('Device', SHELF) }),
+    [SAVE]: (body) => ({ ...POS_DRAFT, ...(body as object), version: 5 }),
+  });
+  const app = await openApp(DRAFT, server);
+  await openField(app, SHELF.label ?? '');
+  const highest = screen.getByRole<HTMLInputElement>('spinbutton', { name: /^Highest/ });
+  const save = screen.getByRole('button', { name: 'Save' });
+  const publish = screen.getByRole('button', { name: 'Publish' });
+  expect(publish).not.toHaveAttribute('aria-disabled', 'true');
+  await typeOver(app.user, highest, 'many');
+  await waitFor(() => expect(publish).toHaveAttribute('aria-disabled', 'true'));
+  await typeOver(app.user, highest, '20');
+  await waitFor(() => expect(save).not.toHaveAttribute('aria-disabled', 'true'));
+  await typeOver(app.user, highest, 'many');
+  await waitFor(() => expect(save).toHaveAttribute('aria-disabled', 'true'));
+  expect(highest).toBeInvalid();
+  await app.user.click(save);
+  expect(server.sent(SAVE)).toEqual([]);
+
+  await typeOver(app.user, highest, '21');
+  await waitFor(() => expect(save).not.toHaveAttribute('aria-disabled', 'true'));
+  await app.user.click(save);
+  await waitFor(() => expect(server.sent(SAVE)).toMatchObject([{ definition: { sections: [{ fields: [{ maximum: 21 }] }] } }]));
 });
 
 test('a condition asks for an earlier answer', async () => {
@@ -301,6 +348,26 @@ test('a confidential category cannot be opened again', async () => {
   const app = await openApp(`${CATALOG}?tab=categories`, catalog({ [`GET ${PLACEMENT_ROUTE}`]: () => ({ ...PLACEMENT, isSensitive: true, teamIds: [NIGHT.id] }) }));
   await press(app, 'Placement of Water');
   expect(await screen.findByRole('checkbox', { name: /^This category is confidential/ })).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('the place of a category is not saved while its order is no number', async () => {
+  const save = `PUT ${PLACEMENT_ROUTE}`;
+  const server = catalog({ [save]: () => ({ ...PLACEMENT, position: 3, version: 2 }) });
+  const app = await openApp(`${CATALOG}?tab=categories`, server);
+  await press(app, 'Placement of Water');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Placement of Water' }));
+  const order = await dialog.findByRole('spinbutton', { name: /^Order/ });
+  await app.user.clear(order);
+  await app.user.type(order, 'first');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectAlert('Check the marked fields.');
+  expect(order).toBeInvalid();
+  expect(server.sent(save)).toEqual([]);
+
+  await app.user.clear(order);
+  await app.user.type(order, '3');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(save)).toMatchObject([{ version: 1, position: 3 }]));
 });
 
 test('a person who may only read sees no button that changes something in the catalog', async () => {

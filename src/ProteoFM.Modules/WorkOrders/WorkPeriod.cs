@@ -14,12 +14,18 @@ public sealed record WorkPeriod(DateOnly? From, DateOnly? To)
     private static readonly DateOnly Latest = new(2999, 12, 31);
 
     /// <summary>The present day of each site, which is not the same date everywhere.</summary>
-    public static WorkPeriod Today { get; } = new(null, null) { IsToday = true };
+    public static WorkPeriod Today { get; } = new(null, null) { LastDays = 1 };
+
+    /// <summary>The present day of each site and the six before it.</summary>
+    internal static WorkPeriod LastWeek { get; } = new(null, null) { LastDays = 7 };
 
     /// <summary>Everything, from the first day to the last.</summary>
     internal static WorkPeriod Always { get; } = new(null, null);
 
-    public bool IsToday { get; private init; }
+    public bool IsToday => LastDays == 1;
+
+    /// <summary>How many days the period has that ends today at each site, or null when it names its days.</summary>
+    private int? LastDays { get; init; }
 
     /// <returns>The period that the address names, or null when it names none.</returns>
     public static WorkPeriod? Read(bool? today, DateOnly? from, DateOnly? to)
@@ -43,9 +49,15 @@ public sealed record WorkPeriod(DateOnly? From, DateOnly? To)
     public (DateTimeOffset Start, DateTimeOffset End) In(string timeZone, DateTimeOffset now)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(timeZone);
-        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
-        var first = IsToday ? today : From ?? Earliest;
-        var last = IsToday ? today : To ?? Latest;
-        return (WorkingTime.ToUtc(first, 0, zone), WorkingTime.ToUtc(last.AddDays(1), 0, zone));
+        var last = LastDays is null ? To ?? Latest : TodayIn(zone, now);
+        return (WorkingTime.ToUtc(FirstDayIn(timeZone, now), 0, zone), WorkingTime.ToUtc(last.AddDays(1), 0, zone));
     }
+
+    /// <returns>The date with which the period begins in a time zone.</returns>
+    internal DateOnly FirstDayIn(string timeZone, DateTimeOffset now) => LastDays is { } days
+        ? TodayIn(TimeZoneInfo.FindSystemTimeZoneById(timeZone), now).AddDays(1 - days)
+        : From ?? Earliest;
+
+    private static DateOnly TodayIn(TimeZoneInfo zone, DateTimeOffset now) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
 }

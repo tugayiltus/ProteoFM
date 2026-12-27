@@ -7,8 +7,8 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.Files;
 
 /// <summary>
-/// Deletes the photos for requests that nobody has sent within a day. The next upload of the same person does it too, but
-/// not everybody comes back. Several workers can run it at once.
+/// Deletes the files for requests and messages that nobody has sent within a day. The next upload of the same person does it
+/// too, but not everybody comes back. Several workers can run it at once.
 /// </summary>
 public sealed partial class AnswerFileSweep(
     IServiceScopeFactory scopes, TimeProvider clock, ILogger<AnswerFileSweep> logger)
@@ -47,12 +47,13 @@ public sealed partial class AnswerFileSweep(
         await using var scope = scopes.CreateAsyncScope();
         var oldest = clock.GetUtcNow() - UnusedAnswerFiles.Lifetime;
         return await scope.ServiceProvider.GetRequiredService<ProteoDbContext>().Files.IgnoreQueryFilters()
-            .Where(row => row.Purpose == FilePurpose.Answer && row.CreatedAt < oldest)
+            .Where(row => (row.Purpose == FilePurpose.Answer || row.Purpose == FilePurpose.MessageDraft)
+                && row.CreatedAt < oldest)
             .OrderBy(row => row.CreatedAt).ThenBy(row => row.Id).Take(BatchSize)
             .Select(row => new WaitingFile(row.TenantId, row.Id)).ToListAsync(cancellationToken);
     }
 
-    [LoggerMessage(LogLevel.Information, "Removed {Count} photos of requests that were not sent.")]
+    [LoggerMessage(LogLevel.Information, "Removed {Count} files of requests and messages that were not sent.")]
     private static partial void LogRemoved(ILogger logger, int count);
 
     private sealed record WaitingFile(Guid TenantId, Guid Id);

@@ -4,10 +4,12 @@ import { problem } from '../test/fakeApi';
 import { SITE } from '../test/locations';
 import { NORTH } from '../test/people';
 import { INSPECTION } from '../test/workCatalog';
-import { DRIP, ECE, PUMP_CHECK } from '../test/workOrders';
+import { DRIP, ECE, JOB, PUMP_CHECK, workItem } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const PHONE = { width: 360, height: 740 };
+const SMALLEST = { width: 320, height: 740 };
+const LIST = `GET /orgs/${NORTH.id}/work-orders`;
 const CREATE = `POST /orgs/${NORTH.id}/work-orders`;
 const CANCEL = `POST /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/cancel`;
 const ASSIGN = `PUT /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/assignment`;
@@ -113,4 +115,73 @@ test('on a phone several records go to a technician, and the refused one says wh
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
   expect(api.sent(assign)).toHaveLength(1);
+});
+
+test('on a screen of 320 px work moves on the board with the keyboard only', async ({ page }) => {
+  await page.setViewportSize(SMALLEST);
+  const one = `/orgs/${NORTH.id}/work-orders/${JOB.id}`;
+  const start = `POST ${one}/start`;
+  let job: typeof JOB = { ...JOB, status: 'Assigned' };
+  const api = server().on({
+    [LIST]: (_body, _path, query) => {
+      const items = query?.get('stage') === (job.status === 'Assigned' ? 'New' : 'Started') ? [workItem(job)] : [];
+      return { items, total: items.length };
+    },
+    [`GET ${one}`]: () => job,
+    [`GET ${one}/time-entries`]: () => ({ items: [], total: 0 }),
+    [start]: () => {
+      job = { ...JOB, version: JOB.version + 1 };
+      return job;
+    },
+  });
+  await open(page, '/work-orders', api);
+  await page.getByRole('radio', { name: 'List' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL('/work-orders?view=board');
+  const move = page.getByRole('region', { name: 'New', exact: true }).getByRole('button', { name: `Move ${JOB.title}` });
+  await expect(move).toBeVisible();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  await move.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Move the work' });
+  await dialog.getByRole('button', { name: 'Start the work' }).focus();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByText('Your changes are saved.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Started', exact: true }).getByRole('button', { name: `Move ${JOB.title}` })).toBeFocused();
+  expect(api.sent(start)).toHaveLength(1);
+});
+
+test('on a screen of 320 px a filter is kept under a name with the keyboard only', async ({ page }) => {
+  await page.setViewportSize(SMALLEST);
+  const filters = `/orgs/${NORTH.id}/saved-filters`;
+  const id = '0199b3a0-0000-7000-8000-00000000f102';
+  let kept: object[] = [];
+  const api = server().on({
+    [`GET ${filters}`]: () => ({ items: kept, total: kept.length }),
+    [`POST ${filters}`]: (body) => {
+      const created = { ...body as object, id, version: 1 };
+      kept = [created];
+      return Response.json(created, { status: 201 });
+    },
+  });
+  await open(page, '/work-orders?priority=High', api);
+  await page.getByRole('button', { name: 'Save this filter' }).focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Save this filter' });
+  await dialog.getByRole('textbox', { name: /^Name of the filter/ }).focus();
+  await page.keyboard.type('Urgent');
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await dialog.getByRole('button', { name: 'Save' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(`/work-orders?priority=High&saved=${id}`);
+  await expect(page.getByRole('button', { name: /^Saved filter/ })).toContainText('Urgent');
+  expect(api.sent(`POST ${filters}`)).toEqual([{ name: 'Urgent', filter: { priority: 'High' } }]);
 });

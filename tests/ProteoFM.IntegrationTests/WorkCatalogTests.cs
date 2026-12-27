@@ -9,7 +9,8 @@ public sealed class WorkCatalogTests(DatabaseFixture database) : IDisposable
 {
     private static readonly string[] SystemKeys =
     [
-        "calibration", "compliance", "corrective", "emergency", "inspection", "predictive", "preventive",
+        "calibration", "compliance", "condition_monitoring", "corrective", "downtime", "emergency", "general",
+        "inspection", "order_task", "periodic", "predictive", "preventive", "project_task", "safety_incident",
         "service_request",
     ];
 
@@ -131,7 +132,7 @@ public sealed class WorkCatalogTests(DatabaseFixture database) : IDisposable
         var requester = new OrganizationClient(requesterBrowser, organization);
 
         Assert.Equal(category.Id, Id(Assert.Single(Items(await requester.ReadAsync("request-categories")))));
-        Assert.Equal(8, (await planner.ReadAsync("work-types")).GetProperty("total").GetInt32());
+        Assert.Equal(15, (await planner.ReadAsync("work-types")).GetProperty("total").GetInt32());
         Assert.Equal(HttpStatusCode.Forbidden, (await requester.GetAsync("work-types")).Status);
         foreach (var client in new[] { planner, requester })
         {

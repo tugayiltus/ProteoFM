@@ -135,7 +135,10 @@ public sealed partial class DueSweep(
             cancellationToken);
     }
 
-    /// <summary>The version of the work stays, so that a person who works on it is not interrupted.</summary>
+    /// <summary>
+    /// The version of the work stays, so that a person who works on it is not interrupted. Only a level that hands the
+    /// work over changes it.
+    /// </summary>
     /// <returns>False when another worker or a person was faster.</returns>
     private Task<bool> EscalateAsync(DueRecord due, CancellationToken cancellationToken) => EscalateAsync(
         due, (services, row, token) => services.GetRequiredService<SlaClock>().EscalateAsync(row, token), cancellationToken);

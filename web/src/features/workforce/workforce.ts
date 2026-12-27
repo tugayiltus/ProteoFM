@@ -15,9 +15,21 @@ export type SkillItem = Schemas['SkillItem'];
 export type ShiftItem = Schemas['ShiftItem'];
 export type AssignmentMode = Schemas['AssignmentMode'];
 export type AssignmentPolicyItem = Schemas['AssignmentPolicyItem'];
+export type QualificationItem = Schemas['QualificationItem'];
+export type ServiceZoneItem = Schemas['ServiceZoneItem'];
+export type ZonePlace = ServiceZoneItem['places'][number];
+export type LeaveItem = Schemas['LeaveItem'];
+export type LeaveImpact = Schemas['LeaveImpact'];
+export type LeaveConflict = LeaveImpact['conflicts'][number];
+export type LeaveStatus = Schemas['LeaveStatus'];
+export type AffectedWork = Schemas['AffectedWork'];
 
 export const ASSIGNMENT_MODES = ['Off', 'Proposal', 'Automatic'] as const satisfies readonly AssignmentMode[];
+export const LEAVE_STATUSES = ['Waiting', 'Approved', 'Rejected', 'Cancelled'] as const satisfies readonly LeaveStatus[];
 export const WORKFORCE_ADDRESS = '/workforce';
+/** The emails of the server lead to these two addresses as well. */
+export const LEAVE_ADDRESS = `${WORKFORCE_ADDRESS}?tab=leave`;
+export const OWN_ADDRESS = `${WORKFORCE_ADDRESS}?tab=own`;
 export const SCHEDULE_ADDRESS = '/work-schedule';
 
 export const workforceRoot = (orgId: string) => ['orgs', orgId, 'workforce'] as const;
@@ -111,5 +123,76 @@ export function useAssignmentPolicy(site: string) {
     queryFn: ({ signal }) => (
       unwrap(api.GET('/api/v1/orgs/{orgId}/assignment-policies/{facilityId}', { params: { path: { orgId, facilityId: site } }, signal }))
     ),
+  });
+}
+
+/** What a person has proof of, the newest first. */
+export function useQualifications(person: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...workforceRoot(orgId), 'qualifications', person],
+    queryFn: ({ signal }) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/workforce/{id}/qualifications', { params: { path: { orgId, id: person } }, signal }))
+    ),
+  });
+}
+
+/** The proof of the signed-in person. It needs no right to plan. */
+export function useOwnQualifications() {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...workforceRoot(orgId), 'qualifications', 'mine'],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/workforce/mine/qualifications', { params: { path: { orgId } }, signal })),
+  });
+}
+
+export function useZones(site: string, state: StateFilter, page: number) {
+  const orgId = useOrgId();
+  const query = { facilityId: site, ...activeOf(state), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...workforceRoot(orgId), 'zones', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/service-zones', { params: { path: { orgId }, query }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** The leave of everybody who works in the site. */
+export function useLeaveRequests(site: string, status: LeaveStatus | null, page: number) {
+  const orgId = useOrgId();
+  const query = { facilityId: site, ...(status && { status }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...workforceRoot(orgId), 'leave', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/leave-requests', { params: { path: { orgId }, query }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useOwnLeave(page: number) {
+  const orgId = useOrgId();
+  const query = { page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...workforceRoot(orgId), 'leave', 'mine', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/leave-requests/mine', { params: { path: { orgId }, query }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** What is planned for the person on the days of a leave, and who else could do it. */
+export function useLeaveImpact(id: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...workforceRoot(orgId), 'leave', 'impact', id],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/leave-requests/{id}/impact', { params: { path: { orgId, id } }, signal })),
+  });
+}
+
+/** Work whose person cannot do it any more as it is planned. */
+export function useAffectedWork(site: string, page: number) {
+  const orgId = useOrgId();
+  const query = { facilityId: site, page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...workforceRoot(orgId), 'affected', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/workforce/affected', { params: { path: { orgId }, query }, signal })),
+    placeholderData: keepPreviousData,
   });
 }

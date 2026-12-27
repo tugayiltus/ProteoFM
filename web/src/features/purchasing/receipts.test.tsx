@@ -146,6 +146,17 @@ test('goods go back with a reason, and not more than what is left', async () => 
   expect(server.sent(route)).toEqual([{ version: PARTLY_DETAILS.order.version, reason: 'Torn.', lines: [{ receiptLineId: FIRST_LINE, quantity: 1 }] }]);
 });
 
+test('a return with a quantity that cannot be read is not sent', async () => {
+  const server = store(() => PARTLY_DETAILS);
+  const app = await openApp(ORDER_PAGE, server);
+  await openDialog(app, 'Send goods back');
+  await app.user.type(quantity(), 'one');
+  await app.user.type(dialog().getByLabelText(/^Reason/), 'Torn.');
+  await book(app);
+  expect(await dialog().findByText('Enter a number.')).toBeVisible();
+  expect(server.sent(`POST ${RECEIPTS}/${FIRST?.id ?? ''}/return`)).toEqual([]);
+});
+
 test('a delivery that was booked by mistake is reversed, and both stay in the list', async () => {
   const route = `POST ${RECEIPTS}/${FIRST?.id ?? ''}/reverse`;
   let now = PARTLY_DETAILS;

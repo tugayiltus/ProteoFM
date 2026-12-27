@@ -9,6 +9,7 @@ import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CAN, JOB, PUMP_CHECK } from '../../../test/workOrders';
 import type { FindingDetails } from './findings';
 
@@ -154,6 +155,18 @@ test('a late finding keeps its due time while only the severity changes', async 
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await expectClosed();
   expect(api.sent(assign)).toEqual([{ version: 3, severity: 'Low', responsibleId: CAN.id, dueAt }]);
+});
+
+test('a correction is not assigned while its due time cannot be read', async () => {
+  const assign = change(LEAKING, 'assign');
+  const api = serverOf(LEAKING, { [`GET ${ORG}/work-orders/assignees`]: () => items([CAN]) });
+  const { user } = await openApp(`/findings/${LEAKING.id}`, api);
+  const dialog = await openDialog(user, 'Assign the correction');
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Responsible/ }), 'Can Demir');
+  await enterNoTime(user, dialog.getByRole('textbox', { name: /^Due/ }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectUnreadRefused();
+  expect(api.sent(assign)).toEqual([]);
 });
 
 test('a finding whose place has open work already says that it is closed by hand', async () => {

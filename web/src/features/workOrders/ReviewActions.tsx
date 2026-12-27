@@ -1,6 +1,6 @@
 import { Button } from '@astryxdesign/core/Button';
 import { HStack } from '@astryxdesign/core/Stack';
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { ReviewDialog } from './ReviewDialog';
@@ -9,11 +9,16 @@ import { useStep } from './fulfilment';
 import type { WorkOrderDetails } from './workOrders';
 
 /** What the reviewer can do with finished work. The server never offers it to the person who did the work. */
-export function ReviewActions({ workOrder, isCurrent }: { workOrder: WorkOrderDetails; isCurrent: boolean }) {
+export function ReviewActions({ workOrder, isCurrent, focusTarget }: {
+  workOrder: WorkOrderDetails;
+  isCurrent: boolean;
+  /** What gets the focus after a step, where it is not the title of the page. */
+  focusTarget?: RefObject<HTMLElement | null>;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<'return' | 'reopen' | null>(null);
   const step = useStep(workOrder);
-  useFocusAfter(open !== null || step.pending !== null);
+  useFocusAfter(open !== null || step.pending !== null, focusTarget);
   const { canReview, status } = workOrder;
   return (
     <>

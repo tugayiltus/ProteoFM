@@ -89,7 +89,8 @@ public sealed class VendorFigures(
     }
 
     /// <summary>
-    /// Leaves out jobs at other sites, and jobs whose work became sensitive afterwards, unless this person handles it.
+    /// Leaves out jobs at other sites, jobs whose type of work this person may not see (ADR-0054), and jobs whose work
+    /// became sensitive afterwards, unless this person handles it.
     /// </summary>
     private Task<T> ReadAsync<T>(
         ActiveSession active, Guid vendorId,
@@ -107,10 +108,11 @@ public sealed class VendorFigures(
 
             var facilities = scope.FacilityIds;
             var seen = workOrders.VisibleOrNone(grants, active.UserId);
+            var ofTypes = context.WorkOrders.WithinTypes(context, active.UserId);
             var rows = context.VendorJobs.AsNoTracking().Where(row => row.VendorId == vendorId
                 && (facilities == null || facilities.Contains(row.FacilityId))
                 && (seen.Any(work => work.Id == row.WorkOrderId)
-                    || context.WorkOrders.Any(work => work.Id == row.WorkOrderId && !context.RequestCategories.Any(
+                    || ofTypes.Any(work => work.Id == row.WorkOrderId && !context.RequestCategories.Any(
                         category => category.Id == work.CategoryId && category.IsSensitive))));
             return await read(rows, grants, seen, token);
         }, cancellationToken);

@@ -107,6 +107,26 @@ public sealed class RequestRoutingTests(DatabaseFixture database) : RoutingTestB
         Assert.Equal(HttpStatusCode.OK, published.Status);
     }
 
+    /// <summary>A request always has the type of a service request.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ARuleNamesNoApproverWhoMayNotSeeRequests(bool namesTheFacility)
+    {
+        var limited = await SignInAsync("limited", Role.Planner);
+        var rule = Guid.NewGuid();
+        object conditions = namesTheFacility ? new { facilityId = Organization.FacilityId } : new { };
+        await SaveRulesAsync(Rule(conditions, approvers: [Approver(limited.Member)], id: rule));
+
+        await LimitToAsync(limited.Member, "calibration");
+        var refused = await PublishAsync();
+        await LimitToAsync(limited.Member, "service_request");
+        var published = await PublishAsync();
+
+        Assert.Equal([$"rules.{rule}.approvers"], refused.Fields);
+        Assert.Equal(HttpStatusCode.OK, published.Status);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

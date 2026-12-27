@@ -25,8 +25,11 @@ internal sealed record PersonTime(
 
     public PersonTime With(TimeSlot slot) => this with { Bookings = [.. Bookings, new BookedSlot(null, slot)] };
 
-    public IReadOnlyList<TimeSlot> FreeIn(ShiftOccurrence shift) =>
-        ShiftTimes.Free(shift.Time, [.. Absences, .. Bookings.Select(row => row.Time)]);
+    public IReadOnlyList<TimeSlot> FreeIn(ShiftOccurrence shift) => FreeIn(shift, []);
+
+    /// <param name="closed">Times in which the person must not do the work, although nothing is planned.</param>
+    public IReadOnlyList<TimeSlot> FreeIn(ShiftOccurrence shift, IReadOnlyList<TimeSlot> closed) =>
+        ShiftTimes.Free(shift.Time, [.. Absences, .. Bookings.Select(row => row.Time), .. closed]);
 
     public ShiftLoad LoadOf(ShiftOccurrence shift, DateTimeOffset now)
     {

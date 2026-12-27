@@ -84,12 +84,43 @@ public sealed class FindingReminderTests(DatabaseFixture database, MailFixture m
         // The responsible person still hears of it, because the correction is theirs.
         Assert.Equal(["FindingAssigned", "FindingDue", "FindingOverdue"], await KindsAsync(outsider));
         Assert.Contains("FindingOverdue", await KindsAsync(handler));
+
+        // The level names somebody who may not see the finding. The planner inside the teams hears of it instead.
+        Assert.Contains("FindingEscalated", await KindsAsync(handler));
         Assert.DoesNotContain("FindingOverdue", await KindsAsync(Planner));
         Assert.DoesNotContain("FindingEscalated", await KindsAsync(superior));
         Assert.DoesNotContain(
             Title, (await Admin.ReadAsync("notifications")).GetRawText(), StringComparison.Ordinal);
         await mail.WaitAsync(Planner.Email, 0);
         await mail.WaitAsync(superior.Email, 0);
+    }
+
+    /// <summary>Nobody who plans may see the finding any more, so the responsible person hears of each level.</summary>
+    [Fact]
+    public async Task TheResponsiblePersonHearsOfItWhenNoPlannerMaySeeIt()
+    {
+        var handler = await SignInAsync("handler", Role.Planner);
+        var superior = await SignInAsync("superior", Role.FacilityAdmin);
+        await EscalateAtAsync(200, "FacilityAdmin");
+        var id = await WriteAtWorkAsync(handler.Client, await SensitiveWorkAsync(handler), "The safe stands open.");
+        Done(await TryAssignFindingAsync(handler.Client, id, Technician.Member));
+        await SetTeamAsync(
+            (Guid)(await Organization.ExecuteAsync(
+                "SELECT team_id FROM org.team_members WHERE membership_id = $1", handler.Member))!, Technician.Member);
+
+        await PassAsync(TimeSpan.FromDays(7));
+        for (var sweep = 0; sweep < 3; sweep++)
+        {
+            await SweepAsync();
+        }
+
+        await DeliverAsync();
+        Assert.Contains("FindingEscalated", await KindsAsync(Technician));
+        foreach (var person in new[] { handler, superior, Planner })
+        {
+            Assert.DoesNotContain("FindingOverdue", await KindsAsync(person));
+            Assert.DoesNotContain("FindingEscalated", await KindsAsync(person));
+        }
     }
 
     [Fact]
@@ -149,6 +180,38 @@ public sealed class FindingReminderTests(DatabaseFixture database, MailFixture m
         Assert.Equal(
             ["FindingAssigned", "FindingAssigned", "FindingDue", "FindingDue"],
             (await KindsAsync(Technician)).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>The finding is hidden with its work, so somebody who may see both hears of it.</summary>
+    [Fact]
+    public async Task APlannerWithALimitDoesNotKeepTheFindingFromTheOthers()
+    {
+        var manager = await SignInAsync("manager", Role.FacilityAdmin);
+        var limited = await SignInAsync("limited", Role.FacilityAdmin);
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.work_type_grants (tenant_id, membership_id, work_type_id, created_at) "
+            + "SELECT tenant_id, unnest($1::uuid[]), id, now() FROM org.work_types "
+            + "WHERE tenant_id = $2 AND key = 'calibration'",
+            new[] { Planner.Member, limited.Member }, Organization.Id);
+        await EscalateAtAsync(200, "FacilityAdmin");
+        var created = await Admin.PostAsync(
+            Findings, new { title = "The seal leaks.", severity = "Medium", workOrderId = await CreateWorkAsync() });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        await AssignFindingAsync(created.Id, Technician.Member);
+
+        // Each sweep takes one notice, and the first one is the reminder that is too late.
+        await PassAsync(TimeSpan.FromDays(4));
+        await SweepAsync();
+        await SweepAsync();
+        await DeliverAsync();
+        Assert.Equal(["FindingOverdue"], await KindsAsync(manager));
+
+        await PassAsync(TimeSpan.FromDays(3));
+        await SweepAsync();
+        await DeliverAsync();
+        Assert.Equal(["FindingOverdue", "FindingEscalated"], await KindsAsync(manager));
+        Assert.Empty(await KindsAsync(Planner));
+        Assert.Empty(await KindsAsync(limited));
     }
 
     [Fact]

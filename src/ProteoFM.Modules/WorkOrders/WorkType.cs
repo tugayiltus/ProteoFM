@@ -12,7 +12,8 @@ public sealed class WorkType : ITenantOwned
     public static readonly IReadOnlyList<string> SystemKeys =
     [
         "preventive", "corrective", "predictive", "calibration", "inspection", "compliance", "emergency",
-        ServiceRequest,
+        ServiceRequest, "project_task", "order_task", "general", "downtime", "condition_monitoring",
+        "safety_incident", "periodic",
     ];
 
     public required Guid Id { get; init; }

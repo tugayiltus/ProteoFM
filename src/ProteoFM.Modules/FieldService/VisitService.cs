@@ -115,6 +115,8 @@ public sealed class VisitService(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
+            // The booking outlasts a new limit, but nobody begins work of a type that they may not have.
+            await context.RequireWorkTypeAsync(active.UserId, row.Work.WorkTypeId, token);
             await fieldRules.RequireArrivalAsync(row.Work, active.UserId, token);
             row.Visit.ArrivedAt = row.Now;
             Keep(row, VisitStep.Arrive, arrival.Position);

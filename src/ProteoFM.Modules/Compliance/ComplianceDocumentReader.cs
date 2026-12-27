@@ -114,30 +114,30 @@ public sealed class ComplianceDocumentReader(
 
     /// <summary>
     /// Those that a person who sees the source may open. The record is evidence and stays whole, so nothing is left out of
-    /// it: whoever plans at the facility opens it, unless it names sensitive work of other teams, and others only when they
-    /// see every form and every finding that it names. One that is not found counts as one that they do not see.
+    /// it: whoever plans at the facility opens it, unless it names sensitive work of other teams. Others, and a planner with
+    /// a limit by work type, open it only when they see every form and every finding that it names. One that is not found
+    /// counts as one that they do not see.
     /// </summary>
     private IQueryable<ComplianceDocument> Openable(IReadOnlyCollection<Grant> grants, Guid userId, Guid facilityId)
     {
-        if (AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId))
-        {
-            var openWorks = context.WorkOrders.WithoutForeignSensitive(context, userId);
-            var openFindings = context.Findings.WithoutForeignSensitive(context, userId);
-            var openControls = context.LastControlsKnownTo(userId);
-            var hiddenForms = context.Inspections.Where(
-                form => (form.WorkOrderId != null && !openWorks.Any(work => work.Id == form.WorkOrderId))
-                    || (form.LastControlId != null && !openControls.Any(control => control.Id == form.LastControlId)));
-            var hiddenFindings = context.Findings.Where(finding => !openFindings.Any(open => open.Id == finding.Id));
-            return context.ComplianceDocuments.Where(
-                row => !hiddenForms.Any(form => row.FormIds.Any(named => named == form.Id))
-                    && !hiddenFindings.Any(finding => row.FindingIds.Any(named => named == finding.Id)));
-        }
-
+        var isFree = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId);
+        var limits = context.WorkTypeGrants.Where(
+            limit => context.Memberships.Any(member => member.Id == limit.MembershipId && member.UserId == userId));
+        var openWorks = context.WorkOrders.Within(context, userId);
+        var openFindings = context.Findings.WithoutForeignSensitive(context, userId);
+        var openControls = context.LastControlsKnownTo(userId);
+        var hiddenForms = context.Inspections.Where(
+            form => (form.WorkOrderId != null && !openWorks.Any(work => work.Id == form.WorkOrderId))
+                || (form.LastControlId != null && !openControls.Any(control => control.Id == form.LastControlId)));
+        var hiddenFindings = context.Findings.Where(finding => !openFindings.Any(open => open.Id == finding.Id));
         var seenForms = inspections.Visible(grants, userId);
         var seenFindings = findings.Visible(grants, userId);
         return context.ComplianceDocuments.Where(
-            row => row.FormIds.All(named => seenForms.Any(form => form.Id == named))
-                && row.FindingIds.All(named => seenFindings.Any(finding => finding.Id == named)));
+            row => (isFree && !limits.Any()
+                    && !hiddenForms.Any(form => row.FormIds.Any(named => named == form.Id))
+                    && !hiddenFindings.Any(finding => row.FindingIds.Any(named => named == finding.Id)))
+                || (row.FormIds.All(named => seenForms.Any(form => form.Id == named))
+                && row.FindingIds.All(named => seenFindings.Any(finding => finding.Id == named))));
     }
 
     private async Task<ComplianceDocument> FindAsync(Guid id, CancellationToken cancellationToken) =>

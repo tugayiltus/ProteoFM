@@ -1,11 +1,11 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
-import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useRef, type Ref, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EditorNumberInput } from '../../shell/EditorNumberInput';
 import { oneOf } from '../assets/assets';
 import { conditionOf, groupOf, isGroup, keyOf, replaceCondition, ruleFor, testOf, testsFor, TESTS, type Group, type GroupMode, type Rule } from './conditions';
 import { allFields, isOfType, MAX_DEPTH, type Condition, type Definition, type Field } from './definition';
@@ -73,7 +73,7 @@ function RuleEditor({ rule, number, known: { fields, all }, ref, onChange, onRem
           />
         )}
         {rule.type === 'number' && (
-          <NumberInput label={t('procedures.rule.value')} value={rule.value} onChange={(value) => onChange({ ...rule, value })} />
+          <EditorNumberInput label={t('procedures.rule.value')} value={rule.value} onChange={(value) => onChange({ ...rule, value })} />
         )}
         <Button label={t('procedures.rule.remove')} variant="ghost" onClick={onRemove}>{t('common.remove')}</Button>
       </HStack>

@@ -6,14 +6,19 @@ import type { AttributeItem } from '../categories/categories';
 import { DayInput } from './DayInput';
 import { swapSeparators } from './numbers';
 
-interface Props { attribute: AttributeItem; input: ReturnType<Form<string>['field']> }
+interface Props {
+  attribute: AttributeItem;
+  input: ReturnType<Form<string>['field']>;
+  /** Tells whether a date holds a text that is no day. */
+  onEntryErrorChange: (error: object | null) => void;
+}
 
 /** One value of an asset, with the input that fits its kind. */
-export function AttributeField({ attribute: { type, label, unit, options }, input }: Props) {
+export function AttributeField({ attribute: { type, label, unit, options }, input, onEntryErrorChange }: Props) {
   const { t, i18n } = useTranslation();
   const name = unit ? `${label} (${unit})` : label;
   if (type === 'Date') {
-    return <DayInput label={name} input={input} />;
+    return <DayInput label={name} input={input} onEntryErrorChange={onEntryErrorChange} />;
   }
 
   if (type === 'Boolean' || type === 'Choice') {

@@ -137,6 +137,17 @@ test('an error of the server stands beside the field of its line, also after a l
   expect(line(1).getByLabelText(/^Code at the vendor/)).not.toBeInvalid();
 });
 
+test.each(['Valid from', 'Valid until'])('a day in "%s" that cannot be read stops the offer', async (name) => {
+  const server = purchases();
+  const app = await startOffer(server);
+  const day = screen.getByLabelText<HTMLInputElement>(new RegExp(`^${name}`));
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await press(app, 'Save');
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.sent(`POST ${OFFERS}`)).toEqual([]);
+});
+
 test('a price that cannot be read stops the offer', async () => {
   const server = purchases();
   const app = await startOffer(server);

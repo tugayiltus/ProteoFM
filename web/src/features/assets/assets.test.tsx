@@ -9,7 +9,7 @@ import { BUILDING, SITE, TREE } from '../../../test/locations';
 import { BORA, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { listOf, rowOf } from '../../../test/queries';
+import { listOf, rowOf, typeOver } from '../../../test/queries';
 import type { Permission } from '../../api/session';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -128,6 +128,33 @@ test('every refused field tells why', async () => {
   expect(await screen.findByText('The end is before the start.')).toBeInTheDocument();
   expect(screen.getByText('This person has no role at the site.')).toBeInTheDocument();
   expect(screen.getByText('Choose a value from the list.')).toBeInTheDocument();
+});
+
+test.each([
+  ['Installed on', { installedOn: '2026-02-03' }],
+  ['Warranty from', { warrantyStartsOn: '2026-02-03' }],
+  ['Warranty until', { warrantyEndsOn: '2026-02-03' }],
+  ['Last overhaul', { attributes: [{ definitionId: 'overhaul', value: '2026-02-03', unit: null }] }],
+])('a text that is no day in "%s" stops the form, so the day before it is not saved', async (label, saved) => {
+  const overhaul = { ...DRIVE, id: 'overhaul', key: 'overhaul', label: 'Last overhaul', type: 'Date' as const, options: [] };
+  const asset = { ...BOOSTER, attributes: [{ definitionId: overhaul.id, group: overhaul.group, label: overhaul.label, type: overhaul.type, unit: null, value: '2026-01-15' }] };
+  const route = `PUT ${ROOT}/${BOOSTER.id}`;
+  const server = assets({
+    [`GET ${ROOT}/${BOOSTER.id}`]: () => asset,
+    [`GET ${ORG}/asset-categories/${PUMP.id}`]: () => ({ ...PUMP, attributes: [overhaul] }),
+    [route]: () => asset,
+  });
+  const app = await openApp(`/assets/${BOOSTER.id}/edit`, server);
+  const day = await screen.findByLabelText<HTMLInputElement>(new RegExp(`^${label}`));
+  await typeOver(app.user, day, 'no day');
+  await save(app);
+  await waitFor(() => expect(day).toHaveAccessibleDescription(/Check this value\./));
+  expect(day).toBeInvalid();
+  expect(server.sent(route)).toEqual([]);
+
+  await typeOver(app.user, day, '2026-02-03');
+  await save(app);
+  await waitFor(() => expect(server.sent(route)).toEqual([{ ...change(asset), ...saved }]));
 });
 
 test('another category shows first which values do not fit, and does not send them', async () => {

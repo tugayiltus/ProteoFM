@@ -196,6 +196,28 @@ public sealed class DependentWorkTests(DatabaseFixture database) : WorkOrderTest
         Assert.Equal(Outdated, outdated.Refusal);
     }
 
+    /// <summary>The new work would be hidden from whoever opened it, or from whoever has to do it.</summary>
+    [Fact]
+    public async Task NobodyOpensWorkOfATypeOutsideTheLimit()
+    {
+        var calibration = (Guid)(await Organization.ExecuteAsync(
+            "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'calibration'", Organization.Id))!;
+        var main = await StartedAsync();
+        await LimitToAsync(Electrician.Member, "corrective");
+        await LimitToAsync(Mechanic.Member, "corrective");
+        var body = Body(await VersionOfAsync(main), null, Mechanic.Member);
+        body["workTypeId"] = calibration;
+
+        var refused = await Electrician.Client.PostAsync($"work-orders/{main}/dependents", body);
+        var wrongPerson = await Admin.PostAsync($"work-orders/{main}/dependents", body);
+        Assert.Empty(DependentsOf(await Admin.ReadAsync($"work-orders/{main}/dependents")));
+        var opened = await OpenAsync(Electrician.Client, main, null, Mechanic.Member);
+
+        Assert.Equal((HttpStatusCode.Forbidden, "work_type_grant.not_allowed"), refused.Refusal);
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), wrongPerson.Refusal);
+        Assert.Equal(HttpStatusCode.Created, opened.Status);
+    }
+
     [Fact]
     public async Task DeliveredWorkTakesNoMore()
     {

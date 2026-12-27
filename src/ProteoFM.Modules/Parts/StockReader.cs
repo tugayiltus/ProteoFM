@@ -56,10 +56,10 @@ public sealed class StockReader(ProteoDbContext context, OrganizationAccess acce
 
     /// <summary>
     /// The work whose use of stock the person can hear of. Whoever hands parts out sees what is held in the store without
-    /// seeing the work, but nothing at all tells of sensitive work that is not theirs.
+    /// seeing the work, but nothing at all tells of sensitive work that is not theirs, nor of work of a type outside their
+    /// limit (ADR-0054).
     /// </summary>
-    internal IQueryable<WorkOrder> UnhiddenWork(StockView view) =>
-        context.WorkOrders.WithoutForeignSensitive(context, view.UserId);
+    internal IQueryable<WorkOrder> UnhiddenWork(StockView view) => context.WorkOrders.Within(context, view.UserId);
 
     internal IQueryable<StockBalance> Balances(AccessScope scope)
     {

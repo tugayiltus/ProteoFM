@@ -20,6 +20,7 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/kurulus/yeni', to: '/organizations/new' },
   { from: '/prosedurler', to: '/procedures' },
   { from: '/lokasyonlar', to: '/locations' },
+  { from: '/mesajlar', to: '/messages' },
   { from: '/operasyon/onay', to: '/operations/approvals' },
   { from: '/panel', to: '/dashboard' },
   { from: '/parcalar', to: '/parts' },
@@ -27,11 +28,12 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/portal/talepler', to: '/portal/requests' },
   { from: '/profil/bildirimler', to: '/profile/notifications' },
   { from: '/profil', to: '/profile' },
-  { from: '/denetimler/:id/sonuc', to: '/inspections/:id' },
+  { from: '/denetimler/:id/sonuc', to: '/inspections/:id/result' },
   { from: '/denetimler', to: '/inspections' },
   { from: '/butceler', to: '/budgets' },
   { from: '/maliyetler', to: '/costs' },
   { from: '/raporlar/is-emirleri', to: '/reports/work-orders' },
+  { from: '/olcumler', to: '/measurements' },
   { from: '/saha/islerim', to: '/field/my-jobs' },
   { from: '/varliklar/:id/durus', to: '/assets/:id/downtime' },
   { from: '/sayaclar', to: '/meters' },
@@ -41,6 +43,7 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/varliklar', to: '/assets' },
   { from: '/yonetim/ice-aktarim', to: '/admin/imports' },
   { from: '/yonetim/uyeler', to: '/admin/members' },
+  { from: '/yonetim/yetkiler', to: '/admin/permissions' },
   { from: '/yonetim/departmanlar', to: '/admin/departments' },
   { from: '/yonetim/ekipler', to: '/admin/teams' },
   { from: '/yonetim/kategoriler', to: '/admin/categories' },
@@ -82,13 +85,10 @@ export const movedTrialPages: readonly OldAddress<TrialPath>[] = [
 export const plannedPages: readonly OldAddress[] = [
   { from: '/entegrasyonlar', to: '/integrations' },
   { from: '/guvenilirlik', to: '/reliability' },
-  { from: '/mesajlar', to: '/messages' },
-  { from: '/olcumler', to: '/measurements' },
   { from: '/panolar', to: '/dashboards' },
   { from: '/raporlar/operasyon', to: '/reports/operations' },
   { from: '/raporlar', to: '/reports' },
   { from: '/yonetim/akislar', to: '/admin/workflows' },
-  { from: '/yonetim/yetkiler', to: '/admin/permissions' },
 ];
 
 /** The address that took the place of an old one. Every other address comes back unchanged. */

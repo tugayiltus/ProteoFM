@@ -77,3 +77,8 @@ limited members (ADR-0063).
 ### Risks
 - A site without a queue leaves its requests to purchasers without a queue. The list shows them to these people.
 - Nobody gets a mail when an order waits for approval or is sent. The state in the list and the portal shows it.
+
+## Amendment 2026-12-27
+- The part of hidden work is still bought: its request stays in the list with the part and the quantity. It names neither the
+  work, nor the note, nor the reason of a cancellation to a person who may not hear of that work (ADR-0054).
+- A person of a vendor is never a purchaser of a queue (ADR-0063).

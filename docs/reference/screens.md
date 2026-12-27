@@ -87,6 +87,9 @@ answer never says whether the account, the password or the organization was wron
 Side effects: the language changes at once, the audit event `profile.updated` and an outbox event. If somebody else
 has saved in the meantime, nothing is overwritten and the page offers the current version.
 
+- **View:** date format and first day of the week, saved at once and by themselves. They change only how this person sees
+  dates and weeks, never a due time. **API:** `GET` and `PUT /user-preferences`. **Tests:** `dateText.test.ts`,
+  `days.test.ts`, `UserPreferenceTests`.
 - **Phone number:** a part of its own below the form, only when the installation sends text messages (ADR-0034). A number
   with its country gets a code of 6 digits. A message on the page says that a code was sent, also for the next one. The code confirms
   the number, and another number needs another code. Change and remove
@@ -132,6 +135,35 @@ Side effects: a new password ends all other sessions. Removing a connection asks
   closing as the last administrator.
 - **Side effects:** leaving and closing end the session. The audit trail and the outbox get an event for each of them.
 
+## `/messages` Messages
+
+- **Purpose:** the conversations of the signed-in person with single persons and with the own departments, the one with the latest message first.
+- **Who:** members who may see work orders somewhere. Guests and people who only ask for work do not get the page.
+- **Shows:** name, person or department, time of the latest message, unread messages and whether the conversation is muted. The search looks into
+  the names only. "New conversation" opens the one conversation with a person or a department; a second time leads to the same one.
+- **Navigation:** the entry shows how many messages are unread, in all conversations together. A muted conversation counts too.
+- **Live:** one connection for the whole app (`usePresenceSync.ts`) names numbers only. The texts are read with the rights of the reader. When it is
+  away for more than five seconds a notice says so, and what was missed is read as soon as it is back.
+- **API:** `GET /conversations`, `POST /conversations`, `GET /conversations/people`, `GET /conversations/departments`, `GET /messages/live`.
+- **Tests:** `messages.test.tsx`, `live.test.tsx`, `messages.spec.ts` (against the real server), `screens.spec.ts`, `MessageTests`, `MessageLiveTests`.
+
+## `/messages/:id` One conversation
+
+- **Thread:** the latest messages first on the screen, older ones by a button. A line marks where the new ones began when the page was opened.
+  Only what others write while the page is open is read out, politely.
+- **Sending:** a message stands as "Sending", "Sent" or "Not sent". "Try again" uses the same key, so nothing arrives twice. A refused message can go
+  back into the field. What is written stays when the person looks at another page, until the browser window is closed or loaded again.
+- **More in a message:** up to 10 files with the state of the virus check, a sound recording that can be heard and thrown away before it is added, up
+  to 20 mentioned people of the conversation, and one work order. A reader who may not see the work order learns only that there is one.
+  The microphone is asked for when the person begins a recording, never before.
+- **People:** connected or last seen, and on duty or off duty, are two separate facts. They are read again every 30 seconds while somebody uses the page.
+- **Read marks:** the page tells the server how far the person has read, only while the window is visible. Nobody sees the mark of another person.
+- **End:** when the person leaves the organization, the department or loses the right, everything of the conversation goes from the screen and from the memory.
+  A sentence says so, and the heading gets the focus.
+- **API:** `GET /conversations/{id}`, `/people` and `/messages` below it, `POST /conversations/{id}/messages`, `PUT /conversations/{id}/read`,
+  `PUT /conversations/{id}/mute`, `POST /messages/files`, `GET /files/{id}/content`, `DELETE /files/{id}`.
+- **Tests:** `messages.test.tsx`, `live.test.tsx`, `messages.spec.ts` (against the real server), `screens.spec.ts`, `MessageTests`, `MessageFileTests`.
+
 ## `/notifications` Notifications
 
 - **Who:** every member, only their own.
@@ -149,9 +181,11 @@ Side effects: a new password ends all other sessions. Removing a connection asks
 - **Who:** every member, only for themselves and the current organization.
 - **Switches:** comments, mentions, delays and reminders, status changes, and email. They count separately, and each one is
   saved at once. Email needs the kind of event to be turned on too.
+- **Messages:** all, direct ones and mentions, only mentions, or none make a notification, and one switch says whether they also go out by email.
+  Only members who can use the messages see this part. Without email the notification still stands in the app.
 - **Refused:** a switch that was not saved goes back, and the page says why.
-- **API:** `GET` and `PUT /notification-preferences`.
-- **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`.
+- **API:** `GET` and `PUT` of `/notification-preferences`, `/notification-preferences/mail` and `/messages/preference`.
+- **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`, `MessageNotificationTests`.
 
 ## `/admin/authentication` Sign-in connections
 
@@ -194,18 +228,24 @@ connection shows.
 ## `/locations/:id` One location, with `new` as the id a new location
 
 - **Shows:** the open section stands in the address (`?tab=`): the details, the locations directly below, the assets, the
-  open and the past work, the files and the history of the location itself. Assets and work count everything below the
+  measurements, the open and the past work, the files and the history of the location itself. Assets and work count everything below the
   location too, and never a neighbor. The work is only what the person may open.
-- **Who:** `ViewLocations` in the site. The section with assets needs `ViewAssets`. Changing the details and adding or
+- **Who:** `ViewLocations` in the site. The sections with assets and measurements need `ViewAssets`, and a
+  site has no measurements of its own. Changing the details and adding or
   deleting files need `ManageLocations`.
 - **New work:** a request with `CreateRequests` and a work order with `ManageWorkOrders`, both with this place filled in.
 - **Inactive:** the page says so and keeps every section, because the history stays. It offers no new request or work order.
 - **Not there yet:** maintenance plans (card M1), approved instructions and the binding of procedures to a location (after
-  M1 and M2), and the last measurements (M6). The page shows no empty place for them.
+  M1 and M2). The page shows no empty place for them.
 - **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
   location are offered, never the location itself or something below it.
+- **Copy:** **Copy this location** opens a dialog with a name, a new code and the place, and says how many locations below
+  are copied too. They keep their names, get new codes, and stay inactive when they are inactive. The place can be any active
+  one that holds this kind, in every site that the person manages. A whole site has no place, and is copied only with rights in
+  the whole organization. Labels, assets, files, work and history are not copied. A refusal stands beside its field. After a lost
+  answer the second try makes no second copy. The copy opens, with the focus on its title. **API:** `POST /locations/{id}/copy`.
 - **State:** **Deactivate** first tells how many active locations below become inactive too, and how many assets
   there stay in use. **Activate** changes only this location and needs an active one above. A whole site is switched only with rights in the whole organization.
 - **Unsaved text:** leaving the page or the section asks first. A new state keeps the text. When another person changed
@@ -232,6 +272,17 @@ connection shows.
   the last administrator can go afterwards. **Tests:** `members.test.tsx`, `HandoverTests`.
 - **Refused:** removing the last organization administrator or the last emergency administrator.
 - **Tests:** `members.test.tsx`, `members.spec.ts`, `screens.spec.ts`.
+
+## `/admin/permissions` Limits by work type
+
+- **Who:** `ManageMembers` for the whole organization. **API:** `GET /work-type-grants`, `PUT /work-type-grants/{id}` (ADR-0054).
+- **List:** the active members with the kinds of work that each of them sees. Search, work type and "with a limit" stand in
+  the address. Somebody without a limit sees all types.
+- **Change a limit:** one dialog with all kinds of work. A kind that is out of use stays only with whoever has it already.
+  When another person changed the limit meanwhile, saving is refused.
+- **Own limit:** it is shown without the button to change it. Another administrator changes it, also on the server.
+- **What it narrows:** list, search, counters, files, PDF and export together. It never adds a right.
+- **Tests:** `workTypeLimits.test.tsx`, `members.spec.ts`, `screens.spec.ts`, `WorkTypeGrantTests`.
 
 ## `/admin/departments` and `/admin/teams`
 
@@ -262,7 +313,7 @@ connection shows.
 
 ## `/assets/:id` One asset
 
-- **Sections:** technical data, service and warranty, life, parts, maintenance, files, history. The open one stands in the address.
+- **Sections:** technical data, service and warranty, life, parts, maintenance, measurements, files, history. The open one stands in the address.
 - **Maintenance:** the last and the next maintenance, and the plans of the asset. People with `ManageWorkOrders` in the site
   start a new plan here, and suspend and resume one.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
@@ -676,6 +727,8 @@ connection shows.
 - **Who:** `ManageSla`, so only an administrator of the organization.
 - **Use:** up to three levels, each with a percentage of the time for closing and the people who hear about it. A site
   can have levels of its own, and they replace those of the organization.
+- **Handover:** a level can also give the work to one team or one person. That happens after the people were told. A site
+  offers only its own teams and the people who may work there, and another scope takes the choice away.
 - **Running work:** keeps the levels that were in force when it began. The screen says so.
 - **Refused:** percentages that do not rise, a level without recipients, and a second set for the same scope.
 - **Tests:** `escalations.test.tsx`, `screens.spec.ts`.
@@ -714,7 +767,7 @@ connection shows.
 ## `/admin/work-types`
 
 - **Who:** the navigation shows it with `ManageCategories`. The list answers everybody with `ViewWorkOrders`.
-- **Built in:** eight types that every organization has. The interface translates their names, so the search sends the
+- **Built in:** fifteen types that every organization has. The interface translates their names, so the search sends the
   keys of the matching ones with the text. They cannot be renamed.
 - **Refused:** a name in use, and deactivating the type that every request starts with.
 - **Field rules:** the menu of an active type leads to `/admin/work-types/:id/rules`. A banner names each type whose
@@ -796,6 +849,14 @@ connection shows.
   video never starts by itself, and it starts without sound. The memory is released when the page is left.
 - **Refused:** a draft with faults. The page leads to the editor.
 - **Tests:** `procedurePreview.test.tsx`, `stepContents.test.tsx`, `procedures.spec.ts`.
+
+## `/procedures/:id/hold-rule` Hold batches back
+
+- **Who:** `ManageCategories` for the whole organization. The page of a published procedure leads there.
+- **Fields:** when an inspection holds a batch back, the question that names the batch, the question that names the product, and
+  the title of the isolation work. Only text and barcode questions of the published version can be chosen.
+- A question that a newer version does not have any more has to be chosen again. Without such a question the page says what to do.
+- When two people change the rule, the second one loads the current version. **Tests:** `quality.test.tsx`, `screens.spec.ts`.
 
 ## `/ready-forms`
 
@@ -948,6 +1009,15 @@ connection shows.
 - The key stands behind the `#`. The number of the work order opens nothing.
 - **Refused:** an unknown key. **Tests:** `guestRequest.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestRequestTests`.
 
+## `/guest/results` Result of an inspection for a recipient
+
+- **Who:** everybody who holds the address of a link from the result page. **API:** `POST /guest/results/open` and `/print`.
+- Shows the same three values, gaps, findings and answers as `/inspections/:id/result`, in the zone of the site. No internal
+  instruction and no picture stands on the page: the PDF has the pictures and the signatures, in a language that is chosen.
+- The code stands behind the `#`, so no address of a request holds it. The page is read once, because every reading is recorded.
+- **Refused:** an unknown, ended or withdrawn link, always with the same sentence. An address without its code asks nothing.
+- **Tests:** `results.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `ResultLinkTests`.
+
 ## `/join` and `/join/request` Ask to join
 
 - **Who:** everybody who holds the link. **API:** `POST /join/preview`, `POST /join/account`, `POST /join/request`.
@@ -1039,6 +1109,31 @@ connection shows.
 - A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
 - **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
   `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
+
+## `/inspections/:id/result` Result of an inspection
+
+- **Who:** everybody who may open the inspection. The way there stands on `/inspections/:id` once the form is handed in.
+- **Three values that stand apart:** how many of the questions that apply have an answer, the conformity score, and whether a
+  critical item failed. A full form never hides a critical failure.
+- **Gaps:** every question without an answer with its reason, also the optional ones, and the questions that do not apply with the
+  reason of the person. An entry leads to its question.
+- **Also here:** work, place, asset, responsible people, times, duration, what was done, findings with their corrections and
+  corrective work, the answers with files and signatures, and the PDF.
+- **Links for recipients:** with `ManageWorkOrders` at the site. Name, email address and 1 to 90 days. The address is shown once,
+  and the application sends no message. The list shows every opening, and a link can be withdrawn at any time.
+- A notice says that the page decides nothing about the safety of a product. Nothing here speaks of another system.
+- **Tests:** `results.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `InspectionResultPageTests`, `ResultLinkTests`.
+
+## `/quality-holds` Held batches, `/quality-holds/:id` One held batch
+
+- **Who:** the navigation shows it with `ViewWorkOrders`. The server decides which batches a person sees.
+- **List:** the batches that wait, the oldest first. The state and the site stand in the address (`status`, `site`).
+- **One batch:** product, batch, site, the result of the inspection, the findings, and the work that sets the batch apart.
+- **Isolation:** a person confirms the place. The end of the work confirms nothing and releases nothing.
+- **Decision:** needs `DecideQualityHolds` at the site and a reason, and it is final. Nothing is chosen at first, and a release
+  waits until the isolation is confirmed. A batch can be rejected before that.
+- A notice says that the application does not decide that a product is safe, and the list says that it blocks nothing elsewhere.
+- **Tests:** `quality.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `QualityHoldTests`.
 
 ## `/inspection-rounds` Inspection rounds
 
@@ -1135,6 +1230,16 @@ connection shows.
 - **Who:** the navigation shows it with `ViewWorkOrders`. Planners see the work of their sites, others the work they are part of.
 - **Filters:** search, whose work, state, priority, site, team, and the first and last due day stand in the address
   (`dueFrom`, `dueUntil`). The days count in the time zone of the person. The team filter shows only with `ViewTeams`.
+- **More filters:** stage, source, work type, category, department, asset and person. Their lists are read only when the part
+  is opened, and only with the right to see them.
+- **Week:** seven days with what is due and what was completed. Each number opens its records. It counts for whose work, site,
+  team, person, department, asset, category and type. The first day follows the profile. The week stands in the address (`week`).
+- **Saved filters:** up to 50 for each person, under a name of its own. They can be opened, changed, renamed and deleted, and only
+  their owner sees them. The first and last due day are not kept, because the server keeps the days of a figure only.
+- **Board:** `view=board` shows new, read, started and completed work in columns, with the same filters. A card names priority,
+  place, responsible person, person who entered it, estimate and the time left or late, all in words. "Move" opens the steps
+  that the server allows for this work, the same ones as on its page, for mouse and keyboard alike. There is no drag and drop.
+  Work that waits for approval, was rejected or was cancelled has no column. A column shows the first 25 and leads to the rest.
 - **Coming from a figure:** a link of the dashboard also brings the figure (`measure`), the work type (`type`) and the period
   (`today`, or `from` and `to`, in the time zone of the site). The page names each of them, and each one can be removed.
 - **Left out:** a request that waits for a decision. It stands under Approvals.
@@ -1184,13 +1289,17 @@ connection shows.
   correction stand together. The result is only read here.
 - **Field rules:** the page shows what each stage still asks for and what was recorded. A planner who does not do the work can
   accept or refuse an uncertain place and release one condition, each with a reason. Nobody decides about work of their own.
+- **Support and handover:** whoever has the work asks for help or for somebody else, and says what was tried and which skill is needed. The
+  request changes nothing about the work. A planner refuses with a note, or approves. Only an approved handover gives the work to the chosen
+  person: the running time ends, what was done stays, and the earlier person loses the access that came from the assignment. The next person serves
+  the place, does this type of work, has its skills and is there when the work is due. The history of the requests stays (ADR-0064).
 - **Parts:** needed, reserved, used and available are separate numbers. Whoever plans the work sets the need, reserves from a
   bin of the site and releases. Handing out and taking back need `IssueStock`.
 - **Costs:** with `ViewStockCosts` in the site, time, parts and extra costs stand as lines of their own, with the sums of the server. Labour
   that the reader may not see is named as left out. A link leads to every cost of the work.
-- **Tests:** `workCosts.test.tsx`, `conditions.test.tsx`, `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
-  `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`,
-  `BulkTests`, `workParts.test.tsx`, `parts.spec.ts`, `WorkPartTests`.
+- **Tests:** `workCosts.test.tsx`, `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+  `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`,
+  `workParts.test.tsx`, `parts.spec.ts`, `WorkPartTests`.
 
 - Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
   Whoever manages work is told when the work was handed in without a completed inspection.
@@ -1224,6 +1333,17 @@ connection shows.
 - **Figures:** each one opens the work orders with the same figure, site and period. What this person may not know at
   the chosen site is left out, not shown as zero. An average of nothing is said in words.
 - **Now:** critical assets do not follow the period, only the site.
+- **The day of the person:** open work of each of the groups, with high and very high priority, and the requests to decide. The
+  groups overlap, so the page adds nothing up. Each figure opens exactly its records (ADR-0054).
+- **By stage:** today and all time stand side by side, and chosen days get a third column. Departments follow the period. Types
+  show what nobody has begun, and what was completed in the last seven days. The days are those of each site, also
+  in the list that the figure opens (`measure=CompletedLastSevenDays`).
+- **Repair time and target:** the target comes from the service policies of the same work. Without data the page says so and
+  calls it neither reached nor missed.
+- **Warnings of critical assets:** "It stands", "Open fault" or "No warning", with the last fault.
+- **By department:** a card for each department whose queue holds work of the period, with its states in words, and one for work without
+  a department. The team stands in the address (`team`). A card opens the list with the same days, site and team. The cards, the list and the
+  board of `/workforce` count with one query, so the numbers agree (ADR-0064).
 - **Pictures:** the bars of the open work by type stand in a table under their numbers, so nothing is only a picture.
 - **Period changed:** old figures are not shown under a new period.
 - **Tests:** `dashboard.test.tsx`, `period.test.ts`, `reports.spec.ts`, `screens.spec.ts`.
@@ -1349,7 +1469,10 @@ connection shows.
 - **Views:** a day as a timeline with its hours, a week with a row for each day, and a month. Day and week have a column for
   each person. The same work also stands by its state. The address keeps the view, the day and the filters, so nothing is lost
   between the columns of people and the columns of states.
-- **Filters:** site, team, department and person. The type of work filters the open work.
+- **Filters:** site, team, department and one person (`person`), or a search in the names. The type of work filters the open work.
+- **Planned and worked:** a booking says "Planned". A time that somebody really worked says "Worked", has a card of another kind and
+  cannot be moved. It stands on the day and at the hour at which it began. A pause ends it.
+- **First day:** the week and the month begin on the first day of the profile.
 - **Load:** each shift shows its booked minutes and what is left, or how much is too much. An absence and work that the person may
   not see also take time. A shift that goes on after midnight stands on the day on which it starts.
 - **Open work:** without a person, or with a person but without a time. When nobody fits, a warning says so and the reason
@@ -1452,12 +1575,33 @@ connection shows.
 
 ## `/workforce` Workforce
 
+- **Work:** the first tab. The work of today, or of chosen days, stands in columns by its state (new, read, started, paused, finished,
+  cancelled) or by its person, first the work of nobody. The address keeps the view (`by`), the days, team, department and type.
+- **Other states:** postponed work, work that waits for a review, requests that wait for approval, and rejected ones have counters. Pressing one shows
+  its column (`also`). Nobody can move a request from here.
+- **Moving a card:** by mouse, or with "Move" and "Assign", also with the keyboard. Both open the same dialog, which offers only the
+  steps that the state and the server allow. Nothing changes before the dialog is confirmed. When somebody else has changed the work since the card was
+  drawn, the server refuses and the dialog loads the current version.
+- **Requests for support:** what waits for a planner of the site, each with a link to the page of the work.
 - **People:** who can do work at the site, with skills, types of work and absences. An absence is removed after a question.
 - **Shifts:** start, end, days and members. A shift that ends before it starts goes on after midnight, and the page says so.
-- **Skills:** count in all sites and name the types of work that need them.
+- **Qualifications:** in the menu of a person: what the person has proof of, from which day to which, with one document.
+  A renewal is a new entry. A day that cannot be read is refused, so it never counts as "no end".
+- **Skills:** count in all sites and name the types of work that need them. A skill can need a qualification.
+- **Service zones:** sites and places with their people. A place of another site is added after that site was chosen above the
+  list. A zone that reaches into a site that the person does not plan is only shown.
+- **Leave:** the requests of the site. The look at one shows the planned work and maintenance of these days, the critical work,
+  and who could do it instead. The page says when this list is not complete. After an approval the dialog stays open, so that the
+  work can be assigned again.
+- **Affected work:** planned work whose person cannot do it any more, with the reason. Nothing changes hands by itself: the
+  button opens the dialog for a person and a time.
 - **Automatic assignment:** off, proposal or automatic, for each site. What a person assigned by hand stays.
-- **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`.
-- **Tests:** `workforce.test.tsx`, `screens.spec.ts`.
+- **My leave and qualifications:** the person asks for days, sees the decision and cancels. The page asks for no reason. Only a
+  technician can ask, and the server refuses everybody else.
+- **Own absence:** when another planner has to decide, the refusal links to the own leave.
+- **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`. The own part needs only `ViewWorkOrders`, and who plans
+  nothing sees nothing else.
+- **Tests:** `workBoard.test.tsx`, `moves.test.ts`, `WorkDistributionTests`, `workforce.spec.ts`, `workforce.test.tsx`, `zones.test.tsx`, `qualifications.test.tsx`, `leave.test.tsx`, `leave.spec.ts`, `screens.spec.ts`.
 
 ## `/cleaning/rounds` Cleaning rounds
 
@@ -1501,12 +1645,44 @@ connection shows.
 - **Counting:** a round counts on the day on which it begins, in the time zone of its site. Places of a later round that makes
   up or cleans again add nothing to the planned ones.
 - **Tests:** `report.test.tsx` of cleaning, `cleaning.spec.ts`, `problems.test.tsx`, `screens.spec.ts`.
+## `/measurements` Measurements
+
+- **Shows:** name, what is measured, the present value with its unit, the place, the team and the next reading. An open alarm,
+  a late reading, readings that wait for a decision, and out of use are words.
+- **Filters:** a text, the site, what is measured, the team, the days of the readings, only open alarms and only late readings.
+  All of them stand in the address. The same table is a section of an asset and of a building, floor or area.
+- **Who:** `ViewAssets`. The button for a new measurement needs `ManageWorkOrders`.
+- **Tests:** `measurements.test.tsx`, `screens.spec.ts`.
+
+## `/measurements/new`, `/measurements/:id/edit` Measurement form
+
+- **Asks for:** an asset or a location, name, what is measured, unit and decimals, the measuring device, the time between
+  readings, the next reading, and the subject, type and team of the work that asks for a late reading. `?asset=<id>` or
+  `?location=<id>` fills in the place. Place, kind and unit stay as they are after the first save.
+- **Device that the person cannot see:** the form does not name it, and saving keeps it.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `measurements.test.tsx`, `screens.spec.ts`.
+
+## `/measurements/:id` Measurement
+
+- **Shows:** the open alarm with its work, the present value, the limits of now, the next reading and the device. Below them are
+  the chart, the readings, the alarms and the versions of the limits.
+- **Chart:** the last 90 days, or a chosen time. A cross is a reading outside its limits, and a dashed line is a limit during its
+  own time. The line has a gap where two readings are missing. The page also says the number outside in words.
+- **Reading:** fits a phone. More decimals than allowed are refused, and nothing is rounded. A reading with a device out of use
+  or after the end of its calibration waits for a decision, and does not count before it.
+- **Decision and limits:** accepting and refusing need a reason. New limits are a new version, and the old ones stay.
+- **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
+- **Not there yet:** the page of a work order has no link to its measurement.
+- **Tests:** `measurements.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
 
 ## `/field/my-jobs` My jobs
 
 - **Who:** the navigation shows it with `ViewWorkOrders`. It lists only the unfinished work assigned to the person.
 - **Order:** priority first, then the due date. Work without a due date comes last. The browser sorts, because the server
   lists the newest first.
+- **Quick menu:** scan a label, report a problem in words or a photo, the messages, and the work schedule. Each entry shows only when the menu of the person has
+  the page behind it. Sound is recorded inside the work, where a field rule asks for it.
 - **Row:** subject, state, priority, number, place, asset and due date in the time zone of the site. Late work says so. The
   server decides what is late, with the same rule as the dashboard and the report: also work that waits for a review.
 - **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`.
@@ -1517,6 +1693,7 @@ connection shows.
 - **Actions:** only those that the state allows: seen and start, pause and submit, or continue. Returned work can be continued,
   because no timer runs then.
 - **Procedure:** the bound version to read. Answering its questions is not possible yet.
+- **Support and handover:** the page shows the same part as the page of the work order. A pause is another button and asks for nobody.
 - **Pausing:** needs a reason. "Other reason" also needs a note.
 - **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
   that the person added after the start, a return or a reopening. A closed dialog keeps what was written.
@@ -1572,3 +1749,11 @@ connection shows.
 Only in development and test builds. They try components before features need them. `tools/build.sh` refuses a
 production build that contains them. The first one shows `PhotoMarks` and `SignatureField`, which inspections take evidence
 with. **Tests:** `trial.test.tsx`, `flows.spec.ts`, `evidence.spec.ts`.
+
+## Closed pages
+
+- An address of the menu that the menu of this person does not have shows "This page is not open to you" and asks the server for
+  nothing. Pages below an entry are decided by the server, which refuses the data in every case.
+- Three pages stay open by a link, because the server lets more people read them than change them: `/admin/categories` with
+  `ViewAssets`, `/admin/request-catalog` with `ViewLocations` and `/inspection-programs` with `ViewWorkOrders`.
+- **Tests:** `closedPages.test.tsx`, `workforce.spec.ts`.

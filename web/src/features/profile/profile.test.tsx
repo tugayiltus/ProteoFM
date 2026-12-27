@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
-import { account, memberOfTwo, SOUTH } from '../../../test/people';
+import { account, memberOfTwo, NORTH, SOUTH } from '../../../test/people';
 
 const PROFILE = { displayName: 'Ada Yılmaz', email: 'ada@north.test', locale: null, timeZone: null, version: 3 };
 
@@ -113,4 +113,32 @@ test('a failed change of the organization is reported', async () => {
   const { user } = await openApp('/organizations/select', server);
   await user.click(await screen.findByRole('button', { name: 'Open South Clinic' }));
   await expectAlert('organization');
+});
+
+test('the date format and the first day are saved at once, each with the other choice', async () => {
+  const PREFERENCES = `/orgs/${NORTH.id}/user-preferences`;
+  const server = new FakeApi({ 'GET /me': account(), 'GET /profile': PROFILE, [`PUT ${PREFERENCES}`]: (body) => body as object });
+  const { user } = await openApp('/profile', server);
+  await user.click(await screen.findByRole('combobox', { name: 'Date format' }));
+  await user.click(await option('Year, month, day (2026-12-31)'));
+  expect(await screen.findByText('Your view is saved.')).toBeInTheDocument();
+  expect(screen.getByRole('combobox', { name: 'Date format' })).toHaveTextContent('Year, month, day (2026-12-31)');
+  await user.click(screen.getByRole('combobox', { name: 'First day of the week' }));
+  await user.click(await option('Sunday'));
+
+  await waitFor(() => expect(server.sent(`PUT ${PREFERENCES}`)).toEqual([
+    { dateFormat: 'YearMonthDay', weekStart: 'Language' }, { dateFormat: 'YearMonthDay', weekStart: 'Sunday' },
+  ]));
+});
+
+test('a view that could not be saved shows the stored choice again', async () => {
+  const PREFERENCES = `/orgs/${NORTH.id}/user-preferences`;
+  const server = new FakeApi({ 'GET /me': account(), 'GET /profile': PROFILE, [`PUT ${PREFERENCES}`]: problem(500, 'unexpected') });
+  const { user } = await openApp('/profile', server);
+  await user.click(await screen.findByRole('combobox', { name: 'First day of the week' }));
+  await user.click(await option('Saturday'));
+
+  await expectAlert('The request has failed. Try again.');
+  expect(screen.getByRole('combobox', { name: 'First day of the week' })).toHaveTextContent('As usual in the language');
+  expect(screen.queryByText('Your view is saved.')).toBeNull();
 });
