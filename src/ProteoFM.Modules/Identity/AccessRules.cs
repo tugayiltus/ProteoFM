@@ -56,6 +56,9 @@ public enum Permission
 
     /// <summary>Decides about the orders of others.</summary>
     ApprovePurchases,
+
+    /// <summary>Sets rates and budgets, and writes cost that no work counts by itself.</summary>
+    ManageCosts,
 }
 
 /// <summary>A role at one facility, or in the whole organization when there is no facility.</summary>
@@ -76,7 +79,7 @@ public static class AccessRules
             Permission.ViewStock, Permission.ViewStockCosts, Permission.ReceiveStock, Permission.IssueStock,
             Permission.TransferStock, Permission.CountStock, Permission.ManageParts,
             Permission.ViewVendors, Permission.ManageVendors, Permission.RequestPurchases, Permission.ManagePurchases,
-            Permission.ApprovePurchases,
+            Permission.ApprovePurchases, Permission.ManageCosts,
         ],
         [Role.Planner] =
         [

@@ -168,6 +168,36 @@
       "InPerson": "In person",
       "Department": "Another department",
       "Portal": "Portal"
+    },
+    "costs": {
+      "sheet": "Costs",
+      "columns": [
+        "Day",
+        "Kind",
+        "Site",
+        "Department",
+        "Asset",
+        "Work order",
+        "Part or vendor",
+        "Description",
+        "Minutes",
+        "Quantity",
+        "Unit price",
+        "Amount",
+        "Currency"
+      ],
+      "filters": {
+        "Asset": "Asset",
+        "WorkOrder": "Work order",
+        "Department": "Department",
+        "Kind": "Kind"
+      },
+      "kinds": {
+        "Labour": "Labour",
+        "Part": "Part",
+        "OutsideService": "Outside service",
+        "Other": "Other"
+      }
     }
   },
   "de": {
@@ -339,6 +369,36 @@
       "InPerson": "Persönlich",
       "Department": "Andere Abteilung",
       "Portal": "Portal"
+    },
+    "costs": {
+      "sheet": "Kosten",
+      "columns": [
+        "Tag",
+        "Art",
+        "Standort",
+        "Abteilung",
+        "Anlage",
+        "Arbeitsauftrag",
+        "Teil oder Dienstleister",
+        "Beschreibung",
+        "Minuten",
+        "Menge",
+        "Einzelpreis",
+        "Betrag",
+        "Währung"
+      ],
+      "filters": {
+        "Asset": "Anlage",
+        "WorkOrder": "Arbeitsauftrag",
+        "Department": "Abteilung",
+        "Kind": "Art"
+      },
+      "kinds": {
+        "Labour": "Arbeitszeit",
+        "Part": "Teil",
+        "OutsideService": "Fremdleistung",
+        "Other": "Sonstiges"
+      }
     }
   },
   "es": {
@@ -510,6 +570,36 @@
       "InPerson": "En persona",
       "Department": "Otro departamento",
       "Portal": "Portal"
+    },
+    "costs": {
+      "sheet": "Costes",
+      "columns": [
+        "Día",
+        "Tipo",
+        "Sede",
+        "Departamento",
+        "Activo",
+        "Orden de trabajo",
+        "Pieza o proveedor",
+        "Descripción",
+        "Minutos",
+        "Cantidad",
+        "Precio unitario",
+        "Importe",
+        "Moneda"
+      ],
+      "filters": {
+        "Asset": "Activo",
+        "WorkOrder": "Orden de trabajo",
+        "Department": "Departamento",
+        "Kind": "Tipo"
+      },
+      "kinds": {
+        "Labour": "Mano de obra",
+        "Part": "Pieza",
+        "OutsideService": "Servicio externo",
+        "Other": "Otros"
+      }
     }
   },
   "fr": {
@@ -681,6 +771,36 @@
       "InPerson": "En personne",
       "Department": "Autre service",
       "Portal": "Portail"
+    },
+    "costs": {
+      "sheet": "Coûts",
+      "columns": [
+        "Jour",
+        "Type",
+        "Site",
+        "Service",
+        "Équipement",
+        "Ordre de travail",
+        "Pièce ou prestataire",
+        "Description",
+        "Minutes",
+        "Quantité",
+        "Prix unitaire",
+        "Montant",
+        "Devise"
+      ],
+      "filters": {
+        "Asset": "Équipement",
+        "WorkOrder": "Ordre de travail",
+        "Department": "Service",
+        "Kind": "Type"
+      },
+      "kinds": {
+        "Labour": "Main-d’œuvre",
+        "Part": "Pièce",
+        "OutsideService": "Prestation externe",
+        "Other": "Autre"
+      }
     }
   },
   "tr": {
@@ -852,6 +972,36 @@
       "InPerson": "Yüz yüze",
       "Department": "Başka bölüm",
       "Portal": "Portal"
+    },
+    "costs": {
+      "sheet": "Maliyetler",
+      "columns": [
+        "Gün",
+        "Tür",
+        "Tesis",
+        "Bölüm",
+        "Varlık",
+        "İş emri",
+        "Parça veya tedarikçi",
+        "Açıklama",
+        "Dakika",
+        "Miktar",
+        "Birim fiyat",
+        "Tutar",
+        "Para birimi"
+      ],
+      "filters": {
+        "Asset": "Varlık",
+        "WorkOrder": "İş emri",
+        "Department": "Bölüm",
+        "Kind": "Tür"
+      },
+      "kinds": {
+        "Labour": "İşçilik",
+        "Part": "Parça",
+        "OutsideService": "Dış hizmet",
+        "Other": "Diğer"
+      }
     }
   }
 }

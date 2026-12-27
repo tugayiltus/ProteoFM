@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
@@ -13,7 +14,7 @@ namespace ProteoFM.Modules.Parts;
 /// </summary>
 public sealed class WorkPartService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader workOrders, StockLedger ledger, StockReader stock,
-    StockQueries queries, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    StockQueries queries, CostRecorder costs, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public Task<WorkParts> ReadAsync(ActiveSession active, Guid workOrderId, CancellationToken cancellationToken)
     {
@@ -202,6 +203,7 @@ public sealed class WorkPartService(
                 part, balance, StockMovementKind.Issue, -issue.Quantity,
                 new MovementNote(active.UserId, issue.Reason, WorkOrderId: row.WorkOrderId));
             row.ClosedAt = row.Remaining == 0 ? movement.MovedAt : null;
+            await costs.CountIssueAsync(movement, token);
             idempotency.Complete(key, location);
             await context.SaveChangesAsync(token);
             return await queries.DescribeAsync(grants, active.UserId, balance, movement, token);
@@ -253,6 +255,7 @@ public sealed class WorkPartService(
             var movement = ledger.Move(
                 part, balance, StockMovementKind.Return, request.Quantity,
                 new MovementNote(active.UserId, request.Reason, ReturnsId: issue.Id, WorkOrderId: workOrderId));
+            await costs.CountReturnAsync(issue, movement, returned, token);
             idempotency.Complete(key, location);
             await context.SaveChangesAsync(token);
             return await queries.DescribeAsync(grants, active.UserId, balance, movement, token);

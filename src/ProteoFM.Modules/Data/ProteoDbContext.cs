@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
+using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Files;
@@ -296,6 +297,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<PurchaseReceiptLine> PurchaseReceiptLines => Set<PurchaseReceiptLine>();
 
+    public DbSet<RateVersion> CostRates => Set<RateVersion>();
+
+    public DbSet<CostEntry> CostEntries => Set<CostEntry>();
+
+    public DbSet<Budget> Budgets => Set<Budget>();
+
+    public DbSet<BudgetVersion> BudgetVersions => Set<BudgetVersion>();
+
+    public DbSet<AssetEvent> AssetEvents => Set<AssetEvent>();
+
+    public DbSet<AssetTransfer> AssetTransfers => Set<AssetTransfer>();
+
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
     public DbSet<Notification> Notifications => Set<Notification>();
@@ -562,5 +575,11 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<PurchaseOrderUpdate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PurchaseReceipt>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PurchaseReceiptLine>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RateVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<CostEntry>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Budget>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<BudgetVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssetEvent>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssetTransfer>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

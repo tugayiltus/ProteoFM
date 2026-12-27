@@ -10,6 +10,7 @@ using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
+using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
@@ -267,6 +268,8 @@ public static class ModuleServices
             .AddScoped<InspectionHistoryService>()
             .AddScoped<ReportExportService>()
             .AddScoped<StockExportService>()
+            .AddScoped<CostRecorder>().AddScoped<CostReader>().AddScoped<CostService>().AddScoped<RateService>()
+            .AddScoped<BudgetService>().AddScoped<CostExportService>()
             .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<BookingKeeper>())

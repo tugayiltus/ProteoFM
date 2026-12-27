@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.Modules.WorkOrders;
 
 /// <summary>Starts and stops the timers of work orders. The caller saves.</summary>
-public sealed class WorkTimer(ProteoDbContext context, TimeProvider clock) : IMemberAccessObserver
+public sealed class WorkTimer(ProteoDbContext context, CostRecorder costs, TimeProvider clock) : IMemberAccessObserver
 {
     /// <summary>Whoever loses the role of a technician does not go on collecting time.</summary>
     public async Task AccessChangedAsync(
@@ -15,10 +16,9 @@ public sealed class WorkTimer(ProteoDbContext context, TimeProvider clock) : IMe
             .Join(context.WorkOrders, entry => entry.WorkOrderId, work => work.Id,
                 (entry, work) => new { Entry = entry, work.FacilityId })
             .ToListAsync(cancellationToken);
-        foreach (var row in running.Where(row => !AssignmentRules.IsTechnician(grants, row.FacilityId)))
-        {
-            Stop(row.Entry);
-        }
+        await StopAsync(
+            [.. running.Where(row => !AssignmentRules.IsTechnician(grants, row.FacilityId)).Select(row => row.Entry)],
+            cancellationToken);
     }
 
     internal static int MinutesBetween(DateTimeOffset startedAt, DateTimeOffset endedAt) =>
@@ -44,7 +44,7 @@ public sealed class WorkTimer(ProteoDbContext context, TimeProvider clock) : IMe
     {
         var running = await context.TimeEntries
             .Where(entry => entry.WorkOrderId == workOrderId && entry.EndedAt == null).ToListAsync(cancellationToken);
-        running.ForEach(Stop);
+        await StopAsync(running, cancellationToken);
     }
 
     /// <summary>Stops the timers on this sensitive work of everybody who is in none of the teams that handle it.</summary>
@@ -57,12 +57,17 @@ public sealed class WorkTimer(ProteoDbContext context, TimeProvider clock) : IMe
                     && context.TeamMembers.Any(member => member.TeamId == link.TeamId && context.Memberships.Any(
                         person => person.Id == member.MembershipId && person.UserId == entry.UserId)))))
             .ToListAsync(cancellationToken);
-        running.ForEach(Stop);
+        await StopAsync(running, cancellationToken);
     }
 
-    private void Stop(TimeEntry entry)
+    private async Task StopAsync(List<TimeEntry> entries, CancellationToken cancellationToken)
     {
-        entry.EndedAt = clock.GetUtcNow();
-        entry.Minutes = MinutesBetween(entry.StartedAt, entry.EndedAt.Value);
+        foreach (var entry in entries)
+        {
+            entry.EndedAt = clock.GetUtcNow();
+            entry.Minutes = MinutesBetween(entry.StartedAt, entry.EndedAt.Value);
+        }
+
+        await costs.CountTimeAsync(entries, cancellationToken);
     }
 }

@@ -12,7 +12,7 @@ namespace ProteoFM.Modules.Data;
 
 internal static class PurchasingKeys
 {
-    private const int MoneyDigits = 16;
+    internal const int MoneyDigits = 16;
     private const int PercentDigits = 5;
 
     public static void IsMoney(this PropertyBuilder<decimal> property) =>
