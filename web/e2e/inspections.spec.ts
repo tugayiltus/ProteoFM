@@ -5,9 +5,8 @@ import { CAUSE, LEAKS } from '../test/procedures';
 import { FIRST_STOP, ROUNDS, roundServer, SECOND_STOP, WAITING_ROUND } from '../test/rounds';
 import { PUMP_CHECK } from '../test/workOrders';
 import { BOUND } from '../test/workProcedure';
-import { expectAccessible, expectNoSidewaysScroll, open, picture, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, picture, server } from './app';
 
-const PHONE = { width: 360, height: 740 };
 const ONE = `${INSPECTIONS}/${OPEN.id}`;
 const PAGE = `/inspections/${OPEN.id}`;
 const WORK = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}`;
@@ -23,7 +22,7 @@ const press = async (page: Page, role: 'button' | 'radio' | 'link', name: string
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
 });
 
 test('on a phone the inspection is started from the work, filled in, signed and handed in with the keyboard', async ({ page }) => {

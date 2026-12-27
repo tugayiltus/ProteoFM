@@ -36,9 +36,8 @@ import { COMPLETED, JOBS_OF_WORK, onPortal, OTHER_OFFER, PUMP_CARE, RETURNED, SE
 import { CLEANING, INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { WATER_RULE } from '../test/workflows';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
-const NARROW = { width: 360, height: 740 };
 const LOCALES = ['en', 'tr', 'de', 'fr', 'es'];
 const PUBLIC = [
   '/sign-in', '/forgot-password', '/reset-password', '/verify-email',
@@ -141,7 +140,7 @@ async function expectGoodScreen(page: Page) {
   await page.emulateMedia({ colorScheme: 'dark' });
   await expectAccessible(page);
 
-  await page.setViewportSize(NARROW);
+  await page.setViewportSize(NARROW_SCREEN);
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
 
@@ -217,7 +216,7 @@ test('/trial with a running trial and samples is accessible and fits on a narrow
 
 for (const locale of LOCALES) {
   test(`the longest pages fit on a narrow screen in ${locale}`, async ({ page }) => {
-    await page.setViewportSize(NARROW);
+    await page.setViewportSize(NARROW_SCREEN);
     await open(page, `/admin/authentication?connection=${LDAP.id}`, server(locale).on(RUNNING_TRIAL));
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expectNoSidewaysScroll(page);

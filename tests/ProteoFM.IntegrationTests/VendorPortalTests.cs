@@ -216,6 +216,7 @@ public sealed class VendorPortalTests(DatabaseFixture database, StorageFixture s
             workTypeId = WorkType,
             priority = "Medium",
             title = "Hidden",
+            description = "Behind the locker.",
         }), HttpStatusCode.Created);
 
         Assert.Equal(

@@ -4,7 +4,7 @@ import { NORTH } from '../test/people';
 import { NIGHT } from '../test/teams';
 import { CLEANING } from '../test/workCatalog';
 import { PUMP_CHECK } from '../test/workOrders';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const expectUsable = async (page: Page) => {
   await expectAccessible(page);
@@ -17,7 +17,7 @@ const press = async (page: Page, button: ReturnType<Page['getByRole']>) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
 });
 
 test('on a phone the queue of missing signatures is opened', async ({ page }) => {
