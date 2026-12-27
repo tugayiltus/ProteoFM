@@ -74,7 +74,7 @@ test('a missing connection is said, and what was missed comes with it', async ()
 
   thread.push(message(4, { text: 'You missed this.' }), message(5, { text: 'And this.' }));
   say(position(5), ALIVE);
-  expect(screen.queryByText(AWAY)).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByText(AWAY)).not.toBeInTheDocument());
   expect(await screen.findByText('You missed this.')).toBeInTheDocument();
   expect(screen.getByText('And this.')).toBeInTheDocument();
 });

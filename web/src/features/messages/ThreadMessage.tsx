@@ -13,6 +13,11 @@ const AS_WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const
 
 export const Written = ({ children }: { children: string }) => <Text style={AS_WRITTEN}>{children}</Text>;
 
+/** Small text inside a bubble. The pale color of such a text is too weak on the bubble of a dark page. */
+export const Small = ({ weight, children }: { weight?: 'semibold'; children: string }) => (
+  <Text type="supporting" color="primary" {...(weight && { weight })}>{children}</Text>
+);
+
 /** The frame of one message: who wrote it, what it says, and what became of it. */
 export function MessageFrame({ isOwn, author, metadata, children }: { isOwn: boolean; author: string; metadata: ReactNode; children: ReactNode }) {
   return (
@@ -36,13 +41,13 @@ export function ThreadMessage({ message: { isOwn, authorName, text, mentions, me
         </HStack>
       )}
     >
-      {mentionsReader && <Text type="supporting" weight="semibold">{t('messages.namesYou')}</Text>}
+      {mentionsReader && <Small weight="semibold">{t('messages.namesYou')}</Small>}
       {text && <Written>{text}</Written>}
-      {mentions.length > 0 && <Text type="supporting">{t('messages.named', { names: mentions.join(', ') })}</Text>}
+      {mentions.length > 0 && <Small>{t('messages.named', { names: mentions.join(', ') })}</Small>}
       {files.map((file) => <MessageFile key={file.id} file={file} />)}
       {work && (work.id
         ? <Link href={`/work-orders/${work.id}`}>{`${work.number ?? ''} ${work.title ?? ''}`.trim()}</Link>
-        : <Text type="supporting">{t('messages.hiddenWork')}</Text>)}
+        : <Small>{t('messages.hiddenWork')}</Small>)}
     </MessageFrame>
   );
 }
