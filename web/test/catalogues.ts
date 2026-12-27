@@ -18,7 +18,7 @@ const TYPICAL: Record<Locale, string> = {
   en: 'the this that with from your you were are is has have and for only by it its they',
   de: 'der das dem ein eine einen einer und ist sind nicht mit von für wird werden sie ihr ihre zum zur auf oder kein keine',
   fr: 'les une est sont pas avec pour vous votre vos cette ce dans sur ou aucun aucune aux',
-  es: 'los las una del está están con para por sus más ningún ninguna usted esta este',
+  es: 'los las una del está están con desde puede por sus más ningún ninguna usted esta este',
 };
 const typical = new Map(LOCALES.map((locale) => [locale, new Set(TYPICAL[locale].split(' '))]));
 /** Letters that only Turkish has. */

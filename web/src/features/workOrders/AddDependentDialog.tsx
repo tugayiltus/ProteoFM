@@ -1,4 +1,3 @@
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -6,11 +5,12 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
+import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { isClockTime, onlyInstantOf } from '../../shell/zonedTime';
+import { onlyInstantOf } from '../../shell/zonedTime';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { oneOf, useOrgId, type Entry } from '../assets/assets';
 import { WorkTypePicker } from '../workCatalog/CatalogPickers';
@@ -118,11 +118,11 @@ export function AddDependentDialog({ workOrder, version: shownVersion, onClose }
             label={t('requestCategories.priority')}
             options={PRIORITIES.map((value) => ({ value, label: t(`priority.${value}`) }))}
           />
-          <DateTimeInput
+          <DateAndTimeInput
             label={t('workOrders.due')}
             description={t('workOrders.dueHelp', { zone: timeZone })}
-            value={isClockTime(due) ? due : undefined}
-            onChange={(next) => form.set('dueAt', next ?? '')}
+            value={due}
+            onChange={(next) => form.set('dueAt', next)}
             onEntryErrorChange={(error) => {
               isWrongTime.current = error !== null;
             }}

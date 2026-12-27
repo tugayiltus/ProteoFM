@@ -11,6 +11,7 @@ import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
 import { SENT_FORM } from '../../../test/requestCatalog';
 import { NIGHT, TEAMS } from '../../../test/teams';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, DRIP, ECE, MEASURED, PUMP_CHECK, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
 import type { components } from '../../api/schema';
@@ -80,6 +81,24 @@ test('work without a person is a choice of its own', async () => {
   const asked = new URLSearchParams(server.asked(LIST)[0]);
   expect(asked.get('unassigned')).toBe('true');
   expect(asked.has('group')).toBe(false);
+});
+
+test('an empty list of the own requests leads to the portal, and another empty list does not', async () => {
+  const me = account({
+    permissions: (['ViewWorkOrders', 'CreateRequests'] as const).map((permission) => ({ permission, facilityIds: [SITE.id] })),
+  });
+  const server = () => work({ 'GET /me': me, [LIST]: () => ({ items: [], total: 0 }) });
+
+  const own = await openApp('/work-orders?show=MyRequests', server());
+  const main = await screen.findByRole('main');
+  await within(main).findByRole('heading', { name: 'No work order matches this selection.' });
+  expect(within(main).getByRole('link', { name: 'My requests' })).toHaveAttribute('href', '/portal/requests');
+  own.unmount();
+
+  await openApp('/work-orders?show=MyTeams', server());
+  const other = await screen.findByRole('main');
+  await within(other).findByRole('heading', { name: 'No work order matches this selection.' });
+  expect(within(other).queryByRole('link', { name: 'My requests' })).not.toBeInTheDocument();
 });
 
 test('a filter that the address invents is left out', async () => {
@@ -263,6 +282,19 @@ test('a new due date counts at the site', async () => {
   await app.user.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(server.sent(change)).toHaveLength(1));
   expect(Date.parse((server.sent(change)[0] as { dueAt: string }).dueAt)).toBe(Date.parse('2027-01-05T05:15:00Z'));
+});
+
+test.each([
+  ['due date', /12:30/],
+  ['reminder', /9:00/],
+] as const)('a work order is not saved while the time of its %s cannot be read', async (_, shown) => {
+  const change = `PUT ${ONE}`;
+  const server = work({ [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, remindAt: '2027-01-04T06:00:15Z' }) });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  await enterNoTime(app.user, await screen.findByDisplayValue(shown));
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await expectUnreadRefused();
+  expect(server.sent(change)).toEqual([]);
 });
 
 test.each([
