@@ -61,3 +61,10 @@ colours, and one browser test for a move.
 Six machines share the integration tests, as `integration-1` to `integration-6`. With the cards of phase F2 a part of four took
 up to 60 minutes, which is the limit of a job, and two runs were cancelled there without a failed test. The rules of the
 amendment before stay the same.
+
+## Amendment 2026-12-27: own roles and rules
+
+Own roles, names of states and rules (ADR-0065) are tested against the real database. One test delivers the same event twice and
+counts one run, also with the unique key alone. One test publishes two rules of which the first would start itself and
+the second, and sees one step. Another counts work, events, runs and messages before and after a trial. The pages have component
+tests for the forms, and browser tests at 320 px for each part.
