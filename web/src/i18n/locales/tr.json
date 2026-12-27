@@ -1851,6 +1851,7 @@
     "fieldRulesChanged": "Saha kuralları değişti",
     "alreadySent": "Bu iş emri zaten oluşturuldu. İş emirleri listesinde bulabilirsiniz.",
     "dependentAdded": "Başka bir ekip için iş eklendi",
+    "partNeeded": "Planlanan parçalar değiştirildi",
     "anyType": "Tüm iş türleri",
     "AllMine": "Bana ait olan her şey",
     "late": "{{time}} gecikti",

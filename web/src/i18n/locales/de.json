@@ -1851,6 +1851,7 @@
     "fieldRulesChanged": "Regeln vor Ort geändert",
     "alreadySent": "Dieser Arbeitsauftrag wurde bereits angelegt. Sie finden ihn in der Liste der Arbeitsaufträge.",
     "dependentAdded": "Arbeit für ein anderes Team wurde hinzugefügt",
+    "partNeeded": "Die geplanten Teile wurden geändert",
     "anyType": "Alle Arbeitsarten",
     "AllMine": "Alles, was mich betrifft",
     "late": "{{time}} überfällig",

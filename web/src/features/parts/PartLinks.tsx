@@ -146,12 +146,15 @@ export function PartLinks({ details: { part, equivalents, assets }, canManage }:
                 key={id}
                 label={canOpenAssets ? <Link href={assetAddress(id)}>{`${code} · ${name}`}</Link> : `${code} · ${name}`}
                 description={canManage && (
-                  <ConfirmButton
-                    label={t('parts.removeOne', { name: code })}
-                    question={t('parts.removeAssetHelp')}
-                    onConfirm={() => removeAsset(part.id, id)}
-                    isRepeatable
-                  />
+                  // The link right above needs some room, so that a finger does not hit the button instead.
+                  <VStack paddingBlockStart={1}>
+                    <ConfirmButton
+                      label={t('parts.removeOne', { name: code })}
+                      question={t('parts.removeAssetHelp')}
+                      onConfirm={() => removeAsset(part.id, id)}
+                      isRepeatable
+                    />
+                  </VStack>
                 )}
               />
             ))}

@@ -6,7 +6,7 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { chosenFile } from '../../../test/files';
 import { GUEST_CODE, GUEST_PLACE, GUEST_POS, GUEST_RECEIPT, GUEST_RIDE, GUEST_STATUS, TRACKING_KEY } from '../../../test/guests';
 import { openApp } from '../../../test/openApp';
-import { typeOver } from '../../../test/queries';
+import { typeOver, typeOverAndLeave } from '../../../test/queries';
 import { DEVICE, FAULT_TYPE, form, NEEDED_ON, NO_POWER, READER_PHOTO, SHELF } from '../../../test/requestCatalog';
 
 const NEW = `/guest/requests/new#code=${GUEST_CODE}`;
@@ -164,15 +164,15 @@ test('a text that is no number stops the form, so the number before it is not se
   await choose(app, GUEST_POS.title);
   await app.user.type(await box(/^Description/), 'It stays dark.');
   const shelf = await screen.findByRole<HTMLInputElement>('spinbutton', { name: /^Shelf/ });
-  await typeOver(app.user, shelf, '4');
-  await typeOver(app.user, shelf, 'many');
+  await typeOverAndLeave(app.user, shelf, '4');
+  await typeOverAndLeave(app.user, shelf, 'many');
   await press(app, 'Continue');
   await waitFor(() => expect(shelf).toHaveAccessibleDescription(/Check this value\./));
   expect(shelf).toBeInvalid();
   expect(screen.queryByRole('heading', { name: 'Check your request' })).not.toBeInTheDocument();
   expect(server.sent(CREATE)).toEqual([]);
 
-  await typeOver(app.user, shelf, '5');
+  await typeOverAndLeave(app.user, shelf, '5');
   await check(app);
   await press(app, SEND);
   await waitFor(() => expect(server.sent(CREATE)).toEqual([expect.objectContaining({ answers: [{ fieldId: SHELF.id, number: 5 }] })]));

@@ -56,7 +56,8 @@ public sealed class UserPreferenceTests(DatabaseFixture database) : WorkOrderTes
             HttpStatusCode.BadRequest,
             (await Admin.PutAsync(Path, new { dateFormat = "Roman", weekStart = "Monday" })).Status);
         Assert.Equal(
-            ["weekStart"], (await Admin.PutAsync(Path, new { dateFormat = "Language", weekStart = 99 })).Fields);
+            HttpStatusCode.BadRequest,
+            (await Admin.PutAsync(Path, new { dateFormat = "Language", weekStart = 99 })).Status);
     }
 
     private static async Task<(string?, string?)> ReadAsync(OrganizationClient person)

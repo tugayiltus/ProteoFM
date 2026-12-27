@@ -8,6 +8,7 @@ namespace ProteoFM.IntegrationTests;
 /// <summary>The groups of the list, and what a row tells without the work being opened.</summary>
 public sealed class WorkListTests(DatabaseFixture database) : WorkOrderTestBase(database)
 {
+    /// <summary>Whoever does not plan follows their own requests in the portal, not in the list of the work.</summary>
     [Fact]
     public async Task WorkOfTwoGroupsIsThereOnce()
     {
@@ -15,14 +16,17 @@ public sealed class WorkListTests(DatabaseFixture database) : WorkOrderTestBase(
         var team = await CreateTeamAsync(person.Member);
         var both = await CreateWorkAsync(person.Member, team);
         var queued = await CreateWorkAsync(team: team);
-        var request = await RequestAsync(person.Client);
+        var planner = await SignInAsync("plan", Role.Planner);
+        var request = await RequestAsync(planner.Client);
+        await RequestAsync(person.Client);
         await CreateWorkAsync();
 
         Assert.Equal([both], await IdsAsync(person.Client, "AssignedToMe"));
         Assert.Equal(Sorted(both, queued), await IdsAsync(person.Client, "MyTeams"));
-        Assert.Equal([request], await IdsAsync(person.Client, "MyRequests"));
-        Assert.Equal(Sorted(both, queued, request), await IdsAsync(person.Client, "AllMine"));
-        Assert.Equal(3, (await person.Client.ReadAsync("work-orders?group=AllMine")).GetProperty("total").GetInt32());
+        Assert.Empty(await IdsAsync(person.Client, "MyRequests"));
+        Assert.Equal([request], await IdsAsync(planner.Client, "MyRequests"));
+        Assert.Equal(Sorted(both, queued), await IdsAsync(person.Client, "AllMine"));
+        Assert.Equal(2, (await person.Client.ReadAsync("work-orders?group=AllMine")).GetProperty("total").GetInt32());
     }
 
     [Fact]
@@ -66,8 +70,9 @@ public sealed class WorkListTests(DatabaseFixture database) : WorkOrderTestBase(
         var person = await SignInAsync("look", Role.Technician);
         var work = await CreateWorkAsync(person.Member);
 
-        Assert.Equal(HttpStatusCode.OK, (await ActAsync(person.Client, work, "view")).Status);
-        Assert.NotEqual(HttpStatusCode.OK, (await ActAsync(person.Client, work, "view")).Status);
+        var first = await ActAsync(person.Client, work, "view");
+        var again = await person.Client.PostAsync($"work-orders/{work}/view", new { version = first.Version });
+        Assert.Equal((HttpStatusCode.Conflict, "work_order.wrong_status"), again.Refusal);
 
         Assert.Equal([work], await StageAsync(person.Client, "Read"));
         var history = ItemsOf(await Admin.ReadAsync($"work-orders/{work}/history"));

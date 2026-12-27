@@ -1851,6 +1851,7 @@
     "fieldRulesChanged": "Field rules changed",
     "alreadySent": "This work order was already created. You find it in the list of work orders.",
     "dependentAdded": "Work for another team was added",
+    "partNeeded": "The planned parts were changed",
     "anyType": "Any work type",
     "AllMine": "Mine in any way",
     "late": "{{time}} late",

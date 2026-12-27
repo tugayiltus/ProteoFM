@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { OTHER_SITE, SITE } from '../test/locations';
 import { BORA, LIMITED_MEMBERS } from '../test/members';
 import { NORTH } from '../test/people';
-import { CLEANING, INSPECTION, NO_LONGER_USED } from '../test/workCatalog';
+import { CLEANING, INSPECTION, NO_LONGER_USED, WORK_TYPES } from '../test/workCatalog';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ROLES = `PUT /orgs/${NORTH.id}/members/${BORA.id}/roles`;
@@ -50,7 +50,9 @@ test('on a screen of 320 px a person is limited to kinds of work with the keyboa
   await page.setViewportSize({ width: 320, height: 740 });
   const [, limited] = LIMITED_MEMBERS;
   const save = `PUT /orgs/${NORTH.id}/work-type-grants/${limited.id}`;
-  const api = server().on({ [save]: () => limited });
+  const types = [...WORK_TYPES, NO_LONGER_USED];
+  // The dialog reads all pages, so the total has to be the true one: otherwise each kind comes back once for each page.
+  const api = server().on({ [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: types, total: types.length }), [save]: () => limited });
   await open(page, '/admin/permissions', api);
   // The button waits until the kinds of work are read.
   const change = page.getByRole('button', { name: `Change limit for ${limited.displayName}` });
