@@ -16,6 +16,7 @@ internal static class ReportEndpoints
         organization.MapGet("/activities", ListActivitiesAsync).WithName("ListActivities");
         organization.MapGet("/dashboard", ReadDashboardAsync).WithName("GetDashboard");
         organization.MapGet("/dashboard/overview", ReadOverviewAsync).WithName("GetWorkOverview");
+        organization.MapGet("/reports/work-distribution", ReadDistributionAsync).WithName("GetWorkDistribution");
         organization.MapGet("/work-orders/week", ReadWeekAsync).WithName("GetWorkWeek");
         organization.MapGet("/reports/work-orders", ReadReportAsync).WithName("GetWorkOrderReport");
         organization.MapGet("/reports/work-orders/export", ExportAsync).WithName("ExportWorkOrderReport")
@@ -52,6 +53,17 @@ internal static class ReportEndpoints
         bool? today = null, DateOnly? from = null, DateOnly? to = null) =>
         TypedResults.Ok(await service.ReadAsync(
             http.GetSession(), facilityId, WorkPeriod.Read(today, from, to), cancellationToken));
+
+    private static async Task<Ok<WorkDistribution>> ReadDistributionAsync(
+        HttpContext http, WorkOverviewService service, CancellationToken cancellationToken, Guid? facilityId = null,
+        Guid? teamId = null, Guid? departmentId = null, Guid? workTypeId = null, bool? today = null,
+        DateOnly? from = null, DateOnly? to = null) =>
+        TypedResults.Ok(await service.ReadDistributionAsync(
+            http.GetSession(),
+            new WorkOrderFilter(
+                FacilityId: facilityId, TeamId: teamId, DepartmentId: departmentId, WorkTypeId: workTypeId,
+                Period: WorkPeriod.Read(today, from, to)),
+            cancellationToken));
 
     private static async Task<Ok<IReadOnlyList<WorkDay>>> ReadWeekAsync(
         DateOnly from, HttpContext http, WorkOverviewService service, CancellationToken cancellationToken,

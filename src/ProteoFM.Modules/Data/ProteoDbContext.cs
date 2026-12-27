@@ -165,6 +165,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<ShiftHandover> ShiftHandovers => Set<ShiftHandover>();
 
+    public DbSet<WorkSupportRequest> WorkSupportRequests => Set<WorkSupportRequest>();
+
     public DbSet<AssignmentPolicy> AssignmentPolicies => Set<AssignmentPolicy>();
 
     public DbSet<AssignmentCheck> AssignmentChecks => Set<AssignmentCheck>();
@@ -475,6 +477,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<ServiceZoneMember>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<LeaveRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Booking>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkSupportRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ShiftHandover>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssignmentPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssignmentCheck>().HasQueryFilter(row => row.TenantId == TenantId);

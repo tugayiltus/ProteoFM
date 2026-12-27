@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
@@ -7,11 +7,11 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { listOf } from '../../../test/queries';
+import { drag, listOf } from '../../../test/queries';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { WORK_TYPES } from '../../../test/workCatalog';
-import { CAN, ECE } from '../../../test/workOrders';
+import { CAN, ECE, JOB } from '../../../test/workOrders';
 import {
   BOOKINGS, CAN_LOAD, CAPACITY, DISPATCH, ECE_LOAD, FILTER, LAMP, LIFT, NIGHT_BOOKING, PLAN, POLICY, POOL, PREVIEW,
   PUMP_BOOKING, WEDNESDAY_LOAD, onWorkforce,
@@ -56,17 +56,6 @@ async function choose(user: UserEvent, work: string, action: string) {
   await user.click(await listOf(trigger).findByRole('menuitem', { name: action, hidden: true }));
 }
 
-/** The browser gives a drag its data store, jsdom has none. */
-function drag(source: HTMLElement, target: HTMLElement) {
-  const dataTransfer = { setData: () => undefined };
-  const start = createEvent.dragStart(source);
-  Object.defineProperty(start, 'dataTransfer', { value: dataTransfer });
-  fireEvent(source, start);
-  fireEvent.dragOver(target);
-  fireEvent.drop(target);
-  fireEvent.dragEnd(source);
-}
-
 const linkOf = (cell: HTMLElement, name: string) => within(cell).getByRole('link', { name });
 /** Where a drop is taken: the content of the cell. */
 const zoneOf = (cell: HTMLElement) => within(cell).getAllByText(/Day|Night|No shift/)[0] ?? cell;
@@ -80,7 +69,7 @@ test('the week shows each person with shift, load, absence and work', async () =
   expect(wednesday.getByRole('link', { name: 'Check the pump' })).toHaveAttribute('href', `/work-orders/${PUMP_BOOKING.work.id}`);
   const thursday = within(await cellOf(THURSDAY, CAN.name));
   // Work that the planner may not see still takes time, and a shift can hold too much.
-  expect(thursday.getByText('Other work')).toBeInTheDocument();
+  expect(thursday.getAllByText('Other work')).toHaveLength(2);
   expect(thursday.queryByRole('button')).toBeNull();
   expect(thursday.getByText('60 min too much')).toBeInTheDocument();
   expect(within(await cellOf(/Jan 22/, CAN.name)).getByText(/^Away from/)).toBeInTheDocument();
@@ -116,6 +105,30 @@ test('the week and the month begin on the first day of the profile', async () =>
   await openApp(`${WEEK}&view=month`, schedule(preferences));
   expect(await screen.findByRole('link', { name: 'Dec 27' })).toBeInTheDocument();
   expect((await board('Days of the month')).getAllByRole('columnheader')[0]).toHaveTextContent('Sunday');
+});
+
+test('planned and worked time stand beside each other, and words tell them apart', async () => {
+  await openApp(WEEK, schedule());
+  const wednesday = within(await cellOf(WEDNESDAY, CAN.name));
+  expect(wednesday.getByRole('link', { name: 'Check the pump' })).toBeInTheDocument();
+  expect(wednesday.getByRole('link', { name: JOB.title })).toHaveAttribute('href', `/work-orders/${JOB.id}`);
+  expect(wednesday.getByText('Planned')).toBeInTheDocument();
+  expect(wednesday.getByText('Worked')).toBeInTheDocument();
+  expect(wednesday.getByText('09:15 to 09:45')).toBeInTheDocument();
+  const thursday = within(await cellOf(THURSDAY, CAN.name));
+  expect(thursday.getByText('Since 08:30, still at work')).toBeInTheDocument();
+});
+
+test('the schedule of one person asks the server for that person only', async () => {
+  const server = schedule();
+  const app = await openApp(WEEK, server);
+  await board();
+  await app.user.click(screen.getByRole('button', { name: /^Person/ }));
+  await app.user.click(await screen.findByRole('option', { name: ECE.name, hidden: true }));
+  await waitFor(() => expect(app.address()).toContain(`person=${ECE.id}`));
+  await waitFor(async () => expect((await board()).queryByRole('columnheader', { name: CAN.name })).not.toBeInTheDocument());
+  expect((await board()).getByRole('columnheader', { name: ECE.name })).toBeInTheDocument();
+  expect(queryOf(server.asked(`GET ${CAPACITY}`).at(-1))).toMatchObject({ memberId: ECE.id, from: '2027-01-18' });
 });
 
 test('people and states show the same work with the same filters', async () => {
@@ -237,7 +250,7 @@ test('after the change of another person the current row is shown', async () => 
   server.on({
     [`GET ${CAPACITY}`]: () => ({
       timeZone: 'Europe/Istanbul', from: '2027-01-18', days: 7, total: 1,
-      items: [{ id: CAN.id, name: CAN.name, shifts: [], absences: [], bookings: [isMoved ? answer : PUMP_BOOKING] }],
+      items: [{ id: CAN.id, name: CAN.name, shifts: [], absences: [], bookings: [isMoved ? answer : PUMP_BOOKING], worked: [] }],
     }),
   });
   await choose(app.user, 'Check the pump', 'Move');
@@ -266,7 +279,7 @@ const inRepeatedHour = (startsAt: string, endsAt: string) => schedule({
     items: [{
       id: CAN.id, name: CAN.name, absences: [],
       shifts: [{ ...WEDNESDAY_LOAD, on: '2027-10-31', startsAt: '2027-10-30T22:00:00Z', endsAt: '2027-10-31T05:00:00Z', minutes: 420, leftMinutes: 375 }],
-      bookings: [{ ...PUMP_BOOKING, shiftOn: '2027-10-31', startsAt, endsAt }],
+      bookings: [{ ...PUMP_BOOKING, shiftOn: '2027-10-31', startsAt, endsAt }], worked: [],
     }],
   },
   [MOVE]: () => PUMP_BOOKING,

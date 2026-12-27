@@ -1236,6 +1236,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/support-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListSupportRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/inspection-queues/{queue}": {
         parameters: {
             query?: never;
@@ -1484,6 +1500,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["GetWorkOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/work-distribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkDistribution"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4574,6 +4606,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["BulkCancelWorkOrders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/support-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderSupportRequests"];
+        put?: never;
+        post: operations["RequestSupport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/support-requests/{requestId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApproveSupportRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/support-requests/{requestId}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RefuseSupportRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8642,6 +8722,24 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        ColumnCounts: {
+            /** Format: int32 */
+            new: number;
+            /** Format: int32 */
+            read: number;
+            /** Format: int32 */
+            started: number;
+            /** Format: int32 */
+            paused: number;
+            /** Format: int32 */
+            finished: number;
+            /** Format: int32 */
+            cancelled: number;
+            /** Format: int32 */
+            postponed: number;
+            /** Format: int32 */
+            inReview: number;
+        };
         CommentItem: {
             /** Format: uuid */
             id: string;
@@ -11440,6 +11538,11 @@ export interface components {
             /** @default false */
             needsQualification: boolean;
         };
+        NewSupportRequest: {
+            kind: components["schemas"]["SupportKind"];
+            attempted: string;
+            need: string;
+        };
         NewTeam: {
             /** Format: uuid */
             facilityId: string;
@@ -11537,7 +11640,7 @@ export interface components {
             conversationId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -12066,6 +12169,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfWaitingSupportRequest: {
+            items: components["schemas"]["WaitingSupportRequest"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfWarehouseItem: {
             items: components["schemas"]["WarehouseItem"][];
             /** Format: int32 */
@@ -12270,6 +12378,7 @@ export interface components {
             shifts: components["schemas"]["ShiftLoad"][];
             absences: components["schemas"]["AbsenceItem"][];
             bookings: components["schemas"]["CapacityBooking"][];
+            worked: components["schemas"]["WorkedTime"][];
         };
         PersonItem: {
             /** Format: uuid */
@@ -13862,6 +13971,7 @@ export interface components {
             from?: null | string;
             /** Format: date */
             to?: null | string;
+            column?: null | components["schemas"]["WorkColumn"];
         };
         ServiceCallDetails: {
             work: components["schemas"]["WorkOrderDetails"];
@@ -14226,6 +14336,36 @@ export interface components {
         };
         /** Format: binary */
         Stream: string;
+        SupportApproval: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            assigneeId: null | string;
+            note: null | string;
+        };
+        /** @enum {unknown} */
+        SupportKind: "Support" | "Handover";
+        SupportRefusal: {
+            note: string;
+        };
+        SupportRequestItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["SupportKind"];
+            state: components["schemas"]["SupportState"];
+            personName: null | string;
+            attempted: string;
+            need: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            decidedByName: null | string;
+            decisionNote: null | string;
+            toName: null | string;
+        };
+        /** @enum {unknown} */
+        SupportState: "Waiting" | "Approved" | "Refused" | "Lapsed";
         SwitchOrganizationRequest: {
             /** Format: uuid */
             organizationId: string;
@@ -14427,6 +14567,19 @@ export interface components {
             placeNote: null | string;
             point: null | components["schemas"]["MapPoint"];
         };
+        WaitingSupportRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workOrderId: string;
+            number: string;
+            title: string;
+            kind: components["schemas"]["SupportKind"];
+            personName: null | string;
+            need: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         WarehouseChange: {
             code: string;
             name: string;
@@ -14448,6 +14601,8 @@ export interface components {
         };
         /** @enum {unknown} */
         WeekStart: "Language" | "Monday" | "Saturday" | "Sunday";
+        /** @enum {unknown} */
+        WorkColumn: "New" | "Read" | "Started" | "Paused" | "Finished" | "Cancelled" | "Postponed" | "InReview" | "Rejected" | null;
         WorkDay: {
             /** Format: date */
             date: string;
@@ -14455,6 +14610,26 @@ export interface components {
             due: number;
             /** Format: int32 */
             completed: number;
+        };
+        WorkDistribution: {
+            /** Format: int32 */
+            total: number;
+            columns: components["schemas"]["ColumnCounts"];
+            /** Format: int32 */
+            rejected: number;
+            /** Format: int32 */
+            waitingForApproval: null | number;
+            people: components["schemas"]["WorkShare"][];
+            departments: components["schemas"]["WorkShare"][];
+        };
+        WorkedTime: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
+            work: null | components["schemas"]["CapacityWork"];
         };
         WorkforcePerson: {
             /** Format: uuid */
@@ -14836,6 +15011,14 @@ export interface components {
         };
         /** @enum {unknown} */
         WorkPriority: "None" | "Low" | "Medium" | "High" | "VeryHigh";
+        WorkShare: {
+            /** Format: uuid */
+            id: null | string;
+            name: null | string;
+            /** Format: int32 */
+            total: number;
+            columns: components["schemas"]["ColumnCounts"];
+        };
         /** @enum {unknown} */
         WorkSource: "AutomaticAlarm" | "Event" | "StockThreshold" | "Template" | "AiFaultDetection" | "AiPrediction" | "AiAnomaly" | null;
         /** @enum {unknown} */
@@ -16918,6 +17101,32 @@ export interface operations {
             };
         };
     };
+    ListSupportRequests: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWaitingSupportRequest"];
+                };
+            };
+        };
+    };
     ListInspectionQueue: {
         parameters: {
             query?: {
@@ -17456,6 +17665,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOverview"];
+                };
+            };
+        };
+    };
+    GetWorkDistribution: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                teamId?: string;
+                departmentId?: string;
+                workTypeId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkDistribution"];
                 };
             };
         };
@@ -22725,6 +22964,7 @@ export interface operations {
                 to?: string;
                 source?: components["schemas"]["WorkSource"];
                 stage?: components["schemas"]["WorkStage"];
+                column?: components["schemas"]["WorkColumn"];
                 page?: number;
                 pageSize?: number;
             };
@@ -23692,6 +23932,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResult"][];
+                };
+            };
+        };
+    };
+    ListWorkOrderSupportRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportRequestItem"][];
+                };
+            };
+        };
+    };
+    RequestSupport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSupportRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportRequestItem"];
+                };
+            };
+        };
+    };
+    ApproveSupportRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportApproval"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportRequestItem"];
+                };
+            };
+        };
+    };
+    RefuseSupportRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportRefusal"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportRequestItem"];
                 };
             };
         };
@@ -28280,6 +28626,7 @@ export interface operations {
                 search?: string;
                 from?: string;
                 days?: number;
+                memberId?: string;
                 page?: number;
                 pageSize?: number;
             };

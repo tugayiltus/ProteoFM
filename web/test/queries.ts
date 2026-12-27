@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { expect } from 'vitest';
 
@@ -38,6 +38,17 @@ export async function chooseEntry(user: UserEvent, field: HTMLElement, option: s
   await user.click(await screen.findByRole('option', { name: option, hidden: true }));
   // The menu of a row can name the same entry, so the choice is the one of these buttons that has the focus.
   await waitFor(() => expect(screen.getAllByRole('button', { name: (name) => name.includes(option) })).toContain(document.activeElement));
+}
+
+/** The browser gives a drag its data store, jsdom has none. */
+export function drag(source: HTMLElement, target: HTMLElement) {
+  const dataTransfer = { setData: () => undefined };
+  const start = createEvent.dragStart(source);
+  Object.defineProperty(start, 'dataTransfer', { value: dataTransfer });
+  fireEvent(source, start);
+  fireEvent.dragOver(target);
+  fireEvent.drop(target);
+  fireEvent.dragEnd(source);
 }
 
 /** Types over what a date field shows. Enter ends the entry, so the field says whether it can read it. */

@@ -22,7 +22,7 @@ const workforce = (more: Record<string, Handler | Reply> = {}) => onWorkforce(ne
 })).on(more);
 
 test('people stand with their skills, work types and absences', async () => {
-  await openApp('/workforce', workforce());
+  await openApp('/workforce?tab=people', workforce());
   const can = await rowOf(CAN.name);
   expect(await can.findByText('Electrical work')).toBeInTheDocument();
   expect(can.getByText('All work types')).toBeInTheDocument();
@@ -35,7 +35,7 @@ test('people stand with their skills, work types and absences', async () => {
 test('the profile of a person is saved with the version that was seen', async () => {
   const route = `PUT ${PEOPLE}/${CAN.id}`;
   const server = workforce({ [route]: () => undefined });
-  const app = await openApp('/workforce', server);
+  const app = await openApp('/workforce?tab=people', server);
   await rowOf(CAN.name);
   await chooseAction(app.user, CAN.name, 'Skills and work types');
   await app.user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Save' }));
@@ -45,7 +45,7 @@ test('the profile of a person is saved with the version that was seen', async ()
 test('an absence can be removed after a question', async () => {
   const route = `DELETE ${PEOPLE}/${CAN.id}/absences/${ABSENCE.id}`;
   const server = workforce({ [route]: () => undefined });
-  const app = await openApp('/workforce', server);
+  const app = await openApp('/workforce?tab=people', server);
   await rowOf(CAN.name);
   await chooseAction(app.user, CAN.name, 'Absences');
   const name = /^Remove the absence from Jan 22, 2027/;
@@ -67,7 +67,7 @@ test('after an absence is removed, the focus goes to the absences that are left'
       isRemoved = true;
     },
   });
-  const app = await openApp('/workforce', server);
+  const app = await openApp('/workforce?tab=people', server);
   await rowOf(CAN.name);
   await chooseAction(app.user, CAN.name, 'Absences');
   const name = /^Remove the absence from Jan 22, 2027/;
@@ -85,7 +85,7 @@ test('after an absence is removed, the focus goes to the absences that are left'
 test('an absence needs a start and an end', async () => {
   const route = `POST ${PEOPLE}/${CAN.id}/absences`;
   const server = workforce({ [route]: () => undefined });
-  const app = await openApp('/workforce', server);
+  const app = await openApp('/workforce?tab=people', server);
   await rowOf(CAN.name);
   await chooseAction(app.user, CAN.name, 'Absences');
   await app.user.click(within(await screen.findByRole('dialog', { name: 'Absences' })).getByRole('button', { name: 'Add absence' }));
@@ -94,7 +94,7 @@ test('an absence needs a start and an end', async () => {
 
 test('an absence is not added while the time of its end cannot be read', async () => {
   const server = workforce();
-  const app = await openApp('/workforce', server);
+  const app = await openApp('/workforce?tab=people', server);
   await rowOf(CAN.name);
   await chooseAction(app.user, CAN.name, 'Absences');
   const dialog = within(await screen.findByRole('dialog', { name: 'Absences' }));

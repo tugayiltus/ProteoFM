@@ -34,9 +34,9 @@ internal static class ScheduleEndpoints
     private static async Task<Ok<Capacity>> ReadCapacityAsync(
         Guid facilityId, HttpContext http, ScheduleReader reader, CancellationToken cancellationToken,
         Guid? teamId = null, Guid? departmentId = null, string? search = null, DateOnly? from = null, int? days = null,
-        int? page = null, int? pageSize = null) =>
+        Guid? memberId = null, int? page = null, int? pageSize = null) =>
         TypedResults.Ok(await reader.ReadCapacityAsync(
-            http.GetSession(), new(facilityId, teamId, departmentId, search, from, days),
+            http.GetSession(), new(facilityId, teamId, departmentId, search, from, days, memberId),
             new PageRequest(page, pageSize), cancellationToken));
 
     private static async Task<Ok<Page<PoolItem>>> ReadPoolAsync(

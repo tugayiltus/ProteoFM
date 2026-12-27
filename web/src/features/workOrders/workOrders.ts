@@ -12,6 +12,7 @@ export type WorkOrderHistoryItem = components['schemas']['WorkOrderHistoryItem']
 export type WorkOrderStatus = components['schemas']['WorkOrderStatus'];
 export type WorkMeasure = components['schemas']['WorkMeasure'];
 export type WorkStage = NonNullable<components['schemas']['WorkStage']>;
+export type WorkColumn = NonNullable<components['schemas']['WorkColumn']>;
 export type TargetName = 'assigneeId' | 'teamId' | 'departmentId';
 
 /** The states that work in the list can have. A request that waits for a decision is no work yet. */
@@ -32,6 +33,10 @@ export const MEASURES = [
 export const COUNTED = [...MEASURES, 'Due', 'CompletedLastSevenDays'] as const satisfies readonly WorkMeasure[];
 /** How far work has come: the columns of the board. Work that waits for a decision, was refused or was cancelled has no stage. */
 export const STAGES = ['New', 'Read', 'Started', 'Completed'] as const satisfies readonly WorkStage[];
+
+/** The columns of the board of the day. The states beside them have a counter and a filter of their own. */
+export const MAIN_COLUMNS = ['New', 'Read', 'Started', 'Paused', 'Finished', 'Cancelled'] as const satisfies readonly WorkColumn[];
+export const WORK_COLUMNS = [...MAIN_COLUMNS, 'Postponed', 'InReview', 'Rejected'] as const satisfies readonly WorkColumn[];
 
 /** Whose work the list shows. The first one is all of the next ones together. The last one is no group for the server, but a person looks for it in the same place. */
 export const SHOWN = ['AllMine', 'AssignedToMe', 'MyTeams', 'MyDepartments', 'MyRequests', 'CreatedByMe', 'Unassigned'] as const;
@@ -60,6 +65,8 @@ const ACTIONS = {
   'work_order.scheduled': 'scheduled', 'work_order.booking_moved': 'bookingMoved',
   'work_order.handed_over': 'handedOver', 'work_order.unscheduled': 'unscheduled',
   'work_order.assigned_automatically': 'assignedAutomatically',
+  'work_order.support_requested': 'supportRequested', 'work_order.support_approved': 'supportApproved',
+  'work_order.support_refused': 'supportRefused',
   'work_order.call_taken': 'callTaken', 'work_order.visit_planned': 'visitPlanned',
   'work_order.visit_arrived': 'visitArrived', 'work_order.visit_finished': 'visitFinished',
   'work_order.visit_closed': 'visitClosed',
@@ -89,6 +96,8 @@ interface CountedWork {
   type?: string;
   team?: string;
   stage?: WorkStage;
+  column?: WorkColumn;
+  person?: string;
   show?: Shown;
   priority?: WorkPriority;
   department?: string;
@@ -96,8 +105,8 @@ interface CountedWork {
 
 /** The list with the work that a figure has counted. */
 export function countedWorkAddress({ period, ...filter }: CountedWork) {
-  const { measure, type, team, site, stage, show, priority, department } = filter;
-  const filters = Object.entries({ measure, type, team, site, stage, show, priority, department, ...periodAddress(period) })
+  const { measure, type, team, site, stage, column, person, show, priority, department } = filter;
+  const filters = Object.entries({ measure, type, team, site, stage, column, person, show, priority, department, ...periodAddress(period) })
     .filter((entry): entry is [string, string] => Boolean(entry[1]));
   return filters.length > 0 ? `${WORK_ORDERS_ADDRESS}?${new URLSearchParams(filters)}` : WORK_ORDERS_ADDRESS;
 }

@@ -630,6 +630,38 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task TheWayBackStopsWhileThereAreRequestsForSupport()
+    {
+        const string Count = "SELECT count(*) FROM org.work_support_requests";
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Messages", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        await context.Database.MigrateAsync("SupportRequests", Token);
+        var after = await DescribeAsync(connection);
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.work_support_requests (tenant_id, id, work_order_id, kind, membership_id, attempted, need, state,
+                created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Support', gen_random_uuid(), 'A', 'N',
+                'Waiting', now())
+            """);
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => context.Database.MigrateAsync("Messages", Token));
+
+        Assert.Contains("There are requests for support", refused.MessageText, StringComparison.Ordinal);
+        Assert.Equal(after, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, Count));
+
+        await ExecuteAsync(connection, "DELETE FROM org.work_support_requests");
+        await context.Database.MigrateAsync("Messages", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+    }
+
+    [Fact]
     public async Task ExceededLimitsFromBeforeStayWithoutAFindingAndTheWayBackStopsWhileOneHasIt()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

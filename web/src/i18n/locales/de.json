@@ -851,7 +851,9 @@
     "notFoundHelp": "Die Adresse ist falsch, oder die Seite wurde verschoben.",
     "home": "Zur Übersicht",
     "wait_one": "Versuchen Sie es in {{count}} Sekunde erneut.",
-    "wait_other": "Versuchen Sie es in {{count}} Sekunden erneut."
+    "wait_other": "Versuchen Sie es in {{count}} Sekunden erneut.",
+    "closedTitle": "Diese Seite ist für Sie nicht offen",
+    "closedHelp": "Ihre Rollen enthalten diese Seite nicht. Fragen Sie eine Administratorin oder einen Administrator, wenn Sie sie brauchen."
   },
   "problem": {
     "network": "Keine Verbindung zum Server. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.",
@@ -1133,6 +1135,8 @@
     "schedule_skill_name_taken": "Eine Fähigkeit mit diesem Namen gibt es schon.",
     "schedule_wrong_team": "Diese Person gehört nicht zum Team oder zur Abteilung dieser Arbeit.",
     "schedule_zone_name_taken": "Ein Einsatzgebiet mit diesem Namen gibt es schon.",
+    "support_request_decided": "Über diese Anfrage wurde schon entschieden, oder die Arbeit liegt jetzt bei jemand anderem.",
+    "support_request_waiting": "Für diese Arbeit wartet schon eine Anfrage auf eine Entscheidung.",
     "service_call_wrong_point": "Dieser Ort liegt nicht auf der Karte. Prüfen Sie die beiden Zahlen.",
     "visit_already_planned": "Diese Zeit gehört bereits zu einem Besuch.",
     "visit_has_arrived": "Dieser Besuch hat bereits begonnen. Er muss zuerst enden.",
@@ -1831,6 +1835,9 @@
     "scheduled": "Zeit gebucht",
     "bookingMoved": "Buchung verschoben",
     "handedOver": "An eine andere Schicht übergeben",
+    "supportRequested": "Um Hilfe gebeten",
+    "supportApproved": "Der Bitte um Hilfe zugestimmt",
+    "supportRefused": "Die Bitte um Hilfe abgelehnt",
     "unscheduled": "Buchung zurückgegeben",
     "assignedAutomatically": "Automatisch zugewiesen",
     "callTaken": "Anruf aufgenommen",
@@ -1932,7 +1939,14 @@
     "responded": "Erste Reaktion",
     "resolutionDue": "Fertig bis",
     "paused": "Uhr angehalten seit",
-    "late": "verspätet"
+    "late": "verspätet",
+    "quick": {
+      "title": "Schnellmenü",
+      "scan": "Scannen",
+      "request": "Problem mit Text oder Foto melden",
+      "messages": "Nachrichten",
+      "schedule": "Einsatzplan"
+    }
   },
   "workPage": {
     "comments": "Kommentare",
@@ -2044,7 +2058,9 @@
       "StockLow": "Ein Teil wird knapp, eine Bestellung wird vorgeschlagen",
       "LeaveRequested": "Jemand beantragt Urlaub",
       "LeaveApproved": "Ihr Urlaub wurde genehmigt",
-      "LeaveRejected": "Ihr Urlaub wurde abgelehnt"
+      "LeaveRejected": "Ihr Urlaub wurde abgelehnt",
+      "SupportRequested": "Jemand bittet um Hilfe oder eine Übergabe",
+      "SupportDecided": "Über Ihre Bitte um Hilfe oder Übergabe wurde entschieden"
     }
   },
   "preferences": {
@@ -2154,7 +2170,11 @@
     "warningWatch": "Offene Störung",
     "warningAlert": "Steht still",
     "lastFault": "Letzte Störung",
-    "noFault": "Keine Störung bekannt"
+    "noFault": "Keine Störung bekannt",
+    "byDepartment": "Arbeit nach Abteilung",
+    "allWork": "Alle Abteilungen zusammen",
+    "noDepartment": "Ohne Abteilung",
+    "noDepartmentWork": "Keine Arbeit in diesem Zeitraum."
   },
   "reports": {
     "title": "Bericht über Arbeitsaufträge",
@@ -2784,7 +2804,23 @@
     },
     "toOwnLeave": "Stattdessen Urlaub beantragen",
     "ownQualifications": "Meine Qualifikationen",
-    "ownQualificationsHelp": "Diese Liste führen die Personen, die Ihre Arbeit planen. Sagen Sie ihnen, wenn etwas falsch ist oder bald endet."
+    "ownQualificationsHelp": "Diese Liste führen die Personen, die Ihre Arbeit planen. Sagen Sie ihnen, wenn etwas falsch ist oder bald endet.",
+    "work": "Arbeit",
+    "notThere": "Diese Arbeit kann jetzt nicht nach „{{column}}“. Diese Schritte sind möglich:",
+    "moveStep": "{{column}}: {{step}}",
+    "cannotAssign": "Sie können diese Arbeit jetzt nicht zuweisen.",
+    "assignOne": "Arbeit zuweisen: {{title}}",
+    "columnsBy": "Spalten",
+    "groups": {
+      "state": "Nach Status",
+      "person": "Nach Person"
+    },
+    "total_one": "{{count}} Arbeit in diesem Zeitraum",
+    "total_other": "{{count}} Arbeiten in diesem Zeitraum",
+    "beside": "Weitere Status",
+    "besideHelp": "Diese Arbeit steht in keiner der Spalten unten. Ein Klick auf einen Zähler zeigt sie.",
+    "morePeople_one": "{{count}} weitere Person zeigen",
+    "morePeople_other": "{{count}} weitere Personen zeigen"
   },
   "schedule": {
     "title": "Einsatzplan",
@@ -2870,7 +2906,13 @@
     "handoverBy": "{{name}}, {{time}}",
     "release": "Herausnehmen",
     "releaseHelp": "Die Arbeit geht zurück zur offenen Arbeit. Ihr Status bleibt.",
-    "released": "{{work}} ist wieder offen."
+    "released": "{{work}} ist wieder offen.",
+    "person": "Person",
+    "everybody": "Alle",
+    "planned": "Geplant",
+    "actual": "Gearbeitet",
+    "since": "Seit {{from}}, noch in Arbeit",
+    "plannedAndActual": "„Geplant“ ist eine gebuchte Zeit. „Gearbeitet“ ist die Zeit, die jemand wirklich an der Arbeit war. Eine Pause zählt nicht."
   },
   "measurements": {
     "new": "Neue Messung",
@@ -5186,5 +5228,53 @@
     "listen": "{{name}} anhören",
     "stopListening": "{{name}} anhalten",
     "cannotPlay": "Der Ton hat nicht begonnen. Versuchen Sie es noch einmal oder nehmen Sie einen anderen Browser."
+  },
+  "workColumn": {
+    "New": "Neu",
+    "Read": "Gelesen",
+    "Started": "Begonnen",
+    "Paused": "Angehalten",
+    "Finished": "Fertig",
+    "Cancelled": "Storniert",
+    "Postponed": "Verschoben",
+    "InReview": "Wartet auf Prüfung",
+    "Rejected": "Abgelehnt",
+    "WaitingForApproval": "Wartet auf Freigabe"
+  },
+  "support": {
+    "title": "Unterstützung und Übergabe",
+    "help": "Eine Anfrage ändert nichts an der Arbeit. Die Planung entscheidet darüber.",
+    "ask": "Unterstützung anfragen",
+    "askHelp": "Die Arbeit bleibt bei Ihnen, bis die Planung entschieden hat. Für eine Unterbrechung halten Sie die Arbeit an.",
+    "send": "Anfrage senden",
+    "kind": "Was brauchen Sie?",
+    "kinds": {
+      "Support": "Unterstützung",
+      "Handover": "Übergabe an jemand anderen"
+    },
+    "attempted": "Was versucht wurde",
+    "attemptedHelp": "Damit niemand von vorn beginnen muss.",
+    "need": "Benötigtes Können",
+    "needHelp": "Zum Beispiel: Elektrofachkraft für Mittelspannung.",
+    "states": {
+      "Waiting": "Wartet auf die Planung",
+      "Approved": "Genehmigt",
+      "Refused": "Abgelehnt",
+      "Lapsed": "Nicht mehr nötig"
+    },
+    "byAt": "{{name}}, {{time}}",
+    "decided": "Entschieden von {{by}}",
+    "givenTo": "Die Arbeit ging an {{name}}.",
+    "note": "Notiz",
+    "noteHelp": "Wer angefragt hat, liest sie.",
+    "approve": "Genehmigen",
+    "refuse": "Ablehnen",
+    "approveHelp": {
+      "Support": "Die Arbeit bleibt bei derselben Person. Schreiben Sie in die Notiz, wer wann hilft.",
+      "Handover": "Die neue Person bekommt die Arbeit. Die laufende Zeit endet, das Getane bleibt, und die bisherige Person verliert den Zugriff, wenn keine andere Rolle ihn gibt."
+    },
+    "refuseHelp": "Die Arbeit bleibt bei der Person, die sie hat.",
+    "newPerson": "Neue Person",
+    "waiting": "Anfragen nach Unterstützung"
   }
 }

@@ -151,6 +151,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.work_order_template_follow_ups.field_id", // Stands inside the definition of a procedure. It is only compared.
         "org.work_orders.created_by", // History.
         "org.work_orders.submitted_by", // History.
+        "org.work_support_requests.decided_by", // History.
         "org.workforce_profiles.skill_ids", // Checked when the profile is saved. They are only compared.
         "org.workforce_profiles.work_type_ids", // The same.
         "platform.audit_events.actor_user_id", // History.

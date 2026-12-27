@@ -42,6 +42,7 @@ import { onResults } from '../test/results';
 import { inspectionRounds } from '../test/rounds';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
+import { BUSY_DAY, DISTRIBUTION, HANDOVER_REQUEST, REFUSED_SUPPORT, WAITING_SUPPORT } from '../test/workBoard';
 import { CLEANING, CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
 import { onWorkforce } from '../test/workforce';
@@ -204,6 +205,9 @@ export function server(locale = 'en') {
   api.on({
     [`GET /orgs/${NORTH.id}/dashboard`]: () => DASHBOARD,
     [`GET /orgs/${NORTH.id}/dashboard/overview`]: () => OVERVIEW,
+    [DISTRIBUTION]: () => BUSY_DAY,
+    [`GET /orgs/${NORTH.id}/support-requests`]: () => ({ items: [WAITING_SUPPORT], total: 1 }),
+    [`GET /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/support-requests`]: () => [HANDOVER_REQUEST, REFUSED_SUPPORT],
     [`GET /orgs/${NORTH.id}/activities`]: () => ({ items: ACTIVITIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/reports/work-orders`]: () => ({ ...REPORT, rows: { ...REPORT.rows, total: 60 } }),
   });

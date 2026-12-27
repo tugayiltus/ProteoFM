@@ -66,8 +66,8 @@ public sealed class PersonalDataClearing(
     internal static string NeutralName(Guid id) => $"#{id.ToString()[^NeutralDigits..]}";
 
     /// <summary>
-    /// What stands in place of words about a person who was cleared, or null for everybody else. The caller holds the work,
-    /// which the clearing locks too.
+    /// What stands in place of words about a person who was cleared, or null for everybody else. The caller holds
+    /// a booking's work, which the clearing locks too, or the organization, which the clearing holds alone.
     /// </summary>
     internal static async Task<string?> FindNeutralWordsAsync(
         ProteoDbContext context, Guid membershipId, CancellationToken cancellationToken) =>
@@ -191,6 +191,13 @@ public sealed class PersonalDataClearing(
                 row => row.SetProperty(item => item.Reason, neutral)
                     .SetProperty(item => item.Note, item => item.Note == null ? null : neutral),
                 cancellationToken);
+        await context.WorkSupportRequests.Where(row => row.MembershipId == member.Id).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.Attempted, neutral).SetProperty(item => item.Need, neutral)
+                .SetProperty(item => item.DecisionNote, item => item.DecisionNote == null ? null : neutral),
+            cancellationToken);
+        // The note of an approved handover speaks about the person who got the work, too. The rest is about the asker.
+        await context.WorkSupportRequests.Where(row => row.ToMembershipId == member.Id && row.DecisionNote != null)
+            .ExecuteUpdateAsync(row => row.SetProperty(item => item.DecisionNote, neutral), cancellationToken);
     }
 
     /// <summary>

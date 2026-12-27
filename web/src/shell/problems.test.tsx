@@ -40,7 +40,9 @@ const PAGES = [
 
 /** The person is signed in, and every other question gets the same answer. */
 function refusing(refuse: () => Response): FakeApi {
-  const api = new FakeApi({ 'GET /me': administrator({ permissions: WHOLE_ORGANIZATION }) });
+  const api = new FakeApi({ 'GET /me': administrator({
+    permissions: [...WHOLE_ORGANIZATION, { permission: 'ViewReports', facilityIds: null }],
+  }) });
   const answer = api.handle;
   api.handle = async (input, init) =>
     (new URL(new Request(input, init).url).pathname.endsWith('/me') ? await answer(input, init) : refuse());

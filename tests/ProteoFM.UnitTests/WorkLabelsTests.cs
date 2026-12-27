@@ -27,4 +27,16 @@ public sealed class WorkLabelsTests
         Assert.Equal(states.Distinct(), states);
         Assert.Equal(8, states.Count);
     }
+
+    /// <summary>A state without a column would be lost on the board. Only a request that waits has its own counter.</summary>
+    [Fact]
+    public void EveryStateHasOneColumn()
+    {
+        Assert.Equal(
+            [WorkOrderStatus.PendingApproval],
+            Enum.GetValues<WorkOrderStatus>().Where(status => WorkLabels.ColumnOf(status) is null));
+        Assert.Equal(
+            Enum.GetValues<WorkOrderStatus>().Length - 1,
+            Enum.GetValues<WorkColumn>().Sum(column => WorkLabels.StatesOf(column).Count));
+    }
 }

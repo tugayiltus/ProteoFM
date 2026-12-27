@@ -19,10 +19,11 @@ import { PeopleTab } from './PeopleTab';
 import { ShiftsTab } from './ShiftsTab';
 import { SitePicker } from './SitePicker';
 import { SkillsTab } from './SkillsTab';
+import { WorkTab } from './WorkTab';
 import { ZonesTab } from './ZonesTab';
 import { SCHEDULE_ADDRESS, usePlannedSites } from './workforce';
 
-const PLANNER_TABS = ['people', 'shifts', 'skills', 'zones', 'leave', 'affected', 'assignment', 'own'] as const;
+const PLANNER_TABS = ['work', 'people', 'shifts', 'skills', 'zones', 'leave', 'affected', 'assignment', 'own'] as const;
 const OWN_TABS = ['own'] as const;
 type SiteTab = Exclude<(typeof PLANNER_TABS)[number], 'own'>;
 
@@ -48,6 +49,7 @@ function SiteSection({ tab, address, onChange }: {
   return (
     <VStack gap={6}>
       <HStack><SitePicker sites={sites} value={site.id} onChange={(next) => onChange({ site: next })} /></HStack>
+      {tab === 'work' && <WorkTab key={site.id} site={site.id} address={address} />}
       {tab === 'people' && <PeopleTab key={site.id} site={site} address={address} />}
       {tab === 'shifts' && <ShiftsTab key={site.id} site={site.id} address={address} />}
       {tab === 'skills' && <SkillsTab address={address} />}
@@ -59,7 +61,7 @@ function SiteSection({ tab, address, onChange }: {
   );
 }
 
-/** The people of a site with their shifts, skills, zones and leave, and what concerns only the signed-in person. */
+/** The work of a site, its people with their shifts, skills, zones and leave, and what concerns only the signed-in person. */
 export default function WorkforcePage() {
   const { t } = useTranslation();
   const address = useAddressFilter();

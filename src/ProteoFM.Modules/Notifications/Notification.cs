@@ -81,6 +81,12 @@ public enum NotificationKind
 
     /// <summary>A message names this person.</summary>
     MessageMentioned,
+
+    /// <summary>A technician asks for help, or that somebody else takes the work over.</summary>
+    SupportRequested,
+
+    /// <summary>A planner has decided about that request.</summary>
+    SupportDecided,
 }
 
 /// <summary>

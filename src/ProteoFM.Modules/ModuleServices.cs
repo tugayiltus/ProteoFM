@@ -312,6 +312,7 @@ public static class ModuleServices
             .AddScoped<AffectedWorkReader>()
             .AddScoped<ScheduleReader>()
             .AddScoped<BookingService>()
+            .AddScoped<SupportRequestService>()
             .AddScoped<AssignmentPolicyService>()
             .AddScoped<DispatchService>()
             .AddScoped<ServiceCallService>()

@@ -172,6 +172,7 @@ organization.MapRequests();
 organization.MapGuestLinks();
 organization.MapApprovals();
 organization.MapWorkOrders();
+organization.MapSupportRequests();
 organization.MapInspections();
 organization.MapResultLinks();
 organization.MapFieldRules();

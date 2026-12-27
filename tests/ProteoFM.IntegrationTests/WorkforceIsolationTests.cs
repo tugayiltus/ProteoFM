@@ -18,6 +18,7 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Planning
         "org.shifts", "org.shift_members", "org.skills", "org.workforce_profiles", "org.absences", "org.bookings",
         "org.shift_handovers", "org.assignment_policies", "org.assignment_checks", "org.service_zones",
         "org.service_zone_places", "org.service_zone_members", "org.qualifications", "org.leave_requests",
+        "org.work_support_requests",
     ];
 
     [Fact]
@@ -46,6 +47,9 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Planning
         await AskForLeaveAsync(Technician, Tomorrow, Tomorrow);
         await BookAsync(await AddWorkAsync(), Member, At(Tomorrow, Noon));
         await SetModeAsync("Proposal");
+        await Technician.PostAsync(
+            $"work-orders/{await CreateWorkAsync(Member)}/support-requests",
+            new { kind = "Support", attempted = "Two seals.", need = "A second person." });
         var other = await TestOrganization.CreateAsync(Database);
 
         foreach (var table in Tables)
@@ -72,6 +76,8 @@ public sealed class WorkforceIsolationTests(DatabaseFixture database) : Planning
     [InlineData("UPDATE org.shift_handovers SET created_at = now() WHERE tenant_id = $1")]
     [InlineData("DELETE FROM org.shift_handovers WHERE tenant_id = $1")]
     [InlineData("DELETE FROM org.bookings WHERE tenant_id = $1")]
+    [InlineData("UPDATE org.work_support_requests SET membership_id = membership_id WHERE tenant_id = $1")]
+    [InlineData("DELETE FROM org.work_support_requests WHERE tenant_id = $1")]
     public async Task RecordsStay(string sql)
     {
         var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(Organization.Id, sql));

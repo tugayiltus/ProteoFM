@@ -756,6 +756,19 @@ The state changes to Passed with the first green run.
 | S5: the pages fit a narrow screen and are accessible | `web/e2e/screens.spec.ts` | Written, not run yet |
 | S5: the gateway allows the microphone and the live connection only for its own pages | `GatewayTests.TheGatewayAllowsTheMicrophoneAndTheLiveConnectionOnlyForItsOwnPages` | Written, not run yet |
 
+## WB4, operation panel
+
+The state changes to Passed with the first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| WB4-T: the cards, the list and the people show the same number for the same filters | `WorkDistributionTests.TheCardsTheListAndThePeopleAgree`, `workBoard.test.tsx` | Written, not run yet |
+| WB4-T: a limit by type hides the work and its requests, also in the numbers | `WorkDistributionTests.ALimitByWorkTypeHidesTheWorkFromTheBoard`, `SupportRequestTests.ALimitByWorkTypeHidesTheRequest` | Written, not run yet |
+| WB4-T: a card moves with the mouse and with the keyboard through the same dialog, and an old version is refused | `workBoard.test.tsx`, `workforce.spec.ts` | Written, not run yet |
+| WB4-T: a request changes nothing, and only an approved handover gives the work to somebody else, once | `SupportRequestTests.TheRequestAloneChangesNothing`, `SupportRequestTests.TwoApprovalsAtTheSameMomentGiveOneResult`, `support.test.tsx` | Written, not run yet |
+| WB4-T: a handover keeps the zone, the type of work, the skill, the leave and the limit of the next person | `SupportRequestTests.AHandoverKeepsTheConditionsOfTheWork`, `SupportRequestTests.AHandoverGoesToNobodyWhoseLimitHidesTheWork` | Written, not run yet |
+| WB4-T: a page that the menu does not have is closed | `closedPages.test.tsx`, `workforce.spec.ts` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -779,7 +792,7 @@ The state changes to Passed with the first green run.
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Passed |
 | M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Tests are written and not run yet |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Tests are written and not run yet, see the table of D4 |
-| WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Planned |
+| WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Written |
 | G6 (F2) | Physical security | G6-T | Planned |
 | G7 (F2) | Work permits | G7-T | Planned |
 | G8 (F2) | Environmental duties | G8-T | Planned |

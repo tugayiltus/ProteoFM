@@ -74,6 +74,26 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
         row.SampleSetId == null && row.Status != WorkOrderStatus.Rejected
         && (row.Status != WorkOrderStatus.Cancelled || !row.IsRequest || row.DecidedAt != null));
 
+    /// <summary>
+    /// The requests that were rejected, with a period only those of its days. They never were work, so no figure of the
+    /// work holds them.
+    /// </summary>
+    internal async Task<IQueryable<WorkOrder>> RejectedAsync(
+        IQueryable<WorkOrder> rows, WorkPeriod? period, CancellationToken cancellationToken)
+    {
+        var rejected = rows.Where(row => row.SampleSetId == null && row.Status == WorkOrderStatus.Rejected);
+        if (period is null)
+        {
+            return rejected;
+        }
+
+        var windows = await WindowsAsync(period, cancellationToken);
+        return from row in rejected
+               join window in windows on row.FacilityId equals window.FacilityId
+               where row.DecidedAt >= window.StartAt && row.DecidedAt < window.EndAt
+               select row;
+    }
+
     /// <summary>The first moment of a period and the first one after it, for each facility.</summary>
     internal async Task<IQueryable<FacilityWindow>> WindowsAsync(
         WorkPeriod period, CancellationToken cancellationToken)
