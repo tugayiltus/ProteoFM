@@ -2391,7 +2391,6 @@ internal static class RowLevelSecurity
             WITH CHECK (tenant_id = platform.current_tenant_id());
         GRANT SELECT, INSERT, DELETE, UPDATE (read_sequence, is_muted) ON org.conversation_receipts TO proteofm_api;
         GRANT SELECT ON org.conversation_receipts TO proteofm_worker;
-        GRANT SELECT (is_active) ON org.departments TO proteofm_worker;
 
         ALTER TABLE org.presences ENABLE ROW LEVEL SECURITY;
         ALTER TABLE org.presences FORCE ROW LEVEL SECURITY;
@@ -2438,6 +2437,5 @@ internal static class RowLevelSecurity
         ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
         DELETE FROM org.notifications WHERE conversation_id IS NOT NULL;
         ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
-        REVOKE SELECT (is_active) ON org.departments FROM proteofm_worker;
         """;
 }
