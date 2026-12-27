@@ -96,3 +96,20 @@ shows how fast incidents were answered, and needs `HandleIncidents` as well as `
 - A label can be photographed and scanned somewhere else. A patrol asks for no second proof.
 - Without a guard and without a supervisor at a site, every notice goes to the administrators.
 - A receiver who does not open the page leaves the handover waiting. The incidents stay with the giver and stay visible.
+
+## Amendment 2026-12-27: vendors and own roles
+
+Vendors with an access (ADR-0063), own roles (ADR-0065) and translations (ADR-0070) came after this decision was written.
+
+- **A person of a vendor sees nothing of security, in the database too.** Every table of this decision has the policy
+  `not_for_vendors`. The programs, rounds and points of inspections have it as well, because a patrol keeps its route, its
+  points and its times there. No page of a vendor reads them.
+- **An own role can open incidents and visitors.** The list of an own role offers `HandleIncidents` and `ManageVisitors` like
+  other permissions, to somebody who has them in the whole organization. So an administrator of a facility, who does not see
+  incidents, cannot put them into an own role, and cannot give a role that has them. This rule replaces the one for the role
+  of the guard alone. Taking such a role away needs the permission too.
+- **Whoever opens incidents by an own role is told like a guard,** can take over a shift, and supervises with
+  `ManageWorkOrders` beside it. An administrator of the organization still hears of an incident only at the last level.
+- **An incident has no work order and no translation.** No work is made from it, and a translation names a request, work, a
+  comment, a template or an instruction. So conversations, costs, purchases and rules have nothing of an incident to show, and
+  its text does not reach a translation service.

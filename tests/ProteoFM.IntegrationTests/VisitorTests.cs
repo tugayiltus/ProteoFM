@@ -90,6 +90,18 @@ public sealed class VisitorTests(DatabaseFixture database) : SecurityTestBase(da
         Assert.Equal(HttpStatusCode.Created, (await ArriveAsync(Guard, await UserOfAsync(Relief))).Status);
     }
 
+    [Fact]
+    public async Task WhoHasOnlyAnOwnRoleReceivesVisitorsAndTakesNoShift()
+    {
+        var clerk = await SignInAsync("clerk", Role.Requester);
+        await GiveOwnRoleAsync(clerk, "Viewer", "ViewLocations");
+        await Organization.ExecuteAsync("DELETE FROM identity.role_assignments WHERE membership_id = $1", clerk.Member);
+        var user = await UserOfAsync(clerk);
+
+        Assert.Equal(HttpStatusCode.Created, (await ArriveAsync(Guard, user)).Status);
+        Assert.Equal(["toUserId"], (await OfferAsync(Guard, clerk)).Fields);
+    }
+
     private async Task<Answer> ArriveAsync(Person person, Guid? host = null) => await person.Client.PostAsync(
         Visitors, new { facilityId = Organization.FacilityId, name = "Marlen Example", hostUserId = host });
 

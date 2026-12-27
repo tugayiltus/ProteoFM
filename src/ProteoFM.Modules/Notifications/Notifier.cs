@@ -243,7 +243,7 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
                 .Select(row => new PermissionHolder { MembershipId = row.MembershipId, FacilityId = row.FacilityId }),
             kind, cancellationToken);
 
-    private Task<List<Guid>> HoldersOfAsync(
+    internal Task<List<Guid>> HoldersOfAsync(
         Guid facilityId, IQueryable<PermissionHolder> holders, WorkKind kind, CancellationToken cancellationToken) =>
         context.Memberships.Where(member => member.IsActive && holders.Any(grant =>
                 grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId)))
