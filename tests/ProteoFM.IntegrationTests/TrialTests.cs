@@ -132,14 +132,15 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     /// <summary>Whoever opens another step after the end names it here, too.</summary>
     private static readonly string[] OpenSteps =
     [
-        "ApprovePersonalDataRequest", "CancelVendorJob", "ClearVendorContact", "DeactivateMember", "DeactivateVendor",
-        "DeleteFile", "DisableAuthProvider", "EndAuthProviderSessions", "EndVendorAccess", "EndVendorContract",
-        "HandOverAdministration", "MarkAllNotificationsRead", "MarkConversationRead", "MarkNotificationRead",
-        "MuteConversation", "RejectJoinRequest", "RejectLinkRequest", "RejectPersonalDataRequest",
-        "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity", "RemoveSamples", "RevokeGuestLink",
-        "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "RevokeResultLink", "SetMemberRoles", "StartTrial",
-        "StopSharingWithVendor", "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateMailPreferences",
-        "UpdateMessagePreference", "UpdateNotificationPreferences", "WithdrawVendorDocument",
+        "ApprovePersonalDataRequest", "CancelVendorJob", "ClearVendorContact", "CreateSavedFilter", "DeactivateMember",
+        "DeactivateVendor", "DeleteFile", "DeleteSavedFilter", "DisableAuthProvider", "EndAuthProviderSessions",
+        "EndVendorAccess", "EndVendorContract", "HandOverAdministration", "MarkAllNotificationsRead",
+        "MarkConversationRead", "MarkNotificationRead", "MuteConversation", "RejectJoinRequest", "RejectLinkRequest",
+        "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity", "RemoveSamples",
+        "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "RevokeResultLink", "SetMemberRoles",
+        "SetWorkTypeGrants", "StartTrial", "StopSharingWithVendor", "StopWorkOrderRecurrence", "SuspendMaintenancePlan",
+        "UpdateMailPreferences", "UpdateMessagePreference", "UpdateNotificationPreferences", "UpdateSavedFilter",
+        "UpdateUserPreferences", "WithdrawVendorDocument",
     ];
 
     protected override IReadOnlyDictionary<string, string?> Settings =>
@@ -280,6 +281,7 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     {
         var path = endpoint.RoutePattern.RawText!.Split("{orgId:guid}/")[1].TrimEnd('/')
             .Replace("{id:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
+            .Replace("{memberId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{checkpoint:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{identityId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
             .Replace("{documentId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
@@ -295,6 +297,9 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
             "CreateCleaningProgram" => new { facilityId = Organization.FacilityId, terms = Round(), cleaning = Zone() },
             "ChangeCleaningProgram" => new { version = 1, terms = Round(), cleaning = Zone() },
             "CheckCleaningRound" => new { verdict = "Accepted", checkpointIds = Array.Empty<Guid>() },
+            "CreateSavedFilter" => new { name = "Mine", filter = new { } },
+            "UpdateSavedFilter" => new { version = 1, name = "Mine", filter = new { } },
+            "UpdateUserPreferences" => new { dateFormat = "Language", weekStart = "Language" },
             "SetMemberRoles" =>
                 new { version = 1, grants = new[] { new { role = "Technician", facilityId = Organization.FacilityId } } },
             "UpdateNotificationPreferences" =>
@@ -303,7 +308,7 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
         };
         return Assert.Single(endpoint.Metadata.GetRequiredMetadata<IHttpMethodMetadata>().HttpMethods) switch
         {
-            "DELETE" => Admin.DeleteAsync(path),
+            "DELETE" => Admin.DeleteAsync($"{path}?version=1"),
             "PUT" => Admin.PutAsync(path, body),
             _ => Admin.PostAsync(path, body),
         };

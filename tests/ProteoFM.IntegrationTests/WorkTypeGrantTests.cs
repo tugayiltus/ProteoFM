@@ -8,12 +8,15 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>The limits by work type (ADR-0054). A planner of the whole organization loses the inspections.</summary>
-public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBase(database)
+public sealed class WorkTypeGrantTests(DatabaseFixture database, StorageFixture storage)
+    : FindingTestBase(database), IClassFixture<StorageFixture>
 {
     private const string Grants = "work-type-grants";
     private const string Hidden = "Pump leaks";
 
     private static readonly (HttpStatusCode, string) NotAllowed = (HttpStatusCode.Forbidden, "work_type_grant.not_allowed");
+
+    protected override IReadOnlyDictionary<string, string?> Settings => storage.Settings;
 
     /// <summary>The list, the search, the figures, the files, the paper and the export follow the same rule at once.</summary>
     [Fact]
@@ -133,7 +136,7 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
     {
         var work = await CreateWorkAsync(Technician.Member);
         await ActAsync(Technician.Client, work, "start");
-        await LimitAsync(Technician.Member, "inspection", "calibration");
+        await LimitAsync(Technician.Member, "corrective", "calibration");
 
         var refused = await ChangeTypeAsync(work, "safety_incident");
 

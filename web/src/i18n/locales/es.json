@@ -1916,6 +1916,7 @@
     "vendorRated": "Proveedor valorado",
     "alreadySent": "Esta orden de trabajo ya se creó. La encontrará en la lista de órdenes de trabajo.",
     "dependentAdded": "Se añadió un trabajo para otro equipo",
+    "partNeeded": "Se cambiaron las piezas previstas",
     "anyType": "Todos los tipos de trabajo",
     "AllMine": "Todo lo que me concierne",
     "late": "{{time}} de retraso",

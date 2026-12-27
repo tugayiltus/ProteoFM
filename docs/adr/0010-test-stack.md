@@ -61,3 +61,6 @@ colours, and one browser test for a move.
 Six machines share the integration tests, as `integration-1` to `integration-6`. With the cards of phase F2 a part of four took
 up to 60 minutes, which is the limit of a job, and two runs were cancelled there without a failed test. The rules of the
 amendment before stay the same.
+
+A second change on the same day makes it eight machines, `integration-1` to `integration-8`: with the parts and stores
+(ADR-0059) a part of six took up to 53 minutes.

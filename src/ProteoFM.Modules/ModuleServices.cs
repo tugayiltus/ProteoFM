@@ -435,7 +435,7 @@ public static class ModuleServices
             .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>()
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
             .AddSingleton<CleaningDelaySweep>()
-            .AddScoped<IOpenOrders, NoOpenOrders>().AddSingleton<StockSweep>()
+            .AddScoped<IOpenOrders, NoOpenOrders>().AddScoped<StockLedger>().AddSingleton<StockSweep>()
             .AddSingleton<VendorDocumentSweep>().AddSingleton<VendorContractSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
