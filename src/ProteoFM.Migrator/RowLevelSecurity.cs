@@ -3009,6 +3009,12 @@ internal static class RowLevelSecurity
         END $$;
         CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.asset_transfers FOR EACH ROW
             EXECUTE FUNCTION org.check_transfer_asset();
+
+        -- The worker stops timers, and the time of a person is counted as a cost when its timer stops.
+        GRANT SELECT ON org.cost_rates TO proteofm_worker;
+        GRANT SELECT, INSERT ON org.cost_entries TO proteofm_worker;
+        GRANT SELECT (department_id) ON org.assets TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, facility_id, work_order_id) ON org.vendor_jobs TO proteofm_worker;
         """;
 
     /// <summary>Runs before the tables go. It keeps an organization with costs or with history of assets on this version.</summary>
@@ -3030,6 +3036,10 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         REVOKE DELETE ON org.place_centers FROM proteofm_api;
+        REVOKE SELECT (tenant_id, id, facility_id, work_order_id) ON org.vendor_jobs FROM proteofm_worker;
+        REVOKE SELECT (department_id) ON org.assets FROM proteofm_worker;
+        REVOKE SELECT, INSERT ON org.cost_entries FROM proteofm_worker;
+        REVOKE SELECT ON org.cost_rates FROM proteofm_worker;
         REVOKE UPDATE (facility_id) ON org.assets FROM proteofm_api;
         DROP TRIGGER check_asset_on_insert ON org.asset_transfers;
         DROP FUNCTION org.check_transfer_asset();
