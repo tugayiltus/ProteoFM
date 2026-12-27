@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../test/alerts';
 import { BOOSTER } from '../../test/assets';
+import { VESSEL, YEARLY } from '../../test/controls';
 import { FakeApi, problem } from '../../test/fakeApi';
 import { LABEL_CODE } from '../../test/labels';
 import { ROOM } from '../../test/locations';
@@ -23,6 +24,8 @@ const PAGES = [
   `/admin/work-types/${INSPECTION.id}/rules`,
   '/dashboard', '/reports/work-orders', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
   '/notifications', '/profile/notifications',
+  '/checks', '/checks?view=certificates', '/checks?view=measurements', '/checks?view=lastControls', `/checks/controls/${YEARLY.id}`,
+  `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/2027-01-18`, '/maintenance/calendar', '/maintenance/calendar?view=list',
 ];

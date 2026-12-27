@@ -159,7 +159,8 @@
     "inspectionPrograms": "Inspection programs",
     "inspectionHistory": "Weekly inspections",
     "findings": "Findings",
-    "findingRule": "Rule for findings"
+    "findingRule": "Rule for findings",
+    "checks": "Checks"
   },
   "home": {
     "title": "Overview",
@@ -1085,7 +1086,8 @@
     "labelRevoked": "Label revoked",
     "workClosed": "Work closed",
     "workReopened": "Work reopened",
-    "maintenance": "Maintenance"
+    "maintenance": "Maintenance",
+    "compliance": "Compliance"
   },
   "files": {
     "choose": "Photo or document",
@@ -2399,7 +2401,8 @@
       "onlyTheirs": "Only in the saved draft",
       "keepEditing": "Go on editing",
       "takeTheirs": "Take the saved draft",
-      "overwrite": "Overwrite with my draft"
+      "overwrite": "Overwrite with my draft",
+      "other": "Different in both drafts"
     },
     "preview": "Phone preview",
     "previewTitle": "Phone preview of {{name}}",
@@ -2492,6 +2495,12 @@
       "criticalHelp": "When this item fails, the whole inspection is nonconforming, whatever the score is.",
       "photo": "Needs a photo when it fails",
       "photoHelp": "An answer fails with “no”, an empty checkbox, “failed” or a value outside the expected range."
+    },
+    "lastControl": {
+      "title": "Last control of the work",
+      "help": "When work with this procedure is finished, another person looks at it with the form chosen here. Without a form there is no last control.",
+      "form": "Form of the last control",
+      "unknown": "A procedure whose name could not be read"
     }
   },
   "requestCatalog": {
@@ -2656,7 +2665,8 @@
       "NotForRequests": "A request cannot keep an answer of this kind.",
       "RefersElsewhere": "A form for requests cannot refer to a file, a person or an asset.",
       "MisplacedMark": "This kind of field cannot have this setting.",
-      "WrongWeight": "The weight has to be between 1 and 100."
+      "WrongWeight": "The weight has to be between 1 and 100.",
+      "UnknownLastControl": "The form of the last control is not published or not in use."
     },
     "conflict": {
       "title": "Somebody else has saved this draft",
@@ -3576,5 +3586,131 @@
   },
   "complianceNotice": {
     "no_guarantee": "This record is no guarantee that a law or a standard is met."
+  },
+  "checks": {
+    "title": "Checks",
+    "view": "List",
+    "all": "All controls",
+    "allCertificates": "All certificates",
+    "pages": "Pages: {{list}}",
+    "control": "Control",
+    "certificate": "Certificate",
+    "measurement": "Measurement",
+    "work": "Finished work",
+    "form": "Form",
+    "inspector": "Inspector",
+    "outsideBody": "Outside body",
+    "member": "A member of the organization",
+    "who": "Who inspects",
+    "bodyName": "Name of the outside body",
+    "nextDueOn": "Next due",
+    "nextDueOnHelp": "A day at the site. Only a passed control moves it on.",
+    "validUntil": "Valid until",
+    "validFrom": "Valid from",
+    "documentNumber": "Document number",
+    "issuer": "Issued by",
+    "within": "Inside the tolerance",
+    "outside": "Outside the tolerance",
+    "expected": "Expected {{value}}, tolerance {{tolerance}}",
+    "measuredValue": "Measured value",
+    "referenceValue": "Reference value",
+    "tolerance": "Tolerance",
+    "toleranceHelp": "How far the measured value may lie from the reference value, up or down.",
+    "measuredAt": "Measured at",
+    "measuredAtHelp": "Time zone: {{zone}}",
+    "measurementName": "What was measured",
+    "measurementNameHelp": "For example: outlet pressure at half load",
+    "measurementUnit": "Unit of measurement",
+    "measurementHelp": "The server compares the value with the tolerance. A value outside opens a finding. A measurement cannot be changed later.",
+    "newMeasurement": "Record a measurement",
+    "newControl": "New control",
+    "changeControl": "Change the control",
+    "controlTitle": "Name of the control",
+    "controlTitleHelp": "For example: yearly inspection of the lift",
+    "typeLabel": "Kind of control",
+    "anyType": "Every kind",
+    "anyState": "Every state",
+    "mine": "Only my controls",
+    "ending": "Only those that end soon or have ended",
+    "outsideOnly": "Only outside the tolerance",
+    "standard": "Law or standard",
+    "standardHelp": "The organization decides which one applies. Nothing is checked here.",
+    "reminderDays": "Remind so many days before",
+    "reminderDaysHelp": "The inspector gets a message, and the people who manage the assets do too.",
+    "reminder": "Reminder before",
+    "isActive": "The control is in use",
+    "isActiveHelp": "Without it nobody is reminded and nothing can be recorded. The records stay.",
+    "record": "Record a control",
+    "recordHelp": "A record cannot be changed or removed later.",
+    "records": "Records",
+    "recordsHelp": "Everything that the controls have found, the newest first. Nobody can change a record.",
+    "noRecords": "Nothing has been recorded yet.",
+    "performedOn": "Day of the control",
+    "wasDue": "Was due on {{day}}",
+    "siteDay": "Days are counted in the time zone of the site.",
+    "note": "Note",
+    "last": "Last control",
+    "lastOutcome": "Result of that control",
+    "newCertificate": "New certificate",
+    "certificateName": "Name of the certificate",
+    "certificateNameHelp": "For example: pressure vessel certificate",
+    "renew": "Renew the certificate",
+    "renewHelp": "This adds a new version. The earlier versions stay as they are.",
+    "fileLater": "The document itself is added on the page of the certificate.",
+    "fileOf": "Document of version {{number}}",
+    "fileOnce": "A version takes one file, and it cannot be replaced.",
+    "versionNumber": "Version {{number}}",
+    "findAsset": "Find an asset",
+    "repeated": "Repeated control",
+    "finishedAt": "Work finished",
+    "assign": "Assign the control",
+    "assignNamed": "Assign the control of {{work}}",
+    "assignHelp": "Choose somebody who had no part in the work.",
+    "lastControl": "Last control of the work",
+    "lastControlHelp": "Another person looks at the finished work. After a failed control the correction is controlled again.",
+    "lastControlOf": "Last control of",
+    "nobodyYet": "nobody yet",
+    "openForm": "Open the form {{form}}",
+    "cancelledBecause": "Cancelled: {{reason}}",
+    "views": {
+      "controls": "Controls",
+      "certificates": "Certificates",
+      "measurements": "Measurements",
+      "lastControls": "Last controls of finished work"
+    },
+    "none": {
+      "controls": "There is no control here.",
+      "certificates": "There is no certificate here.",
+      "measurements": "There is no measurement here.",
+      "lastControls": "No finished work waits for its last control."
+    },
+    "type": {
+      "LegalInspection": "Inspection required by law",
+      "SafetyTest": "Safety test",
+      "FunctionTest": "Function test",
+      "Calibration": "Calibration",
+      "Other": "Other"
+    },
+    "planState": {
+      "Planned": "Planned",
+      "DueSoon": "Due soon",
+      "Overdue": "Overdue",
+      "Inactive": "Not in use"
+    },
+    "outcome": {
+      "Passed": "Passed",
+      "Failed": "Failed"
+    },
+    "certificateState": {
+      "Upcoming": "Not valid yet",
+      "Valid": "Valid",
+      "Ended": "Ended"
+    },
+    "lastControlState": {
+      "Open": "Waits for the control",
+      "Passed": "Passed",
+      "Failed": "Failed",
+      "Cancelled": "Cancelled"
+    }
   }
 }

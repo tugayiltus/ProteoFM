@@ -159,7 +159,8 @@
     "inspectionPrograms": "Programmes d’inspection",
     "inspectionHistory": "Inspections par semaine",
     "findings": "Constats",
-    "findingRule": "Règle des constats"
+    "findingRule": "Règle des constats",
+    "checks": "Contrôles"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -1093,7 +1094,8 @@
     "labelRevoked": "Étiquette révoquée",
     "workClosed": "Travail clôturé",
     "workReopened": "Travail rouvert",
-    "maintenance": "Maintenance"
+    "maintenance": "Maintenance",
+    "compliance": "Conformité"
   },
   "files": {
     "choose": "Photo ou document",
@@ -2428,7 +2430,8 @@
       "onlyTheirs": "Seulement dans le brouillon enregistré",
       "keepEditing": "Continuer à modifier",
       "takeTheirs": "Prendre le brouillon enregistré",
-      "overwrite": "Remplacer par mon brouillon"
+      "overwrite": "Remplacer par mon brouillon",
+      "other": "Différent dans les deux brouillons"
     },
     "preview": "Aperçu téléphone",
     "previewTitle": "Aperçu téléphone de {{name}}",
@@ -2524,6 +2527,12 @@
       "criticalHelp": "Si ce point échoue, toute l’inspection est non conforme, quel que soit le score.",
       "photo": "Exige une photo en cas d’échec",
       "photoHelp": "Une réponse échoue avec « non », une case vide, « échoué » ou une valeur hors de la plage attendue."
+    },
+    "lastControl": {
+      "title": "Contrôle final du travail",
+      "help": "Quand un travail suivant cette procédure est terminé, une autre personne l’examine avec le formulaire choisi ici. Sans formulaire, il n’y a pas de contrôle final.",
+      "form": "Formulaire du contrôle final",
+      "unknown": "Une procédure dont le nom n’a pas pu être lu"
     }
   },
   "requestCatalog": {
@@ -2691,7 +2700,8 @@
       "NotForRequests": "Une demande ne peut pas garder une réponse de ce type.",
       "RefersElsewhere": "Un formulaire de demande ne peut pas renvoyer à un fichier, à une personne ou à un équipement.",
       "MisplacedMark": "Ce type de champ ne peut pas avoir ce réglage.",
-      "WrongWeight": "Le poids doit être compris entre 1 et 100."
+      "WrongWeight": "Le poids doit être compris entre 1 et 100.",
+      "UnknownLastControl": "Le formulaire du contrôle final n’est pas publié ou pas actif."
     },
     "conflict": {
       "title": "Quelqu’un d’autre a enregistré ce brouillon",
@@ -3631,5 +3641,131 @@
   },
   "complianceNotice": {
     "no_guarantee": "Cet enregistrement ne garantit pas le respect d’une loi ou d’une norme."
+  },
+  "checks": {
+    "title": "Contrôles",
+    "view": "Liste",
+    "all": "Tous les contrôles",
+    "allCertificates": "Tous les certificats",
+    "pages": "Pages : {{list}}",
+    "control": "Contrôle",
+    "certificate": "Certificat",
+    "measurement": "Mesure",
+    "work": "Travail terminé",
+    "form": "Formulaire",
+    "inspector": "Contrôleur",
+    "outsideBody": "Organisme externe",
+    "member": "Un membre de l’organisation",
+    "who": "Qui contrôle",
+    "bodyName": "Nom de l’organisme externe",
+    "nextDueOn": "Prochaine échéance",
+    "nextDueOnHelp": "Un jour sur le site. Seul un contrôle réussi le reporte.",
+    "validUntil": "Valable jusqu’au",
+    "validFrom": "Valable à partir du",
+    "documentNumber": "Numéro du document",
+    "issuer": "Délivré par",
+    "within": "Dans la tolérance",
+    "outside": "Hors tolérance",
+    "expected": "Attendu {{value}}, tolérance {{tolerance}}",
+    "measuredValue": "Valeur mesurée",
+    "referenceValue": "Valeur de référence",
+    "tolerance": "Tolérance",
+    "toleranceHelp": "L’écart permis entre la valeur mesurée et la valeur de référence, en plus ou en moins.",
+    "measuredAt": "Mesuré le",
+    "measuredAtHelp": "Fuseau horaire : {{zone}}",
+    "measurementName": "Ce qui a été mesuré",
+    "measurementNameHelp": "Par exemple : pression de sortie à mi-charge",
+    "measurementUnit": "Unité de mesure",
+    "measurementHelp": "Le serveur compare la valeur à la tolérance. Une valeur hors tolérance ouvre un constat. Une mesure ne peut plus être modifiée ensuite.",
+    "newMeasurement": "Enregistrer une mesure",
+    "newControl": "Nouveau contrôle",
+    "changeControl": "Modifier le contrôle",
+    "controlTitle": "Nom du contrôle",
+    "controlTitleHelp": "Par exemple : contrôle annuel de l’ascenseur",
+    "typeLabel": "Type de contrôle",
+    "anyType": "Tous les types",
+    "anyState": "Tous les états",
+    "mine": "Seulement mes contrôles",
+    "ending": "Seulement ceux qui expirent bientôt ou ont expiré",
+    "outsideOnly": "Seulement hors tolérance",
+    "standard": "Loi ou norme",
+    "standardHelp": "L’organisation décide de ce qui s’applique. Rien n’est vérifié ici.",
+    "reminderDays": "Rappeler tant de jours avant",
+    "reminderDaysHelp": "Le contrôleur et les personnes qui gèrent les équipements reçoivent un message.",
+    "reminder": "Rappel avant",
+    "isActive": "Le contrôle est actif",
+    "isActiveHelp": "Sinon, personne n’est averti et rien ne peut être enregistré. Les enregistrements restent.",
+    "record": "Enregistrer un contrôle",
+    "recordHelp": "Un enregistrement ne peut être ni modifié ni supprimé ensuite.",
+    "records": "Enregistrements",
+    "recordsHelp": "Tout ce que les contrôles ont montré, le plus récent d’abord. Personne ne peut modifier un enregistrement.",
+    "noRecords": "Rien n’a encore été enregistré.",
+    "performedOn": "Jour du contrôle",
+    "wasDue": "Était prévu le {{day}}",
+    "siteDay": "Les jours suivent le fuseau horaire du site.",
+    "note": "Note",
+    "last": "Contrôle précédent",
+    "lastOutcome": "Résultat de ce contrôle",
+    "newCertificate": "Nouveau certificat",
+    "certificateName": "Nom du certificat",
+    "certificateNameHelp": "Par exemple : certificat de l’appareil à pression",
+    "renew": "Renouveler le certificat",
+    "renewHelp": "Une nouvelle version est ajoutée. Les versions précédentes restent telles quelles.",
+    "fileLater": "Le document lui-même s’ajoute sur la page du certificat.",
+    "fileOf": "Document de la version {{number}}",
+    "fileOnce": "Une version accepte un seul fichier, qui ne peut pas être remplacé.",
+    "versionNumber": "Version {{number}}",
+    "findAsset": "Chercher un équipement",
+    "repeated": "Contrôle répété",
+    "finishedAt": "Travail terminé le",
+    "assign": "Attribuer le contrôle",
+    "assignNamed": "Attribuer le contrôle : {{work}}",
+    "assignHelp": "Choisissez une personne qui n’a pas participé au travail.",
+    "lastControl": "Contrôle final du travail",
+    "lastControlHelp": "Une autre personne examine le travail terminé. Après un échec, la correction est contrôlée à son tour.",
+    "lastControlOf": "Contrôle final de",
+    "nobodyYet": "personne pour l’instant",
+    "openForm": "Ouvrir le formulaire {{form}}",
+    "cancelledBecause": "Annulé : {{reason}}",
+    "views": {
+      "controls": "Contrôles",
+      "certificates": "Certificats",
+      "measurements": "Mesures",
+      "lastControls": "Contrôles finaux des travaux terminés"
+    },
+    "none": {
+      "controls": "Il n’y a aucun contrôle ici.",
+      "certificates": "Il n’y a aucun certificat ici.",
+      "measurements": "Il n’y a aucune mesure ici.",
+      "lastControls": "Aucun travail terminé n’attend son contrôle final."
+    },
+    "type": {
+      "LegalInspection": "Contrôle réglementaire",
+      "SafetyTest": "Essai de sécurité",
+      "FunctionTest": "Essai de fonctionnement",
+      "Calibration": "Étalonnage",
+      "Other": "Autre"
+    },
+    "planState": {
+      "Planned": "Prévu",
+      "DueSoon": "Bientôt",
+      "Overdue": "En retard",
+      "Inactive": "Inactif"
+    },
+    "outcome": {
+      "Passed": "Réussi",
+      "Failed": "Échoué"
+    },
+    "certificateState": {
+      "Upcoming": "Pas encore valable",
+      "Valid": "Valable",
+      "Ended": "Expiré"
+    },
+    "lastControlState": {
+      "Open": "Attend le contrôle",
+      "Passed": "Réussi",
+      "Failed": "Échoué",
+      "Cancelled": "Annulé"
+    }
   }
 }

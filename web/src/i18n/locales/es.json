@@ -159,7 +159,8 @@
     "inspectionPrograms": "Programas de inspección",
     "inspectionHistory": "Inspecciones por semana",
     "findings": "Hallazgos",
-    "findingRule": "Regla de los hallazgos"
+    "findingRule": "Regla de los hallazgos",
+    "checks": "Controles"
   },
   "home": {
     "title": "Resumen",
@@ -1093,7 +1094,8 @@
     "labelRevoked": "Etiqueta anulada",
     "workClosed": "Trabajo cerrado",
     "workReopened": "Trabajo reabierto",
-    "maintenance": "Mantenimiento"
+    "maintenance": "Mantenimiento",
+    "compliance": "Conformidad"
   },
   "files": {
     "choose": "Foto o documento",
@@ -2428,7 +2430,8 @@
       "onlyTheirs": "Solo en el borrador guardado",
       "keepEditing": "Seguir editando",
       "takeTheirs": "Usar el borrador guardado",
-      "overwrite": "Sobrescribir con mi borrador"
+      "overwrite": "Sobrescribir con mi borrador",
+      "other": "Distinto en ambos borradores"
     },
     "preview": "Vista previa del teléfono",
     "previewTitle": "Vista previa del teléfono de {{name}}",
@@ -2524,6 +2527,12 @@
       "criticalHelp": "Si este punto falla, toda la inspección es no conforme, sea cual sea la puntuación.",
       "photo": "Necesita una foto si falla",
       "photoHelp": "Una respuesta falla con «no», una casilla vacía, «fallado» o un valor fuera del rango esperado."
+    },
+    "lastControl": {
+      "title": "Control final del trabajo",
+      "help": "Cuando termina un trabajo con este procedimiento, otra persona lo revisa con el formulario elegido aquí. Sin formulario no hay control final.",
+      "form": "Formulario del control final",
+      "unknown": "Un procedimiento cuyo nombre no se pudo leer"
     }
   },
   "requestCatalog": {
@@ -2691,7 +2700,8 @@
       "NotForRequests": "Una solicitud no puede guardar una respuesta de este tipo.",
       "RefersElsewhere": "Un formulario de solicitud no puede remitir a un archivo, a una persona o a un activo.",
       "MisplacedMark": "Este tipo de campo no puede tener este ajuste.",
-      "WrongWeight": "El peso debe estar entre 1 y 100."
+      "WrongWeight": "El peso debe estar entre 1 y 100.",
+      "UnknownLastControl": "El formulario del control final no está publicado o no está en uso."
     },
     "conflict": {
       "title": "Otra persona ha guardado este borrador",
@@ -3631,5 +3641,131 @@
   },
   "complianceNotice": {
     "no_guarantee": "Este registro no garantiza que se cumpla una ley o una norma."
+  },
+  "checks": {
+    "title": "Controles",
+    "view": "Lista",
+    "all": "Todos los controles",
+    "allCertificates": "Todos los certificados",
+    "pages": "Páginas: {{list}}",
+    "control": "Control",
+    "certificate": "Certificado",
+    "measurement": "Medición",
+    "work": "Trabajo terminado",
+    "form": "Formulario",
+    "inspector": "Inspector",
+    "outsideBody": "Organismo externo",
+    "member": "Un miembro de la organización",
+    "who": "Quién inspecciona",
+    "bodyName": "Nombre del organismo externo",
+    "nextDueOn": "Próximo vencimiento",
+    "nextDueOnHelp": "Un día en el sitio. Solo un control superado lo aplaza.",
+    "validUntil": "Válido hasta",
+    "validFrom": "Válido desde",
+    "documentNumber": "Número de documento",
+    "issuer": "Emitido por",
+    "within": "Dentro de la tolerancia",
+    "outside": "Fuera de la tolerancia",
+    "expected": "Esperado {{value}}, tolerancia {{tolerance}}",
+    "measuredValue": "Valor medido",
+    "referenceValue": "Valor de referencia",
+    "tolerance": "Tolerancia",
+    "toleranceHelp": "Cuánto puede apartarse el valor medido del valor de referencia, por arriba o por abajo.",
+    "measuredAt": "Medido el",
+    "measuredAtHelp": "Zona horaria: {{zone}}",
+    "measurementName": "Qué se midió",
+    "measurementNameHelp": "Por ejemplo: presión de salida a media carga",
+    "measurementUnit": "Unidad de medida",
+    "measurementHelp": "El servidor compara el valor con la tolerancia. Un valor fuera de ella abre un hallazgo. Una medición no se puede cambiar después.",
+    "newMeasurement": "Registrar una medición",
+    "newControl": "Nuevo control",
+    "changeControl": "Cambiar el control",
+    "controlTitle": "Nombre del control",
+    "controlTitleHelp": "Por ejemplo: inspección anual del ascensor",
+    "typeLabel": "Tipo de control",
+    "anyType": "Todos los tipos",
+    "anyState": "Todos los estados",
+    "mine": "Solo mis controles",
+    "ending": "Solo los que vencen pronto o han vencido",
+    "outsideOnly": "Solo fuera de la tolerancia",
+    "standard": "Ley o norma",
+    "standardHelp": "La organización decide cuál se aplica. Aquí no se comprueba nada.",
+    "reminderDays": "Avisar tantos días antes",
+    "reminderDaysHelp": "El inspector y las personas que gestionan los activos reciben un mensaje.",
+    "reminder": "Aviso previo",
+    "isActive": "El control está en uso",
+    "isActiveHelp": "Si no lo está, nadie recibe avisos y no se puede registrar nada. Los registros se conservan.",
+    "record": "Registrar un control",
+    "recordHelp": "Un registro no se puede cambiar ni eliminar después.",
+    "records": "Registros",
+    "recordsHelp": "Todo lo que mostraron los controles, lo más reciente primero. Nadie puede cambiar un registro.",
+    "noRecords": "Todavía no se ha registrado nada.",
+    "performedOn": "Día del control",
+    "wasDue": "Vencía el {{day}}",
+    "siteDay": "Los días se cuentan en la zona horaria del sitio.",
+    "note": "Nota",
+    "last": "Control anterior",
+    "lastOutcome": "Resultado de ese control",
+    "newCertificate": "Nuevo certificado",
+    "certificateName": "Nombre del certificado",
+    "certificateNameHelp": "Por ejemplo: certificado del recipiente a presión",
+    "renew": "Renovar el certificado",
+    "renewHelp": "Se añade una versión nueva. Las versiones anteriores quedan como están.",
+    "fileLater": "El documento se añade en la página del certificado.",
+    "fileOf": "Documento de la versión {{number}}",
+    "fileOnce": "Una versión admite un solo archivo, que no se puede sustituir.",
+    "versionNumber": "Versión {{number}}",
+    "findAsset": "Buscar un activo",
+    "repeated": "Control repetido",
+    "finishedAt": "Trabajo terminado el",
+    "assign": "Asignar el control",
+    "assignNamed": "Asignar el control: {{work}}",
+    "assignHelp": "Elija a alguien que no haya participado en el trabajo.",
+    "lastControl": "Control final del trabajo",
+    "lastControlHelp": "Otra persona revisa el trabajo terminado. Tras un control no superado se controla también la corrección.",
+    "lastControlOf": "Control final de",
+    "nobodyYet": "nadie todavía",
+    "openForm": "Abrir el formulario {{form}}",
+    "cancelledBecause": "Cancelado: {{reason}}",
+    "views": {
+      "controls": "Controles",
+      "certificates": "Certificados",
+      "measurements": "Mediciones",
+      "lastControls": "Controles finales de trabajos terminados"
+    },
+    "none": {
+      "controls": "Aquí no hay ningún control.",
+      "certificates": "Aquí no hay ningún certificado.",
+      "measurements": "Aquí no hay ninguna medición.",
+      "lastControls": "Ningún trabajo terminado espera su control final."
+    },
+    "type": {
+      "LegalInspection": "Inspección legal",
+      "SafetyTest": "Prueba de seguridad",
+      "FunctionTest": "Prueba de funcionamiento",
+      "Calibration": "Calibración",
+      "Other": "Otro"
+    },
+    "planState": {
+      "Planned": "Planificado",
+      "DueSoon": "Vence pronto",
+      "Overdue": "Vencido",
+      "Inactive": "Fuera de uso"
+    },
+    "outcome": {
+      "Passed": "Superado",
+      "Failed": "No superado"
+    },
+    "certificateState": {
+      "Upcoming": "Aún no válido",
+      "Valid": "Válido",
+      "Ended": "Vencido"
+    },
+    "lastControlState": {
+      "Open": "Espera el control",
+      "Passed": "Superado",
+      "Failed": "No superado",
+      "Cancelled": "Cancelado"
+    }
   }
 }

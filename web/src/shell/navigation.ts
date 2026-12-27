@@ -36,6 +36,7 @@ import {
   QrCodeIcon,
   QueueListIcon,
   RectangleGroupIcon,
+  ScaleIcon,
   ShieldCheckIcon,
   TagIcon,
   UserCircleIcon,
@@ -45,6 +46,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { isTrialOffered, type Entitlement } from '../api/entitlement';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
+import { CHECKS_ADDRESS } from '../features/controls/controls';
 import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
@@ -80,6 +82,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/assets', text: 'assets', icon: CubeIcon });
+    groups[0]?.items.push({ href: CHECKS_ADDRESS, text: 'checks', icon: ScaleIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {

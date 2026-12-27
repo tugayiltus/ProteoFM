@@ -159,7 +159,8 @@
     "inspectionPrograms": "Denetim programları",
     "inspectionHistory": "Haftalık denetimler",
     "findings": "Bulgular",
-    "findingRule": "Bulgu kuralı"
+    "findingRule": "Bulgu kuralı",
+    "checks": "Kontroller"
   },
   "home": {
     "title": "Genel bakış",
@@ -1085,7 +1086,8 @@
     "labelRevoked": "Etiket iptal edildi",
     "workClosed": "İş kapatıldı",
     "workReopened": "İş yeniden açıldı",
-    "maintenance": "Bakım"
+    "maintenance": "Bakım",
+    "compliance": "Uygunluk"
   },
   "files": {
     "choose": "Fotoğraf veya belge",
@@ -2399,7 +2401,8 @@
       "onlyTheirs": "Yalnızca kaydedilen taslakta",
       "keepEditing": "Düzenlemeye devam et",
       "takeTheirs": "Kaydedilen taslağı al",
-      "overwrite": "Benim taslağımla değiştir"
+      "overwrite": "Benim taslağımla değiştir",
+      "other": "İki taslakta farklı"
     },
     "preview": "Telefon önizlemesi",
     "previewTitle": "{{name}} telefon önizlemesi",
@@ -2492,6 +2495,12 @@
       "criticalHelp": "Bu madde kalırsa puan ne olursa olsun tüm denetim uygunsuz sayılır.",
       "photo": "Kalırsa fotoğraf ister",
       "photoHelp": "“Hayır”, boş onay kutusu, “kaldı” veya beklenen aralığın dışındaki değer kaldı sayılır."
+    },
+    "lastControl": {
+      "title": "İşin son kontrolü",
+      "help": "Bu prosedürle yapılan iş bitince, başka biri burada seçilen formla işe bakar. Form seçilmezse son kontrol olmaz.",
+      "form": "Son kontrolün formu",
+      "unknown": "Adı okunamayan bir prosedür"
     }
   },
   "requestCatalog": {
@@ -2656,7 +2665,8 @@
       "NotForRequests": "Talep bu türden bir yanıtı saklayamaz.",
       "RefersElsewhere": "Talep formu bir dosyaya, kişiye veya varlığa bağlanamaz.",
       "MisplacedMark": "Bu tür bir alanda bu ayar olamaz.",
-      "WrongWeight": "Ağırlık 1 ile 100 arasında olmalı."
+      "WrongWeight": "Ağırlık 1 ile 100 arasında olmalı.",
+      "UnknownLastControl": "Son kontrolün formu yayında veya kullanımda değil."
     },
     "conflict": {
       "title": "Bu taslağı başka biri kaydetti",
@@ -3576,5 +3586,131 @@
   },
   "complianceNotice": {
     "no_guarantee": "Bu kayıt, bir yasaya veya standarda uyulduğunun garantisi değildir."
+  },
+  "checks": {
+    "title": "Kontroller",
+    "view": "Liste",
+    "all": "Tüm kontroller",
+    "allCertificates": "Tüm sertifikalar",
+    "pages": "Sayfalar: {{list}}",
+    "control": "Kontrol",
+    "certificate": "Sertifika",
+    "measurement": "Ölçüm",
+    "work": "Biten iş",
+    "form": "Form",
+    "inspector": "Kontrol eden",
+    "outsideBody": "Dış kuruluş",
+    "member": "Kuruluşun bir üyesi",
+    "who": "Kim kontrol ediyor",
+    "bodyName": "Dış kuruluşun adı",
+    "nextDueOn": "Sıradaki tarih",
+    "nextDueOnHelp": "Tesisin gününe göre. Yalnızca geçen bir kontrol bu günü ileri alır.",
+    "validUntil": "Son geçerlilik günü",
+    "validFrom": "Geçerlilik başlangıcı",
+    "documentNumber": "Belge numarası",
+    "issuer": "Veren kuruluş",
+    "within": "Tolerans içinde",
+    "outside": "Tolerans dışında",
+    "expected": "Beklenen {{value}}, tolerans {{tolerance}}",
+    "measuredValue": "Ölçülen değer",
+    "referenceValue": "Referans değer",
+    "tolerance": "Tolerans",
+    "toleranceHelp": "Ölçülen değerin referans değerden yukarı veya aşağı ne kadar ayrılabileceği.",
+    "measuredAt": "Ölçüm zamanı",
+    "measuredAtHelp": "Saat dilimi: {{zone}}",
+    "measurementName": "Ne ölçüldü",
+    "measurementNameHelp": "Örneğin: yarım yükte çıkış basıncı",
+    "measurementUnit": "Ölçü birimi",
+    "measurementHelp": "Sunucu, değeri toleransla karşılaştırır. Tolerans dışındaki bir değer bir bulgu açar. Ölçüm sonradan değiştirilemez.",
+    "newMeasurement": "Ölçüm kaydet",
+    "newControl": "Yeni kontrol",
+    "changeControl": "Kontrolü değiştir",
+    "controlTitle": "Kontrolün adı",
+    "controlTitleHelp": "Örneğin: asansörün yıllık kontrolü",
+    "typeLabel": "Kontrol türü",
+    "anyType": "Tüm türler",
+    "anyState": "Tüm durumlar",
+    "mine": "Yalnızca benim kontrollerim",
+    "ending": "Yalnızca yakında bitecek veya bitmiş olanlar",
+    "outsideOnly": "Yalnızca tolerans dışı",
+    "standard": "Yasa veya standart",
+    "standardHelp": "Hangisinin geçerli olduğuna kuruluş karar verir. Burada bir denetim yapılmaz.",
+    "reminderDays": "Kaç gün önce hatırlatılsın",
+    "reminderDaysHelp": "Kontrol eden kişiye ve varlıkları yönetenlere bir mesaj gider.",
+    "reminder": "Önceden hatırlatma",
+    "isActive": "Kontrol kullanımda",
+    "isActiveHelp": "Kapalıyken kimseye hatırlatma gitmez ve kayıt eklenemez. Eski kayıtlar kalır.",
+    "record": "Kontrol sonucu kaydet",
+    "recordHelp": "Bir kayıt sonradan değiştirilemez ve silinemez.",
+    "records": "Kayıtlar",
+    "recordsHelp": "Kontrollerin tüm sonuçları, en yenisi başta. Kimse bir kaydı değiştiremez.",
+    "noRecords": "Henüz bir kayıt yok.",
+    "performedOn": "Kontrol günü",
+    "wasDue": "Beklenen gün: {{day}}",
+    "siteDay": "Günler tesisin saat dilimine göre sayılır.",
+    "note": "Not",
+    "last": "Önceki kontrol",
+    "lastOutcome": "O kontrolün sonucu",
+    "newCertificate": "Yeni sertifika",
+    "certificateName": "Sertifikanın adı",
+    "certificateNameHelp": "Örneğin: basınçlı kap sertifikası",
+    "renew": "Sertifikayı yenile",
+    "renewHelp": "Bu işlem yeni bir sürüm ekler. Önceki sürümler olduğu gibi kalır.",
+    "fileLater": "Belgenin kendisi, sertifikanın sayfasında eklenir.",
+    "fileOf": "{{number}}. sürümün belgesi",
+    "fileOnce": "Bir sürüme tek dosya eklenir ve bu dosya değiştirilemez.",
+    "versionNumber": "Sürüm {{number}}",
+    "findAsset": "Varlık ara",
+    "repeated": "Tekrar kontrol",
+    "finishedAt": "İşin bitişi",
+    "assign": "Kontrolü ata",
+    "assignNamed": "Kontrolü ata: {{work}}",
+    "assignHelp": "İşte payı olmayan birini seçin.",
+    "lastControl": "İşin son kontrolü",
+    "lastControlHelp": "Biten işe başka biri bakar. Kalan bir kontrolden sonra düzeltme yeniden kontrol edilir.",
+    "lastControlOf": "Son kontrolü yapılan iş",
+    "nobodyYet": "henüz kimse yok",
+    "openForm": "Formu aç: {{form}}",
+    "cancelledBecause": "İptal edildi: {{reason}}",
+    "views": {
+      "controls": "Kontroller",
+      "certificates": "Sertifikalar",
+      "measurements": "Ölçümler",
+      "lastControls": "Biten işlerin son kontrolleri"
+    },
+    "none": {
+      "controls": "Burada kontrol yok.",
+      "certificates": "Burada sertifika yok.",
+      "measurements": "Burada ölçüm yok.",
+      "lastControls": "Son kontrolünü bekleyen biten iş yok."
+    },
+    "type": {
+      "LegalInspection": "Yasal kontrol",
+      "SafetyTest": "Güvenlik testi",
+      "FunctionTest": "Çalışma testi",
+      "Calibration": "Kalibrasyon",
+      "Other": "Diğer"
+    },
+    "planState": {
+      "Planned": "Planlandı",
+      "DueSoon": "Yakında",
+      "Overdue": "Gecikti",
+      "Inactive": "Kullanımda değil"
+    },
+    "outcome": {
+      "Passed": "Geçti",
+      "Failed": "Kaldı"
+    },
+    "certificateState": {
+      "Upcoming": "Henüz geçerli değil",
+      "Valid": "Geçerli",
+      "Ended": "Süresi bitti"
+    },
+    "lastControlState": {
+      "Open": "Kontrol bekliyor",
+      "Passed": "Geçti",
+      "Failed": "Kaldı",
+      "Cancelled": "İptal edildi"
+    }
   }
 }

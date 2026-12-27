@@ -159,7 +159,8 @@
     "inspectionPrograms": "Prüfprogramme",
     "inspectionHistory": "Prüfungen je Woche",
     "findings": "Feststellungen",
-    "findingRule": "Regel für Feststellungen"
+    "findingRule": "Regel für Feststellungen",
+    "checks": "Prüfungen"
   },
   "home": {
     "title": "Übersicht",
@@ -1085,7 +1086,8 @@
     "labelRevoked": "Etikett gesperrt",
     "workClosed": "Arbeit abgeschlossen",
     "workReopened": "Arbeit wieder geöffnet",
-    "maintenance": "Wartung"
+    "maintenance": "Wartung",
+    "compliance": "Konformität"
   },
   "files": {
     "choose": "Foto oder Dokument",
@@ -2399,7 +2401,8 @@
       "onlyTheirs": "Nur im gespeicherten Entwurf",
       "keepEditing": "Weiter bearbeiten",
       "takeTheirs": "Gespeicherten Entwurf übernehmen",
-      "overwrite": "Mit meinem Entwurf überschreiben"
+      "overwrite": "Mit meinem Entwurf überschreiben",
+      "other": "In beiden Entwürfen verschieden"
     },
     "preview": "Telefonvorschau",
     "previewTitle": "Telefonvorschau von {{name}}",
@@ -2492,6 +2495,12 @@
       "criticalHelp": "Wenn dieser Punkt nicht besteht, gilt die ganze Prüfung als nicht konform, egal wie hoch die Punktzahl ist.",
       "photo": "Braucht ein Foto, wenn der Punkt nicht besteht",
       "photoHelp": "Nicht bestanden sind „Nein“, ein leeres Kästchen, „nicht bestanden“ und ein Wert außerhalb des erwarteten Bereichs."
+    },
+    "lastControl": {
+      "title": "Endkontrolle der Arbeit",
+      "help": "Wenn eine Arbeit mit diesem Verfahren fertig ist, prüft sie eine andere Person mit dem hier gewählten Formular. Ohne Formular gibt es keine Endkontrolle.",
+      "form": "Formular der Endkontrolle",
+      "unknown": "Ein Verfahren, dessen Name nicht gelesen werden konnte"
     }
   },
   "requestCatalog": {
@@ -2656,7 +2665,8 @@
       "NotForRequests": "Eine Anfrage kann eine solche Antwort nicht speichern.",
       "RefersElsewhere": "Ein Formular für Anfragen kann nicht auf eine Datei, eine Person oder eine Anlage verweisen.",
       "MisplacedMark": "Diese Art von Feld kann diese Einstellung nicht haben.",
-      "WrongWeight": "Das Gewicht muss zwischen 1 und 100 liegen."
+      "WrongWeight": "Das Gewicht muss zwischen 1 und 100 liegen.",
+      "UnknownLastControl": "Das Formular der Endkontrolle ist nicht veröffentlicht oder nicht aktiv."
     },
     "conflict": {
       "title": "Jemand anderes hat diesen Entwurf gespeichert",
@@ -3576,5 +3586,131 @@
   },
   "complianceNotice": {
     "no_guarantee": "Dieser Eintrag ist keine Garantie dafür, dass ein Gesetz oder eine Norm erfüllt ist."
+  },
+  "checks": {
+    "title": "Prüfungen",
+    "view": "Liste",
+    "all": "Alle Prüfungen",
+    "allCertificates": "Alle Zertifikate",
+    "pages": "Seiten: {{list}}",
+    "control": "Prüfung",
+    "certificate": "Zertifikat",
+    "measurement": "Messung",
+    "work": "Erledigte Arbeit",
+    "form": "Formular",
+    "inspector": "Prüfer",
+    "outsideBody": "Externe Stelle",
+    "member": "Ein Mitglied der Organisation",
+    "who": "Wer prüft",
+    "bodyName": "Name der externen Stelle",
+    "nextDueOn": "Nächster Termin",
+    "nextDueOnHelp": "Ein Tag am Standort. Nur eine bestandene Prüfung verschiebt ihn.",
+    "validUntil": "Gültig bis",
+    "validFrom": "Gültig ab",
+    "documentNumber": "Dokumentnummer",
+    "issuer": "Ausgestellt von",
+    "within": "Innerhalb der Toleranz",
+    "outside": "Außerhalb der Toleranz",
+    "expected": "Erwartet {{value}}, Toleranz {{tolerance}}",
+    "measuredValue": "Gemessener Wert",
+    "referenceValue": "Referenzwert",
+    "tolerance": "Toleranz",
+    "toleranceHelp": "So weit darf der gemessene Wert nach oben oder unten vom Referenzwert abweichen.",
+    "measuredAt": "Gemessen am",
+    "measuredAtHelp": "Zeitzone: {{zone}}",
+    "measurementName": "Was gemessen wurde",
+    "measurementNameHelp": "Zum Beispiel: Ausgangsdruck bei halber Last",
+    "measurementUnit": "Maßeinheit",
+    "measurementHelp": "Der Server vergleicht den Wert mit der Toleranz. Ein Wert außerhalb öffnet eine Feststellung. Eine Messung lässt sich später nicht ändern.",
+    "newMeasurement": "Messung erfassen",
+    "newControl": "Neue Prüfung",
+    "changeControl": "Prüfung ändern",
+    "controlTitle": "Name der Prüfung",
+    "controlTitleHelp": "Zum Beispiel: jährliche Prüfung des Aufzugs",
+    "typeLabel": "Art der Prüfung",
+    "anyType": "Alle Arten",
+    "anyState": "Alle Zustände",
+    "mine": "Nur meine Prüfungen",
+    "ending": "Nur bald ablaufende oder abgelaufene",
+    "outsideOnly": "Nur außerhalb der Toleranz",
+    "standard": "Gesetz oder Norm",
+    "standardHelp": "Die Organisation entscheidet, was gilt. Hier wird nichts geprüft.",
+    "reminderDays": "So viele Tage vorher erinnern",
+    "reminderDaysHelp": "Der Prüfer und die Verantwortlichen für die Anlagen bekommen eine Nachricht.",
+    "reminder": "Erinnerung vorher",
+    "isActive": "Die Prüfung ist aktiv",
+    "isActiveHelp": "Ohne sie wird niemand erinnert und nichts erfasst. Die Einträge bleiben.",
+    "record": "Prüfung erfassen",
+    "recordHelp": "Ein Eintrag lässt sich später weder ändern noch entfernen.",
+    "records": "Einträge",
+    "recordsHelp": "Alles, was die Prüfungen ergeben haben, das Neueste zuerst. Niemand kann einen Eintrag ändern.",
+    "noRecords": "Es ist noch nichts erfasst.",
+    "performedOn": "Tag der Prüfung",
+    "wasDue": "War fällig am {{day}}",
+    "siteDay": "Die Tage gelten in der Zeitzone des Standorts.",
+    "note": "Notiz",
+    "last": "Letzte Prüfung",
+    "lastOutcome": "Ergebnis dieser Prüfung",
+    "newCertificate": "Neues Zertifikat",
+    "certificateName": "Name des Zertifikats",
+    "certificateNameHelp": "Zum Beispiel: Zertifikat für den Druckbehälter",
+    "renew": "Zertifikat erneuern",
+    "renewHelp": "Das fügt eine neue Version hinzu. Die früheren Versionen bleiben, wie sie sind.",
+    "fileLater": "Das Dokument selbst wird auf der Seite des Zertifikats hinzugefügt.",
+    "fileOf": "Dokument der Version {{number}}",
+    "fileOnce": "Eine Version nimmt eine Datei auf, und sie lässt sich nicht ersetzen.",
+    "versionNumber": "Version {{number}}",
+    "findAsset": "Anlage suchen",
+    "repeated": "Wiederholte Prüfung",
+    "finishedAt": "Arbeit beendet",
+    "assign": "Prüfung zuweisen",
+    "assignNamed": "Prüfung zuweisen: {{work}}",
+    "assignHelp": "Wählen Sie jemanden, der an der Arbeit nicht beteiligt war.",
+    "lastControl": "Endkontrolle der Arbeit",
+    "lastControlHelp": "Eine andere Person sieht sich die fertige Arbeit an. Nach einer nicht bestandenen Prüfung wird die Korrektur erneut geprüft.",
+    "lastControlOf": "Endkontrolle von",
+    "nobodyYet": "noch niemand",
+    "openForm": "Formular öffnen: {{form}}",
+    "cancelledBecause": "Abgebrochen: {{reason}}",
+    "views": {
+      "controls": "Prüfungen",
+      "certificates": "Zertifikate",
+      "measurements": "Messungen",
+      "lastControls": "Endkontrollen erledigter Arbeit"
+    },
+    "none": {
+      "controls": "Hier gibt es keine Prüfung.",
+      "certificates": "Hier gibt es kein Zertifikat.",
+      "measurements": "Hier gibt es keine Messung.",
+      "lastControls": "Keine erledigte Arbeit wartet auf ihre Endkontrolle."
+    },
+    "type": {
+      "LegalInspection": "Gesetzliche Prüfung",
+      "SafetyTest": "Sicherheitstest",
+      "FunctionTest": "Funktionstest",
+      "Calibration": "Kalibrierung",
+      "Other": "Andere"
+    },
+    "planState": {
+      "Planned": "Geplant",
+      "DueSoon": "Bald fällig",
+      "Overdue": "Überfällig",
+      "Inactive": "Nicht aktiv"
+    },
+    "outcome": {
+      "Passed": "Bestanden",
+      "Failed": "Nicht bestanden"
+    },
+    "certificateState": {
+      "Upcoming": "Noch nicht gültig",
+      "Valid": "Gültig",
+      "Ended": "Abgelaufen"
+    },
+    "lastControlState": {
+      "Open": "Wartet auf die Prüfung",
+      "Passed": "Bestanden",
+      "Failed": "Nicht bestanden",
+      "Cancelled": "Abgebrochen"
+    }
   }
 }

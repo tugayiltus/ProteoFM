@@ -61,7 +61,7 @@ export const UNSIGNED: Schemas['InspectionItem'] = {
   id: id('c202'), status: 'Open', isLate: true, procedure: { procedureId: id('c601'), number: 2, title: 'Pump round' },
   work: { id: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title }, facilityId: SITE.id, path: [SITE.name, BUILDING.name],
   asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name, isSample: false }, assigneeName: CAN.name, dueAt: '2027-01-04T21:30:15Z', timeZone: 'Europe/Istanbul',
-  startedAt: '2026-12-24T09:00:00Z', handedInAt: null, score: null, isNonconforming: false, isConforming: null, version: 2, roundId: null,
+  startedAt: '2026-12-24T09:00:00Z', handedInAt: null, score: null, isNonconforming: false, isConforming: null, version: 2, roundId: null, lastControlOf: null,
 };
 export const PROGRAM = { id: id('c701'), name: 'Fire doors', facilityId: SITE.id, facilityName: SITE.name };
 
