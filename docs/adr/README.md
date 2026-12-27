@@ -60,3 +60,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0055](0055-controls-certificates-calibrations-and-the-last-control.md) | A control runs beside maintenance, and only a new control changes a failed one | accepted | 2026-12-26 |
 | [0056](0056-a-visit-stands-beside-the-work-and-keeps-one-position-per-action.md) | A visit stands beside the work and keeps one position per action | accepted | 2026-12-27 |
 | [0058](0058-a-measurement-outside-its-limits-becomes-a-finding.md) | A measurement outside its limits becomes a finding | accepted | 2026-12-27 |
+| [0062](0062-messages-are-numbered-and-the-live-way-carries-only-signals.md) | Messages are numbered, and the live way carries only signals | accepted | 2026-12-27 |
