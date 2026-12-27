@@ -317,6 +317,13 @@ connection shows.
   and the current version can be loaded.
 - **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
 
+## `/admin/finding-rule` Rule for findings
+
+- **Who:** `ManageOrgSettings` for the whole organization.
+- **Choice:** whether corrective work is created never, only for critical findings or for every finding. It counts for
+  inspections that are handed in from now on. A change by somebody else in the meantime is not overwritten.
+- **Tests:** `findings.test.tsx`, `screens.spec.ts`, `CorrectiveWorkTests`.
+
 ## `/admin/organization` Organization
 
 - **Who:** `ManageOrgSettings`. Every member sees the name and the logo in the navigation.
@@ -781,6 +788,7 @@ connection shows.
 - Whoever manages work can cancel an open inspection with a reason.
 - "Download the PDF" gives the inspection as it is now, with its photos and signatures, in the chosen language.
 - An inspection of a round has a link back to the round.
+- A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
 - **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
   `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
 
@@ -825,6 +833,26 @@ connection shows.
   the address.
 - **Tests:** `history.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
 
+## `/findings` Findings, `/findings/:id` One finding
+
+- **Who:** the navigation shows it with `ViewWorkOrders`. The server decides which findings a person sees, also an auditor.
+- **Queues:** one at a time, in the address (`queue`): open findings, corrections that are overdue, corrections that wait for
+  verification, findings closed in time, closed findings, forms without a signature, forms without a proof.
+- **Filters:** site and program for every queue. Severity and "only my corrections" for findings, because a form has neither.
+- **One finding:** state, severity, responsible person, due time in the time zone of the site, the work in which it was found
+  and the corrective work. Work that the person may not open shows only its number, its state and its team. The page links
+  to the inspection when the person may see it.
+- **Sensitive work:** its findings show only to the teams of its category, to the responsible person and to whoever has the
+  corrective work. An administrator outside the teams does not see them either.
+- **Buttons:** each one shows only when the server allows it. Assigning asks for a person, a due time and a severity; the
+  severity of a critical question stays. Corrective work is created once, also after a lost answer.
+- **Second person:** whoever had a part in the correction cannot verify it, and the page says so. A decision is chosen by
+  hand and always needs a reason.
+- **Corrections:** all of them stay on the page, each with the decisions about it.
+- **Forms:** each one has a link to its inspection.
+- **Tests:** `findings.test.tsx`, `findings.spec.ts`, `screens.spec.ts`, `FindingVerificationTests`, `FindingQueueTests`,
+  `FindingProgramTests`, `SensitiveFindingTests`.
+
 ## `/work-orders` Work orders, `/work-orders/:id` One work order
 
 - **Who:** the navigation shows it with `ViewWorkOrders`. Planners see the work of their sites, others the work they are part of.
@@ -867,9 +895,16 @@ connection shows.
   arrived, and then offers no second one.
 - **Follow-up work:** a planner sees the work that the template suggests after some answers, each with a link to the form. The
   link brings the template and the asset or the place. The new work has no link back.
+- **Work of other teams:** the work that has to be finished first or can wait, with its state, team, due time, diagnosis and
+  reason, and the work that needs this one. A technician of the work chooses a team, a planner also a person. A planner can
+  link existing work. A circle is refused.
+- **Findings:** what was found during the work. Whoever does the work or plans it reports a finding.
+- **Maintenance records:** one PDF for each approved closing of maintenance work, the newest first. Earlier ones stay. The
+  page calls it an internal record. When a record holds forms or findings that the person may not see, the page gives this
+  reason instead of the download. A planner asks again for a record that could not be made.
 - **Field rules:** the page shows what each stage still asks for and what was recorded. A planner who does not do the work can
   accept or refuse an uncertain place and release one condition, each with a reason. Nobody decides about work of their own.
-- **Tests:** `conditions.test.tsx`, `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+- **Tests:** `conditions.test.tsx`, `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 - Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.

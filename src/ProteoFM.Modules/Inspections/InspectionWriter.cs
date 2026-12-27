@@ -15,9 +15,11 @@ public sealed class InspectionWriter(
     /// <summary>
     /// Holds the work or the round, and the inspection, until the change is stored, so that everything the change looks at stays as it is.
     /// </summary>
+    /// <param name="record">Writes down what the stored change says, in the same transaction. It cannot change the row.</param>
     internal Task<InspectionDetails> FillAsync(
         ActiveSession active, Guid id, WriteKey? key, string location, Func<Inspection, CancellationToken, Task> change,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Func<Inspection, InspectionDetails, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null)
     {
         ArgumentNullException.ThrowIfNull(active);
         return access.ExecuteForMemberAsync(active, async (_, token) =>
@@ -29,7 +31,13 @@ public sealed class InspectionWriter(
             row.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
-            return await reader.DescribeAsync(row, grants, active.UserId, token);
+            var details = await reader.DescribeAsync(row, grants, active.UserId, token);
+            if (record is not null)
+            {
+                await record(row, details, grants, token);
+            }
+
+            return details;
         }, cancellationToken);
     }
 

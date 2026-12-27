@@ -19,7 +19,9 @@ import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
+import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { FieldConditions } from '../fieldRules/FieldConditions';
+import { WorkFindings } from '../findings/WorkFindings';
 import { WorkInspection } from '../inspections/WorkInspection';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { ApprovalSteps } from '../requests/ApprovalSteps';
@@ -29,6 +31,7 @@ import { AssignDialog } from './AssignDialog';
 import { CancelDialog } from './CancelDialog';
 import { ClaimButton } from './ClaimButton';
 import { Comments } from './Comments';
+import { DependentWork } from './DependentWork';
 import { Recurrence } from './Recurrence';
 import { ReviewActions } from './ReviewActions';
 import { WorkPdf } from './WorkPdf';
@@ -157,10 +160,13 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <WorkProcedure workOrder={workOrder} />
       <WorkInspection workOrder={workOrder} />
       <WorkProgress workOrder={workOrder} />
+      <DependentWork workOrder={workOrder} />
+      <WorkFindings workOrder={workOrder} />
       <Comments workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
       <Recurrence workOrder={workOrder} />
       <WorkPdf workOrder={workOrder} />
+      <ComplianceDocuments source={{ workOrderId: workOrder.id }} />
       <History id={workOrder.id} isGuest={workOrder.isGuest} />
     </VStack>
   );

@@ -151,7 +151,9 @@
     "inspections": "Inspections",
     "inspectionRounds": "Inspection rounds",
     "inspectionPrograms": "Inspection programs",
-    "inspectionHistory": "Weekly inspections"
+    "inspectionHistory": "Weekly inspections",
+    "findings": "Findings",
+    "findingRule": "Rule for findings"
   },
   "home": {
     "title": "Overview",
@@ -869,6 +871,9 @@
     "asset_code_taken": "This code is already in use.",
     "asset_has_children": "This asset has active parts. Take them out of use first.",
     "asset_inactive": "This asset is out of use. Its status cannot change.",
+    "compliance_document_hidden_content": "This document holds forms or findings that you may not see. Somebody who plans the work can open it.",
+    "compliance_document_not_ready": "The document is not ready yet. Try again in a few minutes.",
+    "compliance_document_nothing_to_repeat": "The document is already there or still being made.",
     "department_code_taken": "This code is already in use.",
     "department_cycle": "A department cannot be below itself.",
     "department_inactive": "This department or the one above is inactive. Activate it first.",
@@ -942,6 +947,15 @@
     "member_handover_not_possible": "Choose another member whose access is open.",
     "member_already_administrator": "This person is already an administrator.",
     "member_handover_needs_password": "This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down.",
+    "finding_critical_question": "The procedure calls this question critical, so its severity stays critical.",
+    "finding_no_work_type": "No work type is in use. Activate one first.",
+    "finding_not_independent": "Another person has to verify this, because you had a part in the correction.",
+    "finding_order_open": "The corrective work is still open. Finish it first.",
+    "finding_wrong_state": "This finding has already moved on. Load it again.",
+    "finding_wrong_target": "This choice is not possible here. Choose something else.",
+    "work_order_dependency_circle": "This work would depend on itself. Choose other work.",
+    "work_order_dependent_open": "Work for another team is needed first and is not finished yet.",
+    "work_order_has_main": "This work already belongs to other work.",
     "inspection_already_handed_in": "This work was already inspected in this round.",
     "inspection_already_open": "This work already has an open inspection.",
     "inspection_evidence_not_clean": "The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file.",
@@ -1636,7 +1650,8 @@
     "stepPassedOn": "Approval step passed on",
     "stepEscalated": "Approval step took too long",
     "fieldRulesChanged": "Field rules changed",
-    "alreadySent": "This work order was already created. You find it in the list of work orders."
+    "alreadySent": "This work order was already created. You find it in the list of work orders.",
+    "dependentAdded": "Work for another team was added"
   },
   "fieldWork": {
     "title": "My jobs",
@@ -1790,7 +1805,12 @@
       "Rescheduled": "The target of your work moved",
       "FileRefused": "A file you added was refused",
       "FileUncheckable": "A file you added cannot be checked",
-      "ApprovalRequested": "A request waits for your decision"
+      "ApprovalRequested": "A request waits for your decision",
+      "FindingAssigned": "A correction was assigned to you",
+      "FindingDue": "A correction is due soon",
+      "FindingOverdue": "A correction is overdue",
+      "FindingEscalated": "A correction needs attention",
+      "FindingReopened": "A correction was not enough and is needed again"
     }
   },
   "preferences": {
@@ -3435,5 +3455,107 @@
     "releasedBecause": "Released, because: {{reason}}",
     "creationHelp": "The server checks this before it creates the work.",
     "checkedOnSend": "It is checked when you send the form."
+  },
+  "findings": {
+    "title": "Findings",
+    "finding": "Finding",
+    "all": "All findings",
+    "queue": "Queue",
+    "queues": {
+      "Open": "Open findings",
+      "Overdue": "Correction overdue",
+      "AwaitingVerification": "Waiting for verification",
+      "ClosedInTime": "Closed in time",
+      "Closed": "Closed",
+      "WaitingSignature": "Signature missing",
+      "MissingEvidence": "Evidence missing"
+    },
+    "state": {
+      "Open": "Open",
+      "InCorrection": "In correction",
+      "AwaitingVerification": "Waits for verification",
+      "Closed": "Closed",
+      "Reopened": "Needed again"
+    },
+    "overdue": "Overdue",
+    "severity": "Severity",
+    "anySeverity": "Any severity",
+    "program": "Inspection program",
+    "anyProgram": "Any program",
+    "mine": "Only my corrections",
+    "none": "No finding matches this selection.",
+    "noForms": "No form waits here.",
+    "noneHere": "Nothing was found during this work.",
+    "form": "Form",
+    "pages": "Pages of findings",
+    "report": "Report a finding",
+    "what": "What is wrong",
+    "assign": "Assign the correction",
+    "criticalQuestion": "The procedure calls this question critical, so the severity stays.",
+    "correct": "Record the correction",
+    "correctHelp": "A second person reads this and decides whether it is enough.",
+    "handOver": "Hand over for verification",
+    "rootCause": "Cause",
+    "correction": "What was done",
+    "prevention": "What keeps it from happening again",
+    "corrections": "Corrections",
+    "noCorrections": "Nobody has recorded a correction yet.",
+    "createOrder": "Create corrective work",
+    "verify": "Verify the correction",
+    "verdict": "Is the correction enough?",
+    "saveVerdict": "Save the decision",
+    "outcome": {
+      "Passed": "Enough",
+      "Failed": "Not enough",
+      "Reopened": "Opened again"
+    },
+    "reasonHelp": "The reason stays with the finding.",
+    "reopen": "Open again",
+    "waitsForSecond": "Another person has to verify this correction.",
+    "foundDuring": "Found during",
+    "correctiveWork": "Corrective work",
+    "closedAt": "Closed on",
+    "actions": {
+      "created": "Finding recorded",
+      "assigned": "Correction assigned",
+      "orderCreated": "Corrective work created",
+      "corrected": "Correction recorded",
+      "verified": "Correction was enough",
+      "verificationFailed": "Correction was not enough",
+      "reopened": "Opened again",
+      "changed": "Changed"
+    },
+    "automaticWork": "Create corrective work automatically",
+    "ruleHelp": "The rule counts for every inspection that is handed in from now on.",
+    "automatic": {
+      "Never": "Never",
+      "CriticalOnly": "Only for critical findings",
+      "EveryFailure": "For every finding"
+    }
+  },
+  "compliance": {
+    "title": "Maintenance records",
+    "help": "An internal record of what was done and approved. It is not an official certificate.",
+    "approved": "Approved by {{name}}, {{when}}",
+    "follows": "Follows version {{number}}",
+    "waiting": "The record is being made. This can take a few minutes.",
+    "failed": "The record could not be made.",
+    "download": "Download version {{number}}",
+    "retry": "Make version {{number}} again",
+    "pages": "Pages of records"
+  },
+  "dependents": {
+    "title": "Work of other teams",
+    "help": "Work that another team does so that this work can be finished.",
+    "main": "Needed by",
+    "none": "No other team is needed.",
+    "required": "Has to be finished first",
+    "optional": "Can be finished later",
+    "add": "Open work for another team",
+    "link": "Link existing work",
+    "diagnosis": "Diagnosis",
+    "diagnosisHelp": "What you found, so that the other team can begin.",
+    "reasonHelp": "Why this work cannot go on without it.",
+    "mustBeDone": "This work has to be finished first"
   }
 }

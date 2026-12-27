@@ -151,7 +151,9 @@
     "inspections": "Prüfungen",
     "inspectionRounds": "Prüfrunden",
     "inspectionPrograms": "Prüfprogramme",
-    "inspectionHistory": "Prüfungen je Woche"
+    "inspectionHistory": "Prüfungen je Woche",
+    "findings": "Feststellungen",
+    "findingRule": "Regel für Feststellungen"
   },
   "home": {
     "title": "Übersicht",
@@ -869,6 +871,9 @@
     "asset_code_taken": "Dieser Code wird bereits verwendet.",
     "asset_has_children": "Diese Anlage hat aktive Teile. Deaktivieren Sie zuerst diese Teile.",
     "asset_inactive": "Diese Anlage ist außer Betrieb genommen. Ihr Zustand kann nicht geändert werden.",
+    "compliance_document_hidden_content": "Dieses Dokument enthält Formulare oder Feststellungen, die Sie nicht sehen dürfen. Jemand, der die Arbeit plant, kann es öffnen.",
+    "compliance_document_not_ready": "Das Dokument ist noch nicht fertig. Versuchen Sie es in ein paar Minuten noch einmal.",
+    "compliance_document_nothing_to_repeat": "Das Dokument ist schon da oder wird noch erstellt.",
     "department_code_taken": "Dieser Code wird bereits verwendet.",
     "department_cycle": "Eine Abteilung kann nicht unter sich selbst liegen.",
     "department_inactive": "Diese Abteilung oder die darüber ist inaktiv. Aktivieren Sie sie zuerst.",
@@ -942,6 +947,15 @@
     "member_handover_not_possible": "Wählen Sie ein anderes Mitglied, dessen Zugang offen ist.",
     "member_already_administrator": "Diese Person ist bereits Administrator.",
     "member_handover_needs_password": "Diese Person hat kein eigenes Passwort. Ein Notfall-Administrator braucht eines, falls der Anmeldeanbieter ausfällt.",
+    "finding_critical_question": "Das Verfahren stuft diese Frage als kritisch ein, daher bleibt der Schweregrad kritisch.",
+    "finding_no_work_type": "Es ist keine Auftragsart aktiv. Aktivieren Sie zuerst eine.",
+    "finding_not_independent": "Das muss eine andere Person prüfen, weil Sie an der Korrektur beteiligt waren.",
+    "finding_order_open": "Die Korrekturarbeit ist noch offen. Schließen Sie sie zuerst ab.",
+    "finding_wrong_state": "Diese Feststellung hat inzwischen einen anderen Stand. Bitte laden Sie sie neu.",
+    "finding_wrong_target": "Diese Auswahl ist hier nicht möglich. Bitte wählen Sie etwas anderes.",
+    "work_order_dependency_circle": "Diese Arbeit würde von sich selbst abhängen. Bitte wählen Sie eine andere.",
+    "work_order_dependent_open": "Zuerst ist die Arbeit eines anderen Teams nötig, und sie ist noch nicht fertig.",
+    "work_order_has_main": "Diese Arbeit gehört bereits zu einer anderen.",
     "inspection_already_handed_in": "Diese Arbeit wurde in diesem Durchgang bereits geprüft.",
     "inspection_already_open": "Diese Arbeit hat bereits eine offene Prüfung.",
     "inspection_evidence_not_clean": "Die Kontrolle der markierten Dateien ist nicht abgeschlossen, oder eine Datei wurde abgelehnt. Warten Sie einen Moment, oder entfernen Sie die abgelehnte Datei.",
@@ -1636,7 +1650,8 @@
     "stepPassedOn": "Genehmigungsschritt weitergegeben",
     "stepEscalated": "Genehmigungsschritt dauerte zu lange",
     "fieldRulesChanged": "Regeln vor Ort geändert",
-    "alreadySent": "Dieser Arbeitsauftrag wurde bereits angelegt. Sie finden ihn in der Liste der Arbeitsaufträge."
+    "alreadySent": "Dieser Arbeitsauftrag wurde bereits angelegt. Sie finden ihn in der Liste der Arbeitsaufträge.",
+    "dependentAdded": "Arbeit für ein anderes Team wurde hinzugefügt"
   },
   "fieldWork": {
     "title": "Meine Arbeiten",
@@ -1790,7 +1805,12 @@
       "Rescheduled": "Der Zieltermin Ihrer Arbeit wurde verschoben",
       "FileRefused": "Eine Datei von Ihnen wurde abgelehnt",
       "FileUncheckable": "Eine Datei von Ihnen kann nicht geprüft werden",
-      "ApprovalRequested": "Eine Anfrage wartet auf Ihre Entscheidung"
+      "ApprovalRequested": "Eine Anfrage wartet auf Ihre Entscheidung",
+      "FindingAssigned": "Ihnen wurde eine Korrektur zugewiesen",
+      "FindingDue": "Eine Korrektur ist bald fällig",
+      "FindingOverdue": "Eine Korrektur ist überfällig",
+      "FindingEscalated": "Eine Korrektur braucht Aufmerksamkeit",
+      "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig"
     }
   },
   "preferences": {
@@ -3435,5 +3455,107 @@
     "releasedBecause": "Erlassen, weil: {{reason}}",
     "creationHelp": "Der Server prüft das, bevor er die Arbeit anlegt.",
     "checkedOnSend": "Es wird geprüft, wenn Sie das Formular senden."
+  },
+  "findings": {
+    "title": "Feststellungen",
+    "finding": "Feststellung",
+    "all": "Alle Feststellungen",
+    "queue": "Liste",
+    "queues": {
+      "Open": "Offene Feststellungen",
+      "Overdue": "Korrektur überfällig",
+      "AwaitingVerification": "Warten auf Prüfung",
+      "ClosedInTime": "Rechtzeitig geschlossen",
+      "Closed": "Geschlossen",
+      "WaitingSignature": "Unterschrift fehlt",
+      "MissingEvidence": "Nachweis fehlt"
+    },
+    "state": {
+      "Open": "Offen",
+      "InCorrection": "In Korrektur",
+      "AwaitingVerification": "Wartet auf Prüfung",
+      "Closed": "Geschlossen",
+      "Reopened": "Erneut nötig"
+    },
+    "overdue": "Überfällig",
+    "severity": "Schwere",
+    "anySeverity": "Jede Schwere",
+    "program": "Prüfprogramm",
+    "anyProgram": "Jedes Programm",
+    "mine": "Nur meine Korrekturen",
+    "none": "Keine Feststellung passt zu dieser Auswahl.",
+    "noForms": "Hier wartet kein Formular.",
+    "noneHere": "Bei dieser Arbeit wurde nichts festgestellt.",
+    "form": "Formular",
+    "pages": "Seiten der Feststellungen",
+    "report": "Feststellung melden",
+    "what": "Was stimmt nicht",
+    "assign": "Korrektur zuweisen",
+    "criticalQuestion": "Die Anleitung nennt diese Frage kritisch, deshalb bleibt die Schwere.",
+    "correct": "Korrektur eintragen",
+    "correctHelp": "Eine zweite Person liest das und entscheidet, ob es genügt.",
+    "handOver": "Zur Prüfung übergeben",
+    "rootCause": "Ursache",
+    "correction": "Was getan wurde",
+    "prevention": "Was eine Wiederholung verhindert",
+    "corrections": "Korrekturen",
+    "noCorrections": "Noch niemand hat eine Korrektur eingetragen.",
+    "createOrder": "Korrekturarbeit anlegen",
+    "verify": "Korrektur prüfen",
+    "verdict": "Genügt die Korrektur?",
+    "saveVerdict": "Entscheidung speichern",
+    "outcome": {
+      "Passed": "Genügt",
+      "Failed": "Genügt nicht",
+      "Reopened": "Wieder geöffnet"
+    },
+    "reasonHelp": "Der Grund bleibt bei der Feststellung.",
+    "reopen": "Wieder öffnen",
+    "waitsForSecond": "Eine andere Person muss diese Korrektur prüfen.",
+    "foundDuring": "Festgestellt bei",
+    "correctiveWork": "Korrekturarbeit",
+    "closedAt": "Geschlossen am",
+    "actions": {
+      "created": "Feststellung eingetragen",
+      "assigned": "Korrektur zugewiesen",
+      "orderCreated": "Korrekturarbeit angelegt",
+      "corrected": "Korrektur eingetragen",
+      "verified": "Korrektur genügte",
+      "verificationFailed": "Korrektur genügte nicht",
+      "reopened": "Wieder geöffnet",
+      "changed": "Geändert"
+    },
+    "automaticWork": "Korrekturarbeit automatisch anlegen",
+    "ruleHelp": "Die Regel gilt für jede Prüfung, die ab jetzt abgegeben wird.",
+    "automatic": {
+      "Never": "Nie",
+      "CriticalOnly": "Nur bei kritischen Feststellungen",
+      "EveryFailure": "Bei jeder Feststellung"
+    }
+  },
+  "compliance": {
+    "title": "Wartungsnachweise",
+    "help": "Ein interner Nachweis darüber, was getan und genehmigt wurde. Er ist keine amtliche Bescheinigung.",
+    "approved": "Genehmigt von {{name}}, {{when}}",
+    "follows": "Folgt auf Version {{number}}",
+    "waiting": "Der Nachweis wird erstellt. Das kann einige Minuten dauern.",
+    "failed": "Der Nachweis konnte nicht erstellt werden.",
+    "download": "Version {{number}} herunterladen",
+    "retry": "Version {{number}} erneut erstellen",
+    "pages": "Seiten der Nachweise"
+  },
+  "dependents": {
+    "title": "Arbeiten anderer Teams",
+    "help": "Arbeit, die ein anderes Team erledigt, damit diese Arbeit fertig werden kann.",
+    "main": "Benötigt von",
+    "none": "Kein anderes Team wird benötigt.",
+    "required": "Muss zuerst fertig sein",
+    "optional": "Kann später fertig werden",
+    "add": "Arbeit für ein anderes Team anlegen",
+    "link": "Vorhandene Arbeit verknüpfen",
+    "diagnosis": "Diagnose",
+    "diagnosisHelp": "Was Sie gefunden haben, damit das andere Team beginnen kann.",
+    "reasonHelp": "Warum diese Arbeit ohne sie nicht weitergeht.",
+    "mustBeDone": "Diese Arbeit muss zuerst fertig sein"
   }
 }

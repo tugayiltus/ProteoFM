@@ -1,0 +1,272 @@
+{
+  "de": {
+    "title": "Compliance-Nachweis",
+    "workOrder": "Nachweis über abgeschlossene Wartungsarbeit",
+    "inspection": "Nachweis über eine abgegebene Prüfung",
+    "notice": "Interner Nachweis der Organisation. Er ist kein amtliches Zertifikat.",
+    "fields": {
+      "work": "Arbeitsauftrag",
+      "inspection": "Prüfung",
+      "number": "Fassung",
+      "replaces": "Folgt auf Nachweis",
+      "closedAt": "Abgeschlossen",
+      "closedBy": "Abgeschlossen von",
+      "handedInAt": "Abgegeben",
+      "handedInBy": "Abgegeben von"
+    },
+    "files": "Dateien der Arbeit",
+    "findings": "Feststellungen",
+    "noFindings": "Keine Feststellung.",
+    "openFindings": "Zu diesem Zeitpunkt waren {count} dieser Feststellungen nicht geschlossen.",
+    "severities": {
+      "Low": "Niedrig",
+      "Medium": "Mittel",
+      "High": "Hoch",
+      "Critical": "Kritisch"
+    },
+    "states": {
+      "Open": "Offen",
+      "InCorrection": "In Korrektur",
+      "AwaitingVerification": "Wartet auf Überprüfung",
+      "Closed": "Geschlossen",
+      "Reopened": "Wieder geöffnet"
+    },
+    "finding": {
+      "state": "Status",
+      "severity": "Schweregrad",
+      "description": "Beschreibung",
+      "responsible": "Verantwortlich",
+      "due": "Fällig",
+      "correctiveWork": "Korrekturarbeit",
+      "rootCause": "Ursache",
+      "correction": "Korrektur",
+      "prevention": "Vorbeugung",
+      "verification": "Überprüfung"
+    },
+    "signedBy": "{name}, {time}",
+    "outcomes": {
+      "Passed": "Bestanden",
+      "Failed": "Nicht bestanden",
+      "Reopened": "Wieder geöffnet"
+    },
+    "unknown": "Unbekannte Person",
+    "timeFormat": "d. MMMM yyyy HH:mm",
+    "page": "Seite {page} von {pages}"
+  },
+  "en": {
+    "title": "Compliance record",
+    "workOrder": "Record of closed maintenance work",
+    "inspection": "Record of a handed-in inspection",
+    "notice": "Internal record of the organization. It is not an official certificate.",
+    "fields": {
+      "work": "Work order",
+      "inspection": "Inspection",
+      "number": "Version",
+      "replaces": "Follows record",
+      "closedAt": "Closed",
+      "closedBy": "Closed by",
+      "handedInAt": "Handed in",
+      "handedInBy": "Handed in by"
+    },
+    "files": "Files of the work",
+    "findings": "Findings",
+    "noFindings": "No finding.",
+    "openFindings": "At this time {count} of these findings were not closed.",
+    "severities": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "Critical"
+    },
+    "states": {
+      "Open": "Open",
+      "InCorrection": "In correction",
+      "AwaitingVerification": "Waiting for verification",
+      "Closed": "Closed",
+      "Reopened": "Reopened"
+    },
+    "finding": {
+      "state": "State",
+      "severity": "Severity",
+      "description": "Description",
+      "responsible": "Responsible",
+      "due": "Due",
+      "correctiveWork": "Corrective work",
+      "rootCause": "Root cause",
+      "correction": "Correction",
+      "prevention": "Prevention",
+      "verification": "Verification"
+    },
+    "signedBy": "{name}, {time}",
+    "outcomes": {
+      "Passed": "Passed",
+      "Failed": "Failed",
+      "Reopened": "Reopened"
+    },
+    "unknown": "Unknown person",
+    "timeFormat": "d MMMM yyyy HH:mm",
+    "page": "Page {page} of {pages}"
+  },
+  "es": {
+    "title": "Registro de cumplimiento",
+    "workOrder": "Registro de un trabajo de mantenimiento cerrado",
+    "inspection": "Registro de una inspección entregada",
+    "notice": "Registro interno de la organización. No es un certificado oficial.",
+    "fields": {
+      "work": "Orden de trabajo",
+      "inspection": "Inspección",
+      "number": "Versión",
+      "replaces": "Sigue al registro",
+      "closedAt": "Cerrado",
+      "closedBy": "Cerrado por",
+      "handedInAt": "Entregada",
+      "handedInBy": "Entregada por"
+    },
+    "files": "Archivos del trabajo",
+    "findings": "Hallazgos",
+    "noFindings": "Ningún hallazgo.",
+    "openFindings": "En ese momento, {count} de estos hallazgos no estaban cerrados.",
+    "severities": {
+      "Low": "Baja",
+      "Medium": "Media",
+      "High": "Alta",
+      "Critical": "Crítica"
+    },
+    "states": {
+      "Open": "Abierto",
+      "InCorrection": "En corrección",
+      "AwaitingVerification": "Pendiente de verificación",
+      "Closed": "Cerrado",
+      "Reopened": "Reabierto"
+    },
+    "finding": {
+      "state": "Estado",
+      "severity": "Gravedad",
+      "description": "Descripción",
+      "responsible": "Responsable",
+      "due": "Vence",
+      "correctiveWork": "Trabajo correctivo",
+      "rootCause": "Causa raíz",
+      "correction": "Corrección",
+      "prevention": "Prevención",
+      "verification": "Verificación"
+    },
+    "signedBy": "{name}, {time}",
+    "outcomes": {
+      "Passed": "Aprobada",
+      "Failed": "No aprobada",
+      "Reopened": "Reabierto"
+    },
+    "unknown": "Persona desconocida",
+    "timeFormat": "d 'de' MMMM 'de' yyyy HH:mm",
+    "page": "Página {page} de {pages}"
+  },
+  "fr": {
+    "title": "Dossier de conformité",
+    "workOrder": "Dossier d’un travail de maintenance clôturé",
+    "inspection": "Dossier d’une inspection remise",
+    "notice": "Dossier interne de l’organisation. Ce n’est pas un certificat officiel.",
+    "fields": {
+      "work": "Ordre de travail",
+      "inspection": "Inspection",
+      "number": "Version",
+      "replaces": "Suit le dossier",
+      "closedAt": "Clôturé",
+      "closedBy": "Clôturé par",
+      "handedInAt": "Remise",
+      "handedInBy": "Remise par"
+    },
+    "files": "Fichiers du travail",
+    "findings": "Constats",
+    "noFindings": "Aucun constat.",
+    "openFindings": "À ce moment, {count} de ces constats n’étaient pas clôturés.",
+    "severities": {
+      "Low": "Faible",
+      "Medium": "Moyenne",
+      "High": "Élevée",
+      "Critical": "Critique"
+    },
+    "states": {
+      "Open": "Ouvert",
+      "InCorrection": "En correction",
+      "AwaitingVerification": "En attente de vérification",
+      "Closed": "Clôturé",
+      "Reopened": "Rouvert"
+    },
+    "finding": {
+      "state": "État",
+      "severity": "Gravité",
+      "description": "Description",
+      "responsible": "Responsable",
+      "due": "Échéance",
+      "correctiveWork": "Travail correctif",
+      "rootCause": "Cause",
+      "correction": "Correction",
+      "prevention": "Prévention",
+      "verification": "Vérification"
+    },
+    "signedBy": "{name}, {time}",
+    "outcomes": {
+      "Passed": "Réussie",
+      "Failed": "Échouée",
+      "Reopened": "Rouvert"
+    },
+    "unknown": "Personne inconnue",
+    "timeFormat": "d MMMM yyyy HH:mm",
+    "page": "Page {page} sur {pages}"
+  },
+  "tr": {
+    "title": "Uygunluk kaydı",
+    "workOrder": "Kapatılan bakım işinin kaydı",
+    "inspection": "Teslim edilen denetimin kaydı",
+    "notice": "Kuruluşun iç kaydıdır. Resmî bir sertifika değildir.",
+    "fields": {
+      "work": "İş emri",
+      "inspection": "Denetim",
+      "number": "Sürüm",
+      "replaces": "Önceki kayıt",
+      "closedAt": "Kapanış",
+      "closedBy": "Kapatan",
+      "handedInAt": "Teslim",
+      "handedInBy": "Teslim eden"
+    },
+    "files": "İşin dosyaları",
+    "findings": "Bulgular",
+    "noFindings": "Bulgu yok.",
+    "openFindings": "O anda bu bulgulardan {count} tanesi kapatılmamıştı.",
+    "severities": {
+      "Low": "Düşük",
+      "Medium": "Orta",
+      "High": "Yüksek",
+      "Critical": "Kritik"
+    },
+    "states": {
+      "Open": "Açık",
+      "InCorrection": "Düzeltiliyor",
+      "AwaitingVerification": "Doğrulama bekliyor",
+      "Closed": "Kapalı",
+      "Reopened": "Yeniden açıldı"
+    },
+    "finding": {
+      "state": "Durum",
+      "severity": "Önem",
+      "description": "Açıklama",
+      "responsible": "Sorumlu",
+      "due": "Son tarih",
+      "correctiveWork": "Düzeltici iş",
+      "rootCause": "Kök neden",
+      "correction": "Düzeltme",
+      "prevention": "Önleme",
+      "verification": "Doğrulama"
+    },
+    "signedBy": "{name}, {time}",
+    "outcomes": {
+      "Passed": "Geçti",
+      "Failed": "Kaldı",
+      "Reopened": "Yeniden açıldı"
+    },
+    "unknown": "Bilinmeyen kişi",
+    "timeFormat": "d MMMM yyyy HH:mm",
+    "page": "Sayfa {page} / {pages}"
+  }
+}

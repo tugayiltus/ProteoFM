@@ -8,6 +8,7 @@ import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { conflictOf, rulesAnswers } from '../test/fieldRules';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
+import { onFindings } from '../test/findings';
 import { galleryServer } from '../test/gallery';
 import { GUEST_LINKS, GUEST_PLACE, GUEST_STATUS } from '../test/guests';
 import { importAnswers } from '../test/imports';
@@ -204,7 +205,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onRouting(onMaintenance(onCatalogAdministration(api)));
+  return onFindings(onRouting(onMaintenance(onCatalogAdministration(api))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

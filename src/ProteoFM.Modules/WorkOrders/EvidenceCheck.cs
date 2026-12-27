@@ -30,6 +30,15 @@ public sealed class EvidenceCheck(ProteoDbContext context)
             throw Missing("work_order.inspection_open");
         }
 
+        if (await context.WorkOrderDependencies.AnyAsync(
+            link => link.MainWorkOrderId == work.Id && link.IsRequired && context.WorkOrders.Any(
+                other => other.Id == link.WorkOrderId && other.Status != WorkOrderStatus.Closed
+                    && other.Status != WorkOrderStatus.Cancelled && other.Status != WorkOrderStatus.Rejected),
+            cancellationToken))
+        {
+            throw Missing("work_order.dependent_open");
+        }
+
         var category = await context.RequestCategories.AsNoTracking()
             .SingleOrDefaultAsync(row => row.Id == work.CategoryId, cancellationToken);
         if (category is null)

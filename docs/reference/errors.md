@@ -29,6 +29,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `bulk.invalid_items` | 422 | Choose 1 to 50 different records. | The list of a bulk action is empty, too long, or names a record twice. |
 | `category.attribute_in_use` | 409 | Assets have a value for this field, so its type and unit cannot change. | Remove the field and add a new one instead. |
 | `category.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
+| `compliance_document.hidden_content` | 403 | This document holds forms or findings that you may not see. Somebody who plans the work can open it. | The person sees the work or the inspection, but not every form and finding in the record. The answer does not say what is hidden. |
+| `compliance_document.not_ready` | 409 | The document is not ready yet. Try again in a few minutes. | The worker has not put the file into the store. |
+| `compliance_document.nothing_to_repeat` | 409 | The document is already there or still being made. | It can be asked for again an hour after the last request, while there is no file. |
 | `department.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
 | `department.cycle` | 409 | A department cannot be below itself. | The new parent is the department or something below it. |
 | `department.inactive` | 409 | This department or the one above is inactive. Activate it first. | Nothing new can be linked to an inactive department. |
@@ -160,6 +163,12 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
 | `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
+| `finding.critical_question` | 422 | The procedure calls this question critical, so its severity stays critical. | The procedure calls the question critical, so nobody lowers the severity. |
+| `finding.no_work_type` | 409 | No work type is in use. Activate one first. | Corrective work needs a type. The type `corrective` comes first, then the oldest one in use. |
+| `finding.not_independent` | 403 | Another person has to verify this, because you had a part in the correction. | Whoever is responsible, handed over a correction or did the corrective work cannot verify it. |
+| `finding.order_open` | 409 | The corrective work is still open. Finish it first. | The corrective work has to be delivered, closed, rejected or cancelled before the correction is handed over. |
+| `finding.wrong_state` | 409 | This finding has already moved on. Load it again. | The state of the finding does not allow the action. |
+| `finding.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or person does not exist, is inactive or does not fit the facility. `errors` names the field. |
 | `inspection.already_handed_in` | 409 | This work was already inspected in this round. | An inspection was handed in since the work was begun, returned or opened again. Another one can begin after the work is returned or opened again. |
 | `inspection.already_open` | 409 | This work already has an open inspection. | Work has at most one open inspection. Another one can begin after the cancellation, or when the work is returned or opened again. |
 | `inspection.evidence_not_clean` | 409 | The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file. | `errors` names each field by its id. `FileWaiting`: the hand-in waits until the scan of the evidence and of the present signature is finished. `FileRefused`: nobody can sign while refused evidence stands there. |
@@ -199,6 +208,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `personal_data.already_requested` | 409 | You have already sent this request. Its state is in your profile. | One person has one open request of a kind in an organization, and one approved deletion. |
 | `personal_data.closed` | 409 | This request was already decided. | A decision is made once. |
 | `personal_data.own_request` | 403 | Another administrator has to decide your own request. | Nobody decides about the own data. |
+| `work_order.dependency_circle` | 409 | This work would depend on itself. Choose other work. | Work would depend on itself, directly or over other work. |
+| `work_order.dependent_open` | 422 | Work for another team is needed first and is not finished yet. | Required work for another team has to be closed, rejected or cancelled before the main work is delivered. |
+| `work_order.has_main` | 409 | This work already belongs to other work. | Work has at most one main work, so that its costs count once. |
 | `work_order.inspection_open` | 422 | The inspection of this work is still open. Hand it in first. | Work is delivered while an inspection of it is open. The inspection is handed in or cancelled first. |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
