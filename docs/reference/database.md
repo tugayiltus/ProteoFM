@@ -304,6 +304,9 @@ erDiagram
   org_work_orders ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
+  platform_tenants ||--o{ org_translation_glossaries : ""
+  platform_tenants ||--o{ org_translation_settings : ""
+  platform_tenants ||--o{ org_translations : ""
   platform_tenants ||--o{ org_user_preferences : ""
   org_visits ||--o{ org_visit_positions : ""
   org_bookings ||--o{ org_visits : ""
@@ -2676,7 +2679,7 @@ API: read, add. Worker: read.
 
 The procedures of the library, each with its one draft. An archived one stays, because there is no right to delete it.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -3198,6 +3201,69 @@ API: read, add, change, delete. Worker: read, change.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.translation_glossaries
+
+The published versions of the glossary. The app has no right to change or delete a row.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `number` (key) | integer | no |  |
+| `terms` | jsonb | no | Each term with the word that stands for it in each language. |
+| `published_by` | uuid | no |  |
+| `published_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.translation_settings
+
+How an organization translates. Without a row nothing is translated.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `is_on` | boolean | no |  |
+| `source_language` | character varying(10) | no | The language that people of the organization write in. |
+| `target_languages` | text[] | no |  |
+| `provider` | character varying(50) | no |  |
+| `address` | character varying(500) | yes | The base address of a server that the organization runs. The operator has to approve the host. |
+| `protected_key` | bytea | yes | The access key, encrypted for this organization and this address. |
+| `needs_review` | boolean | no | Whether a person approves every translation. Instructions always need it. |
+| `sends_sensitive` | boolean | no | Whether the server may see sensitive categories, incidents and hidden kinds of work. |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.translations
+
+The cache of the translations. The key is the source, its version, the language and the version of the glossary. Every reading asks for the right to the source first.
+
+API: read, add, change, delete. Worker: read, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `source_id` | uuid | no | The record that the text belongs to. The kind says in which table. It has no foreign key for that reason. |
+| `part_id` | uuid | no | The section or field of a procedure, and the source itself for everything else. |
+| `source_hash` | bytea | no | The SHA-256 of the texts. A changed text has another one. |
+| `language` | character varying(10) | no |  |
+| `glossary_number` | integer | no | The version of the glossary, or 0 before the first. |
+| `state` | character varying(50) | no |  |
+| `texts` | jsonb | yes | The translated fields by their name. Set exactly for a machine or reviewed translation. |
+| `code` | character varying(50) | yes | Why it failed. Set exactly then. |
+| `reviewed_by` | uuid | yes | The user who approved this translation of this source version. |
+| `reviewed_at` | timestamp with time zone | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.user_preferences
 
 How a person wants to see dates in one organization. Without a row the language decides. A person reads only their own row.
@@ -3281,7 +3347,7 @@ API: read, add, change, delete. Worker: read.
 
 What people wrote about a work order. A comment never changes and never reaches the portal.
 
-API: read, add. Worker: nothing.
+API: read, add. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -3390,7 +3456,7 @@ API: read, add, change, delete. Worker: nothing.
 
 What the form of new work starts with. Work that was made with a template keeps its own values.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |

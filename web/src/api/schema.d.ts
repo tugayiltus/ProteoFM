@@ -1172,6 +1172,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/settings/translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetTranslationSettings"];
+        put: operations["UpdateTranslationSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/settings/translations/glossary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetTranslationGlossary"];
+        put?: never;
+        post: operations["PublishTranslationGlossary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/translations/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReadTranslations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/translations/{translationId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RetryTranslation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/translations/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListTranslationsForReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/translations/{translationId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApproveTranslation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/user-preferences": {
         parameters: {
             query?: never;
@@ -8426,6 +8522,24 @@ export interface components {
             key: string;
             name: string;
         };
+        Glossary: {
+            /** Format: int32 */
+            number: number;
+            terms: components["schemas"]["GlossaryTerm"][];
+            /** Format: date-time */
+            publishedAt: null | string;
+        };
+        GlossaryChange: {
+            /** Format: int32 */
+            number: number;
+            terms: components["schemas"]["GlossaryTerm"][];
+        };
+        GlossaryTerm: {
+            term: string;
+            texts: {
+                [key: string]: string;
+            };
+        };
         Grant: {
             role: components["schemas"]["Role"];
             /** Format: uuid */
@@ -12317,6 +12431,77 @@ export interface components {
             step: components["schemas"]["TourStep"];
             isDone: boolean;
         };
+        TranslationApproval: {
+            /** Format: int32 */
+            version: number;
+            sourceVersion: string;
+            texts: null | {
+                [key: string]: string;
+            };
+        };
+        TranslationItem: {
+            kind: components["schemas"]["TranslationKind"];
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            partId: string;
+            state: components["schemas"]["TranslationState"];
+            language: string;
+            sourceLanguage: string;
+            sourceVersion: string;
+            original: {
+                [key: string]: string;
+            };
+            texts: null | {
+                [key: string]: string;
+            };
+            code: null | string;
+            /** Format: uuid */
+            translationId: null | string;
+            /** Format: int32 */
+            version: null | number;
+        };
+        /** @enum {unknown} */
+        TranslationKind: "Work" | "Report" | "Comment" | "Template" | "Notice" | "Instruction";
+        /** @enum {unknown} */
+        TranslationProviderKind: "LibreTranslate";
+        TranslationReading: {
+            items: components["schemas"]["TranslationSubject"][];
+            language: null | string;
+        };
+        TranslationSettingsChange: {
+            isOn: boolean;
+            sourceLanguage: string;
+            targetLanguages: string[];
+            provider: components["schemas"]["TranslationProviderKind"];
+            address: null | string;
+            key: null | string;
+            needsReview: boolean;
+            sendsSensitive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        TranslationSettingsItem: {
+            isOn: boolean;
+            sourceLanguage: string;
+            targetLanguages: string[];
+            provider: components["schemas"]["TranslationProviderKind"];
+            address: null | string;
+            hasKey: boolean;
+            needsReview: boolean;
+            sendsSensitive: boolean;
+            /** Format: int32 */
+            glossaryNumber: number;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        TranslationState: "Original" | "Waiting" | "Machine" | "Reviewed" | "Failed";
+        TranslationSubject: {
+            kind: components["schemas"]["TranslationKind"];
+            /** Format: uuid */
+            id: string;
+        };
         TrialAdministration: {
             canStart: boolean;
             /** Format: int32 */
@@ -14723,6 +14908,204 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusNames"];
+                };
+            };
+        };
+    };
+    GetTranslationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationSettingsItem"];
+                };
+            };
+        };
+    };
+    UpdateTranslationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslationSettingsChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationSettingsItem"];
+                };
+            };
+        };
+    };
+    GetTranslationGlossary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Glossary"];
+                };
+            };
+        };
+    };
+    PublishTranslationGlossary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GlossaryChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Glossary"];
+                };
+            };
+        };
+    };
+    ReadTranslations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslationReading"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationItem"][];
+                };
+            };
+        };
+    };
+    RetryTranslation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                translationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationItem"];
+                };
+            };
+        };
+    };
+    ListTranslationsForReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationItem"][];
+                };
+            };
+        };
+    };
+    ApproveTranslation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                translationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslationApproval"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationItem"];
                 };
             };
         };
