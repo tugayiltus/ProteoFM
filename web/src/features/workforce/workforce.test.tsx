@@ -94,7 +94,7 @@ test('an absence needs a start and an end', async () => {
 
 test('an absence is not added while the time of its end cannot be read', async () => {
   const server = workforce();
-  const app = await openApp('/workforce', server);
+  const app = await openApp('/workforce?tab=people', server);
   await rowOf(CAN.name);
   await chooseAction(app.user, CAN.name, 'Absences');
   const dialog = within(await screen.findByRole('dialog', { name: 'Absences' }));

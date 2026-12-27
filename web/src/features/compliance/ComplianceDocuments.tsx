@@ -52,7 +52,7 @@ function Actions({ item: { id, number, storedAt, canOpen, canRetry } }: { item: 
       <ProblemBanner error={file.error ?? retry.error} />
       {file.isSuccess && <Done text={t('reports.saved', { name: file.data })} />}
       {!storedAt && <Text>{t(canRetry ? 'compliance.failed' : 'compliance.waiting')}</Text>}
-      <HStack gap={2}>
+      <HStack gap={2} wrap="wrap">
         {storedAt && <Button label={t('compliance.download', { number })} isLoading={file.isPending} onClick={() => file.mutate()} />}
         {canRetry && <Button label={t('compliance.retry', { number })} isLoading={retry.isPending} onClick={() => retry.mutate()} />}
       </HStack>

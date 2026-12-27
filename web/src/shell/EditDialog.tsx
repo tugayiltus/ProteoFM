@@ -58,7 +58,7 @@ export function EditDialog({ title, subtitle, error, isUnsaved, isSaving, saveLa
         )}
         footer={(
           <LayoutFooter hasDivider>
-            <HStack gap={2} hAlign="end">
+            <HStack gap={2} hAlign="end" wrap="wrap">
               <Button label={t('common.cancel')} onClick={onClose} />
               {(form ?? onSave) && (
                 <Button
