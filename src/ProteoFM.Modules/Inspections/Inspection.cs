@@ -38,6 +38,9 @@ public sealed class Inspection : ITenantOwned
     /// <summary>The last control of finished work that it fills. It then stands alone, with the place of the work.</summary>
     public Guid? LastControlId { get; init; }
 
+    /// <summary>The period of an environment obligation that it records. It then stands alone, without a place.</summary>
+    public Guid? EnvironmentPeriodId { get; init; }
+
     public Guid? LocationId { get; set; }
 
     public Guid? AssetId { get; set; }

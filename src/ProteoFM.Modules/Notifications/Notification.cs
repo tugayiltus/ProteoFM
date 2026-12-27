@@ -2,7 +2,8 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Why somebody is told about a piece of work, a file, a finding, a round of cleaning, a patrol, an incident or a control.</summary>
+/// <summary>Why somebody is told about a piece of work, a file, a finding, a round of cleaning, a patrol, an incident, a control or an
+/// environment obligation.</summary>
 public enum NotificationKind
 {
     Assigned,
@@ -90,6 +91,12 @@ public enum NotificationKind
 
     /// <summary>A permit counts no more, so the work under it rests.</summary>
     WorkPermitEnded,
+
+    /// <summary>A record of an environment obligation is late or outside the limits, or a document of it has ended.</summary>
+    EnvironmentBreached,
+
+    /// <summary>A document of an environment obligation ends soon.</summary>
+    EnvironmentDocumentEnding,
 }
 
 /// <summary>
@@ -104,7 +111,8 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    /// <summary>Null exactly when the notification is about a file, a finding, a round of cleaning, a patrol, an incident, a control or a certificate.</summary>
+    /// <summary>Null exactly when the notification is about a file, a finding, a round of cleaning, a patrol, an incident, a control, a certificate or an
+    /// environment obligation.</summary>
     public required Guid? WorkOrderId { get; init; }
 
     /// <summary>The refused file. Its record can be gone.</summary>
@@ -124,6 +132,8 @@ public sealed class Notification : ITenantOwned
 
     /// <summary>The security incident.</summary>
     public Guid? IncidentId { get; init; }
+
+    public Guid? EnvironmentObligationId { get; init; }
 
     public required NotificationKind Kind { get; init; }
 

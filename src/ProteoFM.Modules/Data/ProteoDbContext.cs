@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
+using ProteoFM.Modules.EnvironmentDuties;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Files;
@@ -257,6 +258,16 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkPermitCrewMember> WorkPermitCrew => Set<WorkPermitCrewMember>();
 
+    public DbSet<EnvironmentObligation> EnvironmentObligations => Set<EnvironmentObligation>();
+
+    public DbSet<EnvironmentThreshold> EnvironmentThresholds => Set<EnvironmentThreshold>();
+
+    public DbSet<EnvironmentPeriod> EnvironmentPeriods => Set<EnvironmentPeriod>();
+
+    public DbSet<EnvironmentBreach> EnvironmentBreaches => Set<EnvironmentBreach>();
+
+    public DbSet<EnvironmentDocument> EnvironmentDocuments => Set<EnvironmentDocument>();
+
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
     public DbSet<WorkOrderDependency> WorkOrderDependencies => Set<WorkOrderDependency>();
@@ -499,6 +510,11 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<WorkPermitRequirement>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkPermit>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkPermitCrewMember>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<EnvironmentObligation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<EnvironmentThreshold>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<EnvironmentPeriod>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<EnvironmentBreach>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<EnvironmentDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
