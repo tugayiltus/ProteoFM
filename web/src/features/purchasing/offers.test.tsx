@@ -76,10 +76,14 @@ test('a quantity that cannot be read asks the server nothing', async () => {
 
 test('an offer is withdrawn after a question and leaves the list', async () => {
   let items = [PUMP_OFFER];
+  // An answer at once would come before the page is drawn as busy, which no real network does.
+  let answer = () => {};
+  const isAnswered = new Promise<void>((resolve) => { answer = resolve; });
   const route = `POST ${OFFERS}/${PUMP_OFFER.id}/withdraw`;
   const server = purchases({
     [`GET ${OFFERS}`]: () => ({ items, total: items.length }),
-    [route]: () => {
+    [route]: async () => {
+      await isAnswered;
       items = [];
       return PUMP_OFFER;
     },
@@ -88,6 +92,9 @@ test('an offer is withdrawn after a question and leaves the list', async () => {
   expect((await rowOf('Pump Care')).getByText('TRY 900.00 for 10 pcs')).toBeVisible();
   await press(app, 'Withdraw the offer of Pump Care');
   await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: /^Withdraw/ }));
+  const question = within(screen.getByRole('alertdialog'));
+  await waitFor(() => expect(question.getByRole('button', { name: /^Withdraw/ })).toHaveAttribute('aria-busy', 'true'));
+  answer();
   expect(await screen.findByText('No offers')).toBeVisible();
   expect(server.sent(route)).toEqual([{ version: PUMP_OFFER.version }]);
   await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
