@@ -630,6 +630,10 @@ has no record yet (ADR-0051).
 | A failure keeps the original, ends after three calls and can be tried again | `TranslationTests.AFailureKeepsTheOriginalAndCanBeTriedAgain` | Written |
 | The address passes the guard for outbound calls, and the key never comes back | `TranslationSettingsTests.TheAddressPassesTheGuardForOutboundCalls`, `TranslationSettingsTests.TheKeyIsEncryptedAndNeverComesBack`, `LibreTranslateProviderTests` | Written |
 | Clearing a person and removing samples also remove the translations | `PersonalDataTests.ClearingRemovesTheTranslationsOfWhatThePersonWrote`, `PersonalDataTests.ClearingRemovesTheTranslationsOfAnEarlierRound`, `TranslationSafetyTests.RemovedSamplesLeaveNoTranslation` | Written |
+| After a trial that leaves people reading only, stored translations are read and no text is sent | `TranslationTrialTests` | Written |
+| A person approves or corrects a translation beside its original, and a changed number is refused at its field | `reviewTranslations.test.tsx` | Written |
+| Requests, work, reports and comments show the translation with its label and the original, and hide it after an error or a change | `translatedText.test.tsx` | Written |
+| Open: templates and procedures in the language of the reader, translations of messages (S5) and of work permits (G7) | None yet | Planned |
 | What is deleted or changed during the call is not stored | `TranslationTests.WhatChangesDuringTheCallIsNotStored`, `TranslationTests.ADeletedTranslationIsNotSent` | Written |
 | One sensitive use keeps an instruction or a template inside | `TranslationSafetyTests.AnInstructionOfASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnInstructionThatBecomesSensitiveWhileItWaitsIsNotSent`, `TranslationSafetyTests.EachUseForAnIncidentKeepsTheInstruction`, `TranslationSafetyTests.ALastControlIsAsSensitiveAsTheWorkThatAsksForIt`, `TranslationSafetyTests.ATemplateOfSensitiveWorkIsSentOnlyWithThePermission` | Written |
 

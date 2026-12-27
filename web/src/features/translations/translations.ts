@@ -36,6 +36,10 @@ const translationRoot = (orgId: string) => ['orgs', orgId, 'translations'] as co
 export const settingsKey = (orgId: string) => [...translationRoot(orgId), 'settings'] as const;
 export const glossaryKey = (orgId: string) => [...translationRoot(orgId), 'glossary'] as const;
 export const reviewKey = (orgId: string) => [...translationRoot(orgId), 'review'] as const;
+/** The texts belong to the key, so a page with a changed original asks again. */
+export const readingKey = (orgId: string, language: string, kind: TranslationItem['kind'], sources: readonly object[]) => (
+  [...translationRoot(orgId), 'read', language, kind, sources] as const
+);
 
 export function useTranslationSettings() {
   const orgId = useOrgId();

@@ -13,12 +13,14 @@ const API = '/api/v1';
 export const problem = (status: number, code: string, more: object = {}, headers: Record<string, string> = {}) =>
   Response.json({ status, code, ...more }, { status, headers });
 
-/** What a server answers when nobody wrote a field rule, no place has a center and no work needs a last control. */
+/** What a server answers when nobody wrote a field rule, no place has a center and no work needs a last control, and when
+ * translation has nothing to say. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/last-controls$/, []],
   [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
+  [/^POST \/orgs\/[^/]+\/translations\/read$/, []],
 ];
 
 /** Answers like the server, for unit tests and for browser tests. A call without a handler is an error. */

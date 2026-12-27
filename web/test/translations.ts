@@ -10,6 +10,7 @@ const ORG = `/orgs/${NORTH.id}`;
 export const SETTINGS = `${ORG}/settings/translations`;
 export const GLOSSARY = `${SETTINGS}/glossary`;
 export const REVIEW = `${ORG}/translations/review`;
+export const READ = `POST ${ORG}/translations/read`;
 
 /** What an organization has before anybody turns the translation on. */
 export const TRANSLATION_OFF: Settings = {

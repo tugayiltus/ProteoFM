@@ -27,6 +27,7 @@ import { WorkInspection } from '../inspections/WorkInspection';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { ApprovalSteps } from '../requests/ApprovalSteps';
 import { Photos } from '../requests/Photos';
+import { TranslatedText } from '../translations/TranslatedText';
 import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
 import { CancelDialog } from './CancelDialog';
@@ -136,7 +137,10 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
         </MetadataList>
       </SettingsGroup>
       <SettingsGroup title={t('workOrders.what')}>
-        <Text>{workOrder.description}</Text>
+        <TranslatedText
+          kind="Work" shown="description"
+          source={{ id: workOrder.id, texts: { title: workOrder.title, description: workOrder.description } }}
+        />
         <MetadataList>
           <MetadataListItem label={t('requests.place')}>{placeName(workOrder.place)}</MetadataListItem>
           {asset && (

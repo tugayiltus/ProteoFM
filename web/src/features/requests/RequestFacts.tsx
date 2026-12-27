@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { assetEntry, placeName } from '../assets/assets';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
+import { TranslatedText } from '../translations/TranslatedText';
 import { useStatusName } from '../workOrders/useStatusName';
 import { useWorkOrder } from '../workOrders/workOrders';
 import { ApprovalSteps } from './ApprovalSteps';
@@ -32,7 +33,9 @@ export function RequestFacts({ item }: { item: ApprovalItem }) {
   const statusName = useStatusName();
   return (
     <>
-      <Text>{item.description}</Text>
+      <TranslatedText
+        kind="Work" shown="description" source={{ id: item.id, texts: { title: item.title, description: item.description } }}
+      />
       <MetadataList>
         <MetadataListItem label={t('requests.place')}>{placeName(item.place)}</MetadataListItem>
         {item.asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, item.asset).label}</MetadataListItem>}
