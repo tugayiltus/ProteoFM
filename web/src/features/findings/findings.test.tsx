@@ -303,3 +303,11 @@ test('the rule for automatic work is changed', async () => {
   await user.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(api.sent(`PUT ${RULE}`)).toEqual([{ version: 2, automaticWork: 'CriticalOnly' }]));
 });
+
+test('the work of a finding shows the own name of its state', async () => {
+  const finding = { ...LEAKING, item: { ...LEAKING.item, correctiveWork: workOf(JOB) }, canCreateOrder: false };
+  await openApp(`/findings/${LEAKING.id}`, serverOf(finding, {
+    'GET /me': account({ ...READER, statusNames: [{ status: JOB.status, names: { en: 'On the way' } }] }),
+  }));
+  expect(await screen.findByText('On the way')).toBeInTheDocument();
+});
