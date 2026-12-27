@@ -226,8 +226,10 @@ export function server(locale = 'en') {
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
 export async function open(page: Page, path: string, api: FakeApi) {
   let waiting = 0;
+  let asked = 0;
   await page.route('**/api/v1/**', async (route) => {
     waiting++;
+    asked++;
     const request = route.request();
     const body = request.postData();
     const answer = await api.handle(request.url(), {
@@ -240,13 +242,19 @@ export async function open(page: Page, path: string, api: FakeApi) {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('status', { name: /./ })).toHaveCount(0);
 
-  // One answer can lead to the next request, and the last one still has to be drawn.
+  // One answer can lead to the next request, and the last one still has to be drawn. A list that is read in many parts has
+  // moments without a request between them, so no new one may come while the page is drawn.
   await expect(async () => {
+    const before = asked;
     expect(waiting).toBe(0);
     await page.evaluate(() => new Promise((drawn) => { requestAnimationFrame(() => requestAnimationFrame(drawn)); }));
     expect(waiting).toBe(0);
+    expect(asked).toBe(before);
   }).toPass({ intervals: [50] });
 }
+
+/** The upper one of two open dialogs, which stands inside the lower one. */
+const DIALOG_ON_A_DIALOG = 'dialog:modal dialog:modal:not(:has(dialog:modal))';
 
 export async function expectAccessible(page: Page) {
   // A dialog that still fades in has paler colors than the finished one, and so has a button that was closed until an
@@ -263,7 +271,13 @@ export async function expectAccessible(page: Page) {
       await twoFrames();
     }
   });
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+  // Nobody can reach a dialog below another one. In WebKit axe takes the lower one for the active one, and then it compares
+  // its buttons with the colors of the dialog that covers them. So with two of them it reads the upper one only.
+  const builder = new AxeBuilder({ page });
+  if (await page.locator(DIALOG_ON_A_DIALOG).count() > 0) {
+    builder.include(DIALOG_ON_A_DIALOG);
+  }
+  const { violations } = await builder.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
   expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ html, failureSummary }) => ({ html, failureSummary })) }))).toEqual([]);
 }
 
