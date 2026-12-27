@@ -4890,7 +4890,31 @@
       "PlanArrival": "Örneğin kim gelecek veya hangi kapıdan.",
       "ReportProgress": "Ne yapıldı, ne kaldı.",
       "Submit": "Hizmetin kısa özeti. Bundan sonra kuruluş yanıtlayana kadar bir şey eklenemez."
-    }
+    },
+    "orders": "Siparişleriniz",
+    "noOrders": "Sipariş yok",
+    "noOrdersHelp": "Kuruluş size sipariş gönderdiğinde burada görünür.",
+    "sentOn": "Size gönderildi: {{when}}",
+    "orderStates": {
+      "Draft": "Değiştiriliyor",
+      "Submitted": "Değiştiriliyor",
+      "Approved": "Değiştiriliyor",
+      "Rejected": "Değiştiriliyor",
+      "Sent": "Cevabınızı bekliyor",
+      "Accepted": "Kabul edildi",
+      "Declined": "Reddedildi",
+      "PartlyReceived": "Kısmen teslim edildi",
+      "Received": "Teslim edildi",
+      "Closed": "Kapatıldı, başka teslimat beklenmiyor"
+    },
+    "yourCode": "Sizin kodunuz {{code}}, onların kodu {{sku}}",
+    "answerOrder": "Bu siparişi cevapla",
+    "answerHelp": "Kuruluş cevabınızı hemen okur.",
+    "orderNote": "Kuruluşun notu",
+    "yourAnswers": "Cevaplarınız",
+    "noAnswers": "Henüz cevap vermediniz.",
+    "orderGone": "Bu sipariş size açık değil",
+    "orderGoneHelp": "Kuruluş siparişi değiştiriyor olabilir veya erişiminiz sona ermiştir. Değişen sipariş listenize geri gelir."
   },
   "purchases": {
     "ask": "Parça iste",

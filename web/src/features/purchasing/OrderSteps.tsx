@@ -10,8 +10,8 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { AnswerDialog } from './AnswerDialog';
-import { ReceiveDialog } from './ReceiveDialog';
 import { ReasonDialog } from './ReasonDialog';
+import { ReceiveDialog } from './ReceiveDialog';
 import { answersFor } from './answers';
 import { editOrderAddress, usePurchaseChanges, useRefreshPurchases, type OrderDetails } from './purchasing';
 

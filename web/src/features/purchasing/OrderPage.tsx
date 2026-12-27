@@ -42,7 +42,7 @@ function OrderContent({ details }: { details: OrderDetails }) {
       </MetadataList>
       {receipts.length > 0 && <SettingsGroup title={t('purchases.receipts')} help={t('purchases.receiptsHelp')}><ReceiptList details={details} /></SettingsGroup>}
       <OrderVersions details={details} />
-      {sentAt && <SettingsGroup title={t('purchases.vendorAnswers')}><AnswerList updates={updates} /></SettingsGroup>}
+      {sentAt && <SettingsGroup title={t('purchases.vendorAnswers')}><AnswerList updates={updates} none={t('purchases.noAnswers')} /></SettingsGroup>}
     </VStack>
   );
 }

@@ -4890,7 +4890,31 @@
       "PlanArrival": "Zum Beispiel wer kommt oder an welchem Tor.",
       "ReportProgress": "Was erledigt ist und was noch offen ist.",
       "Submit": "Eine kurze Zusammenfassung der Leistung. Danach lässt sich nichts hinzufügen, bis die Organisation antwortet."
-    }
+    },
+    "orders": "Ihre Bestellungen",
+    "noOrders": "Keine Bestellungen",
+    "noOrdersHelp": "Eine Bestellung erscheint hier, sobald die Organisation sie Ihnen gesendet hat.",
+    "sentOn": "An Sie gesendet am {{when}}",
+    "orderStates": {
+      "Draft": "Wird geändert",
+      "Submitted": "Wird geändert",
+      "Approved": "Wird geändert",
+      "Rejected": "Wird geändert",
+      "Sent": "Wartet auf Ihre Antwort",
+      "Accepted": "Angenommen",
+      "Declined": "Abgelehnt",
+      "PartlyReceived": "Teilweise geliefert",
+      "Received": "Geliefert",
+      "Closed": "Geschlossen, es wird nichts mehr erwartet"
+    },
+    "yourCode": "Ihre Nummer {{code}}, deren Nummer {{sku}}",
+    "answerOrder": "Diese Bestellung beantworten",
+    "answerHelp": "Die Organisation liest Ihre Antwort sofort.",
+    "orderNote": "Notiz der Organisation",
+    "yourAnswers": "Ihre Antworten",
+    "noAnswers": "Sie haben noch nicht geantwortet.",
+    "orderGone": "Diese Bestellung ist für Sie nicht offen",
+    "orderGoneHelp": "Vielleicht ändert die Organisation sie gerade, oder Ihr Zugang ist beendet. Eine geänderte Bestellung erscheint wieder in Ihrer Liste."
   },
   "purchases": {
     "ask": "Teil anfordern",

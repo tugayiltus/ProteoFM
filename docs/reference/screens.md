@@ -479,6 +479,17 @@ connection shows.
 - **API:** `GET /vendors/{id}`, `/overview`, `/contracts`, `/documents`, `/accesses`, `/jobs` below it.
 - **Tests:** `vendors.test.tsx`, `screens.spec.ts`, `VendorRecordTests`, `VendorNoticeTests`.
 
+## `/vendor/orders` Orders for a vendor, `/vendor/orders/:id` One of them
+
+- **Who:** a person from outside whose access opens the purchase orders of the vendor (ADR-0067). Without it the list is empty.
+- **Shown:** only the version that was sent, with addresses, note, lines and totals. No request, work, approval, queue, other
+  offer or person from inside. While the organization changes an order, it is not shown at all.
+- **Answers:** accept, decline with a reason, or report a shipment with the expected day. After a partial delivery the next
+  shipment can be reported. An answer that the organization wrote down itself does not stand here.
+- **Updates:** an open page asks again each minute.
+- **API:** `GET /vendor-portal/orders`, `GET /vendor-portal/orders/{id}`, `POST /vendor-portal/orders/{id}/updates`.
+- **Tests:** `portalOrders.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchasePortalTests`.
+
 ## `/vendor/jobs` Jobs of a vendor, `/vendor/jobs/:id` One of them
 
 - **Who:** a person from outside, whose membership belongs to a vendor (ADR-0063). Every other address leads here, except the

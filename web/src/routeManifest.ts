@@ -60,6 +60,8 @@ export const routePaths = [
   '/vendors/:id/edit',
   '/vendor/jobs',
   '/vendor/jobs/:id',
+  '/vendor/orders',
+  '/vendor/orders/:id',
   '/scan',
   '/q/:code',
   '/portal/requests',

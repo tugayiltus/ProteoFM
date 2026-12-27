@@ -4890,7 +4890,31 @@
       "PlanArrival": "For example who comes, or at which gate.",
       "ReportProgress": "What is done, and what is still open.",
       "Submit": "A short summary of the service. After this nothing can be added until the organization answers."
-    }
+    },
+    "orders": "Your orders",
+    "noOrders": "No orders",
+    "noOrdersHelp": "An order appears here when the organization has sent it to you.",
+    "sentOn": "Sent to you on {{when}}",
+    "orderStates": {
+      "Draft": "Being changed",
+      "Submitted": "Being changed",
+      "Approved": "Being changed",
+      "Rejected": "Being changed",
+      "Sent": "Waits for your answer",
+      "Accepted": "Accepted",
+      "Declined": "Declined",
+      "PartlyReceived": "Partly delivered",
+      "Received": "Delivered",
+      "Closed": "Closed, nothing more is expected"
+    },
+    "yourCode": "Your code {{code}}, theirs {{sku}}",
+    "answerOrder": "Answer this order",
+    "answerHelp": "The organization reads your answer at once.",
+    "orderNote": "Note of the organization",
+    "yourAnswers": "Your answers",
+    "noAnswers": "You have not answered yet.",
+    "orderGone": "This order is not open to you",
+    "orderGoneHelp": "The organization may be changing it, or your access has ended. A changed order comes back to your list."
   },
   "purchases": {
     "ask": "Ask for a part",

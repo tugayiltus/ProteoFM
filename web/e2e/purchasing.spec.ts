@@ -5,6 +5,7 @@ import { administrator } from '../test/people';
 import {
   APPROVING, ASKING, BUYING, COMPARISONS, DRAFT, DRAFT_DETAILS, onPurchases, ORDER, PARTLY_DETAILS, PURCHASE_NEEDS, REQUESTS, SHORTAGE, WORK_REQUEST,
 } from '../test/purchasing';
+import { onPortal, PORTAL_ORDERS, PUMP_CARE, SENT_ORDER } from '../test/vendors';
 import { PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -110,5 +111,32 @@ test('a store keeper receives the rest of an order on a phone', async ({ page })
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Receive goods' })).toHaveCount(0);
   expect(api.sent(route)).toMatchObject([{ orderVersion: 2, lines: [{ binId: SHELF.id, quantity: 6 }] }]);
+  await expectUsable(page);
+});
+
+test('a vendor accepts an order on a phone with the keyboard only', async ({ page }) => {
+  const route = `POST ${PORTAL_ORDERS}/${SENT_ORDER.id}/updates`;
+  let order = SENT_ORDER;
+  const api = onPortal(server(), PUMP_CARE, []).on({
+    [`GET ${PORTAL_ORDERS}/${SENT_ORDER.id}`]: () => order,
+    [route]: () => {
+      order = {
+        ...SENT_ORDER, state: 'Accepted', version: SENT_ORDER.version + 1,
+        updates: [{ kind: 'Accepted', text: 'By lorry.', expectedOn: null, recordedAt: '2026-12-27T08:00:00Z' }],
+      };
+      return order;
+    },
+  });
+  await open(page, '/vendor/orders', api);
+  await expectUsable(page);
+  await press(page, page.getByRole('link', { name: SENT_ORDER.number }));
+  await press(page, page.getByRole('button', { name: 'Answer this order' }));
+  const dialog = page.getByRole('dialog');
+  await expectUsable(page);
+  await dialog.getByRole('textbox', { name: /^Message/ }).fill('By lorry.');
+  await press(page, dialog.getByRole('button', { name: 'Save' }));
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('By lorry.')).toBeVisible();
+  expect(api.sent(route)).toEqual([{ version: SENT_ORDER.version, kind: 'Accepted', text: 'By lorry.', expectedOn: null }]);
   await expectUsable(page);
 });

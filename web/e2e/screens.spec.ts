@@ -26,7 +26,7 @@ import { LEAK, REFUSED } from '../test/requests';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import { FILTER_CHANGE } from '../test/templates';
 import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
-import { COMPLETED, JOBS_OF_WORK, onPortal, OTHER_OFFER, PUMP_CARE, RETURNED, SUBMITTED } from '../test/vendors';
+import { COMPLETED, JOBS_OF_WORK, onPortal, OTHER_OFFER, PUMP_CARE, RETURNED, SENT_ORDER, SUBMITTED } from '../test/vendors';
 import { CLEANING, INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
@@ -133,8 +133,11 @@ async function expectGoodScreen(page: Page) {
   await expectNoSidewaysScroll(page);
 }
 
-/** The pages of a person of a vendor: the own jobs, one with everything on it, one that is closed, and the own account. */
-const FROM_OUTSIDE = ['/vendor/jobs', `/vendor/jobs/${RETURNED.id}`, `/vendor/jobs/${OTHER_OFFER.id}`, '/profile', '/profile/security', '/profile/data'];
+/** The pages of a person of a vendor: the own jobs and orders, one with everything on it, one that is closed, and the own account. */
+const FROM_OUTSIDE = [
+  '/vendor/jobs', `/vendor/jobs/${RETURNED.id}`, `/vendor/jobs/${OTHER_OFFER.id}`, '/vendor/orders', `/vendor/orders/${SENT_ORDER.id}`,
+  '/profile', '/profile/security', '/profile/data',
+];
 
 const visitor = () => server().on({ 'GET /me': problem(401, 'auth.required') });
 

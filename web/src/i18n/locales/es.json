@@ -4953,7 +4953,31 @@
       "PlanArrival": "Por ejemplo, quién viene o por qué entrada.",
       "ReportProgress": "Qué está hecho y qué queda por hacer.",
       "Submit": "Un resumen breve del servicio. Después no se puede añadir nada hasta que la organización responda."
-    }
+    },
+    "orders": "Sus pedidos",
+    "noOrders": "No hay pedidos",
+    "noOrdersHelp": "Un pedido aparece aquí cuando la organización se lo ha enviado.",
+    "sentOn": "Enviado a usted el {{when}}",
+    "orderStates": {
+      "Draft": "En modificación",
+      "Submitted": "En modificación",
+      "Approved": "En modificación",
+      "Rejected": "En modificación",
+      "Sent": "Espera su respuesta",
+      "Accepted": "Aceptado",
+      "Declined": "Rechazado",
+      "PartlyReceived": "Entregado en parte",
+      "Received": "Entregado",
+      "Closed": "Cerrado, no se espera nada más"
+    },
+    "yourCode": "Su código {{code}}, el de ellos {{sku}}",
+    "answerOrder": "Responder a este pedido",
+    "answerHelp": "La organización lee su respuesta de inmediato.",
+    "orderNote": "Nota de la organización",
+    "yourAnswers": "Sus respuestas",
+    "noAnswers": "Aún no ha respondido.",
+    "orderGone": "Este pedido no está abierto para usted",
+    "orderGoneHelp": "Puede que la organización lo esté modificando o que su acceso haya terminado. Un pedido modificado vuelve a su lista."
   },
   "purchases": {
     "ask": "Pedir una pieza",
