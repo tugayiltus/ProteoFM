@@ -58,7 +58,7 @@ test('on a screen of 320 px a person is limited to kinds of work with the keyboa
   await change.focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('checkbox', { name: 'Cleaning' }).focus();
+  await dialog.getByRole('checkbox', { name: 'Cleaning', exact: true }).focus();
   await page.keyboard.press('Space');
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
