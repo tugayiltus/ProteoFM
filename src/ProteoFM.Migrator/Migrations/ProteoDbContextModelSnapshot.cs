@@ -2439,6 +2439,34 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("users", "identity");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Identity.UserPreference", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("DateFormat")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("date_format");
+
+                    b.Property<string>("WeekStart")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("week_start");
+
+                    b.HasKey("TenantId", "UserId")
+                        .HasName("pk_user_preferences");
+
+                    b.ToTable("user_preferences", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Identity.UserSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6037,6 +6065,51 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.SavedFilter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Filter")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("filter");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_saved_filters");
+
+                    b.HasIndex("TenantId", "UserId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_saved_filters_tenant_id_user_id_name");
+
+                    b.ToTable("saved_filters", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.TemplateFollowUp", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -6674,6 +6747,33 @@ namespace ProteoFM.Migrator.Migrations
                         {
                             t.HasCheckConstraint("ck_work_types_name", "(key IS NULL) <> (name IS NULL)");
                         });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkTypeGrant", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("membership_id");
+
+                    b.Property<Guid>("WorkTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_type_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("TenantId", "MembershipId", "WorkTypeId")
+                        .HasName("pk_work_type_grants");
+
+                    b.HasIndex("TenantId", "WorkTypeId")
+                        .HasDatabaseName("ix_work_type_grants_tenant_id_work_type_id");
+
+                    b.ToTable("work_type_grants", "org");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
@@ -7390,6 +7490,16 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_role_assignments_memberships_tenant_id_membership_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Identity.UserPreference", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_preferences_tenants_tenant_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Identity.UserSession", b =>
@@ -8529,6 +8639,16 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_request_routing_rule_versions_tenants_tenant_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.SavedFilter", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_saved_filters_tenants_tenant_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.TemplateFollowUp", b =>
                 {
                     b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrderTemplate", null)
@@ -8763,6 +8883,25 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_work_types_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkTypeGrant", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_type_grants_memberships_tenant_id_membership_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkType", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkTypeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_type_grants_work_types_tenant_id_work_type_id");
                 });
 #pragma warning restore 612, 618
         }
