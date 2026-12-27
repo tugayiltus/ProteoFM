@@ -52,10 +52,13 @@ test('on a screen of 320 px a person is limited to kinds of work with the keyboa
   const save = `PUT /orgs/${NORTH.id}/work-type-grants/${limited.id}`;
   const api = server().on({ [save]: () => limited });
   await open(page, '/admin/permissions', api);
-  await page.getByRole('button', { name: `Change limit for ${limited.displayName}` }).focus();
+  // The button waits until the kinds of work are read.
+  const change = page.getByRole('button', { name: `Change limit for ${limited.displayName}` });
+  await expect(change).toBeEnabled();
+  await change.focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('checkbox', { name: 'Cleaning' }).focus();
+  await dialog.getByRole('checkbox', { name: 'Cleaning', exact: true }).focus();
   await page.keyboard.press('Space');
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);

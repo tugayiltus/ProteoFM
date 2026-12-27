@@ -7,8 +7,11 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Messaging;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Workforce;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Files;
@@ -26,7 +29,7 @@ public sealed record FileContent(Stream Content, string ContentType, string Name
 
 /// <summary>
 /// Keeps the photos and documents of assets and locations, the photos of requests, the evidence of work and of inspections, the
-/// files that explain a procedure, the papers of certificates and the logo of the organization.
+/// files that explain a procedure, the papers of certificates, the photos of parts, the files of messages and the logo of the organization.
 /// </summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
@@ -71,6 +74,39 @@ public sealed class FileService(
                 await assets.FindAsync(scope, assetId, inner);
                 context.Add(file);
                 events.Audit("asset.file_added", AssetReader.Subject, assetId, active.UserId, new { fileId = file.Id });
+                idempotency.Complete(key, collection);
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
+
+    public Task<Page<FileItem>> ListForPartAsync(
+        ActiveSession active, Guid partId, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteAsync(active, Permission.ViewStock, async (AccessScope _, CancellationToken token) =>
+        {
+            await RequirePartAsync(partId, token);
+            return await PageAsync(context.Files.Where(row => row.PartId == partId), page, token);
+        }, cancellationToken);
+    }
+
+    /// <summary>A photo of a part. The catalogue belongs to the organization, so whoever keeps it adds the photos.</summary>
+    public async Task<FileItem> AddToPartAsync(
+        ActiveSession active, Guid partId, Upload upload, WriteKey? key, string collection,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+        await access.ExecuteAsync(
+            active, Permission.ManageParts, token => RequirePartAsync(partId, token), cancellationToken);
+        return await StoreAsync(active.TenantId, active.UserId, FileOwner.OfPart(partId), upload, (file, token) => access.ExecuteAsync(
+            active, Permission.ManageParts, async inner =>
+            {
+                await idempotency.EnterAsync(key, inner);
+                await RequirePartAsync(partId, inner);
+                context.Add(file);
+                events.Audit("part.file_added", Part.Subject, partId, active.UserId, new { fileId = file.Id });
                 idempotency.Complete(key, collection);
                 await context.SaveChangesAsync(inner);
                 return await DescribeAsync(file, inner);
@@ -184,6 +220,38 @@ public sealed class FileService(
         Guid tenantId, Guid guestId, Upload upload, Func<StoredFile, CancellationToken, Task<T>> save,
         CancellationToken cancellationToken) =>
         StoreAsync(tenantId, guestId, new FileOwner(FilePurpose.Answer), upload, save, cancellationToken);
+
+    /// <summary>
+    /// Keeps a photo, a sound or a PDF for a message that is not written yet. It follows the rules of a photo for a request:
+    /// it goes after a day, and the oldest one gives way to a new one.
+    /// </summary>
+    public async Task<FileItem> AddForMessageAsync(
+        ActiveSession active, Upload upload, WriteKey? key, string collection, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+        await access.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            await context.RequireMessagingAsync(active.UserId, token);
+            CheckType(upload, FilePurpose.MessageDraft);
+            await idempotency.EnterAsync(key, token);
+            return true;
+        }, cancellationToken);
+        return await StoreAsync(active.TenantId, active.UserId, new FileOwner(FilePurpose.MessageDraft), upload, (file, token) =>
+            access.ExecuteForMemberAsync(active, async (_, inner) =>
+            {
+                await idempotency.EnterAsync(key, inner);
+                await context.RequireMessagingAsync(active.UserId, inner);
+                await MakeRoomAsync(
+                    context.UnsentMessageFilesOf(active.UserId), $"message-files:{active.TenantId}:{active.UserId}",
+                    MessageService.MostFiles, inner);
+                context.Add(file);
+                events.Audit("message.file_added", "file", file.Id, active.UserId);
+                idempotency.Complete(key, $"{collection}/{file.Id}/content");
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
 
     /// <summary>The files that were added to the work itself. The photos of the request are not among them.</summary>
     public Task<Page<FileItem>> ListForWorkAsync(
@@ -384,15 +452,21 @@ public sealed class FileService(
             {
                 { Purpose: FilePurpose.Request or FilePurpose.Work } =>
                     await CheckWorkAsync(found, grants, active.UserId, token),
-                { Purpose: FilePurpose.Answer } => found.CreatedBy == active.UserId ? found : throw NotFound(),
+                { Purpose: FilePurpose.Answer or FilePurpose.MessageDraft } =>
+                    found.CreatedBy == active.UserId ? found : throw NotFound(),
+                { Purpose: FilePurpose.Message } => await CheckMessageAsync(found, active.UserId, token),
                 { Purpose: FilePurpose.Location } => await CheckLocationAsync(
                     found, AccessRules.ScopeOf(grants, Permission.ViewLocations) ?? throw Forbidden(), token),
                 { Purpose: FilePurpose.Procedure } => await CheckProcedureAsync(found, grants, active.UserId, token),
                 { Purpose: FilePurpose.Inspection } => await CheckInspectionAsync(found, grants, active.UserId, token),
+                { Purpose: FilePurpose.Qualification } => await CheckQualificationAsync(
+                    found, grants, active.UserId, token),
                 { Purpose: FilePurpose.Certificate } => await certificates.HasFileAsync(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token)
                     ? found
                     : throw NotFound(),
+                { Purpose: FilePurpose.Part } =>
+                    AccessRules.ScopeOf(grants, Permission.ViewStock) is not null ? found : throw NotFound(),
                 _ => await FindOfAssetAsync(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token),
             };
@@ -429,6 +503,20 @@ public sealed class FileService(
                     AccessRules.ScopeOf(grants, Permission.ManageAssets) ?? throw Forbidden(), assetId, token);
                 events.Audit("asset.file_deleted", AssetReader.Subject, assetId, active.UserId, new { fileId = id });
             }
+            else if (file.PartId is { } partId)
+            {
+                if (AccessRules.ScopeOf(grants, Permission.ViewStock) is null)
+                {
+                    throw NotFound();
+                }
+
+                if (!AccessRules.IsAllowed(grants, Permission.ManageParts, facilityId: null))
+                {
+                    throw Forbidden();
+                }
+
+                events.Audit("part.file_deleted", Part.Subject, partId, active.UserId, new { fileId = id });
+            }
             else if (file.Purpose == FilePurpose.Location)
             {
                 await CheckLocationAsync(
@@ -439,22 +527,24 @@ public sealed class FileService(
                     "location.file_deleted", LocationReader.Subject, PlaceOf(file), active.UserId, new { fileId = id });
             }
             else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection
-                or FilePurpose.Certificate)
+                or FilePurpose.Certificate or FilePurpose.Qualification or FilePurpose.Message)
             {
                 // It belongs to what the planner decides about or to a history that stays, or goes only through the
-                // procedure that has it.
+                // procedure or the qualification that has it.
                 throw NotFound();
             }
-            else if (file.Purpose == FilePurpose.Answer)
+            else if (file.Purpose is FilePurpose.Answer or FilePurpose.MessageDraft)
             {
-                // The person may send the request at this moment. Then the photo belongs to the request.
+                // The person may send the request or the message at this moment. Then the file belongs to it.
                 if (file.CreatedBy != active.UserId
                     || await context.RemoveUnusedAnswersAsync(events, [id], token) == 0)
                 {
                     throw NotFound();
                 }
 
-                events.Audit("request.answer_file_deleted", "file", id, active.UserId);
+                events.Audit(
+                    file.Purpose == FilePurpose.Answer ? "request.answer_file_deleted" : "message.file_deleted", "file", id,
+                    active.UserId);
                 await context.SaveChangesAsync(token);
                 return true;
             }
@@ -498,14 +588,18 @@ public sealed class FileService(
     /// pass the limit. Every upload takes it after its key. The oldest photo gives way: nobody sees the photos of a form
     /// that was left, so nobody could delete them.
     /// </summary>
-    internal async Task MakeRoomForAnswerAsync(
-        Guid tenantId, Guid personId, int most, CancellationToken cancellationToken)
+    internal Task MakeRoomForAnswerAsync(
+        Guid tenantId, Guid personId, int most, CancellationToken cancellationToken) =>
+        MakeRoomAsync(
+            context.UnusedAnswerFilesOf(personId), $"answer-files:{tenantId}:{personId}", most, cancellationToken);
+
+    private async Task MakeRoomAsync(
+        IQueryable<StoredFile> rows, string lockName, int most, CancellationToken cancellationToken)
     {
         await context.Database.ExecuteSqlAsync(
-            $"SELECT pg_advisory_xact_lock(hashtextextended({$"answer-files:{tenantId}:{personId}"}, 0))",
-            cancellationToken);
+            $"SELECT pg_advisory_xact_lock(hashtextextended({lockName}, 0))", cancellationToken);
         var oldest = clock.GetUtcNow() - UnusedAnswerFiles.Lifetime;
-        var waiting = await context.UnusedAnswerFilesOf(personId)
+        var waiting = await rows
             .OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
             .Select(row => new { row.Id, row.CreatedAt }).ToListAsync(cancellationToken);
         await context.RemoveUnusedAnswersAsync(
@@ -537,6 +631,9 @@ public sealed class FileService(
         }
     }
 
+    private async Task<bool> RequirePartAsync(Guid id, CancellationToken cancellationToken) =>
+        await context.Parts.AnyAsync(row => row.Id == id, cancellationToken) ? true : throw NotFound();
+
     // Not tracked: the check runs again after the upload, and has to see the state of that moment.
     private async Task<Procedure> FindProcedureAsync(Guid id, CancellationToken cancellationToken) =>
         await context.Procedures.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
@@ -556,11 +653,12 @@ public sealed class FileService(
     {
         var claimed = upload.ContentType ?? string.Empty;
         var fits = FileKinds.MayBeSound(claimed)
-            ? purpose is FilePurpose.Work or FilePurpose.Inspection
+            ? purpose is FilePurpose.Work or FilePurpose.Inspection or FilePurpose.MessageDraft
             : FileKinds.IsImage(claimed)
                 || (claimed == FileKinds.Pdf
                     && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Location or FilePurpose.Procedure
-                        or FilePurpose.Inspection or FilePurpose.Certificate)
+                        or FilePurpose.Inspection or FilePurpose.Certificate or FilePurpose.Qualification
+                        or FilePurpose.MessageDraft)
                 || (claimed == FileKinds.Video && purpose == FilePurpose.Procedure);
         return fits ? claimed : throw WrongType();
     }
@@ -631,6 +729,7 @@ public sealed class FileService(
             Purpose = owner.Purpose,
             AssetId = owner.AssetId,
             WorkOrderId = owner.WorkOrderId,
+            PartId = owner.PartId,
             LocationId = owner.LocationId,
             OwnerFacilityId = owner.FacilityId,
             Name = FileKinds.AddEnding(name, contentType),
@@ -690,6 +789,24 @@ public sealed class FileService(
         return isThumbnail
             ? new FileContent(content, ImageProtocol.PreviewType, $"{file.Id}.webp")
             : new FileContent(content, file.ContentType, file.Name);
+    }
+
+    /// <summary>The person sees the own document, and so does everybody who plans the work of the person.</summary>
+    private async Task<StoredFile> CheckQualificationAsync(
+        StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+    {
+        var people = context.Memberships.Where(member => member.UserId == userId);
+        if (AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is { } scope)
+        {
+            var planned = WorkforceService.TechniciansIn(context, scope);
+            people = context.Memberships.Where(
+                member => member.UserId == userId || planned.Any(one => one.Id == member.Id));
+        }
+
+        return await context.Qualifications.AnyAsync(
+            row => row.FileId == file.Id && people.Any(member => member.Id == row.MembershipId), cancellationToken)
+            ? file
+            : throw NotFound();
     }
 
     private async Task<StoredFile> FindOfAssetAsync(AccessScope scope, Guid id, CancellationToken cancellationToken)
@@ -791,6 +908,14 @@ public sealed class FileService(
             ? file
             : throw NotFound();
 
+    /// <summary>Asked for each time a file is opened, so the end of a membership or a department closes it at once.</summary>
+    private async Task<StoredFile> CheckMessageAsync(StoredFile file, Guid userId, CancellationToken cancellationToken) =>
+        await context.ConversationsOf(userId).AnyAsync(
+            row => context.ConversationMessages.Any(
+                message => message.Id == file.MessageId && message.ConversationId == row.Id), cancellationToken)
+            ? file
+            : throw NotFound();
+
     private void Remove(StoredFile file)
     {
         context.Remove(file);
@@ -816,7 +941,7 @@ public sealed class FileService(
     /// <summary>What a new file belongs to. The logo belongs to the organization and has no more than its purpose.</summary>
     internal sealed record FileOwner(
         FilePurpose Purpose, Guid? AssetId = null, Guid? WorkOrderId = null, Guid? LocationId = null,
-        Guid? FacilityId = null)
+        Guid? FacilityId = null, Guid? PartId = null)
     {
         public static FileOwner OfAsset(Guid id) => new(FilePurpose.Asset, AssetId: id);
 
@@ -825,6 +950,8 @@ public sealed class FileService(
         public static FileOwner OfWork(Guid id) => new(FilePurpose.Work, WorkOrderId: id);
 
         public static FileOwner OfLocation(Guid id) => new(FilePurpose.Location, LocationId: id);
+
+        public static FileOwner OfPart(Guid id) => new(FilePurpose.Part, PartId: id);
 
         public static FileOwner OfFacility(Guid id) => new(FilePurpose.Location, FacilityId: id);
     }

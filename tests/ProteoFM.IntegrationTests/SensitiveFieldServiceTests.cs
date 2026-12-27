@@ -9,7 +9,7 @@ namespace ProteoFM.IntegrationTests;
 public sealed class SensitiveFieldServiceTests(DatabaseFixture database) : FieldServiceTestBase(database)
 {
     private const string Secret = "Knife in the locker";
-    private const string SecretCaller = "Robin Reed";
+    private const string SecretCaller = "Morgan Vale";
     private const string Outside = "outside";
 
     private static readonly (HttpStatusCode, string) WrongTarget =
@@ -55,7 +55,7 @@ public sealed class SensitiveFieldServiceTests(DatabaseFixture database) : Field
         foreach (var person in new[] { planner.Client, Admin })
         {
             Assert.Equal([open], await ListedAsync(person));
-            Assert.Empty(await ListedAsync(person, "?search=robin"));
+            Assert.Empty(await ListedAsync(person, "?search=morgan"));
             Assert.Equal(1, (await person.ReadAsync("service-calls")).GetProperty("total").GetInt32());
             foreach (var path in new[]
             {
@@ -114,7 +114,8 @@ public sealed class SensitiveFieldServiceTests(DatabaseFixture database) : Field
         var found = (await handler.Client.ReadAsync($"work-orders/{call}/visit-candidates")).EnumerateArray();
         Assert.Equal([Member], found.Select(row => row.GetProperty("membershipId").GetGuid()));
         Assert.Equal(
-            WrongTarget, (await TryPlanAsync(call, colleague.Member, person: handler.Client, version: 1)).Refusal);
+            (HttpStatusCode.Conflict, "schedule.no_permission"),
+            (await TryPlanAsync(call, colleague.Member, person: handler.Client, version: 1)).Refusal);
         Assert.Equal(WrongTarget, (await handler.Client.PostAsync($"service-calls/{call}/reassign", new
         {
             version = 1,

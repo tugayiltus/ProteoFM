@@ -21,7 +21,11 @@ public sealed record CapacityBooking(
     int Version, CapacityWork? Work);
 
 public sealed record CapacityWork(
-    Guid Id, string Number, string Title, WorkOrderStatus Status, WorkPriority Priority, Guid FacilityId, int Version);
+    Guid Id, string Number, string Title, WorkOrderStatus Status, WorkPriority Priority, Guid FacilityId, int Version)
+{
+    internal static CapacityWork Of(WorkOrder work) => new(
+        work.Id, work.Number, work.Title, work.Status, work.Priority, work.FacilityId, work.Version);
+}
 
 /// <summary>Time that the person really worked, beside the time that was planned.</summary>
 /// <param name="EndedAt">Empty while the timer runs.</param>
@@ -224,9 +228,5 @@ public sealed class ScheduleReader(
         ActiveSession active, IReadOnlyCollection<Grant> grants, List<Guid> workIds,
         CancellationToken cancellationToken) =>
         reader.Visible(grants, active.UserId).AsNoTracking().Where(row => workIds.Contains(row.Id))
-            .ToDictionaryAsync(
-                row => row.Id,
-                work => new CapacityWork(
-                    work.Id, work.Number, work.Title, work.Status, work.Priority, work.FacilityId, work.Version),
-                cancellationToken);
+            .ToDictionaryAsync(row => row.Id, CapacityWork.Of, cancellationToken);
 }

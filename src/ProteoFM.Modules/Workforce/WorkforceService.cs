@@ -25,7 +25,7 @@ public sealed record NewAbsence(DateTimeOffset StartsAt, DateTimeOffset EndsAt);
 /// <summary>Keeps what the technicians of a site can do and when they are not there.</summary>
 public sealed class WorkforceService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, IdempotencyGuard idempotency,
-    EventRecorder events, TimeProvider clock)
+    EventRecorder events, LeavePlanners planners, TimeProvider clock)
 {
     private const string Subject = "member";
 
@@ -108,8 +108,9 @@ public sealed class WorkforceService(
         var startsAt = request.StartsAt.ToUniversalTime();
         startsAt = startsAt.AddTicks(-(startsAt.Ticks % TimeSpan.TicksPerMinute));
         var endsAt = AssignmentAssistant.NextMinute(request.EndsAt.ToUniversalTime());
-        return WriteAsync(active, membershipId, key, _ =>
+        return WriteAsync(active, membershipId, key, async token =>
         {
+            await planners.RequireOtherAsync(active, membershipId, token);
             var absence = new Absence
             {
                 Id = Guid.CreateVersion7(),
@@ -121,7 +122,7 @@ public sealed class WorkforceService(
             };
             context.Add(absence);
             events.Audit("workforce.absence_added", Subject, membershipId, active.UserId);
-            return Task.FromResult(location);
+            return location;
         }, cancellationToken);
     }
 
@@ -132,9 +133,17 @@ public sealed class WorkforceService(
         ArgumentNullException.ThrowIfNull(active);
         return WriteAsync(active, membershipId, key, async token =>
         {
+            // The person takes back their own leave as a request, and nobody else has to agree to that.
+            await planners.RequireOtherAsync(active, membershipId, token);
             context.Remove(await context.Absences.SingleOrDefaultAsync(
                 row => row.Id == absenceId && row.MembershipId == membershipId, token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found"));
+            // The person must not read that the leave is approved when the plan does not know about it any more.
+            if (await context.LeaveRequests.SingleOrDefaultAsync(row => row.AbsenceId == absenceId, token) is { } leave)
+            {
+                leave.Close(LeaveStatus.Cancelled);
+            }
+
             events.Audit("workforce.absence_removed", Subject, membershipId, active.UserId);
             return location;
         }, cancellationToken);
@@ -158,6 +167,26 @@ public sealed class WorkforceService(
             .Select(row => new NamedReference(row.Id, row.DisplayName));
     }
 
+    /// <summary>The active technicians of any site in the scope.</summary>
+    internal static IQueryable<Membership> TechniciansIn(ProteoDbContext context, AccessScope scope)
+    {
+        var isEverywhere = scope.IsWholeOrganization;
+        var visible = scope.FacilityIds ?? [];
+        return context.Memberships.Where(member => member.IsActive
+            && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id && grant.Role == Role.Technician
+                && (isEverywhere || grant.FacilityId == null || visible.Contains(grant.FacilityId.Value))));
+    }
+
+    /// <summary>A person outside of the sites of the planner does not exist for the planner.</summary>
+    internal async Task RequireTechnicianAsync(
+        AccessScope scope, Guid membershipId, CancellationToken cancellationToken)
+    {
+        if (!await TechniciansIn(context, scope).AnyAsync(member => member.Id == membershipId, cancellationToken))
+        {
+            throw new RejectedException(RejectionKind.NotFound, "not_found");
+        }
+    }
+
     internal static void RequireScope(AccessScope scope, Guid facilityId)
     {
         if (!scope.Includes(facilityId))
@@ -172,16 +201,7 @@ public sealed class WorkforceService(
         access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
             await idempotency.EnterAsync(key, token);
-            var isEverywhere = scope.IsWholeOrganization;
-            var visible = scope.FacilityIds ?? [];
-            if (!await context.Memberships.AnyAsync(member => member.Id == membershipId && member.IsActive
-                && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
-                    && grant.Role == Role.Technician
-                    && (isEverywhere || grant.FacilityId == null || visible.Contains(grant.FacilityId.Value))), token))
-            {
-                throw new RejectedException(RejectionKind.NotFound, "not_found");
-            }
-
+            await RequireTechnicianAsync(scope, membershipId, token);
             idempotency.Complete(key, await change(token));
             await context.SaveOrRejectAsync("version.conflict", token);
             var person = await Named(

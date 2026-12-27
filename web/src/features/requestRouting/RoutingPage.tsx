@@ -16,6 +16,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { UnreadEntries, useUnreadEntries } from '../../shell/unreadEntries';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { RuleConflictDialog } from './RuleConflictDialog';
@@ -86,6 +87,7 @@ export default function RoutingPage() {
 function RoutingEditor({ start }: { start: RoutingDraft }) {
   const { t } = useTranslation();
   const editor = useRoutingEditor(start);
+  const { hasUnread, report } = useUnreadEntries();
   const { rules, change, isUnsaved } = editor;
   const names = useRoutingNames(rules);
   const [place, setPlace] = useState<{ id: string | null; isAdding: boolean; visit: number }>({ id: null, isAdding: false, visit: 0 });
@@ -100,9 +102,9 @@ function RoutingEditor({ start }: { start: RoutingDraft }) {
       title={t('requestRouting.title')}
       actions={(
         <>
-          <Button label={t('common.save')} variant="primary" isDisabled={!isUnsaved || editor.isBusy} isLoading={editor.isSaving} onClick={editor.save} />
+          <Button label={t('common.save')} variant="primary" isDisabled={!isUnsaved || hasUnread || editor.isBusy} isLoading={editor.isSaving} onClick={editor.save} />
           <Button
-            label={t('requestRouting.publish')} isDisabled={isUnsaved || editor.isBusy || editor.saved.version === 0} isLoading={editor.isPublishing}
+            label={t('requestRouting.publish')} isDisabled={isUnsaved || hasUnread || editor.isBusy || editor.saved.version === 0} isLoading={editor.isPublishing}
             onClick={() => setIsAsking(true)}
           />
           <Link href={ROUTING_PREVIEW_ADDRESS}>{t('requestRouting.preview')}</Link>
@@ -140,27 +142,29 @@ function RoutingEditor({ start }: { start: RoutingDraft }) {
       )}
       <Contradiction rules={rules.filter(({ id }) => contradiction.includes(id))} onChoose={go} />
       <Text type="supporting" color="secondary">{t(isUnsaved ? 'requestRouting.saveFirst' : 'requestRouting.help')}</Text>
-      <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
-        <RuleList
-          rules={rules} chosen={chosen?.id ?? null} faulty={faulty} addVisit={place.isAdding ? place.visit : 0}
-          onChange={change} onChoose={go}
-        />
-        {chosen ? (
-          <RuleEditor
-            key={chosen.id}
-            rule={chosen}
-            names={names}
-            faults={faults[chosen.id] ?? {}}
-            visit={place.visit}
-            onChange={(next) => change(rules.map((rule) => (rule.id === next.id ? next : rule)))}
-            onRemove={() => {
-              const before = rules[rules.indexOf(chosen) - 1];
-              change(rules.filter(({ id }) => id !== chosen.id));
-              go(before?.id ?? null, !before);
-            }}
+      <UnreadEntries value={report}>
+        <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
+          <RuleList
+            rules={rules} chosen={chosen?.id ?? null} faulty={faulty} addVisit={place.isAdding ? place.visit : 0}
+            onChange={change} onChoose={go}
           />
-        ) : <EmptyState title={t('requestRouting.choose')} />}
-      </Grid>
+          {chosen ? (
+            <RuleEditor
+              key={chosen.id}
+              rule={chosen}
+              names={names}
+              faults={faults[chosen.id] ?? {}}
+              visit={place.visit}
+              onChange={(next) => change(rules.map((rule) => (rule.id === next.id ? next : rule)))}
+              onRemove={() => {
+                const before = rules[rules.indexOf(chosen) - 1];
+                change(rules.filter(({ id }) => id !== chosen.id));
+                go(before?.id ?? null, !before);
+              }}
+            />
+          ) : <EmptyState title={t('requestRouting.choose')} />}
+        </Grid>
+      </UnreadEntries>
       <VStack><Versions /></VStack>
     </Page>
   );

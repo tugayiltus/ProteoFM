@@ -24,6 +24,26 @@ public enum Permission
 
     /// <summary>Reads and decides what people ask about their own data.</summary>
     ManagePersonalData,
+
+    /// <summary>Decides whether a held batch is released or rejected.</summary>
+    DecideQualityHolds,
+
+    /// <summary>Looks at parts and at what the stores have of them.</summary>
+    ViewStock,
+
+    /// <summary>Sees what a part costs.</summary>
+    ViewStockCosts,
+
+    /// <summary>Puts delivered parts into a store, and decides about proposed orders.</summary>
+    ReceiveStock,
+
+    /// <summary>Hands parts out for work and takes them back.</summary>
+    IssueStock,
+    TransferStock,
+    CountStock,
+
+    /// <summary>Keeps the stores of a facility, and in the whole organization the catalogue of parts.</summary>
+    ManageParts,
 }
 
 /// <summary>A role at one facility, or in the whole organization when there is no facility.</summary>
@@ -41,19 +61,29 @@ public static class AccessRules
             Permission.ViewLocations, Permission.ManageLocations, Permission.ViewAssets, Permission.ManageAssets,
             Permission.ManageLabels, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
+            Permission.DecideQualityHolds,
+            Permission.ViewStock, Permission.ViewStockCosts, Permission.ReceiveStock, Permission.IssueStock,
+            Permission.TransferStock, Permission.CountStock, Permission.ManageParts,
         ],
         [Role.Planner] =
         [
             Permission.ViewTeams, Permission.ViewLocations, Permission.ViewAssets, Permission.ManageAssets,
             Permission.ManageLabels, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
+            Permission.ViewStock, Permission.ViewStockCosts,
         ],
         [Role.Technician] =
         [
             Permission.ViewLocations, Permission.ViewAssets, Permission.ViewAssetNames, Permission.CreateRequests,
-            Permission.ViewWorkOrders,
+            Permission.ViewWorkOrders, Permission.ViewStock,
         ],
         [Role.Requester] = [Permission.ViewAssetNames, Permission.CreateRequests],
+        [Role.StoreKeeper] =
+        [
+            Permission.ViewLocations, Permission.ViewAssetNames, Permission.CreateRequests, Permission.ViewStock,
+            Permission.ViewStockCosts, Permission.ReceiveStock, Permission.IssueStock, Permission.TransferStock,
+            Permission.CountStock,
+        ],
     };
 
     /// <param name="grants">The grants of one active membership.</param>

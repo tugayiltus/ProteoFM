@@ -49,3 +49,8 @@ export function drag(source: HTMLElement, target: HTMLElement) {
   fireEvent.drop(target);
   fireEvent.dragEnd(source);
 }
+
+/** Types over what a date field shows. Enter ends the entry, so the field says whether it can read it. */
+export async function typeOver(user: UserEvent, field: HTMLInputElement, text: string) {
+  await user.type(field, `${text}{Enter}`, { initialSelectionStart: 0, initialSelectionEnd: field.value.length });
+}

@@ -4,7 +4,18 @@ namespace ProteoFM.Modules.Workforce;
 /// <param name="EarliestStart">When enough time in one piece begins. Null when there is none.</param>
 /// <param name="BookedMinutes">The bookings in the time that is looked at.</param>
 public sealed record Candidate(
-    Guid MembershipId, bool DoesWorkType, bool HasSkills, DateTimeOffset? EarliestStart, int BookedMinutes);
+    Guid MembershipId, bool DoesWorkType, bool HasSkills, DateTimeOffset? EarliestStart, int BookedMinutes)
+{
+    /// <summary>Whether the place of the work belongs to the area of the person.</summary>
+    public bool ServesZone { get; init; } = true;
+
+    /// <summary>False when the person has time, but only while a needed qualification is not valid.</summary>
+    public bool IsQualified { get; init; } = true;
+
+    /// <summary>Whether the person passes every filter. Only such people are compared with each other.</summary>
+    public bool IsSuitable =>
+        ServesZone && DoesWorkType && HasSkills && IsQualified && EarliestStart is not null;
+}
 
 /// <summary>The chosen person, or the first filter that left nobody.</summary>
 public sealed record CandidateChoice(Candidate? Candidate, string? Refusal);
@@ -19,7 +30,13 @@ public static class CandidateOrder
             return new CandidateChoice(null, ScheduleRefusals.NoPermission);
         }
 
-        List<Candidate> left = [.. people.Where(person => person.DoesWorkType)];
+        List<Candidate> left = [.. people.Where(person => person.ServesZone)];
+        if (left.Count == 0)
+        {
+            return new CandidateChoice(null, ScheduleRefusals.NoZone);
+        }
+
+        left.RemoveAll(person => !person.DoesWorkType);
         if (left.Count == 0)
         {
             return new CandidateChoice(null, ScheduleRefusals.NoWorkType);
@@ -31,7 +48,13 @@ public static class CandidateOrder
             return new CandidateChoice(null, ScheduleRefusals.NoSkill);
         }
 
-        var first = left.Where(person => person.EarliestStart is not null)
+        left.RemoveAll(person => !person.IsQualified);
+        if (left.Count == 0)
+        {
+            return new CandidateChoice(null, ScheduleRefusals.NotQualified);
+        }
+
+        var first = left.Where(person => person.IsSuitable)
             .OrderBy(person => person.EarliestStart).ThenBy(person => person.BookedMinutes)
             .ThenBy(person => person.MembershipId).FirstOrDefault();
         return new CandidateChoice(first, first is null ? ScheduleRefusals.NoTime : null);

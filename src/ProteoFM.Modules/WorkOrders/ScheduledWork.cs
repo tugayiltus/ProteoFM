@@ -38,6 +38,14 @@ public sealed class ScheduledWork(
         return place is not null && await IsUsableAsync(place, cancellationToken) ? place : null;
     }
 
+    /// <returns>Null when the location or its site is out of use.</returns>
+    internal async Task<WorkPlace?> FindPlaceAtAsync(Guid locationId, CancellationToken cancellationToken)
+    {
+        var place = await context.Locations.Where(row => row.Id == locationId)
+            .Select(row => new WorkPlace(row.FacilityId, row.Id)).SingleOrDefaultAsync(cancellationToken);
+        return place is not null && await IsUsableAsync(place, cancellationToken) ? place : null;
+    }
+
     internal async Task<bool> IsUsableAsync(WorkPlace place, CancellationToken cancellationToken) =>
         await context.Facilities.AnyAsync(row => row.Id == place.FacilityId && row.IsActive, cancellationToken)
         && (place.LocationId is not { } locationId || await context.Locations.AnyAsync(

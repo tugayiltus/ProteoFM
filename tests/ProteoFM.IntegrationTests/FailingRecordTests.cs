@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.IntegrationTests;
@@ -119,6 +120,40 @@ public sealed class FailingRecordTests(DatabaseFixture database) : SlaTestBase(d
         await PassesAsync(
             "org.findings", "id", created.Id, "notices_sent = 0",
             worker => worker.GetRequiredService<FindingSweep>().RunAsync(Token), "could not be sent");
+    }
+
+    [Fact]
+    public async Task AStoreIsComparedBehindStoresThatFail()
+    {
+        // Stock of the other tests may be due too, and a run ends after a full batch of changes.
+        await Organization.ExecuteAsync("UPDATE org.stock_balances SET check_due_at = NULL WHERE check_due_at IS NOT NULL");
+        var part = await Admin.PostAsync("parts", new { sku = "SEAL", name = "Shaft seal", unit = "Piece" });
+        Assert.Equal(HttpStatusCode.Created, part.Status);
+        var partId = part.Body.GetProperty("part").GetProperty("id").GetGuid();
+        var store = await Admin.PostAsync(
+            "warehouses", new { facilityId = Organization.FacilityId, code = "MAIN", name = "Main store" });
+        Assert.Equal(HttpStatusCode.Created, store.Status);
+        var bin = await Admin.PostAsync($"warehouses/{store.Id}/bins", new { code = "A-01" });
+        Assert.Equal(HttpStatusCode.Created, bin.Status);
+        var received = await Admin.PostAsync("stock/receive", new { partId, binId = bin.Id, quantity = 4 });
+        Assert.Equal(HttpStatusCode.OK, received.Status);
+        var id = (Guid)(await Organization.ExecuteAsync(
+            "SELECT id FROM org.stock_balances WHERE part_id = $1", partId))!;
+
+        // One run compares all bins of a part in a store at once, so each failure needs a part of its own.
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.parts SELECT copy.* FROM org.parts source CROSS JOIN generate_series(1, $2) number "
+            + "CROSS JOIN LATERAL jsonb_populate_record(source, jsonb_build_object('id', gen_random_uuid(), "
+            + "'sku', 'SEAL-' || number, 'normalized_sku', 'SEAL-' || number)) copy WHERE source.id = $1", partId, Broken);
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.stock_balances SELECT copy.* FROM org.stock_balances source "
+            + "JOIN org.parts part ON part.tenant_id = source.tenant_id AND part.id <> source.part_id "
+            + "CROSS JOIN LATERAL jsonb_populate_record(source, jsonb_build_object('id', gen_random_uuid(), "
+            + "'part_id', part.id, 'check_due_at', source.check_due_at - interval '1 hour')) copy WHERE source.id = $1", id);
+
+        await PassesAsync(
+            "org.stock_balances", "id", id, "check_due_at IS NOT NULL",
+            worker => worker.GetRequiredService<StockSweep>().RunAsync(Token), "could not be compared");
     }
 
     private static Task RunDueAsync(IServiceProvider worker) => worker.GetRequiredService<DueSweep>().RunAsync(Token);

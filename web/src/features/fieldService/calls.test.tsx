@@ -221,6 +221,10 @@ test('a visit is planned from the proposals, which say how old the place of a pe
   const dialog = await dialogOf('Plan a visit');
   expect(await dialog.findByText('1.4 km from the last place given, 3 hr 5 min ago')).toBeInTheDocument();
   expect(dialog.getByText('Distance not known')).toBeInTheDocument();
+  // Where the distance comes from and when. Only one of the two people ever gave a place.
+  expect(dialog.getAllByText(/^Last place given/)).toHaveLength(1);
+  expect(dialog.getByText('Last place given on arrival, Jan 20, 2027, 9:05 AM (3 hr 5 min ago)')).toBeInTheDocument();
+  expect(dialog.getByText(/^Is somebody missing here/)).toBeInTheDocument();
   await user.click(dialog.getByRole('button', { name: `Choose ${CAN.name}` }));
   await waitFor(() => expect(dialog.getByRole('button', { name: /^Person/ })).toHaveTextContent(CAN.name));
   await user.click(dialog.getByRole('button', { name: 'Plan a visit' }));

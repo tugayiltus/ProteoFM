@@ -87,6 +87,67 @@
       "safety_incident": "Safety incident",
       "periodic": "Periodic task"
     },
+    "stock": {
+      "sheet": "Stock",
+      "ledgerSheet": "Movements",
+      "columns": [
+        "SKU",
+        "Part",
+        "Unit",
+        "Site",
+        "Store",
+        "Bin",
+        "On hand",
+        "Reserved",
+        "Available",
+        "Unit cost",
+        "Currency"
+      ],
+      "ledgerColumns": [
+        "Time",
+        "Time zone",
+        "Kind",
+        "SKU",
+        "Part",
+        "Unit",
+        "Site",
+        "Store",
+        "Bin",
+        "Quantity",
+        "On hand afterwards",
+        "Work order",
+        "Reason",
+        "Unit cost",
+        "Currency",
+        "Person"
+      ],
+      "filters": {
+        "Part": "Part",
+        "Store": "Store",
+        "Bin": "Bin",
+        "Kind": "Kind",
+        "WorkOrder": "Work order"
+      },
+      "kinds": {
+        "Receipt": "Received",
+        "Issue": "Issued",
+        "Return": "Returned",
+        "TransferOut": "Moved out",
+        "TransferIn": "Moved in",
+        "Count": "Counted"
+      },
+      "units": {
+        "Piece": "Piece",
+        "Pair": "Pair",
+        "Set": "Set",
+        "Box": "Box",
+        "Roll": "Roll",
+        "Meter": "Meter",
+        "SquareMeter": "Square meter",
+        "Liter": "Liter",
+        "Kilogram": "Kilogram"
+      }
+    },
     "callSheet": "Calls",
     "callColumns": [
       "Number",
@@ -203,6 +264,67 @@
       "condition_monitoring": "Zustandsüberwachung",
       "safety_incident": "Sicherheitsvorfall",
       "periodic": "Regelmäßige Aufgabe"
+    },
+    "stock": {
+      "sheet": "Bestand",
+      "ledgerSheet": "Bewegungen",
+      "columns": [
+        "Artikelnummer",
+        "Teil",
+        "Einheit",
+        "Standort",
+        "Lager",
+        "Lagerplatz",
+        "Bestand",
+        "Reserviert",
+        "Verfügbar",
+        "Stückkosten",
+        "Währung"
+      ],
+      "ledgerColumns": [
+        "Zeit",
+        "Zeitzone",
+        "Art",
+        "Artikelnummer",
+        "Teil",
+        "Einheit",
+        "Standort",
+        "Lager",
+        "Lagerplatz",
+        "Menge",
+        "Bestand danach",
+        "Arbeitsauftrag",
+        "Grund",
+        "Stückkosten",
+        "Währung",
+        "Person"
+      ],
+      "filters": {
+        "Part": "Teil",
+        "Store": "Lager",
+        "Bin": "Lagerplatz",
+        "Kind": "Art",
+        "WorkOrder": "Arbeitsauftrag"
+      },
+      "kinds": {
+        "Receipt": "Eingang",
+        "Issue": "Ausgabe",
+        "Return": "Rückgabe",
+        "TransferOut": "Umlagerung ab",
+        "TransferIn": "Umlagerung zu",
+        "Count": "Zählung"
+      },
+      "units": {
+        "Piece": "Stück",
+        "Pair": "Paar",
+        "Set": "Satz",
+        "Box": "Karton",
+        "Roll": "Rolle",
+        "Meter": "Meter",
+        "SquareMeter": "Quadratmeter",
+        "Liter": "Liter",
+        "Kilogram": "Kilogramm"
+      }
     },
     "callSheet": "Meldungen",
     "callColumns": [
@@ -321,6 +443,67 @@
       "safety_incident": "Incidente de seguridad",
       "periodic": "Tarea periódica"
     },
+    "stock": {
+      "sheet": "Existencias",
+      "ledgerSheet": "Movimientos",
+      "columns": [
+        "Referencia",
+        "Pieza",
+        "Unidad",
+        "Sede",
+        "Almacén",
+        "Ubicación",
+        "En existencia",
+        "Reservado",
+        "Disponible",
+        "Coste unitario",
+        "Moneda"
+      ],
+      "ledgerColumns": [
+        "Hora",
+        "Zona horaria",
+        "Tipo",
+        "Referencia",
+        "Pieza",
+        "Unidad",
+        "Sede",
+        "Almacén",
+        "Ubicación",
+        "Cantidad",
+        "Existencia después",
+        "Orden de trabajo",
+        "Motivo",
+        "Coste unitario",
+        "Moneda",
+        "Persona"
+      ],
+      "filters": {
+        "Part": "Pieza",
+        "Store": "Almacén",
+        "Bin": "Ubicación",
+        "Kind": "Tipo",
+        "WorkOrder": "Orden de trabajo"
+      },
+      "kinds": {
+        "Receipt": "Entrada",
+        "Issue": "Salida",
+        "Return": "Devolución",
+        "TransferOut": "Traslado de salida",
+        "TransferIn": "Traslado de entrada",
+        "Count": "Recuento"
+      },
+      "units": {
+        "Piece": "Unidad",
+        "Pair": "Par",
+        "Set": "Juego",
+        "Box": "Caja",
+        "Roll": "Rollo",
+        "Meter": "Metro",
+        "SquareMeter": "Metro cuadrado",
+        "Liter": "Litro",
+        "Kilogram": "Kilogramo"
+      }
+    },
     "callSheet": "Llamadas",
     "callColumns": [
       "Número",
@@ -438,6 +621,67 @@
       "safety_incident": "Incident de sécurité",
       "periodic": "Tâche périodique"
     },
+    "stock": {
+      "sheet": "Stock",
+      "ledgerSheet": "Mouvements",
+      "columns": [
+        "Référence",
+        "Pièce",
+        "Unité",
+        "Site",
+        "Magasin",
+        "Emplacement",
+        "En stock",
+        "Réservé",
+        "Disponible",
+        "Coût unitaire",
+        "Devise"
+      ],
+      "ledgerColumns": [
+        "Heure",
+        "Fuseau horaire",
+        "Type",
+        "Référence",
+        "Pièce",
+        "Unité",
+        "Site",
+        "Magasin",
+        "Emplacement",
+        "Quantité",
+        "Stock après",
+        "Ordre de travail",
+        "Motif",
+        "Coût unitaire",
+        "Devise",
+        "Personne"
+      ],
+      "filters": {
+        "Part": "Pièce",
+        "Store": "Magasin",
+        "Bin": "Emplacement",
+        "Kind": "Type",
+        "WorkOrder": "Ordre de travail"
+      },
+      "kinds": {
+        "Receipt": "Entrée",
+        "Issue": "Sortie",
+        "Return": "Retour",
+        "TransferOut": "Transfert sortant",
+        "TransferIn": "Transfert entrant",
+        "Count": "Comptage"
+      },
+      "units": {
+        "Piece": "Pièce",
+        "Pair": "Paire",
+        "Set": "Jeu",
+        "Box": "Boîte",
+        "Roll": "Rouleau",
+        "Meter": "Mètre",
+        "SquareMeter": "Mètre carré",
+        "Liter": "Litre",
+        "Kilogram": "Kilogramme"
+      }
+    },
     "callSheet": "Appels",
     "callColumns": [
       "Numéro",
@@ -554,6 +798,67 @@
       "condition_monitoring": "Durum izleme",
       "safety_incident": "Güvenlik olayı",
       "periodic": "Periyodik görev"
+    },
+    "stock": {
+      "sheet": "Stok",
+      "ledgerSheet": "Hareketler",
+      "columns": [
+        "Stok kodu",
+        "Parça",
+        "Birim",
+        "Tesis",
+        "Depo",
+        "Göz",
+        "Eldeki",
+        "Ayrılmış",
+        "Kullanılabilir",
+        "Birim maliyet",
+        "Para birimi"
+      ],
+      "ledgerColumns": [
+        "Zaman",
+        "Saat dilimi",
+        "Tür",
+        "Stok kodu",
+        "Parça",
+        "Birim",
+        "Tesis",
+        "Depo",
+        "Göz",
+        "Miktar",
+        "Sonraki stok",
+        "İş emri",
+        "Neden",
+        "Birim maliyet",
+        "Para birimi",
+        "Kişi"
+      ],
+      "filters": {
+        "Part": "Parça",
+        "Store": "Depo",
+        "Bin": "Göz",
+        "Kind": "Tür",
+        "WorkOrder": "İş emri"
+      },
+      "kinds": {
+        "Receipt": "Giriş",
+        "Issue": "Çıkış",
+        "Return": "İade",
+        "TransferOut": "Aktarma çıkışı",
+        "TransferIn": "Aktarma girişi",
+        "Count": "Sayım"
+      },
+      "units": {
+        "Piece": "Adet",
+        "Pair": "Çift",
+        "Set": "Takım",
+        "Box": "Kutu",
+        "Roll": "Rulo",
+        "Meter": "Metre",
+        "SquareMeter": "Metrekare",
+        "Liter": "Litre",
+        "Kilogram": "Kilogram"
+      }
     },
     "callSheet": "Çağrılar",
     "callColumns": [

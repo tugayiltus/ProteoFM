@@ -143,6 +143,11 @@ public sealed class FieldDayTests(DatabaseFixture database) : FieldServiceTestBa
         Assert.InRange(found[0].GetProperty("distanceKilometers").GetDouble(), 0.1, 1);
         Assert.InRange(found[1].GetProperty("distanceKilometers").GetDouble(), 45, 60);
         Assert.True(IsEmpty(found[2], "distanceKilometers"));
+        // The planner sees where the distance comes from, and how old it is.
+        Assert.Equal("Arrive", found[0].GetProperty("positionSource").GetString());
+        Assert.Equal(TimeSpan.Zero, found[0].GetProperty("positionAt").GetDateTimeOffset().Offset);
+        Assert.True(IsEmpty(found[2], "positionSource"));
+        Assert.True(IsEmpty(found[2], "positionAt"));
 
         // Without a place of the fault, and with old positions, the free time alone decides.
         Assert.All(
@@ -167,6 +172,30 @@ public sealed class FieldDayTests(DatabaseFixture database) : FieldServiceTestBa
         Assert.Equal(
             (HttpStatusCode.UnprocessableEntity, "schedule.estimate_missing"),
             (await Planner.GetAsync($"work-orders/{await AddWorkAsync(minutes: null)}/visit-candidates")).Refusal);
+    }
+
+    /// <summary>The distance orders only people who may do the work.</summary>
+    [Fact]
+    public async Task TheNearestPersonWithoutAValidQualificationIsNotProposed()
+    {
+        var far = await SignInAsync("far", Role.Technician);
+        await AddShiftAsync("Second", Eight, Four, far.Member);
+        await VisitOnceAsync(Technician, Member, PositionNow(latitude: 52.52, longitude: 13.41));
+        await VisitOnceAsync(far.Client, far.Member, PositionNow(latitude: 53));
+        var skill = (await Planner.PostAsync(
+            "skills", new { name = "High voltage", workTypeIds = new[] { WorkType }, needsQualification = true })).Id;
+        await SetProfileAsync(Member, [skill]);
+        await SetProfileAsync(far.Member, [skill]);
+        await QualifyAsync(Member, Today.AddDays(-1));
+        await QualifyAsync(far.Member, null);
+
+        var found = await CandidatesAsync(await TakeCallAsync(Telephone with { Point = Gate }));
+
+        Assert.Equal([far.Member], found.Select(MemberOf));
+
+        async Task QualifyAsync(Guid member, DateOnly? validUntil) => Assert.Equal(HttpStatusCode.OK, (await Planner.PostAsync(
+            $"workforce/{member}/qualifications",
+            new { skillId = skill, validFrom = Today.AddYears(-1), validUntil })).Status);
     }
 
     private static IReadOnlyList<JsonElement> Rows(JsonElement row, string name) =>

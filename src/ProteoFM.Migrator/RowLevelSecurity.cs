@@ -2016,6 +2016,126 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// The limits, the alarms and the decisions about readings are history: rows are added, and an alarm only gets its end. The worker
+    /// asks for a reading like for every other meter, so it needs none of these tables.
+    /// </summary>
+    public const string Measurements =
+        """
+        ALTER TABLE org.measurement_definitions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_definitions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_definitions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (decimals, device_id, reviews_invalid_device) ON org.measurement_definitions TO proteofm_api;
+
+        ALTER TABLE org.measurement_limits ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_limits FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_limits USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.measurement_limits TO proteofm_api;
+
+        ALTER TABLE org.measurement_alarms ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_alarms FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_alarms USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (ending_reading_id, ended_at) ON org.measurement_alarms TO proteofm_api;
+
+        ALTER TABLE org.measurement_reviews ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_reviews FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_reviews USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.measurement_reviews TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows only meters of an asset, and takes every reading as a good one of its meter. So the way back stops while
+    /// there is a measurement or a reading that another system sent, before it takes anything away.
+    /// </summary>
+    public const string MeasurementsDown =
+        """
+        ALTER TABLE org.measurement_definitions NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_readings NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.measurement_definitions) THEN
+                RAISE EXCEPTION 'There are measurements. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.meter_readings WHERE origin IS NOT NULL) THEN
+                RAISE EXCEPTION 'There are readings of another system. The version before cannot keep their names.';
+            END IF;
+        END $$;
+        ALTER TABLE org.meter_readings FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// A recipient without an account finds a link by the hash of its code, before the organization is known. A link can only be
+    /// withdrawn. What was opened, held, isolated and decided is only added, so a decision about a batch stays as it was.
+    /// </summary>
+    public const string Results =
+        """
+        ALTER TABLE org.result_links ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.result_links FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.result_links USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY result_link_by_code ON org.result_links FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.result_code_hash', true), ''), 'hex'));
+        CREATE POLICY only_open_ones_change ON org.result_links AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (revoked_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (revoked_at, version) ON org.result_links TO proteofm_api;
+
+        ALTER TABLE org.result_link_openings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.result_link_openings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.result_link_openings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.result_link_openings TO proteofm_api;
+
+        ALTER TABLE org.hold_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.hold_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.hold_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT,
+            UPDATE (trigger, batch_field_id, product_field_id, isolation_title, changed_by, changed_at, version)
+            ON org.hold_rules TO proteofm_api;
+
+        ALTER TABLE org.quality_holds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_holds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_holds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_holds TO proteofm_api;
+
+        ALTER TABLE org.quality_hold_isolations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_hold_isolations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_hold_isolations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_hold_isolations TO proteofm_api;
+
+        ALTER TABLE org.quality_hold_decisions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_hold_decisions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quality_hold_decisions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.quality_hold_decisions TO proteofm_api;
+        """;
+
+    /// <summary>The version before would forget that a batch is held, so the way back stops while it could lose something.</summary>
+    public const string ResultsDown =
+        """
+        ALTER TABLE org.result_links NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.hold_rules NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.quality_holds NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.result_links) THEN
+                RAISE EXCEPTION 'There are links to results. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.quality_holds) THEN
+                RAISE EXCEPTION 'There are held batches. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.hold_rules) THEN
+                RAISE EXCEPTION 'There are rules that hold batches. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
+
+    /// <summary>
     /// The saved filters and the way to see dates belong to one person, so the API reaches only the rows of that person.
     /// The worker reads the limits by work type and moves late work, so it changes nothing but what such a move changes.
     /// Organizations that are there already get the new kinds of work.
@@ -2080,6 +2200,245 @@ internal static class RowLevelSecurity
 
         REVOKE UPDATE (team_id, department_id) ON org.work_orders FROM proteofm_worker;
         REVOKE SELECT, UPDATE (ended_at, minutes) ON org.time_entries FROM proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The ledger of stock is only added to. The worker reads the balances of every organization that changed, and proposes
+    /// orders inside the organization of the balance. It holds the part and the store while it compares, which needs the
+    /// right to change a column, but no change passes. A person decides about a proposal once.
+    /// </summary>
+    public const string Parts =
+        """
+        ALTER TABLE org.parts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.parts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.parts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (sku, normalized_sku, name, category, barcode, unit, properties, supplier_code,
+            supplier_name, lead_time_days, minimum_stock, maximum_stock, reorder_point, unit_cost, currency, is_active,
+            version) ON org.parts TO proteofm_api;
+        GRANT SELECT, UPDATE (version) ON org.parts TO proteofm_worker;
+        CREATE POLICY worker_only_locks ON org.parts AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
+
+        ALTER TABLE org.part_equivalents ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_equivalents FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.part_equivalents USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.part_equivalents TO proteofm_api;
+
+        ALTER TABLE org.part_assets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_assets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.part_assets USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.part_assets TO proteofm_api;
+
+        ALTER TABLE org.warehouses ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.warehouses FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.warehouses USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (code, name, is_active, version) ON org.warehouses TO proteofm_api;
+        GRANT SELECT, UPDATE (version) ON org.warehouses TO proteofm_worker;
+        CREATE POLICY worker_only_locks ON org.warehouses AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
+
+        ALTER TABLE org.bins ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.bins FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.bins USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (code, is_active, version) ON org.bins TO proteofm_api;
+
+        ALTER TABLE org.stock_balances ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_balances FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_balances USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.stock_balances FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND check_due_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (on_hand, reserved, check_due_at) ON org.stock_balances TO proteofm_api;
+        GRANT SELECT, UPDATE (check_due_at) ON org.stock_balances TO proteofm_worker;
+
+        -- The ledger. No role of the application can change a line or take one away.
+        ALTER TABLE org.stock_movements ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_movements FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_movements USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.stock_movements TO proteofm_api;
+
+        ALTER TABLE org.part_needs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_needs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.part_needs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (quantity, changed_by, changed_at, version) ON org.part_needs TO proteofm_api;
+
+        ALTER TABLE org.stock_reservations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_reservations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_reservations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (remaining, closed_at) ON org.stock_reservations TO proteofm_api;
+
+        ALTER TABLE org.stock_proposals ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_proposals FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_proposals USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_ones_change ON org.stock_proposals AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (state = 'Open') WITH CHECK (true);
+        GRANT SELECT, UPDATE (state, decided_by, decided_at, reason, version) ON org.stock_proposals TO proteofm_api;
+        GRANT SELECT, INSERT ON org.stock_proposals TO proteofm_worker;
+
+        GRANT UPDATE (stock) ON org.notification_preferences TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows neither parts nor stores. So the way back stops while there is one, before it takes anything
+    /// away. Nothing else of this version can be there without a part or a store.
+    /// </summary>
+    public const string PartsDown =
+        """
+        ALTER TABLE org.parts NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.warehouses NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.role_assignments NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.parts) OR EXISTS (SELECT 1 FROM org.warehouses) THEN
+                RAISE EXCEPTION 'There are parts or stores. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM identity.role_assignments WHERE role = 'StoreKeeper')
+                OR EXISTS (SELECT 1 FROM identity.invitation_grants WHERE role = 'StoreKeeper') THEN
+                RAISE EXCEPTION 'There are store keepers. The version before does not know this role.';
+            END IF;
+        END $$;
+        ALTER TABLE identity.role_assignments FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// Service zones, qualifications and leave. The days of a qualification never change, only its document does. The worker
+    /// reads what decides who may do work. It knows no leave, because only the absence counts.
+    /// </summary>
+    public const string RegionalPlanning =
+        """
+        ALTER TABLE org.service_zones ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_zones FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_zones USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.service_zone_places ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_zone_places FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_zone_places USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.service_zone_members ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_zone_members FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_zone_members USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.qualifications ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.qualifications FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.qualifications USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.leave_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.leave_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.leave_requests USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        GRANT SELECT, INSERT, UPDATE (name, is_active, version) ON org.service_zones TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE ON org.service_zone_places, org.service_zone_members TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE, UPDATE (file_id) ON org.qualifications TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE, UPDATE (status, absence_id, decided_by, decided_at, version)
+            ON org.leave_requests TO proteofm_api;
+        GRANT UPDATE (needs_qualification) ON org.skills TO proteofm_api;
+
+        GRANT SELECT ON org.service_zones, org.service_zone_places, org.service_zone_members, org.qualifications,
+            org.leave_requests TO proteofm_worker;
+        -- The worker takes the document away when the scan refuses it.
+        GRANT UPDATE (file_id) ON org.qualifications TO proteofm_worker;
+        """;
+
+    public const string RegionalPlanningDown =
+        """
+        -- The version before does not know this purpose and these kinds. The owner sees rows only while the rules do not bind it.
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.files WHERE purpose = 'Qualification';
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE kind LIKE 'Leave%';
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// A message is only added. The worker finds out who takes part in a conversation and who has muted it, and has no right
+    /// on the messages, so no text can reach a mail. A file waits for its message like the photo of a form for its request.
+    /// </summary>
+    public const string Messages =
+        """
+        ALTER TABLE org.conversations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.conversations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.conversations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (last_sequence, last_message_at) ON org.conversations TO proteofm_api;
+        GRANT SELECT ON org.conversations TO proteofm_worker;
+
+        ALTER TABLE org.messages ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.messages FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.messages USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.messages TO proteofm_api;
+
+        ALTER TABLE org.conversation_receipts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.conversation_receipts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.conversation_receipts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE, UPDATE (read_sequence, is_muted) ON org.conversation_receipts TO proteofm_api;
+        GRANT SELECT ON org.conversation_receipts TO proteofm_worker;
+        GRANT SELECT (is_active) ON org.departments TO proteofm_worker;
+
+        ALTER TABLE org.presences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.presences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.presences USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE, UPDATE (last_seen_at) ON org.presences TO proteofm_api;
+
+        GRANT UPDATE (messages, email_comments, email_mentions, email_overdue, email_status, email_messages)
+            ON org.notification_preferences TO proteofm_api;
+
+        DROP POLICY only_answer_files_change ON org.files;
+        CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (purpose IN ('Answer', 'MessageDraft')) WITH CHECK (purpose IN ('Request', 'Message'));
+        GRANT UPDATE (message_id) ON org.files TO proteofm_api;
+        DROP POLICY worker_unused_answers ON org.files;
+        CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND purpose IN ('Answer', 'MessageDraft')
+                AND created_at < now() - interval '1 day');
+        """;
+
+    /// <summary>
+    /// The version before knows no messages, so the way back stops while there is one, before it takes anything away. A file
+    /// without its message goes, and so do the notifications about a conversation.
+    /// </summary>
+    public const string MessagesDown =
+        """
+        ALTER TABLE org.messages NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.messages) THEN
+                RAISE EXCEPTION 'There are messages. The version before cannot keep them.';
+            END IF;
+        END $$;
+        DROP POLICY worker_unused_answers ON org.files;
+        CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND purpose = 'Answer' AND created_at < now() - interval '1 day');
+        REVOKE UPDATE (message_id) ON org.files FROM proteofm_api;
+        DROP POLICY only_answer_files_change ON org.files;
+        CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (purpose = 'Answer') WITH CHECK (purpose = 'Request');
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.files WHERE purpose = 'MessageDraft';
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE conversation_id IS NOT NULL;
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        REVOKE SELECT (is_active) ON org.departments FROM proteofm_worker;
         """;
 
     /// <summary>The words can change because the clearing of personal data takes them out. Nobody deletes a request.</summary>

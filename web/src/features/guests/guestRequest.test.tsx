@@ -6,7 +6,8 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { chosenFile } from '../../../test/files';
 import { GUEST_CODE, GUEST_PLACE, GUEST_POS, GUEST_RECEIPT, GUEST_RIDE, GUEST_STATUS, TRACKING_KEY } from '../../../test/guests';
 import { openApp } from '../../../test/openApp';
-import { DEVICE, FAULT_TYPE, form, NO_POWER, READER_PHOTO } from '../../../test/requestCatalog';
+import { typeOver } from '../../../test/queries';
+import { DEVICE, FAULT_TYPE, form, NEEDED_ON, NO_POWER, READER_PHOTO, SHELF } from '../../../test/requestCatalog';
 
 const NEW = `/guest/requests/new#code=${GUEST_CODE}`;
 const STATUS = `/guest/requests/status#key=${TRACKING_KEY}`;
@@ -135,6 +136,46 @@ test('missing entries and refused fields lead to the first wrong field', async (
   await waitFor(() => expect(screen.getByRole('textbox', { name: /^Subject/ })).toHaveFocus());
   expect(screen.getByRole('textbox', { name: /^Subject/ })).toBeInvalid();
   expect(await box(/^Description/)).toHaveValue('It stays dark.');
+});
+
+test('a text that is no day stops the form, so the day before it is not sent', async () => {
+  const server = guest({ [PREVIEW]: () => ({ ...GUEST_PLACE, services: [{ ...GUEST_POS, definition: form('Device', NEEDED_ON) }] }) });
+  const app = await openApp(NEW, server);
+  await choose(app, GUEST_POS.title);
+  await app.user.type(await box(/^Description/), 'It stays dark.');
+  const day = await screen.findByLabelText<HTMLInputElement>(/^Needed on/);
+  await typeOver(app.user, day, '2027-01-20');
+  await typeOver(app.user, day, 'no day');
+  await press(app, 'Continue');
+  await waitFor(() => expect(day).toHaveAccessibleDescription(/Check this value\./));
+  expect(day).toBeInvalid();
+  expect(screen.queryByRole('heading', { name: 'Check your request' })).not.toBeInTheDocument();
+  expect(server.sent(CREATE)).toEqual([]);
+
+  await typeOver(app.user, day, '2027-01-21');
+  await check(app);
+  await press(app, SEND);
+  await waitFor(() => expect(server.sent(CREATE)).toEqual([expect.objectContaining({ answers: [{ fieldId: NEEDED_ON.id, date: '2027-01-21' }] })]));
+});
+
+test('a text that is no number stops the form, so the number before it is not sent', async () => {
+  const server = guest({ [PREVIEW]: () => ({ ...GUEST_PLACE, services: [{ ...GUEST_POS, definition: form('Device', SHELF) }] }) });
+  const app = await openApp(NEW, server);
+  await choose(app, GUEST_POS.title);
+  await app.user.type(await box(/^Description/), 'It stays dark.');
+  const shelf = await screen.findByRole<HTMLInputElement>('spinbutton', { name: /^Shelf/ });
+  await typeOver(app.user, shelf, '4');
+  await typeOver(app.user, shelf, 'many');
+  await press(app, 'Continue');
+  await waitFor(() => expect(shelf).toHaveAccessibleDescription(/Check this value\./));
+  expect(shelf).toBeInvalid();
+  expect(screen.queryByRole('heading', { name: 'Check your request' })).not.toBeInTheDocument();
+  expect(server.sent(CREATE)).toEqual([]);
+
+  await typeOver(app.user, shelf, '5');
+  await check(app);
+  await press(app, SEND);
+  await waitFor(() => expect(server.sent(CREATE)).toEqual([expect.objectContaining({ answers: [{ fieldId: SHELF.id, number: 5 }] })]));
 });
 
 test('a form that has changed is explained, and the answers that still fit are kept', async () => {

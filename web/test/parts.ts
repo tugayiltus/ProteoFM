@@ -1,0 +1,136 @@
+import type { components } from '../src/api/schema';
+import { BOOSTER } from './assets';
+import type { FakeApi } from './fakeApi';
+import { FILES } from './files';
+import { SITE } from './locations';
+import { NORTH } from './people';
+import { PUMP_CHECK } from './workOrders';
+
+type Schemas = components['schemas'];
+
+const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
+
+export const PARTS = `/orgs/${NORTH.id}/parts`;
+export const WAREHOUSES = `/orgs/${NORTH.id}/warehouses`;
+export const STOCK = `/orgs/${NORTH.id}/stock`;
+export const NEEDS = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/parts`;
+
+/** The rights that the pages of the stock ask for, in every site. */
+export const STOCK_RIGHTS: Schemas['Account']['permissions'] = ([
+  'ViewStock', 'ViewStockCosts', 'ReceiveStock', 'IssueStock', 'TransferStock', 'CountStock', 'ManageParts',
+] as const).map((permission) => ({ permission, facilityIds: null }));
+
+/** Two parts with the same name. Only the SKU and the size tell them apart. */
+export const SMALL_SEAL: Schemas['PartItem'] = {
+  id: id('b101'), sku: 'SEAL-25', name: 'Shaft seal', unit: 'Piece', category: 'Seals', barcode: '8690000000251',
+  properties: [{ name: 'Diameter', value: '25 mm' }], supplierCode: 'NK-25', supplierName: 'Nordic Seals', leadTimeDays: 7,
+  minimumStock: 2, maximumStock: 10, reorderPoint: 3, unitCost: 12.5, currency: 'EUR', allowsFractions: false, isActive: true,
+  onHand: 4, reserved: 3, photoId: null, version: 2,
+};
+export const LARGE_SEAL: Schemas['PartItem'] = {
+  ...SMALL_SEAL, id: id('b102'), sku: 'SEAL-40', barcode: null, properties: [{ name: 'Diameter', value: '40 mm' }], supplierCode: 'NK-40',
+  onHand: 9, reserved: 0, unitCost: 19, version: 1,
+};
+export const GREASE: Schemas['PartItem'] = {
+  ...SMALL_SEAL, id: id('b103'), sku: 'GREASE', name: 'Bearing grease', unit: 'Kilogram', category: null, barcode: null, properties: [],
+  supplierCode: null, supplierName: null, leadTimeDays: null, minimumStock: null, maximumStock: null, reorderPoint: null, unitCost: null, currency: null,
+  allowsFractions: true, onHand: 1.5, reserved: 0, isActive: false, version: 1,
+};
+export const CATALOG = [SMALL_SEAL, LARGE_SEAL, GREASE];
+
+export const MAIN_STORE: Schemas['WarehouseItem'] = {
+  id: id('b201'), facilityId: SITE.id, facilityName: SITE.name, code: 'MAIN', name: 'Main store', isActive: true, version: 3,
+};
+export const VAN: Schemas['WarehouseItem'] = { ...MAIN_STORE, id: id('b202'), code: 'VAN', name: 'Service van', version: 1 };
+export const SHELF: Schemas['BinItem'] = { id: id('b301'), warehouseId: MAIN_STORE.id, code: 'A-01', isActive: true, version: 1 };
+export const DRAWER: Schemas['BinItem'] = { ...SHELF, id: id('b302'), code: 'A-02' };
+export const OLD_SHELF: Schemas['BinItem'] = { ...SHELF, id: id('b303'), code: 'A-03', isActive: false };
+export const VAN_BOX: Schemas['BinItem'] = { ...SHELF, id: id('b304'), warehouseId: VAN.id, code: 'BOX' };
+
+/** Four seals lie on the shelf, and work holds three of them. */
+export const ON_SHELF: Schemas['StockItem'] = {
+  partId: SMALL_SEAL.id, sku: SMALL_SEAL.sku, partName: SMALL_SEAL.name, unit: SMALL_SEAL.unit, binId: SHELF.id, binCode: SHELF.code,
+  warehouseId: MAIN_STORE.id, warehouseName: MAIN_STORE.name, facilityId: SITE.id, onHand: 4, reserved: 3, unitCost: 12.5, currency: 'EUR',
+};
+export const LARGE_ON_SHELF: Schemas['StockItem'] = {
+  ...ON_SHELF, partId: LARGE_SEAL.id, sku: LARGE_SEAL.sku, partName: LARGE_SEAL.name, onHand: 9, reserved: 0, unitCost: 19,
+};
+
+export const HELD: Schemas['ReservationItem'] = {
+  id: id('b401'), workOrderId: PUMP_CHECK.id, workOrderNumber: PUMP_CHECK.number, partId: SMALL_SEAL.id, sku: SMALL_SEAL.sku,
+  partName: SMALL_SEAL.name, unit: SMALL_SEAL.unit, binId: SHELF.id, binCode: SHELF.code, warehouseId: MAIN_STORE.id,
+  warehouseName: MAIN_STORE.name, facilityId: SITE.id, quantity: 3, remaining: 3, createdBy: 'Bora Kaya', createdAt: '2026-12-24T09:00:00Z', closedAt: null,
+};
+
+/** Two seals were handed out for work, and one came back. */
+export const ISSUED: Schemas['StockMovementItem'] = {
+  id: id('b501'), kind: 'Issue', partId: SMALL_SEAL.id, sku: SMALL_SEAL.sku, partName: SMALL_SEAL.name, unit: SMALL_SEAL.unit,
+  binId: SHELF.id, binCode: SHELF.code, warehouseId: MAIN_STORE.id, warehouseName: MAIN_STORE.name, facilityId: SITE.id,
+  quantity: -2, onHandAfter: 3, returned: 1, reason: null, transferId: null, returnsId: null, workOrderId: PUMP_CHECK.id,
+  workOrderNumber: PUMP_CHECK.number, unitCost: 12.5, currency: 'EUR', movedBy: 'Ece Arslan', movedAt: '2026-12-25T09:00:00Z',
+};
+/** Its work is hidden from the person, so the server does not name it. */
+export const HIDDEN_ISSUE: Schemas['StockMovementItem'] = {
+  ...ISSUED, id: id('b502'), quantity: -1, onHandAfter: 5, returned: 1, workOrderId: null, workOrderNumber: null, movedAt: '2026-12-24T12:00:00Z',
+};
+export const COUNTED: Schemas['StockMovementItem'] = {
+  ...HIDDEN_ISSUE, id: id('b503'), kind: 'Count', quantity: 1, onHandAfter: 6, returned: 0, reason: 'One had fallen behind the shelf.',
+  movedAt: '2026-12-23T09:00:00Z',
+};
+export const LEDGER = [ISSUED, HIDDEN_ISSUE, COUNTED];
+
+export const PROPOSAL: Schemas['ProposalItem'] = {
+  id: id('b601'), state: 'Open', partId: SMALL_SEAL.id, sku: SMALL_SEAL.sku, partName: SMALL_SEAL.name, unit: SMALL_SEAL.unit,
+  warehouseId: MAIN_STORE.id, warehouseName: MAIN_STORE.name, facilityId: SITE.id, quantity: 9, onHand: 4, reserved: 3, openOrders: 0, target: 10,
+  createdAt: '2026-12-26T03:00:00Z', decidedBy: null, decidedAt: null, reason: null, mayDecide: true, version: 1,
+};
+export const DISMISSED: Schemas['ProposalItem'] = {
+  ...PROPOSAL, id: id('b602'), state: 'Dismissed', partId: LARGE_SEAL.id, sku: LARGE_SEAL.sku, decidedBy: 'Bora Kaya',
+  decidedAt: '2026-12-26T09:00:00Z', reason: 'The pump is replaced soon.', version: 2,
+};
+
+export const NEEDED: Schemas['WorkPartItem'] = {
+  partId: SMALL_SEAL.id, sku: SMALL_SEAL.sku, name: SMALL_SEAL.name, unit: SMALL_SEAL.unit, needed: 5, reserved: 3, used: 1, available: 1,
+  unitCost: 12.5, currency: 'EUR', version: 4,
+};
+export const WORK_PARTS: Schemas['WorkParts'] = { parts: [NEEDED], reservations: [HELD], canPlan: true };
+
+const page = <T>(items: T[], total = items.length) => ({ items, total });
+
+/** Answers everything that the pages of the parts, the stores and the stock ask for. */
+export function onParts(api: FakeApi) {
+  api.on({
+    [`GET ${PARTS}`]: () => page(CATALOG, 60),
+    [`GET ${PARTS}/groups`]: (_body, _path, query) => (query?.get('by') === 'Warehouse'
+      ? page([{ id: MAIN_STORE.id, name: MAIN_STORE.name, parts: 2 }])
+      : page([{ id: null, name: 'Seals', parts: 2 }, { id: null, name: null, parts: 1 }])),
+    [`GET ${WAREHOUSES}`]: () => page([MAIN_STORE, VAN]),
+    [`GET ${WAREHOUSES}/${MAIN_STORE.id}/bins`]: () => page([SHELF, DRAWER, OLD_SHELF]),
+    [`GET ${WAREHOUSES}/${VAN.id}/bins`]: () => page([VAN_BOX]),
+    [`GET ${STOCK}`]: () => page([ON_SHELF, LARGE_ON_SHELF]),
+    [`GET ${STOCK}/movements`]: (_body, _path, query) => page(LEDGER.filter(({ kind }) => !query?.has('kind') || query.get('kind') === kind)),
+    [`GET ${STOCK}/reservations`]: () => page([HELD]),
+    [`GET ${STOCK}/slow`]: () => page([
+      { ...LARGE_ON_SHELF, lastIssuedAt: null }, { ...ON_SHELF, lastIssuedAt: '2026-03-02T09:00:00Z' },
+    ]),
+    [`GET ${STOCK}/proposals`]: () => page([PROPOSAL, DISMISSED]),
+    [`GET ${NEEDS}`]: () => WORK_PARTS,
+  });
+  for (const part of CATALOG) {
+    api.on({
+      [`GET ${PARTS}/${part.id}`]: () => ({
+        part,
+        equivalents: part === SMALL_SEAL
+          ? [{ id: LARGE_SEAL.id, sku: LARGE_SEAL.sku, name: LARGE_SEAL.name, reason: 'With the adapter ring only.', available: 9 }]
+          : [],
+        assets: part === SMALL_SEAL ? [{ id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name }] : [],
+      }),
+      [`GET ${PARTS}/${part.id}/files`]: () => page(FILES),
+    });
+  }
+  for (const proposal of [PROPOSAL, DISMISSED]) {
+    api.on({ [`GET ${STOCK}/proposals/${proposal.id}`]: () => proposal });
+  }
+
+  return api;
+}

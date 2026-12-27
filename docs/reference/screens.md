@@ -135,6 +135,35 @@ Side effects: a new password ends all other sessions. Removing a connection asks
   closing as the last administrator.
 - **Side effects:** leaving and closing end the session. The audit trail and the outbox get an event for each of them.
 
+## `/messages` Messages
+
+- **Purpose:** the conversations of the signed-in person with single persons and with the own departments, the one with the latest message first.
+- **Who:** members who may see work orders somewhere. Guests and people who only ask for work do not get the page.
+- **Shows:** name, person or department, time of the latest message, unread messages and whether the conversation is muted. The search looks into
+  the names only. "New conversation" opens the one conversation with a person or a department; a second time leads to the same one.
+- **Navigation:** the entry shows how many messages are unread, in all conversations together. A muted conversation counts too.
+- **Live:** one connection for the whole app (`usePresenceSync.ts`) names numbers only. The texts are read with the rights of the reader. When it is
+  away for more than five seconds a notice says so, and what was missed is read as soon as it is back.
+- **API:** `GET /conversations`, `POST /conversations`, `GET /conversations/people`, `GET /conversations/departments`, `GET /messages/live`.
+- **Tests:** `messages.test.tsx`, `live.test.tsx`, `messages.spec.ts` (against the real server), `screens.spec.ts`, `MessageTests`, `MessageLiveTests`.
+
+## `/messages/:id` One conversation
+
+- **Thread:** the latest messages first on the screen, older ones by a button. A line marks where the new ones began when the page was opened.
+  Only what others write while the page is open is read out, politely.
+- **Sending:** a message stands as "Sending", "Sent" or "Not sent". "Try again" uses the same key, so nothing arrives twice. A refused message can go
+  back into the field. What is written stays when the person looks at another page, until the browser window is closed or loaded again.
+- **More in a message:** up to 10 files with the state of the virus check, a sound recording that can be heard and thrown away before it is added, up
+  to 20 mentioned people of the conversation, and one work order. A reader who may not see the work order learns only that there is one.
+  The microphone is asked for when the person begins a recording, never before.
+- **People:** connected or last seen, and on duty or off duty, are two separate facts. They are read again every 30 seconds while somebody uses the page.
+- **Read marks:** the page tells the server how far the person has read, only while the window is visible. Nobody sees the mark of another person.
+- **End:** when the person leaves the organization, the department or loses the right, everything of the conversation goes from the screen and from the memory.
+  A sentence says so, and the heading gets the focus.
+- **API:** `GET /conversations/{id}`, `/people` and `/messages` below it, `POST /conversations/{id}/messages`, `PUT /conversations/{id}/read`,
+  `PUT /conversations/{id}/mute`, `POST /messages/files`, `GET /files/{id}/content`, `DELETE /files/{id}`.
+- **Tests:** `messages.test.tsx`, `live.test.tsx`, `messages.spec.ts` (against the real server), `screens.spec.ts`, `MessageTests`, `MessageFileTests`.
+
 ## `/notifications` Notifications
 
 - **Who:** every member, only their own.
@@ -152,9 +181,11 @@ Side effects: a new password ends all other sessions. Removing a connection asks
 - **Who:** every member, only for themselves and the current organization.
 - **Switches:** comments, mentions, delays and reminders, status changes, and email. They count separately, and each one is
   saved at once. Email needs the kind of event to be turned on too.
+- **Messages:** all, direct ones and mentions, only mentions, or none make a notification, and one switch says whether they also go out by email.
+  Only members who can use the messages see this part. Without email the notification still stands in the app.
 - **Refused:** a switch that was not saved goes back, and the page says why.
-- **API:** `GET` and `PUT /notification-preferences`.
-- **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`.
+- **API:** `GET` and `PUT` of `/notification-preferences`, `/notification-preferences/mail` and `/messages/preference`.
+- **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`, `MessageNotificationTests`.
 
 ## `/admin/authentication` Sign-in connections
 
@@ -197,14 +228,15 @@ connection shows.
 ## `/locations/:id` One location, with `new` as the id a new location
 
 - **Shows:** the open section stands in the address (`?tab=`): the details, the locations directly below, the assets, the
-  open and the past work, the files and the history of the location itself. Assets and work count everything below the
+  measurements, the open and the past work, the files and the history of the location itself. Assets and work count everything below the
   location too, and never a neighbor. The work is only what the person may open.
-- **Who:** `ViewLocations` in the site. The section with assets needs `ViewAssets`. Changing the details and adding or
+- **Who:** `ViewLocations` in the site. The sections with assets and measurements need `ViewAssets`, and a
+  site has no measurements of its own. Changing the details and adding or
   deleting files need `ManageLocations`.
 - **New work:** a request with `CreateRequests` and a work order with `ManageWorkOrders`, both with this place filled in.
 - **Inactive:** the page says so and keeps every section, because the history stays. It offers no new request or work order.
 - **Not there yet:** maintenance plans (card M1), approved instructions and the binding of procedures to a location (after
-  M1 and M2), and the last measurements (M6). The page shows no empty place for them.
+  M1 and M2). The page shows no empty place for them.
 - **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
@@ -281,7 +313,7 @@ connection shows.
 
 ## `/assets/:id` One asset
 
-- **Sections:** technical data, service and warranty, parts, maintenance, files, history. The open one stands in the address.
+- **Sections:** technical data, service and warranty, parts, maintenance, measurements, files, history. The open one stands in the address.
 - **Maintenance:** the last and the next maintenance, and the plans of the asset. People with `ManageWorkOrders` in the site
   start a new plan here, and suspend and resume one.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
@@ -352,6 +384,75 @@ connection shows.
 - **Unsaved choice:** leaving a changed form asks first. When another person changed the asset meanwhile, saving is refused
   and the current version can be loaded.
 - **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
+
+## `/parts` Parts
+
+- **Who:** the navigation shows it with `ViewStock` in at least one site. Adding a part needs `ManageParts` in the whole
+  organization.
+- **Views:** a list, cards with the photo, and groups by category, store, bin or supplier. A group leads to the list of its
+  parts. View, search and filters stand in the address.
+- **Alike parts:** the SKU stands beside the name everywhere, because two parts can have the same name.
+- **Search:** name, SKU, barcode, supplier code, category, supplier and place. "Find by code" reads a code with the camera or
+  takes what a scanner types. It only opens the part and never moves stock.
+- **Costs:** the column shows only with `ViewStockCosts`.
+- **API:** `GET /parts`, `GET /parts/groups`, `GET /parts/lookup`.
+- **Tests:** `parts.test.tsx`, `parts.spec.ts`, `screens.spec.ts`, `PartCatalogTests`.
+
+## `/parts/new` New part, `/parts/:id/edit` Change a part
+
+- **Who:** `ManageParts` in the whole organization.
+- **Form:** SKU, name, unit, category, barcode, supplier, lead time, levels, unit cost with its currency, and up to 50
+  properties. A reorder point needs a maximum, because an order is proposed up to it.
+- **Conflict:** when somebody else has saved, the page says so and keeps what was typed.
+- **API:** `POST /parts`, `PUT /parts/{id}`.
+- **Tests:** `parts.test.tsx`, `screens.spec.ts`, `PartCatalogTests`.
+
+## `/parts/:id` One part
+
+- **Details:** properties, levels, costs, equivalent parts with the reason, and the assets that take the part.
+- **Stock, ledger, files:** the stock in each bin, each movement, and pictures. The server chooses the picture of the cards.
+- **Buttons:** each one shows only with its own right: receive, count, transfer, and take back what was issued.
+- **API:** `GET /parts/{id}`, `/parts/{id}/equivalents`, `/parts/{id}/assets`, `/parts/{id}/files`, `GET /stock`,
+  `GET /stock/movements`.
+- **Tests:** `parts.test.tsx`, `screens.spec.ts`, `PartCatalogTests`, `PartPhotoTests`.
+
+## `/warehouses` Stores
+
+- **Who:** `ViewStock`. Adding a store needs `ManageParts` in its site.
+- **Links:** order proposals and slow parts.
+- **API:** `GET /warehouses`, `POST /warehouses`.
+- **Tests:** `stock.test.tsx`, `screens.spec.ts`, `StockLedgerTests`.
+
+## `/warehouses/:id` One store
+
+- **Stock:** on hand, reserved and available for each part and bin. Receiving, counting and transferring start here.
+- **Counting:** the dialog names the quantity of the ledger. A difference needs a reason.
+- **Ledger:** every movement with who, when and why. Work that the person may not see is not named. A line is never changed; a
+  wrong one gets another line.
+- **Reserved for work:** what is held can be handed out. Without `ViewWorkOrders` the number of the work is no link.
+- **Bins:** a store or a bin goes out of use only when it is empty.
+- **Quantities:** they change on the screen only after the answer of the server. After a lost answer the same request is sent
+  again with the same key, so it counts once.
+- **Files:** the stock and the ledger of this store as CSV or Excel.
+- **API:** `GET /stock`, `GET /stock/movements`, `GET /stock/reservations`, `POST /stock/receive`, `/count`, `/transfer`,
+  `/issue`, `/return`, `GET /stock/export`, `GET /stock/movements/export`, `/warehouses/{id}/bins`.
+- **Tests:** `stock.test.tsx`, `parts.spec.ts`, `screens.spec.ts`, `StockLedgerTests`, `StockReportTests`.
+
+## `/stock/proposals` Order proposals, `/stock/proposals/:id` One proposal
+
+- **Who:** `ViewStock` reads. Only whoever receives goods in that store decides.
+- **What it is:** a draft that the server makes when a part falls to its reorder point. The page says that nothing is sent to a
+  supplier. There is one open proposal for each part and store.
+- **Decision:** accept, or dismiss with a reason. A second person who decides later is told that it is done.
+- **Way in:** the notice about low stock leads to the proposal. It has a switch in `/profile/notifications`.
+- **API:** `GET /stock/proposals`, `GET /stock/proposals/{id}`, `POST /stock/proposals/{id}/accept`, `/dismiss`.
+- **Tests:** `stock.test.tsx`, `parts.spec.ts`, `notifications.test.tsx`, `screens.spec.ts`, `StockProposalTests`.
+
+## `/stock/slow` Slow parts
+
+- **Shows:** parts that lie in a store and that no work took for the chosen time, with the last issue that the person may see.
+- **API:** `GET /stock/slow`.
+- **Tests:** `stock.test.tsx`, `screens.spec.ts`, `StockReportTests`.
 
 ## `/admin/finding-rule` Rule for findings
 
@@ -596,6 +697,14 @@ connection shows.
 - **Refused:** a draft with faults. The page leads to the editor.
 - **Tests:** `procedurePreview.test.tsx`, `stepContents.test.tsx`, `procedures.spec.ts`.
 
+## `/procedures/:id/hold-rule` Hold batches back
+
+- **Who:** `ManageCategories` for the whole organization. The page of a published procedure leads there.
+- **Fields:** when an inspection holds a batch back, the question that names the batch, the question that names the product, and
+  the title of the isolation work. Only text and barcode questions of the published version can be chosen.
+- A question that a newer version does not have any more has to be chosen again. Without such a question the page says what to do.
+- When two people change the rule, the second one loads the current version. **Tests:** `quality.test.tsx`, `screens.spec.ts`.
+
 ## `/ready-forms`
 
 - **Who:** as `/procedures`.
@@ -747,6 +856,15 @@ connection shows.
 - The key stands behind the `#`. The number of the work order opens nothing.
 - **Refused:** an unknown key. **Tests:** `guestRequest.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestRequestTests`.
 
+## `/guest/results` Result of an inspection for a recipient
+
+- **Who:** everybody who holds the address of a link from the result page. **API:** `POST /guest/results/open` and `/print`.
+- Shows the same three values, gaps, findings and answers as `/inspections/:id/result`, in the zone of the site. No internal
+  instruction and no picture stands on the page: the PDF has the pictures and the signatures, in a language that is chosen.
+- The code stands behind the `#`, so no address of a request holds it. The page is read once, because every reading is recorded.
+- **Refused:** an unknown, ended or withdrawn link, always with the same sentence. An address without its code asks nothing.
+- **Tests:** `results.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `ResultLinkTests`.
+
 ## `/join` and `/join/request` Ask to join
 
 - **Who:** everybody who holds the link. **API:** `POST /join/preview`, `POST /join/account`, `POST /join/request`.
@@ -838,6 +956,31 @@ connection shows.
 - A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
 - **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
   `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
+
+## `/inspections/:id/result` Result of an inspection
+
+- **Who:** everybody who may open the inspection. The way there stands on `/inspections/:id` once the form is handed in.
+- **Three values that stand apart:** how many of the questions that apply have an answer, the conformity score, and whether a
+  critical item failed. A full form never hides a critical failure.
+- **Gaps:** every question without an answer with its reason, also the optional ones, and the questions that do not apply with the
+  reason of the person. An entry leads to its question.
+- **Also here:** work, place, asset, responsible people, times, duration, what was done, findings with their corrections and
+  corrective work, the answers with files and signatures, and the PDF.
+- **Links for recipients:** with `ManageWorkOrders` at the site. Name, email address and 1 to 90 days. The address is shown once,
+  and the application sends no message. The list shows every opening, and a link can be withdrawn at any time.
+- A notice says that the page decides nothing about the safety of a product. Nothing here speaks of another system.
+- **Tests:** `results.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `InspectionResultPageTests`, `ResultLinkTests`.
+
+## `/quality-holds` Held batches, `/quality-holds/:id` One held batch
+
+- **Who:** the navigation shows it with `ViewWorkOrders`. The server decides which batches a person sees.
+- **List:** the batches that wait, the oldest first. The state and the site stand in the address (`status`, `site`).
+- **One batch:** product, batch, site, the result of the inspection, the findings, and the work that sets the batch apart.
+- **Isolation:** a person confirms the place. The end of the work confirms nothing and releases nothing.
+- **Decision:** needs `DecideQualityHolds` at the site and a reason, and it is final. Nothing is chosen at first, and a release
+  waits until the isolation is confirmed. A batch can be rejected before that.
+- A notice says that the application does not decide that a product is safe, and the list says that it blocks nothing elsewhere.
+- **Tests:** `quality.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `QualityHoldTests`.
 
 ## `/inspection-rounds` Inspection rounds
 
@@ -996,8 +1139,11 @@ connection shows.
 - **Support and handover:** whoever has the work asks for help or for somebody else, and says what was tried and which skill is needed. The
   request changes nothing about the work. A planner refuses with a note, or approves. Only an approved handover gives the work to the chosen
   person: the running time ends, what was done stays, and the earlier person loses the access that came from the assignment. The history of the requests stays (ADR-0064).
+- **Parts:** needed, reserved, used and available are separate numbers. Whoever plans the work sets the need, reserves from a
+  bin of the site and releases. Handing out and taking back need `IssueStock`.
 - **Tests:** `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
-  `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
+  `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`,
+  `workParts.test.tsx`, `parts.spec.ts`, `WorkPartTests`.
 
 - Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
   Whoever manages work is told when the work was handed in without a completed inspection.
@@ -1247,10 +1393,23 @@ connection shows.
 - **Requests for support:** what waits for a planner of the site, each with a link to the page of the work.
 - **People:** who can do work at the site, with skills, types of work and absences. An absence is removed after a question.
 - **Shifts:** start, end, days and members. A shift that ends before it starts goes on after midnight, and the page says so.
-- **Skills:** count in all sites and name the types of work that need them.
+- **Qualifications:** in the menu of a person: what the person has proof of, from which day to which, with one document.
+  A renewal is a new entry. A day that cannot be read is refused, so it never counts as "no end".
+- **Skills:** count in all sites and name the types of work that need them. A skill can need a qualification.
+- **Service zones:** sites and places with their people. A place of another site is added after that site was chosen above the
+  list. A zone that reaches into a site that the person does not plan is only shown.
+- **Leave:** the requests of the site. The look at one shows the planned work and maintenance of these days, the critical work,
+  and who could do it instead. The page says when this list is not complete. After an approval the dialog stays open, so that the
+  work can be assigned again.
+- **Affected work:** planned work whose person cannot do it any more, with the reason. Nothing changes hands by itself: the
+  button opens the dialog for a person and a time.
 - **Automatic assignment:** off, proposal or automatic, for each site. What a person assigned by hand stays.
-- **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`.
-- **Tests:** `workBoard.test.tsx`, `moves.test.ts`, `workforce.test.tsx`, `workforce.spec.ts`, `WorkDistributionTests`, `screens.spec.ts`.
+- **My leave and qualifications:** the person asks for days, sees the decision and cancels. The page asks for no reason. Only a
+  technician can ask, and the server refuses everybody else.
+- **Own absence:** when another planner has to decide, the refusal links to the own leave.
+- **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`. The own part needs only `ViewWorkOrders`, and who plans
+  nothing sees nothing else.
+- **Tests:** `workBoard.test.tsx`, `moves.test.ts`, `WorkDistributionTests`, `workforce.spec.ts`, `workforce.test.tsx`, `zones.test.tsx`, `qualifications.test.tsx`, `leave.test.tsx`, `leave.spec.ts`, `screens.spec.ts`.
 
 ## `/cleaning/rounds` Cleaning rounds
 
@@ -1294,6 +1453,36 @@ connection shows.
 - **Counting:** a round counts on the day on which it begins, in the time zone of its site. Places of a later round that makes
   up or cleans again add nothing to the planned ones.
 - **Tests:** `report.test.tsx` of cleaning, `cleaning.spec.ts`, `problems.test.tsx`, `screens.spec.ts`.
+## `/measurements` Measurements
+
+- **Shows:** name, what is measured, the present value with its unit, the place, the team and the next reading. An open alarm,
+  a late reading, readings that wait for a decision, and out of use are words.
+- **Filters:** a text, the site, what is measured, the team, the days of the readings, only open alarms and only late readings.
+  All of them stand in the address. The same table is a section of an asset and of a building, floor or area.
+- **Who:** `ViewAssets`. The button for a new measurement needs `ManageWorkOrders`.
+- **Tests:** `measurements.test.tsx`, `screens.spec.ts`.
+
+## `/measurements/new`, `/measurements/:id/edit` Measurement form
+
+- **Asks for:** an asset or a location, name, what is measured, unit and decimals, the measuring device, the time between
+  readings, the next reading, and the subject, type and team of the work that asks for a late reading. `?asset=<id>` or
+  `?location=<id>` fills in the place. Place, kind and unit stay as they are after the first save.
+- **Device that the person cannot see:** the form does not name it, and saving keeps it.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `measurements.test.tsx`, `screens.spec.ts`.
+
+## `/measurements/:id` Measurement
+
+- **Shows:** the open alarm with its work, the present value, the limits of now, the next reading and the device. Below them are
+  the chart, the readings, the alarms and the versions of the limits.
+- **Chart:** the last 90 days, or a chosen time. A cross is a reading outside its limits, and a dashed line is a limit during its
+  own time. The line has a gap where two readings are missing. The page also says the number outside in words.
+- **Reading:** fits a phone. More decimals than allowed are refused, and nothing is rounded. A reading with a device out of use
+  or after the end of its calibration waits for a decision, and does not count before it.
+- **Decision and limits:** accepting and refusing need a reason. New limits are a new version, and the old ones stay.
+- **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
+- **Not there yet:** the page of a work order has no link to its measurement.
+- **Tests:** `measurements.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
 
 ## `/field/my-jobs` My jobs
 
@@ -1324,11 +1513,15 @@ connection shows.
 - **Place:** measured once, when the button is pressed, and shown with its distance and accuracy. An uncertain place asks for
   another measurement or for a planner.
 - **Measurement:** the unit is never filled in. The value counts only with the unit of the rule.
+- **Parts:** the same section as on the work order. The technician sees what is needed, reserved, used and available, sets the
+  need, reserves and releases. Without `IssueStock` nothing is handed out or taken back, and without `ViewStockCosts` no cost
+  stands there.
 - **Lost connection:** the page says that the change is not confirmed. The next try sends the same key, so the server
   records it once. "Saved" shows only after an answer of the server. Recorded time cannot be deleted, so an entry without an
   answer stays, also in a closed dialog, until it is confirmed or the person decides to enter other time. Loading the page
   again forgets it. Without a connection the pages say so and offer another try.
-- **Tests:** `field.test.tsx`, `conditions.test.tsx`, `field.spec.ts`, `fieldRules.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
+- **Tests:** `field.test.tsx`, `conditions.test.tsx`, `field.spec.ts`, `fieldRules.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`,
+  `workParts.test.tsx`, `parts.spec.ts`, `WorkPartTests`.
 
 ## `/trial` Free trial
 

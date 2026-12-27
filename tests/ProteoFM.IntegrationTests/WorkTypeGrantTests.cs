@@ -55,10 +55,19 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
         await HandInAsync(inspection);
         var finding = IdOf(Assert.Single(await FindingsOfAsync(inspection)));
         Assert.Equal(HttpStatusCode.OK, (await Planner.Client.GetAsync($"inspections/{inspection}")).Status);
+        var link = await Planner.Client.PostAsync(
+            $"inspections/{inspection}/result-links",
+            new { recipientName = "Quality", recipientEmail = "quality@customer.example.test", validDays = 7 });
+        Assert.True(link.Status == HttpStatusCode.Created, $"{link.Status} {link.Body}");
+        var openings = $"result-links/{link.Body.GetProperty("link").GetProperty("id").GetGuid()}/openings";
+        Assert.Equal(HttpStatusCode.OK, (await Planner.Client.GetAsync(openings)).Status);
 
         await LimitAsync(Planner.Member, "calibration");
 
         Assert.Equal(NotFound, (await Planner.Client.GetAsync($"inspections/{inspection}")).Refusal);
+        Assert.Equal(NotFound, (await Planner.Client.GetAsync($"inspections/{inspection}/result")).Refusal);
+        Assert.Equal(NotFound, (await Planner.Client.GetAsync($"inspections/{inspection}/result-links")).Refusal);
+        Assert.Equal(NotFound, (await Planner.Client.GetAsync(openings)).Refusal);
         Assert.Empty(ItemsOf(await Planner.Client.ReadAsync("inspections")));
         Assert.Equal(NotFound, (await Planner.Client.GetAsync($"{Findings}/{finding}")).Refusal);
         Assert.Empty(ItemsOf(await Planner.Client.ReadAsync(Findings)));
@@ -268,29 +277,6 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
         return file.Id;
     }
 
-    private async Task<Guid> TypeAsync(string key) => (Guid)(await Organization.ExecuteAsync(
-        "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = $2", Organization.Id, key))!;
-
-    private async Task<int> MemberVersionAsync(Guid member) => (int)(await Organization.ExecuteAsync(
-        "SELECT version FROM identity.memberships WHERE id = $1", member))!;
-
     private async Task<long> RunningAsync(Guid work) => (long)(await Organization.ExecuteAsync(
         "SELECT count(*) FROM org.time_entries WHERE work_order_id = $1 AND ended_at IS NULL", work))!;
-
-    /// <summary>Without a type the limit goes away.</summary>
-    private async Task LimitAsync(Guid member, params string[] keys)
-    {
-        var types = new List<Guid>();
-        foreach (var key in keys)
-        {
-            types.Add(await TypeAsync(key));
-        }
-
-        var saved = await Admin.PutAsync($"{Grants}/{member}", new
-        {
-            version = await MemberVersionAsync(member),
-            workTypeIds = keys.Length == 0 ? null : types,
-        });
-        Assert.True(saved.Status == HttpStatusCode.OK, $"limit: {saved.Status} {saved.Body}");
-    }
 }

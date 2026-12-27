@@ -45,6 +45,7 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
   const { t } = useTranslation();
   const [isWithout, setIsWithout] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const [isUnread, setIsUnread] = useState(false);
   const label = labelOf(field);
   const saved = inspection.answers.find(({ fieldId }) => fieldId === field.id);
   const answer = (draft ? draft.answer : saved?.answer) ?? undefined;
@@ -58,6 +59,8 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
   // Until the reason is there, the server still counts the answer from before.
   const isReasonMissing = isNotApplicable && without === null;
   useMarkPending(onPending, `reason:${field.id}`, isReasonMissing);
+  // A date keeps a text that is no day to itself, and the server still has the answer from before.
+  useMarkPending(onPending, `entry:${field.id}`, isUnread);
   const give = (next: Answer | null, pause = 0) => queue.change(field.id, next, saved?.version ?? 0, pause);
   const chooseWithout = (isChosen: boolean) => {
     setIsWithout(isChosen);
@@ -86,6 +89,7 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
           isChecked={isChecked}
           entry={NO_ENTRY}
           onEntry={() => undefined}
+          onEntryErrorChange={(error) => setIsUnread(error !== null)}
           onAnswer={(next) => give(next, isTyped ? TYPING_PAUSE_MS : 0)}
         />
       )}
@@ -107,7 +111,7 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
           }}
         />
       )}
-      {(draft || !isReasonMissing) && <SaveState field={field} draft={draft} saved={saved} queue={queue} />}
+      {(draft || !(isReasonMissing || isUnread)) && <SaveState field={field} draft={draft} saved={saved} queue={queue} />}
       {showsFiles && pieces.map((piece) => (
         <EvidencePiece key={piece.id} piece={piece} zone={inspection.item.timeZone} changes={changes} onPending={onPending} />
       ))}

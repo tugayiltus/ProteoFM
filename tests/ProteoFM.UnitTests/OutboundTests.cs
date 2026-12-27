@@ -10,7 +10,9 @@ public sealed class OutboundTests
 {
     // These consumers change the database or the storage and nothing else.
     private static readonly string[] Inside =
-        ["compliance-document", "file-content-removal", "notification", "profile-delivery-log"];
+    [
+        "compliance-document", "file-content-removal", "last-control-opening", "notification", "profile-delivery-log",
+    ];
 
     /// <summary>
     /// A new consumer fails here until somebody decides: either its event is in <see cref="OutboundEvents"/> and waits

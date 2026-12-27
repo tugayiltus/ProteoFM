@@ -5,7 +5,7 @@ using ProteoFM.Modules.Trials;
 namespace ProteoFM.Modules.WorkOrders;
 
 /// <summary>A request of the portal or a piece of work. An approved request stays the same record.</summary>
-public sealed class WorkOrder : ITenantOwned, ISampleMarked
+public sealed class WorkOrder : ITenantOwned, ISampleMarked, IAssignableWork
 {
     /// <summary>What the audit log calls it.</summary>
     public const string Subject = "work_order";

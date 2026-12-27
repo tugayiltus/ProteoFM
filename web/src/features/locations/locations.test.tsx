@@ -383,7 +383,7 @@ test('a location is copied to another site, and the copy opens with the focus on
   await user.clear(name);
   await user.type(name, ` ${COPIED.name} `);
   await user.type(dialog.getByRole('textbox', { name: /^Code/ }), COPIED.code);
-  const place = dialog.getByRole('combobox', { name: /^Located in/ });
+  const place = dialog.getByRole('button', { name: /^Located in/ });
   expect(place).toHaveTextContent('Main site');
   await chooseEntry(user, place, 'West site');
   await user.click(dialog.getByRole('button', { name: 'Copy' }));
@@ -395,8 +395,8 @@ test('a location is copied to another site, and the copy opens with the focus on
 
 test.each([
   ['location.code_taken', 409, 'textbox', /^Code/, 'This code is already in use.'],
-  ['location.inactive', 409, 'combobox', /^Located in/, 'This place is inactive. Choose another one.'],
-  ['location.parent_kind', 400, 'combobox', /^Located in/, 'This kind of location does not fit there. Choose another place.'],
+  ['location.inactive', 409, 'button', /^Located in/, 'This place is inactive. Choose another one.'],
+  ['location.parent_kind', 400, 'button', /^Located in/, 'This kind of location does not fit there. Choose another place.'],
 ])('the refusal %s stands beside its field, and the entries stay', async (code, status, role, field, text) => {
   const { user, dialog, address } = await openCopy(copying(() => problem(status, code)));
   await user.type(dialog.getByRole('textbox', { name: /^Code/ }), COPIED.code);
@@ -425,7 +425,7 @@ test('after a lost answer the second try makes no second copy and opens the firs
   });
   const { user, dialog, address } = await openCopy(server);
   await user.type(dialog.getByRole('textbox', { name: /^Code/ }), COPIED.code);
-  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Located in/ }), 'West site');
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Located in/ }), 'West site');
   await user.click(dialog.getByRole('button', { name: 'Copy' }));
   await waitFor(() => expect(keys).toHaveLength(1));
   await waitFor(() => expect(dialog.getByRole('button', { name: 'Copy' })).toBeEnabled());
@@ -438,7 +438,7 @@ test('after a lost answer the second try makes no second copy and opens the firs
 test('a copy goes only to active places that hold its kind, in sites that the person manages', async () => {
   const { user, dialog } = await openCopy(copying(undefined, person([SITE.id])), ROOM);
   expect(dialog.getByText('There is no location below it.')).toBeInTheDocument();
-  const place = dialog.getByRole('combobox', { name: /^Located in/ });
+  const place = dialog.getByRole('button', { name: /^Located in/ });
   await user.click(place);
   const places = await listOf(place).findAllByRole('option', { hidden: true });
   expect(places.map(({ textContent }) => textContent)).toEqual([
@@ -448,7 +448,7 @@ test('a copy goes only to active places that hold its kind, in sites that the pe
 
 test('a whole site is copied only by somebody with rights in the whole organization', async () => {
   const whole = await openCopy(copying(), SITE);
-  expect(whole.dialog.queryByRole('combobox', { name: /^Located in/ })).not.toBeInTheDocument();
+  expect(whole.dialog.queryByRole('button', { name: /^Located in/ })).not.toBeInTheDocument();
   whole.unmount();
 
   await openApp(at(SITE), copying(undefined, person([SITE.id])));

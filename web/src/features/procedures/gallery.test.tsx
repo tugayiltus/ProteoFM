@@ -279,7 +279,8 @@ test('the texts of a form carry its language, and those of the interface do not'
   const title = within(heading).getByText('Pump service (de)');
   const contents = within(screen.getByRole('list', { name: 'Checks' }));
   for (const element of [
-    title, screen.getByText('Apartment building'), screen.getByText('Pump'), screen.getByText('Checks'), screen.getByText('3 Checks'),
+    title, screen.getByText('Apartment building'), screen.getByText('Pump'), within(screen.getByRole('main')).getByText('Checks'),
+    screen.getByText('3 Checks'),
     contents.getByText('Does the pump leak?'), screen.getByText('1.1 Does the pump leak?'), screen.getByText('Look below the seal.'),
   ]) {
     expect(markedLanguage(element)).toBe('de');

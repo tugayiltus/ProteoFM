@@ -2,7 +2,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Grid } from '@astryxdesign/core/Grid';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -21,6 +21,12 @@ export function Board({ address, filter }: { address: ReturnType<typeof useAddre
   /** The work that was moved last. Its card can stand in another column afterwards, and still gets the focus back. */
   const [moved, setMoved] = useState<string | null>(null);
   const moveButton = useRef<HTMLButtonElement>(null);
+  // The columns are read one by one: the card can stand in the new column before it leaves the old one, and leaving must not take the new button away.
+  const keepMoveButton = useCallback((button: HTMLButtonElement | null) => {
+    if (button) {
+      moveButton.current = button;
+    }
+  }, []);
   useFocusAfter(open !== null, moveButton);
   return (
     <VStack gap={3}>
@@ -35,7 +41,7 @@ export function Board({ address, filter }: { address: ReturnType<typeof useAddre
             renderCard={(item) => (
               <WorkCard key={item.id} item={item}>
                 <Button
-                  ref={item.id === moved ? moveButton : undefined}
+                  ref={item.id === moved ? keepMoveButton : undefined}
                   size="sm"
                   label={t('workBoard.moveOne', { title: item.title })}
                   onClick={() => {

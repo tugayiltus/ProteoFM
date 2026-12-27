@@ -104,6 +104,8 @@ test('a planner comes from the rounds to the form of a program', async ({ page }
   await expect(page.getByRole('table', { name: 'Cleaning rounds' })).toBeVisible();
   await press(page, 'link', 'Cleaning programs');
   await expect(page).toHaveURL('/cleaning/programs');
+  // The address changes before the page does, and the rounds have links with the same name.
+  await expect(page.getByRole('table', { name: 'Cleaning programs' })).toBeVisible();
   await press(page, 'link', 'Laboratory cleaning');
   await expect(page).toHaveURL(`/cleaning/programs/${MORNING_CLEANING.id}`);
   await press(page, 'link', 'Change the program');
