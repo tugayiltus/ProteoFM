@@ -148,6 +148,8 @@ erDiagram
   platform_tenants ||--o{ org_guest_links : ""
   org_guest_links ||--o{ org_guest_requests : ""
   org_work_orders ||--o{ org_guest_requests : ""
+  org_procedures ||--o{ org_hold_rules : ""
+  platform_tenants ||--o{ org_hold_rules : ""
   org_facilities ||--o{ org_import_batches : ""
   identity_memberships ||--o{ org_import_batches : ""
   platform_tenants ||--o{ org_import_batches : ""
@@ -212,11 +214,20 @@ erDiagram
   org_work_types ||--o{ org_maintenance_plan_revisions : ""
   org_assets ||--o{ org_maintenance_plans : ""
   platform_tenants ||--o{ org_maintenance_plans : ""
+  org_measurement_limits ||--o{ org_measurement_alarms : ""
+  org_meter_readings ||--o{ org_measurement_alarms : ""
+  org_meters ||--o{ org_measurement_alarms : ""
+  org_work_orders ||--o{ org_measurement_alarms : ""
+  org_assets ||--o{ org_measurement_definitions : ""
+  org_meters ||--o{ org_measurement_definitions : ""
+  org_meters ||--o{ org_measurement_limits : ""
+  org_meter_readings ||--o{ org_measurement_reviews : ""
   org_meter_readings ||--o{ org_meter_crossings : ""
   org_meter_rules ||--o{ org_meter_crossings : ""
   org_work_orders ||--o{ org_meter_crossings : ""
   org_meters ||--o{ org_meter_reading_tasks : ""
   org_work_orders ||--o{ org_meter_reading_tasks : ""
+  org_assets ||--o{ org_meter_readings : ""
   org_meter_readings ||--o{ org_meter_readings : ""
   org_meters ||--o{ org_meter_readings : ""
   org_work_orders ||--o{ org_meter_readings : ""
@@ -225,6 +236,7 @@ erDiagram
   org_teams ||--o{ org_meter_rules : ""
   org_work_types ||--o{ org_meter_rules : ""
   org_assets ||--o{ org_meters : ""
+  org_locations ||--o{ org_meters : ""
   org_teams ||--o{ org_meters : ""
   platform_tenants ||--o{ org_meters : ""
   org_work_types ||--o{ org_meters : ""
@@ -252,6 +264,13 @@ erDiagram
   org_asset_categories ||--o{ org_procedures : ""
   platform_tenants ||--o{ org_procedures : ""
   org_work_types ||--o{ org_procedures : ""
+  org_quality_holds ||--o{ org_quality_hold_decisions : ""
+  platform_tenants ||--o{ org_quality_hold_decisions : ""
+  org_quality_holds ||--o{ org_quality_hold_isolations : ""
+  platform_tenants ||--o{ org_quality_hold_isolations : ""
+  org_inspections ||--o{ org_quality_holds : ""
+  platform_tenants ||--o{ org_quality_holds : ""
+  org_work_orders ||--o{ org_quality_holds : ""
   org_request_definition_versions ||--o{ org_request_answer_sets : ""
   org_work_orders ||--o{ org_request_answer_sets : ""
   identity_memberships ||--o{ org_request_approval_steps : ""
@@ -267,7 +286,10 @@ erDiagram
   org_work_orders ||--o{ org_request_routes : ""
   platform_tenants ||--o{ org_request_routing_rule_versions : ""
   platform_tenants ||--o{ org_request_routings : ""
-  platform_tenants ||--o{ org_saved_filters : ""
+  org_result_links ||--o{ org_result_link_openings : ""
+  platform_tenants ||--o{ org_result_link_openings : ""
+  org_inspections ||--o{ org_result_links : ""
+  platform_tenants ||--o{ org_result_links : ""
   org_departments ||--o{ org_service_calls : ""
   org_work_orders ||--o{ org_service_calls : ""
   org_bookings ||--o{ org_shift_handovers : ""
@@ -295,7 +317,6 @@ erDiagram
   org_work_orders ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
-  platform_tenants ||--o{ org_user_preferences : ""
   org_visits ||--o{ org_visit_positions : ""
   org_bookings ||--o{ org_visits : ""
   platform_tenants ||--o{ org_work_calendars : ""
@@ -325,8 +346,6 @@ erDiagram
   org_work_order_templates ||--o{ org_work_orders : ""
   org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
-  identity_memberships ||--o{ org_work_type_grants : ""
-  org_work_types ||--o{ org_work_type_grants : ""
   platform_tenants ||--o{ org_work_types : ""
   identity_memberships ||--o{ org_workforce_profiles : ""
   platform_tenants ||--o{ platform_audit_events : ""
@@ -1422,7 +1441,7 @@ API: read, add, change, delete. Worker: read.
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
 | `facility_id` | uuid | yes | Empty for the set of the whole organization. The set of a site replaces it. |
-| `levels` | jsonb | no | One to three, each with a percentage of the time for the resolution, its recipients and, if chosen, the team or the person that gets the work. The first one is level 1. |
+| `levels` | jsonb | no | One to three, each with a percentage of the time for the resolution and its recipients. The first one is level 1. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 
@@ -1792,6 +1811,28 @@ API: read, add. Worker: nothing.
 `tenant_id, guest_link_id` refers to `org.guest_links`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.hold_rules
+
+When a failed inspection of a procedure holds the batch that it names. Without a row nothing is held.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `procedure_id` (key) | uuid | no |  |
+| `trigger` | character varying(50) | no |  |
+| `batch_field_id` | uuid | no | The question whose answer names the batch. |
+| `product_field_id` | uuid | yes | The question whose answer names the product. |
+| `isolation_title` | character varying(200) | no |  |
+| `changed_by` | uuid | no | The person in whose name the rule makes the work. |
+| `changed_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, procedure_id` refers to `org.procedures`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.import_batches
 
@@ -2279,6 +2320,95 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.measurement_alarms
+
+One time that the values were outside the limits, from the first bad reading to the first good one.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `limit_id` | uuid | no | The version that was broken. |
+| `reading_id` | uuid | no |  |
+| `work_order_id` | uuid | yes | The corrective work. Empty when the limit makes none, or when none could be made. |
+| `started_at` | timestamp with time zone | no | When the first bad value was read. |
+| `opened_at` | timestamp with time zone | no |  |
+| `ending_reading_id` | uuid | yes |  |
+| `ended_at` | timestamp with time zone | yes | When the first good value was read. A measurement has at most one alarm without it. The work goes on. |
+
+`tenant_id, meter_id, limit_id` refers to `org.measurement_limits`.
+
+`tenant_id, meter_id, ending_reading_id` refers to `org.meter_readings`.
+
+`tenant_id, meter_id, reading_id` refers to `org.meter_readings`.
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.measurement_definitions
+
+Makes a gauge a measurement: a value that is held against limits.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `meter_id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `kind` | character varying(50) | no | What is measured, for example a voltage. Free text. |
+| `decimals` | integer | no | So many decimals a value can have. |
+| `device_id` | uuid | yes | The asset with which people measure. |
+| `reviews_invalid_device` | boolean | no | Whether a reading waits when the device is out of use or its calibration ended. |
+
+`tenant_id, device_id` refers to `org.assets`.
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+## org.measurement_limits
+
+A version of the limits. Rows are only added, and a reading is judged by the version of its own time.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `number` | integer | no | 1, 2, 3 and so on for one measurement. |
+| `valid_from` | timestamp with time zone | no | It counts for readings from this moment on. Never before the version was added. |
+| `operator` | character varying(50) | no |  |
+| `lower` | numeric(18,4) | yes |  |
+| `upper` | numeric(18,4) | yes |  |
+| `makes_work` | boolean | no |  |
+| `title` | character varying(200) | yes | The title of the corrective work. Set exactly together with makes_work. |
+| `priority` | character varying(50) | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+## org.measurement_reviews
+
+The decision about a reading of a device that was not valid. Rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `reading_id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `is_accepted` | boolean | no |  |
+| `reason` | character varying(1000) | no |  |
+| `decided_by` | uuid | no |  |
+| `decided_at` | timestamp with time zone | no |  |
+
+`tenant_id, reading_id` refers to `org.meter_readings`.
+
 ## org.meter_crossings
 
 One time that a rule was met. It makes one work order.
@@ -2341,6 +2471,12 @@ API: read, add. Worker: nothing.
 | `work_order_id` | uuid | yes | The work during which it was read. For maintenance, this value begins the next period of use. |
 | `corrects_id` | uuid | yes | The line whose place it takes. That one no longer counts, and it can be corrected only once. |
 | `reason` | character varying(1000) | yes | Set exactly for a correction and a reset. |
+| `device_id` | uuid | yes | The measuring device that the measurement named at that time. |
+| `external_id` | character varying(200) | yes | The name of the reading there. The pair exists once for each meter, so a message is not handled twice. |
+| `origin` | character varying(50) | yes | The system that sent it, as the sender says. It proves nothing. Empty for a reading that a person typed in. |
+| `review_reason` | character varying(50) | yes | Why it waits for a planner. It counts only after a decision that accepts it. |
+
+`tenant_id, device_id` refers to `org.assets`.
 
 `tenant_id, meter_id, corrects_id` refers to `org.meter_readings`.
 
@@ -2386,7 +2522,7 @@ API: read, add, change. Worker: nothing.
 
 ## org.meters
 
-What is measured on one asset. A meter goes with its asset, so it has no site of its own.
+What is measured on one asset or, for a measurement, at one location. A meter goes with its place, so it has no site of its own.
 
 API: read, add, change. Worker: read, change.
 
@@ -2394,7 +2530,7 @@ API: read, add, change. Worker: read, change.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `asset_id` | uuid | no |  |
+| `asset_id` | uuid | yes |  |
 | `name` | character varying(200) | no |  |
 | `unit` | character varying(20) | no | Never changes, because the history is written in it. |
 | `kind` | character varying(50) | no | A counter only rises, a gauge shows a value of the moment. Never changes. |
@@ -2410,8 +2546,11 @@ API: read, add, change. Worker: read, change.
 | `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `changed_by` | uuid | no | The work that asks for a reading names this person. |
+| `location_id` | uuid | yes | The building, floor or area. Set exactly when asset_id is empty, and only for a measurement. |
 
 `tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, location_id` refers to `org.locations`.
 
 `tenant_id, reading_team_id` refers to `org.teams`.
 
@@ -2615,6 +2754,67 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
 
+## org.quality_hold_decisions
+
+The one decision about a held batch. Until there is a row, the batch is held.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `hold_id` (key) | uuid | no |  |
+| `outcome` | character varying(50) | no |  |
+| `reason` | character varying(1000) | no |  |
+| `decided_by` | uuid | no |  |
+| `decided_at` | timestamp with time zone | no |  |
+
+`tenant_id, hold_id` refers to `org.quality_holds`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.quality_hold_isolations
+
+Somebody saw that the batch stands apart. There is at most one for each case, and it releases nothing.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `hold_id` (key) | uuid | no |  |
+| `place` | character varying(200) | no |  |
+| `note` | character varying(1000) | yes |  |
+| `confirmed_by` | uuid | no |  |
+| `confirmed_at` | timestamp with time zone | no |  |
+
+`tenant_id, hold_id` refers to `org.quality_holds`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.quality_holds
+
+A batch that waits for a decision about its quality. An inspection makes at most one. The row never changes.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `inspection_id` | uuid | no |  |
+| `product` | character varying(4000) | yes |  |
+| `batch` | character varying(4000) | yes | As the inspection named it. Empty when the question was not answered. |
+| `isolation_work_order_id` | uuid | yes | The work to put the batch apart. Its state says nothing about the batch. |
+| `opened_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, inspection_id` refers to `org.inspections`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, facility_id, isolation_work_order_id` refers to `org.work_orders`.
+
 ## org.request_answer_sets
 
 The answers of one request, with the version of the form that it was made with.
@@ -2797,21 +2997,46 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id` refers to `platform.tenants`.
 
-## org.saved_filters
+## org.result_link_openings
 
-What a person looks for in the list of the work, under a name. A person reads only their own rows.
+Each time that a link opened its result. Rows are only added.
 
-API: read, add, change, delete. Worker: nothing.
+API: read, add. Worker: nothing.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `user_id` | uuid | no |  |
-| `name` | character varying(200) | no | Unique for each person. |
-| `filter` | jsonb | no | The choice, never a result. The rights are read again each time it is used. |
+| `link_id` | uuid | no |  |
+| `kind` | character varying(50) | no | Whether the page was read or printed. |
+| `opened_at` | timestamp with time zone | no |  |
+
+`tenant_id, link_id` refers to `org.result_links`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.result_links
+
+Opens the result of one inspection to one named person without an account.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `inspection_id` | uuid | no |  |
+| `recipient_name` | character varying(200) | no | Whom the link is for. The person is named, not checked. |
+| `recipient_email` | character varying(254) | no |  |
+| `code_hash` | bytea | no | The hash of the code in the address. The code itself is shown once and not stored. |
+| `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no | At most 90 days after it was made. |
+| `revoked_at` | timestamp with time zone | yes | When somebody withdrew it. It never opens again. |
 | `version` | integer | no |  |
+
+`tenant_id, facility_id, inspection_id` refers to `org.inspections`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -3054,7 +3279,7 @@ API: read, add. Worker: nothing.
 
 Time that somebody worked on a work order. The database allows one running timer for each person of an organization.
 
-API: read, add, change, delete. Worker: read, change.
+API: read, add, change, delete. Worker: nothing.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -3071,21 +3296,6 @@ API: read, add, change, delete. Worker: read, change.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
-
-## org.user_preferences
-
-How a person wants to see dates in one organization. Without a row the language decides. A person reads only their own row.
-
-API: read, add, change. Worker: nothing.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `tenant_id` (key) | uuid | no |  |
-| `user_id` (key) | uuid | no |  |
-| `date_format` | character varying(50) | no | Changes what is shown and never a stored time. |
-| `week_start` | character varying(50) | no |  |
-
-`tenant_id` refers to `platform.tenants`.
 
 ## org.visit_positions
 
@@ -3370,26 +3580,9 @@ API: read, add, change, delete. Worker: read, add, change.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
 
-## org.work_type_grants
-
-The kinds of work that a member is limited to. A member without a row sees every kind that the role allows.
-
-API: read, add, delete. Worker: read.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `tenant_id` (key) | uuid | no |  |
-| `membership_id` (key) | uuid | no |  |
-| `work_type_id` (key) | uuid | no |  |
-| `created_at` | timestamp with time zone | no |  |
-
-`tenant_id, membership_id` refers to `identity.memberships`.
-
-`tenant_id, work_type_id` refers to `org.work_types`.
-
 ## org.work_types
 
-The kinds of work: fifteen of the system and those that the organization added.
+The kinds of work: eight of the system and those that the organization added.
 
 API: read, add, change. Worker: read.
 

@@ -25,19 +25,18 @@ public sealed class MeterWriter(
         {
             await idempotency.EnterAsync(key, token);
 
-            // The rights stay as they are until the end. Two readings of one meter wait for each other.
+            // The rights stay as they are until the end.
             var scope = AccessRules.ScopeOf(await context.HoldGrantsAsync(active, token), permission)
                 ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
-            await context.Database.ExecuteSqlAsync($"SELECT 1 FROM org.meters WHERE id = {id} FOR UPDATE", token);
-            var meter = await reader.Within(scope).AsTracking().SingleOrDefaultAsync(row => row.Id == id, token)
-                ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
-            if (version is not null && meter.Version != version)
+            var meter = await context.HoldAsync(reader.Within(scope), id, version, token);
+            await change(meter, scope, token);
+
+            // A reading that was sent before changes nothing.
+            if (context.ChangeTracker.HasChanges())
             {
-                throw new RejectedException(RejectionKind.Conflict, "version.conflict");
+                meter.Version++;
             }
 
-            await change(meter, scope, token);
-            meter.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
             if (meter.IsActive)

@@ -144,6 +144,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request_definition.required` | 409 | Choose a service of this category for your request. | The category offers this person at least one service, so a request without a form is refused. |
 | `request_definition.too_many_files` | 409 | A form can have at most ten file fields. Remove some before you publish. | Every such field takes one photo, and a request takes at most ten. |
 | `request_routing.contradiction` | 409 | Two rules of the same rank fit the same requests but give different results. Change their order or their conditions. | Raised at the publication. `errors` names both rules as `rules.<id>`. |
+| `quality_hold.already_isolated` | 409 | Somebody has already confirmed that this batch stands apart. | Somebody confirmed it before. The first confirmation stands. |
+| `quality_hold.decided` | 409 | The decision about this batch was already taken. | A batch is released or rejected once. The decision cannot be changed. |
+| `quality_hold.not_isolated` | 409 | Confirm first that the batch stands apart. | A batch is released only after somebody confirmed that it stood apart. It can be rejected at any time. |
+| `result_link.closed` | 409 | This link was already withdrawn. | A link is withdrawn once. |
+| `result_link.invalid` | 400 | This link is not valid. Ask the person who sent it for a new one. | The link never existed, ended or was withdrawn, or its place or organization is closed. The answer does not say which. |
+| `result_link.not_handed_in` | 409 | Hand in the inspection first. | Only the result of a finished inspection can be shared. |
+| `result_link.sensitive` | 409 | This work is sensitive, so its result cannot be shared. | Work of a sensitive category stays with its teams, and nobody outside reads about it. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
 | `saved_filter.name_taken` | 409 | You already have a filter with this name. | A name is unique for each person. |
 | `saved_filter.too_many` | 409 | You can keep 50 filters. Remove one first. | The limit counts for each person. |
@@ -237,6 +244,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `field_rule.wrong_person` | 422 | Another person is authorized for this. | The rules of the type of work name one person. |
 | `inspection_round.missed` | 409 | Nobody began this round in time. Start a new one by hand. | The window of a round that was not begun is over. |
 | `inspection_round.not_next` | 409 | Settle the checkpoints in their order. Load the round again. | An earlier checkpoint is not settled, or this one is. |
+| `measurement.not_waiting` | 409 | This reading does not wait for a decision. Load the page again. | The reading counts already, or a planner decided about it before. |
+| `measurement.out_of_use` | 409 | This measurement or its place is out of use. | The measurement, its asset or its location is not active. |
+| `measurement.reading_differs` | 409 | A reading with this identifier was stored with another value or time. | The origin and the identifier name one reading of the meter or the measurement. The same value and time are answered with the stored reading. |
+| `measurement.wrong_work` | 422 | This work does not belong to the measurement, or it is finished. | A reading names only open work that asked for a reading of this measurement. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
 | `meter.already_corrected` | 409 | This reading was corrected before. Load the page again. | The wrong line stays in the history, and only one line replaces it. Correct the newer line. |
 | `meter.category_in_use` | 409 | A rule of a meter uses this category. Take another category for sensitive requests. | Everybody who sees an asset reads the rules of its meters, so a rule names no sensitive category. |

@@ -27,12 +27,14 @@ using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
@@ -285,6 +287,14 @@ public static class ModuleServices
             .AddScoped<MeterWriter>()
             .AddScoped<MeterService>()
             .AddScoped<MeterReadingService>()
+            .AddScoped<IDeviceCheck, DeviceInUseCheck>()
+            .AddScoped<IDeviceCheck, CalibrationCheck>()
+            .AddScoped<MeasurementSettlement>()
+            .AddScoped<MeasurementReader>()
+            .AddScoped<MeasurementChart>()
+            .AddScoped<MeasurementWriter>()
+            .AddScoped<MeasurementService>()
+            .AddScoped<MeasurementReadingService>()
             .AddScoped<WorkOrderService>()
             .AddScoped<DependentWork>()
             .AddScoped<AssignmentService>()
@@ -326,6 +336,12 @@ public static class ModuleServices
             .AddScoped<FieldRuleGate>()
             .AddScoped<FieldConditionService>()
             .AddScoped<InspectionPdfService>()
+            .AddScoped<ResultLinkService>()
+            .AddScoped<SharedResultService>()
+            .AddScoped<HoldRuleService>()
+            .AddScoped<HoldOpening>()
+            .AddScoped<QualityHoldReader>()
+            .AddScoped<QualityHoldService>()
             .AddScoped<PrintPictures>()
             .AddScoped<InspectionStops>()
             .AddScoped<InspectionProgramReader>()
@@ -346,6 +362,7 @@ public static class ModuleServices
             .AddScoped<InspectionFindings>()
             .AddScoped<MeasurementFindings>()
             .AddScoped<FindingReader>()
+            .AddScoped<InspectionResultReader>()
             .AddScoped<ComplianceRecorder>()
             .AddScoped<ComplianceDocumentReader>()
             .AddScoped<FindingWriter>()

@@ -32,23 +32,37 @@ public sealed class InspectionPdfService(
             async (grants, token) =>
             {
                 var row = await reader.FindAsync(grants, active.UserId, id, token);
-                var definition = await context.PublishedProcedures.Where(version => version.Id == row.ProcedureVersionId)
-                    .Select(version => version.Definition).SingleAsync(token);
-                return new InspectionSheet(
-                    row.Heading ?? await reader.ReadHeadingAsync(row, token), ProcedureJson.Read(definition),
-                    await reader.DescribeAsync(row, grants, active.UserId, token), NoPictures);
+                return await ReadSheetAsync(row, grants, active.UserId, token);
             },
             cancellationToken);
+        return await PrintAsync(active.TenantId, sheet, locale, cancellationToken);
+    }
+
+    /// <summary>What stands on the page, without the pictures. The caller has checked who may read it.</summary>
+    internal async Task<InspectionSheet> ReadSheetAsync(
+        Inspection row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+    {
+        var definition = await context.PublishedProcedures.Where(version => version.Id == row.ProcedureVersionId)
+            .Select(version => version.Definition).SingleAsync(cancellationToken);
+        return new InspectionSheet(
+            row.Heading ?? await reader.ReadHeadingAsync(row, cancellationToken), ProcedureJson.Read(definition),
+            await reader.DescribeAsync(row, grants, userId, cancellationToken), NoPictures);
+    }
+
+    /// <summary>Runs outside the unit of work, because pictures take time.</summary>
+    internal async Task<PdfFile> PrintAsync(
+        Guid tenantId, InspectionSheet sheet, string locale, CancellationToken cancellationToken)
+    {
         var pictured = InspectionPdf.PicturedFilesOf(sheet);
         if (pictured.Count == 0)
         {
             return Print(sheet);
         }
 
-        using var turn = await turns.TakeAsync(active.TenantId, cancellationToken);
-        return Print(sheet with { Pictures = await pictures.ReadAsync(active.TenantId, pictured, cancellationToken) });
+        using var turn = await turns.TakeAsync(tenantId, cancellationToken);
+        return Print(sheet with { Pictures = await pictures.ReadAsync(tenantId, pictured, cancellationToken) });
 
         PdfFile Print(InspectionSheet ready) =>
-            new($"inspection-{id}.pdf", InspectionPdf.Draw(ready, locale, clock.GetUtcNow()));
+            new($"inspection-{sheet.Inspection.Id}.pdf", InspectionPdf.Draw(ready, locale, clock.GetUtcNow()));
     }
 }

@@ -197,14 +197,15 @@ connection shows.
 ## `/locations/:id` One location, with `new` as the id a new location
 
 - **Shows:** the open section stands in the address (`?tab=`): the details, the locations directly below, the assets, the
-  open and the past work, the files and the history of the location itself. Assets and work count everything below the
+  measurements, the open and the past work, the files and the history of the location itself. Assets and work count everything below the
   location too, and never a neighbor. The work is only what the person may open.
-- **Who:** `ViewLocations` in the site. The section with assets needs `ViewAssets`. Changing the details and adding or
+- **Who:** `ViewLocations` in the site. The sections with assets and measurements need `ViewAssets`, and a
+  site has no measurements of its own. Changing the details and adding or
   deleting files need `ManageLocations`.
 - **New work:** a request with `CreateRequests` and a work order with `ManageWorkOrders`, both with this place filled in.
 - **Inactive:** the page says so and keeps every section, because the history stays. It offers no new request or work order.
 - **Not there yet:** maintenance plans (card M1), approved instructions and the binding of procedures to a location (after
-  M1 and M2), and the last measurements (M6). The page shows no empty place for them.
+  M1 and M2). The page shows no empty place for them.
 - **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
@@ -281,7 +282,7 @@ connection shows.
 
 ## `/assets/:id` One asset
 
-- **Sections:** technical data, service and warranty, parts, maintenance, files, history. The open one stands in the address.
+- **Sections:** technical data, service and warranty, parts, maintenance, measurements, files, history. The open one stands in the address.
 - **Maintenance:** the last and the next maintenance, and the plans of the asset. People with `ManageWorkOrders` in the site
   start a new plan here, and suspend and resume one.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
@@ -596,6 +597,14 @@ connection shows.
 - **Refused:** a draft with faults. The page leads to the editor.
 - **Tests:** `procedurePreview.test.tsx`, `stepContents.test.tsx`, `procedures.spec.ts`.
 
+## `/procedures/:id/hold-rule` Hold batches back
+
+- **Who:** `ManageCategories` for the whole organization. The page of a published procedure leads there.
+- **Fields:** when an inspection holds a batch back, the question that names the batch, the question that names the product, and
+  the title of the isolation work. Only text and barcode questions of the published version can be chosen.
+- A question that a newer version does not have any more has to be chosen again. Without such a question the page says what to do.
+- When two people change the rule, the second one loads the current version. **Tests:** `quality.test.tsx`, `screens.spec.ts`.
+
 ## `/ready-forms`
 
 - **Who:** as `/procedures`.
@@ -747,6 +756,15 @@ connection shows.
 - The key stands behind the `#`. The number of the work order opens nothing.
 - **Refused:** an unknown key. **Tests:** `guestRequest.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestRequestTests`.
 
+## `/guest/results` Result of an inspection for a recipient
+
+- **Who:** everybody who holds the address of a link from the result page. **API:** `POST /guest/results/open` and `/print`.
+- Shows the same three values, gaps, findings and answers as `/inspections/:id/result`, in the zone of the site. No internal
+  instruction and no picture stands on the page: the PDF has the pictures and the signatures, in a language that is chosen.
+- The code stands behind the `#`, so no address of a request holds it. The page is read once, because every reading is recorded.
+- **Refused:** an unknown, ended or withdrawn link, always with the same sentence. An address without its code asks nothing.
+- **Tests:** `results.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `ResultLinkTests`.
+
 ## `/join` and `/join/request` Ask to join
 
 - **Who:** everybody who holds the link. **API:** `POST /join/preview`, `POST /join/account`, `POST /join/request`.
@@ -838,6 +856,31 @@ connection shows.
 - A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
 - **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
   `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
+
+## `/inspections/:id/result` Result of an inspection
+
+- **Who:** everybody who may open the inspection. The way there stands on `/inspections/:id` once the form is handed in.
+- **Three values that stand apart:** how many of the questions that apply have an answer, the conformity score, and whether a
+  critical item failed. A full form never hides a critical failure.
+- **Gaps:** every question without an answer with its reason, also the optional ones, and the questions that do not apply with the
+  reason of the person. An entry leads to its question.
+- **Also here:** work, place, asset, responsible people, times, duration, what was done, findings with their corrections and
+  corrective work, the answers with files and signatures, and the PDF.
+- **Links for recipients:** with `ManageWorkOrders` at the site. Name, email address and 1 to 90 days. The address is shown once,
+  and the application sends no message. The list shows every opening, and a link can be withdrawn at any time.
+- A notice says that the page decides nothing about the safety of a product. Nothing here speaks of another system.
+- **Tests:** `results.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `InspectionResultPageTests`, `ResultLinkTests`.
+
+## `/quality-holds` Held batches, `/quality-holds/:id` One held batch
+
+- **Who:** the navigation shows it with `ViewWorkOrders`. The server decides which batches a person sees.
+- **List:** the batches that wait, the oldest first. The state and the site stand in the address (`status`, `site`).
+- **One batch:** product, batch, site, the result of the inspection, the findings, and the work that sets the batch apart.
+- **Isolation:** a person confirms the place. The end of the work confirms nothing and releases nothing.
+- **Decision:** needs `DecideQualityHolds` at the site and a reason, and it is final. Nothing is chosen at first, and a release
+  waits until the isolation is confirmed. A batch can be rejected before that.
+- A notice says that the application does not decide that a product is safe, and the list says that it blocks nothing elsewhere.
+- **Tests:** `quality.test.tsx`, `results.spec.ts`, `screens.spec.ts`, `QualityHoldTests`.
 
 ## `/inspection-rounds` Inspection rounds
 
@@ -1278,6 +1321,36 @@ connection shows.
 - **Counting:** a round counts on the day on which it begins, in the time zone of its site. Places of a later round that makes
   up or cleans again add nothing to the planned ones.
 - **Tests:** `report.test.tsx` of cleaning, `cleaning.spec.ts`, `problems.test.tsx`, `screens.spec.ts`.
+## `/measurements` Measurements
+
+- **Shows:** name, what is measured, the present value with its unit, the place, the team and the next reading. An open alarm,
+  a late reading, readings that wait for a decision, and out of use are words.
+- **Filters:** a text, the site, what is measured, the team, the days of the readings, only open alarms and only late readings.
+  All of them stand in the address. The same table is a section of an asset and of a building, floor or area.
+- **Who:** `ViewAssets`. The button for a new measurement needs `ManageWorkOrders`.
+- **Tests:** `measurements.test.tsx`, `screens.spec.ts`.
+
+## `/measurements/new`, `/measurements/:id/edit` Measurement form
+
+- **Asks for:** an asset or a location, name, what is measured, unit and decimals, the measuring device, the time between
+  readings, the next reading, and the subject, type and team of the work that asks for a late reading. `?asset=<id>` or
+  `?location=<id>` fills in the place. Place, kind and unit stay as they are after the first save.
+- **Device that the person cannot see:** the form does not name it, and saving keeps it.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `measurements.test.tsx`, `screens.spec.ts`.
+
+## `/measurements/:id` Measurement
+
+- **Shows:** the open alarm with its work, the present value, the limits of now, the next reading and the device. Below them are
+  the chart, the readings, the alarms and the versions of the limits.
+- **Chart:** the last 90 days, or a chosen time. A cross is a reading outside its limits, and a dashed line is a limit during its
+  own time. The line has a gap where two readings are missing. The page also says the number outside in words.
+- **Reading:** fits a phone. More decimals than allowed are refused, and nothing is rounded. A reading with a device out of use
+  or after the end of its calibration waits for a decision, and does not count before it.
+- **Decision and limits:** accepting and refusing need a reason. New limits are a new version, and the old ones stay.
+- **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
+- **Not there yet:** the page of a work order has no link to its measurement.
+- **Tests:** `measurements.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
 
 ## `/field/my-jobs` My jobs
 
