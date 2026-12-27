@@ -36469,56 +36469,6 @@
           "EveryFailure"
         ]
       },
-      "BinChange": {
-        "required": [
-          "code",
-          "isActive",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "BinItem": {
-        "required": [
-          "id",
-          "warehouseId",
-          "code",
-          "isActive",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "warehouseId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "AutomationRuleChange": {
         "required": [
           "name",
@@ -36627,6 +36577,56 @@
           },
           "title": {
             "type": "string"
+          }
+        }
+      },
+      "BinChange": {
+        "required": [
+          "code",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "BinItem": {
+        "required": [
+          "id",
+          "warehouseId",
+          "code",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -42556,6 +42556,15 @@
           }
         }
       },
+      "GapReason": {
+        "enum": [
+          "Required",
+          "LeftEmpty",
+          "PhotoMissing",
+          "FileRefused",
+          "NotValid"
+        ]
+      },
       "Glossary": {
         "required": [
           "number",
@@ -42619,15 +42628,6 @@
             }
           }
         }
-      },
-      "GapReason": {
-        "enum": [
-          "Required",
-          "LeftEmpty",
-          "PhotoMissing",
-          "FileRefused",
-          "NotValid"
-        ]
       },
       "Grant": {
         "required": [
@@ -48552,17 +48552,6 @@
           }
         }
       },
-      "NewBin": {
-        "required": [
-          "code"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          }
-        }
-      },
       "NewAutomationRule": {
         "required": [
           "name",
@@ -48575,6 +48564,17 @@
           },
           "definition": {
             "$ref": "#/components/schemas/RuleDefinition"
+          }
+        }
+      },
+      "NewBin": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
           }
         }
       },
@@ -64722,6 +64722,62 @@
           }
         }
       },
+      "TransferAcceptance": {
+        "required": [
+          "facilityId",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "toLocationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "serialChoice": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SerialChoice"
+              }
+            ]
+          },
+          "newSerialNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TransferClosing": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "TranslationApproval": {
         "required": [
           "version",
@@ -64991,62 +65047,6 @@
           "id": {
             "type": "string",
             "format": "uuid"
-          }
-        }
-      },
-      "TransferAcceptance": {
-        "required": [
-          "facilityId",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "facilityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "toLocationId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "serialChoice": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/SerialChoice"
-              }
-            ]
-          },
-          "newSerialNumber": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "TransferClosing": {
-        "required": [
-          "version",
-          "reason"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "reason": {
-            "type": "string"
           }
         }
       },
@@ -68817,6 +68817,15 @@
       "name": "WorkTypeGrantEndpoints"
     },
     {
+      "name": "RoleProfileEndpoints"
+    },
+    {
+      "name": "AutomationEndpoints"
+    },
+    {
+      "name": "TranslationEndpoints"
+    },
+    {
       "name": "UserPreferenceEndpoints"
     },
     {
@@ -69007,15 +69016,6 @@
     },
     {
       "name": "SettingsEndpoints"
-    },
-    {
-      "name": "RoleProfileEndpoints"
-    },
-    {
-      "name": "AutomationEndpoints"
-    },
-    {
-      "name": "TranslationEndpoints"
     }
   ]
 }
