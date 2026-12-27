@@ -412,7 +412,8 @@ public static class ModuleServices
             .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
             .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>()
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
-            .AddSingleton<CleaningDelaySweep>().AddSingleton<PatrolSweep>().AddSingleton<IncidentNoticeSweep>()
+            .AddSingleton<CleaningDelaySweep>().AddScoped<PatrolMisses>().AddSingleton<PatrolSweep>()
+            .AddScoped<IncidentNotices>().AddSingleton<IncidentNoticeSweep>()
             .AddSingleton<VisitorSweep>().AddScoped<PermitGate>().AddSingleton<PermitSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
