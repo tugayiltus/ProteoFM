@@ -14053,15 +14053,15 @@ export interface components {
             timeZone: string;
             facilityName: string;
         };
+        NewPartAsset: {
+            /** Format: uuid */
+            assetId: string;
+        };
         NewPatrolProgram: {
             /** Format: uuid */
             facilityId: string;
             terms: components["schemas"]["InspectionProgramTerms"];
             patrol: components["schemas"]["PatrolTerms"];
-        };
-        NewPartAsset: {
-            /** Format: uuid */
-            assetId: string;
         };
         NewPolicyDraft: {
             /** Format: uuid */
@@ -14321,13 +14321,6 @@ export interface components {
             endedAt: string;
             note: null | string;
         };
-        NewVisitor: {
-            /** Format: uuid */
-            facilityId: string;
-            name: string;
-            /** Format: uuid */
-            hostUserId: null | string;
-        };
         NewVendorAccess: {
             email: string;
             /** Format: date-time */
@@ -14385,6 +14378,13 @@ export interface components {
             /** Format: int32 */
             score: number;
             comment: null | string;
+        };
+        NewVisitor: {
+            /** Format: uuid */
+            facilityId: string;
+            name: string;
+            /** Format: uuid */
+            hostUserId: null | string;
         };
         NewWarehouse: {
             /** Format: uuid */
@@ -14480,16 +14480,16 @@ export interface components {
             /** Format: uuid */
             cleaningRoundId?: null | string;
             /** Format: uuid */
-            patrolRoundId?: null | string;
-            /** Format: uuid */
-            incidentId?: null | string;
-            /** Format: uuid */
             proposalId?: null | string;
             leave?: null | components["schemas"]["NotifiedLeave"];
             /** Format: uuid */
             vendorId?: null | string;
             /** Format: uuid */
             conversationId?: null | string;
+            /** Format: uuid */
+            patrolRoundId?: null | string;
+            /** Format: uuid */
+            incidentId?: null | string;
         };
         /** @enum {unknown} */
         NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided" | "VendorDocumentEnding" | "VendorContractEnding" | "VendorReplied" | "RuleNotice" | "PatrolPointMissed" | "IncidentReported" | "IncidentUnanswered" | "IncidentReturned" | "WorkPermitSubmitted" | "WorkPermitDecided" | "WorkPermitEnded";
@@ -14903,16 +14903,6 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
-        PageOfPatrolItem: {
-            items: components["schemas"]["PatrolItem"][];
-            /** Format: int32 */
-            total: number;
-        };
-        PageOfPatrolProgramItem: {
-            items: components["schemas"]["PatrolProgramItem"][];
-            /** Format: int32 */
-            total: number;
-        };
         PageOfPartGroup: {
             items: components["schemas"]["PartGroup"][];
             /** Format: int32 */
@@ -14920,6 +14910,16 @@ export interface components {
         };
         PageOfPartItem: {
             items: components["schemas"]["PartItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfPatrolItem: {
+            items: components["schemas"]["PatrolItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfPatrolProgramItem: {
+            items: components["schemas"]["PatrolProgramItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -15188,83 +15188,6 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
-        PatrolArrival: {
-            code: string;
-        };
-        PatrolDetails: {
-            /** Format: uuid */
-            id: string;
-            item: components["schemas"]["PatrolItem"];
-            /** Format: uuid */
-            nextCheckpointId: null | string;
-            points: components["schemas"]["PatrolPointItem"][];
-            createdByName: null | string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        PatrolItem: {
-            /** Format: uuid */
-            id: string;
-            round: components["schemas"]["InspectionRoundItem"];
-            shift: string;
-            /** Format: int32 */
-            visited: number;
-            /** Format: int32 */
-            missed: number;
-        };
-        /** @enum {unknown} */
-        PatrolMissReason: "NotVisited" | "LeftOut" | null;
-        PatrolOmission: {
-            reason: string;
-        };
-        PatrolPointItem: {
-            stop: components["schemas"]["RoundCheckpointItem"];
-            /** Format: date-time */
-            visitedAt: null | string;
-            visitedByName: null | string;
-            missedReason: null | components["schemas"]["PatrolMissReason"];
-            /** Format: date-time */
-            raisedAt: null | string;
-        };
-        PatrolProgramChange: {
-            /** Format: int32 */
-            version: number;
-            terms: components["schemas"]["InspectionProgramTerms"];
-            patrol: components["schemas"]["PatrolTerms"];
-        };
-        PatrolProgramDetails: {
-            /** Format: uuid */
-            id: string;
-            program: components["schemas"]["InspectionProgramDetails"];
-            patrol: components["schemas"]["PatrolTerms"];
-        };
-        PatrolProgramItem: {
-            /** Format: uuid */
-            id: string;
-            program: components["schemas"]["InspectionProgramItem"];
-            shift: string;
-        };
-        PatrolReportRow: {
-            /** Format: uuid */
-            facilityId: string;
-            facilityName: string;
-            /** Format: uuid */
-            programId: string;
-            routeName: string;
-            /** Format: int32 */
-            patrols: number;
-            /** Format: int32 */
-            points: number;
-            /** Format: int32 */
-            inTime: number;
-            /** Format: int32 */
-            late: number;
-            /** Format: int32 */
-            missed: number;
-        };
-        PatrolTerms: {
-            shift: string;
-        };
         PartAssetItem: {
             /** Format: uuid */
             id: string;
@@ -15375,6 +15298,83 @@ export interface components {
         };
         /** @enum {unknown} */
         PartUnit: "Piece" | "Pair" | "Set" | "Box" | "Roll" | "Meter" | "SquareMeter" | "Liter" | "Kilogram";
+        PatrolArrival: {
+            code: string;
+        };
+        PatrolDetails: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["PatrolItem"];
+            /** Format: uuid */
+            nextCheckpointId: null | string;
+            points: components["schemas"]["PatrolPointItem"][];
+            createdByName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PatrolItem: {
+            /** Format: uuid */
+            id: string;
+            round: components["schemas"]["InspectionRoundItem"];
+            shift: string;
+            /** Format: int32 */
+            visited: number;
+            /** Format: int32 */
+            missed: number;
+        };
+        /** @enum {unknown} */
+        PatrolMissReason: "NotVisited" | "LeftOut" | null;
+        PatrolOmission: {
+            reason: string;
+        };
+        PatrolPointItem: {
+            stop: components["schemas"]["RoundCheckpointItem"];
+            /** Format: date-time */
+            visitedAt: null | string;
+            visitedByName: null | string;
+            missedReason: null | components["schemas"]["PatrolMissReason"];
+            /** Format: date-time */
+            raisedAt: null | string;
+        };
+        PatrolProgramChange: {
+            /** Format: int32 */
+            version: number;
+            terms: components["schemas"]["InspectionProgramTerms"];
+            patrol: components["schemas"]["PatrolTerms"];
+        };
+        PatrolProgramDetails: {
+            /** Format: uuid */
+            id: string;
+            program: components["schemas"]["InspectionProgramDetails"];
+            patrol: components["schemas"]["PatrolTerms"];
+        };
+        PatrolProgramItem: {
+            /** Format: uuid */
+            id: string;
+            program: components["schemas"]["InspectionProgramItem"];
+            shift: string;
+        };
+        PatrolReportRow: {
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            /** Format: uuid */
+            programId: string;
+            routeName: string;
+            /** Format: int32 */
+            patrols: number;
+            /** Format: int32 */
+            points: number;
+            /** Format: int32 */
+            inTime: number;
+            /** Format: int32 */
+            late: number;
+            /** Format: int32 */
+            missed: number;
+        };
+        PatrolTerms: {
+            shift: string;
+        };
         PdfRecipients: {
             recipientIds: string[];
         };
@@ -17319,7 +17319,7 @@ export interface components {
         /** @enum {unknown} */
         ReviewReason: "DeviceOutOfUse" | "CalibrationEnded" | null;
         /** @enum {unknown} */
-        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester" | "SecurityGuard" | "StoreKeeper" | "Purchaser";
+        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester" | "StoreKeeper" | "Purchaser" | "SecurityGuard";
         RoleChange: {
             /** Format: int32 */
             version: number;
@@ -19041,6 +19041,31 @@ export interface components {
             repairTarget: null | components["schemas"]["RepairTarget"];
             criticalAssets: components["schemas"]["AssetFault"][];
         };
+        WorkPartItem: {
+            /** Format: uuid */
+            partId: string;
+            sku: string;
+            name: string;
+            unit: components["schemas"]["PartUnit"];
+            /** Format: double */
+            needed: number;
+            /** Format: double */
+            reserved: number;
+            /** Format: double */
+            used: number;
+            /** Format: double */
+            available: null | number;
+            /** Format: double */
+            unitCost: null | number;
+            currency: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        WorkParts: {
+            parts: components["schemas"]["WorkPartItem"][];
+            reservations: components["schemas"]["ReservationItem"][];
+            canPlan: boolean;
+        };
         WorkPermitChange: {
             /** Format: int32 */
             version: number;
@@ -19121,31 +19146,6 @@ export interface components {
             publishedAt: string;
             publishedByName: null | string;
             terms: components["schemas"]["PermitTerms"];
-        };
-        WorkPartItem: {
-            /** Format: uuid */
-            partId: string;
-            sku: string;
-            name: string;
-            unit: components["schemas"]["PartUnit"];
-            /** Format: double */
-            needed: number;
-            /** Format: double */
-            reserved: number;
-            /** Format: double */
-            used: number;
-            /** Format: double */
-            available: null | number;
-            /** Format: double */
-            unitCost: null | number;
-            currency: null | string;
-            /** Format: int32 */
-            version: number;
-        };
-        WorkParts: {
-            parts: components["schemas"]["WorkPartItem"][];
-            reservations: components["schemas"]["ReservationItem"][];
-            canPlan: boolean;
         };
         /** @enum {unknown} */
         WorkPriority: "None" | "Low" | "Medium" | "High" | "VeryHigh";
