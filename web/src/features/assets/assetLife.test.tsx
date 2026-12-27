@@ -66,6 +66,25 @@ test('a warranty is added with its last day and the version of the asset', async
   expect(server.sent(add)).toEqual([{ kind: 'Warranty', occurredOn: '2028-01-01', endsOn: '2028-12-31', version: BOOSTER.version }]);
 });
 
+test.each(['First day', 'Last day'])('a step with "%s" that cannot be read is not added', async (name) => {
+  const add = `POST ${EVENTS}`;
+  const server = life({ [add]: () => WARRANTY });
+  const app = await openApp(LIFE, server);
+  await press(app, 'Add a step');
+  const dialog = await dialogOf('Add a step');
+  const kind = dialog.getByRole('combobox', { name: /^Step/ });
+  await app.user.click(kind);
+  await app.user.click(await listOf(kind).findByRole('option', { name: 'Warranty', hidden: true }));
+  await app.user.type(dialog.getByLabelText(/^First day/), '2028-01-01{Enter}');
+  await app.user.type(dialog.getByLabelText(/^Last day/), '2028-12-31{Enter}');
+  const day = dialog.getByLabelText<HTMLInputElement>(new RegExp(`^${name}`));
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await app.user.click(dialog.getByRole('button', { name: 'Add a step' }));
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.sent(add)).toEqual([]);
+});
+
 test('an amount needs its currency', async () => {
   const add = `POST ${EVENTS}`;
   const server = life({ [add]: () => PURCHASE });
@@ -126,4 +145,18 @@ test('a wrong number of the calculation is said beside its field', async () => {
   answer = () => SCENARIO;
   await press(app, 'Calculate');
   expect(await screen.findByText(/^Calculated value on Dec 27, 2026/)).toBeVisible();
+});
+
+test('a day that cannot be read stops the calculation', async () => {
+  const server = life();
+  const app = await openApp(LIFE, server);
+  await app.user.type(await screen.findByRole('spinbutton', { name: /^Price of the asset/ }), '100');
+  await app.user.type(screen.getByRole('textbox', { name: /^Currency/ }), 'EUR');
+  await app.user.type(screen.getByRole('spinbutton', { name: /^Planned use in months/ }), '12');
+  const day = screen.getByLabelText<HTMLInputElement>(/^Counted from/);
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await press(app, 'Calculate');
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.calls.filter(({ route }) => route === `GET ${DEPRECIATION}`)).toEqual([]);
 });

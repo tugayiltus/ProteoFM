@@ -51,6 +51,24 @@ test('a new rate of a site counts from a day on', async () => {
   expect(server.sent(add)).toEqual([{ facilityId: SITE.id, hourlyRate: 330.5, currency: 'TRY', startsOn: '2027-01-01' }]);
 });
 
+test('a first day that cannot be read stops the rate', async () => {
+  const add = `POST ${RATES}`;
+  const server = costs({ [add]: () => SITE_RATE });
+  const app = await openApp('/costs/rates', server);
+  await press(app, 'Add a rate');
+  const dialog = await dialogOf('Add a rate');
+  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await app.user.type(dialog.getByRole('spinbutton', { name: /^Price of one hour/ }), '330.5');
+  await app.user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'TRY');
+  const day = dialog.getByLabelText<HTMLInputElement>(/^Counts from/);
+  await app.user.type(day, '2027-01-01{Enter}');
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await app.user.click(dialog.getByRole('button', { name: 'Add a rate' }));
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.sent(add)).toEqual([]);
+});
+
 test('whoever keeps the costs of one site is offered only the rate of a site', async () => {
   const permissions = MANAGING_COSTS.map((scope) => (scope.permission === 'ManageCosts' ? { ...scope, facilityIds: [SITE.id] } : scope));
   const app = await openApp('/costs/rates', costs({}, permissions));
@@ -102,6 +120,40 @@ test('a budget is added for a department, and an overlap stays in the dialog', a
   expect(server.sent(add).at(-1)).toEqual({
     facilityId: SITE.id, departmentId: ELECTRIC.id, startsOn: '2027-01-01', endsOn: '2027-12-31', amount: 5000, currency: 'TRY',
   });
+});
+
+test.each(['First day', 'Last day'])('a budget with "%s" that cannot be read is not added', async (name) => {
+  const add = `POST ${BUDGETS}`;
+  const server = costs({ [add]: () => ELECTRIC_BUDGET });
+  const app = await openApp('/budgets', server);
+  await press(app, 'Add a budget');
+  const dialog = await dialogOf('Add a budget');
+  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Department/ }), 'Operations › Electric');
+  await app.user.type(dialog.getByLabelText(/^First day/), '2027-01-01{Enter}');
+  await app.user.type(dialog.getByLabelText(/^Last day/), '2027-12-31{Enter}');
+  await app.user.type(dialog.getByRole('spinbutton', { name: /^Planned/ }), '5000');
+  await app.user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'TRY');
+  const day = dialog.getByLabelText<HTMLInputElement>(new RegExp(`^${name}`));
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await app.user.click(dialog.getByRole('button', { name: 'Add a budget' }));
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.sent(add)).toEqual([]);
+});
+
+test('a new plan with an amount that is no number is not saved', async () => {
+  const change = `PUT ${BUDGETS}/${ELECTRIC_BUDGET.id}`;
+  const server = costs({ [change]: () => ELECTRIC_BUDGET });
+  const app = await openApp('/budgets', server);
+  await press(app, `Change the plan of ${ELECTRIC.name}`);
+  const dialog = await dialogOf('Change the plan');
+  const planned = dialog.getByRole<HTMLInputElement>('spinbutton', { name: /^Planned/ });
+  await app.user.type(planned, 'ten', { initialSelectionStart: 0, initialSelectionEnd: planned.value.length });
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The crane was dear');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(planned).toBeInvalid());
+  expect(server.sent(change)).toEqual([]);
 });
 
 test('a new plan needs a reason and carries the version', async () => {

@@ -829,6 +829,10 @@ The state changes to Passed with the first green run.
 | S4-E: a person chooses on a clash of the serial number | `AssetTransferTests.APersonChoosesOnAClashOfTheSerialNumber`, `AssetTransferTests.AClashThatCameAfterTheNewSiteAcceptedStopsTheMove`, `transfers.test.tsx`, `costs.spec.ts` | Written, not run yet |
 | S4-E: a calculated value writes no accounting entry | `AssetValueTests.TheCalculationWritesNothing` | Written, not run yet |
 | S4: time that ends while a rate is added is counted with it | `CostTests.TimeThatEndsWhileARateIsAddedIsCountedWithIt` | Written, not run yet |
+| S4: time that a new limit by type ends is counted | `CostTests.TimeThatANewLimitEndsIsCounted` | Written, not run yet |
+| S4: a limit by type hides the cost of other work | `CostAccessTests.ALimitByTypeHidesTheCostOfOtherWork` | Written, not run yet |
+| S4: a person of a vendor sees no costs, rates, budgets or moves | `CostAccessTests.APersonOfAVendorSeesNothingOfCostsAndMoves` | Written, not run yet |
+| S4: a date or number that cannot be read is not saved | `costs.test.tsx`, `budgets.test.tsx`, `assetLife.test.tsx` | Written, not run yet |
 | S4: a sum without labour is never shown as complete | `costs.test.tsx`, `costs.spec.ts` | Written, not run yet |
 | S4: an own cost is taken back for a reason | `costs.test.tsx`, `costs.spec.ts` | Written, not run yet |
 | S4: a plan of the loss of value is marked as a calculation | `assetLife.test.tsx`, `costs.spec.ts` | Written, not run yet |

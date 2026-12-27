@@ -133,6 +133,21 @@ test('an amount that is no number stops the form', async () => {
   expect(server.sent(add)).toEqual([]);
 });
 
+test('a day that cannot be read stops the cost', async () => {
+  const add = `POST ${COSTS}`;
+  const server = costs({ [add]: () => CRANE });
+  const app = await openApp('/costs', server);
+  await press(app, 'Add a cost');
+  const dialog = await dialogOf('Add a cost');
+  await describeCrane(app, dialog, '250');
+  const day = dialog.getByLabelText<HTMLInputElement>(/^Day/);
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await app.user.click(dialog.getByRole('button', { name: 'Add a cost' }));
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.sent(add)).toEqual([]);
+});
+
 test('only an entered line that still counts can be taken back, and only for a reason', async () => {
   const reverse = `POST ${COSTS}/${CRANE.id}/reverse`;
   let shown = COST_LINES;
