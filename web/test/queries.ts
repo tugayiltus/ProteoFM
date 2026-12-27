@@ -36,7 +36,8 @@ export async function chooseAction(user: UserEvent, name: string, action: string
 export async function chooseEntry(user: UserEvent, field: HTMLElement, option: string) {
   await user.click(field);
   await user.click(await screen.findByRole('option', { name: option, hidden: true }));
-  await waitFor(() => expect(screen.getByRole('button', { name: new RegExp(option) })).toHaveFocus());
+  // The menu of a row can name the same entry, so the choice is the one of these buttons that has the focus.
+  await waitFor(() => expect(screen.getAllByRole('button', { name: (name) => name.includes(option) })).toContain(document.activeElement));
 }
 
 /** The browser gives a drag its data store, jsdom has none. */
@@ -53,4 +54,10 @@ export function drag(source: HTMLElement, target: HTMLElement) {
 /** Types over what a date field shows. Enter ends the entry, so the field says whether it can read it. */
 export async function typeOver(user: UserEvent, field: HTMLInputElement, text: string) {
   await user.type(field, `${text}{Enter}`, { initialSelectionStart: 0, initialSelectionEnd: field.value.length });
+}
+
+/** Types over a number and leaves the field. Enter in a number field would send the form around it as well. */
+export async function typeOverAndLeave(user: UserEvent, field: HTMLInputElement, text: string) {
+  await user.type(field, text, { initialSelectionStart: 0, initialSelectionEnd: field.value.length });
+  await user.tab();
 }

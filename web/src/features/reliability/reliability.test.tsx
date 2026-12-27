@@ -10,6 +10,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseAction, listOf } from '../../../test/queries';
 import { BLOCKED, reliabilityAnswers, SEAL_LEAK, SERVICE, STANDING } from '../../../test/reliability';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import type { Permission } from '../../api/session';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -170,6 +171,20 @@ test('a second open downtime is refused with its reason', async () => {
   await expectAlert('A downtime of this asset is still going on.');
 });
 
+test('a downtime is not recorded while its start cannot be read', async () => {
+  atNoon();
+  const server = reliability();
+  const { user } = await openApp(PAGE, server);
+  await user.click(await screen.findByRole('button', { name: 'Record a downtime' }));
+  const dialog = await dialogOf('Record a downtime');
+  await chooseIn(user, dialog, /^Kind/, 'Planned downtime');
+  await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Service');
+  await enterNoTime(user, dialog.getByRole('textbox', { name: /^Start time/ }));
+  await save(user, dialog);
+  await expectUnreadRefused();
+  expect(server.sent(RECORD)).toEqual([]);
+});
+
 test('a downtime that goes on is ended with the version that the person saw', async () => {
   atNoon();
   const server = reliability({ [END]: () => STANDING }, TECHNICIAN);
@@ -182,6 +197,18 @@ test('a downtime that goes on is ended with the version that the person saw', as
   await waitFor(() => expect(server.sent(END)).toEqual([{
     version: 1, endedAt: '2027-01-04T08:15:00.000Z', failureModeId: SEAL_LEAK.id, effect: STANDING.values.effect, rootCause: 'Worn seal',
   }]));
+});
+
+test('a downtime is not ended while its end cannot be read', async () => {
+  atNoon();
+  const server = reliability({}, TECHNICIAN);
+  const { user } = await openApp(PAGE, server);
+  await user.click((await menuOf(user, STANDING.values.reason)).getByRole('menuitem', entry('End the downtime')));
+  const dialog = await dialogOf('End the downtime');
+  await enterNoTime(user, dialog.getByRole('textbox', { name: /^Ran again at time/ }));
+  await save(user, dialog);
+  await expectUnreadRefused();
+  expect(server.sent(END)).toEqual([]);
 });
 
 test('a planner corrects with a reason, and a time that was not touched goes back as it was', async () => {
@@ -258,6 +285,15 @@ test('a refused operating state keeps what was written, and a saved one empties 
     { version: 3, status: 'Running', reason: 'New belt' }, { version: 4, status: 'InMaintenance', reason: 'New belt' },
   ]);
   expect(button).toHaveFocus();
+});
+
+test('an operating state is not saved while its time cannot be read', async () => {
+  const server = reliability({ [`GET ${PUMP}`]: () => BOOSTER });
+  const { user } = await openApp(`/assets/${BOOSTER.id}`, server);
+  await enterNoTime(user, await screen.findByRole('textbox', { name: /^Since/ }));
+  await user.click(screen.getByRole('button', { name: 'Save the status' }));
+  await expectUnreadRefused();
+  expect(server.sent(`POST ${PUMP}/operating-status`)).toEqual([]);
 });
 
 test('the critical assets stand side by side, and what is unknown says so', async () => {

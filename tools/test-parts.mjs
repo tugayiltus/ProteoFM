@@ -10,7 +10,7 @@ import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** The matrix in the workflow names the same parts. `check` compares both. */
-export const PARTS = 6;
+export const PARTS = 8;
 
 const ROOT = join(import.meta.dirname, '..');
 const PROJECT = 'tests/ProteoFM.IntegrationTests';

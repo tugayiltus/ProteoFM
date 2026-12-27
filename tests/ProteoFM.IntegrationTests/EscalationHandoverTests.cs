@@ -1,7 +1,9 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -52,6 +54,12 @@ public sealed class EscalationHandoverTests(DatabaseFixture database) : SlaTestB
         await AtAsync(Now.AddMinutes(121));
 
         Assert.Equal((null, second), await HolderAsync(id));
+        await SweepAsync(async worker =>
+        {
+            while (await worker.GetRequiredService<OutboxProcessor>().ProcessBatchAsync(Token) > 0)
+            {
+            }
+        });
         Assert.Equal(1L, await Organization.ExecuteAsync(
             """
             SELECT count(*) FROM org.notifications AS notices JOIN identity.memberships AS members
@@ -140,9 +148,9 @@ public sealed class EscalationHandoverTests(DatabaseFixture database) : SlaTestB
         var unknown = await Admin.PostAsync(Rules, RuleSet(new { teamId = Guid.NewGuid() }));
         Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), Of(unknown));
         var both = await Admin.PostAsync(Rules, RuleSet(new { teamId = await CreateTeamAsync(), assigneeId = Member }));
-        Assert.Equal(HttpStatusCode.BadRequest, both.Status);
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), Of(both));
         var none = await Admin.PostAsync(Rules, RuleSet(new { }));
-        Assert.Equal(HttpStatusCode.BadRequest, none.Status);
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), Of(none));
     }
 
     /// <summary>One level for each target, after two hours, four hours and so on.</summary>

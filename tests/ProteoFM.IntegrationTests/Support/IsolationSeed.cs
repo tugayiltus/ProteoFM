@@ -133,7 +133,7 @@ internal static class IsolationSeed
         counter AS (INSERT INTO org.work_order_counters (tenant_id, year, last) VALUES ($1, 2026, 1)),
         type_grant AS (
             INSERT INTO org.work_type_grants (tenant_id, membership_id, work_type_id, created_at)
-            SELECT $1, {{Member}}, id, now() FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'),
+            SELECT $1, {{Member}}, id, now() FROM org.work_types WHERE tenant_id = $1),
         viewing AS (
             INSERT INTO org.user_preferences (tenant_id, user_id, date_format, week_start)
             VALUES ($1, {{Person}}, 'Language', 'Monday')),
