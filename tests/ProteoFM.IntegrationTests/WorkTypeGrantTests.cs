@@ -104,6 +104,21 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
     }
 
     /// <summary>Otherwise the person could neither open the work nor stop the timer.</summary>
+    /// <summary>The button makes corrective work, so it is for people who may see such work.</summary>
+    [Fact]
+    public async Task NobodyMakesCorrectiveWorkOutsideTheLimit()
+    {
+        var finding = await WrittenAsync();
+        await LimitAsync(Planner.Member, "calibration");
+
+        var refused = await CreateOrderAsync(Planner.Client, finding);
+        Assert.Equal(NotAllowed, refused.Refusal);
+        Assert.Null(OrderOf(await Admin.GetAsync($"{Findings}/{finding}")));
+
+        await LimitAsync(Planner.Member, "calibration", "corrective");
+        Assert.NotNull(OrderOf(Done(await CreateOrderAsync(Planner.Client, finding))));
+    }
+
     [Fact]
     public async Task WorkKeepsATypeThatItsPersonMaySee()
     {

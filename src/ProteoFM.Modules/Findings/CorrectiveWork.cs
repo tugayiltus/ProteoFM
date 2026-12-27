@@ -46,6 +46,7 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
         }
 
         var type = await FindTypeAsync(cancellationToken) ?? throw FindingRefusals.NoWorkType();
+        await context.RequireWorkTypeAsync(userId, type, cancellationToken);
         var place = await FindPlaceAsync(finding, cancellationToken) ?? throw FindingRefusals.WrongTarget("facilityId");
         await MakeAsync(finding, type, place, userId, userId, cancellationToken);
     }

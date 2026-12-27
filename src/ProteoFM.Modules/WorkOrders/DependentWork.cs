@@ -133,6 +133,7 @@ public sealed class DependentWork(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
+            await context.RequireWorkTypeAsync(active.UserId, request.WorkTypeId, token);
             await context.ShareCategoryAsync(main.CategoryId, token);
             await assignments.RequireAsync(
                 assignment, main.FacilityId, new(request.WorkTypeId, main.CategoryId), token);
