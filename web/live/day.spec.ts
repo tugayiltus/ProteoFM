@@ -14,7 +14,7 @@ const PLANNED_SOON = { timeout: 45_000 };
 
 interface Row { id: string; version: number }
 interface Rows<T> { items: T[] }
-interface Finding { version: number; item: { state: string; correctiveWork: { id: string } | null } }
+interface Finding { version: number; item: { state: string; correctiveWork: { details: { workOrderId: string } | null } | null } }
 
 /** The day in UTC, so many days from now. */
 const dayAfter = (days: number) => new Date(Date.now() + days * MILLISECONDS_OF_A_DAY).toISOString().slice(0, 10);
@@ -160,7 +160,7 @@ async function finishWork(technician: Page, supervisor: Page, work: string, solu
 /** The work of a finding is done, the technician records the correction, and the supervisor verifies it. */
 async function correct(technician: Page, supervisor: Page, day: Day, finding: string) {
   const { version, item: { correctiveWork } } = await read<Finding>(supervisor, day, `findings/${finding}`);
-  const work = correctiveWork?.id ?? '';
+  const work = correctiveWork?.details?.workOrderId ?? '';
   await made(supervisor.request, 'POST', `${day.base}/findings/${finding}/assign`, {
     version, severity: 'Critical', responsibleId: day.theo, dueAt: new Date(Date.now() + MILLISECONDS_OF_A_DAY).toISOString(),
   });
