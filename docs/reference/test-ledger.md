@@ -594,6 +594,15 @@ The state changes to Passed with the first green run.
 | M8: sensitive work shows in no pool and no calendar outside of its teams, only their people get it, and a booking ends when its person may not have the work | `SensitiveScheduleTests` | Written, not run yet |
 | People, shifts, skills and the assignment help of a site are kept on their page | `WorkforceTests`, `workforce.test.tsx` | Written, not run yet |
 
+## Gate of F2, one day of work
+
+The state changes to Passed with the first green run. The browser cannot move the clock of an installation. A round that
+is late and the make-up round for a place that was left out are therefore only in the integration test.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| Gate of F2: a plan, a request, an inspection with corrective work and a cleaning round go through one day, and at the end nothing is open or counted twice | `OperationsDayTests`, `day.spec.ts` in `web/live` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
