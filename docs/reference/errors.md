@@ -196,6 +196,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `control.already_assigned` | 409 | Somebody has this last control already, or it is over. Load the list again. | The last control was cancelled, or it has an inspection that was not cancelled. |
 | `control.not_independent` | 409 | This person took part in the work. Choose somebody else for the last control. | The chosen person has or had the work, delivered it, recorded time on it, or corrected or verified a finding of it. |
 | `control.prevention_required` | 422 | A last control failed. Write what keeps this from happening again. | The correction belongs to a finding of a last control, so it also needs a preventive action. `errors` names the field. |
+| `conversation.person_gone` | 409 | The other person can no longer read messages here. | The other person of a conversation has no access any more. The history stays, and nobody writes into it. |
 | `certificate.has_file` | 409 | This version already has a file. Renew the certificate to add another one. | A version of a certificate takes one file, because nothing of it changes later. |
 | `calibration.already_recorded` | 409 | This measurement is already recorded. | The same device, name, reference value and moment were recorded before. Nothing was added, also no second finding. |
 | `finding.critical_question` | 422 | The procedure calls this question critical, so its severity stays critical. | The procedure calls the question critical, so nobody lowers the severity. |
@@ -236,6 +237,12 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `inspection_round.missed` | 409 | Nobody began this round in time. Start a new one by hand. | The window of a round that was not begun is over. |
 | `inspection_round.not_next` | 409 | Settle the checkpoints in their order. Load the round again. | An earlier checkpoint is not settled, or this one is. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
+| `message.too_many_connections` | 409 | Messages are open in too many windows. Close one of them. | A person has at most 8 live connections at once. |
+| `message.too_many_files` | 422 | A message takes at most 10 files. | `errors.fileIds` holds it. |
+| `message.too_many_mentions` | 422 | A message names at most 20 people. | `errors.mentions` holds it. |
+| `message.wrong_file` | 422 | One of the files is not there any more. Add it again. | `errors.fileIds` holds it. The file was sent by somebody else, belongs to a message already, or went because nobody used it for a day. |
+| `message.wrong_mention` | 422 | One of these people does not take part in this conversation. | `errors.mentions` holds it. Nobody names themselves. |
+| `message.wrong_work` | 422 | This work does not exist, or you may not see it. | `errors.workOrderId` holds it. The answer does not say which of the two is true. |
 | `meter.already_corrected` | 409 | This reading was corrected before. Load the page again. | The wrong line stays in the history, and only one line replaces it. Correct the newer line. |
 | `meter.category_in_use` | 409 | A rule of a meter uses this category. Take another category for sensitive requests. | Everybody who sees an asset reads the rules of its meters, so a rule names no sensitive category. |
 | `meter.counter_only` | 422 | This is possible only for a counter, not for a measured value. | A reset and a rule by use need a value that only rises, for example hours. |
