@@ -24,7 +24,7 @@ public sealed class LeaveMaintenanceTests(DatabaseFixture database) : PlanningTe
         await AddDayShiftAsync(Member);
         var work = await AddWorkAsync();
         await BookAsync(work, Member, At(Tomorrow, Eight));
-        var plan = await PlanAsync(Daily() with { LocalMinute = Noon, WarningDays = 2 });
+        var plan = await PlanAsync(Daily() with { Every = 2, LocalMinute = Noon, WarningDays = 2 });
         var leave = await AskForLeaveAsync(Technician, Tomorrow, Tomorrow);
 
         var before = await ReadImpactAsync(leave.Id);
@@ -72,7 +72,8 @@ public sealed class LeaveMaintenanceTests(DatabaseFixture database) : PlanningTe
         await AddDayShiftAsync(Member, second.Member);
         var skill = await AddQualifiedSkillAsync();
         await QualifyAsync(Member, skill);
-        var plan = await PlanAsync(Daily() with { AssigneeId = null, LocalMinute = Noon });
+        var team = await CreateTeamAsync(Member, second.Member);
+        var plan = await PlanAsync(Daily() with { AssigneeId = null, TeamId = team, LocalMinute = Noon });
         await PlanAsync(Daily() with { AssigneeId = second.Member, LocalMinute = Noon }, await AddAssetAsync("P-2"));
         var leave = await AskForLeaveAsync(Technician, Tomorrow, Tomorrow);
 
@@ -97,7 +98,10 @@ public sealed class LeaveMaintenanceTests(DatabaseFixture database) : PlanningTe
         await Organization.GrantAsync(Member, other, Role.Technician);
         var asset = await AddAssetAsync("P-2", other);
         await PlanAsync(Daily() with { LocalMinute = Noon }, asset);
-        await PlanAsync(Daily() with { AssigneeId = null, LocalMinute = Noon }, asset);
+        var team = await Admin.PostAsync("teams", new { facilityId = other, name = "North" });
+        Assert.Equal(HttpStatusCode.Created, team.Status);
+        await SetTeamAsync(team.Id, Member);
+        await PlanAsync(Daily() with { AssigneeId = null, TeamId = team.Id, LocalMinute = Eight }, asset);
         var manager = await SignInAsync("manager", Role.Planner);
         var leave = await AskForLeaveAsync(Technician, Tomorrow, Tomorrow);
 
@@ -121,8 +125,10 @@ public sealed class LeaveMaintenanceTests(DatabaseFixture database) : PlanningTe
     {
         var calibration = await TypeOfAsync("calibration");
         await PlanAsync(Daily() with { LocalMinute = Noon, WorkTypeId = calibration });
+        var team = await CreateTeamAsync(Member);
         await PlanAsync(
-            Daily() with { AssigneeId = null, LocalMinute = Eight, WorkTypeId = calibration }, await AddAssetAsync("P-2"));
+            Daily() with { AssigneeId = null, TeamId = team, LocalMinute = Eight, WorkTypeId = calibration },
+            await AddAssetAsync("P-2"));
         var narrow = await SignInAsync("narrow", Role.Planner);
         await LimitToAsync(narrow.Member, "corrective");
         var leave = await AskForLeaveAsync(Technician, Tomorrow, Tomorrow);
@@ -151,7 +157,8 @@ public sealed class LeaveMaintenanceTests(DatabaseFixture database) : PlanningTe
         Assert.Equal(HttpStatusCode.Created, special.Status);
         await CopyPlanAsync(await PlanAsync(Daily()), count: 6, "UTC");
         var urgent = await PlanAsync(
-            Daily() with { WorkTypeId = special.Id, Unit = "Month", Priority = "VeryHigh" }, await AddAssetAsync("P-2"));
+            Daily() with { WorkTypeId = special.Id, Unit = "Month", LocalMinute = Noon, Priority = "VeryHigh" },
+            await AddAssetAsync("P-2"));
         var last = Tomorrow.AddDays(YearOfDays - 1);
         var leave = await AskForLeaveAsync(Technician, Tomorrow, last);
 
