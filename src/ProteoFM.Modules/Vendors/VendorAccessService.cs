@@ -5,6 +5,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Vendors;
 
@@ -73,7 +74,7 @@ public sealed class VendorAccessService(
         return WriteAsync(active, vendorId, key, async (vendor, token) =>
         {
             RequireActive(vendor);
-            await CheckJobsAsync(vendorId, request.JobIds, token);
+            await CheckJobsAsync(active, vendorId, accessId: null, request.JobIds, token);
             var invitation = await invitations.AddForVendorAsync(
                 active, vendorId, request.Email, validUntil, token);
             var row = new VendorAccess
@@ -106,7 +107,7 @@ public sealed class VendorAccessService(
         {
             RequireActive(vendor);
             var row = await LockAsync(vendorId, id, change.Version, token);
-            await CheckJobsAsync(vendorId, change.JobIds, token);
+            await CheckJobsAsync(active, vendorId, id, change.JobIds, token);
             if (row.MembershipId is { } memberId)
             {
                 await ReopenAsync(memberId, active.UserId, token);
@@ -219,11 +220,21 @@ public sealed class VendorAccessService(
         events.Audit("member.activated", MembershipEnd.Subject, member.Id, actorId);
     }
 
-    private async Task CheckJobsAsync(Guid vendorId, IReadOnlyList<Guid> jobIds, CancellationToken cancellationToken)
+    /// <summary>
+    /// The jobs are open jobs of the vendor. A new one is of a type of work that the member may see (ADR-0054); one that
+    /// the access has already may stay.
+    /// </summary>
+    private async Task CheckJobsAsync(
+        ActiveSession active, Guid vendorId, Guid? accessId, IReadOnlyList<Guid> jobIds,
+        CancellationToken cancellationToken)
     {
         var ids = jobIds.ToArray();
+        var ofTypes = context.WorkOrders.WithinTypes(context, active.UserId);
         if (await context.VendorJobs.CountAsync(
-            row => ids.Contains(row.Id) && row.VendorId == vendorId && row.ClosedAt == null, cancellationToken)
+            row => ids.Contains(row.Id) && row.VendorId == vendorId && row.ClosedAt == null
+                && (ofTypes.Any(work => work.Id == row.WorkOrderId)
+                    || context.VendorAccessJobs.Any(link => link.AccessId == accessId && link.JobId == row.Id)),
+            cancellationToken)
             != ids.Length)
         {
             throw FieldChecks.NotSupported("jobIds");

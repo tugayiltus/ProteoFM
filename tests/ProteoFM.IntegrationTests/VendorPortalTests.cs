@@ -225,6 +225,48 @@ public sealed class VendorPortalTests(DatabaseFixture database, StorageFixture s
         Assert.Equal(NotFound, (await DispatchAsync(created.Id, vendor, contract, Admin)).Refusal);
     }
 
+    /// <summary>A planner gives away, reads and changes only the work of the own types (ADR-0054).</summary>
+    [Fact]
+    public async Task WorkOfAnotherTypeIsNeverGivenAway()
+    {
+        var hired = await HireAsync("Alpha");
+        var planner = await SignInAsync("limited", Role.Planner);
+        var free = await CreateWorkOfAsync(Category);
+        await LimitAsync(planner.Member, "calibration");
+
+        Assert.Equal(NotFound, (await DispatchAsync(free, hired.Vendor, hired.Contract, planner.Client)).Refusal);
+        Assert.Equal(NotFound, (await planner.Client.GetAsync($"work-orders/{hired.Work}/vendor-jobs")).Refusal);
+        Assert.Equal(NotFound, (await ManageAsync(hired.Job, "cancel", "Not needed.", planner.Client)).Refusal);
+
+        await LimitAsync(planner.Member, "corrective");
+        await SucceedAsync(DispatchAsync(free, hired.Vendor, hired.Contract, planner.Client), HttpStatusCode.Created);
+    }
+
+    /// <summary>An access opens no job of a type that the member may not see, but keeps one that it has already.</summary>
+    [Fact]
+    public async Task AnAccessGetsNoJobOfAnotherType()
+    {
+        var hired = await HireAsync("Alpha");
+        var other = await SucceedAsync(
+            DispatchAsync(await CreateWorkOfAsync(Category), hired.Vendor, hired.Contract), HttpStatusCode.Created);
+        var buyer = await SignInAsync("limited", Role.Purchaser);
+        await LimitAsync(buyer.Member, "calibration");
+
+        Assert.Contains("jobIds", (await ChangeAsync(hired.Job, other.Id)).Fields);
+        await SucceedAsync(ChangeAsync(hired.Job));
+
+        await LimitAsync(buyer.Member, "corrective");
+        await SucceedAsync(ChangeAsync(hired.Job, other.Id));
+
+        async Task<Answer> ChangeAsync(params Guid[] jobs) =>
+            await buyer.Client.PutAsync($"vendors/{hired.Vendor}/accesses/{hired.Access}", new
+            {
+                validUntil = Api.Clock.GetUtcNow().AddDays(30),
+                jobIds = jobs,
+                version = await VersionOfAsync("vendor_accesses", hired.Access),
+            });
+    }
+
     private static string ContentOf(Hired hired, Guid file) => $"{PortalJobs}/{hired.Job}/files/{file}/content";
 
     private static IReadOnlyList<JsonElement> FilesOf(JsonElement job) => RowsOf(job, "files");

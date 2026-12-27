@@ -124,6 +124,29 @@ public sealed class VendorRecordTests(DatabaseFixture database) : VendorTestBase
         Assert.Equal(NotFound, (await elsewhere.Client.GetAsync($"vendors/{hired.Vendor}/overview")).Refusal);
     }
 
+    /// <summary>
+    /// The jobs of a vendor follow the limit by type of work (ADR-0054): what a limit hides is neither listed nor counted.
+    /// </summary>
+    [Fact]
+    public async Task TheRecordLeavesOutJobsOfOtherTypesOfWork()
+    {
+        var hired = await HireAsync("Alpha");
+        var planner = await SignInAsync("limited", Role.Planner);
+        var buyer = await SignInAsync("buyer", Role.Purchaser);
+        foreach (var person in new[] { planner, buyer })
+        {
+            Assert.Equal((1, 1), await CountAsync(person.Client));
+            await LimitAsync(person.Member, "calibration");
+            Assert.Equal((0, 0), await CountAsync(person.Client));
+            await LimitAsync(person.Member, "corrective");
+            Assert.Equal((1, 1), await CountAsync(person.Client));
+        }
+
+        async Task<(int Listed, int Open)> CountAsync(OrganizationClient person) =>
+            (ItemsOf(await person.ReadAsync($"vendors/{hired.Vendor}/jobs")).Count,
+                (await person.ReadAsync($"vendors/{hired.Vendor}/overview")).GetProperty("openJobs").GetInt32());
+    }
+
     /// <summary>Cards S2-E and U23: a rating belongs to one finished job, and the vendor neither writes nor reads it.</summary>
     [Fact]
     public async Task OnlyTheOrganizationRatesAFinishedJobOnce()
