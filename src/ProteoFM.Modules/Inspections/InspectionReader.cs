@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
@@ -81,7 +82,9 @@ public sealed class InspectionReader(
         var seen = InspectionSight.Of(grants);
         var mine = context.MembershipsOf(userId);
         var works = context.WorkOrders.WithoutForeignSensitive(context, userId);
+        var controls = context.LastControlsKnownTo(userId);
         return context.Inspections.Where(row => (row.WorkOrderId == null || works.Any(work => work.Id == row.WorkOrderId))
+            && (row.LastControlId == null || controls.Any(control => control.Id == row.LastControlId))
             && (seen.PlansAll || seen.PlannedIds.Contains(row.FacilityId)
             || ((seen.SeesAll || seen.SeenIds.Contains(row.FacilityId))
                 && (mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
@@ -144,6 +147,10 @@ public sealed class InspectionReader(
         var checkpointIds = rows.Select(row => row.RoundCheckpointId).OfType<Guid>().ToList();
         var rounds = await context.InspectionRoundCheckpoints.Where(row => checkpointIds.Contains(row.Id))
             .ToDictionaryAsync(row => row.Id, row => row.RoundId, cancellationToken);
+        var controlIds = rows.Select(row => row.LastControlId).OfType<Guid>().ToList();
+        var controlled = await context.LastControls.Where(row => controlIds.Contains(row.Id))
+            .Join(context.WorkOrders, row => row.WorkOrderId, work => work.Id, (row, work) => new { row.Id, Work = work })
+            .ToDictionaryAsync(row => row.Id, row => row.Work, cancellationToken);
         var facilityIds = rows.Select(row => row.FacilityId).ToList();
         var zones = await context.Facilities.Where(facility => facilityIds.Contains(facility.Id))
             .ToDictionaryAsync(facility => facility.Id, facility => facility.TimeZone, cancellationToken);
@@ -189,7 +196,10 @@ public sealed class InspectionReader(
                 entry.AssigneeId is { } assigneeId ? members.GetValueOrDefault(assigneeId) : null,
                 entry.DueAt, zones[entry.Row.FacilityId], entry.Row.StartedAt, entry.Row.HandedInAt,
                 entry.Row.Score, entry.Row.IsNonconforming, IsConforming(entry.Row, critical[entry.Row.Id]),
-                entry.Row.Version, entry.Row.RoundCheckpointId is { } checkpointId ? rounds[checkpointId] : null)),
+                entry.Row.Version, entry.Row.RoundCheckpointId is { } checkpointId ? rounds[checkpointId] : null,
+                entry.Row.LastControlId is { } controlId && controlled[controlId] is { } finished
+                    ? new InspectedWork(finished.Id, finished.Number, finished.Title)
+                    : null)),
         ];
     }
 

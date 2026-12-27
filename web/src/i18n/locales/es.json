@@ -65,6 +65,12 @@
     "work_order_pdf_recipient_count": "Elija de una a diez personas.",
     "work_order_pdf_recipient_access": "Una de estas personas no puede abrir este trabajo o no tiene correo electrónico.",
     "recurrence_every_range": "Introduzca de 1 a 365.",
+    "control_in_the_future": "Este día está en el futuro.",
+    "control_one_inspector": "Elija un miembro o indique un organismo externo.",
+    "certificate_ends_before_start": "El último día es anterior al primer día.",
+    "certificate_ends_no_later": "La próxima versión debe terminar después de la anterior.",
+    "calibration_negative_tolerance": "La tolerancia no puede ser menor que cero.",
+    "calibration_too_exact": "Use un número menor con seis decimales como máximo.",
     "recurrence_local_minute": "Una regla por calendario necesita una hora. Una regla tras el cierre no la tiene.",
     "recurrence_ends_too_early": "No se crearía ningún trabajo antes de esta fecha. Elija una posterior.",
     "maintenance_maintainer_required": "Elija una persona, un equipo o un departamento.",
@@ -991,6 +997,13 @@
     "finding_order_open": "El trabajo correctivo sigue abierto. Termínelo primero.",
     "finding_wrong_state": "Este hallazgo ya ha cambiado de estado. Vuelva a cargarlo.",
     "finding_wrong_target": "Esta selección no es posible aquí. Elija otra opción.",
+    "control_inactive": "Este plan de control está fuera de uso. Actívelo primero.",
+    "control_wrong_target": "Esta selección no es posible aquí. Elija otra opción.",
+    "control_already_assigned": "Este control final ya está asignado o ha terminado. Vuelva a cargar la lista.",
+    "control_not_independent": "Esta persona participó en el trabajo. Elija a otra para el control final.",
+    "control_prevention_required": "Un control final ha fallado. Escriba qué evita que vuelva a ocurrir.",
+    "certificate_has_file": "Esta versión ya tiene un archivo. Renueve el certificado para añadir otro.",
+    "calibration_already_recorded": "Esta medición ya está registrada.",
     "work_order_dependency_circle": "Este trabajo dependería de sí mismo. Elija otro.",
     "work_order_dependent_open": "Antes hace falta el trabajo de otro equipo, que aún no ha terminado.",
     "work_order_has_main": "Este trabajo ya pertenece a otro.",
@@ -1863,6 +1876,8 @@
       "ApprovalRequested": "Una solicitud espera su decisión",
       "FindingAssigned": "Se le ha asignado una corrección",
       "FindingDue": "Una corrección vence pronto",
+      "ControlDue": "Un control vence pronto",
+      "CertificateEnding": "Un certificado vence pronto",
       "FindingOverdue": "Una corrección está vencida",
       "FindingEscalated": "Una corrección necesita atención",
       "FindingReopened": "Una corrección no fue suficiente y se necesita de nuevo"
@@ -2612,6 +2627,7 @@
       "FileNotClean": "Un archivo elegido todavía no se ha comprobado, o la comprobación lo ha bloqueado. Espere la comprobación o elija otro archivo.",
       "UnknownPerson": "La persona responsable ya no es un miembro activo. Elija a otra persona.",
       "UnknownAsset": "El activo elegido ya no existe. Elija otro.",
+      "UnknownLastControl": "El procedimiento del control final no está publicado o no está en uso. Elija otro.",
       "MisplacedMark": "Este tipo de campo no puede tener este ajuste.",
       "WrongWeight": "El peso debe estar entre 1 y 100."
     },
@@ -3825,5 +3841,8 @@
     "diagnosisHelp": "Lo que usted encontró, para que el otro equipo pueda empezar.",
     "reasonHelp": "Por qué este trabajo no puede seguir sin él.",
     "mustBeDone": "Este trabajo tiene que terminarse antes"
+  },
+  "complianceNotice": {
+    "no_guarantee": "Este registro no garantiza que se cumpla una ley o una norma."
   }
 }

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
@@ -13,6 +14,9 @@ public sealed class InspectionFindings(
         Inspection inspection, InspectionForm form, Guid userId, CancellationToken cancellationToken)
     {
         var result = form.Result;
+        var workId = inspection.WorkOrderId ?? await context.LastControls
+            .Where(control => control.Id == inspection.LastControlId).Select(control => (Guid?)control.WorkOrderId)
+            .SingleOrDefaultAsync(cancellationToken);
         foreach (var fieldId in result.FailedFieldIds)
         {
             var isCritical = result.CriticalFieldIds.Contains(fieldId);
@@ -23,7 +27,7 @@ public sealed class InspectionFindings(
                 FacilityId = inspection.FacilityId,
                 InspectionId = inspection.Id,
                 FieldId = fieldId,
-                WorkOrderId = inspection.WorkOrderId,
+                WorkOrderId = workId,
                 AssetId = inspection.AssetId,
                 LocationId = inspection.LocationId,
                 IsCriticalQuestion = isCritical,

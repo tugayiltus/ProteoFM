@@ -65,6 +65,12 @@
     "work_order_pdf_recipient_count": "Choose one to ten people.",
     "work_order_pdf_recipient_access": "One of these people cannot open this work or has no email address.",
     "recurrence_every_range": "Enter 1 to 365.",
+    "control_in_the_future": "This day is in the future.",
+    "control_one_inspector": "Choose one member or name one outside body.",
+    "certificate_ends_before_start": "The last day is before the first day.",
+    "certificate_ends_no_later": "The next version has to end later than the one before.",
+    "calibration_negative_tolerance": "The tolerance cannot be below zero.",
+    "calibration_too_exact": "Use a smaller number with at most six decimal places.",
     "recurrence_local_minute": "A rule by calendar needs a time of the day. A rule by closing has none.",
     "recurrence_ends_too_early": "No work would be made before this date. Choose a later one.",
     "maintenance_maintainer_required": "Choose a person, a team or a department.",
@@ -984,6 +990,13 @@
     "finding_order_open": "The corrective work is still open. Finish it first.",
     "finding_wrong_state": "This finding has already moved on. Load it again.",
     "finding_wrong_target": "This choice is not possible here. Choose something else.",
+    "control_inactive": "This control plan is out of use. Put it into use first.",
+    "control_wrong_target": "This choice is not possible here. Choose something else.",
+    "control_already_assigned": "Somebody has this last control already, or it is over. Load the list again.",
+    "control_not_independent": "This person took part in the work. Choose somebody else for the last control.",
+    "control_prevention_required": "A last control failed. Write what keeps this from happening again.",
+    "certificate_has_file": "This version already has a file. Renew the certificate to add another one.",
+    "calibration_already_recorded": "This measurement is already recorded.",
     "work_order_dependency_circle": "This work would depend on itself. Choose other work.",
     "work_order_dependent_open": "Work for another team is needed first and is not finished yet.",
     "work_order_has_main": "This work already belongs to other work.",
@@ -1841,6 +1854,8 @@
       "ApprovalRequested": "A request waits for your decision",
       "FindingAssigned": "A correction was assigned to you",
       "FindingDue": "A correction is due soon",
+      "ControlDue": "A control is due soon",
+      "CertificateEnding": "A certificate ends soon",
       "FindingOverdue": "A correction is overdue",
       "FindingEscalated": "A correction needs attention",
       "FindingReopened": "A correction was not enough and is needed again"
@@ -2578,6 +2593,7 @@
       "FileNotClean": "A chosen file is not checked yet, or the check has closed it. Wait for the check or choose another file.",
       "UnknownPerson": "The responsible person is no longer an active member. Choose somebody else.",
       "UnknownAsset": "The chosen asset is no longer there. Choose another one.",
+      "UnknownLastControl": "The procedure of the last control is not published or not in use. Choose another one.",
       "MisplacedMark": "This kind of field cannot have this setting.",
       "WrongWeight": "The weight has to be between 1 and 100."
     },
@@ -3765,5 +3781,8 @@
     "diagnosisHelp": "What you found, so that the other team can begin.",
     "reasonHelp": "Why this work cannot go on without it.",
     "mustBeDone": "This work has to be finished first"
+  },
+  "complianceNotice": {
+    "no_guarantee": "This record is no guarantee that a law or a standard is met."
   }
 }

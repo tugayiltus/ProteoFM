@@ -9,6 +9,7 @@ using Microsoft.Extensions.Options;
 using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
@@ -319,6 +320,16 @@ public static class ModuleServices
             .AddScoped<FindingVerifier>()
             .AddScoped<FindingRuleService>()
             .AddScoped<CorrectiveWork>()
+            .AddScoped<ControlAssets>()
+            .AddScoped<ControlPlanReader>()
+            .AddScoped<ControlPlanService>()
+            .AddScoped<CertificateReader>()
+            .AddScoped<CertificateService>()
+            .AddScoped<CalibrationReader>()
+            .AddScoped<CalibrationService>()
+            .AddScoped<LastControls>()
+            .AddScoped<LastControlReader>()
+            .AddScoped<LastControlService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
@@ -337,7 +348,8 @@ public static class ModuleServices
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
         services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
-            .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<RegistrationMailSweep>()
+            .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<ControlSweep>()
+            .AddSingleton<CertificateSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
             .AddScoped<MeterSettlement>().AddSingleton<MeterSweep>()
@@ -391,6 +403,7 @@ public static class ModuleServices
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
             .AddScoped<IOutboxConsumer, ComplianceDocumentMaker>()
+            .AddScoped<IOutboxConsumer, LastControlOpening>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();
     }
 

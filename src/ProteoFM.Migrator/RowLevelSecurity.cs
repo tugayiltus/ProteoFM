@@ -1722,4 +1722,97 @@ internal static class RowLevelSecurity
         END $$;
         ALTER TABLE org.meter_readings FORCE ROW LEVEL SECURITY;
         """;
+
+    /// <summary>
+    /// The worker finds the control plans and certificates that are due for a reminder before it knows their organization, and
+    /// works on each one inside it. What a control found is only added.
+    /// </summary>
+    public const string Controls =
+        """
+        ALTER TABLE org.control_plans ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.control_plans FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.control_plans USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.control_plans FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (title, type, inspector_id, outside_body, standard, unit, every, next_due_on,
+            reminder_days, is_active, next_notice_at, version) ON org.control_plans TO proteofm_api;
+        GRANT SELECT, UPDATE (next_notice_at) ON org.control_plans TO proteofm_worker;
+
+        ALTER TABLE org.control_records ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.control_records FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.control_records USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.control_records TO proteofm_api;
+
+        ALTER TABLE org.certificates ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.certificates FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.certificates USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.certificates FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (next_notice_at, version) ON org.certificates TO proteofm_api;
+        GRANT SELECT, UPDATE (next_notice_at) ON org.certificates TO proteofm_worker;
+
+        ALTER TABLE org.certificate_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.certificate_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.certificate_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_without_a_file ON org.certificate_versions AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (file_id IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (file_id) ON org.certificate_versions TO proteofm_api;
+        GRANT SELECT (tenant_id, id, certificate_id, valid_until, file_id), UPDATE (file_id)
+            ON org.certificate_versions TO proteofm_worker;
+
+        ALTER TABLE org.calibrations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.calibrations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.calibrations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.calibrations TO proteofm_api;
+
+        ALTER TABLE org.last_controls ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.last_controls FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.last_controls USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_ones_change ON org.last_controls AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (cancelled_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (cancelled_at, cancel_reason, version) ON org.last_controls TO proteofm_api;
+        GRANT SELECT, INSERT ON org.last_controls TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The version before knows no controls, certificates and calibrations, and would lose from a procedure that it asks for a
+    /// last control. So the way back stops while there is one, before it takes anything away. A notification about a control cannot be there without its plan, and a file of a certificate not
+    /// without the certificate.
+    /// </summary>
+    public const string ControlsDown =
+        """
+        ALTER TABLE org.control_plans NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.certificates NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.calibrations NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.last_controls NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.control_plans) THEN
+                RAISE EXCEPTION 'There are control plans. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.certificates) THEN
+                RAISE EXCEPTION 'There are certificates. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.calibrations) THEN
+                RAISE EXCEPTION 'There are calibrations. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.last_controls) THEN
+                RAISE EXCEPTION 'There are last controls. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.procedures WHERE draft @? '$.lastControlProcedureId')
+                OR EXISTS (SELECT 1 FROM org.procedure_versions WHERE definition @? '$.lastControlProcedureId') THEN
+                RAISE EXCEPTION 'There are procedures that ask for a last control. The version before cannot keep that.';
+            END IF;
+        END $$;
+        ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
+        """;
 }

@@ -99,6 +99,9 @@ public enum ProcedureFaultKind
 
     /// <summary>A weight lies outside 1 to <see cref="ProcedureLimits.LargestWeight"/>.</summary>
     WrongWeight,
+
+    /// <summary>The procedure of the last control is not published or not in use. Counts for publishing only.</summary>
+    UnknownLastControl,
 }
 
 /// <param name="Kind">What is wrong.</param>

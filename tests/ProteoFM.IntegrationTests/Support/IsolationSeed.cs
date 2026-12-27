@@ -451,6 +451,42 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), id, 1, '{}', '{}', '{}', {{Person}}, now(), now() FROM org.inspections WHERE tenant_id = $1
         """,
 
+        $$"""
+        WITH plan AS (
+            INSERT INTO org.control_plans (tenant_id, id, asset_id, title, type, inspector_id, unit, every, next_due_on,
+                reminder_days, is_active, next_notice_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1), 'C', 'Other',
+                {{Member}}, 'Month', 1, '2099-02-01', 1, true, '2099-01-31Z', {{Person}}, now(), 1 RETURNING id)
+        INSERT INTO org.control_records (tenant_id, id, plan_id, due_on, performed_on, outcome, outside_body, recorded_by,
+            recorded_at)
+        SELECT $1, gen_random_uuid(), id, '2025-01-01', '2025-01-01', 'Passed', 'O', {{Person}}, now() FROM plan
+        """,
+
+        $$"""
+        INSERT INTO org.calibrations (tenant_id, id, asset_id, name, reference_value, tolerance, measured_value, unit,
+            is_within_tolerance, measured_at, created_by, created_at)
+        SELECT $1, gen_random_uuid(), id, 'C', 10, 1, 10, 'bar', true, now(), {{Person}}, now()
+        FROM org.assets WHERE tenant_id = $1 LIMIT 1
+        """,
+
+        $$"""
+        WITH certificate AS (
+            INSERT INTO org.certificates (tenant_id, id, asset_id, name, next_notice_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1), 'C', now(), {{Person}},
+                now(), 1 RETURNING id)
+        INSERT INTO org.certificate_versions (tenant_id, id, certificate_id, number, document_number, issuer, valid_from,
+            valid_until, created_by, created_at)
+        SELECT $1, gen_random_uuid(), id, 1, 'D', 'I', '2098-01-01', '2099-01-01', {{Person}}, now() FROM certificate
+        """,
+
+        $$"""
+        INSERT INTO org.last_controls (tenant_id, id, facility_id, work_order_id, procedure_version_id, finished_at, created_at,
+            version)
+        SELECT $1, gen_random_uuid(), {{Site}}, work.id, version.id, now(), now(), 1
+        FROM org.work_orders work, org.procedure_versions version
+        WHERE work.tenant_id = $1 AND work.facility_id = {{Site}} AND version.tenant_id = $1 LIMIT 1
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

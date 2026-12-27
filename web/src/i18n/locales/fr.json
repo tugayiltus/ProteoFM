@@ -65,6 +65,12 @@
     "work_order_pdf_recipient_count": "Choisissez une à dix personnes.",
     "work_order_pdf_recipient_access": "L’une de ces personnes ne peut pas ouvrir ce travail ou n’a pas d’adresse e-mail.",
     "recurrence_every_range": "Saisissez de 1 à 365.",
+    "control_in_the_future": "Ce jour est dans le futur.",
+    "control_one_inspector": "Choisissez un membre ou indiquez un organisme externe.",
+    "certificate_ends_before_start": "Le dernier jour précède le premier jour.",
+    "certificate_ends_no_later": "La prochaine version doit se terminer après la précédente.",
+    "calibration_negative_tolerance": "La tolérance ne peut pas être inférieure à zéro.",
+    "calibration_too_exact": "Utilisez un nombre plus petit avec six décimales au maximum.",
     "recurrence_local_minute": "Une règle par calendrier demande une heure. Une règle après clôture n’en a pas.",
     "recurrence_ends_too_early": "Aucun travail ne serait créé avant cette date. Choisissez-en une plus tardive.",
     "maintenance_maintainer_required": "Choisissez une personne, une équipe ou un service.",
@@ -991,6 +997,13 @@
     "finding_order_open": "Le travail correctif est encore ouvert. Terminez-le d'abord.",
     "finding_wrong_state": "Ce constat a déjà changé d’état. Rechargez-le.",
     "finding_wrong_target": "Ce choix n’est pas possible ici. Choisissez autre chose.",
+    "control_inactive": "Ce plan de contrôle n’est plus utilisé. Remettez-le d’abord en service.",
+    "control_wrong_target": "Ce choix n’est pas possible ici. Choisissez autre chose.",
+    "control_already_assigned": "Ce contrôle final est déjà attribué ou terminé. Rechargez la liste.",
+    "control_not_independent": "Cette personne a participé au travail. Choisissez quelqu’un d’autre pour le contrôle final.",
+    "control_prevention_required": "Un contrôle final a échoué. Indiquez ce qui évite que cela se reproduise.",
+    "certificate_has_file": "Cette version a déjà un fichier. Renouvelez le certificat pour en ajouter un autre.",
+    "calibration_already_recorded": "Cette mesure est déjà enregistrée.",
     "work_order_dependency_circle": "Ce travail dépendrait de lui-même. Choisissez-en un autre.",
     "work_order_dependent_open": "Le travail d'une autre équipe est nécessaire d'abord et n'est pas encore terminé.",
     "work_order_has_main": "Ce travail dépend déjà d’un autre.",
@@ -1863,6 +1876,8 @@
       "ApprovalRequested": "Une demande attend votre décision",
       "FindingAssigned": "Une correction vous a été attribuée",
       "FindingDue": "Une correction arrive bientôt à échéance",
+      "ControlDue": "Un contrôle arrive bientôt à échéance",
+      "CertificateEnding": "Un certificat arrive bientôt à expiration",
       "FindingOverdue": "Une correction est en retard",
       "FindingEscalated": "Une correction demande votre attention",
       "FindingReopened": "Une correction n'a pas suffi et doit être refaite"
@@ -2612,6 +2627,7 @@
       "FileNotClean": "Un fichier choisi n’est pas encore contrôlé, ou le contrôle l’a bloqué. Attendez le contrôle ou choisissez un autre fichier.",
       "UnknownPerson": "La personne responsable n’est plus un membre actif. Choisissez quelqu’un d’autre.",
       "UnknownAsset": "L’équipement choisi n’existe plus. Choisissez-en un autre.",
+      "UnknownLastControl": "La procédure du contrôle final n’est pas publiée ou n’est plus utilisée. Choisissez-en une autre.",
       "MisplacedMark": "Ce type de champ ne peut pas avoir ce réglage.",
       "WrongWeight": "Le poids doit être compris entre 1 et 100."
     },
@@ -3825,5 +3841,8 @@
     "diagnosisHelp": "Ce que vous avez trouvé, pour que l’autre équipe puisse commencer.",
     "reasonHelp": "Pourquoi ce travail ne peut pas continuer sans lui.",
     "mustBeDone": "Ce travail doit être terminé d’abord"
+  },
+  "complianceNotice": {
+    "no_guarantee": "Cet enregistrement ne garantit pas le respect d’une loi ou d’une norme."
   }
 }

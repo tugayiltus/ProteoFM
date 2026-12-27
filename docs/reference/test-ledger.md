@@ -387,6 +387,29 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | M4: opening a document asks for the rights again | `ComplianceDocumentTests.TheRightsAreAskedForEachTime` | Written, not run yet |
 | M4: a document that names a form or a finding which a person may not see stays closed for them, also in the list | `ComplianceDocumentTests.AFormThatAPersonMayNotSeeKeepsTheDocumentClosed`, `ComplianceDocumentTests.AFindingThatAPersonMayNotSeeKeepsTheDocumentClosed`, `ComplianceDocumentTests.AFindingThatIsNotFoundKeepsTheDocumentOfAnInspectionClosed`, `compliance.test.tsx` | Written, not run yet |
 | E08: the queues can be narrowed to a program and a facility | `FindingProgramTests.AProgramNarrowsTheQueues`, `FindingQueueTests.AFacilityAndAProcedureNarrowAQueue`, `findings.test.tsx` | Written, not run yet |
+| M5-T: closing maintenance does not stop a control | `ControlPlanTests.ClosingMaintenanceNeitherEndsNorMovesAControl` | Written, not run yet |
+| M5-T: no record of a control promises official conformity | `ControlPlanTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
+| M5-T: at its end the old certificate stays in the history | `CertificateTests.AnOldVersionStaysAfterItsEnd`, `CertificateTests.AVersionCannotBeChangedOrDeleted` | Written, not run yet |
+| M5-T: no record of a certificate promises official conformity | `CertificateTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
+| M5-T: no record of a calibration promises official conformity | `CalibrationTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
+| M5: a wrong measurement opens one finding | `CalibrationTests.AValueOutsideOpensOneFindingAlsoWhenItIsRepeated`, `CalibrationTests.TheSameMeasurementAtTheSameMomentOpensOneFinding` | Written, not run yet |
+| M5: what ends soon looks at the newest version | `CertificateTests.WhatEndsSoonLooksAtTheNewestVersion` | Written, not run yet |
+| M5: only a control that passed moves the due day | `ControlPlanTests.OnlyAControlThatPassedMovesTheDueDay` | Written, not run yet |
+| M5: a control has one inspector, who works at the site | `ControlPlanTests.AControlHasExactlyOneInspector`, `ControlPlanTests.TheInspectorWorksAtTheSiteOfTheAsset` | Written, not run yet |
+| M5: the inspector and the planners are reminded once | `ControlPlanTests.TheInspectorAndThePlannersAreRemindedOnce` | Written, not run yet |
+| M5: the planners are reminded once of a certificate that ends soon, and a renewal starts it again | `CertificateReminderTests` | Written, not run yet |
+| M5: a day is a day at the site of the asset | `ControlPlanTests.TheDayIsTheOneOfTheSite`, `CertificateReminderTests.TheDayIsTheOneOfTheSite` | Written, not run yet |
+| M5: an asset out of use sends no reminder and keeps its due day | `ControlPlanTests.AnAssetOutOfUseIsNotRemindedOfButKeepsItsDueDay`, `CertificateReminderTests.AnAssetOutOfUseIsNotRemindedOfUntilItIsBack` | Written, not run yet |
+| M5: a repeated upload of a certificate is answered as repeated | `CertificateTests.ARepeatedUploadIsAnsweredAsRepeated` | Written, not run yet |
+| A16: a finish that the field rules refuse asks for no control | `LastControlTests.AFinishThatTheFieldRulesRefuseAsksForNoControl` | Written, not run yet |
+| A16-T: the same finish does not open two controls | `LastControlTests.TheSameFinishOpensOneControlWhenItArrivesTwice`, `LastControlTests.TwoWorkersOpenOneControl` | Written, not run yet |
+| A16-T: the failed control, the preventive action and the new control stand in one history | `LastControlTests.TheFailureThePreventionAndTheNewControlStandInOneHistory`, `LastControlTests.ACorrectionOfAFailedControlNeedsAPreventiveAction` | Written, not run yet |
+| A16-T: a failed control never becomes a passed one | `LastControlTests.AFailedControlStaysFailedAfterItsCorrection` | Written, not run yet |
+| A16: a version of a procedure asks for its last control | `ProcedurePublishingTests.TheProcedureOfTheLastControlHasToBePublished`, `ProcedureJsonTests.TheLastControlIsWrittenOnlyWhereItIsAskedFor`, `LastControlTests.TheControlAsksTheNewestVersionAtTheFinish` | Written, not run yet |
+| A16: whoever had a part in the work does not make its last control | `LastControlTests.WhoeverHadAPartInTheWorkCannotMakeTheControl`, `LastControlTests.WhoeverHadTheWorkBeforeCannotMakeTheControl`, `LastControlTests.WhoeverCorrectedOrVerifiedAFindingOfTheWorkCannotMakeTheControl` | Written, not run yet |
+| A16: returned work takes its control along, and the next finish asks again | `LastControlTests.ReturnedWorkTakesItsControlAlongAndTheNextFinishAsksAgain`, `LastControlTests.AFinishThatIsOverOpensNoControl` | Written, not run yet |
+| A16: the last control of sensitive work stays with its teams | `LastControlTests.TheControlOfSensitiveWorkStaysWithItsTeams`, `LastControlTests.NobodyOutsideTheTeamsSeesTheControlItsFindingOrItsResult` | Written, not run yet |
+| M5-T: no record of a last control promises official conformity | `LastControlTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
 
 ## D1, work by location
 
@@ -545,7 +568,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | WB3 (F2) | Field rules by type of work | WB3-T | Planned |
 | M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Tests are written and not run yet, see the table of M4 |
 | G5 (F2) | Cleaning rounds | G5-T | Planned |
-| M5 (F2) | Examination and calibration | M5-T, A16-T | Planned |
+| M5 (F2) | Examination and calibration | M5-T, A16-T | Tests of the server are written and not run yet, see the table of M5. The pages are planned |
 | M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Written |
 | D2 (F2) | Measurements, reading tasks and alarms | D2-T | Written. The check of an ended calibration waits for M5 |
 | D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |

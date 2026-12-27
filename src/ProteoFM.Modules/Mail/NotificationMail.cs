@@ -26,7 +26,8 @@ public sealed class NotificationMail(
         var person = await context.MemberProfiles.Where(profile => profile.UserId == row.UserId)
             .Select(profile => new { profile.Email, profile.Locale }).SingleOrDefaultAsync(cancellationToken);
         if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind)
-            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.Kind, cancellationToken))
+            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.ControlPlanId,
+                row.CertificateId, row.Kind, cancellationToken))
         {
             return;
         }
@@ -36,6 +37,12 @@ public sealed class NotificationMail(
             // Without the record nobody can do anything about the file any more.
             var name = row.FindingId is { } findingId
                 ? await context.Findings.Where(finding => finding.Id == findingId).Select(finding => finding.Title)
+                    .SingleAsync(cancellationToken)
+                : row.ControlPlanId is { } planId
+                ? await context.ControlPlans.Where(plan => plan.Id == planId).Select(plan => plan.Title)
+                    .SingleAsync(cancellationToken)
+                : row.CertificateId is { } certificateId
+                ? await context.Certificates.Where(paper => paper.Id == certificateId).Select(paper => paper.Name)
                     .SingleAsync(cancellationToken)
                 : await context.Files.Where(file => file.Id == row.FileId).Select(file => file.Name)
                     .SingleOrDefaultAsync(cancellationToken);
@@ -64,7 +71,7 @@ public sealed class NotificationMail(
             cancellationToken);
     }
 
-    /// <summary>For a file or a finding, which have no number.</summary>
+    /// <summary>For a file, a finding or a control, which have no number.</summary>
     private async Task SendWithoutNumberAsync(
         OutboxMessage message, string address, string? locale, NotificationKind kind, string name,
         string link, CancellationToken cancellationToken)

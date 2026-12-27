@@ -65,6 +65,12 @@
     "work_order_pdf_recipient_count": "Wählen Sie eine bis zehn Personen aus.",
     "work_order_pdf_recipient_access": "Eine dieser Personen kann diese Arbeit nicht öffnen oder hat keine E-Mail-Adresse.",
     "recurrence_every_range": "Geben Sie 1 bis 365 ein.",
+    "control_in_the_future": "Dieser Tag liegt in der Zukunft.",
+    "control_one_inspector": "Wählen Sie ein Mitglied oder nennen Sie eine externe Stelle.",
+    "certificate_ends_before_start": "Der letzte Tag liegt vor dem ersten Tag.",
+    "certificate_ends_no_later": "Die nächste Version muss später enden als die vorherige.",
+    "calibration_negative_tolerance": "Die Toleranz kann nicht unter null liegen.",
+    "calibration_too_exact": "Verwenden Sie eine kleinere Zahl mit höchstens sechs Nachkommastellen.",
     "recurrence_local_minute": "Eine Regel nach Kalender braucht eine Uhrzeit. Eine Regel nach Abschluss hat keine.",
     "recurrence_ends_too_early": "Bis zu diesem Datum würde keine Arbeit entstehen. Wählen Sie ein späteres.",
     "maintenance_maintainer_required": "Wählen Sie eine Person, ein Team oder eine Abteilung.",
@@ -984,6 +990,13 @@
     "finding_order_open": "Die Korrekturarbeit ist noch offen. Schließen Sie sie zuerst ab.",
     "finding_wrong_state": "Diese Feststellung hat inzwischen einen anderen Stand. Bitte laden Sie sie neu.",
     "finding_wrong_target": "Diese Auswahl ist hier nicht möglich. Bitte wählen Sie etwas anderes.",
+    "control_inactive": "Dieser Prüfplan ist außer Betrieb. Nehmen Sie ihn zuerst wieder in Betrieb.",
+    "control_wrong_target": "Diese Auswahl ist hier nicht möglich. Bitte wählen Sie etwas anderes.",
+    "control_already_assigned": "Diese Endkontrolle ist schon vergeben oder beendet. Laden Sie die Liste neu.",
+    "control_not_independent": "Diese Person war an der Arbeit beteiligt. Wählen Sie für die Endkontrolle jemand anderen.",
+    "control_prevention_required": "Eine Endkontrolle ist fehlgeschlagen. Schreiben Sie, was eine Wiederholung verhindert.",
+    "certificate_has_file": "Diese Version hat schon eine Datei. Erneuern Sie das Zertifikat, um eine weitere hinzuzufügen.",
+    "calibration_already_recorded": "Diese Messung ist schon erfasst.",
     "work_order_dependency_circle": "Diese Arbeit würde von sich selbst abhängen. Bitte wählen Sie eine andere.",
     "work_order_dependent_open": "Zuerst ist die Arbeit eines anderen Teams nötig, und sie ist noch nicht fertig.",
     "work_order_has_main": "Diese Arbeit gehört bereits zu einer anderen.",
@@ -1841,6 +1854,8 @@
       "ApprovalRequested": "Eine Anfrage wartet auf Ihre Entscheidung",
       "FindingAssigned": "Ihnen wurde eine Korrektur zugewiesen",
       "FindingDue": "Eine Korrektur ist bald fällig",
+      "ControlDue": "Eine Prüfung ist bald fällig",
+      "CertificateEnding": "Ein Zertifikat läuft bald ab",
       "FindingOverdue": "Eine Korrektur ist überfällig",
       "FindingEscalated": "Eine Korrektur braucht Aufmerksamkeit",
       "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig"
@@ -2578,6 +2593,7 @@
       "FileNotClean": "Eine gewählte Datei ist noch nicht geprüft, oder die Prüfung hat sie gesperrt. Warten Sie auf die Prüfung oder wählen Sie eine andere Datei.",
       "UnknownPerson": "Die verantwortliche Person ist kein aktives Mitglied mehr. Wählen Sie jemand anderen.",
       "UnknownAsset": "Die gewählte Anlage ist nicht mehr vorhanden. Wählen Sie eine andere.",
+      "UnknownLastControl": "Das Verfahren der Endkontrolle ist nicht veröffentlicht oder nicht in Gebrauch. Wählen Sie ein anderes.",
       "MisplacedMark": "Diese Art von Feld kann diese Einstellung nicht haben.",
       "WrongWeight": "Das Gewicht muss zwischen 1 und 100 liegen."
     },
@@ -3765,5 +3781,8 @@
     "diagnosisHelp": "Was Sie gefunden haben, damit das andere Team beginnen kann.",
     "reasonHelp": "Warum diese Arbeit ohne sie nicht weitergeht.",
     "mustBeDone": "Diese Arbeit muss zuerst fertig sein"
+  },
+  "complianceNotice": {
+    "no_guarantee": "Dieser Eintrag ist keine Garantie dafür, dass ein Gesetz oder eine Norm erfüllt ist."
   }
 }

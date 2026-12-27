@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
@@ -166,6 +167,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<FindingVerification> FindingVerifications => Set<FindingVerification>();
 
     public DbSet<FindingRule> FindingRules => Set<FindingRule>();
+
+    public DbSet<ControlPlan> ControlPlans => Set<ControlPlan>();
+
+    public DbSet<ControlRecord> ControlRecords => Set<ControlRecord>();
+
+    public DbSet<Certificate> Certificates => Set<Certificate>();
+
+    public DbSet<CertificateVersion> CertificateVersions => Set<CertificateVersion>();
+
+    public DbSet<Calibration> Calibrations => Set<Calibration>();
+
+    public DbSet<LastControl> LastControls => Set<LastControl>();
 
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 

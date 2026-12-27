@@ -163,6 +163,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
 | `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
+| `control.inactive` | 409 | This control plan is out of use. Put it into use first. | The control plan is out of use, so nobody records a control for it. |
+| `control.wrong_target` | 422 | This choice is not possible here. Choose something else. | The asset or the inspector does not exist, is inactive or does not fit the facility. `errors` names the field. |
+| `control.already_assigned` | 409 | Somebody has this last control already, or it is over. Load the list again. | The last control was cancelled, or it has an inspection that was not cancelled. |
+| `control.not_independent` | 409 | This person took part in the work. Choose somebody else for the last control. | The chosen person has or had the work, delivered it, recorded time on it, or corrected or verified a finding of it. |
+| `control.prevention_required` | 422 | A last control failed. Write what keeps this from happening again. | The correction belongs to a finding of a last control, so it also needs a preventive action. `errors` names the field. |
+| `certificate.has_file` | 409 | This version already has a file. Renew the certificate to add another one. | A version of a certificate takes one file, because nothing of it changes later. |
+| `calibration.already_recorded` | 409 | This measurement is already recorded. | The same device, name, reference value and moment were recorded before. Nothing was added, also no second finding. |
 | `finding.critical_question` | 422 | The procedure calls this question critical, so its severity stays critical. | The procedure calls the question critical, so nobody lowers the severity. |
 | `finding.no_work_type` | 409 | No work type is in use. Activate one first. | Corrective work needs a type. The type `corrective` comes first, then the oldest one in use. |
 | `finding.not_independent` | 403 | Another person has to verify this, because you had a part in the correction. | Whoever is responsible, handed over a correction or did the corrective work cannot verify it. |
