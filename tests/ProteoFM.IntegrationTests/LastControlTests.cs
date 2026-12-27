@@ -327,7 +327,6 @@ public sealed class LastControlTests(DatabaseFixture database, MailFixture mail)
     {
         var (work, control) = await OpenedAsync();
         var inspection = await GiveAsync(control);
-        await HandInControlAsync(inspection);
         string[] addresses = [$"work-orders/{work}/last-controls", $"{Inspections}/{inspection}"];
         foreach (var address in addresses)
         {
