@@ -7,6 +7,7 @@ using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.WorkPermits;
 using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.FieldService;
@@ -36,7 +37,7 @@ public sealed record VisitClosure([property: JsonRequired] int Version, [propert
 public sealed class VisitService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader works, BookingService bookings,
     BookingKeeper keeper, VisitReader visits, VisitCloser closer, PersonTimeReader times, FieldRuleGate fieldRules,
-    IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    PermitGate permits, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     /// <summary>How far the clock of a device may run ahead. A position from later on is not kept.</summary>
     private static readonly TimeSpan MostClockLead = TimeSpan.FromMinutes(5);
@@ -115,6 +116,7 @@ public sealed class VisitService(
 
             // The booking outlasts a new limit, but nobody begins work of a type that they may not have.
             await context.RequireWorkTypeAsync(active.UserId, row.Work.WorkTypeId, token);
+            await permits.RequireAsync(row.Work, active.UserId, token);
             await fieldRules.RequireArrivalAsync(row.Work, active.UserId, token);
             row.Visit.ArrivedAt = row.Now;
             Keep(row, VisitStep.Arrive, arrival.Position);

@@ -30,6 +30,15 @@ public enum Permission
 
     /// <summary>Writes down who visits a facility.</summary>
     ManageVisitors,
+
+    /// <summary>Asks for a permit for dangerous work (ADR-0069).</summary>
+    RequestWorkPermits,
+
+    /// <summary>Reviews, approves, refuses and closes the permits of others.</summary>
+    ApproveWorkPermits,
+
+    /// <summary>Opens the place for the crew under an approved permit, and gives it back.</summary>
+    StartWorkPermits,
 }
 
 /// <summary>A role at one facility, or in the whole organization when there is no facility.</summary>
@@ -47,18 +56,20 @@ public static class AccessRules
             Permission.ViewLocations, Permission.ManageLocations, Permission.ViewAssets, Permission.ManageAssets,
             Permission.ManageLabels, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
-            Permission.ManageVisitors,
+            Permission.ManageVisitors, Permission.RequestWorkPermits, Permission.ApproveWorkPermits,
+            Permission.StartWorkPermits,
         ],
         [Role.Planner] =
         [
             Permission.ViewTeams, Permission.ViewLocations, Permission.ViewAssets, Permission.ManageAssets,
             Permission.ManageLabels, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
+            Permission.RequestWorkPermits, Permission.StartWorkPermits,
         ],
         [Role.Technician] =
         [
             Permission.ViewLocations, Permission.ViewAssets, Permission.ViewAssetNames, Permission.CreateRequests,
-            Permission.ViewWorkOrders,
+            Permission.ViewWorkOrders, Permission.RequestWorkPermits, Permission.StartWorkPermits,
         ],
         [Role.Requester] = [Permission.ViewAssetNames, Permission.CreateRequests],
         [Role.SecurityGuard] =

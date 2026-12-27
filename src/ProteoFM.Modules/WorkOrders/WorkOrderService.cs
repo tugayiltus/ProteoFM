@@ -8,6 +8,7 @@ using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.WorkPermits;
 using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.WorkOrders;
@@ -47,8 +48,8 @@ public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
     WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences, BookingKeeper bookings,
-    ProcedureVersions versions, InspectionService inspections, FieldRuleGate fieldRules, LastControls lastControls,
-    TimeProvider clock)
+    ProcedureVersions versions, InspectionService inspections, FieldRuleGate fieldRules, PermitGate permits,
+    LastControls lastControls, TimeProvider clock)
 {
     internal const int LongestEstimate = 7 * 24 * 60;
 
@@ -146,6 +147,8 @@ public sealed class WorkOrderService(
                 await assignments.RequireTypeAsync(row.AssigneeId, change.WorkTypeId, token);
             }
 
+            var movesScope = row.LocationId != place || row.AssetId != change.AssetId || row.CategoryId != change.CategoryId
+                || row.WorkTypeId != change.WorkTypeId;
             row.LocationId = place;
             row.AssetId = change.AssetId;
             row.CategoryId = change.CategoryId;
@@ -163,6 +166,10 @@ public sealed class WorkOrderService(
             }
 
             events.Audit("work_order.updated", WorkOrder.Subject, id, active.UserId);
+            if (movesScope)
+            {
+                await permits.FollowAsync(row, active.UserId, token);
+            }
         }, cancellationToken);
     }
 
@@ -176,6 +183,7 @@ public sealed class WorkOrderService(
         RejectedException.ThrowIfAny(errors);
         return ChangeAsync(active, id, cancellation.Version, WorkOrderAction.Cancel, key, location, async (row, token) =>
         {
+            await permits.RequireHandedBackAsync(id, token);
             row.Status = WorkOrderStatus.Cancelled;
             row.CancelReason = cancellation.Reason.Trim();
             row.PostponedUntil = null;

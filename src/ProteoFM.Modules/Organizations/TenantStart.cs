@@ -2,6 +2,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.WorkPermits;
 
 namespace ProteoFM.Modules.Organizations;
 
@@ -64,6 +65,13 @@ internal static class TenantStarter
             CreatedAt = now,
         });
         context.AddRange(WorkType.SystemKeys.Select(key => new WorkType
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = start.TenantId,
+            Key = key,
+            CreatedAt = now,
+        }));
+        context.AddRange(WorkPermitType.SystemKeys.Select(key => new WorkPermitType
         {
             Id = Guid.CreateVersion7(),
             TenantId = start.TenantId,

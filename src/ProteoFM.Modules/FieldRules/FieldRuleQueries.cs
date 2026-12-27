@@ -14,5 +14,9 @@ internal static class FieldRuleQueries
     /// <summary>The files of the work that show a signature. They are no evidence of what was done.</summary>
     public static IQueryable<Guid?> SignaturesOf(this ProteoDbContext context, Guid workOrderId) =>
         context.FieldProofs.Where(row => row.WorkOrderId == workOrderId && row.FileId != null
-            && row.Kind == FieldConditionKind.ReporterSignature).Select(row => row.FileId);
+            && row.Kind == FieldConditionKind.ReporterSignature).Select(row => row.FileId)
+            .Concat(context.WorkPermits.Where(row => row.WorkOrderId == workOrderId && row.ApprovalFileId != null)
+                .Select(row => row.ApprovalFileId))
+            .Concat(context.WorkPermits.Where(row => row.WorkOrderId == workOrderId && row.HandBackFileId != null)
+                .Select(row => row.HandBackFileId));
 }

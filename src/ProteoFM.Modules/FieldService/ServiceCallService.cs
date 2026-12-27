@@ -5,6 +5,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.WorkPermits;
 
 namespace ProteoFM.Modules.FieldService;
 
@@ -50,7 +51,8 @@ public sealed record CallReassignment(
 /// <summary>Takes calls and lets the call centre act on them (ADR-0056).</summary>
 public sealed class ServiceCallService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, WorkOrderService workOrders,
-    AssignmentService assignments, WorkTimer timer, EventRecorder events, TimeProvider clock)
+    AssignmentService assignments, WorkTimer timer, PermitGate permits, EventRecorder events,
+    TimeProvider clock)
 {
     /// <summary>Stores the call and its work order together.</summary>
     public async Task<ServiceCallDetails> TakeAsync(
@@ -187,6 +189,7 @@ public sealed class ServiceCallService(
                     throw WorkOrderRefusals.WrongStatus();
                 }
 
+                await permits.RequireAsync(work, userId: null, token);
                 work.Status = WorkOrderStatus.InProgress;
                 work.HoldReason = null;
                 work.HoldNote = null;

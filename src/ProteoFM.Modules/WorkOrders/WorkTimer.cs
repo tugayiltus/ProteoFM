@@ -57,6 +57,14 @@ public sealed class WorkTimer(ProteoDbContext context, TimeProvider clock) : IMe
         running.ForEach(Stop);
     }
 
+    /// <summary>The same for work that lost its permit at an earlier moment. No minute after that moment is counted.</summary>
+    internal async Task StopAsync(Guid workOrderId, DateTimeOffset endedAt, CancellationToken cancellationToken)
+    {
+        var running = await context.TimeEntries
+            .Where(entry => entry.WorkOrderId == workOrderId && entry.EndedAt == null).ToListAsync(cancellationToken);
+        running.ForEach(entry => Stop(entry, endedAt > entry.StartedAt ? endedAt : entry.StartedAt));
+    }
+
     /// <summary>Stops the timers on this sensitive work of everybody who is in none of the teams that handle it.</summary>
     internal async Task StopForeignAsync(IQueryable<WorkOrder> sensitive, CancellationToken cancellationToken)
     {
@@ -70,9 +78,11 @@ public sealed class WorkTimer(ProteoDbContext context, TimeProvider clock) : IMe
         running.ForEach(Stop);
     }
 
-    private void Stop(TimeEntry entry)
+    private void Stop(TimeEntry entry) => Stop(entry, clock.GetUtcNow());
+
+    private static void Stop(TimeEntry entry, DateTimeOffset endedAt)
     {
-        entry.EndedAt = clock.GetUtcNow();
-        entry.Minutes = MinutesBetween(entry.StartedAt, entry.EndedAt.Value);
+        entry.EndedAt = endedAt;
+        entry.Minutes = MinutesBetween(entry.StartedAt, endedAt);
     }
 }
