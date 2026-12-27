@@ -6564,6 +6564,247 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCosts"];
+        put?: never;
+        post: operations["AddCost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/costs/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCostSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/costs/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExportCosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/costs/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReverseCost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/cost-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCostRates"];
+        put?: never;
+        post: operations["AddCostRate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListBudgets"];
+        put?: never;
+        post: operations["CreateBudget"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/budgets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateBudget"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAssetEvents"];
+        put?: never;
+        post: operations["AddAssetEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReactivateAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{id}/depreciation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A scenario for planning. It stores nothing and makes no accounting entry. */
+        get: operations["GetAssetDepreciation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/asset-transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAssetTransfers"];
+        put?: never;
+        post: operations["RequestAssetTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/asset-transfers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssetTransfer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/asset-transfers/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AcceptAssetTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/asset-transfers/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RefuseAssetTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/asset-transfers/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelAssetTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/compliance-documents": {
         parameters: {
             query?: never;
@@ -8005,6 +8246,33 @@ export interface components {
             version: number;
             isSample: boolean;
         };
+        AssetEventItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["AssetEventKind"];
+            /** Format: date */
+            occurredOn: string;
+            /** Format: date */
+            endsOn: null | string;
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            /** Format: double */
+            amount: null | number;
+            currency: null | string;
+            /** Format: uuid */
+            vendorId: null | string;
+            vendorName: null | string;
+            reference: null | string;
+            note: null | string;
+            /** Format: uuid */
+            transferId: null | string;
+            recordedBy: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        /** @enum {unknown} */
+        AssetEventKind: "Purchase" | "Installation" | "StartOfUse" | "Contract" | "Warranty" | "Insurance" | "Renewal" | "Transfer" | "Retirement" | "BackInUse";
         AssetHistoryItem: {
             /** Format: uuid */
             id: string;
@@ -8090,6 +8358,50 @@ export interface components {
             figures: components["schemas"]["AssetReliability"];
             stretches: components["schemas"]["ConditionStretch"][];
         };
+        AssetReturn: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        AssetTransferItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            assetId: string;
+            assetCode: string;
+            assetName: string;
+            serialNumber: null | string;
+            /** Format: uuid */
+            fromFacilityId: string;
+            fromFacilityName: string;
+            /** Format: uuid */
+            toFacilityId: string;
+            toFacilityName: string;
+            /** Format: uuid */
+            toLocationId: null | string;
+            status: components["schemas"]["AssetTransferStatus"];
+            reason: string;
+            requestedBy: null | string;
+            /** Format: date-time */
+            requestedAt: string;
+            fromAcceptedBy: null | string;
+            /** Format: date-time */
+            fromAcceptedAt: null | string;
+            toAcceptedBy: null | string;
+            /** Format: date-time */
+            toAcceptedAt: null | string;
+            serialChoice: null | components["schemas"]["SerialChoice"];
+            closedBy: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            closeReason: null | string;
+            /** Format: int32 */
+            openWork: number;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        AssetTransferStatus: "Requested" | "Completed" | "Refused" | "Cancelled";
         Assignment: {
             /** Format: uuid */
             assigneeId: null | string;
@@ -8256,6 +8568,47 @@ export interface components {
             /** Format: int32 */
             number: number;
             title: string;
+        };
+        BudgetChange: {
+            /** Format: double */
+            amount: number;
+            reason: string;
+            /** Format: int32 */
+            version: number;
+        };
+        BudgetItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            departmentId: string;
+            departmentName: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            currency: string;
+            /** Format: double */
+            amount: number;
+            /** Format: double */
+            actual: number;
+            /** Format: double */
+            left: null | number;
+            hasOtherCurrencies: boolean;
+            isWithoutLabour: boolean;
+            versions: components["schemas"]["BudgetVersionItem"][];
+            /** Format: int32 */
+            version: number;
+        };
+        BudgetVersionItem: {
+            /** Format: int32 */
+            number: number;
+            /** Format: double */
+            amount: number;
+            reason: null | string;
+            /** Format: date-time */
+            createdAt: string;
         };
         BulkAssignment: {
             items: components["schemas"]["BulkItem"][];
@@ -8822,6 +9175,79 @@ export interface components {
         };
         /** @enum {unknown} */
         ControlType: "LegalInspection" | "SafetyTest" | "FunctionTest" | "Calibration" | "Other";
+        CostItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            assetId: null | string;
+            assetName: null | string;
+            /** Format: uuid */
+            workOrderId: null | string;
+            workOrderNumber: null | string;
+            /** Format: uuid */
+            departmentId: null | string;
+            departmentName: null | string;
+            kind: components["schemas"]["CostKind"];
+            /** Format: date */
+            costOn: string;
+            /** Format: double */
+            amount: number;
+            currency: string;
+            /** Format: int32 */
+            minutes: null | number;
+            /** Format: double */
+            quantity: null | number;
+            /** Format: double */
+            unitPrice: null | number;
+            /** Format: uuid */
+            partId: null | string;
+            partName: null | string;
+            /** Format: uuid */
+            vendorId: null | string;
+            vendorName: null | string;
+            /** Format: uuid */
+            vendorJobId: null | string;
+            description: null | string;
+            /** Format: uuid */
+            reversesId: null | string;
+            isReversed: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        CostKind: "Labour" | "Part" | "OutsideService" | "Other";
+        CostPage: {
+            items: components["schemas"]["CostItem"][];
+            /** Format: int32 */
+            total: number;
+            isWithoutLabour: boolean;
+        };
+        CostReversal: {
+            reason: string;
+        };
+        CostSummary: {
+            totals: components["schemas"]["CostTotal"][];
+            /** Format: int32 */
+            uncountedMinutes: number;
+            /** Format: int32 */
+            unpricedMovements: number;
+            isWithoutLabour: boolean;
+        };
+        CostTotal: {
+            currency: string;
+            /** Format: double */
+            labour: null | number;
+            /** Format: double */
+            parts: number;
+            /** Format: double */
+            outsideService: number;
+            /** Format: double */
+            other: number;
+            /** Format: double */
+            total: number;
+        };
         CreatedGuestLink: {
             link: components["schemas"]["GuestLinkItem"];
             address: string;
@@ -8930,6 +9356,33 @@ export interface components {
             diagnosis: string;
             reason: string;
             isRequired: boolean;
+        };
+        /** @enum {unknown} */
+        DepreciationMethod: "StraightLine" | "DecliningBalance";
+        /** @enum {unknown} */
+        DepreciationPeriod: "Month" | "Year";
+        DepreciationScenario: {
+            /** Format: uuid */
+            assetId: string;
+            currency: string;
+            /** Format: date */
+            today: string;
+            /** Format: double */
+            netValue: number;
+            steps: components["schemas"]["DepreciationStep"][];
+            renewal: null | components["schemas"]["RenewalScenario"];
+        };
+        DepreciationStep: {
+            /** Format: int32 */
+            number: number;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: double */
+            amount: number;
+            /** Format: double */
+            netValue: number;
         };
         DirectorySignInRequest: {
             login: string;
@@ -10671,6 +11124,29 @@ export interface components {
             inspectorId?: null | string;
             attributes?: components["schemas"]["AttributeValue"][];
         };
+        NewAssetEvent: {
+            kind: components["schemas"]["AssetEventKind"];
+            /** Format: date */
+            occurredOn: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: date */
+            endsOn?: null | string;
+            /** Format: double */
+            amount?: null | number;
+            currency?: null | string;
+            /** Format: uuid */
+            vendorId?: null | string;
+            reference?: null | string;
+            note?: null | string;
+        };
+        NewAssetTransfer: {
+            /** Format: uuid */
+            assetId: string;
+            /** Format: uuid */
+            toFacilityId: string;
+            reason: string;
+        };
         NewBin: {
             code: string;
         };
@@ -10685,6 +11161,19 @@ export interface components {
             startsAt: string;
             /** Format: int32 */
             minutes: null | number;
+        };
+        NewBudget: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            departmentId: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: double */
+            amount: number;
+            currency: string;
         };
         NewCalendarDraft: {
             name: string;
@@ -10751,6 +11240,27 @@ export interface components {
             rootCause: string;
             correction: string;
             prevention: null | string;
+        };
+        NewCost: {
+            /** Format: uuid */
+            facilityId: string;
+            kind: components["schemas"]["CostKind"];
+            /** Format: date */
+            costOn: string;
+            /** Format: double */
+            amount: number;
+            currency: string;
+            description: string;
+            /** Format: uuid */
+            workOrderId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+            /** Format: uuid */
+            departmentId?: null | string;
+            /** Format: uuid */
+            vendorId?: null | string;
+            /** Format: uuid */
+            vendorJobId?: null | string;
         };
         NewDepartment: {
             code: string;
@@ -11012,6 +11522,19 @@ export interface components {
             /** Format: uuid */
             partId: string;
             price: components["schemas"]["PurchasePrice"];
+        };
+        NewRate: {
+            /** Format: double */
+            hourlyRate: number;
+            currency: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: uuid */
+            membershipId?: null | string;
+            /** Format: uuid */
+            skillId?: null | string;
+            /** Format: uuid */
+            facilityId?: null | string;
         };
         NewRequest: {
             /** Format: uuid */
@@ -11346,6 +11869,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfAssetEventItem: {
+            items: components["schemas"]["AssetEventItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfAssetHistoryItem: {
             items: components["schemas"]["AssetHistoryItem"][];
             /** Format: int32 */
@@ -11361,8 +11889,18 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfAssetTransferItem: {
+            items: components["schemas"]["AssetTransferItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfBinItem: {
             items: components["schemas"]["BinItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfBudgetItem: {
+            items: components["schemas"]["BudgetItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -11656,6 +12194,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfRateItem: {
+            items: components["schemas"]["RateItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfRequestCategoryItem: {
             items: components["schemas"]["RequestCategoryItem"][];
             /** Format: int32 */
@@ -11905,7 +12448,7 @@ export interface components {
             recipientIds: string[];
         };
         /** @enum {unknown} */
-        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases";
+        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts";
         PermissionScope: {
             permission: components["schemas"]["Permission"];
             facilityIds: null | string[];
@@ -13337,6 +13880,25 @@ export interface components {
             unit: components["schemas"]["PartUnit"];
             price: components["schemas"]["PurchasePrice"];
         };
+        RateItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            membershipId: null | string;
+            /** Format: uuid */
+            skillId: null | string;
+            /** Format: uuid */
+            facilityId: null | string;
+            name: null | string;
+            /** Format: double */
+            hourlyRate: number;
+            currency: string;
+            /** Format: date */
+            startsOn: string;
+            isCurrent: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
@@ -13406,6 +13968,18 @@ export interface components {
             version: number;
             reason: string;
             internalNote: null | string;
+        };
+        RenewalScenario: {
+            /** Format: date */
+            renewsOn: string;
+            /** Format: double */
+            price: number;
+            /** Format: double */
+            netValue: number;
+            /** Format: double */
+            monthlyCostUntilThen: null | number;
+            /** Format: double */
+            monthlyCostAfter: number;
         };
         RepairTime: {
             /** Format: double */
@@ -13708,6 +14282,8 @@ export interface components {
             /** Format: int32 */
             withRecordedTime: number;
         };
+        /** @enum {unknown} */
+        SerialChoice: "Keep" | "Replace" | "Clear" | null;
         ServiceCallDetails: {
             work: components["schemas"]["WorkOrderDetails"];
             source: components["schemas"]["CallSource"];
@@ -14106,6 +14682,21 @@ export interface components {
         TourStepItem: {
             step: components["schemas"]["TourStep"];
             isDone: boolean;
+        };
+        TransferAcceptance: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            toLocationId?: null | string;
+            serialChoice?: null | components["schemas"]["SerialChoice"];
+            newSerialNumber?: null | string;
+        };
+        TransferClosing: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
         };
         TrialAdministration: {
             canStart: boolean;
@@ -27555,6 +28146,558 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalOrder"];
+                };
+            };
+        };
+    };
+    ListCosts: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                assetId?: string;
+                workOrderId?: string;
+                departmentId?: string;
+                kind?: components["schemas"]["CostKind"];
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostPage"];
+                };
+            };
+        };
+    };
+    AddCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCost"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostItem"];
+                };
+            };
+        };
+    };
+    GetCostSummary: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                assetId?: string;
+                workOrderId?: string;
+                departmentId?: string;
+                kind?: components["schemas"]["CostKind"];
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostSummary"];
+                };
+            };
+        };
+    };
+    ExportCosts: {
+        parameters: {
+            query: {
+                format: components["schemas"]["ExportFormat"];
+                language?: string;
+                facilityId?: string;
+                assetId?: string;
+                workOrderId?: string;
+                departmentId?: string;
+                kind?: components["schemas"]["CostKind"];
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["Stream"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
+                };
+            };
+        };
+    };
+    ReverseCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostReversal"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostItem"];
+                };
+            };
+        };
+    };
+    ListCostRates: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfRateItem"];
+                };
+            };
+        };
+    };
+    AddCostRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRate"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateItem"];
+                };
+            };
+        };
+    };
+    ListBudgets: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                departmentId?: string;
+                on?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfBudgetItem"];
+                };
+            };
+        };
+    };
+    CreateBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewBudget"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetItem"];
+                };
+            };
+        };
+    };
+    UpdateBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetItem"];
+                };
+            };
+        };
+    };
+    ListAssetEvents: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfAssetEventItem"];
+                };
+            };
+        };
+    };
+    AddAssetEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAssetEvent"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetEventItem"];
+                };
+            };
+        };
+    };
+    ReactivateAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetReturn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetails"];
+                };
+            };
+        };
+    };
+    GetAssetDepreciation: {
+        parameters: {
+            query: {
+                method: components["schemas"]["DepreciationMethod"];
+                cost: number;
+                currency: string;
+                months: number;
+                startsOn: string;
+                residual?: number;
+                period?: components["schemas"]["DepreciationPeriod"];
+                factor?: number;
+                renewsOn?: string;
+                renewalPrice?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepreciationScenario"];
+                };
+            };
+        };
+    };
+    ListAssetTransfers: {
+        parameters: {
+            query?: {
+                assetId?: string;
+                facilityId?: string;
+                status?: components["schemas"]["AssetTransferStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfAssetTransferItem"];
+                };
+            };
+        };
+    };
+    RequestAssetTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAssetTransfer"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetTransferItem"];
+                };
+            };
+        };
+    };
+    GetAssetTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetTransferItem"];
+                };
+            };
+        };
+    };
+    AcceptAssetTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferAcceptance"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetTransferItem"];
+                };
+            };
+        };
+    };
+    RefuseAssetTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferClosing"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetTransferItem"];
+                };
+            };
+        };
+    };
+    CancelAssetTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferClosing"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetTransferItem"];
                 };
             };
         };
