@@ -13,7 +13,7 @@ using ProteoFM.Modules.Data;
 namespace ProteoFM.Migrator.Migrations
 {
     [DbContext(typeof(ProteoDbContext))]
-    [Migration("20261227105235_Vendors")]
+    [Migration("20261227130621_Vendors")]
     partial class Vendors
     {
         /// <inheritdoc />
