@@ -85,3 +85,8 @@ The management of members is not limited, so that stays possible.
 
 "The last seven days" are those of each site, because the date is not the same everywhere. No first day in an address can say
 that, so the figure has its own measure, `CompletedLastSevenDays`, like `DueToday`. The card opens the list with this measure.
+
+Approvers and notices follow the limit. A request has the type `service_request` until it is approved, so only people who may
+see that type are asked to approve it, and routing rules refuse others. A notice for planners goes first to those who may see
+the work, then to the managers and then to anybody else who may see it, so that hidden work is neither forgotten nor
+hinted at. The responsible person of a finding always hears of it.
