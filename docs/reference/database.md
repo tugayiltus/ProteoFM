@@ -2628,7 +2628,7 @@ API: read, add, change. Worker: nothing.
 
 Work that went from one shift to another, with the person before and after.
 
-API: read, add. Worker: nothing.
+API: read, add, change. Worker: nothing.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
