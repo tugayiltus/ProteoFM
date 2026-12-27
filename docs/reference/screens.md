@@ -317,6 +317,75 @@ connection shows.
   and the current version can be loaded.
 - **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
 
+## `/parts` Parts
+
+- **Who:** the navigation shows it with `ViewStock` in at least one site. Adding a part needs `ManageParts` in the whole
+  organization.
+- **Views:** a list, cards with the photo, and groups by category, store, bin or supplier. A group leads to the list of its
+  parts. View, search and filters stand in the address.
+- **Alike parts:** the SKU stands beside the name everywhere, because two parts can have the same name.
+- **Search:** name, SKU, barcode, supplier code, category, supplier and place. "Find by code" reads a code with the camera or
+  takes what a scanner types. It only opens the part and never moves stock.
+- **Costs:** the column shows only with `ViewStockCosts`.
+- **API:** `GET /parts`, `GET /parts/groups`, `GET /parts/lookup`.
+- **Tests:** `parts.test.tsx`, `parts.spec.ts`, `screens.spec.ts`, `PartCatalogTests`.
+
+## `/parts/new` New part, `/parts/:id/edit` Change a part
+
+- **Who:** `ManageParts` in the whole organization.
+- **Form:** SKU, name, unit, category, barcode, supplier, lead time, levels, unit cost with its currency, and up to 50
+  properties. A reorder point needs a maximum, because an order is proposed up to it.
+- **Conflict:** when somebody else has saved, the page says so and keeps what was typed.
+- **API:** `POST /parts`, `PUT /parts/{id}`.
+- **Tests:** `parts.test.tsx`, `screens.spec.ts`, `PartCatalogTests`.
+
+## `/parts/:id` One part
+
+- **Details:** properties, levels, costs, equivalent parts with the reason, and the assets that take the part.
+- **Stock, ledger, files:** the stock in each bin, each movement, and pictures. The server chooses the picture of the cards.
+- **Buttons:** each one shows only with its own right: receive, count, transfer, and take back what was issued.
+- **API:** `GET /parts/{id}`, `/parts/{id}/equivalents`, `/parts/{id}/assets`, `/parts/{id}/files`, `GET /stock`,
+  `GET /stock/movements`.
+- **Tests:** `parts.test.tsx`, `screens.spec.ts`, `PartCatalogTests`, `PartPhotoTests`.
+
+## `/warehouses` Stores
+
+- **Who:** `ViewStock`. Adding a store needs `ManageParts` in its site.
+- **Links:** order proposals and slow parts.
+- **API:** `GET /warehouses`, `POST /warehouses`.
+- **Tests:** `stock.test.tsx`, `screens.spec.ts`, `StockLedgerTests`.
+
+## `/warehouses/:id` One store
+
+- **Stock:** on hand, reserved and available for each part and bin. Receiving, counting and transferring start here.
+- **Counting:** the dialog names the quantity of the ledger. A difference needs a reason.
+- **Ledger:** every movement with who, when and why. Work that the person may not see is not named. A line is never changed; a
+  wrong one gets another line.
+- **Reserved for work:** what is held can be handed out. Without `ViewWorkOrders` the number of the work is no link.
+- **Bins:** a store or a bin goes out of use only when it is empty.
+- **Quantities:** they change on the screen only after the answer of the server. After a lost answer the same request is sent
+  again with the same key, so it counts once.
+- **Files:** the stock and the ledger of this store as CSV or Excel.
+- **API:** `GET /stock`, `GET /stock/movements`, `GET /stock/reservations`, `POST /stock/receive`, `/count`, `/transfer`,
+  `/issue`, `/return`, `GET /stock/export`, `GET /stock/movements/export`, `/warehouses/{id}/bins`.
+- **Tests:** `stock.test.tsx`, `parts.spec.ts`, `screens.spec.ts`, `StockLedgerTests`, `StockReportTests`.
+
+## `/stock/proposals` Order proposals, `/stock/proposals/:id` One proposal
+
+- **Who:** `ViewStock` reads. Only whoever receives goods in that store decides.
+- **What it is:** a draft that the server makes when a part falls to its reorder point. The page says that nothing is sent to a
+  supplier. There is one open proposal for each part and store.
+- **Decision:** accept, or dismiss with a reason. A second person who decides later is told that it is done.
+- **Way in:** the notice about low stock leads to the proposal. It has a switch in `/profile/notifications`.
+- **API:** `GET /stock/proposals`, `GET /stock/proposals/{id}`, `POST /stock/proposals/{id}/accept`, `/dismiss`.
+- **Tests:** `stock.test.tsx`, `parts.spec.ts`, `notifications.test.tsx`, `screens.spec.ts`, `StockProposalTests`.
+
+## `/stock/slow` Slow parts
+
+- **Shows:** parts that lie in a store and that no work took for the chosen time, with the last issue that the person may see.
+- **API:** `GET /stock/slow`.
+- **Tests:** `stock.test.tsx`, `screens.spec.ts`, `StockReportTests`.
+
 ## `/admin/finding-rule` Rule for findings
 
 - **Who:** `ManageOrgSettings` for the whole organization.
@@ -904,8 +973,11 @@ connection shows.
   reason instead of the download. A planner asks again for a record that could not be made.
 - **Field rules:** the page shows what each stage still asks for and what was recorded. A planner who does not do the work can
   accept or refuse an uncertain place and release one condition, each with a reason. Nobody decides about work of their own.
+- **Parts:** needed, reserved, used and available are separate numbers. Whoever plans the work sets the need, reserves from a
+  bin of the site and releases. Handing out and taking back need `IssueStock`.
 - **Tests:** `conditions.test.tsx`, `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
-  `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
+  `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`,
+  `BulkTests`, `workParts.test.tsx`, `parts.spec.ts`, `WorkPartTests`.
 
 - Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
   Whoever manages work is told when the work was handed in without a completed inspection.
