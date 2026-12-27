@@ -13,7 +13,7 @@ public sealed class ServiceCallTests(DatabaseFixture database) : FieldServiceTes
         var again = await TryCallAsync(Telephone with { Point = Gate }, key: "call-1");
 
         Assert.Equal(HttpStatusCode.Created, first.Status);
-        Assert.Equal(IdOf(first.Body.GetProperty("work")), IdOf(again.Body.GetProperty("work")));
+        Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), again.Refusal);
         Assert.Equal((1, 1), (await CountAsync("org.service_calls"), await CountAsync("org.work_orders")));
         var call = first.Body.GetProperty("call");
         Assert.Equal(
