@@ -26,3 +26,4 @@ A role is given for one facility or for the whole organization. Everything that 
 | `ManageSla` | yes | – | – | – | – |
 | `ViewReports` | yes | yes | yes | – | – |
 | `ManagePersonalData` | yes | – | – | – | – |
+| `DecideQualityHolds` | yes | yes | – | – | – |
