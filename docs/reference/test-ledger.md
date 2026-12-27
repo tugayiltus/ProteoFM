@@ -688,7 +688,7 @@ The tests are written and have not run yet.
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Tests are written and not run yet, see the table of M9 |
 | M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Tests are written and not run yet |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |
-| WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Planned |
+| WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Written |
 | G6 (F2) | Physical security | G6-T | Planned |
 | G7 (F2) | Work permits | G7-T | Planned |
 | G8 (F2) | Environmental duties | G8-T | Planned |

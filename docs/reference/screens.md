@@ -993,7 +993,10 @@ connection shows.
   correction stand together. The result is only read here.
 - **Field rules:** the page shows what each stage still asks for and what was recorded. A planner who does not do the work can
   accept or refuse an uncertain place and release one condition, each with a reason. Nobody decides about work of their own.
-- **Tests:** `conditions.test.tsx`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+- **Support and handover:** whoever has the work asks for help or for somebody else, and says what was tried and which skill is needed. The
+  request changes nothing about the work. A planner refuses with a note, or approves. Only an approved handover gives the work to the chosen
+  person: the running time ends, what was done stays, and the earlier person loses the access that came from the assignment. The history of the requests stays (ADR-0064).
+- **Tests:** `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 - Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
@@ -1036,6 +1039,9 @@ connection shows.
 - **Repair time and target:** the target comes from the service policies of the same work. Without data the page says so and
   calls it neither reached nor missed.
 - **Warnings of critical assets:** "It stands", "Open fault" or "No warning", with the last fault.
+- **By department:** a card for each department whose queue holds work of the period, with its states in words, and one for work without
+  a department. The team stands in the address (`team`). A card opens the list with the same days, site and team. The cards, the list and the
+  board of `/workforce` count with one query, so the numbers agree (ADR-0064).
 - **Pictures:** the bars of the open work by type stand in a table under their numbers, so nothing is only a picture.
 - **Period changed:** old figures are not shown under a new period.
 - **Tests:** `dashboard.test.tsx`, `period.test.ts`, `reports.spec.ts`, `screens.spec.ts`.
@@ -1161,7 +1167,9 @@ connection shows.
 - **Views:** a day as a timeline with its hours, a week with a row for each day, and a month. Day and week have a column for
   each person. The same work also stands by its state. The address keeps the view, the day and the filters, so nothing is lost
   between the columns of people and the columns of states.
-- **Filters:** site, team, department and person. The type of work filters the open work.
+- **Filters:** site, team, department and one person (`person`), or a search in the names. The type of work filters the open work.
+- **Planned and worked:** a booking says "Planned". A time that somebody really worked says "Worked", has a card of another kind and
+  cannot be moved. It stands on the day and at the hour at which it began. A pause ends it.
 - **First day:** the week and the month begin on the first day of the profile.
 - **Load:** each shift shows its booked minutes and what is left, or how much is too much. An absence and work that the person may
   not see also take time. A shift that goes on after midnight stands on the day on which it starts.
@@ -1229,12 +1237,20 @@ connection shows.
 
 ## `/workforce` Workforce
 
+- **Work:** the first tab. The work of today, or of chosen days, stands in columns by its state (new, read, started, paused, finished,
+  cancelled) or by its person, first the work of nobody. The address keeps the view (`by`), the days, team, department and type.
+- **Other states:** postponed work, work that waits for a review, requests that wait for approval, and rejected ones have counters. Pressing one shows
+  its column (`also`). Nobody can move a request from here.
+- **Moving a card:** by mouse, or with "Move" and "Assign", also with the keyboard. Both open the same dialog, which offers only the
+  steps that the state and the server allow. Nothing changes before the dialog is confirmed. When somebody else has changed the work since the card was
+  drawn, the server refuses and the dialog loads the current version.
+- **Requests for support:** what waits for a planner of the site, each with a link to the page of the work.
 - **People:** who can do work at the site, with skills, types of work and absences. An absence is removed after a question.
 - **Shifts:** start, end, days and members. A shift that ends before it starts goes on after midnight, and the page says so.
 - **Skills:** count in all sites and name the types of work that need them.
 - **Automatic assignment:** off, proposal or automatic, for each site. What a person assigned by hand stays.
 - **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`.
-- **Tests:** `workforce.test.tsx`, `screens.spec.ts`.
+- **Tests:** `workBoard.test.tsx`, `moves.test.ts`, `workforce.test.tsx`, `workforce.spec.ts`, `WorkDistributionTests`, `screens.spec.ts`.
 
 ## `/cleaning/rounds` Cleaning rounds
 
@@ -1284,6 +1300,8 @@ connection shows.
 - **Who:** the navigation shows it with `ViewWorkOrders`. It lists only the unfinished work assigned to the person.
 - **Order:** priority first, then the due date. Work without a due date comes last. The browser sorts, because the server
   lists the newest first.
+- **Quick menu:** scan a label, report a problem in words or a photo, and the work schedule. Each entry shows only when the menu of the person has
+  the page behind it. Sound is recorded inside the work, where a field rule asks for it.
 - **Row:** subject, state, priority, number, place, asset and due date in the time zone of the site. Late work says so. The
   server decides what is late, with the same rule as the dashboard and the report: also work that waits for a review.
 - **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`.
@@ -1294,6 +1312,7 @@ connection shows.
 - **Actions:** only those that the state allows: seen and start, pause and submit, or continue. Returned work can be continued,
   because no timer runs then.
 - **Procedure:** the bound version to read. Answering its questions is not possible yet.
+- **Support and handover:** the page shows the same part as the page of the work order. A pause is another button and asks for nobody.
 - **Pausing:** needs a reason. "Other reason" also needs a note.
 - **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
   that the person added after the start, a return or a reopening. A closed dialog keeps what was written.
@@ -1345,3 +1364,11 @@ connection shows.
 Only in development and test builds. They try components before features need them. `tools/build.sh` refuses a
 production build that contains them. The first one shows `PhotoMarks` and `SignatureField`, which inspections take evidence
 with. **Tests:** `trial.test.tsx`, `flows.spec.ts`, `evidence.spec.ts`.
+
+## Closed pages
+
+- An address of the menu that the menu of this person does not have shows "This page is not open to you" and asks the server for
+  nothing. Pages below an entry are decided by the server, which refuses the data in every case.
+- Two pages stay open by a link, because the server lets more people read them than change them: `/admin/categories` with
+  `ViewAssets` and `/admin/request-catalog` with `ViewLocations`.
+- **Tests:** `closedPages.test.tsx`, `workforce.spec.ts`.
