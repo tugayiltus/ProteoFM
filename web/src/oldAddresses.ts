@@ -25,7 +25,7 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/portal/talepler', to: '/portal/requests' },
   { from: '/profil/bildirimler', to: '/profile/notifications' },
   { from: '/profil', to: '/profile' },
-  { from: '/denetimler/:id/sonuc', to: '/inspections/:id' },
+  { from: '/denetimler/:id/sonuc', to: '/inspections/:id/result' },
   { from: '/denetimler', to: '/inspections' },
   { from: '/raporlar/is-emirleri', to: '/reports/work-orders' },
   { from: '/olcumler', to: '/measurements' },
