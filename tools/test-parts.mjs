@@ -10,7 +10,7 @@ import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** The matrix in the workflow names the same parts. `check` compares both. */
-export const PARTS = 8;
+export const PARTS = 12;
 
 const ROOT = join(import.meta.dirname, '..');
 const PROJECT = 'tests/ProteoFM.IntegrationTests';
@@ -46,7 +46,7 @@ const startedParts = (workflow) =>
 export function gateFaults(gate, workflow) {
   const wanted = /\bthen parts=\(([^)]*)\)/.exec(gate)?.[1].split(' ') ?? [];
   if (wanted.length === 0) return ['tools/verify.sh names no parts'];
-  const started = new Set(startedParts(workflow).map((part) => part.replace(/^integration-\d$/, 'integration')));
+  const started = new Set(startedParts(workflow).map((part) => part.replace(/^integration-\d+$/, 'integration')));
   return wanted.filter((part) => !started.has(part)).map((part) => `the workflow does not start ${part}`);
 }
 
