@@ -6,8 +6,9 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAccount } from '../api/session';
 import { AppFrame } from './AppFrame';
 import { ProblemBanner } from './ProblemBanner';
-import { isVendorAddress, VENDOR_HOME, VendorFrame } from './VendorFrame';
+import { VendorFrame } from './VendorFrame';
 import { useLanguageOf } from './useLanguage';
+import { isVendorAddress, VENDOR_HOME } from './vendorAddresses';
 
 /** Lets only a signed-in person through, in the language of that person. */
 export function SignedIn() {

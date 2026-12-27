@@ -10,8 +10,9 @@ import { useForm } from '../../shell/useForm';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { useOrgId, type Entry } from '../assets/assets';
 import type { WorkOrderDetails } from '../workOrders/workOrders';
-import { ChoicesField, listOf } from './LinkFields';
+import { ChoicesField } from './LinkFields';
 import { VendorDialog } from './VendorDialog';
+import { listOf } from './choices';
 import { useRefreshVendors, useVendorAccesses, useVendorChanges, useVendorContracts } from './vendors';
 
 /** Gives a work to a vendor under one of its open contracts. Only the chosen people of the vendor see it. */

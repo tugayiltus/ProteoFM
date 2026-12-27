@@ -17,8 +17,10 @@ import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
 import { clockTime } from '../../shell/zonedTime';
-import { ChoicesField, joined, listOf } from './LinkFields';
-import { MomentField, useMoment, VendorDialog } from './VendorDialog';
+import { ChoicesField } from './LinkFields';
+import { MomentField, VendorDialog } from './VendorDialog';
+import { joined, listOf } from './choices';
+import { useMoment } from './useMoment';
 import {
   useOpenJobsOfVendor, useRefreshVendors, useVendorAccesses, useVendorChanges, type VendorAccessItem, type VendorDetails,
 } from './vendors';

@@ -9,14 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useSession, type Account } from '../api/session';
 import { LanguageMenu } from './LanguageMenu';
 import { ProblemBanner } from './ProblemBanner';
-
-export const VENDOR_HOME = '/vendor/jobs';
-
-/** What an outside person may open besides the own jobs: only what belongs to the own account. */
-const OWN_ADDRESSES = ['/profile', '/profile/security', '/profile/data'];
-
-export const isVendorAddress = (pathname: string) =>
-  pathname === VENDOR_HOME || pathname.startsWith(`${VENDOR_HOME}/`) || OWN_ADDRESSES.includes(pathname);
+import { ORGANIZATIONS, VENDOR_HOME } from './vendorAddresses';
 
 /** The narrow frame of an outside person. It has no menu of the organization and asks the server for nothing from inside. */
 export function VendorFrame({ account, languageError, children }: { account: Account; languageError: Error | null; children: ReactNode }) {
@@ -44,6 +37,7 @@ export function VendorFrame({ account, languageError, children }: { account: Acc
           <Link href="/profile">{t('profile.title')}</Link>
           <Link href="/profile/security">{t('nav.security')}</Link>
           <Link href="/profile/data">{t('nav.personalData')}</Link>
+          {account.organizations.length > 1 && <Link href={ORGANIZATIONS}>{t('nav.organizations')}</Link>}
           <LanguageMenu />
         </HStack>
         <ProblemBanner error={languageError ?? leaving.error} />

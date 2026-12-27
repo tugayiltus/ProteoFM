@@ -8,13 +8,9 @@ import type { Form } from '../../shell/useForm';
 import { LARGEST_ANSWER } from '../assets/RecordPicker';
 import { useOrgId, type Entry } from '../assets/assets';
 import { partLabel } from '../parts/parts';
+import { joined, listOf } from './choices';
 
 type Field = ReturnType<Form<string>['field']>;
-
-/** A form keeps text only, so several choices stand in one value. An id holds no comma. */
-const SEPARATOR = ',';
-export const joined = (ids: readonly string[]) => ids.join(SEPARATOR);
-export const listOf = (value: string | undefined) => (value ? value.split(SEPARATOR) : []);
 
 /** Several choices out of a short list. */
 export function ChoicesField({ label, description, placeholder, options, field }: {

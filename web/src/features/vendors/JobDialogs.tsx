@@ -25,6 +25,7 @@ export function JobTextDialog({ what, job, onClose }: Props & { what: JobText })
   }[what];
   // The server names the field as the body does.
   const name = ({ note: 'note', serviceNote: 'text', sendBack: 'reason', cancel: 'reason' } as const)[what];
+  const label = ({ note: 'approvals.note', text: 'portal.text', reason: 'approvals.reason' } as const)[name];
   const form = useForm({
     initial: { note: '', text: '', reason: '', [name]: what === 'note' ? job.internalNote ?? '' : '' },
     required: what === 'note' ? [] : [name],
@@ -42,7 +43,7 @@ export function JobTextDialog({ what, job, onClose }: Props & { what: JobText })
       refresh={useRefreshVendors()}
       onClose={onClose}
     >
-      <TextArea {...form.field(name)} label={t(name === 'reason' ? 'approvals.reason' : 'approvals.note')} description={t(`vendorJobs.${what}Help`)} />
+      <TextArea {...form.field(name)} label={t(label)} description={t(`vendorJobs.${what}Help`)} />
     </VendorDialog>
   );
 }

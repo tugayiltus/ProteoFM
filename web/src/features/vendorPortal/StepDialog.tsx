@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
-import { MomentField, useMoment, VendorDialog } from '../vendors/VendorDialog';
+import { MomentField, VendorDialog } from '../vendors/VendorDialog';
+import { useMoment } from '../vendors/useMoment';
 import { usePortalChanges, type PortalJob } from './portal';
 
 /** The steps that ask for more than one press. */

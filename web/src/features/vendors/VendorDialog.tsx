@@ -1,12 +1,12 @@
 import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { VStack } from '@astryxdesign/core/Stack';
-import { useId, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import type { Form } from '../../shell/useForm';
-import { isClockTime, onlyInstantOf } from '../../shell/zonedTime';
-import { refused } from '../parts/useNumbers';
+import { isClockTime } from '../../shell/zonedTime';
+import type { useMoment } from './useMoment';
 
 type Field = ReturnType<Form<string>['field']>;
 
@@ -39,25 +39,6 @@ export function VendorDialog({ title, subtitle, saveLabel, form, refresh, onClos
       <form id={formId} {...form.formProps}><VStack gap={4}>{children}</VStack></form>
     </EditDialog>
   );
-}
-
-/** Reads a moment by the clocks of one time zone. A text that is no time stays with its input, so it must stop the form. */
-export function useMoment(timeZone: string) {
-  const isWrong = useRef(false);
-  return {
-    timeZone,
-    watch: (error: object | null) => {
-      isWrong.current = error !== null;
-    },
-    instantOf: (name: string, clock: string) => {
-      const instant = onlyInstantOf(clock, timeZone);
-      if (isWrong.current || instant === null) {
-        throw refused({ [name]: [isWrong.current ? 'invalid' : 'clock_change'] });
-      }
-
-      return instant;
-    },
-  };
 }
 
 export function MomentField({ label, help, field, moment }: { label: string; help?: string; field: Field; moment: ReturnType<typeof useMoment> }) {
