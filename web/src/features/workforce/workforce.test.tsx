@@ -128,9 +128,9 @@ test('a shift is not saved while its start is no time, and the start before it i
   await app.user.click(screen.getByRole('button', { name: 'Add shift' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Add shift' }));
   await app.user.type(dialog.getByRole('textbox', { name: /^Name/ }), 'Early');
-  await app.user.type(dialog.getByRole('textbox', { name: /^Start of the shift/ }), 'soon');
+  await enterNoTime(app.user, dialog.getByRole('textbox', { name: /^Start of the shift/ }));
   await app.user.click(dialog.getByRole('button', { name: 'Save' }));
-  await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Start of the shift/ })).toBeInvalid());
+  await expectUnreadRefused();
   expect(server.sent(`POST ${SHIFTS}`)).toEqual([]);
 });
 
