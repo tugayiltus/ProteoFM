@@ -309,6 +309,7 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
             "UpdateMessagePreference" => new { messages = "Direct" },
             "MarkConversationRead" => new { sequence = 1 },
             "MuteConversation" => new { isMuted = true },
+            "SetMemberRoleProfiles" => new { version = 1, grants = Array.Empty<object>() },
             _ => new { version = 1 },
         };
         return Assert.Single(endpoint.Metadata.GetRequiredMetadata<IHttpMethodMetadata>().HttpMethods) switch
