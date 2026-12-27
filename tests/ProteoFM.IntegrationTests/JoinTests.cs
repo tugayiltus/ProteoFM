@@ -54,6 +54,7 @@ public sealed class JoinTests(DatabaseFixture database, MailFixture mail) : IDis
         Assert.Equal((HttpStatusCode.Conflict, "join.address_required"), Refusal(early));
         Assert.Equal(Done, Refusal(asked));
         Assert.Empty(before);
+        Assert.True(known.Status == HttpStatusCode.OK, $"{known.Status} {known.Body}");
         Assert.False(known.Body.GetProperty("hasAccount").GetBoolean());
         Assert.Equal(HttpStatusCode.BadRequest, weak.Status);
         Assert.Equal([Done, Invalid], [Refusal(filed), Refusal(again)]);

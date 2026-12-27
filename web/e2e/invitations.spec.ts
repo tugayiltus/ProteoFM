@@ -3,13 +3,13 @@ import { problem } from '../test/fakeApi';
 import { BY_PHONE, CODE, DENIZ, PHONE } from '../test/invitations';
 import { SITE } from '../test/locations';
 import { NORTH } from '../test/people';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ADD = `POST /orgs/${NORTH.id}/invitations`;
 const ACCEPT = 'POST /invitations/accept';
 
 test('a person is invited on a phone, and Escape does not lose the choice', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [ADD]: () => DENIZ });
   await open(page, '/admin/invitations', api);
   await page.getByRole('button', { name: 'Invite a person' }).click();
@@ -47,7 +47,7 @@ test('the code of an invitation is in no address that a server sees', async ({ p
 });
 
 test('a person is invited by a typed number after the contacts of the phone were refused', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
   await page.addInitScript(() => {
     const select = () => Promise.reject(new DOMException('Refused', 'NotAllowedError'));
     Object.defineProperty(navigator, 'contacts', { configurable: true, value: { select } });

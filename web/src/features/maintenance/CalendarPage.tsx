@@ -150,7 +150,7 @@ export default function CalendarPage() {
             >
               {VIEWS.map((one) => <SegmentedControlItem key={one} value={one} label={t(`maintenance.views.${one}`)} />)}
             </SegmentedControl>
-            <HStack gap={2}>
+            <HStack gap={2} wrap="wrap">
               <Button label={t('maintenance.earlier')} onClick={() => step(-1)} />
               <Button label={t('maintenance.today')} onClick={() => go(null)} />
               <Button label={t('maintenance.later')} onClick={() => step(1)} />

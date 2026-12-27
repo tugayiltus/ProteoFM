@@ -36,7 +36,9 @@ export function PeopleGroup({ id }: { id: string }) {
                     }));
                     await refresh();
                   }}
-                />
+                >
+                  {t('common.disconnect')}
+                </ConfirmButton>
               }
             />
           ))}

@@ -2,9 +2,8 @@ import { expect, test } from '@playwright/test';
 import { CLIP, PHOTO } from '../test/files';
 import { NORTH } from '../test/people';
 import { FORM, NEW_ROUND, PROCEDURES, procedureServer, PUMP_ROUND } from '../test/procedures';
-import { expectAccessible, expectNoSidewaysScroll, open, picture, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, picture, server } from './app';
 
-const PHONE = { width: 360, height: 740 };
 const ONE = `${PROCEDURES}/${NEW_ROUND.id}`;
 
 test('a procedure is written, tried out, published and copied', async ({ page }) => {
@@ -66,7 +65,7 @@ test('a procedure is written, tried out, published and copied', async ({ page })
 });
 
 test('on a phone the form is filled in, and nothing but the preview is sent', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server();
   await open(page, `/procedures/${PUMP_ROUND.id}/preview?version=2`, api);
   await expect(page.getByRole('textbox', { name: /Where does it leak/ })).toHaveCount(0);
@@ -83,7 +82,7 @@ test('on a phone the form is filled in, and nothing but the preview is sent', as
 });
 
 test('files and contents of a step are added and shown on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
   const [checks, ...others] = FORM.sections;
   if (!checks) {
     throw new Error('The form of the tests has a first section');

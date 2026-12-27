@@ -69,7 +69,7 @@ test('the week shows each person with shift, load, absence and work', async () =
   expect(wednesday.getByRole('link', { name: 'Check the pump' })).toHaveAttribute('href', `/work-orders/${PUMP_BOOKING.work.id}`);
   const thursday = within(await cellOf(THURSDAY, CAN.name));
   // Work that the planner may not see still takes time, and a shift can hold too much.
-  expect(thursday.getByText('Other work')).toBeInTheDocument();
+  expect(thursday.getAllByText('Other work')).toHaveLength(2);
   expect(thursday.queryByRole('button')).toBeNull();
   expect(thursday.getByText('60 min too much')).toBeInTheDocument();
   expect(within(await cellOf(/Jan 22/, CAN.name)).getByText(/^Away from/)).toBeInTheDocument();
@@ -250,7 +250,7 @@ test('after the change of another person the current row is shown', async () => 
   server.on({
     [`GET ${CAPACITY}`]: () => ({
       timeZone: 'Europe/Istanbul', from: '2027-01-18', days: 7, total: 1,
-      items: [{ id: CAN.id, name: CAN.name, shifts: [], absences: [], bookings: [isMoved ? answer : PUMP_BOOKING] }],
+      items: [{ id: CAN.id, name: CAN.name, shifts: [], absences: [], bookings: [isMoved ? answer : PUMP_BOOKING], worked: [] }],
     }),
   });
   await choose(app.user, 'Check the pump', 'Move');
@@ -279,7 +279,7 @@ const inRepeatedHour = (startsAt: string, endsAt: string) => schedule({
     items: [{
       id: CAN.id, name: CAN.name, absences: [],
       shifts: [{ ...WEDNESDAY_LOAD, on: '2027-10-31', startsAt: '2027-10-30T22:00:00Z', endsAt: '2027-10-31T05:00:00Z', minutes: 420, leftMinutes: 375 }],
-      bookings: [{ ...PUMP_BOOKING, shiftOn: '2027-10-31', startsAt, endsAt }],
+      bookings: [{ ...PUMP_BOOKING, shiftOn: '2027-10-31', startsAt, endsAt }], worked: [],
     }],
   },
   [MOVE]: () => PUMP_BOOKING,

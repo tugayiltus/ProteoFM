@@ -57,7 +57,6 @@ public sealed class WorkDistributionTests(DatabaseFixture database) : WorkOrderT
         var person = await SignInAsync("tech", Role.Technician);
         await CreateWorkAsync();
         await ActAsync(person.Client, await CreateWorkAsync(person.Member), "view");
-        await ActAsync(person.Client, await CreateWorkAsync(person.Member), "start");
         var paused = await CreateWorkAsync(person.Member);
         await ActAsync(person.Client, paused, "start");
         await HoldAsync(person.Client, paused);
@@ -72,6 +71,8 @@ public sealed class WorkDistributionTests(DatabaseFixture database) : WorkOrderT
             }
         }
 
+        // The last one stays under way: a technician has one running timer.
+        await ActAsync(person.Client, await CreateWorkAsync(person.Member), "start");
         await ActAsync(Admin, await CreateWorkAsync(), "cancel", version => new { version, reason = "Not needed." });
         await ActAsync(
             Admin, await CreateWorkAsync(), "postpone",

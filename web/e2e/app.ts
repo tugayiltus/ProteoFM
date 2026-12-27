@@ -65,6 +65,11 @@ const FINISHED = inspectionServer({ item: FAILED, answers: [answered(LEAKING)], 
 } });
 
 /** A small drawing that stands for every picture. */
+/** The narrowest screen that every page has to fit on. */
+export const NARROW_SCREEN = { width: 320, height: 740 };
+/** From this width on, the menu stands at the side of the page. */
+const MENU_AT_THE_SIDE = 768;
+
 export const picture = () => new Response(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="teal"/></svg>',
   { headers: { 'Content-Type': 'image/svg+xml' } },
@@ -300,8 +305,34 @@ export async function expectAccessible(page: Page) {
   expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ html, failureSummary }) => ({ html, failureSummary })) }))).toEqual([]);
 }
 
-/** The page itself must not scroll sideways. A wide table scrolls in its own frame. */
+/** The page and the open dialog must not scroll sideways, and neither must the areas in them. A wide table scrolls in its own frame. */
 export async function expectNoSidewaysScroll(page: Page) {
-  const excess = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(excess).toBeLessThanOrEqual(0);
+  // The menu at the side leaves a moment after the window became narrow. Until then it takes most of the width.
+  const width = page.viewportSize()?.width;
+  if (width !== undefined && width < MENU_AT_THE_SIDE) {
+    await expect(page.locator('.astryx-app-shell-sidenav')).toHaveCount(0);
+  }
+  const wide = await page.evaluate(() => {
+    const root = document.documentElement;
+    const found = root.scrollWidth > root.clientWidth ? [`page: ${root.scrollWidth} of ${root.clientWidth}`] : [];
+    const areas = new Set<Element>();
+    // The heading leads to the areas of the page, and what a dialog holds leads to the areas of the dialog.
+    for (const start of document.querySelectorAll('h1, dialog[open] :is(h2, p, input, textarea, button)')) {
+      if (start.closest('table') === null) {
+        for (let area = start.parentElement; area !== null && area !== root; area = area.parentElement) {
+          areas.add(area);
+        }
+      }
+    }
+    for (const area of areas) {
+      // Both widths are rounded, so one pixel says nothing.
+      if (getComputedStyle(area).overflowX === 'auto' && area.scrollWidth > area.clientWidth + 1) {
+        const edge = area.getBoundingClientRect().right;
+        const outside = [...area.querySelectorAll('*')].find((part) => part.getBoundingClientRect().right > edge + 1);
+        found.push(`${area.tagName}: ${area.scrollWidth} of ${area.clientWidth}, first ${outside?.outerHTML.slice(0, 200)}`);
+      }
+    }
+    return found;
+  });
+  expect(wide).toEqual([]);
 }
