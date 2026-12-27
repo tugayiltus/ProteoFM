@@ -518,7 +518,11 @@ import json, sys
 *body, code = sys.stdin.read().strip().split("\n")
 def without_time(value):
     if isinstance(value, dict):
-        return {key: without_time(item) for key, item in value.items() if key not in ("asOf", "traceId")}
+        # The minutes that are left go on between the two looks. The time at which the work is due has to be the same.
+        return {
+            key: item is not None if key == "remainingMinutes" else without_time(item)
+            for key, item in value.items() if key not in ("asOf", "traceId")
+        }
     return [without_time(item) for item in value] if isinstance(value, list) else value
 print(code)
 print(json.dumps(without_time(json.loads("\n".join(body) or "null")), indent=1, sort_keys=True))'
