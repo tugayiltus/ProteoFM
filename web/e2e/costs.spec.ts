@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { DEPRECIATION, onAssetLife } from '../test/assetLife';
+import { BOOSTER } from '../test/assets';
 import {
   BUDGETS, COST_SUMMARY, COSTS, CRANE, ELECTRIC_BUDGET, MANAGING_COSTS, onCosts, READING_COSTS, SUMMARY_WITHOUT_LABOUR,
 } from '../test/costs';
@@ -57,4 +59,17 @@ test('a budget gets a new plan on a phone with the keyboard only', async ({ page
   await press(page, dialog.getByRole('button', { name: 'Save' }));
   await expect(dialog).toBeHidden();
   expect(api.sent(route)).toEqual([{ amount: 1500, reason: 'The crane was dear', version: ELECTRIC_BUDGET.version }]);
+});
+
+test('the loss of value is calculated on a phone and says that it is no accounting', async ({ page }) => {
+  const api = onAssetLife(costs());
+  await open(page, `/assets/${BOOSTER.id}?tab=life`, api);
+  await expect(page.getByText('A calculation for planning, not accounting')).toBeVisible();
+  await page.getByRole('spinbutton', { name: /^Price of the asset/ }).fill('12000');
+  await page.getByRole('textbox', { name: /^Currency/ }).fill('EUR');
+  await page.getByRole('spinbutton', { name: /^Planned use in months/ }).fill('48');
+  await press(page, page.getByRole('button', { name: 'Calculate' }));
+  await expect(page.getByRole('table', { name: 'Calculated loss of value' })).toBeVisible();
+  await expectUsable(page);
+  expect(api.calls.filter(({ route }) => route === `GET ${DEPRECIATION}`)).toHaveLength(1);
 });

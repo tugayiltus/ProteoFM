@@ -1195,7 +1195,7 @@
     "operationHelp": "An asset out of use keeps its history.",
     "inactiveHelp": "The asset is out of use, so its status cannot change.",
     "deactivate": "Take out of use",
-    "question": "The asset cannot be put into use again. Its history stays.",
+    "question": "The asset leaves the lists of what is in use. Its history stays, and it can be put back into use.",
     "partsFirst_one": "{{count}} active part has to be taken out of use first.",
     "partsFirst_other": "{{count}} active parts have to be taken out of use first.",
     "parts": "Parts",
@@ -1229,7 +1229,8 @@
     "Reported": "Told by somebody",
     "Measured": "Shown by an instrument",
     "statusReason": "Reason",
-    "compliance": "Compliance"
+    "compliance": "Compliance",
+    "life": "Life"
   },
   "files": {
     "choose": "Photo or document",
@@ -5261,5 +5262,76 @@
     "add": "Add a budget",
     "change": "Change the plan",
     "changeOne": "Change the plan of {{name}}"
+  },
+  "assetLife": {
+    "help": "From the purchase to the retirement. A step is only added, never changed.",
+    "events": "Steps in the life",
+    "none": "Nothing is recorded yet.",
+    "add": "Add a step",
+    "kind": "Step",
+    "kindHelp": "An installation or a warranty also changes the days on the card of the asset.",
+    "kinds": {
+      "Purchase": "Purchase",
+      "Installation": "Installation",
+      "StartOfUse": "Start of use",
+      "Contract": "Contract",
+      "Warranty": "Warranty",
+      "Insurance": "Insurance",
+      "Renewal": "Renewal",
+      "Transfer": "Move to another site",
+      "Retirement": "Taken out of use",
+      "BackInUse": "Put back into use"
+    },
+    "where": "Site and person",
+    "details": "Details",
+    "day": "Day",
+    "amount": "Amount",
+    "amountHelp": "A note for the history. It is not counted as a cost.",
+    "reference": "Reference",
+    "referenceHelp": "Such as the number of the invoice, the contract or the policy.",
+    "note": "Note",
+    "putBack": "Put back into use",
+    "putBackHelp": "It comes back at the place where it was. Its history stays.",
+    "use": "Use",
+    "useHelp": "The present values of the meters of this asset.",
+    "noMeters": "This asset has no meter.",
+    "spending": "Spending",
+    "spendingHelp": "What the recorded work, parts and services of this asset have cost.",
+    "allCosts": "Show every cost of this asset"
+  },
+  "depreciation": {
+    "title": "Loss of value",
+    "help": "What the asset is worth over time, with your own numbers.",
+    "onlyPlan": "A calculation for planning, not accounting",
+    "onlyPlanHelp": "Nothing is stored and no cost comes from it.",
+    "cost": "Price of the asset",
+    "residual": "Value at the end",
+    "residualHelp": "Less than the price. Zero when nothing is left.",
+    "months": "Planned use in months",
+    "monthsHelp": "From 1 to 600.",
+    "startsOn": "Counted from",
+    "method": "Method",
+    "methods": {
+      "StraightLine": "The same loss each month",
+      "DecliningBalance": "More loss at the beginning"
+    },
+    "each": "Show each",
+    "periods": {
+      "Year": "Year",
+      "Month": "Month"
+    },
+    "renewsOn": "Day of a planned replacement",
+    "renewsOnHelp": "Leave it empty when no replacement is planned.",
+    "renewalPrice": "Price of the new asset",
+    "calculate": "Calculate",
+    "today": "Calculated value on {{day}}: {{amount}}",
+    "valueThen": "Calculated value on {{day}}",
+    "monthlyNow": "Loss each month until then",
+    "monthlyAfter": "Loss each month of the new asset",
+    "noFullMonth": "No full month has passed by then",
+    "steps": "Calculated loss of value",
+    "period": "Time",
+    "loss": "Loss",
+    "value": "Value at the end"
   }
 }

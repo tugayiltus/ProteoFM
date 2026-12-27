@@ -1195,7 +1195,7 @@
     "operationHelp": "Eine Anlage außer Betrieb behält ihren Verlauf.",
     "inactiveHelp": "Die Anlage ist außer Betrieb genommen, daher kann ihr Zustand nicht geändert werden.",
     "deactivate": "Außer Betrieb nehmen",
-    "question": "Die Anlage kann nicht wieder in Betrieb genommen werden. Ihr Verlauf bleibt.",
+    "question": "Die Anlage zählt nicht mehr zu denen in Betrieb. Ihr Verlauf bleibt, und sie kann wieder in Betrieb genommen werden.",
     "partsFirst_one": "Zuerst muss {{count}} aktives Teil außer Betrieb genommen werden.",
     "partsFirst_other": "Zuerst müssen {{count}} aktive Teile außer Betrieb genommen werden.",
     "parts": "Teile",
@@ -1229,7 +1229,8 @@
     "Reported": "Von jemandem gemeldet",
     "Measured": "Von einem Gerät angezeigt",
     "statusReason": "Grund",
-    "compliance": "Konformität"
+    "compliance": "Konformität",
+    "life": "Lebenslauf"
   },
   "files": {
     "choose": "Foto oder Dokument",
@@ -5261,5 +5262,76 @@
     "add": "Budget erfassen",
     "change": "Plan ändern",
     "changeOne": "Plan von {{name}} ändern"
+  },
+  "assetLife": {
+    "help": "Vom Kauf bis zur Außerbetriebnahme. Ein Schritt wird nur ergänzt, nie geändert.",
+    "events": "Schritte im Lebenslauf",
+    "none": "Noch nichts erfasst.",
+    "add": "Schritt erfassen",
+    "kind": "Schritt",
+    "kindHelp": "Eine Montage oder Garantie ändert auch die Tage auf der Karte der Anlage.",
+    "kinds": {
+      "Purchase": "Kauf",
+      "Installation": "Montage",
+      "StartOfUse": "Inbetriebnahme",
+      "Contract": "Vertrag",
+      "Warranty": "Garantie",
+      "Insurance": "Versicherung",
+      "Renewal": "Verlängerung",
+      "Transfer": "Umzug an einen anderen Standort",
+      "Retirement": "Außer Betrieb genommen",
+      "BackInUse": "Wieder in Betrieb genommen"
+    },
+    "where": "Standort und Person",
+    "details": "Einzelheiten",
+    "day": "Tag",
+    "amount": "Betrag",
+    "amountHelp": "Ein Vermerk für den Verlauf. Er zählt nicht als Kosten.",
+    "reference": "Referenz",
+    "referenceHelp": "Etwa die Nummer der Rechnung, des Vertrags oder der Police.",
+    "note": "Notiz",
+    "putBack": "Wieder in Betrieb nehmen",
+    "putBackHelp": "Sie kommt an den Ort zurück, an dem sie war. Ihr Verlauf bleibt.",
+    "use": "Nutzung",
+    "useHelp": "Die aktuellen Werte der Zähler dieser Anlage.",
+    "noMeters": "Diese Anlage hat keinen Zähler.",
+    "spending": "Ausgaben",
+    "spendingHelp": "Was die erfasste Arbeit, die Teile und die Leistungen für diese Anlage gekostet haben.",
+    "allCosts": "Alle Kosten dieser Anlage zeigen"
+  },
+  "depreciation": {
+    "title": "Wertverlust",
+    "help": "Was die Anlage im Lauf der Zeit wert ist, mit Ihren eigenen Zahlen.",
+    "onlyPlan": "Eine Rechnung zur Planung, keine Buchhaltung",
+    "onlyPlanHelp": "Nichts wird gespeichert, und es entstehen keine Kosten daraus.",
+    "cost": "Preis der Anlage",
+    "residual": "Wert am Ende",
+    "residualHelp": "Weniger als der Preis. Null, wenn nichts übrig bleibt.",
+    "months": "Geplante Nutzung in Monaten",
+    "monthsHelp": "Von 1 bis 600.",
+    "startsOn": "Gerechnet ab",
+    "method": "Methode",
+    "methods": {
+      "StraightLine": "Jeden Monat derselbe Verlust",
+      "DecliningBalance": "Am Anfang mehr Verlust"
+    },
+    "each": "Zeigen je",
+    "periods": {
+      "Year": "Jahr",
+      "Month": "Monat"
+    },
+    "renewsOn": "Tag eines geplanten Ersatzes",
+    "renewsOnHelp": "Leer lassen, wenn kein Ersatz geplant ist.",
+    "renewalPrice": "Preis der neuen Anlage",
+    "calculate": "Berechnen",
+    "today": "Berechneter Wert am {{day}}: {{amount}}",
+    "valueThen": "Berechneter Wert am {{day}}",
+    "monthlyNow": "Verlust je Monat bis dahin",
+    "monthlyAfter": "Verlust je Monat der neuen Anlage",
+    "noFullMonth": "Bis dahin ist kein voller Monat vergangen",
+    "steps": "Berechneter Wertverlust",
+    "period": "Zeitraum",
+    "loss": "Verlust",
+    "value": "Wert am Ende"
   }
 }

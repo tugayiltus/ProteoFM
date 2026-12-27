@@ -23,14 +23,14 @@ export function NewBudgetDialog({ onClose }: { onClose: () => void }) {
     submit: async (values) => {
       numbers.check(['amount']);
       numbers.check(['startsOn', 'endsOn'], 'invalid');
-      await addBudget({
+      await numbers.explain(['startsOn', 'endsOn'], () => addBudget({
         facilityId: values.facilityId,
         departmentId: values.departmentId,
         startsOn: values.startsOn,
         endsOn: values.endsOn,
         amount: Number(values.amount),
         currency: values.currency.trim().toUpperCase(),
-      });
+      }), 'invalid');
       onClose();
     },
   });

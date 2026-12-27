@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { onAssetLife } from '../test/assetLife';
 import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
 import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
@@ -169,12 +170,12 @@ for (const path of PURCHASES) {
 /** The pages of the costs, for a person who may do everything there. */
 const COST_PAGES = [
   '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`,
-  '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
+  `/assets/${BOOSTER.id}?tab=life`, '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
 ];
 
 for (const path of COST_PAGES) {
   test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
-    await open(page, path, onCosts(server()).on({ 'GET /me': administrator({ permissions: MANAGING_COSTS }) }));
+    await open(page, path, onAssetLife(onCosts(server())).on({ 'GET /me': administrator({ permissions: MANAGING_COSTS }) }));
     await expectGoodScreen(page);
   });
 }

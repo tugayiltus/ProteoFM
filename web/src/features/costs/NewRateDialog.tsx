@@ -50,12 +50,12 @@ export function NewRateDialog({ onClose }: { onClose: () => void }) {
       numbers.check(['hourlyRate']);
       numbers.check(['startsOn'], 'invalid');
       const field = FIELD_OF_OWNER[ownerFrom(values.owner)];
-      await addRate({
+      await numbers.explain(['startsOn'], () => addRate({
         [field]: values[field],
         hourlyRate: Number(values.hourlyRate),
         currency: values.currency.trim().toUpperCase(),
         startsOn: values.startsOn,
-      });
+      }), 'invalid');
       onClose();
     },
   });

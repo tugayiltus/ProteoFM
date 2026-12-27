@@ -1202,7 +1202,7 @@
     "operationHelp": "Un équipement hors service garde son historique.",
     "inactiveHelp": "L’équipement est hors service, son état ne peut donc pas changer.",
     "deactivate": "Mettre hors service",
-    "question": "L’équipement ne pourra pas être remis en service. Son historique reste.",
+    "question": "L’équipement ne compte plus parmi ceux en service. Son historique reste et il pourra être remis en service.",
     "partsFirst_one": "{{count}} élément actif doit d’abord être mis hors service.",
     "partsFirst_other": "{{count}} éléments actifs doivent d’abord être mis hors service.",
     "parts": "Éléments",
@@ -1237,7 +1237,8 @@
     "Reported": "Signalé par quelqu’un",
     "Measured": "Indiqué par un instrument",
     "statusReason": "Raison",
-    "compliance": "Conformité"
+    "compliance": "Conformité",
+    "life": "Cycle de vie"
   },
   "files": {
     "choose": "Photo ou document",
@@ -5328,5 +5329,76 @@
     "add": "Ajouter un budget",
     "change": "Modifier le plan",
     "changeOne": "Modifier le plan de {{name}}"
+  },
+  "assetLife": {
+    "help": "De l’achat à la mise hors service. Une étape est seulement ajoutée, jamais modifiée.",
+    "events": "Étapes du cycle de vie",
+    "none": "Rien n’est encore enregistré.",
+    "add": "Ajouter une étape",
+    "kind": "Étape",
+    "kindHelp": "Une installation ou une garantie change aussi les dates sur la fiche de l’équipement.",
+    "kinds": {
+      "Purchase": "Achat",
+      "Installation": "Installation",
+      "StartOfUse": "Mise en service",
+      "Contract": "Contrat",
+      "Warranty": "Garantie",
+      "Insurance": "Assurance",
+      "Renewal": "Renouvellement",
+      "Transfer": "Transfert vers un autre site",
+      "Retirement": "Mise hors service",
+      "BackInUse": "Remise en service"
+    },
+    "where": "Site et personne",
+    "details": "Détails",
+    "day": "Jour",
+    "amount": "Montant",
+    "amountHelp": "Une note pour l’historique. Elle n’est pas comptée comme coût.",
+    "reference": "Référence",
+    "referenceHelp": "Par exemple le numéro de la facture, du contrat ou de la police.",
+    "note": "Note",
+    "putBack": "Remettre en service",
+    "putBackHelp": "Il revient à l’endroit où il était. Son historique reste.",
+    "use": "Utilisation",
+    "useHelp": "Les valeurs actuelles des compteurs de cet équipement.",
+    "noMeters": "Cet équipement n’a pas de compteur.",
+    "spending": "Dépenses",
+    "spendingHelp": "Ce que le travail, les pièces et les services enregistrés pour cet équipement ont coûté.",
+    "allCosts": "Afficher tous les coûts de cet équipement"
+  },
+  "depreciation": {
+    "title": "Perte de valeur",
+    "help": "Ce que vaut l’équipement au fil du temps, avec vos propres chiffres.",
+    "onlyPlan": "Un calcul pour planifier, pas de la comptabilité",
+    "onlyPlanHelp": "Rien n’est enregistré et aucun coût n’en résulte.",
+    "cost": "Prix de l’équipement",
+    "residual": "Valeur à la fin",
+    "residualHelp": "Moins que le prix. Zéro s’il ne reste rien.",
+    "months": "Utilisation prévue en mois",
+    "monthsHelp": "De 1 à 600.",
+    "startsOn": "Compté à partir du",
+    "method": "Méthode",
+    "methods": {
+      "StraightLine": "La même perte chaque mois",
+      "DecliningBalance": "Plus de perte au début"
+    },
+    "each": "Afficher par",
+    "periods": {
+      "Year": "Année",
+      "Month": "Mois"
+    },
+    "renewsOn": "Jour d’un remplacement prévu",
+    "renewsOnHelp": "Laissez vide si aucun remplacement n’est prévu.",
+    "renewalPrice": "Prix du nouvel équipement",
+    "calculate": "Calculer",
+    "today": "Valeur calculée le {{day}} : {{amount}}",
+    "valueThen": "Valeur calculée le {{day}}",
+    "monthlyNow": "Perte par mois jusque-là",
+    "monthlyAfter": "Perte par mois du nouvel équipement",
+    "noFullMonth": "Aucun mois complet ne sera passé",
+    "steps": "Perte de valeur calculée",
+    "period": "Période",
+    "loss": "Perte",
+    "value": "Valeur à la fin"
   }
 }

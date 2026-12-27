@@ -19,14 +19,14 @@ export function useNumbers() {
         throw refused(Object.fromEntries(found.map((name) => [name, [code]])));
       }
     },
-    /** Says beside the field what a quantity must be. The general text would speak of a list. */
-    explain: async (names: readonly string[], send: () => Promise<unknown>) => {
+    /** Says beside the field what a quantity must be, or with another code what else is wrong. The general text would speak of a list. */
+    explain: async (names: readonly string[], send: () => Promise<unknown>, code = 'stock_quantity') => {
       try {
         await send();
       } catch (error) {
         const found = error instanceof ApiError ? names.filter((name) => error.fields[name]?.includes('not_supported')) : [];
         throw found.length > 0 && error instanceof ApiError
-          ? new ApiError(error.status, error.code, { ...error.fields, ...Object.fromEntries(found.map((name) => [name, ['stock_quantity']])) })
+          ? new ApiError(error.status, error.code, { ...error.fields, ...Object.fromEntries(found.map((name) => [name, [code]])) })
           : error;
       }
     },

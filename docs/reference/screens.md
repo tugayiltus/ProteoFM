@@ -262,7 +262,7 @@ connection shows.
 
 ## `/assets/:id` One asset
 
-- **Sections:** technical data, service and warranty, parts, maintenance, files, history. The open one stands in the address.
+- **Sections:** technical data, service and warranty, life, parts, maintenance, files, history. The open one stands in the address.
 - **Maintenance:** the last and the next maintenance, and the plans of the asset. People with `ManageWorkOrders` in the site
   start a new plan here, and suspend and resume one.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
@@ -273,9 +273,13 @@ connection shows.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
   an asset out of use cannot change.
 - **Center:** with `ManageAssets` an asset has a center for field rules, like a site.
+- **Life:** the steps from the purchase to the retirement. People with `ManageAssets` add one, and put an asset that is out of use back.
+  An amount needs `ViewStockCosts`, a vendor `ViewVendors`. Below stand the values of the meters and, with `ViewStockCosts`, the spending
+  and a plan of the loss of value with the numbers of the person. The plan is marked as a calculation, not accounting, and nothing of
+  it is stored. It hides as soon as a number changes.
 - **Compliance:** a tab with the controls, the certificates and the measurements of the asset. An asset that is out of use keeps
   them and takes no new ones.
-- **Tests:** `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+- **Tests:** `assetLife.test.tsx`, `costs.spec.ts`, `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/downtime` Downtime of one asset

@@ -1195,7 +1195,7 @@
     "operationHelp": "Kullanım dışı varlığın geçmişi kalır.",
     "inactiveHelp": "Varlık kullanım dışı, bu yüzden durumu değiştirilemez.",
     "deactivate": "Kullanım dışı bırak",
-    "question": "Varlık yeniden kullanıma alınamaz. Geçmişi kalır.",
+    "question": "Varlık artık kullanımdakiler arasında yer almaz. Geçmişi kalır ve yeniden kullanıma alınabilir.",
     "partsFirst_one": "Önce {{count}} etkin parça kullanım dışı bırakılmalı.",
     "partsFirst_other": "Önce {{count}} etkin parça kullanım dışı bırakılmalı.",
     "parts": "Parçalar",
@@ -1229,7 +1229,8 @@
     "Reported": "Biri bildirdi",
     "Measured": "Bir cihaz gösterdi",
     "statusReason": "Neden",
-    "compliance": "Uygunluk"
+    "compliance": "Uygunluk",
+    "life": "Yaşam döngüsü"
   },
   "files": {
     "choose": "Fotoğraf veya belge",
@@ -5261,5 +5262,76 @@
     "add": "Bütçe ekle",
     "change": "Planı değiştir",
     "changeOne": "{{name}} planını değiştir"
+  },
+  "assetLife": {
+    "help": "Satın almadan kullanımdan kaldırmaya kadar. Adımlar yalnızca eklenir, değiştirilmez.",
+    "events": "Yaşam döngüsü adımları",
+    "none": "Henüz kayıt yok.",
+    "add": "Adım ekle",
+    "kind": "Adım",
+    "kindHelp": "Montaj veya garanti, varlık kartındaki tarihleri de değiştirir.",
+    "kinds": {
+      "Purchase": "Satın alma",
+      "Installation": "Montaj",
+      "StartOfUse": "Kullanıma başlama",
+      "Contract": "Sözleşme",
+      "Warranty": "Garanti",
+      "Insurance": "Sigorta",
+      "Renewal": "Yenileme",
+      "Transfer": "Başka tesise taşıma",
+      "Retirement": "Kullanımdan kaldırma",
+      "BackInUse": "Yeniden kullanıma alma"
+    },
+    "where": "Tesis ve kişi",
+    "details": "Ayrıntılar",
+    "day": "Gün",
+    "amount": "Tutar",
+    "amountHelp": "Geçmiş için bir not. Maliyet olarak sayılmaz.",
+    "reference": "Referans",
+    "referenceHelp": "Örneğin fatura, sözleşme veya poliçe numarası.",
+    "note": "Not",
+    "putBack": "Yeniden kullanıma al",
+    "putBackHelp": "Önceki yerine geri döner. Geçmişi kalır.",
+    "use": "Kullanım",
+    "useHelp": "Bu varlığın sayaçlarının güncel değerleri.",
+    "noMeters": "Bu varlığın sayacı yok.",
+    "spending": "Harcamalar",
+    "spendingHelp": "Bu varlık için kaydedilen iş, parça ve hizmetlerin maliyeti.",
+    "allCosts": "Bu varlığın tüm maliyetlerini göster"
+  },
+  "depreciation": {
+    "title": "Değer kaybı",
+    "help": "Kendi sayılarınızla varlığın zaman içindeki değeri.",
+    "onlyPlan": "Planlama için bir hesaplama, muhasebe değildir",
+    "onlyPlanHelp": "Hiçbir şey kaydedilmez ve bundan maliyet oluşmaz.",
+    "cost": "Varlığın fiyatı",
+    "residual": "Sondaki değer",
+    "residualHelp": "Fiyattan düşük olmalı. Hiçbir şey kalmıyorsa sıfır.",
+    "months": "Planlanan kullanım (ay)",
+    "monthsHelp": "1 ile 600 arası.",
+    "startsOn": "Hesap başlangıcı",
+    "method": "Yöntem",
+    "methods": {
+      "StraightLine": "Her ay aynı kayıp",
+      "DecliningBalance": "Başlangıçta daha çok kayıp"
+    },
+    "each": "Gösterim",
+    "periods": {
+      "Year": "Yıl",
+      "Month": "Ay"
+    },
+    "renewsOn": "Planlanan değişim günü",
+    "renewsOnHelp": "Değişim planlanmıyorsa boş bırakın.",
+    "renewalPrice": "Yeni varlığın fiyatı",
+    "calculate": "Hesapla",
+    "today": "{{day}} için hesaplanan değer: {{amount}}",
+    "valueThen": "{{day}} için hesaplanan değer",
+    "monthlyNow": "O güne kadar aylık kayıp",
+    "monthlyAfter": "Yeni varlığın aylık kaybı",
+    "noFullMonth": "O güne kadar tam bir ay geçmemiş",
+    "steps": "Hesaplanan değer kaybı",
+    "period": "Dönem",
+    "loss": "Kayıp",
+    "value": "Sondaki değer"
   }
 }

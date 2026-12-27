@@ -1202,7 +1202,7 @@
     "operationHelp": "Un activo fuera de uso conserva su historial.",
     "inactiveHelp": "El activo está fuera de uso, por lo que su estado no puede cambiar.",
     "deactivate": "Poner fuera de uso",
-    "question": "El activo no podrá volver a ponerse en uso. Su historial se conserva.",
+    "question": "El activo deja de contarse entre los que están en uso. Su historial se conserva y podrá volver a ponerse en uso.",
     "partsFirst_one": "Primero hay que poner fuera de uso {{count}} parte activa.",
     "partsFirst_other": "Primero hay que poner fuera de uso {{count}} partes activas.",
     "parts": "Partes",
@@ -1237,7 +1237,8 @@
     "Reported": "Comunicado por alguien",
     "Measured": "Indicado por un instrumento",
     "statusReason": "Motivo",
-    "compliance": "Conformidad"
+    "compliance": "Conformidad",
+    "life": "Ciclo de vida"
   },
   "files": {
     "choose": "Foto o documento",
@@ -5328,5 +5329,76 @@
     "add": "Añadir un presupuesto",
     "change": "Cambiar el plan",
     "changeOne": "Cambiar el plan de {{name}}"
+  },
+  "assetLife": {
+    "help": "De la compra a la retirada. Un paso solo se añade, nunca se cambia.",
+    "events": "Pasos del ciclo de vida",
+    "none": "Aún no hay nada registrado.",
+    "add": "Añadir un paso",
+    "kind": "Paso",
+    "kindHelp": "Una instalación o una garantía también cambia las fechas de la ficha del activo.",
+    "kinds": {
+      "Purchase": "Compra",
+      "Installation": "Instalación",
+      "StartOfUse": "Puesta en servicio",
+      "Contract": "Contrato",
+      "Warranty": "Garantía",
+      "Insurance": "Seguro",
+      "Renewal": "Renovación",
+      "Transfer": "Traslado a otro sitio",
+      "Retirement": "Retirada del uso",
+      "BackInUse": "Puesta de nuevo en uso"
+    },
+    "where": "Sitio y persona",
+    "details": "Detalles",
+    "day": "Día",
+    "amount": "Importe",
+    "amountHelp": "Una nota para el historial. No se cuenta como coste.",
+    "reference": "Referencia",
+    "referenceHelp": "Por ejemplo, el número de la factura, del contrato o de la póliza.",
+    "note": "Nota",
+    "putBack": "Volver a poner en uso",
+    "putBackHelp": "Vuelve al lugar donde estaba. Su historial se conserva.",
+    "use": "Uso",
+    "useHelp": "Los valores actuales de los contadores de este activo.",
+    "noMeters": "Este activo no tiene contador.",
+    "spending": "Gastos",
+    "spendingHelp": "Lo que han costado el trabajo, las piezas y los servicios registrados de este activo.",
+    "allCosts": "Mostrar todos los costes de este activo"
+  },
+  "depreciation": {
+    "title": "Pérdida de valor",
+    "help": "Lo que vale el activo con el tiempo, con sus propios números.",
+    "onlyPlan": "Un cálculo para planificar, no contabilidad",
+    "onlyPlanHelp": "No se guarda nada y no genera ningún coste.",
+    "cost": "Precio del activo",
+    "residual": "Valor al final",
+    "residualHelp": "Menos que el precio. Cero si no queda nada.",
+    "months": "Uso previsto en meses",
+    "monthsHelp": "De 1 a 600.",
+    "startsOn": "Contado desde",
+    "method": "Método",
+    "methods": {
+      "StraightLine": "La misma pérdida cada mes",
+      "DecliningBalance": "Más pérdida al principio"
+    },
+    "each": "Mostrar por",
+    "periods": {
+      "Year": "Año",
+      "Month": "Mes"
+    },
+    "renewsOn": "Día de una sustitución prevista",
+    "renewsOnHelp": "Déjelo vacío si no hay ninguna sustitución prevista.",
+    "renewalPrice": "Precio del activo nuevo",
+    "calculate": "Calcular",
+    "today": "Valor calculado el {{day}}: {{amount}}",
+    "valueThen": "Valor calculado el {{day}}",
+    "monthlyNow": "Pérdida mensual hasta entonces",
+    "monthlyAfter": "Pérdida mensual del activo nuevo",
+    "noFullMonth": "Para entonces no habrá pasado un mes completo",
+    "steps": "Pérdida de valor calculada",
+    "period": "Período",
+    "loss": "Pérdida",
+    "value": "Valor al final"
   }
 }
