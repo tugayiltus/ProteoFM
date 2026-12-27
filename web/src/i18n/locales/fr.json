@@ -1866,6 +1866,7 @@
     "fieldRulesChanged": "Règles sur le terrain modifiées",
     "alreadySent": "Cet ordre de travail a déjà été créé. Vous le trouverez dans la liste des ordres de travail.",
     "dependentAdded": "Un travail pour une autre équipe a été ajouté",
+    "partNeeded": "Les pièces prévues ont été modifiées",
     "anyType": "Tous les types de travail",
     "AllMine": "Tout ce qui me concerne",
     "late": "{{time}} de retard",
