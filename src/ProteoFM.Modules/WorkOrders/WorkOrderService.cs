@@ -203,15 +203,18 @@ public sealed class WorkOrderService(
 
     private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
 
+    /// <param name="holdsGrants">Shares the organization before the work is locked. Nobody is cleared until the end.</param>
     internal Task<WorkOrderDetails> ChangeAsync(
         ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
         Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken,
-        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null)
+        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null,
+        bool holdsGrants = false)
     {
         ArgumentNullException.ThrowIfNull(active);
-        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        return access.ExecuteForMemberAsync(active, async (read, token) =>
         {
             await idempotency.EnterAsync(key, token);
+            var grants = holdsGrants ? await context.HoldGrantsAsync(active, token) : read;
             await context.LockWorkOrderAsync(id, token);
             var row = await reader.FindAsync(grants, active.UserId, id, token);
             if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId))

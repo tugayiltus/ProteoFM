@@ -577,6 +577,55 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             $"{Count} attempted = 'My back hurts.' AND need = 'A strong person.' AND decision_note = 'Rest today.'", other));
     }
 
+    /// <summary>The note of the planner can speak about the person who got the work. The words of the asker stay.</summary>
+    [Fact]
+    public async Task ClearingTheReceiverOfAHandoverTakesTheNoteAndKeepsTheRequest()
+    {
+        var receiver = await leftAdmin.MemberAsync(email);
+        var asker = await leftAdmin.MemberAsync(left.AdminEmail);
+        foreach (var note in new object[] { "Is back from hospital.", DBNull.Value })
+        {
+            await left.ExecuteAsync(
+                "INSERT INTO org.work_support_requests (id, tenant_id, work_order_id, kind, membership_id, to_membership_id, "
+                + "attempted, need, state, created_at, decided_at, decided_by, decision_note) VALUES (gen_random_uuid(), $1, "
+                + "$2, 'Handover', $3, $4, 'Two new seals.', 'A second person.', 'Approved', now(), now(), "
+                + "gen_random_uuid(), $5::text)",
+                left.Id, await CreateWorkAsync(receiver), asker, receiver, note);
+        }
+
+        var request = await AskAsync(await OpenAsync(left, email));
+        await SendAsync(browsers[^1], Leave, Proof);
+
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(leftAdmin, request.Id, "approve", 1)).Status);
+        const string Count = "SELECT count(*) FROM org.work_support_requests WHERE to_membership_id = $1 "
+            + "AND attempted = 'Two new seals.' AND need = 'A second person.' AND ";
+        Assert.Equal(1L, await left.ExecuteAsync($"{Count} decision_note LIKE '#%'", receiver));
+        Assert.Equal(1L, await left.ExecuteAsync($"{Count} decision_note IS NULL", receiver));
+    }
+
+    /// <summary>Whichever comes first, the words of the decision do not outlive the clearing.</summary>
+    [Fact]
+    public async Task ClearingAndDecidingAtTheSameTimeLeaveNoWords()
+    {
+        const string Words = "Rest at home with your back.";
+        var work = await CreateWorkAsync(await leftAdmin.MemberAsync(email));
+        var browser = await OpenAsync(left, email);
+        var asked = await new OrganizationClient(browser, left).PostAsync(
+            $"work-orders/{work}/support-requests", new { kind = "Support", attempted = "My back hurts.", need = "Help." });
+        Assert.Equal(HttpStatusCode.Created, asked.Status);
+        var request = await AskAsync(browser);
+        await SendAsync(browser, Leave, Proof);
+
+        var answers = await Task.WhenAll(
+            DecideAsync(leftAdmin, request.Id, "approve", 1),
+            leftAdmin.PostAsync($"work-orders/{work}/support-requests/{asked.Id}/refuse", new { note = Words }));
+
+        Assert.All(answers, answer => Assert.Equal(HttpStatusCode.OK, answer.Status));
+        Assert.Equal(1L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.work_support_requests WHERE id = $1 AND attempted LIKE '#%' AND need LIKE '#%' "
+            + "AND decision_note LIKE '#%'", asked.Id));
+    }
+
     /// <summary>The time is over, nobody arrived, and nobody gave it back before the person was cleared.</summary>
     [Fact]
     public async Task ClearingLeavesNoOldBookingToHandOver()

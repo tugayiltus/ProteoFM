@@ -58,9 +58,11 @@ public sealed class SupportRequestService(
         errors.CheckText("attempted", request.Attempted, Lengths.Comment);
         errors.CheckText("need", request.Need, Lengths.Reason);
         RejectedException.ThrowIfAny(errors);
-        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        return access.ExecuteForMemberAsync(active, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
+            // The clearing of personal data holds the organization alone, so no words come after it.
+            var grants = await context.HoldGrantsAsync(active, token);
             await context.LockWorkOrderAsync(workOrderId, token);
             var work = await reader.FindAsync(grants, active.UserId, workOrderId, token);
             if (!await reader.IsWorkerAsync(work, grants, active.UserId, token))
@@ -205,7 +207,7 @@ public sealed class SupportRequestService(
 
                 row.ToMembershipId = next;
                 await CloseAsync(row, work, SupportState.Approved, approval.Note, active.UserId, token);
-            }, cancellationToken);
+            }, cancellationToken, holdsGrants: true);
         return (await ReadAsync(active, workOrderId, cancellationToken)).Single(item => item.Id == id);
     }
 
@@ -227,9 +229,11 @@ public sealed class SupportRequestService(
         string location, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
-        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        return access.ExecuteForMemberAsync(active, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
+            // The clearing of personal data holds the organization alone, so no words come after it.
+            var grants = await context.HoldGrantsAsync(active, token);
             await context.LockWorkOrderAsync(workOrderId, token);
             var work = await reader.FindAsync(grants, active.UserId, workOrderId, token);
             RequirePlanner(grants, work);
@@ -251,7 +255,7 @@ public sealed class SupportRequestService(
         WorkSupportRequest row, WorkOrder work, SupportState state, string? note, Guid userId,
         CancellationToken cancellationToken)
     {
-        // Nothing new is written about a person who was cleared.
+        // Nothing new is written about a person who was cleared. The caller holds the organization.
         var neutral = await PersonalDataClearing.FindNeutralWordsAsync(context, row.MembershipId, cancellationToken);
         row.State = state;
         row.DecidedAt = clock.GetUtcNow();

@@ -17,6 +17,11 @@ public sealed class SupportRequestTests(DatabaseFixture database) : ScheduleTest
     private const string Attempted = "The seal was changed twice.";
     private const string Need = "Somebody who knows this pump.";
 
+    /// <summary>What the end of the membership and the clearing leave behind.</summary>
+    private const string Clear =
+        "UPDATE identity.memberships SET is_active = false, personal_data_cleared_at = now(), version = version + 1 "
+        + "WHERE id = $1";
+
     private static readonly (HttpStatusCode, string) Decided = Refused("support_request.decided");
 
     /// <summary>The words are there for the planner, and nothing else changes.</summary>
@@ -232,6 +237,41 @@ public sealed class SupportRequestTests(DatabaseFixture database) : ScheduleTest
             + "need, state, created_at FROM org.work_support_requests WHERE work_order_id = $1", work));
 
         Assert.Equal(PostgresErrorCodes.UniqueViolation, refused.SqlState);
+    }
+
+    /// <summary>The person is cleared while the question waits for the organization. Afterwards nothing is written.</summary>
+    [Fact]
+    public async Task AQuestionThatWaitsForTheClearingLeavesNoWords()
+    {
+        var work = await BeginAsync();
+        await using var held = await HeldOrganization.HoldAsync(Database, Organization);
+
+        var asked = AskAsync(work, "Support");
+        await held.ChangeWhenBlockedAsync(Clear, Member);
+
+        Assert.NotEqual(HttpStatusCode.Created, (await asked).Status);
+        Assert.Equal(0, await CountAsync("org.work_support_requests"));
+    }
+
+    /// <summary>The same for the planner, who can still decide, but not with words about the person.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADecisionThatWaitsForTheClearingLeavesNoWords(bool isApproved)
+    {
+        var next = await SignInAsync("next", Role.Technician);
+        var work = await BeginAsync();
+        var asked = await AskAsync(work, "Handover");
+        var version = await WorkVersionAsync(work);
+        await using var held = await HeldOrganization.HoldAsync(Database, Organization);
+
+        var decided = isApproved
+            ? ApproveAsync(work, asked.Id, next.Member, version, "Went home ill.")
+            : RefuseAsync(work, asked.Id);
+        await held.ChangeWhenBlockedAsync(Clear, Member);
+
+        Assert.Equal(HttpStatusCode.OK, (await decided).Status);
+        Assert.Equal(1, await CountAsync("org.work_support_requests", "decision_note LIKE '#%'"));
     }
 
     private static string Of(Guid work) => $"work-orders/{work}/support-requests";
