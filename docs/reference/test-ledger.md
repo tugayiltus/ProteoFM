@@ -662,7 +662,7 @@ The state changes to Passed with the first green run.
 
 ## S2, vendors and outside service
 
-The amounts wait for S3 and S4. Until then the page of a vendor says that no spending is recorded.
+The amounts come from the orders of S3; S4 adds the expenses. Without an order the page of a vendor says that no spending is recorded.
 
 | Requirement | Tests | State |
 | --- | --- | --- |

@@ -11,7 +11,7 @@ namespace ProteoFM.Modules.Vendors;
 public sealed record VendorTarget(int Met, int Measured);
 
 /// <param name="AverageScore">Empty before the first rating.</param>
-/// <param name="Spending">Empty as long as no prices and expenses are kept.</param>
+/// <param name="Spending">What was ordered, by currency. Empty when nothing was ordered or the reader may not see the costs.</param>
 public sealed record VendorOverview(
     int OpenJobs, int CompletedJobs, VendorTarget Response, VendorTarget Service, double? AverageScore, int Ratings,
     IReadOnlyList<VendorAmount> Spending);
