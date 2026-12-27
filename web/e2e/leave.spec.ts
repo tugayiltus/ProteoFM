@@ -49,6 +49,8 @@ test('a planner approves a leave with the keyboard only and gives its critical w
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(move.getByRole('button', { name: /^Person/ })).toHaveText(/Ece Arslan/);
+  // Her own work is read once she is chosen, and it moves the buttons.
+  await expect(move.getByText(/^Jan 21, 2027/)).toBeVisible();
   await expectUsable(page);
   await press(page, move.getByRole('button', { name: 'Move' }));
   await expect(move).toBeHidden();

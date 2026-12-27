@@ -232,9 +232,7 @@ public sealed class LeaveRequestTests(DatabaseFixture database) : PlanningTestBa
         await Organization.ExecuteAsync(
             "UPDATE identity.role_assignments SET facility_id = $2 WHERE membership_id = $1", elsewhere.Member,
             await Admin.AddFacilityAsync("B2"));
-        await Organization.ExecuteAsync(
-            "UPDATE identity.memberships SET is_active = false WHERE tenant_id = $1 AND id NOT IN ($2, $3)",
-            Organization.Id, both.Member, elsewhere.Member);
+        await LeaveOnlyAsync(both.Member, elsewhere.Member);
         Assert.Equal(HttpStatusCode.OK, (await DecideAsync(both.Client, leave, isApproved: true)).Status);
         Assert.Equal(1, await CountAsync("org.absences"));
     }
@@ -260,9 +258,7 @@ public sealed class LeaveRequestTests(DatabaseFixture database) : PlanningTestBa
         Assert.Equal(
             HttpStatusCode.OK, (await both.Client.PostAsync($"workforce/{Member}/absences", noon)).Status);
 
-        await Organization.ExecuteAsync(
-            "UPDATE identity.memberships SET is_active = false WHERE tenant_id = $1 AND id <> $2",
-            Organization.Id, both.Member);
+        await LeaveOnlyAsync(both.Member);
         Assert.Equal(HttpStatusCode.OK, (await both.Client.DeleteAsync($"{path}/{absence}")).Status);
         Assert.Equal(HttpStatusCode.OK, (await both.Client.PostAsync(path, noon)).Status);
         Assert.Equal(1, await CountAsync("org.absences", $"membership_id = '{both.Member}'"));
@@ -378,5 +374,21 @@ public sealed class LeaveRequestTests(DatabaseFixture database) : PlanningTestBa
         Assert.Equal(HttpStatusCode.Created, first.Status);
         Assert.Equal(Refused("idempotency.replayed"), second.Refusal);
         Assert.Equal(1, await CountAsync("org.leave_requests"));
+    }
+
+    /// <summary>
+    /// Nobody but these members can decide any more. An organization always keeps one emergency administrator, so that
+    /// member stays active and loses the roles.
+    /// </summary>
+    private async Task LeaveOnlyAsync(params Guid[] members)
+    {
+        await Organization.ExecuteAsync(
+            "UPDATE identity.memberships SET is_active = false "
+            + "WHERE tenant_id = $1 AND id <> ALL ($2) AND NOT is_emergency_admin",
+            Organization.Id, members);
+        await Organization.ExecuteAsync(
+            "DELETE FROM identity.role_assignments r USING identity.memberships m "
+            + "WHERE m.id = r.membership_id AND m.tenant_id = $1 AND m.id <> ALL ($2) AND m.is_emergency_admin",
+            Organization.Id, members);
     }
 }

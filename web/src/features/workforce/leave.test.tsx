@@ -60,15 +60,22 @@ test('planned time of hidden work has no content, no deputies and no button', as
 
 test('an approval is sent with the version that was seen, and the work stays open to be assigned again', async () => {
   let leave = CAN_LEAVE;
+  let letGo = () => {};
+  // The dialog moves the focus when it stops waiting, so it has to wait first.
+  const gate = new Promise<void>((resolve) => { letGo = resolve; });
   const server = workforce({
     [IMPACT]: () => ({ ...CAN_IMPACT, leave }),
-    [DECISION]: () => {
+    [DECISION]: async () => {
+      await gate;
       leave = { ...CAN_LEAVE, status: 'Approved', decidedAt: '2027-01-11T08:00:00Z', version: 2 };
       return { ...CAN_IMPACT, leave };
     },
   });
   const { user, dialog } = await openLeave(server);
-  await user.click(await dialog.findByRole('button', { name: 'Approve' }));
+  const approve = await dialog.findByRole('button', { name: 'Approve' });
+  await user.click(approve);
+  await waitFor(() => expect(approve).toHaveAttribute('aria-busy', 'true'));
+  letGo();
   expect(await dialog.findByText(`The leave of ${CAN.name} is approved.`)).toBeInTheDocument();
   expect(server.sent(DECISION)).toEqual([{ version: 1, isApproved: true }]);
   expect(dialog.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
