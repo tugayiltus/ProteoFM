@@ -174,7 +174,7 @@ public sealed class MeasurementReviewTests(DatabaseFixture database) : Measureme
         var device = await AddAssetAsync("VM-1");
         var measurement = await AddLimitedAsync(VoltageTerms(device: device) with { ReviewsInvalidDevice = false });
         await SpoilAsync(device);
-        calibration.EndedFor = device;
+        await CalibrateByAsync(device, Today.AddDays(-1));
 
         await MeasureAsync(measurement, 251);
 
