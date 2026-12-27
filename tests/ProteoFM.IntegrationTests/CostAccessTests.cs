@@ -49,6 +49,48 @@ public sealed class CostAccessTests(DatabaseFixture database) : CostTestBase(dat
         Assert.Equal(Forbidden, (await TryCostAsync(1, null, head)).Refusal);
     }
 
+    /// <summary>A limit by type hides the cost of other work as well. What belongs to no work stays (ADR-0054).</summary>
+    [Fact]
+    public async Task ALimitByTypeHidesTheCostOfOtherWork()
+    {
+        var planner = await SignInAsync("limited", Role.Planner);
+        var work = await StartWorkAsync(Machine);
+        await IssueAsync(work, 1);
+        await AddCostAsync(20, new { departmentId = Department });
+        Assert.Equal(520, (await SumAsync(planner.Client)).Total);
+
+        await LimitAsync(planner.Member, "calibration");
+
+        Assert.Equal(20, (await SumAsync(planner.Client)).Total);
+        Assert.Equal(20, (await SumAsync(planner.Client, $"?departmentId={Department}")).Total);
+        Assert.True(await HasNoCostAsync(planner.Client, $"?workOrderId={work}"));
+        Assert.DoesNotContain(
+            work.ToString(), (await planner.Client.ReadAsync(Costs)).ToString(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(520, (await SumAsync(Admin)).Total);
+    }
+
+    /// <summary>A person of a vendor is a member without a role, so nothing of money or of moves reaches them (ADR-0063).</summary>
+    [Fact]
+    public async Task APersonOfAVendorSeesNothingOfCostsAndMoves()
+    {
+        var hired = await HireAsync("Beta");
+        await AddRateAsync(300);
+        await AddCostAsync(20);
+
+        foreach (var path in new[]
+        {
+            Costs, $"{Costs}/summary", $"{Costs}/export?format=Csv", $"{Costs}?workOrderId={hired.Work}", Budgets, Rates,
+            "asset-transfers", $"assets/{Machine}/events",
+        })
+        {
+            var answer = await hired.Client.GetAsync(path);
+            Assert.Equal((path, HttpStatusCode.Forbidden), (path, answer.Status));
+        }
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await TryCostAsync(1, null, hired.Client)).Status);
+        Assert.Equal(HttpStatusCode.Forbidden, (await TryRateAsync(1, null, hired.Client)).Status);
+    }
+
     /// <summary>
     /// Sensitive work is missing in lines, sums, budgets and files, and no number says that something is missing. Its own team
     /// still sees it.

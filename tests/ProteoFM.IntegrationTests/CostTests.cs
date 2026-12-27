@@ -29,6 +29,19 @@ public sealed class CostTests(DatabaseFixture database) : CostTestBase(database)
             [-500m, 600m, 1000m], lines.Select(line => NumberOf(line, "amount")).Order());
     }
 
+    /// <summary>The time that was worked costs something, also when the person may not see the work any more.</summary>
+    [Fact]
+    public async Task TimeThatANewLimitEndsIsCounted()
+    {
+        await AddRateAsync(300);
+        var work = await StartWorkAsync(Machine);
+        Api.Clock.Advance(TimeSpan.FromMinutes(30));
+
+        await LimitAsync(Member, "calibration");
+
+        Assert.Equal(150, (await SumAsync(Admin, $"?workOrderId={work}")).Labour);
+    }
+
     /// <summary>S4-T: a later rate does not touch what is counted, whatever its first day is.</summary>
     [Fact]
     public async Task ANewRateNeverChangesCountedTime()

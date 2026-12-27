@@ -89,3 +89,8 @@ scenario for planning and makes no accounting entry.
 Two of the risks are closed. A change by a planner that ends a timer now waits for a rate that is being added, as the steps of
 the technician did before, so the time is counted with that rate. The serial number is checked again at the moment of the move.
 When the new site got the same number after it accepted, the person who completes the move for the old site chooses.
+
+## Amendment 2026-12-27, time that a limit by type ends
+
+A new limit by type of work (ADR-0054) ends the running time of its person. That time was worked, so it is counted as labour
+like every other time. The limit also hides the cost of the work that the person does not see any more.
