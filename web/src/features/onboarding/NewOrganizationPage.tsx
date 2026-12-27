@@ -65,7 +65,9 @@ function Invitations({ invitations, onJoined }: {
                 label={t('onboarding.joinOne', { name: organization })}
                 isLoading={accept.isPending && accept.variables === id}
                 onClick={() => accept.mutate(id)}
-              />
+              >
+                {t('common.join')}
+              </Button>
             )}
           />
         ))}

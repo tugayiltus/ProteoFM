@@ -16,7 +16,10 @@
     "saved": "Sus cambios están guardados.",
     "reload": "Cargar la versión actual",
     "add": "Añadir",
-    "choose": "Elegir"
+    "choose": "Elegir",
+    "open": "Abrir",
+    "join": "Unirse",
+    "disconnect": "Desconectar"
   },
   "language": {
     "label": "Idioma",
@@ -2958,7 +2961,7 @@
     "notThere": "Este trabajo no puede pasar ahora a «{{column}}». Estos pasos son posibles:",
     "moveStep": "{{column}}: {{step}}",
     "cannotAssign": "Ahora no puede asignar este trabajo.",
-    "assignOne": "Asignar {{title}}",
+    "assignOne": "Asignar el trabajo: {{title}}",
     "columnsBy": "Columnas",
     "groups": {
       "state": "Por estado",

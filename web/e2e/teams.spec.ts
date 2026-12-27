@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { BORA, CEM } from '../test/members';
 import { NORTH } from '../test/people';
 import { ELECTRIC, NIGHT, OPERATIONS } from '../test/teams';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const DEPARTMENT = `PUT /orgs/${NORTH.id}/departments/${ELECTRIC.id}`;
 const LEADER = `PUT /orgs/${NORTH.id}/teams/${NIGHT.id}/leader`;
@@ -30,7 +30,7 @@ test('a department is changed with the keyboard only', async ({ page }) => {
 });
 
 test('the member dialog of a team fits a phone, and Escape does not lose a choice', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [MEMBERS]: () => NIGHT });
   await open(page, '/admin/teams', api);
   await page.getByRole('button', { name: 'Actions for Night shift' }).click();

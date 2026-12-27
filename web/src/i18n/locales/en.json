@@ -16,7 +16,10 @@
     "saved": "Your changes are saved.",
     "reload": "Load the current version",
     "add": "Add",
-    "choose": "Choose"
+    "choose": "Choose",
+    "open": "Open",
+    "join": "Join",
+    "disconnect": "Disconnect"
   },
   "language": {
     "label": "Language",
@@ -2927,7 +2930,7 @@
     "notThere": "This work cannot go to “{{column}}” now. These steps are possible:",
     "moveStep": "{{column}}: {{step}}",
     "cannotAssign": "You cannot assign this work now.",
-    "assignOne": "Assign {{title}}",
+    "assignOne": "Assign the work: {{title}}",
     "columnsBy": "Columns",
     "groups": {
       "state": "By state",

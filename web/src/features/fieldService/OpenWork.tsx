@@ -43,7 +43,7 @@ export function OpenWork({ filter, onPlan }: { filter: DayFilter; onPlan: (item:
                     <Text color="secondary">{placeName(place)}</Text>
                   </VStack>
                 )}
-                endContent={<Button label={t('fieldService.planVisitFor', { work: title })} onClick={() => onPlan(item)} />}
+                endContent={<Button label={t('fieldService.planVisitFor', { work: title })} onClick={() => onPlan(item)}>{t('fieldService.planVisit')}</Button>}
               />
             );
           })}
