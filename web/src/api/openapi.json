@@ -2960,6 +2960,61 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/support-requests": {
+      "get": {
+        "tags": [
+          "SupportRequestEndpoints"
+        ],
+        "operationId": "ListSupportRequests",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfWaitingSupportRequest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/inspection-queues/{queue}": {
       "get": {
         "tags": [
@@ -4047,6 +4102,92 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WorkOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/reports/work-distribution": {
+      "get": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "operationId": "GetWorkDistribution",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkDistribution"
                 }
               }
             }
@@ -14164,6 +14305,13 @@
             }
           },
           {
+            "name": "column",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkColumn"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -15992,6 +16140,215 @@
                   "items": {
                     "$ref": "#/components/schemas/BulkResult"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/support-requests": {
+      "get": {
+        "tags": [
+          "SupportRequestEndpoints"
+        ],
+        "operationId": "ListWorkOrderSupportRequests",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SupportRequestItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SupportRequestEndpoints"
+        ],
+        "operationId": "RequestSupport",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSupportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportRequestItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/support-requests/{requestId}/approve": {
+      "post": {
+        "tags": [
+          "SupportRequestEndpoints"
+        ],
+        "operationId": "ApproveSupportRequest",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportRequestItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/support-requests/{requestId}/refuse": {
+      "post": {
+        "tags": [
+          "SupportRequestEndpoints"
+        ],
+        "operationId": "RefuseSupportRequest",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportRefusal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportRequestItem"
                 }
               }
             }
@@ -25222,6 +25579,14 @@
             }
           },
           {
+            "name": "memberId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -32047,6 +32412,53 @@
             "type": "boolean"
           },
           "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ColumnCounts": {
+        "required": [
+          "new",
+          "read",
+          "started",
+          "paused",
+          "finished",
+          "cancelled",
+          "postponed",
+          "inReview"
+        ],
+        "type": "object",
+        "properties": {
+          "new": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "read": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "started": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "paused": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "finished": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelled": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "postponed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "inReview": {
             "type": "integer",
             "format": "int32"
           }
@@ -42888,6 +43300,25 @@
           }
         }
       },
+      "NewSupportRequest": {
+        "required": [
+          "kind",
+          "attempted",
+          "need"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SupportKind"
+          },
+          "attempted": {
+            "type": "string"
+          },
+          "need": {
+            "type": "string"
+          }
+        }
+      },
       "NewTeam": {
         "required": [
           "facilityId",
@@ -43302,7 +43733,9 @@
           "CertificateEnding",
           "StockLow",
           "MessageReceived",
-          "MessageMentioned"
+          "MessageMentioned",
+          "SupportRequested",
+          "SupportDecided"
         ]
       },
       "NotificationPreferences": {
@@ -45331,6 +45764,25 @@
           }
         }
       },
+      "PageOfWaitingSupportRequest": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WaitingSupportRequest"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfWarehouseItem": {
         "required": [
           "items",
@@ -46170,7 +46622,8 @@
           "name",
           "shifts",
           "absences",
-          "bookings"
+          "bookings",
+          "worked"
         ],
         "type": "object",
         "properties": {
@@ -46197,6 +46650,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CapacityBooking"
+            }
+          },
+          "worked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkedTime"
             }
           }
         }
@@ -52782,6 +53241,16 @@
               "string"
             ],
             "format": "date"
+          },
+          "column": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkColumn"
+              }
+            ]
           }
         }
       },
@@ -54101,6 +54570,127 @@
         "type": "string",
         "format": "binary"
       },
+      "SupportApproval": {
+        "required": [
+          "version",
+          "assigneeId",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "assigneeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SupportKind": {
+        "enum": [
+          "Support",
+          "Handover"
+        ]
+      },
+      "SupportRefusal": {
+        "required": [
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "SupportRequestItem": {
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "personName",
+          "attempted",
+          "need",
+          "createdAt",
+          "decidedAt",
+          "decidedByName",
+          "decisionNote",
+          "toName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SupportKind"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SupportState"
+          },
+          "personName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attempted": {
+            "type": "string"
+          },
+          "need": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "decidedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decisionNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "toName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SupportState": {
+        "enum": [
+          "Waiting",
+          "Approved",
+          "Refused",
+          "Lapsed"
+        ]
+      },
       "SwitchOrganizationRequest": {
         "required": [
           "organizationId"
@@ -54895,6 +55485,51 @@
           }
         }
       },
+      "WaitingSupportRequest": {
+        "required": [
+          "id",
+          "workOrderId",
+          "number",
+          "title",
+          "kind",
+          "personName",
+          "need",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SupportKind"
+          },
+          "personName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "need": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "WarehouseChange": {
         "required": [
           "code",
@@ -54965,6 +55600,20 @@
           "Sunday"
         ]
       },
+      "WorkColumn": {
+        "enum": [
+          "New",
+          "Read",
+          "Started",
+          "Paused",
+          "Finished",
+          "Cancelled",
+          "Postponed",
+          "InReview",
+          "Rejected",
+          null
+        ]
+      },
       "WorkDay": {
         "required": [
           "date",
@@ -54984,6 +55633,85 @@
           "completed": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "WorkDistribution": {
+        "required": [
+          "total",
+          "columns",
+          "rejected",
+          "waitingForApproval",
+          "people",
+          "departments"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "columns": {
+            "$ref": "#/components/schemas/ColumnCounts"
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "waitingForApproval": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkShare"
+            }
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkShare"
+            }
+          }
+        }
+      },
+      "WorkedTime": {
+        "required": [
+          "id",
+          "startedAt",
+          "endedAt",
+          "work"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "work": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CapacityWork"
+              }
+            ]
           }
         }
       },
@@ -56547,6 +57275,37 @@
           "VeryHigh"
         ]
       },
+      "WorkShare": {
+        "required": [
+          "id",
+          "name",
+          "total",
+          "columns"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "columns": {
+            "$ref": "#/components/schemas/ColumnCounts"
+          }
+        }
+      },
       "WorkSource": {
         "enum": [
           "AutomaticAlarm",
@@ -56783,6 +57542,9 @@
     },
     {
       "name": "ApprovalEndpoints"
+    },
+    {
+      "name": "SupportRequestEndpoints"
     },
     {
       "name": "InspectionEndpoints"
