@@ -114,6 +114,21 @@ test('the arrival is planned as a time at the organization', async () => {
   expect(Date.parse(sent.plannedArrivalAt)).toBe(Date.parse('2027-01-05T07:15:00Z'));
 });
 
+test('a text that is no day never sends the arrival before it', async () => {
+  const server = portal({ [`GET ${ONE}`]: () => ACCEPTED });
+  const app = await openApp(PAGE, server);
+  await press(app, 'Plan the arrival');
+  const dialog = await dialogOf('Plan the arrival');
+  const day = dialog.getByRole<HTMLInputElement>('combobox', { name: /^Planned arrival/ });
+  await app.user.type(day, '2027-01-05{Enter}');
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await app.user.click(dialog.getByRole('button', { name: 'Plan the arrival' }));
+
+  expect(await dialog.findByText('Check this value.')).toBeInTheDocument();
+  expect(server.sent(STEP)).toEqual([]);
+});
+
 test.each([
   ['Report progress', 'ReportProgress'], ['Hand in for review', 'Submit'],
 ])('%s sends its text with the version that the person saw', async (name, step) => {

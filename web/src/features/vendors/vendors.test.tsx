@@ -108,7 +108,7 @@ test('a new vendor needs a name and a site', async () => {
   await press(app, 'Save');
   expect(server.sent(save)).toEqual([]);
 
-  const sites = await screen.findByRole('combobox', { name: /^Sites covered/ });
+  const sites = await screen.findByRole('button', { name: /^Sites covered/ });
   await app.user.click(sites);
   await app.user.click(await listOf(sites).findByRole('option', { name: SITE.name, hidden: true }));
   await press(app, 'Save');
@@ -198,7 +198,7 @@ test('a person is invited for chosen jobs and a limited time', async () => {
   await app.user.clear(time);
   await app.user.type(time, '6:00 PM');
   await app.user.tab();
-  const jobs = await dialog.findByRole('combobox', { name: /^Jobs that the person sees/ });
+  const jobs = await dialog.findByRole('button', { name: /^Jobs that the person sees/ });
   await app.user.click(jobs);
   await app.user.click(await listOf(jobs).findByRole('option', { name: /Check the pump/, hidden: true }));
   await app.user.click(dialog.getByRole('button', { name: 'Invite a person', hidden: true }));

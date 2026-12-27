@@ -121,7 +121,7 @@ test('a document is added, with or without an end', async () => {
   const app = await openApp(DOCUMENTS, server);
   await press(app, 'Add a document');
   const first = await dialogOf('Add a document');
-  const kind = first.getByRole('button', { name: /^Kind of document/ });
+  const kind = first.getByRole('combobox', { name: /^Kind of document/ });
   await app.user.click(kind);
   await app.user.click(await listOf(kind).findByRole('option', { name: 'Licence', hidden: true }));
   await app.user.type(first.getByRole('textbox', { name: /^Name/, hidden: true }), 'Lift licence');
@@ -269,6 +269,20 @@ test('an access gets another end', async () => {
   expect(sent).toMatchObject({ jobIds: [SUBMITTED.id], version: LEO.version });
   expect(Date.parse(sent.validUntil)).toBe(Date.parse('2027-04-01T15:00:00Z'));
   await closed();
+});
+
+test('a text that is no day never saves the end before it', async () => {
+  const server = vendors();
+  const app = await openApp(ACCESSES, server);
+  await press(app, 'Change the access of Leo Brandt');
+  const dialog = await dialogOf('Change access');
+  const day = dialog.getByRole<HTMLInputElement>('combobox', { name: /^Access until/ });
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await save(app, dialog);
+
+  expect(await dialog.findByText(WRONG_VALUE)).toBeInTheDocument();
+  expect(server.sent(`PUT ${ONE}/accesses/${LEO.id}`)).toEqual([]);
 });
 
 test('another job for a person leaves the end of the access as it was, to the second', async () => {
