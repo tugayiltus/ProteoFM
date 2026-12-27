@@ -41,7 +41,9 @@ public sealed class PurchasePortalTests(DatabaseFixture database) : PurchaseTest
         var order = await SendOrderAsync(LineOf(10));
         await SucceedAsync(Buyer.Client.PostAsync($"{Orders}/{order}/vendor-answer", new
         {
-            version = await VersionOfAsync("purchase_orders", order), kind = "Accepted", text = "INTERNAL said it by phone",
+            version = await VersionOfAsync("purchase_orders", order),
+            kind = "Accepted",
+            text = "INTERNAL said it by phone",
         }));
 
         var seen = await vendor.ReadAsync($"{PortalOrders}/{order}");
@@ -81,7 +83,9 @@ public sealed class PurchasePortalTests(DatabaseFixture database) : PurchaseTest
         // Somebody who sees neither jobs nor orders would see nothing at all.
         var refused = await Admin.PostAsync($"vendors/{Supplier}/accesses", new
         {
-            email = EmailOf("nothing"), validUntil = Api.Clock.GetUtcNow().AddDays(30), jobIds = Array.Empty<Guid>(),
+            email = EmailOf("nothing"),
+            validUntil = Api.Clock.GetUtcNow().AddDays(30),
+            jobIds = Array.Empty<Guid>(),
         });
         Assert.Equal(["jobIds"], refused.Fields);
     }

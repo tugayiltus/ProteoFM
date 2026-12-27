@@ -159,7 +159,11 @@ public abstract class PurchaseTestBase(DatabaseFixture database) : VendorTestBas
         ArgumentNullException.ThrowIfNull(person);
         return person.PostAsync(Requests, new
         {
-            facilityId = Organization.FacilityId, partId = Part, quantity, workOrderId = work, categoryId = category,
+            facilityId = Organization.FacilityId,
+            partId = Part,
+            quantity,
+            workOrderId = work,
+            categoryId = category,
         });
     }
 

@@ -158,7 +158,10 @@ public sealed class PurchaseRequestTests(DatabaseFixture database) : PurchaseTes
     private Task<Answer> AskForQueueAsync(OrganizationClient person, string kind, Guid category, Person purchaser) =>
         person.PostAsync("purchase-queues", new
         {
-            facilityId = Organization.FacilityId, kind, name = $"{kind} purchases", categoryIds = new[] { category },
+            facilityId = Organization.FacilityId,
+            kind,
+            name = $"{kind} purchases",
+            categoryIds = new[] { category },
             memberIds = new[] { purchaser.Member },
         });
 }

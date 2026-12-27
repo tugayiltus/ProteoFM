@@ -120,7 +120,9 @@ public sealed class PurchaseReceiptTests(DatabaseFixture database) : PurchaseTes
 
         Task<Answer> ReceiveLineAsync(int orderVersion) => Admin.PostAsync($"{Orders}/{order}/receive", new
         {
-            orderVersion, version = record, lines = new[] { new { orderLineId = line, binId = Shelf, quantity = 1 } },
+            orderVersion,
+            version = record,
+            lines = new[] { new { orderLineId = line, binId = Shelf, quantity = 1 } },
         });
     }
 
@@ -195,7 +197,9 @@ public sealed class PurchaseReceiptTests(DatabaseFixture database) : PurchaseTes
         {
             values = VendorOf("Alpha", new
             {
-                kind = "Supplier", externalCode = "V-1", facilityIds = new[] { Organization.FacilityId, elsewhere },
+                kind = "Supplier",
+                externalCode = "V-1",
+                facilityIds = new[] { Organization.FacilityId, elsewhere },
             }),
             version = await VersionOfAsync("vendors", Supplier),
         }));
@@ -225,7 +229,8 @@ public sealed class PurchaseReceiptTests(DatabaseFixture database) : PurchaseTes
         var read = await ReadOrderAsync(order);
         return await Admin.PostAsync($"purchase-receipts/{IdOf(ReceiptOf(read, receipt))}/reverse", new
         {
-            version = read.GetProperty("order").GetProperty("version").GetInt32(), reason = "Wrong order.",
+            version = read.GetProperty("order").GetProperty("version").GetInt32(),
+            reason = "Wrong order.",
         });
     }
 
