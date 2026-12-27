@@ -401,7 +401,7 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
     private Task<object?> UseWorkTypesAsync(bool isActive) => Organization.ExecuteAsync(
         "UPDATE org.work_types SET is_active = $2 WHERE tenant_id = $1", Organization.Id, isActive);
 
-    /// <summary>Puts the work into a category that from now on only the team of the technician handles.</summary>
+    /// <summary>Gives the work to the team of the technician and to a category that only this team handles from now on.</summary>
     /// <returns>The category.</returns>
     private async Task<Guid> HideAsync(Guid work)
     {
@@ -417,7 +417,9 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
             description = "Something is wrong there.",
         });
         Assert.True(changed.Status == HttpStatusCode.OK, $"work: {changed.Status} {changed.Body}");
-        var hidden = await MakeSensitiveAsync(category, await CreateTeamAsync(Technician.Member));
+        var team = await CreateTeamAsync(Technician.Member);
+        await AssignAsync(work, assignee: null, team);
+        var hidden = await MakeSensitiveAsync(category, team);
         Assert.True(hidden.Status == HttpStatusCode.OK, $"category: {hidden.Status} {hidden.Body}");
         return category;
     }
