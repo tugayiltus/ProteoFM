@@ -2618,10 +2618,15 @@ internal static class RowLevelSecurity
                 WHERE j.tenant_id = work_orders.tenant_id AND j.work_order_id = work_orders.id
                     AND j.vendor_id = (SELECT platform.current_vendor_id())))
             WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        -- The insert of new evidence reads its own row back, before the link to the vendor can stand.
         CREATE POLICY vendor_reads_shared ON org.files AS RESTRICTIVE FOR SELECT TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (SELECT 1 FROM org.vendor_files f
                 WHERE f.tenant_id = files.tenant_id AND f.file_id = files.id
-                    AND f.vendor_id = (SELECT platform.current_vendor_id())));
+                    AND f.vendor_id = (SELECT platform.current_vendor_id()))
+                OR (purpose = 'Work' AND created_by = platform.current_user_id() AND EXISTS (
+                    SELECT 1 FROM org.vendor_jobs j
+                    WHERE j.tenant_id = files.tenant_id AND j.work_order_id = files.work_order_id AND j.closed_at IS NULL
+                        AND j.vendor_id = (SELECT platform.current_vendor_id()))));
         CREATE POLICY vendor_adds_evidence ON org.files AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL OR (purpose = 'Work' AND EXISTS (
                 SELECT 1 FROM org.vendor_jobs j

@@ -189,8 +189,10 @@ test('a card that is dropped on a person asks before the work changes hands', as
   const server = board(undefined, { [assign]: () => ({ ...PUMP_CHECK, assignee: ECE, version: 5 }) });
   const { user } = await openApp('/workforce?by=person', server);
   drag(await cardOf(PUMP_CHECK.title), await screen.findByRole('region', { name: ECE.name }));
-  const dialog = within(await screen.findByRole('dialog', { name: 'Assign the work' }));
-  expect(await dialog.findByRole('button', { name: new RegExp(ECE.name) })).toBeInTheDocument();
+  // The dialog that waits for the work gives way to the one with the form.
+  await screen.findByRole('button', { name: 'Save' });
+  const dialog = within(screen.getByRole('dialog', { name: 'Assign the work' }));
+  expect(dialog.getByRole('button', { name: new RegExp(ECE.name) })).toBeInTheDocument();
   expect(server.sent(assign)).toEqual([]);
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(server.sent(assign)).toEqual([

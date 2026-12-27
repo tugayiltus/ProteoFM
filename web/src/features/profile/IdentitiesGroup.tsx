@@ -79,7 +79,9 @@ export function IdentitiesGroup({ security }: { security: AccountSecurity }) {
                     setIsConnected(false);
                     await refresh();
                   }}
-                />
+                >
+                  {t('common.disconnect')}
+                </ConfirmButton>
               }
             />
           ))}

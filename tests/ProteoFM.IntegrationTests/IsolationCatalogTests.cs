@@ -334,7 +334,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY vendor_reads_shared ON org.files AS RESTRICTIVE FOR SELECT TO proteofm_api USING
             ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (SELECT 1 FROM org.vendor_files f WHERE
             f.tenant_id = files.tenant_id AND f.file_id = files.id AND f.vendor_id = (SELECT
-            platform.current_vendor_id())));
+            platform.current_vendor_id())) OR (purpose = 'Work' AND created_by = platform.current_user_id()
+            AND EXISTS (SELECT 1 FROM org.vendor_jobs j WHERE j.tenant_id = files.tenant_id
+            AND j.work_order_id = files.work_order_id AND j.closed_at IS NULL
+            AND j.vendor_id = (SELECT platform.current_vendor_id()))));
         CREATE POLICY vendor_takes_none_away ON org.files AS RESTRICTIVE FOR DELETE TO proteofm_api USING
             ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY new_ones_are_open ON org.findings AS RESTRICTIVE FOR INSERT TO proteofm_api

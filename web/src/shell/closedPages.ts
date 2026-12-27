@@ -17,6 +17,7 @@ const EVERY_RIGHT = {
 const READ_BY_LINK: Readonly<Record<string, Permission>> = {
   '/admin/categories': 'ViewAssets',
   '/admin/request-catalog': 'ViewLocations',
+  '/scan': 'ViewLocations',
   [PROGRAMS_ADDRESS]: 'ViewWorkOrders',
 };
 

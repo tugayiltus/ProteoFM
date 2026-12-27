@@ -7,7 +7,7 @@ import { BUILDING, SITE } from '../test/locations';
 import { account, NORTH, WHOLE_ORGANIZATION } from '../test/people';
 import { LEAK } from '../test/requests';
 import { WATER } from '../test/workCatalog';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 // Leads to https://fm.example.test/q/K7M2P9XQ4T.
 const QR_CODE = `data:image/svg+xml;base64,${readFileSync(new URL('label-qr.svg', import.meta.url)).toString('base64')}`;
@@ -121,7 +121,7 @@ test('the label of a building is printed, and its address leads on a phone to a 
     [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Location', id: BUILDING.id, isActive: true, facilityId: SITE.id }),
     [send]: () => Response.json(LEAK, { status: 201 }),
   });
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
   await open(page, `/locations/${BUILDING.id}/label`, api);
   await expect(page.getByRole('img', { name: `Label of ${BUILDING.name}` })).toBeVisible();
   await page.emulateMedia({ media: 'print' });

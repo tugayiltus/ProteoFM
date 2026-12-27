@@ -91,7 +91,7 @@ public sealed class VendorRecordTests(DatabaseFixture database) : VendorTestBase
         {
             using var browser = new BrowserClient(host.Server.CreateHandler());
             using var signedIn = await browser.SignInAsync(Organization.Slug, email, TestOrganization.Password);
-            Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
+            Assert.Equal(HttpStatusCode.NoContent, signedIn.StatusCode);
             var overview = await new OrganizationClient(browser, Organization).ReadAsync($"vendors/{vendor}/overview");
             return Assert.Single(RowsOf(overview, "spending")).GetProperty("amount").GetDecimal();
         }
@@ -285,11 +285,13 @@ public sealed class VendorRecordTests(DatabaseFixture database) : VendorTestBase
         }));
         await SucceedAsync(StepAsync(hired.Client, hired.Job, "Accept"));
         using var person = await Api.SignInAsync(Organization, hired.Email);
-        var asked = await SucceedAsync(OrganizationClient.AnswerAsync(person.PostAsync("/api/v1/profile/data-requests", new
-        {
-            kind = "Deletion",
-            confirmation = new { password = TestOrganization.Password },
-        })), HttpStatusCode.Created);
+        var confirmation = new { password = TestOrganization.Password };
+        var asked = await SucceedAsync(OrganizationClient.AnswerAsync(person.PostAsync(
+            "/api/v1/profile/data-requests", new { kind = "Deletion", confirmation })), HttpStatusCode.Created);
+
+        // The data is cleared when the membership is over and the request is approved.
+        using var left = await person.PostAsync("/api/v1/profile/leave", confirmation);
+        Assert.Equal(HttpStatusCode.NoContent, left.StatusCode);
 
         await SucceedAsync(Admin.PostAsync(
             $"personal-data-requests/{asked.Id}/approve", new { reason = "Asked.", version = 1 }));

@@ -270,7 +270,7 @@ test('without the right there is no report and no file', async () => {
   const server = reports({ 'GET /me': may(['ViewWorkOrders']), [REPORTS]: () => problem(403, 'auth.forbidden') });
   await openApp('/reports/work-orders', server);
   await expectAlert('You are not allowed to do this.');
-  expectFile(false);
+  expect(screen.queryByRole('button', { name: 'Export as CSV' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Reports' })).not.toBeInTheDocument();
 });
 
