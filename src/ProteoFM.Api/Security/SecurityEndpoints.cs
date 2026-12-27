@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Files;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Security;
 using ProteoFM.Modules.WorkOrders;
@@ -33,7 +34,7 @@ internal static class SecurityEndpoints
         visitors.MapGet("", ListVisitorsAsync).WithName("ListVisitors");
         visitors.MapPost("", ArriveAsync).WithName("SignVisitorIn");
         visitors.MapPost("/{id:guid}/leave", LeaveAsync).WithName("SignVisitorOut");
-        visitors.MapDelete("/{id:guid}", DeleteVisitorAsync).WithName("DeleteVisitor");
+        visitors.MapDelete("/{id:guid}", DeleteVisitorAsync).WithName("DeleteVisitor").AllowAfterTrial();
 
         organization.MapGet("/security/people", ListPeopleAsync).WithName("ListSecurityPeople");
         organization.MapGet("/reports/incidents", ReadReportAsync).WithName("GetIncidentReport");
