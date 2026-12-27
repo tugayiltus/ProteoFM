@@ -67,9 +67,16 @@ export const rulesAddress = (typeId: string) => `/admin/work-types/${typeId}/rul
 type Described = Partial<Pick<FieldCondition, 'subject' | 'target' | 'radiusMeters' | 'quantity' | 'unit' | 'least' | 'most' | 'leastCharacters'>>
   & Pick<FieldCondition, 'kind'>;
 
+const writeNumber = (language: string, value: number) => new Intl.NumberFormat(language, { maximumFractionDigits: 6 }).format(value);
+
+/** A measured value with its unit. */
+export const measuredValue = (t: TFunction, language: string, value: number, unit: MeasuredUnit) => (
+  `${writeNumber(language, value)} ${t(`fieldRules.unit.${unit}`)}`
+);
+
 /** What a condition asks for beyond its kind. Null when the kind says it all, or when the draft is not complete. */
 export function detailOf(t: TFunction, language: string, condition: Described): string | null {
-  const write = (value: number) => new Intl.NumberFormat(language, { maximumFractionDigits: 6 }).format(value);
+  const write = (value: number) => writeNumber(language, value);
   const { kind, subject, target, radiusMeters, quantity, unit, least, most, leastCharacters } = condition;
   if (kind === 'Place') {
     return target && radiusMeters ? t(`fieldRules.within.${target}`, { radius: write(radiusMeters) }) : null;

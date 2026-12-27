@@ -42,9 +42,11 @@ public sealed class HoldOpening(
             return;
         }
 
-        foreach (var finding in triggers)
+        // In a round of cleaning, one work already follows from all of them (ADR-0053).
+        foreach (var finding in triggers.Where(
+            finding => finding.CorrectiveWorkOrderId is null && finding.OriginWorkOrderId is null))
         {
-            await correctiveWork.EnsureAsync(finding, rule!.ChangedBy, cancellationToken);
+            await correctiveWork.TryMakeAsync(finding, rule!.ChangedBy, cancellationToken);
         }
 
         var product = TextOf(form, rule!.ProductFieldId);

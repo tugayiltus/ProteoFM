@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.Modules.Identity.Federation;
-using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Procedures;
 
 namespace ProteoFM.IntegrationTests.Support;
@@ -27,9 +26,6 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
 
     /// <summary>The ready forms of another version of the application. Without it this instance has its own ones.</summary>
     public ProcedureGallery? Gallery { get; init; }
-
-    /// <summary>More checks of measuring devices, as another part of the product adds them.</summary>
-    public IReadOnlyList<IDeviceCheck> DeviceChecks { get; init; } = [];
 
     /// <summary>The address of the direct network peer of every request.</summary>
     public string PeerAddress { get; set; } = GatewayAddress;
@@ -78,11 +74,6 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
             if (Gallery is not null)
             {
                 services.AddSingleton(Gallery);
-            }
-
-            foreach (var check in DeviceChecks)
-            {
-                services.AddSingleton(check);
             }
         });
     }

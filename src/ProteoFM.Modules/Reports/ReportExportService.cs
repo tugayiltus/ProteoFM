@@ -16,6 +16,12 @@ public enum ExportFormat
 
 public sealed record ExportedFile(byte[] Content, string ContentType, string Name);
 
+/// <param name="FileName">The name without the day and the ending.</param>
+/// <param name="Filters">What the filters of the work do not say.</param>
+internal sealed record ExportSheet(
+    string FileName, string Name, IReadOnlyList<string> Columns, IReadOnlyList<IReadOnlyList<object?>> Rows,
+    IReadOnlyList<IReadOnlyList<object?>> Filters);
+
 /// <summary>Writes the records of a report into a file. It reads the same query as the report.</summary>
 public sealed class ReportExportService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReportService reports, PersonDirectory people,
@@ -36,38 +42,57 @@ public sealed class ReportExportService(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var rows = await reports.QueryAsync(grants, active.UserId, filter, token);
-            if (await rows.Take(LargestExport + 1).CountAsync(token) > LargestExport)
-            {
-                throw new RejectedException(RejectionKind.Mismatch, "report.export_too_large");
-            }
-
+            await RequireSizeAsync(rows, token);
             var found = await reports.ReadRowsAsync(rows, filter.Period, 0, LargestExport, token);
             var cells = found.Select(row => Cells(row, texts)).ToList();
             var scope = AccessRules.ScopeOf(grants, Permission.ViewReports)!;
-            var facility = await context.Facilities.AsNoTracking()
-                .SingleOrDefaultAsync(row => row.Id == filter.FacilityId, token);
-            if (facility is not null && !scope.Includes(facility.Id))
-            {
-                facility = null;
-            }
-
-            var zone = facility?.TimeZone ?? await context.Tenants.Where(row => row.Id == active.TenantId)
-                .Select(row => row.TimeZone).SingleAsync(token);
-            var now = clock.GetUtcNow();
-            var day = TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById(zone));
-            var name = $"work-orders-{day.ToString(DayFormat, CultureInfo.InvariantCulture)}";
-            return format is ExportFormat.Csv
-                ? new ExportedFile(CsvFile.Write(texts.Columns, cells), CsvType, $"{name}.csv")
-                : new ExportedFile(
-                    XlsxFile.Write(
-                    [
-                        new XlsxSheet(texts.Sheet, texts.Columns, cells),
-                        new XlsxSheet(
-                            texts.FilterSheet, [texts.Filter, texts.Value],
-                            await DescribeAsync(scope, filter, facility?.Name, found.Count, now, texts, token)),
-                    ]),
-                    XlsxType, $"{name}.xlsx");
+            return await WriteAsync(
+                active, scope, filter, new ExportSheet("work-orders", texts.Sheet, texts.Columns, cells, []), format,
+                texts, token);
         }, cancellationToken);
+    }
+
+    /// <summary>Writes the rows and the filters behind them. Every export has the same shape by that.</summary>
+    internal async Task<ExportedFile> WriteAsync(
+        ActiveSession active, AccessScope scope, WorkOrderFilter filter, ExportSheet sheet, ExportFormat format,
+        ExportTexts texts, CancellationToken cancellationToken)
+    {
+        var facility = await context.Facilities.AsNoTracking()
+            .SingleOrDefaultAsync(row => row.Id == filter.FacilityId, cancellationToken);
+        if (facility is not null && !scope.Includes(facility.Id))
+        {
+            facility = null;
+        }
+
+        var zone = facility?.TimeZone ?? await context.Tenants.Where(row => row.Id == active.TenantId)
+            .Select(row => row.TimeZone).SingleAsync(cancellationToken);
+        var now = clock.GetUtcNow();
+        var day = TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById(zone));
+        var name = $"{sheet.FileName}-{day.ToString(DayFormat, CultureInfo.InvariantCulture)}";
+        return format is ExportFormat.Csv
+            ? new ExportedFile(CsvFile.Write(sheet.Columns, sheet.Rows), CsvType, $"{name}.csv")
+            : new ExportedFile(
+                XlsxFile.Write(
+                [
+                    new XlsxSheet(sheet.Name, sheet.Columns, sheet.Rows),
+                    new XlsxSheet(
+                        texts.FilterSheet, [texts.Filter, texts.Value],
+                        [
+                            .. await DescribeAsync(
+                                scope, filter, facility?.Name, sheet.Rows.Count, now, texts, cancellationToken),
+                            .. sheet.Filters,
+                        ]),
+                ]),
+                XlsxType, $"{name}.xlsx");
+    }
+
+    /// <summary>Refuses more records than a file takes.</summary>
+    internal static async Task RequireSizeAsync(IQueryable<WorkOrder> rows, CancellationToken cancellationToken)
+    {
+        if (await rows.Take(LargestExport + 1).CountAsync(cancellationToken) > LargestExport)
+        {
+            throw new RejectedException(RejectionKind.Mismatch, "report.export_too_large");
+        }
     }
 
     private static IReadOnlyList<object?> Cells(WorkOrderReportRow row, ExportTexts texts)
@@ -83,7 +108,7 @@ public sealed class ReportExportService(
         ];
     }
 
-    private static string? NameOf(WorkTypeReference type, ExportTexts texts) =>
+    internal static string? NameOf(WorkTypeReference type, ExportTexts texts) =>
         type.Key is { } key ? texts.WorkTypes[key] : type.Name;
 
     /// <summary>

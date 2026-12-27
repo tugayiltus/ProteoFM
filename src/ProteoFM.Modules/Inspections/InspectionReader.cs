@@ -151,6 +151,9 @@ public sealed class InspectionReader(
         var controlled = await context.LastControls.Where(row => controlIds.Contains(row.Id))
             .Join(context.WorkOrders, row => row.WorkOrderId, work => work.Id, (row, work) => new { row.Id, Work = work })
             .ToDictionaryAsync(row => row.Id, row => row.Work, cancellationToken);
+        var roundIds = rounds.Values.Distinct().ToList();
+        var cleaningIds = await context.CleaningRounds.Where(row => roundIds.Contains(row.RoundId))
+            .Select(row => row.RoundId).ToListAsync(cancellationToken);
         var facilityIds = rows.Select(row => row.FacilityId).ToList();
         var zones = await context.Facilities.Where(facility => facilityIds.Contains(facility.Id))
             .ToDictionaryAsync(facility => facility.Id, facility => facility.TimeZone, cancellationToken);
@@ -199,7 +202,8 @@ public sealed class InspectionReader(
                 entry.Row.Version, entry.Row.RoundCheckpointId is { } checkpointId ? rounds[checkpointId] : null,
                 entry.Row.LastControlId is { } controlId && controlled[controlId] is { } finished
                     ? new InspectedWork(finished.Id, finished.Number, finished.Title)
-                    : null)),
+                    : null,
+                entry.Row.RoundCheckpointId is { } stopId && cleaningIds.Contains(rounds[stopId]))),
         ];
     }
 

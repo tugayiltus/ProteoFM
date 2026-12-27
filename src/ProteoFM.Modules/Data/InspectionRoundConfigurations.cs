@@ -74,7 +74,7 @@ internal sealed class InspectionRoundConfiguration : IEntityTypeConfiguration<In
         {
             table.HasCheckConstraint("ck_inspection_rounds_window", "due_at > starts_at");
             table.HasCheckConstraint("ck_inspection_rounds_origin",
-                "(period_on IS NULL) = (created_by IS NOT NULL) AND (created_by IS NULL OR started_at IS NOT NULL)");
+                "(period_on IS NULL OR created_by IS NULL) AND (created_by IS NULL OR started_at IS NOT NULL)");
             table.HasCheckConstraint("ck_inspection_rounds_finished",
                 "(finished_at IS NULL) = (is_nonconforming IS NULL) AND (finished_at IS NOT NULL OR score IS NULL) "
                 + "AND (finished_at IS NULL OR (started_at IS NOT NULL AND finished_at >= started_at))");

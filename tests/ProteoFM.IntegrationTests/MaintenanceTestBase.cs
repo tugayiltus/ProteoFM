@@ -145,7 +145,8 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
     protected async Task GoToAsync(DateTimeOffset time)
     {
         Api.Clock.Advance(time - Api.Clock.GetUtcNow());
-        Planner = new OrganizationClient(await Api.SignInAsync(Organization), Organization);
+        Admin = new OrganizationClient(await Api.SignInAsync(Organization), Organization);
+        Planner = Admin;
         Technician = new OrganizationClient(
             await Api.SignInAsync(Organization, EmailOf(TechnicianName)), Organization);
     }

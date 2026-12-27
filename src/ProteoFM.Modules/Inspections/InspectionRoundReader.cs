@@ -20,16 +20,26 @@ public sealed class InspectionRoundReader(
             cancellationToken);
     }
 
-    /// <summary>The latest first.</summary>
+    /// <summary>The latest first. Rounds of cleaning have a list of their own.</summary>
     public Task<Page<InspectionRoundItem>> ListAsync(
-        ActiveSession active, InspectionRoundFilter filter, PageRequest page, CancellationToken cancellationToken)
+        ActiveSession active, InspectionRoundFilter filter, PageRequest page, CancellationToken cancellationToken) =>
+        ListAsync(
+            active, filter, rows => rows.Where(row => !context.CleaningRounds.Any(cleaning => cleaning.RoundId == row.Id)),
+            static (items, _) => Task.FromResult(items), page, cancellationToken);
+
+    /// <param name="narrow">Which kind of rounds the list has.</param>
+    /// <param name="describe">Makes the items of the answer inside the same transaction, in the same order.</param>
+    internal Task<Page<TItem>> ListAsync<TItem>(
+        ActiveSession active, InspectionRoundFilter filter, Func<IQueryable<InspectionRound>, IQueryable<InspectionRound>> narrow,
+        Func<List<InspectionRoundItem>, CancellationToken, Task<List<TItem>>> describe, PageRequest page,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(filter);
         ArgumentNullException.ThrowIfNull(page);
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
-            var rows = InState(Visible(grants, active.UserId), filter.State).AsNoTracking()
+            var rows = narrow(InState(Visible(grants, active.UserId), filter.State)).AsNoTracking()
                 .Where(row => (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
                     && (filter.ProgramId == null || row.ProgramId == filter.ProgramId));
             if (filter.Mine)
@@ -42,7 +52,7 @@ public sealed class InspectionRoundReader(
             var total = await rows.CountAsync(token);
             var found = await rows.OrderByDescending(row => row.StartsAt).ThenByDescending(row => row.Id)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
-            return new Page<InspectionRoundItem>(await ToItemsAsync(found, token), total);
+            return new Page<TItem>(await describe(await ToItemsAsync(found, token), token), total);
         }, cancellationToken);
     }
 
@@ -109,7 +119,7 @@ public sealed class InspectionRoundReader(
             row.CreatedBy is { } createdBy ? names.GetValueOrDefault(createdBy) : null, row.CreatedAt);
     }
 
-    private IQueryable<InspectionRound> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    internal IQueryable<InspectionRound> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
         var seen = InspectionSight.Of(grants);
         var mine = context.MembershipsOf(userId);

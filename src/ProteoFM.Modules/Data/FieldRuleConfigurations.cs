@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.WorkOrders;
 
@@ -137,12 +138,22 @@ internal sealed class ThresholdFollowUpConfiguration : IEntityTypeConfiguration<
 {
     public void Configure(EntityTypeBuilder<ThresholdFollowUp> builder)
     {
-        builder.ToTable("threshold_follow_ups", Schemas.Organization);
+        builder.ToTable("threshold_follow_ups", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_threshold_follow_ups_finding", "(finding_id IS NULL) = (facility_id IS NULL)"));
         builder.HasIndex(row => new { row.TenantId, row.WorkOrderId, row.ConditionId }).IsUnique();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<FieldProof>().WithMany()
             .HasForeignKey(row => new { row.TenantId, row.WorkOrderId, row.ConditionId, row.ProofId })
             .HasPrincipalKey(row => new { row.TenantId, row.WorkOrderId, row.ConditionId, row.Id })
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Both name the facility, so that the finding belongs to the place of the work.
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.FindingId }).IsUnique();
+        builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.FindingId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }

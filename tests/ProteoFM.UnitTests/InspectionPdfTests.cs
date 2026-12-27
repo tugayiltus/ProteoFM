@@ -171,7 +171,7 @@ public sealed class InspectionPdfTests
         var item = new InspectionItem(
             Guid.Empty, status, false, new BoundProcedure(Guid.Empty, 3, "Weekly round"), null, Guid.Empty, ["Tower"], null,
             null, null, "Europe/Istanbul", HandedIn.AddHours(-1), isFinal ? HandedIn : null, isFinal ? 62.5m : null,
-            isFinal ? true : null, isFinal ? false : null, 1, null, null);
+            isFinal ? true : null, isFinal ? false : null, 1, null, null, false);
         return new InspectionSheet(
             new InspectionHeading("North campus", "Europe/Istanbul", ["Tower", "Hall"], "P-7 Pump", null),
             new ProcedureDefinition

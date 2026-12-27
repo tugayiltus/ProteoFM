@@ -2136,6 +2136,147 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/reliability": {
+      "get": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "GetAssetReliability",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetReliabilityDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/reports/critical-assets": {
+      "get": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "ListCriticalAssetReliability",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfCriticalAssetReliability"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/approvals": {
       "get": {
         "tags": [
@@ -2717,6 +2858,71 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PlaceCenterDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/reports/cleaning": {
+      "get": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "GetCleaningReport",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CleaningReportRow"
+                  }
                 }
               }
             }
@@ -3743,6 +3949,403 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AssetMaintenance"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/handovers": {
+      "get": {
+        "tags": [
+          "ScheduleEndpoints"
+        ],
+        "operationId": "ListShiftHandovers",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShiftHandoverItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assignment-policies/{facilityId}": {
+      "get": {
+        "tags": [
+          "ScheduleEndpoints"
+        ],
+        "operationId": "GetAssignmentPolicy",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentPolicyItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ScheduleEndpoints"
+        ],
+        "operationId": "ChangeAssignmentPolicy",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentPolicyChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentPolicyItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/dispatch/preview": {
+      "post": {
+        "tags": [
+          "ScheduleEndpoints"
+        ],
+        "operationId": "PreviewDispatch",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DispatchPlan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/dispatch": {
+      "post": {
+        "tags": [
+          "ScheduleEndpoints"
+        ],
+        "operationId": "DispatchWorkOrders",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Dispatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BulkResult"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/visit-candidates": {
+      "get": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "ListVisitCandidates",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "minutes",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VisitCandidate"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/visits": {
+      "get": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "ListWorkOrderVisits",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VisitItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/field-day": {
+      "get": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "GetFieldDay",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "on",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldDay"
                 }
               }
             }
@@ -8985,6 +9588,525 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ClosureCodeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-modes": {
+      "get": {
+        "tags": [
+          "FailureModeEndpoints"
+        ],
+        "operationId": "ListFailureModes",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfFailureModeItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FailureModeEndpoints"
+        ],
+        "operationId": "CreateFailureMode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFailureMode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureModeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-modes/{id}": {
+      "put": {
+        "tags": [
+          "FailureModeEndpoints"
+        ],
+        "operationId": "UpdateFailureMode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FailureModeChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureModeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-modes/{id}/deactivate": {
+      "post": {
+        "tags": [
+          "FailureModeEndpoints"
+        ],
+        "operationId": "DeactivateFailureMode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureModeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-modes/{id}/activate": {
+      "post": {
+        "tags": [
+          "FailureModeEndpoints"
+        ],
+        "operationId": "ActivateFailureMode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureModeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes": {
+      "get": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "ListDowntimes",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfDowntimeItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "RecordDowntime",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DowntimeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DowntimeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}": {
+      "get": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "GetDowntime",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DowntimeDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "CorrectDowntime",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DowntimeCorrectionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DowntimeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}/end": {
+      "post": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "EndDowntime",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DowntimeEnd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DowntimeItem"
                 }
               }
             }
@@ -15525,6 +16647,522 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/cleaning/programs": {
+      "get": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "ListCleaningPrograms",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfCleaningProgramItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "CreateCleaningProgram",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCleaningProgram"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningProgramDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/programs/{id}": {
+      "get": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "GetCleaningProgram",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningProgramDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "ChangeCleaningProgram",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleaningProgramChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningProgramDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/programs/{id}/rounds": {
+      "post": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "StartCleaningRound",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningRoundDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/rounds": {
+      "get": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "ListCleaningRounds",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/InspectionRoundState"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "programId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "zoneId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfCleaningRoundItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}": {
+      "get": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "GetCleaningRound",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningRoundDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/checkpoints/{checkpoint}/confirm": {
+      "post": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "ConfirmCleaningPlace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "checkpoint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleaningArrival"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectionDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/checkpoints/{checkpoint}/leave-out": {
+      "post": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "LeaveOutCleaningPlace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "checkpoint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleaningOmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningRoundDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/cleaning/rounds/{id}/check": {
+      "post": {
+        "tags": [
+          "CleaningEndpoints"
+        ],
+        "operationId": "CheckCleaningRound",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleaningDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleaningRoundDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/findings": {
       "get": {
         "tags": [
@@ -18274,16 +19912,369 @@
         }
       }
     },
-    "/api/v1/orgs/{orgId}/measurements": {
+    "/api/v1/orgs/{orgId}/shifts": {
       "get": {
         "tags": [
-          "MeasurementEndpoints"
+          "WorkforceEndpoints"
         ],
-        "operationId": "ListMeasurements",
+        "operationId": "ListShifts",
         "parameters": [
           {
             "name": "orgId",
             "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfShiftItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "CreateShift",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewShift"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/shifts/{id}": {
+      "put": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "ChangeShift",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/shifts/{id}/members": {
+      "put": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "SetShiftMembers",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/skills": {
+      "get": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "ListSkills",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSkillItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "CreateSkill",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSkill"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/skills/{id}": {
+      "put": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "ChangeSkill",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkillChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/workforce": {
+      "get": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "ListWorkforce",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
@@ -18298,8 +20289,205 @@
             }
           },
           {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfWorkforcePerson"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/workforce/{id}": {
+      "put": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "ChangeWorkforceProfile",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkforceProfileChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforcePerson"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/workforce/{id}/absences": {
+      "post": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "AddAbsence",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAbsence"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforcePerson"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/workforce/{id}/absences/{absenceId}": {
+      "delete": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "RemoveAbsence",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "absenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforcePerson"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-schedule/capacity": {
+      "get": {
+        "tags": [
+          "ScheduleEndpoints"
+        ],
+        "operationId": "GetCapacity",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "facilityId",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -18314,64 +20502,34 @@
             }
           },
           {
-            "name": "kind",
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "assetId",
+            "name": "from",
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "date"
             }
           },
           {
-            "name": "locationId",
+            "name": "days",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "workOrderId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "overdue",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "alarm",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "readFrom",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "readTo",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
@@ -18397,18 +20555,115 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageOfMeasurementItem"
+                  "$ref": "#/components/schemas/Capacity"
                 }
               }
             }
           }
         }
-      },
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-schedule/pool": {
+      "get": {
+        "tags": [
+          "ScheduleEndpoints"
+        ],
+        "operationId": "ListSchedulePool",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "default": "Unassigned",
+              "$ref": "#/components/schemas/PoolKind"
+            }
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfPoolItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/bookings": {
       "post": {
         "tags": [
-          "MeasurementEndpoints"
+          "ScheduleEndpoints"
         ],
-        "operationId": "CreateMeasurement",
+        "operationId": "CreateBooking",
         "parameters": [
           {
             "name": "orgId",
@@ -18424,7 +20679,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NewMeasurement"
+                "$ref": "#/components/schemas/NewBooking"
               }
             }
           },
@@ -18436,7 +20691,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MeasurementDetails"
+                  "$ref": "#/components/schemas/BookingItem"
                 }
               }
             }
@@ -18444,196 +20699,53 @@
         }
       }
     },
-    "/api/v1/orgs/{orgId}/measurements/kinds": {
-      "get": {
-        "tags": [
-          "MeasurementEndpoints"
-        ],
-        "operationId": "ListMeasurementKinds",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/measurements/{id}": {
-      "get": {
-        "tags": [
-          "MeasurementEndpoints"
-        ],
-        "operationId": "GetMeasurement",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeasurementDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "MeasurementEndpoints"
-        ],
-        "operationId": "ChangeMeasurement",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MeasurementChange"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeasurementDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/measurements/{id}/readings": {
-      "get": {
-        "tags": [
-          "MeasurementEndpoints"
-        ],
-        "operationId": "ListMeasurementReadings",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "waiting",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageOfMeasurementReadingItem"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/api/v1/orgs/{orgId}/bookings/preview": {
       "post": {
         "tags": [
-          "MeasurementEndpoints"
+          "ScheduleEndpoints"
         ],
-        "operationId": "RecordMeasurementReading",
+        "operationId": "PreviewBooking",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/bookings/{id}": {
+      "get": {
+        "tags": [
+          "ScheduleEndpoints"
+        ],
+        "operationId": "GetBooking",
         "parameters": [
           {
             "name": "orgId",
@@ -18654,23 +20766,13 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewMeasurementReading"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RecordedMeasurement"
+                  "$ref": "#/components/schemas/BookingItem"
                 }
               }
             }
@@ -18678,12 +20780,12 @@
         }
       }
     },
-    "/api/v1/orgs/{orgId}/measurements/{id}/readings/{readingId}/review": {
+    "/api/v1/orgs/{orgId}/bookings/{id}/move": {
       "post": {
         "tags": [
-          "MeasurementEndpoints"
+          "ScheduleEndpoints"
         ],
-        "operationId": "ReviewMeasurementReading",
+        "operationId": "MoveBooking",
         "parameters": [
           {
             "name": "orgId",
@@ -18696,15 +20798,6 @@
           },
           {
             "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "readingId",
             "in": "path",
             "required": true,
             "schema": {
@@ -18717,7 +20810,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MeasurementDecision"
+                "$ref": "#/components/schemas/BookingMove"
               }
             }
           },
@@ -18729,7 +20822,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MeasurementDetails"
+                  "$ref": "#/components/schemas/BookingItem"
                 }
               }
             }
@@ -18737,66 +20830,12 @@
         }
       }
     },
-    "/api/v1/orgs/{orgId}/measurements/{id}/limits": {
-      "get": {
-        "tags": [
-          "MeasurementEndpoints"
-        ],
-        "operationId": "ListMeasurementLimits",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageOfMeasurementLimitItem"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/api/v1/orgs/{orgId}/bookings/{id}/handover": {
       "post": {
         "tags": [
-          "MeasurementEndpoints"
+          "ScheduleEndpoints"
         ],
-        "operationId": "AddMeasurementLimit",
+        "operationId": "HandOverBooking",
         "parameters": [
           {
             "name": "orgId",
@@ -18821,7 +20860,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NewMeasurementLimit"
+                "$ref": "#/components/schemas/BookingHandover"
               }
             }
           },
@@ -18833,7 +20872,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MeasurementDetails"
+                  "$ref": "#/components/schemas/BookingItem"
                 }
               }
             }
@@ -18841,12 +20880,12 @@
         }
       }
     },
-    "/api/v1/orgs/{orgId}/measurements/{id}/alarms": {
-      "get": {
+    "/api/v1/orgs/{orgId}/bookings/{id}/release": {
+      "post": {
         "tags": [
-          "MeasurementEndpoints"
+          "ScheduleEndpoints"
         ],
-        "operationId": "ListMeasurementAlarms",
+        "operationId": "ReleaseBooking",
         "parameters": [
           {
             "name": "orgId",
@@ -18865,31 +20904,25 @@
               "type": "string",
               "format": "uuid"
             }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRelease"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageOfMeasurementAlarmItem"
+                  "$ref": "#/components/schemas/BookingItem"
                 }
               }
             }
@@ -18897,12 +20930,12 @@
         }
       }
     },
-    "/api/v1/orgs/{orgId}/measurements/{id}/series": {
+    "/api/v1/orgs/{orgId}/service-calls": {
       "get": {
         "tags": [
-          "MeasurementEndpoints"
+          "FieldServiceEndpoints"
         ],
-        "operationId": "GetMeasurementSeries",
+        "operationId": "ListServiceCalls",
         "parameters": [
           {
             "name": "orgId",
@@ -18914,12 +20947,85 @@
             }
           },
           {
-            "name": "id",
-            "in": "path",
-            "required": true,
+            "name": "facilityId",
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CallSource"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkOrderStatus"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkPriority"
+            }
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "callerDepartmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "measure",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkMeasure"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -18927,7 +21033,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time"
+              "format": "date"
             }
           },
           {
@@ -18935,7 +21041,23 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time"
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
@@ -18945,7 +21067,671 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MeasurementSeries"
+                  "$ref": "#/components/schemas/PageOfServiceCallItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "CreateServiceCall",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewServiceCall"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceCallDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/service-calls/export": {
+      "get": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "ExportServiceCalls",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CallSource"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkOrderStatus"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkPriority"
+            }
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "callerDepartmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "measure",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkMeasure"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/service-calls/{id}": {
+      "get": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "GetServiceCall",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceCallDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/service-calls/{id}/reassign": {
+      "post": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "ReassignServiceCall",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallReassignment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceCallDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/service-calls/{id}/hold": {
+      "post": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "HoldServiceCall",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderHold"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceCallDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/service-calls/{id}/continue": {
+      "post": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "ContinueServiceCall",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceCallDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/visits": {
+      "post": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "CreateVisit",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewBooking"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/visits/mine": {
+      "get": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "ListOwnVisits",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "default": "Open",
+              "$ref": "#/components/schemas/VisitView"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfVisitItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/visits/{id}": {
+      "get": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "GetVisit",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/visits/{id}/arrive": {
+      "post": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "ArriveAtVisit",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitArrival"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/visits/{id}/finish": {
+      "post": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "FinishVisit",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitEnd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/visits/{id}/close": {
+      "post": {
+        "tags": [
+          "FieldServiceEndpoints"
+        ],
+        "operationId": "CloseVisit",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitClosure"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitItem"
                 }
               }
             }
@@ -20108,6 +22894,28 @@
   },
   "components": {
     "schemas": {
+      "AbsenceItem": {
+        "required": [
+          "id",
+          "startsAt",
+          "endsAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "Account": {
         "required": [
           "user",
@@ -20273,6 +23081,36 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ActionPosition": {
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracyMeters",
+          "measuredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -20951,6 +23789,13 @@
           }
         }
       },
+      "AssetCondition": {
+        "enum": [
+          "Running",
+          "PlannedStop",
+          "UnplannedStop"
+        ]
+      },
       "AssetDetails": {
         "required": [
           "id",
@@ -20962,11 +23807,15 @@
           "model",
           "serialNumber",
           "facilityId",
+          "timeZone",
           "locationId",
           "path",
           "parent",
           "criticality",
           "operatingStatus",
+          "operatingStatusSince",
+          "operatingStatusSource",
+          "operatingStatusReason",
           "installedOn",
           "warrantyStartsOn",
           "warrantyEndsOn",
@@ -21022,6 +23871,9 @@
             "type": "string",
             "format": "uuid"
           },
+          "timeZone": {
+            "type": "string"
+          },
           "locationId": {
             "type": [
               "null",
@@ -21050,6 +23902,29 @@
           },
           "operatingStatus": {
             "$ref": "#/components/schemas/OperatingStatus"
+          },
+          "operatingStatusSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "operatingStatusSource": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OperatingStatusSource"
+              }
+            ]
+          },
+          "operatingStatusReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "installedOn": {
             "type": [
@@ -21351,6 +24226,123 @@
           }
         }
       },
+      "AssetReliability": {
+        "required": [
+          "from",
+          "to",
+          "timeZone",
+          "observedFrom",
+          "observedTo",
+          "isRecorded",
+          "standingHours",
+          "unplannedHours",
+          "failures",
+          "hoursBetweenFailures",
+          "maintenance",
+          "commissionedOn",
+          "ageInDays"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "observedFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "observedTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "isRecorded": {
+            "type": "boolean"
+          },
+          "standingHours": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unplannedHours": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "failures": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "hoursBetweenFailures": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "maintenance": {
+            "$ref": "#/components/schemas/PlannedMaintenance"
+          },
+          "commissionedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "ageInDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "AssetReliabilityDetails": {
+        "required": [
+          "figures",
+          "stretches"
+        ],
+        "type": "object",
+        "properties": {
+          "figures": {
+            "$ref": "#/components/schemas/AssetReliability"
+          },
+          "stretches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConditionStretch"
+            }
+          }
+        }
+      },
       "Assignment": {
         "required": [
           "assigneeId",
@@ -21415,6 +24407,50 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "AssignmentMode": {
+        "enum": [
+          "Off",
+          "Proposal",
+          "Automatic"
+        ]
+      },
+      "AssignmentPolicyChange": {
+        "required": [
+          "version",
+          "mode"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/AssignmentMode"
+          }
+        }
+      },
+      "AssignmentPolicyItem": {
+        "required": [
+          "facilityId",
+          "mode",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/AssignmentMode"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -21581,6 +24617,255 @@
           "CriticalOnly",
           "EveryFailure"
         ]
+      },
+      "BookingHandover": {
+        "required": [
+          "version",
+          "membershipId",
+          "startsAt",
+          "minutes",
+          "teamId",
+          "reason",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "teamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BookingItem": {
+        "required": [
+          "id",
+          "workOrderId",
+          "workOrderVersion",
+          "membershipId",
+          "startsAt",
+          "endsAt",
+          "shiftId",
+          "shiftOn",
+          "isAutomatic",
+          "isReleased",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workOrderVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "isAutomatic": {
+            "type": "boolean"
+          },
+          "isReleased": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "BookingMove": {
+        "required": [
+          "version",
+          "membershipId",
+          "startsAt",
+          "minutes"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "BookingPreview": {
+        "required": [
+          "refusal",
+          "startsAt",
+          "endsAt",
+          "source",
+          "sourceAfter",
+          "target",
+          "targetAfter"
+        ],
+        "type": "object",
+        "properties": {
+          "refusal": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ShiftLoad"
+              }
+            ]
+          },
+          "sourceAfter": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ShiftLoad"
+              }
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ShiftLoad"
+              }
+            ]
+          },
+          "targetAfter": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ShiftLoad"
+              }
+            ]
+          }
+        }
+      },
+      "BookingQuestion": {
+        "required": [
+          "workOrderId",
+          "membershipId",
+          "startsAt",
+          "minutes"
+        ],
+        "type": "object",
+        "properties": {
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "BookingRelease": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "BoundProcedure": {
         "required": [
@@ -21889,6 +25174,248 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "CallChannel": {
+        "enum": [
+          "Phone",
+          "Email",
+          "InPerson",
+          "Department"
+        ]
+      },
+      "CallReassignment": {
+        "required": [
+          "version",
+          "assigneeId",
+          "teamId",
+          "departmentId",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "assigneeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "departmentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "CallRecord": {
+        "required": [
+          "channel",
+          "callerName",
+          "callerPhone",
+          "hasPhone",
+          "department",
+          "documentNumber",
+          "placeNote",
+          "point"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/CallChannel"
+          },
+          "callerName": {
+            "type": "string"
+          },
+          "callerPhone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasPhone": {
+            "type": "boolean"
+          },
+          "department": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "documentNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "placeNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "point": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MapPoint"
+              }
+            ]
+          }
+        }
+      },
+      "CallSource": {
+        "enum": [
+          "Phone",
+          "Email",
+          "InPerson",
+          "Department",
+          "Portal"
+        ]
+      },
+      "Capacity": {
+        "required": [
+          "timeZone",
+          "from",
+          "days",
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonCapacity"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CapacityBooking": {
+        "required": [
+          "id",
+          "startsAt",
+          "endsAt",
+          "shiftId",
+          "shiftOn",
+          "isAutomatic",
+          "version",
+          "work"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "isAutomatic": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "work": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CapacityWork"
+              }
+            ]
+          }
+        }
+      },
+      "CapacityWork": {
+        "required": [
+          "id",
+          "number",
+          "title",
+          "status",
+          "priority",
+          "facilityId",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/WorkPriority"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -22393,6 +25920,460 @@
           }
         }
       },
+      "CleaningArrival": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "CleaningCheckItem": {
+        "required": [
+          "verdict",
+          "reason",
+          "checkedByName",
+          "checkedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/CleaningVerdict"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CleaningCheckpointItem": {
+        "required": [
+          "stop",
+          "confirmedAt",
+          "confirmedByName",
+          "followUpWorkOrderId"
+        ],
+        "type": "object",
+        "properties": {
+          "stop": {
+            "$ref": "#/components/schemas/RoundCheckpointItem"
+          },
+          "confirmedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "confirmedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "followUpWorkOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "CleaningDecision": {
+        "required": [
+          "verdict",
+          "reason",
+          "checkpointIds"
+        ],
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/CleaningVerdict"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkpointIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "CleaningOmission": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "CleaningProgramChange": {
+        "required": [
+          "version",
+          "terms",
+          "cleaning"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/InspectionProgramTerms"
+          },
+          "cleaning": {
+            "$ref": "#/components/schemas/CleaningTerms"
+          }
+        }
+      },
+      "CleaningProgramDetails": {
+        "required": [
+          "id",
+          "program",
+          "cleaning",
+          "zoneName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "program": {
+            "$ref": "#/components/schemas/InspectionProgramDetails"
+          },
+          "cleaning": {
+            "$ref": "#/components/schemas/CleaningTerms"
+          },
+          "zoneName": {
+            "type": "string"
+          }
+        }
+      },
+      "CleaningProgramItem": {
+        "required": [
+          "id",
+          "program",
+          "zoneId",
+          "zoneName",
+          "shift"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "program": {
+            "$ref": "#/components/schemas/InspectionProgramItem"
+          },
+          "zoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zoneName": {
+            "type": "string"
+          },
+          "shift": {
+            "type": "string"
+          }
+        }
+      },
+      "CleaningRepeat": {
+        "enum": [
+          "MakeUp",
+          "CleanAgain",
+          "NotStarted",
+          null
+        ]
+      },
+      "CleaningReportRow": {
+        "required": [
+          "facilityId",
+          "facilityName",
+          "zoneId",
+          "zoneName",
+          "shift",
+          "rounds",
+          "completeRounds",
+          "planned",
+          "done",
+          "madeUp",
+          "cleanedAgain"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "zoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zoneName": {
+            "type": "string"
+          },
+          "shift": {
+            "type": "string"
+          },
+          "rounds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completeRounds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "planned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "madeUp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cleanedAgain": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CleaningRoundDetails": {
+        "required": [
+          "id",
+          "item",
+          "nextCheckpointId",
+          "checkpoints",
+          "createdByName",
+          "createdAt",
+          "check",
+          "makeUpRoundId",
+          "againRoundId",
+          "canCheck"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/CleaningRoundItem"
+          },
+          "nextCheckpointId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "checkpoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CleaningCheckpointItem"
+            }
+          },
+          "createdByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "check": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CleaningCheckItem"
+              }
+            ]
+          },
+          "makeUpRoundId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "againRoundId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "canCheck": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CleaningRoundItem": {
+        "required": [
+          "id",
+          "round",
+          "state",
+          "zoneId",
+          "zoneName",
+          "shift",
+          "products",
+          "equipment",
+          "confirmed",
+          "cleaned",
+          "isComplete",
+          "repeats",
+          "repeatsRoundId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "round": {
+            "$ref": "#/components/schemas/InspectionRoundItem"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CleaningRoundState"
+          },
+          "zoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zoneName": {
+            "type": "string"
+          },
+          "shift": {
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirmed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cleaned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isComplete": {
+            "type": "boolean"
+          },
+          "repeats": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CleaningRepeat"
+              }
+            ]
+          },
+          "repeatsRoundId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "CleaningRoundState": {
+        "enum": [
+          "Waiting",
+          "InProgress",
+          "Late",
+          "Missed",
+          "Incomplete",
+          "AwaitingCheck",
+          "Accepted",
+          "SentBack"
+        ]
+      },
+      "CleaningTerms": {
+        "required": [
+          "zoneId",
+          "shift",
+          "products",
+          "equipment"
+        ],
+        "type": "object",
+        "properties": {
+          "zoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shift": {
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CleaningVerdict": {
+        "enum": [
+          "Accepted",
+          "CleanAgain"
+        ]
+      },
       "ClosureCodeChange": {
         "required": [
           "version",
@@ -22558,6 +26539,27 @@
           },
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "ConditionStretch": {
+        "required": [
+          "from",
+          "to",
+          "condition"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/AssetCondition"
           }
         }
       },
@@ -23047,6 +27049,26 @@
           }
         }
       },
+      "CriticalAssetReliability": {
+        "required": [
+          "asset",
+          "facilityId",
+          "figures"
+        ],
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetReference"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/AssetReliability"
+          }
+        }
+      },
       "CriticalAssetSummary": {
         "required": [
           "total",
@@ -23382,6 +27404,538 @@
           }
         }
       },
+      "Dispatch": {
+        "required": [
+          "facilityId",
+          "policyVersion",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DispatchItem"
+            }
+          }
+        }
+      },
+      "DispatchItem": {
+        "required": [
+          "id",
+          "version",
+          "membershipId",
+          "startsAt",
+          "minutes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "DispatchPlan": {
+        "required": [
+          "mode",
+          "policyVersion",
+          "timeZone",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/AssignmentMode"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DispatchProposal"
+            }
+          }
+        }
+      },
+      "DispatchProposal": {
+        "required": [
+          "workOrderId",
+          "version",
+          "number",
+          "title",
+          "refusal",
+          "person",
+          "startsAt",
+          "minutes",
+          "bookedMinutes",
+          "before",
+          "after",
+          "skills"
+        ],
+        "type": "object",
+        "properties": {
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "refusal": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "person": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PersonItem"
+              }
+            ]
+          },
+          "startsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "bookedMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "before": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ShiftLoad"
+              }
+            ]
+          },
+          "after": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ShiftLoad"
+              }
+            ]
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DispatchQuestion": {
+        "required": [
+          "facilityId",
+          "workOrderIds"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workOrderIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "DowntimeCorrectionInput": {
+        "required": [
+          "version",
+          "correctionReason",
+          "isPlanned",
+          "startedAt",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "correctionReason": {
+            "type": "string"
+          },
+          "isPlanned": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "failureModeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "effect": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rootCause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "workOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "DowntimeCorrectionItem": {
+        "required": [
+          "before",
+          "reason",
+          "correctedByName",
+          "correctedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/DowntimeValues"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "correctedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "correctedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DowntimeDetails": {
+        "required": [
+          "downtime",
+          "corrections"
+        ],
+        "type": "object",
+        "properties": {
+          "downtime": {
+            "$ref": "#/components/schemas/DowntimeItem"
+          },
+          "corrections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DowntimeCorrectionItem"
+            }
+          }
+        }
+      },
+      "DowntimeEnd": {
+        "required": [
+          "version",
+          "endedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failureModeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "effect": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rootCause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DowntimeInput": {
+        "required": [
+          "isPlanned",
+          "startedAt",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "isPlanned": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "failureModeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "effect": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rootCause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "workOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "DowntimeItem": {
+        "required": [
+          "id",
+          "assetId",
+          "values",
+          "recordedByName",
+          "recordedAt",
+          "endedByName",
+          "isCorrected",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "values": {
+            "$ref": "#/components/schemas/DowntimeValues"
+          },
+          "recordedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isCorrected": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DowntimeValues": {
+        "required": [
+          "isPlanned",
+          "startedAt",
+          "endedAt",
+          "failureMode",
+          "reason",
+          "effect",
+          "rootCause",
+          "work"
+        ],
+        "type": "object",
+        "properties": {
+          "isPlanned": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "failureMode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FailureModeReference"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "effect": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rootCause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "work": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DowntimeWork"
+              }
+            ]
+          }
+        }
+      },
+      "DowntimeWork": {
+        "required": [
+          "id",
+          "number",
+          "title",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          }
+        }
+      },
       "EnableMfaRequest": {
         "required": [
           "code"
@@ -23626,6 +28180,63 @@
           "Csv",
           "Xlsx"
         ]
+      },
+      "FailureModeChange": {
+        "required": [
+          "version",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "FailureModeItem": {
+        "required": [
+          "id",
+          "name",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "FailureModeReference": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
       },
       "FieldCondition": {
         "required": [
@@ -23895,6 +28506,114 @@
           "FinalMeasurement",
           "SolutionNote"
         ]
+      },
+      "FieldDay": {
+        "required": [
+          "timeZone",
+          "on",
+          "readAt",
+          "mapProvider",
+          "people",
+          "visits",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string",
+            "format": "date"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mapProvider": {
+            "$ref": "#/components/schemas/MapProvider"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldPerson"
+            }
+          },
+          "visits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "FieldPerson": {
+        "required": [
+          "id",
+          "name",
+          "shifts",
+          "absences",
+          "isWorking",
+          "workingOn",
+          "workingSince",
+          "lastPosition"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftLoad"
+            }
+          },
+          "absences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbsenceItem"
+            }
+          },
+          "isWorking": {
+            "type": "boolean"
+          },
+          "workingOn": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkOrderItem"
+              }
+            ]
+          },
+          "workingSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastPosition": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LastPosition"
+              }
+            ]
+          }
+        }
       },
       "FieldRuleConflictItem": {
         "required": [
@@ -24274,7 +28993,9 @@
           "canCreateOrder",
           "canCorrect",
           "canVerify",
-          "canReopen"
+          "canReopen",
+          "isFollowedElsewhere",
+          "measurement"
         ],
         "type": "object",
         "properties": {
@@ -24330,6 +29051,19 @@
           },
           "canReopen": {
             "type": "boolean"
+          },
+          "isFollowedElsewhere": {
+            "type": "boolean"
+          },
+          "measurement": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FindingMeasurement"
+              }
+            ]
           }
         }
       },
@@ -24522,6 +29256,58 @@
           "ClosedInTime",
           null
         ]
+      },
+      "FindingMeasurement": {
+        "required": [
+          "quantity",
+          "unit",
+          "least",
+          "most",
+          "value",
+          "measuredAt",
+          "latest"
+        ],
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "$ref": "#/components/schemas/MeasuredQuantity"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/MeasuredUnit"
+          },
+          "least": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "most": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "latest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LaterMeasurement"
+              }
+            ]
+          }
+        }
       },
       "FindingReopening": {
         "required": [
@@ -25771,7 +30557,8 @@
           "isConforming",
           "version",
           "roundId",
-          "lastControlOf"
+          "lastControlOf",
+          "isCleaningRound"
         ],
         "type": "object",
         "properties": {
@@ -25887,6 +30674,9 @@
                 "$ref": "#/components/schemas/InspectedWork"
               }
             ]
+          },
+          "isCleaningRound": {
+            "type": "boolean"
           }
         }
       },
@@ -27006,6 +31796,60 @@
           "Cancelled"
         ]
       },
+      "LastPosition": {
+        "required": [
+          "point",
+          "accuracyMeters",
+          "step",
+          "measuredAt",
+          "ageMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "point": {
+            "$ref": "#/components/schemas/MapPoint"
+          },
+          "accuracyMeters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "step": {
+            "$ref": "#/components/schemas/VisitStep"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ageMinutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LaterMeasurement": {
+        "required": [
+          "value",
+          "measuredAt",
+          "isOutside"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isOutside": {
+            "type": "boolean"
+          }
+        }
+      },
       "LdapSecurity": {
         "enum": [
           "Ldaps",
@@ -27070,15 +31914,6 @@
             "format": "uuid"
           }
         }
-      },
-      "LimitOperator": {
-        "enum": [
-          "Above",
-          "AtOrAbove",
-          "Below",
-          "AtOrBelow",
-          "Outside"
-        ]
       },
       "LinkDirectoryRequest": {
         "required": [
@@ -28273,25 +33108,27 @@
           }
         }
       },
-      "MeasuredLocation": {
+      "MapPoint": {
         "required": [
-          "id",
-          "code",
-          "name"
+          "latitude",
+          "longitude"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
+          "latitude": {
+            "type": "number",
+            "format": "double"
           },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
+          "longitude": {
+            "type": "number",
+            "format": "double"
           }
         }
+      },
+      "MapProvider": {
+        "enum": [
+          "None"
+        ]
       },
       "MeasuredQuantity": {
         "enum": [
@@ -28313,580 +33150,6 @@
           "Ph",
           null
         ]
-      },
-      "MeasurementAlarmItem": {
-        "required": [
-          "id",
-          "limitId",
-          "readingId",
-          "value",
-          "startedAt",
-          "endingReadingId",
-          "endedAt",
-          "work"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "limitId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "readingId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "value": {
-            "type": "number",
-            "format": "double"
-          },
-          "startedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endingReadingId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "endedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "work": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeterWork"
-              }
-            ]
-          }
-        }
-      },
-      "MeasurementChange": {
-        "required": [
-          "version",
-          "isActive",
-          "terms"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "terms": {
-            "$ref": "#/components/schemas/MeasurementTerms"
-          }
-        }
-      },
-      "MeasurementDecision": {
-        "required": [
-          "isAccepted",
-          "reason"
-        ],
-        "type": "object",
-        "properties": {
-          "isAccepted": {
-            "type": "boolean"
-          },
-          "reason": {
-            "type": "string"
-          }
-        }
-      },
-      "MeasurementDetails": {
-        "required": [
-          "measurement",
-          "version",
-          "intervalDays",
-          "readingTitle",
-          "readingWorkType",
-          "readingWork",
-          "device",
-          "reviewsInvalidDevice",
-          "limit",
-          "alarm"
-        ],
-        "type": "object",
-        "properties": {
-          "measurement": {
-            "$ref": "#/components/schemas/MeasurementItem"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "intervalDays": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "readingTitle": {
-            "type": "string"
-          },
-          "readingWorkType": {
-            "$ref": "#/components/schemas/WorkTypeReference"
-          },
-          "readingWork": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeterWork"
-              }
-            ]
-          },
-          "device": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AssetReference"
-              }
-            ]
-          },
-          "reviewsInvalidDevice": {
-            "type": "boolean"
-          },
-          "limit": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeasurementLimitItem"
-              }
-            ]
-          },
-          "alarm": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeasurementAlarmItem"
-              }
-            ]
-          }
-        }
-      },
-      "MeasurementItem": {
-        "required": [
-          "id",
-          "name",
-          "kind",
-          "unit",
-          "decimals",
-          "asset",
-          "location",
-          "facilityId",
-          "team",
-          "isActive",
-          "present",
-          "nextReadingAt",
-          "isOverdue",
-          "alarmSince",
-          "waitingReadings"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "unit": {
-            "type": "string"
-          },
-          "decimals": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "asset": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AssetReference"
-              }
-            ]
-          },
-          "location": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeasuredLocation"
-              }
-            ]
-          },
-          "facilityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "team": {
-            "$ref": "#/components/schemas/NamedReference"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "present": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeterValue"
-              }
-            ]
-          },
-          "nextReadingAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "isOverdue": {
-            "type": "boolean"
-          },
-          "alarmSince": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "waitingReadings": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "MeasurementLimitItem": {
-        "required": [
-          "id",
-          "number",
-          "validFrom",
-          "operator",
-          "lower",
-          "upper",
-          "makesWork",
-          "title",
-          "priority",
-          "createdBy",
-          "createdAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "number": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "validFrom": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "operator": {
-            "$ref": "#/components/schemas/LimitOperator"
-          },
-          "lower": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "upper": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "makesWork": {
-            "type": "boolean"
-          },
-          "title": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "priority": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/WorkPriority"
-              }
-            ]
-          },
-          "createdBy": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "MeasurementPoint": {
-        "required": [
-          "readingId",
-          "observedAt",
-          "value",
-          "isOutside",
-          "alarmId"
-        ],
-        "type": "object",
-        "properties": {
-          "readingId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "observedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "value": {
-            "type": "number",
-            "format": "double"
-          },
-          "isOutside": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "alarmId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          }
-        }
-      },
-      "MeasurementReadingItem": {
-        "required": [
-          "id",
-          "value",
-          "observedAt",
-          "recordedAt",
-          "recordedBy",
-          "origin",
-          "externalId",
-          "work",
-          "device",
-          "reviewReason",
-          "review"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "value": {
-            "type": "number",
-            "format": "double"
-          },
-          "observedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "recordedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "recordedBy": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "origin": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "externalId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "work": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeterWork"
-              }
-            ]
-          },
-          "device": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AssetReference"
-              }
-            ]
-          },
-          "reviewReason": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ReviewReason"
-              }
-            ]
-          },
-          "review": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeasurementReviewItem"
-              }
-            ]
-          }
-        }
-      },
-      "MeasurementReviewItem": {
-        "required": [
-          "isAccepted",
-          "reason",
-          "decidedBy",
-          "decidedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "isAccepted": {
-            "type": "boolean"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "decidedBy": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "decidedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "MeasurementSeries": {
-        "required": [
-          "unit",
-          "from",
-          "to",
-          "isCut",
-          "points",
-          "limits",
-          "alarms"
-        ],
-        "type": "object",
-        "properties": {
-          "unit": {
-            "type": "string"
-          },
-          "from": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "to": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "isCut": {
-            "type": "boolean"
-          },
-          "points": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MeasurementPoint"
-            }
-          },
-          "limits": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MeasurementLimitItem"
-            }
-          },
-          "alarms": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MeasurementAlarmItem"
-            }
-          }
-        }
-      },
-      "MeasurementTerms": {
-        "required": [
-          "reading",
-          "decimals",
-          "deviceId",
-          "reviewsInvalidDevice"
-        ],
-        "type": "object",
-        "properties": {
-          "reading": {
-            "$ref": "#/components/schemas/MeterTerms"
-          },
-          "decimals": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "deviceId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "reviewsInvalidDevice": {
-            "type": "boolean"
-          }
-        }
       },
       "MemberIdentity": {
         "required": [
@@ -29552,6 +33815,23 @@
           }
         }
       },
+      "NewAbsence": {
+        "required": [
+          "startsAt",
+          "endsAt"
+        ],
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "NewAsset": {
         "required": [
           "facilityId",
@@ -29675,6 +33955,41 @@
           }
         }
       },
+      "NewBooking": {
+        "required": [
+          "workOrderId",
+          "workOrderVersion",
+          "membershipId",
+          "startsAt",
+          "minutes"
+        ],
+        "type": "object",
+        "properties": {
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workOrderVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "NewCalendarDraft": {
         "required": [
           "name",
@@ -29792,6 +34107,26 @@
           },
           "terms": {
             "$ref": "#/components/schemas/CertificateTerms"
+          }
+        }
+      },
+      "NewCleaningProgram": {
+        "required": [
+          "facilityId",
+          "terms",
+          "cleaning"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/InspectionProgramTerms"
+          },
+          "cleaning": {
+            "$ref": "#/components/schemas/CleaningTerms"
           }
         }
       },
@@ -30003,6 +34338,17 @@
             "items": {
               "$ref": "#/components/schemas/EscalationLevel"
             }
+          }
+        }
+      },
+      "NewFailureMode": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -30350,144 +34696,6 @@
           }
         }
       },
-      "NewMeasurement": {
-        "required": [
-          "assetId",
-          "locationId",
-          "kind",
-          "unit",
-          "terms"
-        ],
-        "type": "object",
-        "properties": {
-          "assetId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "locationId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "unit": {
-            "type": "string"
-          },
-          "terms": {
-            "$ref": "#/components/schemas/MeasurementTerms"
-          }
-        }
-      },
-      "NewMeasurementLimit": {
-        "required": [
-          "validFrom",
-          "operator",
-          "lower",
-          "upper",
-          "makesWork",
-          "title",
-          "priority"
-        ],
-        "type": "object",
-        "properties": {
-          "validFrom": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "operator": {
-            "$ref": "#/components/schemas/LimitOperator"
-          },
-          "lower": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "upper": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "makesWork": {
-            "type": "boolean"
-          },
-          "title": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "priority": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/WorkPriority"
-              }
-            ]
-          }
-        }
-      },
-      "NewMeasurementReading": {
-        "required": [
-          "value",
-          "unit",
-          "observedAt",
-          "workOrderId",
-          "origin",
-          "externalId"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "number",
-            "format": "double"
-          },
-          "unit": {
-            "type": "string"
-          },
-          "observedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "workOrderId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "origin": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "externalId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
       "NewMeter": {
         "required": [
           "assetId",
@@ -30541,18 +34749,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "origin": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "externalId": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },
@@ -30867,6 +35063,118 @@
           }
         }
       },
+      "NewServiceCall": {
+        "required": [
+          "work",
+          "channel",
+          "callerName",
+          "callerPhone",
+          "departmentId",
+          "documentNumber",
+          "placeNote",
+          "point"
+        ],
+        "type": "object",
+        "properties": {
+          "work": {
+            "$ref": "#/components/schemas/NewWorkOrder"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/CallChannel"
+          },
+          "callerName": {
+            "type": "string"
+          },
+          "callerPhone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "departmentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "documentNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "placeNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "point": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MapPoint"
+              }
+            ]
+          }
+        }
+      },
+      "NewShift": {
+        "required": [
+          "facilityId",
+          "name",
+          "startMinute",
+          "endMinute",
+          "weekdays"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startMinute": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endMinute": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
+      "NewSkill": {
+        "required": [
+          "name",
+          "workTypeIds"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "workTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
       "NewTeam": {
         "required": [
           "facilityId",
@@ -31168,6 +35476,13 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "cleaningRoundId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -31193,6 +35508,8 @@
           "FindingOverdue",
           "FindingEscalated",
           "FindingReopened",
+          "CleaningRoundLate",
+          "CleaningPlaceLeftOut",
           "ApprovalRequested",
           "ControlDue",
           "CertificateEnding"
@@ -31324,8 +35641,39 @@
           },
           "status": {
             "$ref": "#/components/schemas/OperatingStatus"
+          },
+          "since": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OperatingStatusSource"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
+      },
+      "OperatingStatusSource": {
+        "enum": [
+          "Observed",
+          "Reported",
+          "Measured",
+          null
+        ]
       },
       "OrganizationSettings": {
         "required": [
@@ -31700,6 +36048,44 @@
           }
         }
       },
+      "PageOfCleaningProgramItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CleaningProgramItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfCleaningRoundItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CleaningRoundItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfClosureCodeItem": {
         "required": [
           "items",
@@ -31795,6 +36181,25 @@
           }
         }
       },
+      "PageOfCriticalAssetReliability": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CriticalAssetReliability"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfDepartmentItem": {
         "required": [
           "items",
@@ -31814,6 +36219,25 @@
           }
         }
       },
+      "PageOfDowntimeItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DowntimeItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfEscalationRuleSetItem": {
         "required": [
           "items",
@@ -31825,6 +36249,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EscalationRuleSetItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfFailureModeItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FailureModeItem"
             }
           },
           "total": {
@@ -32194,82 +36637,6 @@
           }
         }
       },
-      "PageOfMeasurementAlarmItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MeasurementAlarmItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfMeasurementItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MeasurementItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfMeasurementLimitItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MeasurementLimitItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfMeasurementReadingItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MeasurementReadingItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "PageOfMemberItem": {
         "required": [
           "items",
@@ -32441,6 +36808,25 @@
           }
         }
       },
+      "PageOfPoolItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PoolItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfPortalRequestItem": {
         "required": [
           "items",
@@ -32593,6 +36979,63 @@
           }
         }
       },
+      "PageOfServiceCallItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceCallItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfShiftItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfSkillItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfTeamItem": {
         "required": [
           "items",
@@ -32623,6 +37066,44 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TimeEntryItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfVisitItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfWorkforcePerson": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkforcePerson"
             }
           },
           "total": {
@@ -32967,6 +37448,43 @@
           "Rejected"
         ]
       },
+      "PersonCapacity": {
+        "required": [
+          "id",
+          "name",
+          "shifts",
+          "absences",
+          "bookings"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftLoad"
+            }
+          },
+          "absences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbsenceItem"
+            }
+          },
+          "bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CapacityBooking"
+            }
+          }
+        }
+      },
       "PersonItem": {
         "required": [
           "id",
@@ -33246,6 +37764,31 @@
           null
         ]
       },
+      "PlannedMaintenance": {
+        "required": [
+          "due",
+          "done",
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "due": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "share": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "PolicyDraftChange": {
         "required": [
           "version",
@@ -33333,6 +37876,58 @@
             "format": "int32"
           }
         }
+      },
+      "PoolItem": {
+        "required": [
+          "work",
+          "workTypeId",
+          "assigneeId",
+          "estimateMinutes",
+          "skills",
+          "checkCode"
+        ],
+        "type": "object",
+        "properties": {
+          "work": {
+            "$ref": "#/components/schemas/WorkOrderItem"
+          },
+          "workTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigneeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "estimateMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "checkCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PoolKind": {
+        "enum": [
+          "Unassigned",
+          "Unscheduled"
+        ]
       },
       "PortalFile": {
         "required": [
@@ -37246,37 +41841,6 @@
           }
         }
       },
-      "RecordedMeasurement": {
-        "required": [
-          "readingId",
-          "isRepeated",
-          "reviewReason",
-          "details"
-        ],
-        "type": "object",
-        "properties": {
-          "readingId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "isRepeated": {
-            "type": "boolean"
-          },
-          "reviewReason": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ReviewReason"
-              }
-            ]
-          },
-          "details": {
-            "$ref": "#/components/schemas/MeasurementDetails"
-          }
-        }
-      },
       "RecoveryCodesResponse": {
         "required": [
           "recoveryCodes"
@@ -38158,13 +42722,6 @@
           }
         }
       },
-      "ReviewReason": {
-        "enum": [
-          "DeviceOutOfUse",
-          "CalibrationEnded",
-          null
-        ]
-      },
       "Role": {
         "enum": [
           "OrgAdmin",
@@ -38628,6 +43185,99 @@
           }
         }
       },
+      "ServiceCallDetails": {
+        "required": [
+          "work",
+          "source",
+          "call",
+          "canHold",
+          "canContinue"
+        ],
+        "type": "object",
+        "properties": {
+          "work": {
+            "$ref": "#/components/schemas/WorkOrderDetails"
+          },
+          "source": {
+            "$ref": "#/components/schemas/CallSource"
+          },
+          "call": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CallRecord"
+              }
+            ]
+          },
+          "canHold": {
+            "type": "boolean"
+          },
+          "canContinue": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ServiceCallItem": {
+        "required": [
+          "work",
+          "workType",
+          "source",
+          "openedByName",
+          "callerName",
+          "callerDepartment",
+          "documentNumber",
+          "hasPhone",
+          "lateMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "work": {
+            "$ref": "#/components/schemas/WorkOrderItem"
+          },
+          "workType": {
+            "$ref": "#/components/schemas/WorkTypeReference"
+          },
+          "source": {
+            "$ref": "#/components/schemas/CallSource"
+          },
+          "openedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "callerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "callerDepartment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "documentNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasPhone": {
+            "type": "boolean"
+          },
+          "lateMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "SetDomainRequest": {
         "required": [
           "isDefault"
@@ -38692,6 +43342,204 @@
           }
         }
       },
+      "ShiftChange": {
+        "required": [
+          "version",
+          "name",
+          "startMinute",
+          "endMinute",
+          "weekdays",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startMinute": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endMinute": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ShiftHandoverItem": {
+        "required": [
+          "id",
+          "fromName",
+          "toName",
+          "fromStartsAt",
+          "toStartsAt",
+          "reason",
+          "note",
+          "actorName",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "toName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fromStartsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "toStartsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ShiftItem": {
+        "required": [
+          "id",
+          "facilityId",
+          "name",
+          "startMinute",
+          "endMinute",
+          "weekdays",
+          "isActive",
+          "members",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startMinute": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endMinute": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonItem"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ShiftLoad": {
+        "required": [
+          "shiftId",
+          "shiftName",
+          "on",
+          "startsAt",
+          "endsAt",
+          "minutes",
+          "bookedMinutes",
+          "leftMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftName": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string",
+            "format": "date"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bookedMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "leftMinutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "SimilarWork": {
         "required": [
           "id",
@@ -38713,6 +43561,67 @@
           },
           "status": {
             "$ref": "#/components/schemas/WorkOrderStatus"
+          }
+        }
+      },
+      "SkillChange": {
+        "required": [
+          "version",
+          "name",
+          "workTypeIds",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "workTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SkillItem": {
+        "required": [
+          "id",
+          "name",
+          "workTypeIds",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "workTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -39286,6 +44195,388 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "VisitArrival": {
+        "required": [
+          "version",
+          "position"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ActionPosition"
+              }
+            ]
+          }
+        }
+      },
+      "VisitCandidate": {
+        "required": [
+          "membershipId",
+          "name",
+          "earliestStart",
+          "bookedMinutes",
+          "distanceKilometers",
+          "positionAgeMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "earliestStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bookedMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "distanceKilometers": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "positionAgeMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "VisitClosing": {
+        "enum": [
+          "ByPlanner",
+          "AccessLost",
+          null
+        ]
+      },
+      "VisitClosure": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "VisitEnd": {
+        "required": [
+          "version",
+          "note",
+          "position"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ActionPosition"
+              }
+            ]
+          }
+        }
+      },
+      "VisitItem": {
+        "required": [
+          "id",
+          "work",
+          "membershipId",
+          "personName",
+          "plannedStartAt",
+          "plannedEndAt",
+          "state",
+          "arrivedAt",
+          "finishedAt",
+          "minutes",
+          "note",
+          "closedAt",
+          "closedByName",
+          "closing",
+          "closeReason",
+          "keptPositions",
+          "isMine",
+          "bookingId",
+          "bookingVersion",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "work": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VisitWork"
+              }
+            ]
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "personName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "plannedStartAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "plannedEndAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/VisitState"
+          },
+          "arrivedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "closedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VisitClosing"
+              }
+            ]
+          },
+          "closeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "keptPositions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/VisitStep"
+            }
+          },
+          "isMine": {
+            "type": "boolean"
+          },
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bookingVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "VisitState": {
+        "enum": [
+          "Planned",
+          "Arrived",
+          "Finished",
+          "Cancelled",
+          "Closed"
+        ]
+      },
+      "VisitStep": {
+        "enum": [
+          "Arrive",
+          "Finish"
+        ]
+      },
+      "VisitView": {
+        "enum": [
+          "Open",
+          "Past"
+        ]
+      },
+      "VisitWork": {
+        "required": [
+          "work",
+          "placeNote",
+          "point"
+        ],
+        "type": "object",
+        "properties": {
+          "work": {
+            "$ref": "#/components/schemas/WorkOrderItem"
+          },
+          "placeNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "point": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MapPoint"
+              }
+            ]
+          }
+        }
+      },
+      "WorkforcePerson": {
+        "required": [
+          "id",
+          "name",
+          "skillIds",
+          "workTypeIds",
+          "absences",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "workTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "absences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbsenceItem"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "WorkforceProfileChange": {
+        "required": [
+          "version",
+          "skillIds",
+          "workTypeIds"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "workTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -40683,6 +45974,9 @@
       "name": "OrganizationEndpoints"
     },
     {
+      "name": "ReliabilityEndpoints"
+    },
+    {
       "name": "ApprovalEndpoints"
     },
     {
@@ -40690,6 +45984,9 @@
     },
     {
       "name": "FieldRuleEndpoints"
+    },
+    {
+      "name": "CleaningEndpoints"
     },
     {
       "name": "FindingEndpoints"
@@ -40705,6 +46002,12 @@
     },
     {
       "name": "MaintenanceEndpoints"
+    },
+    {
+      "name": "ScheduleEndpoints"
+    },
+    {
+      "name": "FieldServiceEndpoints"
     },
     {
       "name": "FileEndpoints"
@@ -40747,6 +46050,9 @@
     },
     {
       "name": "ClosureCodeEndpoints"
+    },
+    {
+      "name": "FailureModeEndpoints"
     },
     {
       "name": "CalendarEndpoints"
@@ -40797,7 +46103,7 @@
       "name": "MeterEndpoints"
     },
     {
-      "name": "MeasurementEndpoints"
+      "name": "WorkforceEndpoints"
     },
     {
       "name": "ImportEndpoints"

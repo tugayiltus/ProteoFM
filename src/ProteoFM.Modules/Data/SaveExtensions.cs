@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.Data;
 
@@ -25,6 +26,12 @@ internal static class SaveExtensions
             when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             throw new RejectedException(RejectionKind.Conflict, duplicateCode);
+        }
+        catch (DbUpdateException exception)
+            when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation })
+        {
+            // Only the bookings have such a rule: two of one person overlap.
+            throw new RejectedException(RejectionKind.Conflict, ScheduleRefusals.Overlap);
         }
     }
 

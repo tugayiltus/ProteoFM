@@ -92,3 +92,12 @@ handled already may be handled again.
 - An alarm of a measurement that is taken out of use stays open until it is in use again and read.
 - The category of the work is the one of the reading task at that time. When it becomes sensitive later, the work follows only when
   somebody changes it.
+
+## Amendment 2026-12-27
+
+The controls (ADR-0055) are there, so `CalibrationCheck` is the second `IDeviceCheck`. A calibration ends with the due day of a
+control of the type `Calibration` of the device, as a day at the site of the device. A reading of a later day waits with the reason
+`CalibrationEnded`. A control that passed moves the due day, and a reading from the gap before that control still waits. A device
+without such a control in use has no calibration that ends, and a failed one alone does not end it before its due day. A certificate
+has no kind, so it says nothing here. The tests are `MeasurementReviewTests.AReadingAfterTheEndOfTheCalibrationWaits`,
+`TheCalibrationHoldsUntilTheEndOfItsLastDayAtTheSite` and `OnlyACalibrationThatPassedEndsTheWaitingAndNotForReadingsBeforeIt`.

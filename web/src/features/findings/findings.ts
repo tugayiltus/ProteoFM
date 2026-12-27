@@ -40,6 +40,7 @@ export const SEVERITY_COLORS = {
 const ACTIONS = {
   'finding.created': 'created', 'finding.assigned': 'assigned', 'finding.corrected': 'corrected', 'finding.order_created': 'orderCreated',
   'finding.verified': 'verified', 'finding.verification_failed': 'verificationFailed', 'finding.reopened': 'reopened',
+  'finding.measured_inside': 'measuredInside',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 /** The text of an action. One that this client does not know yet reads as a change. */
