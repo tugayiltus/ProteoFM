@@ -10,7 +10,7 @@ import { onParts } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { chooseAction, listOf, rowOf } from '../../../test/queries';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
-import { CERTIFICATE, INSURANCE, JOB_LINE, LEO, onVendors, OTHER_OFFER, PUMP_CARE, SUBMITTED, VENDORS, YEARLY } from '../../../test/vendors';
+import { CERTIFICATE, INSURANCE, JOB_LINE, LEO, onVendors, OTHER_OFFER, page, PUMP_CARE, SUBMITTED, VENDORS, YEARLY } from '../../../test/vendors';
 
 const ONE = `${VENDORS}/${PUMP_CARE.id}`;
 const CONTRACTS = `/vendors/${PUMP_CARE.id}?tab=contracts`;
@@ -69,7 +69,7 @@ test('a change of a contract keeps what was not touched and carries the version'
   const change = `PUT ${ONE}/contracts/${YEARLY.id}`;
   let contract = YEARLY;
   const server = vendors({
-    [`GET ${ONE}/contracts`]: () => [contract],
+    [`GET ${ONE}/contracts`]: () => page([contract]),
     [change]: () => {
       contract = { ...YEARLY, serviceMinutes: 2880, version: YEARLY.version + 1 };
       return undefined;
@@ -156,7 +156,7 @@ test('a renewed paper gets a new end and is no longer expired', async () => {
   const renew = `PUT ${ONE}/documents/${INSURANCE.id}`;
   let insurance = INSURANCE;
   const server = vendors({
-    [`GET ${ONE}/documents`]: () => [insurance],
+    [`GET ${ONE}/documents`]: () => page([insurance]),
     [renew]: () => {
       insurance = { ...INSURANCE, validUntil: '2099-01-31', isExpired: false, version: INSURANCE.version + 1 };
       return undefined;
@@ -178,7 +178,7 @@ test('a paper is withdrawn only after a question', async () => {
   const withdraw = `POST ${ONE}/documents/${INSURANCE.id}/withdraw`;
   let documents = [INSURANCE, CERTIFICATE];
   const server = vendors({
-    [`GET ${ONE}/documents`]: () => documents,
+    [`GET ${ONE}/documents`]: () => page(documents),
     [withdraw]: () => {
       documents = [CERTIFICATE];
       return undefined;
@@ -211,7 +211,7 @@ async function sendScan(server: FakeApi) {
 test('the file of a paper is sent and then stands in the list', async () => {
   let certificate = CERTIFICATE;
   const server = vendors({
-    [`GET ${ONE}/documents`]: () => [certificate],
+    [`GET ${ONE}/documents`]: () => page([certificate]),
     [UPLOAD]: () => {
       certificate = { ...CERTIFICATE, file: { ...MANUAL, name: 'welding.pdf' } };
       return undefined;
