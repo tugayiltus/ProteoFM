@@ -55,9 +55,10 @@ export default function NotificationsPage() {
               key: 'title', header: t('notifications.work'), width: proportional(2, { minWidth: TEXT_WIDTH }),
               renderCell: (item) => {
                 const address = notificationAddress(item);
+                // A notice about an incident names nothing of it, so its link says only what it is about.
                 return address ? (
                   <VStack gap={0}>
-                    <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{item.title}</Link>
+                    <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{item.title ?? t('incidents.one')}</Link>
                     <Text type="supporting" color="secondary">{item.number}</Text>
                   </VStack>
                 ) : <Text color={item.title ? 'primary' : 'secondary'}>{item.title ?? t('notifications.hidden')}</Text>;

@@ -4,7 +4,8 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
-  APPROVED, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, HIDDEN, LATE_CLEANING, LATE_CORRECTION, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
+  APPROVED, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, HIDDEN, LATE_CLEANING, LATE_CORRECTION, MISSED_POINT, NEW_INCIDENT, NOTIFICATIONS,
+  PREFERENCES, REFUSED_FILE,
 } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
@@ -58,6 +59,23 @@ test('a late cleaning round leads to that round', async () => {
 
   const late = await row('A cleaning round is late');
   expect(late.getByRole('link', { name: 'Laboratory cleaning' })).toHaveAttribute('href', `/cleaning/rounds/${LATE_CLEANING.cleaningRoundId}`);
+});
+
+test('a patrol that missed a point leads to that patrol', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [MISSED_POINT], total: 1 } }));
+
+  const missed = await row('A patrol missed a point');
+  expect(missed.getByRole('link', { name: 'Night patrol' })).toHaveAttribute('href', `/security/patrols/${MISSED_POINT.patrolRoundId}`);
+});
+
+test('a notice about an incident leads there and names nothing of it', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [NEW_INCIDENT, { ...NEW_INCIDENT, id: HIDDEN.id, kind: 'IncidentUnanswered', incidentId: null }], total: 2 } }));
+
+  const told = await row('A security incident was recorded');
+  expect(told.getByRole('link', { name: 'Security incident' })).toHaveAttribute('href', `/security/incidents/${NEW_INCIDENT.incidentId}`);
+  // Without the right the server sends no id, and there is nowhere to go.
+  const closed = await row('A security incident still waits for an answer');
+  expect(closed.queryByRole('link')).not.toBeInTheDocument();
 });
 
 test('work that the person may not see any more has no link', async () => {

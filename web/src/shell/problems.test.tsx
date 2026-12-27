@@ -13,6 +13,7 @@ import { openApp } from '../../test/openApp';
 import { administrator, WHOLE_ORGANIZATION } from '../../test/people';
 import { LEAK } from '../../test/requests';
 import { MORNING, WAITING_ROUND } from '../../test/rounds';
+import { NIGHT_ROUTE, OPEN_INCIDENT, WAITING_HANDOVER, WAITING_PATROL } from '../../test/security';
 import { INSPECTION } from '../../test/workCatalog';
 
 /** Every page of the organization that reads something when it opens. */
@@ -30,12 +31,17 @@ const PAGES = [
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/2027-01-18`, '/maintenance/calendar', '/maintenance/calendar?view=list',
   '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
+  '/security/patrols', `/security/patrols/${WAITING_PATROL.id}`, '/security/routes', '/security/routes/new', `/security/routes/${NIGHT_ROUTE.id}`,
+  `/security/routes/${NIGHT_ROUTE.id}/edit`, '/security/incidents', `/security/incidents/${OPEN_INCIDENT.id}`, '/security/handovers',
+  `/security/handovers/${WAITING_HANDOVER.id}`, '/security/visitors', '/reports/patrols', '/reports/incidents',
 ];
 
 /** The person is signed in, and every other question gets the same answer. */
 function refusing(refuse: () => Response): FakeApi {
   const api = new FakeApi({ 'GET /me': administrator({
-    permissions: [...WHOLE_ORGANIZATION, { permission: 'ViewReports', facilityIds: null }],
+    permissions: [
+      ...WHOLE_ORGANIZATION, ...(['ViewReports', 'HandleIncidents', 'ManageVisitors'] as const).map((permission) => ({ permission, facilityIds: null })),
+    ],
   }) });
   const answer = api.handle;
   api.handle = async (input, init) =>

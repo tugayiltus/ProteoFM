@@ -22,6 +22,9 @@ import { PUMP_ROUND } from '../test/procedures';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
+import {
+  ACCEPTED_HANDOVER, MISSED_PATROL, NIGHT_ROUTE, OPEN_INCIDENT, RESOLVED_INCIDENT, WAITING_HANDOVER, WAITING_PATROL,
+} from '../test/security';
 import { FILTER_CHANGE } from '../test/templates';
 import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
 import { CLEANING, INSPECTION } from '../test/workCatalog';
@@ -97,6 +100,14 @@ const PRIVATE = [
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/cleaning', `/reports/cleaning?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/cleaning?from=2027-01-17&to=2027-01-04',
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
+  '/security/patrols', `/security/patrols?show=mine&status=Late&site=${SITE.id}&route=${NIGHT_ROUTE.id}&page=2`,
+  ...[WAITING_PATROL, MISSED_PATROL].map(({ id }) => `/security/patrols/${id}`),
+  '/security/routes', '/security/routes/new', `/security/routes/new?site=${SITE.id}`, `/security/routes/${NIGHT_ROUTE.id}`,
+  `/security/routes/${NIGHT_ROUTE.id}/edit`, '/security/incidents', `/security/incidents?status=Open&severity=High&site=${SITE.id}&page=2`,
+  ...[OPEN_INCIDENT, RESOLVED_INCIDENT].map(({ id }) => `/security/incidents/${id}`),
+  '/security/handovers', ...[WAITING_HANDOVER, ACCEPTED_HANDOVER].map(({ id }) => `/security/handovers/${id}`),
+  '/security/visitors', `/security/visitors?presence=present&site=${SITE.id}`,
+  '/reports/patrols', `/reports/patrols?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/incidents', '/reports/incidents?from=2027-01-17&to=2027-01-04',
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
   '/admin/organization', '/admin/imports',

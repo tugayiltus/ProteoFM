@@ -35,6 +35,7 @@ import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { inspectionRounds } from '../test/rounds';
+import { onSecurity } from '../test/security';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
 import { BUSY_DAY, DISTRIBUTION, HANDOVER_REQUEST, REFUSED_SUPPORT, WAITING_SUPPORT } from '../test/workBoard';
@@ -66,7 +67,9 @@ export const picture = () => new Response(
 
 /** An organization with data on every page. */
 export function server(locale = 'en') {
-  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [...WHOLE_ORGANIZATION, { permission: 'ViewReports', facilityIds: null }] });
+  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [
+    ...WHOLE_ORGANIZATION, ...(['ViewReports', 'HandleIncidents', 'ManageVisitors'] as const).map((permission) => ({ permission, facilityIds: null })),
+  ] });
   const api = new FakeApi({
     'GET /me': { ...person, user: { ...person.user, locale } },
     'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
@@ -218,7 +221,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onControls(onFieldService(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))))))));
+  return onControls(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
