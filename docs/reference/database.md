@@ -298,6 +298,8 @@ erDiagram
   org_conversations ||--o{ org_notifications : ""
   org_findings ||--o{ org_notifications : ""
   org_leave_requests ||--o{ org_notifications : ""
+  org_patrol_rounds ||--o{ org_notifications : ""
+  org_security_incidents ||--o{ org_notifications : ""
   org_stock_proposals ||--o{ org_notifications : ""
   platform_tenants ||--o{ org_notifications : ""
   org_vendors ||--o{ org_notifications : ""
@@ -311,6 +313,14 @@ erDiagram
   platform_tenants ||--o{ org_part_needs : ""
   org_work_orders ||--o{ org_part_needs : ""
   platform_tenants ||--o{ org_parts : ""
+  org_inspection_round_checkpoints ||--o{ org_patrol_misses : ""
+  platform_tenants ||--o{ org_patrol_misses : ""
+  org_inspection_programs ||--o{ org_patrol_programs : ""
+  platform_tenants ||--o{ org_patrol_programs : ""
+  org_inspection_rounds ||--o{ org_patrol_rounds : ""
+  platform_tenants ||--o{ org_patrol_rounds : ""
+  org_inspection_round_checkpoints ||--o{ org_patrol_visits : ""
+  platform_tenants ||--o{ org_patrol_visits : ""
   org_assets ||--o{ org_place_centers : ""
   org_facilities ||--o{ org_place_centers : ""
   platform_tenants ||--o{ org_place_centers : ""
@@ -407,6 +417,23 @@ erDiagram
   org_automation_versions ||--o{ org_rule_runs : ""
   org_work_orders ||--o{ org_rule_runs : ""
   platform_tenants ||--o{ org_saved_filters : ""
+  org_security_handovers ||--o{ org_security_handover_incidents : ""
+  org_security_incidents ||--o{ org_security_handover_incidents : ""
+  platform_tenants ||--o{ org_security_handover_incidents : ""
+  org_facilities ||--o{ org_security_handovers : ""
+  platform_tenants ||--o{ org_security_handovers : ""
+  org_security_incidents ||--o{ org_security_incident_entries : ""
+  platform_tenants ||--o{ org_security_incident_entries : ""
+  org_files ||--o{ org_security_incident_files : ""
+  org_security_incidents ||--o{ org_security_incident_files : ""
+  platform_tenants ||--o{ org_security_incident_files : ""
+  org_security_incidents ||--o{ org_security_incident_notices : ""
+  platform_tenants ||--o{ org_security_incident_notices : ""
+  org_facilities ||--o{ org_security_incidents : ""
+  org_locations ||--o{ org_security_incidents : ""
+  platform_tenants ||--o{ org_security_incidents : ""
+  org_facilities ||--o{ org_security_visitors : ""
+  platform_tenants ||--o{ org_security_visitors : ""
   org_departments ||--o{ org_service_calls : ""
   org_work_orders ||--o{ org_service_calls : ""
   identity_memberships ||--o{ org_service_zone_members : ""
@@ -2164,7 +2191,7 @@ API: read, add, change, delete. Worker: read, change, delete.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure`, `Inspection`, `Certificate`, `Logo`, `Qualification`, `Answer`, `MessageDraft` or `Message`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. An answer waits for its request, and becomes a file of it. A draft waits for its message in the same way. |
+| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure`, `Inspection`, `Certificate`, `Logo`, `Qualification`, `Answer`, `MessageDraft`, `Message` or `Incident`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. An answer waits for its request, and becomes a file of it. A draft waits for its message in the same way. |
 | `asset_id` | uuid | yes | Set exactly when the purpose is `Asset`. |
 | `name` | character varying(205) | no |  |
 | `content_type` | character varying(50) | no |  |
@@ -3184,7 +3211,7 @@ API: read, change. Worker: read, add.
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
 | `user_id` | uuid | no |  |
-| `work_order_id` | uuid | yes | Empty exactly when the event is about a file, a finding, a leave, a control, a certificate, a round of cleaning, low stock or a conversation. |
+| `work_order_id` | uuid | yes | Empty exactly when the event is about a file, a finding, a leave, a control, a certificate, a round of cleaning, low stock, a vendor, a conversation, a patrol or a security incident. |
 | `kind` | character varying(50) | no | Why the person is told. It decides about the text, the preference and the link. |
 | `event_key` | character varying(200) | no | Names the event. Unique for each person, so a second delivery adds nothing. |
 | `actor_id` | uuid | yes | The user who caused the event. Empty for the system. |
@@ -3199,6 +3226,8 @@ API: read, change. Worker: read, add.
 | `leave_request_id` | uuid | yes | Set exactly when the event is about a leave. The notification goes with the leave. |
 | `conversation_id` | uuid | yes | The conversation of a message. Neither the message nor its text is named. |
 | `vendor_id` | uuid | yes | The vendor. Set exactly when the notification is about the end of a document or a contract. |
+| `incident_id` | uuid | yes | Set exactly when the event is about a security incident. The row never has its words. |
+| `patrol_round_id` | uuid | yes | Set exactly when the event is about a patrol. |
 
 `tenant_id, certificate_id` refers to `org.certificates`.
 
@@ -3211,6 +3240,10 @@ API: read, change. Worker: read, add.
 `tenant_id, finding_id` refers to `org.findings`.
 
 `tenant_id, leave_request_id` refers to `org.leave_requests`.
+
+`tenant_id, patrol_round_id` refers to `org.patrol_rounds`.
+
+`tenant_id, incident_id` refers to `org.security_incidents`.
 
 `tenant_id, proposal_id` refers to `org.stock_proposals`.
 
@@ -3310,6 +3343,77 @@ API: read, add, change. Worker: read, change.
 | `is_active` | boolean | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.patrol_misses
+
+The points that were not visited in time. The key lets each point be raised once.
+
+API: read, add. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `checkpoint_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `reason` | character varying(50) | no | `NotVisited`, or `LeftOut` when somebody gave a reason. |
+| `raised_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, checkpoint_id` refers to `org.inspection_round_checkpoints`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.patrol_programs
+
+What a patrol route says besides its rounds. A program of inspections with a row here is a patrol route.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `program_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `shift` | character varying(200) | no | The name of the shift that walks the route. It does not point to a shift of persons. |
+
+`tenant_id, facility_id, program_id` refers to `org.inspection_programs`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.patrol_rounds
+
+What stands beside a patrol, as it was when the patrol was made.
+
+API: read, add, change. Worker: read, add, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `round_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `shift` | character varying(200) | no |  |
+| `notice_at` | timestamp with time zone | yes | When the worker looks for points that nobody visited. Empty after that. |
+
+`tenant_id, facility_id, round_id` refers to `org.inspection_rounds`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.patrol_visits
+
+Who read the label of a point, and when. The first one stays. No position is stored.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `checkpoint_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `visited_by` | uuid | no |  |
+| `visited_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, checkpoint_id` refers to `org.inspection_round_checkpoints`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -4156,6 +4260,161 @@ API: read, add, change, delete. Worker: nothing.
 | `filter` | jsonb | no | The choice, never a result. The rights are read again each time it is used. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.security_handover_incidents
+
+The open incidents that went over. The receiver named each of them.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `handover_id` (key) | uuid | no |  |
+| `incident_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+
+`tenant_id, facility_id, handover_id` refers to `org.security_handovers`.
+
+`tenant_id, facility_id, incident_id` refers to `org.security_incidents`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.security_handovers
+
+A shift that is given to the next person. One row of each site waits at a time.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `shift` | character varying(200) | no |  |
+| `from_user_id` | uuid | no |  |
+| `to_user_id` | uuid | no |  |
+| `note` | character varying(2000) | yes | Cleared together with the personal data of one of the two people. |
+| `created_at` | timestamp with time zone | no |  |
+| `accepted_at` | timestamp with time zone | yes |  |
+| `withdrawn_at` | timestamp with time zone | yes |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.security_incident_entries
+
+What was done about an incident. Rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `incident_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `text` | character varying(2000) | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, incident_id` refers to `org.security_incidents`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.security_incident_files
+
+The evidence of an incident. The file needs the same right as the incident.
+
+API: read, add. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `incident_id` | uuid | no |  |
+| `file_id` | uuid | yes | Empty after the file was deleted. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id, incident_id` refers to `org.security_incidents`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.security_incident_notices
+
+Which level was told, and how many people it had. The key lets each level be told once.
+
+API: read, add. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `incident_id` (key) | uuid | no |  |
+| `level` (key) | integer | no | 1 guards, 2 supervisors, 3 administrators. |
+| `recipients` | integer | no |  |
+| `sent_at` | timestamp with time zone | no |  |
+
+`tenant_id, incident_id` refers to `org.security_incidents`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.security_incidents
+
+What happened at a site. Only people with the right to handle incidents read it. No other table repeats its words.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `location_id` | uuid | yes |  |
+| `severity` | character varying(50) | no |  |
+| `state` | character varying(50) | no |  |
+| `title` | character varying(200) | no |  |
+| `description` | character varying(4000) | no |  |
+| `occurred_at` | timestamp with time zone | no |  |
+| `reported_by` | uuid | no |  |
+| `reported_at` | timestamp with time zone | no |  |
+| `holder_id` | uuid | no | Who has the incident on this shift. It changes when a handover is accepted. |
+| `first_response_at` | timestamp with time zone | yes | The first answer. It ends the chain of notices. |
+| `resolved_at` | timestamp with time zone | yes |  |
+| `closed_at` | timestamp with time zone | yes |  |
+| `next_notice_at` | timestamp with time zone | yes | When the worker tells the next level that nobody answered. Empty after an answer. |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.security_visitors
+
+Who came and left. The worker deletes the row after its time.
+
+API: read, add, change, delete. Worker: read, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `host_user_id` | uuid | yes | Who is visited. Empty after the personal data of that person was cleared. |
+| `arrived_at` | timestamp with time zone | no |  |
+| `left_at` | timestamp with time zone | yes |  |
+| `recorded_by` | uuid | no |  |
+| `clear_at` | timestamp with time zone | no | When the worker deletes the row. |
+
+`tenant_id, facility_id` refers to `org.facilities`.
 
 `tenant_id` refers to `platform.tenants`.
 

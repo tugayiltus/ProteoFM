@@ -51700,6 +51700,18 @@
           }
         }
       },
+      "NewPartAsset": {
+        "required": [
+          "assetId"
+        ],
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "NewPatrolProgram": {
         "required": [
           "facilityId",
@@ -51717,18 +51729,6 @@
           },
           "patrol": {
             "$ref": "#/components/schemas/PatrolTerms"
-          }
-        }
-      },
-      "NewPartAsset": {
-        "required": [
-          "assetId"
-        ],
-        "type": "object",
-        "properties": {
-          "assetId": {
-            "type": "string",
-            "format": "uuid"
           }
         }
       },
@@ -52690,30 +52690,6 @@
           }
         }
       },
-      "NewVisitor": {
-        "required": [
-          "facilityId",
-          "name",
-          "hostUserId"
-        ],
-        "type": "object",
-        "properties": {
-          "facilityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "hostUserId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          }
-        }
-      },
       "NewVendorAccess": {
         "required": [
           "email",
@@ -52902,6 +52878,30 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "NewVisitor": {
+        "required": [
+          "facilityId",
+          "name",
+          "hostUserId"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "hostUserId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -53221,20 +53221,6 @@
             ],
             "format": "uuid"
           },
-          "patrolRoundId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "incidentId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
           "proposalId": {
             "type": [
               "null",
@@ -53260,6 +53246,20 @@
             "format": "uuid"
           },
           "conversationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "patrolRoundId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "incidentId": {
             "type": [
               "null",
               "string"
@@ -53303,14 +53303,14 @@
           "MessageMentioned",
           "SupportRequested",
           "SupportDecided",
-          "PatrolPointMissed",
-          "IncidentReported",
-          "IncidentUnanswered",
-          "IncidentReturned",
           "VendorDocumentEnding",
           "VendorContractEnding",
           "VendorReplied",
-          "RuleNotice"
+          "RuleNotice",
+          "PatrolPointMissed",
+          "IncidentReported",
+          "IncidentUnanswered",
+          "IncidentReturned"
         ]
       },
       "NotificationPreferences": {
@@ -54890,44 +54890,6 @@
           }
         }
       },
-      "PageOfPatrolItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PatrolItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfPatrolProgramItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PatrolProgramItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "PageOfPartGroup": {
         "required": [
           "items",
@@ -54958,6 +54920,44 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PartItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfPatrolItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatrolItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfPatrolProgramItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatrolProgramItem"
             }
           },
           "total": {
@@ -55916,274 +55916,6 @@
           }
         }
       },
-      "PatrolArrival": {
-        "required": [
-          "code"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          }
-        }
-      },
-      "PatrolDetails": {
-        "required": [
-          "id",
-          "item",
-          "nextCheckpointId",
-          "points",
-          "createdByName",
-          "createdAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "item": {
-            "$ref": "#/components/schemas/PatrolItem"
-          },
-          "nextCheckpointId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "points": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PatrolPointItem"
-            }
-          },
-          "createdByName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "PatrolItem": {
-        "required": [
-          "id",
-          "round",
-          "shift",
-          "visited",
-          "missed"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "round": {
-            "$ref": "#/components/schemas/InspectionRoundItem"
-          },
-          "shift": {
-            "type": "string"
-          },
-          "visited": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "missed": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PatrolMissReason": {
-        "enum": [
-          "NotVisited",
-          "LeftOut",
-          null
-        ]
-      },
-      "PatrolOmission": {
-        "required": [
-          "reason"
-        ],
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string"
-          }
-        }
-      },
-      "PatrolPointItem": {
-        "required": [
-          "stop",
-          "visitedAt",
-          "visitedByName",
-          "missedReason",
-          "raisedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "stop": {
-            "$ref": "#/components/schemas/RoundCheckpointItem"
-          },
-          "visitedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "visitedByName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "missedReason": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/PatrolMissReason"
-              }
-            ]
-          },
-          "raisedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          }
-        }
-      },
-      "PatrolProgramChange": {
-        "required": [
-          "version",
-          "terms",
-          "patrol"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "terms": {
-            "$ref": "#/components/schemas/InspectionProgramTerms"
-          },
-          "patrol": {
-            "$ref": "#/components/schemas/PatrolTerms"
-          }
-        }
-      },
-      "PatrolProgramDetails": {
-        "required": [
-          "id",
-          "program",
-          "patrol"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "program": {
-            "$ref": "#/components/schemas/InspectionProgramDetails"
-          },
-          "patrol": {
-            "$ref": "#/components/schemas/PatrolTerms"
-          }
-        }
-      },
-      "PatrolProgramItem": {
-        "required": [
-          "id",
-          "program",
-          "shift"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "program": {
-            "$ref": "#/components/schemas/InspectionProgramItem"
-          },
-          "shift": {
-            "type": "string"
-          }
-        }
-      },
-      "PatrolReportRow": {
-        "required": [
-          "facilityId",
-          "facilityName",
-          "programId",
-          "routeName",
-          "patrols",
-          "points",
-          "inTime",
-          "late",
-          "missed"
-        ],
-        "type": "object",
-        "properties": {
-          "facilityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "facilityName": {
-            "type": "string"
-          },
-          "programId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "routeName": {
-            "type": "string"
-          },
-          "patrols": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "points": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "inTime": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "late": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "missed": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PatrolTerms": {
-        "required": [
-          "shift"
-        ],
-        "type": "object",
-        "properties": {
-          "shift": {
-            "type": "string"
-          }
-        }
-      },
       "PartAssetItem": {
         "required": [
           "id",
@@ -56635,6 +56367,274 @@
           "Kilogram"
         ]
       },
+      "PatrolArrival": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "PatrolDetails": {
+        "required": [
+          "id",
+          "item",
+          "nextCheckpointId",
+          "points",
+          "createdByName",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/PatrolItem"
+          },
+          "nextCheckpointId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatrolPointItem"
+            }
+          },
+          "createdByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PatrolItem": {
+        "required": [
+          "id",
+          "round",
+          "shift",
+          "visited",
+          "missed"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "round": {
+            "$ref": "#/components/schemas/InspectionRoundItem"
+          },
+          "shift": {
+            "type": "string"
+          },
+          "visited": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "missed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PatrolMissReason": {
+        "enum": [
+          "NotVisited",
+          "LeftOut",
+          null
+        ]
+      },
+      "PatrolOmission": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "PatrolPointItem": {
+        "required": [
+          "stop",
+          "visitedAt",
+          "visitedByName",
+          "missedReason",
+          "raisedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "stop": {
+            "$ref": "#/components/schemas/RoundCheckpointItem"
+          },
+          "visitedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "visitedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "missedReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PatrolMissReason"
+              }
+            ]
+          },
+          "raisedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "PatrolProgramChange": {
+        "required": [
+          "version",
+          "terms",
+          "patrol"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/InspectionProgramTerms"
+          },
+          "patrol": {
+            "$ref": "#/components/schemas/PatrolTerms"
+          }
+        }
+      },
+      "PatrolProgramDetails": {
+        "required": [
+          "id",
+          "program",
+          "patrol"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "program": {
+            "$ref": "#/components/schemas/InspectionProgramDetails"
+          },
+          "patrol": {
+            "$ref": "#/components/schemas/PatrolTerms"
+          }
+        }
+      },
+      "PatrolProgramItem": {
+        "required": [
+          "id",
+          "program",
+          "shift"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "program": {
+            "$ref": "#/components/schemas/InspectionProgramItem"
+          },
+          "shift": {
+            "type": "string"
+          }
+        }
+      },
+      "PatrolReportRow": {
+        "required": [
+          "facilityId",
+          "facilityName",
+          "programId",
+          "routeName",
+          "patrols",
+          "points",
+          "inTime",
+          "late",
+          "missed"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "programId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "routeName": {
+            "type": "string"
+          },
+          "patrols": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "points": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "inTime": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "late": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "missed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PatrolTerms": {
+        "required": [
+          "shift"
+        ],
+        "type": "object",
+        "properties": {
+          "shift": {
+            "type": "string"
+          }
+        }
+      },
       "PdfRecipients": {
         "required": [
           "recipientIds"
@@ -56672,8 +56672,6 @@
           "ManageSla",
           "ViewReports",
           "ManagePersonalData",
-          "HandleIncidents",
-          "ManageVisitors",
           "DecideQualityHolds",
           "ViewStock",
           "ViewStockCosts",
@@ -56687,7 +56685,9 @@
           "RequestPurchases",
           "ManagePurchases",
           "ApprovePurchases",
-          "ManageCosts"
+          "ManageCosts",
+          "HandleIncidents",
+          "ManageVisitors"
         ]
       },
       "PermissionScope": {
@@ -64198,9 +64198,9 @@
           "Planner",
           "Technician",
           "Requester",
-          "SecurityGuard",
           "StoreKeeper",
-          "Purchaser"
+          "Purchaser",
+          "SecurityGuard"
         ]
       },
       "RoleChange": {
