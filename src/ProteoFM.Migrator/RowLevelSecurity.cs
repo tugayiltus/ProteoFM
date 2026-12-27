@@ -3126,7 +3126,7 @@ internal static class RowLevelSecurity
     /// <summary>
     /// The worker reads the texts that it sends to a translation server, and writes only the outcome. The columns that say
     /// which text a translation belongs to never change. It reads the uses of a procedure, because one sensitive use keeps its
-    /// text inside.
+    /// text inside. A person of a vendor has no translation at all, because the portal shows the original.
     /// </summary>
     public const string Translations =
         """
@@ -3134,6 +3134,8 @@ internal static class RowLevelSecurity
         ALTER TABLE org.translation_settings FORCE ROW LEVEL SECURITY;
         CREATE POLICY tenant_rows ON org.translation_settings USING (tenant_id = platform.current_tenant_id())
             WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.translation_settings AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         GRANT SELECT, INSERT ON org.translation_settings TO proteofm_api;
         GRANT UPDATE (is_on, source_language, target_languages, provider, address, protected_key, needs_review,
             sends_sensitive, version) ON org.translation_settings TO proteofm_api;
@@ -3143,6 +3145,8 @@ internal static class RowLevelSecurity
         ALTER TABLE org.translation_glossaries FORCE ROW LEVEL SECURITY;
         CREATE POLICY tenant_rows ON org.translation_glossaries USING (tenant_id = platform.current_tenant_id())
             WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.translation_glossaries AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         GRANT SELECT, INSERT ON org.translation_glossaries TO proteofm_api;
         GRANT SELECT ON org.translation_glossaries TO proteofm_worker;
 
@@ -3150,6 +3154,8 @@ internal static class RowLevelSecurity
         ALTER TABLE org.translations FORCE ROW LEVEL SECURITY;
         CREATE POLICY tenant_rows ON org.translations USING (tenant_id = platform.current_tenant_id())
             WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.translations AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         GRANT SELECT, INSERT, DELETE ON org.translations TO proteofm_api;
         GRANT UPDATE (state, texts, code, reviewed_by, reviewed_at, version) ON org.translations TO proteofm_api;
         GRANT SELECT, DELETE ON org.translations TO proteofm_worker;

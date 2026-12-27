@@ -71,6 +71,56 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
         Assert.Equal(0, await write.ExecuteNonQueryAsync(Token));
     }
 
+    [Fact]
+    public async Task TheDatabaseKeepsTranslationsFromEveryVendor()
+    {
+        var own = await HireAsync("Alpha");
+        await Organization.ExecuteAsync(
+            """
+            WITH settings AS (
+                INSERT INTO org.translation_settings (tenant_id, is_on, source_language, target_languages, provider, address,
+                    protected_key, needs_review, sends_sensitive, version)
+                VALUES ($1, false, 'tr', '{en}', 'LibreTranslate', 'https://translate.example.test', '\x00', false, false, 1)),
+            glossary AS (
+                INSERT INTO org.translation_glossaries (tenant_id, number, terms, published_by, published_at)
+                VALUES ($1, 1, '[]', gen_random_uuid(), now()))
+            INSERT INTO org.translations (tenant_id, id, kind, source_id, part_id, source_hash, language, glossary_number, state,
+                texts, reviewed_by, reviewed_at, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'Work', $2, $2, sha256('text'), 'en', 1, 'Reviewed', '{}', gen_random_uuid(), now(), now(), 1)
+            """,
+            Organization.Id, own.Work);
+        await using var connection = await DatabaseFixture.OpenAsync(Database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        string[] tables = ["org.translation_settings", "org.translation_glossaries", "org.translations"];
+
+        // Nobody of a vendor: the rows are there, so that the empty answers below come from the policy.
+        await EnterAsync(connection, null);
+        foreach (var table in tables)
+        {
+            Assert.Equal([Organization.Id], await IdsAsync(connection, $"SELECT tenant_id FROM {table}"));
+        }
+
+        // Also the translation of the work that the vendor does: the portal shows the original.
+        await EnterAsync(connection, own.Vendor);
+        Assert.Equal([own.Work], await IdsAsync(connection, "SELECT id FROM org.work_orders"));
+        foreach (var table in tables)
+        {
+            Assert.Empty(await IdsAsync(connection, $"SELECT tenant_id FROM {table}"));
+        }
+
+        await using var write = new NpgsqlCommand(
+            """
+            INSERT INTO org.translation_glossaries (tenant_id, number, terms, published_by, published_at)
+            VALUES ($1, 2, '[]', gen_random_uuid(), now())
+            """, connection)
+        {
+            Parameters = { new() { Value = Organization.Id } },
+        };
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => write.ExecuteNonQueryAsync(Token));
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+        Assert.Contains("row-level security", refused.MessageText, StringComparison.Ordinal);
+    }
+
     /// <summary>A person of a vendor never gets a role, a team or a department, whoever writes it.</summary>
     [Fact]
     public async Task APersonOfAVendorNeverGetsARole()
@@ -237,7 +287,7 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
         Admin.PostAsync($"vendors/{vendor}/documents", new { kind = "Insurance", name = "Liability", noticeDays = 30 }),
         HttpStatusCode.Created);
 
-    private async Task EnterAsync(NpgsqlConnection connection, Guid vendor)
+    private async Task EnterAsync(NpgsqlConnection connection, Guid? vendor)
     {
         await using var command = new NpgsqlCommand(
             "SELECT set_config('app.tenant_id', $1, true), set_config('app.vendor_id', $2, true)", connection)

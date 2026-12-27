@@ -91,3 +91,8 @@ These readings of the requirement are part of the decision:
 - A template can change in the moment in which its answer is stored. The answer then belongs to the old text, and nobody reads it.
 - No step calls the approval check yet. Work permits have to call it when they come, and permit texts and messages have to
   join the list of kinds.
+
+## Amendment 2026-12-27: vendors
+
+A person of a vendor (ADR-0063) reads, asks for, retries and reviews no translation. The portal shows the original. The API
+refuses these addresses, and the policy `not_for_vendors` on the three tables says the same without the API.
