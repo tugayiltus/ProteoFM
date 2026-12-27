@@ -43897,6 +43897,7 @@
       },
       "PublishedProcedureDetail": {
         "required": [
+          "versionId",
           "number",
           "title",
           "description",
@@ -43906,6 +43907,10 @@
         ],
         "type": "object",
         "properties": {
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "number": {
             "type": "integer",
             "format": "int32"

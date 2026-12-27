@@ -11643,6 +11643,8 @@ export interface components {
             publishedAt: string;
         };
         PublishedProcedureDetail: {
+            /** Format: uuid */
+            versionId: string;
             /** Format: int32 */
             number: number;
             title: string;
