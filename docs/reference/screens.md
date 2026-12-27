@@ -273,7 +273,9 @@ connection shows.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
   an asset out of use cannot change.
 - **Center:** with `ManageAssets` an asset has a center for field rules, like a site.
-- **Tests:** `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+- **Compliance:** a tab with the controls, the certificates and the measurements of the asset. An asset that is out of use keeps
+  them and takes no new ones.
+- **Tests:** `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/locations/:id/label` Label of a location
@@ -517,6 +519,7 @@ connection shows.
 - **Use:** sections and fields of every kind, their instructions, conditions, limits, expected range and stage. A handle sorts
   sections, fields and options by dragging, and by keyboard: Space or Enter starts, the arrow keys move, Escape ends. A screen
   reader hears each step. A field gets into another section through its own form.
+- **Last control of the work:** another form that somebody else fills in when the work is finished. It can stay empty.
 - **Faults:** they come from the check of the server at the last save. They stand at their field and in a list that leads there.
 - **Conflict:** when somebody else has saved the draft, the page shows what is different. Nothing is overwritten before the
   person decides, and nothing typed is lost. A new title of the procedure alone is no conflict.
@@ -825,6 +828,32 @@ connection shows.
 - A round that exists keeps the checkpoints that it was made with.
 - **Tests:** `programs.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
 
+## `/checks` Checks
+
+- One list at a time: controls, certificates, measurements, and the last controls of finished work. The list, the site and the
+  filters stand in the address. Another list keeps only the site. Every list says that a record is no guarantee that a law or a
+  standard is met.
+- **Controls:** the kind, the asset, the state, the day and who inspects. "Only my controls" shows those of the reader.
+- **Certificates:** the end of the newest version. A filter shows those that end within 60 days or have ended.
+- **Measurements:** every digit of the value, what was expected and the word of the server. A value outside the tolerance leads
+  to its finding.
+- **Last controls:** only for people who plan work. They give one to somebody who had no part in the work.
+- **Who:** `ViewAssets` reads, `ManageAssets` adds a control or a certificate, `ViewWorkOrders` records a measurement.
+- **Tests:** `controls.test.tsx`, `controls.spec.ts`, `problems.test.tsx`, `screens.spec.ts`.
+
+## `/checks/controls/:id` One control
+
+- The interval, the next day, the inspector and every record, the newest first. A record cannot be changed. Only a control that
+  passed moves the day on. The inspector is one member or an outside body.
+- The inspector and people with `ManageAssets` record a control. Only the latter change it or take it out of use.
+- **Tests:** `controls.test.tsx`, `controls.spec.ts`, `problems.test.tsx`, `screens.spec.ts`.
+
+## `/checks/certificates/:id` One certificate
+
+- Every version with its number, issuer, days and document. A renewal adds a version, and the earlier ones stay. A version takes
+  one document, which cannot be replaced.
+- **Tests:** `controls.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
+
 ## `/reports/inspections` Weekly inspections
 
 - One line for each week and each site, team or program: planned, done, late, missed, with a failure, and the average score.
@@ -902,9 +931,11 @@ connection shows.
 - **Maintenance records:** one PDF for each approved closing of maintenance work, the newest first. Earlier ones stay. The
   page calls it an internal record. When a record holds forms or findings that the person may not see, the page gives this
   reason instead of the download. A planner asks again for a record that could not be made.
+- **Last control:** its state, the finding of a failed control, what was done, what prevents it, and the control after the
+  correction stand together. The result is only read here.
 - **Field rules:** the page shows what each stage still asks for and what was recorded. A planner who does not do the work can
   accept or refuse an uncertain place and release one condition, each with a reason. Nobody decides about work of their own.
-- **Tests:** `conditions.test.tsx`, `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+- **Tests:** `conditions.test.tsx`, `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 - Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { BOOSTER, SCRAPPED } from '../test/assets';
 import { LDAP, OIDC } from '../test/connections';
+import { OUTSIDE, RESTING, VESSEL, YEARLY } from '../test/controls';
 import { problem } from '../test/fakeApi';
 import { FINDING_LIST, PROGRAM } from '../test/findings';
 import { HEATING_PUMP } from '../test/gallery';
@@ -74,6 +75,9 @@ const PRIVATE = [
   ...[ACTIVE_PLAN, SUSPENDED_PLAN, DRAFT_PLAN].map(({ id }) => `/maintenance/plans/${id}`), `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/${MOVED_PERIOD.periodOn}`,
   ...['week', 'month', 'list'].map((view) => `/maintenance/calendar?view=${view}&day=2027-01-20`), `/assets/${BOOSTER.id}?tab=maintenance`,
+  '/checks', '/checks?type=SafetyTest&state=Overdue&mine=true&page=2', `/checks?view=certificates&site=${SITE.id}`, '/checks?view=certificates&ending=true',
+  '/checks?view=measurements&outside=true', '/checks?view=lastControls', ...[YEARLY, OUTSIDE, RESTING].map(({ id }) => `/checks/controls/${id}`),
+  `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,

@@ -4,6 +4,7 @@ import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR } from '../test/assets';
 import { CALENDARS } from '../test/calendars';
 import { CATEGORIES } from '../test/categories';
 import { LDAP, OIDC } from '../test/connections';
+import { onControls } from '../test/controls';
 import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { conflictOf, rulesAnswers } from '../test/fieldRules';
@@ -205,7 +206,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onFindings(onRouting(onMaintenance(onCatalogAdministration(api))));
+  return onControls(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
