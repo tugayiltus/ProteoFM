@@ -98,7 +98,8 @@
     "import_column_duplicate": "Une autre colonne correspond déjà à ce champ.",
     "import_column_unknown": "Cet en-tête n’est pas connu. Choisissez un champ ou laissez la colonne de côté.",
     "phone_number": "Commencez par le pays, par exemple +44 20 7946 0000.",
-    "work_order_template_circle": "Ce modèle ramènerait à celui que vous modifiez. Choisissez un autre modèle pour le suivi."
+    "work_order_template_circle": "Ce modèle ramènerait à celui que vous modifiez. Choisissez un autre modèle pour le suivi.",
+    "service_call_wrong_point": "Vérifiez les deux nombres."
   },
   "nav": {
     "main": "Navigation principale",
@@ -145,6 +146,7 @@
     "maintenanceCalendar": "Calendrier de maintenance",
     "workforce": "Personnel",
     "workSchedule": "Planning du travail",
+    "fieldService": "Service sur le terrain",
     "procedures": "Procédures",
     "forms": "Formulaires",
     "requestCatalog": "Catalogue de demandes",
@@ -3787,5 +3789,136 @@
     "diagnosisHelp": "Ce que vous avez trouvé, pour que l’autre équipe puisse commencer.",
     "reasonHelp": "Pourquoi ce travail ne peut pas continuer sans lui.",
     "mustBeDone": "Ce travail doit être terminé d’abord"
+  },
+  "fieldService": {
+    "title": "Service sur le terrain",
+    "takeCall": "Prendre un appel",
+    "back": "Retour au service sur le terrain",
+    "sections": "Parties du service sur le terrain",
+    "tab": {
+      "calls": "Appels",
+      "day": "Plan du jour",
+      "mine": "Mes visites"
+    },
+    "clearFilter": "Effacer le filtre",
+    "searchCalls": "Rechercher des appels",
+    "call": "Appel",
+    "source": "Origine",
+    "anySource": "Toutes les origines",
+    "sources": {
+      "Phone": "Téléphone",
+      "Email": "E-mail",
+      "InPerson": "En personne",
+      "Department": "Demande d’un service",
+      "Portal": "Demande sur le portail"
+    },
+    "channel": "Comment l’appel est arrivé",
+    "caller": "Appelant",
+    "callerHelp": "Écrivez le numéro de téléphone uniquement dans son champ. Les numéros dans l’objet ou la description ne sont pas protégés.",
+    "callerName": "Nom de l’appelant",
+    "callerDepartment": "Service de l’appelant",
+    "phone": "Numéro de téléphone de l’appelant",
+    "phoneHelp": "Seules les personnes qui planifient le travail du site le voient, et uniquement dans l’appel ouvert.",
+    "phoneHidden": "Il y a un numéro. Pour le voir, il faut le droit de planifier le travail.",
+    "documentNumber": "Numéro de document",
+    "wayThere": "Où aller",
+    "wayThereHelp": "Les deux parties sont facultatives. Le point est le lieu de la panne, pas celui d’une personne.",
+    "placeNote": "Comment trouver le lieu",
+    "faultPoint": "Point de la panne",
+    "faultAt": "Point de la panne : {{point}}",
+    "noCalls": "Aucun appel trouvé.",
+    "openedBy": "Ouvert par",
+    "openedAt": "Ouvert le",
+    "delay": "Retard",
+    "lateBy": "En retard de {{time}}",
+    "reassign": "Donner à quelqu’un d’autre",
+    "reassignHelp": "Le motif reste comme commentaire du travail.",
+    "holdHelp": "Le chronomètre du technicien s’arrête. « Continuer » ne le relance pas.",
+    "visits": "Visites",
+    "visitsHelp": "Une visite est un passage sur place à une heure donnée. Elle ne commence, n’interrompt et ne clôt pas le travail.",
+    "noVisits": "Aucune visite n’est encore prévue.",
+    "planVisit": "Planifier une visite",
+    "planVisitFor": "Planifier une visite : {{work}}",
+    "visitPlanned": "La visite pour « {{work}} » est planifiée.",
+    "candidates": "Qui peut y aller",
+    "noCandidates": "Personne n’a été trouvé. Vous pouvez quand même choisir une personne ci-dessous.",
+    "earliest": "Libre à partir de {{time}}",
+    "booked": "Réservé : {{time}}",
+    "distance": "À {{distance}} du dernier lieu indiqué, il y a {{age}}",
+    "noDistance": "Distance inconnue",
+    "choose": "Choisir {{name}}",
+    "visit": "Visite",
+    "visitHelp": "Le temps sur place indique combien de temps la personne y est restée. Ce n’est pas le temps de travail.",
+    "visitState": {
+      "Planned": "Prévue",
+      "Arrived": "Sur place",
+      "Finished": "Terminée",
+      "Cancelled": "Annulée",
+      "Closed": "Arrêtée sans fin déclarée"
+    },
+    "hiddenWork": "Travail que vous ne pouvez pas voir",
+    "hiddenWorkHelp": "Vous ne pouvez plus voir ce travail. La visite reste dans votre liste.",
+    "planned": "Horaire prévu",
+    "arrivedAt": "Arrivée",
+    "finishedAt": "Fin",
+    "onSite": "Temps sur place",
+    "visitNote": "Note sur la visite",
+    "closedAt": "Arrêtée le",
+    "closedBy": "Arrêtée par",
+    "accessLost": "La visite s’est arrêtée car la personne ne peut plus voir le travail.",
+    "closeVisit": "Arrêter la visite",
+    "closeVisitHelp": "Pour une visite que personne ne terminera. Aucune heure de fin ni durée n’est enregistrée. Le travail reste tel quel.",
+    "givePosition": "Envoyer ma position une fois avec cette étape",
+    "givePositionHelp": "Facultatif. Sans elle, et même si le navigateur refuse, l’étape est quand même enregistrée.",
+    "finishHelp": "Cela termine seulement la visite. Remettez le travail sur sa propre page.",
+    "step": {
+      "Arrive": "Je suis arrivé",
+      "Finish": "Terminer la visite"
+    },
+    "stepSaved": {
+      "Arrive": "Votre arrivée est enregistrée.",
+      "Finish": "La visite est terminée. Le travail reste ouvert jusqu’à sa remise et son contrôle."
+    },
+    "withoutPosition": {
+      "unsupported": "Enregistré sans votre position : cet appareil ne peut pas la mesurer.",
+      "denied": "Enregistré sans votre position : le navigateur n’a pas le droit de l’utiliser.",
+      "timeout": "Enregistré sans votre position : l’appareil a mis trop de temps à la trouver.",
+      "unavailable": "Enregistré sans votre position : l’appareil n’a pas pu la trouver."
+    },
+    "positionLeftOut": "Votre position n’a pas été conservée, car l’heure de la mesure ne peut pas être exacte.",
+    "ownPositions": "Vos positions",
+    "ownPositionsHelp": "Vous seul voyez ceci. Cela indique lesquelles de vos positions sont conservées.",
+    "noneKept": "Aucune n’est conservée.",
+    "keptAt": {
+      "Arrive": "Conservée à votre arrivée",
+      "Finish": "Conservée à la fin de la visite"
+    },
+    "view": "Quelles visites",
+    "views": {
+      "Open": "En cours",
+      "Past": "Passées"
+    },
+    "noneOf": {
+      "Open": "Vous n’avez aucune visite en cours.",
+      "Past": "Vous n’avez aucune visite passée."
+    },
+    "openWork": "Travail sans personne",
+    "noOpenWork": "Chaque travail a quelqu’un.",
+    "openWorkPages": "Pages du travail sans personne",
+    "people": "Personnes",
+    "peopleHelp": "Une position indique où quelqu’un était quand il l’a donnée. Personne n’est suivi.",
+    "notWorking": "Aucun chronomètre en marche",
+    "workingOn": "Travaille sur « {{work}} » depuis {{time}}",
+    "working": "Travaille sur quelque chose que vous ne pouvez pas voir",
+    "noPosition": "Aucune position donnée",
+    "lastPosition": {
+      "Arrive": "Dernière position donnée à l’arrivée, {{time}} (il y a {{age}})",
+      "Finish": "Dernière position donnée à la fin d’une visite, {{time}} (il y a {{age}})"
+    },
+    "accuracy": "{{point}}, précis à {{distance}} près",
+    "readAt": "État au {{time}}",
+    "readAgain": "Relire",
+    "visitsOn": "Visites du {{day}}",
+    "noVisitsOn": "Aucune visite ce jour-là."
   }
 }

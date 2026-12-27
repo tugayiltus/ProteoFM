@@ -98,7 +98,8 @@
     "import_column_duplicate": "Another column stands for this field already.",
     "import_column_unknown": "This header is not known. Choose a field or leave the column out.",
     "phone_number": "Start with the country, such as +44 20 7946 0000.",
-    "work_order_template_circle": "This template would lead back to the one that you edit. Choose another template for the follow-up."
+    "work_order_template_circle": "This template would lead back to the one that you edit. Choose another template for the follow-up.",
+    "service_call_wrong_point": "Check the two numbers."
   },
   "nav": {
     "main": "Main navigation",
@@ -145,6 +146,7 @@
     "maintenanceCalendar": "Maintenance calendar",
     "workforce": "Workforce",
     "workSchedule": "Work schedule",
+    "fieldService": "Field service",
     "procedures": "Procedures",
     "forms": "Forms",
     "requestCatalog": "Request catalog",
@@ -3731,5 +3733,136 @@
     "diagnosisHelp": "What you found, so that the other team can begin.",
     "reasonHelp": "Why this work cannot go on without it.",
     "mustBeDone": "This work has to be finished first"
+  },
+  "fieldService": {
+    "title": "Field service",
+    "takeCall": "Take a call",
+    "back": "Back to field service",
+    "sections": "Parts of field service",
+    "tab": {
+      "calls": "Calls",
+      "day": "Day plan",
+      "mine": "My visits"
+    },
+    "clearFilter": "Clear the filter",
+    "searchCalls": "Search calls",
+    "call": "Call",
+    "source": "Source",
+    "anySource": "Every source",
+    "sources": {
+      "Phone": "Telephone",
+      "Email": "Email",
+      "InPerson": "In person",
+      "Department": "Request of a department",
+      "Portal": "Request in the portal"
+    },
+    "channel": "How the call came in",
+    "caller": "Caller",
+    "callerHelp": "Write the telephone number only in its own field. Numbers in the subject or the description are not protected.",
+    "callerName": "Name of the caller",
+    "callerDepartment": "Department of the caller",
+    "phone": "Telephone number of the caller",
+    "phoneHelp": "Only people who plan the work of the site see it, and only in the opened call.",
+    "phoneHidden": "There is a number. You need the right to plan work to see it.",
+    "documentNumber": "Document number",
+    "wayThere": "Where to go",
+    "wayThereHelp": "Both parts are optional. The point is the place of the fault, not the place of a person.",
+    "placeNote": "How to find the place",
+    "faultPoint": "Point of the fault",
+    "faultAt": "Point of the fault: {{point}}",
+    "noCalls": "No calls were found.",
+    "openedBy": "Opened by",
+    "openedAt": "Opened at",
+    "delay": "Delay",
+    "lateBy": "Late by {{time}}",
+    "reassign": "Give to somebody else",
+    "reassignHelp": "The reason stays as a comment of the work.",
+    "holdHelp": "A running timer of the technician stops. \"Continue\" does not start it again.",
+    "visits": "Visits",
+    "visitsHelp": "A visit is a way to the place at a time. It does not start, pause or close the work.",
+    "noVisits": "No visit is planned yet.",
+    "planVisit": "Plan a visit",
+    "planVisitFor": "Plan a visit: {{work}}",
+    "visitPlanned": "The visit for \"{{work}}\" is planned.",
+    "candidates": "Who can go",
+    "noCandidates": "Nobody was found. You can still choose a person below.",
+    "earliest": "Free from {{time}}",
+    "booked": "Booked: {{time}}",
+    "distance": "{{distance}} from the last place given, {{age}} ago",
+    "noDistance": "Distance not known",
+    "choose": "Choose {{name}}",
+    "visit": "Visit",
+    "visitHelp": "The time on site says how long the person was there. It is not the working time.",
+    "visitState": {
+      "Planned": "Planned",
+      "Arrived": "On site",
+      "Finished": "Finished",
+      "Cancelled": "Cancelled",
+      "Closed": "Ended without a finish"
+    },
+    "hiddenWork": "Work that you cannot see",
+    "hiddenWorkHelp": "You cannot see this work any more. The visit stays in your list.",
+    "planned": "Planned time",
+    "arrivedAt": "Arrived at",
+    "finishedAt": "Finished at",
+    "onSite": "Time on site",
+    "visitNote": "Note on the visit",
+    "closedAt": "Ended at",
+    "closedBy": "Ended by",
+    "accessLost": "The visit ended because the person may not see the work any more.",
+    "closeVisit": "End the visit",
+    "closeVisitHelp": "For a visit that nobody will finish. No finish time and no length are recorded. The work stays as it is.",
+    "givePosition": "Send my place once with this step",
+    "givePositionHelp": "Not needed. Without it, and also when the browser refuses, the step is saved all the same.",
+    "finishHelp": "This ends the visit only. Submit the work on its own page.",
+    "step": {
+      "Arrive": "I have arrived",
+      "Finish": "Finish the visit"
+    },
+    "stepSaved": {
+      "Arrive": "Your arrival is saved.",
+      "Finish": "The visit is finished. The work stays open until it is submitted and reviewed."
+    },
+    "withoutPosition": {
+      "unsupported": "Saved without your place: this device cannot measure it.",
+      "denied": "Saved without your place: the browser may not use it.",
+      "timeout": "Saved without your place: the device took too long to find it.",
+      "unavailable": "Saved without your place: the device could not find it."
+    },
+    "positionLeftOut": "Your place was not kept, because the time of the measurement cannot be right.",
+    "ownPositions": "Your places",
+    "ownPositionsHelp": "Only you see this. It says which places you gave and are kept.",
+    "noneKept": "None is kept.",
+    "keptAt": {
+      "Arrive": "Kept from your arrival",
+      "Finish": "Kept from the end of the visit"
+    },
+    "view": "Which visits",
+    "views": {
+      "Open": "Open",
+      "Past": "Past"
+    },
+    "noneOf": {
+      "Open": "You have no open visits.",
+      "Past": "You have no past visits."
+    },
+    "openWork": "Work that nobody has",
+    "noOpenWork": "Every piece of work has somebody.",
+    "openWorkPages": "Pages of the work that nobody has",
+    "people": "People",
+    "peopleHelp": "A place is where somebody was when they gave it. Nobody is followed.",
+    "notWorking": "No timer is running",
+    "workingOn": "Working on \"{{work}}\" since {{time}}",
+    "working": "Working on work that you cannot see",
+    "noPosition": "No place was given",
+    "lastPosition": {
+      "Arrive": "Last place given on arrival, {{time}} ({{age}} ago)",
+      "Finish": "Last place given at the end of a visit, {{time}} ({{age}} ago)"
+    },
+    "accuracy": "{{point}}, accurate to {{distance}}",
+    "readAt": "As of {{time}}",
+    "readAgain": "Read again",
+    "visitsOn": "Visits on {{day}}",
+    "noVisitsOn": "No visits on this day."
   }
 }

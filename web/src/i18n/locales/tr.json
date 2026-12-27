@@ -98,7 +98,8 @@
     "import_column_duplicate": "Bu alan için zaten başka bir sütun var.",
     "import_column_unknown": "Bu başlık bilinmiyor. Bir alan seçin veya sütunu dışarıda bırakın.",
     "phone_number": "Ülke koduyla başlayın, örneğin +44 20 7946 0000.",
-    "work_order_template_circle": "Bu şablon, düzenlediğiniz şablona geri döner. Devam işi için başka bir şablon seçin."
+    "work_order_template_circle": "Bu şablon, düzenlediğiniz şablona geri döner. Devam işi için başka bir şablon seçin.",
+    "service_call_wrong_point": "İki sayıyı kontrol edin."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -145,6 +146,7 @@
     "maintenanceCalendar": "Bakım takvimi",
     "workforce": "İş gücü",
     "workSchedule": "İş planı",
+    "fieldService": "Saha servisi",
     "procedures": "Prosedürler",
     "forms": "Formlar",
     "requestCatalog": "Talep kataloğu",
@@ -3731,5 +3733,136 @@
     "diagnosisHelp": "Diğer ekibin başlayabilmesi için ne bulduğunuzu yazın.",
     "reasonHelp": "Bu iş onsuz neden ilerleyemiyor?",
     "mustBeDone": "Önce bu işin bitmesi gerekir"
+  },
+  "fieldService": {
+    "title": "Saha servisi",
+    "takeCall": "Çağrı al",
+    "back": "Saha servisine dön",
+    "sections": "Saha servisinin bölümleri",
+    "tab": {
+      "calls": "Çağrılar",
+      "day": "Günün planı",
+      "mine": "Ziyaretlerim"
+    },
+    "clearFilter": "Filtreyi temizle",
+    "searchCalls": "Çağrılarda ara",
+    "call": "Çağrı",
+    "source": "Kaynak",
+    "anySource": "Tüm kaynaklar",
+    "sources": {
+      "Phone": "Telefon",
+      "Email": "E-posta",
+      "InPerson": "Yüz yüze",
+      "Department": "Bir departmanın talebi",
+      "Portal": "Portaldan talep"
+    },
+    "channel": "Çağrının geliş yolu",
+    "caller": "Arayan",
+    "callerHelp": "Telefon numarasını yalnızca kendi alanına yazın. Konuya veya açıklamaya yazılan numaralar korunmaz.",
+    "callerName": "Arayanın adı",
+    "callerDepartment": "Arayanın departmanı",
+    "phone": "Arayanın telefon numarası",
+    "phoneHelp": "Yalnızca bu tesisin işlerini planlayanlar, yalnızca açılan çağrıda görür.",
+    "phoneHidden": "Numara var. Görmek için iş planlama yetkisi gerekir.",
+    "documentNumber": "Belge numarası",
+    "wayThere": "Gidilecek yer",
+    "wayThereHelp": "İki bölüm de isteğe bağlıdır. Nokta, arızanın yeridir; bir kişinin yeri değildir.",
+    "placeNote": "Yer tarifi",
+    "faultPoint": "Arızanın noktası",
+    "faultAt": "Arızanın noktası: {{point}}",
+    "noCalls": "Çağrı bulunamadı.",
+    "openedBy": "Açan",
+    "openedAt": "Açılış zamanı",
+    "delay": "Gecikme",
+    "lateBy": "{{time}} gecikti",
+    "reassign": "Başkasına ver",
+    "reassignHelp": "Neden, işin yorumu olarak kalır.",
+    "holdHelp": "Teknisyenin çalışan süresi durur. \"Devam et\" süreyi yeniden başlatmaz.",
+    "visits": "Ziyaretler",
+    "visitsHelp": "Ziyaret, belli bir saatte yere gitmektir. İşi başlatmaz, duraklatmaz ve kapatmaz.",
+    "noVisits": "Henüz planlanan ziyaret yok.",
+    "planVisit": "Ziyaret planla",
+    "planVisitFor": "Ziyaret planla: {{work}}",
+    "visitPlanned": "\"{{work}}\" için ziyaret planlandı.",
+    "candidates": "Kimler gidebilir",
+    "noCandidates": "Kimse bulunamadı. Aşağıdan yine de bir kişi seçebilirsiniz.",
+    "earliest": "{{time}} itibarıyla boş",
+    "booked": "Dolu süre: {{time}}",
+    "distance": "{{age}} önce verilen son yerden {{distance}} uzakta",
+    "noDistance": "Uzaklık bilinmiyor",
+    "choose": "{{name}} adlı kişiyi seç",
+    "visit": "Ziyaret",
+    "visitHelp": "Yerinde geçen süre, kişinin orada ne kadar kaldığını gösterir. Çalışma süresi değildir.",
+    "visitState": {
+      "Planned": "Planlandı",
+      "Arrived": "Yerinde",
+      "Finished": "Bitti",
+      "Cancelled": "İptal edildi",
+      "Closed": "Bitiş kaydı olmadan sonlandırıldı"
+    },
+    "hiddenWork": "Göremediğiniz iş",
+    "hiddenWorkHelp": "Bu işi artık göremezsiniz. Ziyaret listenizde kalır.",
+    "planned": "Planlanan zaman",
+    "arrivedAt": "Varış",
+    "finishedAt": "Bitiş",
+    "onSite": "Yerinde geçen süre",
+    "visitNote": "Ziyaret notu",
+    "closedAt": "Sonlandırılma",
+    "closedBy": "Sonlandıran",
+    "accessLost": "Kişi işi artık göremediği için ziyaret sonlandı.",
+    "closeVisit": "Ziyareti sonlandır",
+    "closeVisitHelp": "Kimsenin bitirmeyeceği bir ziyaret içindir. Bitiş zamanı ve süre yazılmaz. İş olduğu gibi kalır.",
+    "givePosition": "Bu adımla yerimi bir kez gönder",
+    "givePositionHelp": "Zorunlu değildir. Göndermezseniz veya tarayıcı izin vermezse adım yine de kaydedilir.",
+    "finishHelp": "Yalnızca ziyareti bitirir. İşi kendi sayfasında teslim edin.",
+    "step": {
+      "Arrive": "Vardım",
+      "Finish": "Ziyareti bitir"
+    },
+    "stepSaved": {
+      "Arrive": "Varışınız kaydedildi.",
+      "Finish": "Ziyaret bitti. İş, teslim edilip incelenene kadar açık kalır."
+    },
+    "withoutPosition": {
+      "unsupported": "Yeriniz olmadan kaydedildi: bu cihaz yer ölçemiyor.",
+      "denied": "Yeriniz olmadan kaydedildi: tarayıcının izni yok.",
+      "timeout": "Yeriniz olmadan kaydedildi: cihaz yeri zamanında bulamadı.",
+      "unavailable": "Yeriniz olmadan kaydedildi: cihaz yeri bulamadı."
+    },
+    "positionLeftOut": "Yeriniz saklanmadı, çünkü ölçüm zamanı doğru olamaz.",
+    "ownPositions": "Yerleriniz",
+    "ownPositionsHelp": "Bunu yalnızca siz görürsünüz. Verdiğiniz yerlerden hangilerinin saklandığını gösterir.",
+    "noneKept": "Hiçbiri saklanmıyor.",
+    "keptAt": {
+      "Arrive": "Varışınızdan saklandı",
+      "Finish": "Ziyaretin bitişinden saklandı"
+    },
+    "view": "Hangi ziyaretler",
+    "views": {
+      "Open": "Açık",
+      "Past": "Geçmiş"
+    },
+    "noneOf": {
+      "Open": "Açık ziyaretiniz yok.",
+      "Past": "Geçmiş ziyaretiniz yok."
+    },
+    "openWork": "Kimseye verilmemiş işler",
+    "noOpenWork": "Her işin bir sorumlusu var.",
+    "openWorkPages": "Kimseye verilmemiş işlerin sayfaları",
+    "people": "Kişiler",
+    "peopleHelp": "Yer, kişinin onu verdiği andaki yeridir. Kimse takip edilmez.",
+    "notWorking": "Çalışan süre yok",
+    "workingOn": "{{time}} tarihinden beri \"{{work}}\" üzerinde çalışıyor",
+    "working": "Göremediğiniz bir iş üzerinde çalışıyor",
+    "noPosition": "Yer verilmedi",
+    "lastPosition": {
+      "Arrive": "Son yer varışta verildi: {{time}} ({{age}} önce)",
+      "Finish": "Son yer bir ziyaretin bitişinde verildi: {{time}} ({{age}} önce)"
+    },
+    "accuracy": "{{point}}, doğruluk {{distance}}",
+    "readAt": "{{time}} itibarıyla",
+    "readAgain": "Yeniden oku",
+    "visitsOn": "{{day}} ziyaretleri",
+    "noVisitsOn": "Bu gün ziyaret yok."
   }
 }
