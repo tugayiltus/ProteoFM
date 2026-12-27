@@ -29,6 +29,7 @@ internal static class WorkforceEndpoints
         people.MapPost("/{id:guid}/absences", AddAbsenceAsync).WithName("AddAbsence");
         people.MapDelete("/{id:guid}/absences/{absenceId:guid}", RemoveAbsenceAsync).WithName("RemoveAbsence");
         people.MapGet("/affected", ListAffectedAsync).WithName("ListAffectedWork");
+        people.MapGet("/mine/qualifications", ListOwnQualificationsAsync).WithName("ListOwnQualifications");
         people.MapGet("/{id:guid}/qualifications", ListQualificationsAsync).WithName("ListQualifications");
         people.MapPost("/{id:guid}/qualifications", AddQualificationAsync).WithName("AddQualification");
         people.MapDelete("/{id:guid}/qualifications/{qualificationId:guid}", RemoveQualificationAsync)
@@ -135,6 +136,10 @@ internal static class WorkforceEndpoints
     private static async Task<Ok<IReadOnlyList<QualificationItem>>> ListQualificationsAsync(
         Guid id, HttpContext http, QualificationService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.ListAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<QualificationItem>>> ListOwnQualificationsAsync(
+        HttpContext http, QualificationService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ListOwnAsync(http.GetSession(), cancellationToken));
 
     private static async Task<Ok<IReadOnlyList<QualificationItem>>> AddQualificationAsync(
         Guid id, NewQualification qualification, HttpContext http, QualificationService service,

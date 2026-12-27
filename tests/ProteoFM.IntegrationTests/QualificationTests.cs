@@ -89,4 +89,17 @@ public sealed class QualificationTests(DatabaseFixture database) : PlanningTestB
         Assert.Equal(Forbidden, (await Technician.PostAsync(path, new { skillId = skill, validFrom = Today })).Refusal);
         Assert.Equal(id, Assert.Single((await Planner.ReadAsync(path)).EnumerateArray()).GetProperty("id").GetGuid());
     }
+
+    [Fact]
+    public async Task ATechnicianReadsOnlyTheOwnQualifications()
+    {
+        const string Path = "workforce/mine/qualifications";
+        var skill = await AddQualifiedSkillAsync();
+        var id = await QualifyAsync(Member, skill);
+        var other = await SignInAsync("second", Role.Technician);
+
+        Assert.Equal(id, Assert.Single((await Technician.ReadAsync(Path)).EnumerateArray()).GetProperty("id").GetGuid());
+        Assert.Empty((await other.Client.ReadAsync(Path)).EnumerateArray());
+        Assert.Equal(Forbidden, (await other.Client.GetAsync($"workforce/{Member}/qualifications")).Refusal);
+    }
 }

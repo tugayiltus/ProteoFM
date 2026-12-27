@@ -33,6 +33,19 @@ public sealed class QualificationService(
             return await DescribeAsync(membershipId, token);
         }, cancellationToken);
 
+    /// <summary>What proves the skills of the signed-in person. The person reads it without the right to plan.</summary>
+    public Task<IReadOnlyList<QualificationItem>> ListOwnAsync(
+        ActiveSession active, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return access.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            var membershipId = await context.Memberships.Where(member => member.UserId == active.UserId)
+                .Select(member => member.Id).SingleAsync(token);
+            return await DescribeAsync(membershipId, token);
+        }, cancellationToken);
+    }
+
     public Task<IReadOnlyList<QualificationItem>> AddAsync(
         ActiveSession active, Guid membershipId, NewQualification request, WriteKey? key, string location,
         CancellationToken cancellationToken)
