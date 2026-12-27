@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.WorkOrders;
@@ -17,6 +18,7 @@ internal sealed class MeterConfiguration : IEntityTypeConfiguration<Meter>
         {
             table.HasCheckConstraint("ck_meters_interval", "interval_days BETWEEN 1 AND 365");
             table.HasCheckConstraint("ck_meters_ask", "is_active OR ask_at IS NULL");
+            table.HasCheckConstraint("ck_meters_place", "num_nonnulls(asset_id, location_id) = 1");
             table.HasCheckConstraint("ck_meters_epoch", "epoch >= 0 AND (epoch = 0 OR kind = 'Counter')");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
@@ -28,6 +30,8 @@ internal sealed class MeterConfiguration : IEntityTypeConfiguration<Meter>
         builder.HasIndex(row => row.AskAt).HasFilter("ask_at IS NOT NULL");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.LocationId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.ReadingWorkTypeId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
@@ -45,13 +49,23 @@ internal sealed class MeterReadingConfiguration : IEntityTypeConfiguration<Meter
             table.HasCheckConstraint(
                 "ck_meter_readings_reason", "(reason IS NOT NULL) = (kind = 'Reset' OR corrects_id IS NOT NULL)");
             table.HasCheckConstraint("ck_meter_readings_time", "observed_at <= recorded_at");
+            table.HasCheckConstraint("ck_meter_readings_origin", "(origin IS NULL) = (external_id IS NULL)");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.HasAlternateKey(row => new { row.TenantId, row.MeterId, row.Id });
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Value).HasPrecision(MeterValues.Digits, MeterValues.Decimals);
         builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Origin).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.ExternalId).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.ReviewReason).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.HasIndex(row => new { row.TenantId, row.MeterId, row.ObservedAt });
+
+        // One message makes one reading of a meter, whichever way it comes in (ADR-0057).
+        builder.HasIndex(row => new { row.TenantId, row.MeterId, row.Origin, row.ExternalId }).IsUnique()
+            .HasFilter("origin IS NOT NULL");
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.DeviceId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
 
         // A line is corrected once. The next correction takes the place of the new line.
         builder.HasIndex(row => new { row.TenantId, row.MeterId, row.CorrectsId }).IsUnique()

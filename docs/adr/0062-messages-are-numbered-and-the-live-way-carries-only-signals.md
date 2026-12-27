@@ -107,3 +107,8 @@ conversation: a conversation has only members, so nobody outside can see one.
 - With several thousand open windows the queries become many. Then `NOTIFY` wakes the look, and its interval grows.
 - A download that has begun goes on to its end after the access was taken away. The next one is refused.
 - The migration cannot be taken back while there is a message. The way back stops with a reason and changes nothing.
+
+## Amendment 2026-12-27
+
+A limit to kinds of work (ADR-0054) also counts for the link. A member who does not see the kind learns only that there is
+a link, and cannot link such work. The limit, the zones and the leave change nothing in who may write to whom.

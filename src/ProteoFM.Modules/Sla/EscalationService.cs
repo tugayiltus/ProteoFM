@@ -62,6 +62,7 @@ public sealed class EscalationService(
                 throw WorkOrderRefusals.WrongTarget("facilityId");
             }
 
+            await RequireTargetsAsync(request.Levels, request.FacilityId, token);
             var rules = new EscalationRuleSet
             {
                 Id = Guid.CreateVersion7(),
@@ -87,6 +88,7 @@ public sealed class EscalationService(
         return WriteAsync(active, key, collection, "version.conflict", async token =>
         {
             var rules = await FindAsync(id, change.Version, token);
+            await RequireTargetsAsync(change.Levels, rules.FacilityId, token);
             rules.Levels = Cleaned(change.Levels);
             rules.Version++;
             events.Audit("escalation_rule_set.changed", Subject, id, active.UserId);
@@ -157,6 +159,34 @@ public sealed class EscalationService(
         }
 
         RejectedException.ThrowIfAny(errors);
+    }
+
+    /// <summary>
+    /// The targets have to be able to do work at the facility, or somewhere when the rules are for all of them. The
+    /// worker asks again when the time has come.
+    /// </summary>
+    private async Task RequireTargetsAsync(
+        IReadOnlyList<EscalationLevel> levels, Guid? facilityId, CancellationToken cancellationToken)
+    {
+        foreach (var target in levels.Select(level => level.Handover).OfType<EscalationTarget>().Distinct())
+        {
+            var isKnown = target switch
+            {
+                { TeamId: { } team, AssigneeId: null } => await context.Teams.AnyAsync(
+                    row => row.Id == team && row.IsActive && (facilityId == null || row.FacilityId == facilityId),
+                    cancellationToken),
+                { TeamId: null, AssigneeId: { } person } => await context.Memberships.AnyAsync(
+                    row => row.Id == person && row.IsActive && context.RoleAssignments.Any(grant =>
+                        grant.MembershipId == row.Id && grant.Role == Role.Technician
+                        && (facilityId == null || grant.FacilityId == null || grant.FacilityId == facilityId)),
+                    cancellationToken),
+                _ => false,
+            };
+            if (!isKnown)
+            {
+                throw WorkOrderRefusals.WrongTarget("levels");
+            }
+        }
     }
 
     private Task<EscalationRuleSetItem> WriteAsync(

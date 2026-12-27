@@ -1,4 +1,6 @@
 import {
+  AdjustmentsHorizontalIcon,
+  ArchiveBoxIcon,
   ArrowPathIcon,
   ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
@@ -8,6 +10,7 @@ import {
   BellIcon,
   BookOpenIcon,
   BuildingOffice2Icon,
+  BuildingStorefrontIcon,
   CalendarDaysIcon,
   CalendarIcon,
   ChartBarIcon,
@@ -34,6 +37,7 @@ import {
   LockClosedIcon,
   MapIcon,
   MapPinIcon,
+  PauseCircleIcon,
   PresentationChartBarIcon,
   PresentationChartLineIcon,
   QrCodeIcon,
@@ -58,7 +62,9 @@ import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
 import { canUseMessages, MESSAGES_ADDRESS } from '../features/messages/messages';
+import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
+import { HOLDS_ADDRESS } from '../features/quality/holds';
 import type en from '../i18n/locales/en.json';
 
 export interface NavigationItem { href: string; text: keyof typeof en.nav; icon: typeof HomeIcon }
@@ -101,6 +107,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
     groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
+    groups[0]?.items.push({ href: HOLDS_ADDRESS, text: 'qualityHolds', icon: PauseCircleIcon });
     groups[0]?.items.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });
     groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
     groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
@@ -108,6 +115,12 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ManageWorkOrders')) {
     groups[0]?.items.push({ href: '/field-service', text: 'fieldService', icon: TruckIcon });
+    groups[0]?.items.push({ href: '/workforce', text: 'workforce', icon: UsersIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewStock')) {
+    groups[0]?.items.push({ href: PARTS_ADDRESS, text: 'parts', icon: ArchiveBoxIcon });
+    groups[0]?.items.push({ href: WAREHOUSES_ADDRESS, text: 'warehouses', icon: BuildingStorefrontIcon });
   }
 
   if (canReadProcedures(account)) {
@@ -135,12 +148,12 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
     groups[0]?.items.push({ href: '/work-schedule', text: 'workSchedule', icon: CalendarIcon });
-    groups[0]?.items.push({ href: '/workforce', text: 'workforce', icon: UsersIcon });
     groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
+    groups[0]?.items.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
@@ -160,6 +173,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/roles', text: 'roles', icon: IdentificationIcon });
     administration.push({ href: '/admin/invitations', text: 'invitations', icon: EnvelopeIcon });
     administration.push({ href: '/admin/join-requests', text: 'joinRequests', icon: QrCodeIcon });
+  }
+
+  if (isAllowed(account, 'ManageMembers')) {
+    administration.push({ href: '/admin/permissions', text: 'workTypeLimits', icon: AdjustmentsHorizontalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageLocations')) {

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -337,6 +338,40 @@ public sealed class MaintenanceSweepTests(DatabaseFixture database) : Maintenanc
         Assert.Equal(Api.Clock.GetUtcNow(), after.GetProperty("lastDoneAt").GetDateTimeOffset(), TimeSpan.FromSeconds(1));
         Assert.Equal(At(first.AddDays(1)), after.GetProperty("nextDueAt").GetDateTimeOffset());
         Assert.Equal(["Done"], await StatusesAsync(first, first));
+    }
+
+    /// <summary>The work decides once there is one, because it can have another type than its plan.</summary>
+    [Fact]
+    public async Task TheDatesOfAnAssetLeaveOutHiddenWorkTypes()
+    {
+        var limited = await SignInAsync("limited", Role.Technician);
+        await LimitToAsync(limited.Member, "calibration");
+        var plan = await PlanAsync(Daily());
+        await AssertDatesAsync(limited.Client, hasLast: false, hasNext: false);
+
+        var first = Today.AddDays(1);
+        await GoToAsync(At(first));
+        await SweepAsync();
+        var work = Assert.Single(await WorkOfAsync(plan));
+        var client = new OrganizationClient(await Api.SignInAsync(Organization, limited.Email), Organization);
+        await AssertDatesAsync(client, hasLast: false, hasNext: false);
+        await GiveTypeAsync(work, "calibration");
+        await AssertDatesAsync(client, hasLast: false, hasNext: true);
+
+        Assert.Equal(HttpStatusCode.OK, (await CloseAsync(work)).Status);
+        await AssertDatesAsync(client, hasLast: true, hasNext: false);
+        await AssertDatesAsync(Technician, hasLast: true, hasNext: true);
+        await GiveTypeAsync(work, "corrective");
+        await AssertDatesAsync(client, hasLast: false, hasNext: false);
+    }
+
+    private async Task AssertDatesAsync(OrganizationClient person, bool hasLast, bool hasNext)
+    {
+        var shown = await person.ReadAsync($"assets/{Pump}/maintenance");
+        Assert.Equal(
+            (hasLast, hasNext),
+            (shown.GetProperty("lastDoneAt").ValueKind != JsonValueKind.Null,
+                shown.GetProperty("nextDueAt").ValueKind != JsonValueKind.Null));
     }
 
     private async Task<IEnumerable<string?>> StatusesAsync(DateOnly from, DateOnly to) =>

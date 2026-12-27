@@ -7,7 +7,9 @@ import { roundAddress } from '../cleaning/rounds';
 import { certificateAddress, controlAddress } from '../controls/controls';
 import { findingAddress } from '../findings/findings';
 import { conversationAddress } from '../messages/messages';
+import { proposalAddress } from '../parts/parts';
 import { requestAddress } from '../requests/requests';
+import { LEAVE_ADDRESS, OWN_ADDRESS } from '../workforce/workforce';
 
 export type NotificationItem = components['schemas']['NotificationItem'];
 export type MailPreferences = components['schemas']['MailPreferences'];
@@ -20,9 +22,15 @@ const mailKey = (orgId: string) => [...preferencesKey(orgId), 'mail'] as const;
 const messageKey = (orgId: string) => [...preferencesKey(orgId), 'messages'] as const;
 
 /** Where a notification leads. A person who asked for the work reads it in the portal. */
-export function notificationAddress({ kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId, conversationId }: NotificationItem): string | null {
+export function notificationAddress({
+  kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId, proposalId, leave, conversationId,
+}: NotificationItem): string | null {
   if (conversationId) {
     return conversationAddress(conversationId);
+  }
+
+  if (leave) {
+    return kind === 'LeaveRequested' ? LEAVE_ADDRESS : OWN_ADDRESS;
   }
 
   if (cleaningRoundId) {
@@ -39,6 +47,10 @@ export function notificationAddress({ kind, workOrderId, findingId, controlPlanI
 
   if (certificateId) {
     return certificateAddress(certificateId);
+  }
+
+  if (proposalId) {
+    return proposalAddress(proposalId);
   }
 
   if (!workOrderId) {

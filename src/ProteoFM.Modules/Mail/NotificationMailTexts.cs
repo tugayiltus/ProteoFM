@@ -24,7 +24,7 @@ public sealed record NotificationMailTexts(IReadOnlyDictionary<NotificationKind,
         return new MailText($"{number}: {line}", Fill(line, number, title, link, organization));
     }
 
-    /// <summary>Writes the message about a file that stays closed, or about a finding. Both have a name and no number.</summary>
+    /// <summary>Writes the message about a file that stays closed, a finding or a leave. They have a name and no number.</summary>
     public MailText WriteWithoutNumber(NotificationKind kind, string name, string link, string organization)
     {
         var line = Lines[kind];

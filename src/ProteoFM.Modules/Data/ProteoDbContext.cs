@@ -17,13 +17,16 @@ using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
@@ -98,6 +101,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkType> WorkTypes => Set<WorkType>();
 
+    public DbSet<WorkTypeGrant> WorkTypeGrants => Set<WorkTypeGrant>();
+
+    public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
+
+    public DbSet<SavedFilter> SavedFilters => Set<SavedFilter>();
+
     public DbSet<WorkOrderTemplate> WorkOrderTemplates => Set<WorkOrderTemplate>();
 
     public DbSet<TemplateFollowUp> TemplateFollowUps => Set<TemplateFollowUp>();
@@ -142,6 +151,16 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkforceProfile> WorkforceProfiles => Set<WorkforceProfile>();
 
+    public DbSet<Qualification> Qualifications => Set<Qualification>();
+
+    public DbSet<ServiceZone> ServiceZones => Set<ServiceZone>();
+
+    public DbSet<ServiceZonePlace> ServiceZonePlaces => Set<ServiceZonePlace>();
+
+    public DbSet<ServiceZoneMember> ServiceZoneMembers => Set<ServiceZoneMember>();
+
+    public DbSet<LeaveRequest> LeaveRequests => Set<LeaveRequest>();
+
     public DbSet<Booking> Bookings => Set<Booking>();
 
     public DbSet<ShiftHandover> ShiftHandovers => Set<ShiftHandover>();
@@ -155,6 +174,13 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<Visit> Visits => Set<Visit>();
 
     public DbSet<VisitPosition> VisitPositions => Set<VisitPosition>();
+    public DbSet<MeasurementDefinition> MeasurementDefinitions => Set<MeasurementDefinition>();
+
+    public DbSet<MeasurementLimit> MeasurementLimits => Set<MeasurementLimit>();
+
+    public DbSet<MeasurementAlarm> MeasurementAlarms => Set<MeasurementAlarm>();
+
+    public DbSet<MeasurementReview> MeasurementReviews => Set<MeasurementReview>();
 
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
 
@@ -194,6 +220,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<FindingRule> FindingRules => Set<FindingRule>();
 
+    public DbSet<ResultLink> ResultLinks => Set<ResultLink>();
+
+    public DbSet<ResultLinkOpening> ResultLinkOpenings => Set<ResultLinkOpening>();
+
+    public DbSet<HoldRule> HoldRules => Set<HoldRule>();
+
+    public DbSet<QualityHold> QualityHolds => Set<QualityHold>();
+
+    public DbSet<QualityHoldIsolation> QualityHoldIsolations => Set<QualityHoldIsolation>();
+
+    public DbSet<QualityHoldDecision> QualityHoldDecisions => Set<QualityHoldDecision>();
+
     public DbSet<ControlPlan> ControlPlans => Set<ControlPlan>();
 
     public DbSet<ControlRecord> ControlRecords => Set<ControlRecord>();
@@ -227,6 +265,26 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
     public DbSet<WorkOrderDependency> WorkOrderDependencies => Set<WorkOrderDependency>();
+
+    public DbSet<Part> Parts => Set<Part>();
+
+    public DbSet<PartEquivalent> PartEquivalents => Set<PartEquivalent>();
+
+    public DbSet<PartAsset> PartAssets => Set<PartAsset>();
+
+    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+
+    public DbSet<Bin> Bins => Set<Bin>();
+
+    public DbSet<StockBalance> StockBalances => Set<StockBalance>();
+
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+
+    public DbSet<PartNeed> PartNeeds => Set<PartNeed>();
+
+    public DbSet<StockReservation> StockReservations => Set<StockReservation>();
+
+    public DbSet<StockProposal> StockProposals => Set<StockProposal>();
 
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
@@ -392,6 +450,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<GuestLink>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<GuestRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkTypeGrant>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<UserPreference>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SavedFilter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Recurrence>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MaintenancePlan>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -408,6 +469,11 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Absence>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Skill>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkforceProfile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Qualification>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ServiceZone>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ServiceZonePlace>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ServiceZoneMember>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<LeaveRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Booking>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ShiftHandover>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssignmentPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -415,6 +481,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<ServiceCall>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Visit>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<VisitPosition>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeasurementDefinition>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeasurementLimit>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeasurementAlarm>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeasurementReview>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TemplateFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -450,6 +520,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<CleaningConfirmation>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<CleaningCheck>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<CleaningFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ResultLink>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ResultLinkOpening>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<HoldRule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<QualityHold>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<QualityHoldIsolation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<QualityHoldDecision>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Calibration>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Certificate>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<CertificateVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ControlPlan>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ControlRecord>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<LastControl>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -461,5 +543,15 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<SlaPeriod>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<EscalationRuleSet>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Escalation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Part>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PartEquivalent>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PartAsset>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Warehouse>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Bin>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StockBalance>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StockMovement>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PartNeed>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StockReservation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StockProposal>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

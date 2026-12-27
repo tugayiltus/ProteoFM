@@ -12,10 +12,12 @@ interface Props {
   /** What the server has found, by the id of the field. */
   refusals?: Readonly<Record<string, string>>;
   onChange: (answers: Answers, fieldId: string) => void;
+  /** Watches a field for a text that it cannot read. */
+  watch?: (fieldId: string) => (error: object | null) => void;
 }
 
 /** The visible fields of a form under the titles of their sections. A section without a visible field is not shown. */
-export function FormFields({ definition, states, answers, isChecked, refusals = {}, onChange }: Props) {
+export function FormFields({ definition, states, answers, isChecked, refusals = {}, onChange, watch }: Props) {
   const visible = new Map(states.filter(({ isVisible }) => isVisible).map((state) => [state.fieldId, state]));
   return definition.sections.filter(({ fields }) => fields.some(({ id }) => visible.has(id))).map((section) => (
     <VStack key={section.id} gap={4} role="group" aria-label={section.title}>
@@ -31,6 +33,7 @@ export function FormFields({ definition, states, answers, isChecked, refusals = 
             isChecked={isChecked}
             refusal={refusals[field.id]}
             onAnswer={(answer) => onChange(withAnswer(answers, field.id, answer), field.id)}
+            onEntryErrorChange={watch?.(field.id)}
           />
         );
       })}

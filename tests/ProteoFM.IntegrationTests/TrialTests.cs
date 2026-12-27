@@ -136,9 +136,9 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
         "HandOverAdministration", "MarkAllNotificationsRead", "MarkConversationRead", "MarkNotificationRead",
         "MuteConversation", "RejectJoinRequest",
         "RejectLinkRequest", "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity",
-        "RemoveSamples", "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "SetMemberRoles", "StartTrial",
-        "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateMailPreferences", "UpdateMessagePreference",
-        "UpdateNotificationPreferences",
+        "RemoveSamples", "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "RevokeResultLink", "SetMemberRoles",
+        "StartTrial", "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateMailPreferences",
+        "UpdateMessagePreference", "UpdateNotificationPreferences",
     ];
 
     protected override IReadOnlyDictionary<string, string?> Settings =>
@@ -171,6 +171,39 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
 
         Assert.Equal(MigratorCli.Success, await ContinueAsync(Organization.Slug));
         Assert.Equal(HttpStatusCode.Created, (await CommentAsync(Admin, work)).Status);
+    }
+
+    /// <summary>The store can still be read, but nothing in it moves, and work holds no parts.</summary>
+    [Fact]
+    public async Task AfterTheEndNoStockMoves()
+    {
+        await StartAsync();
+        var work = await CreateWorkAsync();
+        var part = (await Admin.PostAsync("parts", new { sku = "BLT-8", name = "Bolt", unit = "Piece" }))
+            .Body.GetProperty("part").GetProperty("id").GetGuid();
+        var store = (await Admin.PostAsync(
+            "warehouses", new { facilityId = Organization.FacilityId, code = "MAIN", name = "Main" })).Id;
+        var bin = (await Admin.PostAsync($"warehouses/{store}/bins", new { code = "A-1" })).Id;
+        var received = await Admin.PostAsync("stock/receive", new { partId = part, binId = bin, quantity = 5 });
+        var held = (await Admin.PostAsync(
+            "stock/reserve", new { workOrderId = work, partId = part, binId = bin, quantity = 1 })).Id;
+        Admin = await PassTheEndAsync();
+
+        Assert.Equal(HttpStatusCode.OK, received.Status);
+        foreach (var (address, body) in new (string, object)[]
+                 {
+                     ("stock/receive", new { partId = part, binId = bin, quantity = 1 }),
+                     ("stock/count", new { partId = part, binId = bin, counted = 1, reason = "Counted." }),
+                     ("stock/reserve", new { workOrderId = work, partId = part, binId = bin, quantity = 1 }),
+                     ("stock/issue", new { reservationId = held, quantity = 1 }),
+                     ($"stock/reservations/{held}/release", new { }),
+                 })
+        {
+            Assert.Equal(Ended, (await Admin.PostAsync(address, body)).Refusal);
+        }
+
+        var row = (await Admin.ReadAsync("stock")).GetProperty("items")[0];
+        Assert.Equal((5m, 1m), (row.GetProperty("onHand").GetDecimal(), row.GetProperty("reserved").GetDecimal()));
     }
 
     /// <summary>The records do not exist, so an open step answers that it finds none. A closed one is refused earlier.</summary>

@@ -4,7 +4,8 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
-  APPROVED, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, HIDDEN, LATE_CLEANING, LATE_CORRECTION, NEW_MESSAGE, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
+  APPROVED, ASKED_LEAVE, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, GRANTED_LEAVE, HIDDEN, LATE_CLEANING, LATE_CORRECTION,
+  LOW_STOCK, NEW_MESSAGE, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
 } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
@@ -58,6 +59,23 @@ test('a late cleaning round leads to that round', async () => {
 
   const late = await row('A cleaning round is late');
   expect(late.getByRole('link', { name: 'Laboratory cleaning' })).toHaveAttribute('href', `/cleaning/rounds/${LATE_CLEANING.cleaningRoundId}`);
+});
+
+test('a leave leads the planner to the requests and the person who asked to the own ones', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [ASKED_LEAVE, GRANTED_LEAVE], total: 2 } }));
+
+  const days = 'Jan 20, 2027 to Jan 22, 2027';
+  const asked = await row('Somebody asks for leave');
+  expect(asked.getByRole('link', { name: days })).toHaveAttribute('href', '/workforce?tab=leave');
+  const granted = await row('Your leave was approved');
+  expect(granted.getByRole('link', { name: days })).toHaveAttribute('href', '/workforce?tab=own');
+});
+
+test('low stock leads to the proposed order', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [LOW_STOCK], total: 1 } }));
+
+  const low = await row('A part runs low and an order is proposed');
+  expect(low.getByRole('link', { name: 'Shaft seal' })).toHaveAttribute('href', `/stock/proposals/${LOW_STOCK.proposalId}`);
 });
 
 test('a message leads to its conversation, and a direct one has no title of its own', async () => {
@@ -141,6 +159,14 @@ test('a preference is saved at once, together with the others', async () => {
   expect(server.sent(SAVE)).toEqual([{ ...PREFERENCES, comments: false }]);
   expect(screen.getByRole('switch', { name: 'Mentions' })).toBeChecked();
   expect(screen.getByRole('switch', { name: 'Also by email' })).not.toBeChecked();
+});
+
+test('news about low stock is switched off on its own', async () => {
+  const server = signedIn({ [SAVED]: PREFERENCES, [SAVE]: (body) => body as object });
+  const { user } = await openApp('/profile/notifications', server);
+  await user.click(await screen.findByRole('switch', { name: 'Stock' }));
+
+  await waitFor(() => expect(server.sent(SAVE)).toEqual([{ ...PREFERENCES, stock: false }]));
 });
 
 test('a preference that was not saved goes back', async () => {

@@ -9,9 +9,10 @@ namespace ProteoFM.Modules.Notifications;
 /// <param name="Overdue">Reminders, and promised times that come near or are over.</param>
 /// <param name="Status">Assignments, decisions and every other step of the work. A question for a decision always comes.</param>
 /// <param name="Email">A message for each notification as well.</param>
+/// <param name="Stock">A part runs low. On as well for a client that does not know the choice yet.</param>
 public sealed record NotificationPreferences(
     [property: JsonRequired] bool Comments, [property: JsonRequired] bool Mentions, [property: JsonRequired] bool Overdue,
-    [property: JsonRequired] bool Status, [property: JsonRequired] bool Email)
+    [property: JsonRequired] bool Status, [property: JsonRequired] bool Email, bool Stock = true)
 {
     public static NotificationPreferences Default { get; } = new(true, true, true, true, true);
 
@@ -25,6 +26,7 @@ public sealed record NotificationPreferences(
 
         // Nobody else does this work, so it is not one of the messages that can be turned off.
         NotificationKind.ApprovalRequested => true,
+        NotificationKind.StockLow => Stock,
 
         // They have a choice of their own, which also depends on the conversation.
         NotificationKind.MessageReceived or NotificationKind.MessageMentioned => true,
@@ -81,6 +83,8 @@ public sealed class NotificationPreference : ITenantOwned
     public required bool Status { get; init; }
 
     public required bool Email { get; init; }
+
+    public required bool Stock { get; init; }
 
     public MessageChoice Messages { get; init; }
 

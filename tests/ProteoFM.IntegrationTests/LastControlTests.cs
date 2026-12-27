@@ -247,7 +247,8 @@ public sealed class LastControlTests(DatabaseFixture database, MailFixture mail)
         Assert.True(published.Status == HttpStatusCode.OK, $"publish: {published.Status} {published.Body}");
         var work = await StartedAsync(await DemandingAsync(await TwoQuestionsAsync()));
 
-        var refused = await ActAsync(Technician.Client, work, "submit", version => new { version, solution = "Done." });
+        var version = (await Technician.Client.ReadAsync($"work-orders/{work}")).GetProperty("version").GetInt32();
+        var refused = await Technician.Client.PostAsync($"work-orders/{work}/submit", new { version, solution = "Done." });
 
         Assert.Equal((HttpStatusCode.UnprocessableEntity, "field_rule.solution_too_short"), refused.Refusal);
         await DeliverAsync();
@@ -319,6 +320,43 @@ public sealed class LastControlTests(DatabaseFixture database, MailFixture mail)
         Assert.Equal(NotFound, (await Admin.GetAsync($"work-orders/{work}/last-controls")).Refusal);
         Assert.Equal(NotFound, (await Admin.GetAsync($"{Inspections}/{inspection}")).Refusal);
         Assert.Single(ItemsOf(await Planner.Client.ReadAsync("last-controls")));
+    }
+
+    [Fact]
+    public async Task TheControlFollowsTheLimitOfItsWork()
+    {
+        var (work, control) = await OpenedAsync();
+        var inspection = await GiveAsync(control);
+        await HandInControlAsync(inspection);
+        string[] addresses = [$"work-orders/{work}/last-controls", $"{Inspections}/{inspection}"];
+        foreach (var address in addresses)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await Planner.Client.GetAsync(address)).Status);
+        }
+
+        Assert.Single(ItemsOf(await Planner.Client.ReadAsync("last-controls")));
+
+        await LimitToAsync(Planner.Member, "calibration");
+
+        foreach (var address in addresses)
+        {
+            Assert.Equal(NotFound, (await Planner.Client.GetAsync(address)).Refusal);
+        }
+
+        Assert.Empty(ItemsOf(await Planner.Client.ReadAsync("last-controls")));
+        Assert.Equal(NotFound, (await TryGiveAsync(control, controller.Member)).Refusal);
+        Assert.Single(ItemsOf(await Admin.ReadAsync("last-controls")));
+    }
+
+    [Fact]
+    public async Task NobodyOutsideTheLimitGetsAControl()
+    {
+        var (_, control) = await OpenedAsync();
+        await LimitToAsync(controller.Member, "calibration");
+
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "control.wrong_target"),
+            (await TryGiveAsync(control, controller.Member)).Refusal);
     }
 
     [Fact]

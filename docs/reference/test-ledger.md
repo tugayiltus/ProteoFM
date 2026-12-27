@@ -62,10 +62,10 @@ that the card covers.
 | F1-07, SRC-L039: a request with place, asset, category and photos, and a label that fills it in | `RequestTests`, `requests.test.tsx`, `requests.spec.ts`, `work.spec.ts` | Passed |
 | F1-08, SRC-L038: own requests with state, message and photos, and withdrawal before the decision | `RequestTests`, `requests.test.tsx` | Passed. Comments stay with the people who see the work; there is no comment that a requester may read. |
 | F1-09: approvals with filters, similar records, internal note, rejection with a reason | `ApprovalTests`, `approvals.test.tsx`, `requests.spec.ts` | Passed |
-| F1-10, SRC-L016, SRC-L017: entry, list and filters of work orders | `WorkOrderTests`, `workOrders.test.tsx`, `workOrders.spec.ts` | Passed. Vendors and the other filters follow with card M10. |
+| F1-10, SRC-L016, SRC-L017: entry, list and filters of work orders | `WorkOrderTests`, `workOrders.test.tsx`, `workOrders.spec.ts` | Passed. The other filters are in card M10, vendors follow with their own card. |
 | F1-11, SRC-L029: assignment to a person, team or department, taking work from a queue, history | `AssignmentTests`, `WorkOrderTests`, `workOrders.test.tsx` | Passed |
 | SRC-L015: work assigned to me, with my teams and departments, from my requests, entered by me | `WorkOrderTests`, `workOrders.test.tsx` | Passed |
-| SRC-L019: eight work types of the start, and own ones | `WorkCatalogTests` | Passed. The other types follow with card M10. |
+| SRC-L019: the work types of the start, and own ones | `WorkCatalogTests` | Passed. The other types are in card M10. |
 | SRC-L020: five priorities | `WorkOrderTests`, `WorkCatalogTests` | Passed |
 | Templates that fill in new work | `TemplateTests`, `templates.test.tsx` | Passed |
 | Assignment and cancellation of up to 50 records, with a result for each | `BulkTests`, `workOrders.test.tsx` | Passed |
@@ -641,6 +641,79 @@ The state changes to Passed with the first green run.
 | M9: work gets a person and a time with the keyboard | `visits.test.tsx`, `fieldService.spec.ts` | Written, not run yet |
 | M9: a visit that nobody can finish ends with a reason | `VisitClosingTests.APlannerEndsTheVisitOfSomebodyWhoIsGone`, `visits.test.tsx` | Written, not run yet |
 
+## M10, operation screens and rights
+
+The tests are written and have not run yet.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M10-T: a narrower right narrows list, search, counters, files, PDF and export together | `WorkTypeGrantTests.ALimitNarrowsEverythingTogether` | Written, not run yet |
+| M10-T: the schedule, calls, their export, visits and the day show hidden work only as busy time, and nobody takes, plans or begins it | `WorkTypeFieldTests` | Written, not run yet |
+| M10-T: meters, downtimes, planned maintenance, last controls and cleaning rounds follow the limit | `MeterAccessTests.WorkOutsideTheLimitOfAPersonIsNoWorkOfTheMeterForThem`, `DowntimeTests.ADowntimeDoesNotNameWorkOutsideTheLimit`, `ReliabilityTests.ThePlannedMaintenanceLeavesOutTypesOutsideTheLimit`, `LastControlTests.TheControlFollowsTheLimitOfItsWork`, `LastControlTests.NobodyOutsideTheLimitGetsAControl`, `CleaningFollowUpTests.AFollowUpOutsideTheLimitOfTheReaderIsHidden` | Written, not run yet |
+| M10-T: measurements, held batches, results and their links follow the limit | `MeasurementAlarmTests.WorkOutsideTheLimitOfAPersonIsNotShownWithItsMeasurement`, `QualityHoldTests.ACaseDoesNotNameWorkOutsideTheLimitOfTheReader`, `QualityHoldTests.ACaseOfWorkOutsideTheLimitIsHidden`, `QualityHoldTests.NobodyConfirmsAnIsolationWhoseWorkANewLimitHides`, `WorkTypeGrantTests.AFormAndAFindingFollowTheirWork` | Written, not run yet |
+| M10-T: a move on the board uses the present transitions, also with the keyboard only | `board.test.tsx`, `workOrders.spec.ts` | Written, not run yet |
+| M10-E: work in two groups does not raise the total | `WorkOverviewTests.WorkInTwoGroupsCountsOnce` | Written, not run yet |
+| M10-E: priority and delay are not told by colour alone | `board.test.tsx` | Written, not run yet |
+| M10-E: a card opens exactly the records that it counted | `WorkOverviewTests.EachFigureOpensItsRecords`, `dashboard.test.tsx` | Written, not run yet |
+| A11-T: notification after the first hour, handover after the second, once with two workers | `EscalationHandoverTests.TheFirstLevelTellsAndTheSecondHandsOverOnce`, `escalations.test.tsx` | Written, not run yet |
+| A11-T: work finished in between is not handed over | `EscalationHandoverTests.WorkThatWasHandedInStaysWhereItIs` | Written, not run yet |
+| E01-T: each of the 22 labels, corrective work counts once, and a safety incident opens no other module | `WorkLabelTests`, `WorkLabelsTests` | Written, not run yet |
+| E02-T: a look at a list marks nothing as read, and the first reading of the assigned person is recorded once | `WorkListTests.ALookAtTheListMarksNothingAsRead`, `WorkListTests.TheFirstReadingIsRecordedOnce` | Written, not run yet |
+| E03-T: another first day changes the view and leaves the due time | `UserPreferenceTests.AnotherFirstDayLeavesTheDueTimeOfTheSite`, `week.test.ts`, `weekStrip.test.tsx` | Written, not run yet |
+| E03-T: without data a target is not reached | `RepairTargetTests.WithoutDataNoTargetIsReached`, `dashboard.test.tsx` | Written, not run yet |
+| The week shows what is due and what was finished, and a number opens its records | `WorkOverviewTests.TheWeekShowsWhatIsDueAndWhatWasFinished`, `weekStrip.test.tsx` | Written, not run yet |
+| A person keeps, opens, changes and deletes filters, and nobody else sees them | `SavedFilterTests`, `savedFilters.test.tsx`, `workOrders.spec.ts` | Written, not run yet |
+| A location is copied with everything below it under new codes, without labels, assets, work and history | `LocationCopyTests`, `LocationCodesTests`, `locations.test.tsx`, `locations.spec.ts` | Written, not run yet |
+| Pages: limits by work type | `workTypeLimits.test.tsx`, `members.spec.ts` | Written, not run yet |
+
+## S1, parts and stores
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| S1-T: only one of two requests gets the last unit | `WorkPartTests.OnlyOneOfTwoReservationsHoldsTheLastUnit`, `StockLedgerTests.OnlyOneOfTwoTransfersTakesTheLastUnit` | Written, not run yet |
+| S1-T: a transfer whose second line fails undoes the first | `StockLedgerTests.ATransferWhoseSecondLineFailsLeavesNothing` | Written, not run yet |
+| S1-T: a repeated return does not raise the stock | `WorkPartTests.ARepeatedReturnCountsOnce`, `WorkPartTests.TwoReturnsAtTheSameMomentNeverExceedTheIssue` | Written, not run yet |
+| S1-E: a repeated low stock makes one open proposal | `StockProposalTests.ALowStockIsProposedOnceHoweverOftenItIsReported`, `StockProposalTests.TwoWorkersAtTheSameMomentProposeOnce` | Written, not run yet |
+| S1-E: an open order that meets the target leaves no second draft | `StockProposalTests.AnOpenOrderThatCoversTheTargetLeavesNothingToPropose` | Written, not run yet |
+| U17: transfer between stores | `StockLedgerTests.ATransferWritesTwoLinesWithOneNumber`, `stock.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| U18: a proposed order is decided by a person, and nothing is sent | `StockProposalTests.AProposalIsAcceptedOnce`, `StockProposalTests.OnlyWhoeverReceivesGoodsThereDecides`, `stock.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| U19: needed, reserved and used belong to the work | `WorkPartTests.NeededReservedAndUsedAreThreeFacts`, `workParts.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| E10-T: two parts that look alike can be told apart | `PartCatalogTests.TwoPartsThatLookAlikeCanBeToldApart`, `parts.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| E10-T: a scan alone moves nothing | `StockLedgerTests.AScanNeverMovesStock`, `parts.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| E10-T: whoever may only look changes no quantity | `StockLedgerTests.EachRoleMovesOnlyWhatItMay`, `parts.test.tsx`, `stock.test.tsx` | Written, not run yet |
+| A count that differs needs a reason | `StockLedgerTests.ACountWithADifferenceNeedsAReason`, `stock.test.tsx` | Written, not run yet |
+| The stock never tells of hidden sensitive work | `WorkPartTests.TheStockNeverTellsOfHiddenSensitiveWork`, `StockReportTests.TheLedgerInAFileNeverTellsOfHiddenSensitiveWork`, `StockReportTests.SlowPartsNeverTellOfHiddenSensitiveWork`, `stock.test.tsx` | Written, not run yet |
+| The stock never tells of work outside a limit by type | `WorkPartTests.TheStockNeverTellsOfWorkOutsideALimitByType`, `StockReportTests.ReportsNeverTellOfWorkOutsideALimitByType` | Written, not run yet |
+| Clearing a person keeps the movements of stock without the name | `PersonalDataTests.ClearingKeepsTheMovementsOfStockWithoutTheName` | Written, not run yet |
+| A store that fails does not hold up the comparison of the others | `FailingRecordTests.AStoreIsComparedBehindStoresThatFail` | Written, not run yet |
+
+## D4, regional planning, qualifications and leave
+
+The state changes to Passed with the first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| D4-T: the nearest technician whose qualification ends before the work is not assigned automatically | `RegionalPlanningTests.WhoseQualificationEndsBeforeTheWorkIsNotAssignedAutomatically`, `RegionalPlanningTests.AQualificationThatEndsBeforeTheNextFreeTimeDoesNotCount`, `FieldDayTests.TheNearestPersonWithoutAValidQualificationIsNotProposed`, `QualificationTests.TheQualificationHasToBeValidForTheWholeBooking` | Written, not run yet |
+| D4-T: a booking of a person who is busy at the same time conflicts | `QualificationTests.APersonWhoIsBusyAtTheSameTimeGetsNoSecondBooking` | Written, not run yet |
+| D4-T: a changed right or leave gives no work to somebody else unseen | `AffectedWorkTests.AChangeLeavesTheWorkWithThePersonAndNamesIt`, `AffectedWorkTests.WorkOfAPersonWithoutTheRightWaitsForThePlanner`, `RegionalPlanningTests.WorkOfAPersonWhoLostTheQualificationIsNotHandedOver` | Written, not run yet |
+| D4-T: the planner gets the list of affected work and can assign it again | `AffectedWorkTests.AChangeLeavesTheWorkWithThePersonAndNamesIt`, `AffectedWorkTests.OnlyAPlannerOfTheSiteReadsTheList`, `leave.test.tsx`, `leave.spec.ts` | Written, not run yet |
+| D4: only the people of a zone get its work | `ServiceZoneTests`, `zones.test.tsx`, `RegionalPlanningTests.TheFreerPersonOfAnotherZoneIsNotChosen`, `RegionalPlanningTests.WorkInAZoneWithoutPeopleStaysAndSaysWhy` | Written, not run yet |
+| D4: a distance names its source and its time | `FieldDayTests.TheDistanceSortsPeopleWhoAreFreeAtTheSameTime`, `calls.test.tsx` | Written, not run yet |
+| D4: the document of a qualification is open to the person and the planners only | `QualificationDocumentTests`, `QualificationTests.ATechnicianReadsOnlyTheOwnQualifications`, `qualifications.test.tsx` | Written, not run yet |
+| A04-T: the leave of the only qualified person shows the critical work | `LeaveRequestTests.WhenTheOnlyQualifiedPersonAsksTheCriticalWorkIsVisible`, `LeaveRequestTests.ADeputyIsFreeQualifiedAndNotAwayAtTheTime`, `leave.test.tsx`, `leave.spec.ts` | Written, not run yet |
+| A04: the look at a leave shows the coming maintenance, without the name of a plan of another site | `LeaveMaintenanceTests` | Written, not run yet |
+| A04: planners hear of a request and the person of the decision, without a reason or the work | `LeaveNotificationTests`, `notifications.test.tsx` | Written, not run yet |
+| A04: another planner decides about the leave of a planner, while there is one | `LeaveRequestTests.APlannerDecidesAboutTheOwnLeaveOnlyWhenNobodyElseCan` | Written, not run yet |
+| A04: a planner cannot go around that with their own absence | `LeaveRequestTests.APlannerWritesTheOwnAbsenceOnlyWhenNobodyElseCan`, `APlannerTakesBackTheOwnApprovedLeaveWithoutAnother`, `leave.test.tsx` | Written, not run yet |
+| A04: a look at a year of many plans is limited and says so | `LeaveMaintenanceTests.ALongLeaveReadsTheMostUrgentAndTheFirstPeriodsAndSaysSo`, `ManyRecordsEndTheLookEarlierAndPromiseNothingWrong`, `leave.test.tsx` | Written, not run yet |
+| A04-T: a waiting leave does not change the shift | `LeaveRequestTests.AWaitingRequestDoesNotChangeTheShift` | Written, not run yet |
+| A04-T: the approval looks at the assigned work again | `LeaveRequestTests.TheApprovalLooksAtTheWorkAgainAndMovesNothing`, `leave.test.tsx`, `leave.spec.ts` | Written, not run yet |
+| A04-T: cancelling gives the time back | `LeaveRequestTests.CancellingGivesTheTimeBack`, `leave.test.tsx` | Written, not run yet |
+| A04: clearing a person removes the leave, the zones and the qualifications | `PersonalDataTests.ClearingForgetsTheLeaveTheZonesAndTheQualifications` | Written, not run yet |
+| D4 with M10: a limit by work type and a zone hold together for a booking and for the candidates | `ServiceZoneTests.ALimitByWorkTypeAndAZoneHoldTogether` | Written |
+| D4 with M10: affected work and deputies follow the type, and a planner reads only the own types | `AffectedWorkTests.ALaterLimitByWorkTypeAffectsOnlyTheWorkOfOtherTypes`, `LeaveRequestTests.ADeputyWithALimitTakesOnlyWorkOfItsTypes` | Written |
+| A04 with M10: work and maintenance outside the limit of the planner are a time without a name | `LeaveRequestTests.APlannerWithALimitReadsOtherWorkAsATimeWithoutAContent`, `LeaveMaintenanceTests.MaintenanceOutsideTheLimitOfThePlannerIsATimeWithoutAName` | Written |
+
 ## S5, messages
 
 The state changes to Passed with the first green run.
@@ -652,7 +725,7 @@ The state changes to Passed with the first green run.
 | S5-T: after a lost connection the client gets exactly what it has missed | `MessageTests.WhatFollowsANumberIsExactlyWhatWasMissed`, `MessageTests.MessagesOfTheSameMomentLeaveNoGap`, `MessageLiveTests.ANewConnectionBeginsWithEveryPosition` | Written, not run yet |
 | S5-T: the comments of work stay separate | `MessageTests.CommentsAndMessagesStayApart` | Written, not run yet |
 | A28-T: nobody outside of the organization reaches the internal conversation | `MessageTests.OnlyTheTwoPeopleSeeTheirConversation`, `MessageTests.WhoOnlyAsksHasNoMessages`, `MessageIsolationTests`. The part about prices and orders waits for S2 and S3 | Written, not run yet |
-| A31-T: whoever joins a department reads nothing of restricted work, also not in a notification | `MessageTests.ALinkToWorkGivesNoAccess`, `MessageNotificationTests.ANotificationSaysNothingAboutTheMessageOrTheWork` | Written, not run yet |
+| A31-T: whoever joins a department reads nothing of restricted work, also not in a notification | `MessageTests.ALinkToWorkGivesNoAccess`, `MessageTests.ALimitToKindsOfWorkHidesLinkedWorkAndStopsNoMessage`, `MessageNotificationTests.ANotificationSaysNothingAboutTheMessageOrTheWork` | Written, not run yet |
 | A31-T: the live connection of somebody who left is cut | `MessageEndTests.TheEndOfTheMembershipEndsAnOpenConnection`, `MessageEndTests.LeavingTheDepartmentClosesItsConversationOnAnOpenConnection` | Written, not run yet |
 | E13-T: a mention in a direct conversation makes one notification | `MessageNotificationTests.AMentionInADirectConversationMakesOneNotification` | Written, not run yet |
 | E13-T: without a connection the presence gets old | `MessageLiveTests.WithoutANewSignAPersonIsNotOnlineAnyMore` | Written, not run yet |
@@ -690,19 +763,19 @@ The state changes to Passed with the first green run.
 | G5 (F2) | Cleaning rounds | G5-T | Tests are written and not run yet, see the table of G5 |
 | M5 (F2) | Examination and calibration | M5-T, A16-T | Tests are written and not run yet, see the table of M5 |
 | M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Written |
-| D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
-| D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
+| D2 (F2) | Measurements, reading tasks and alarms | D2-T | Written |
+| D3 (F2) | Inspection results and quality records | D3-T, A12-T | Written |
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Written |
 | M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Written |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Tests are written and not run yet, see the table of M9 |
-| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Planned |
-| D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |
+| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Tests are written and not run yet |
+| D4 (F2) | Regional planning and skills | D4-T, A04-T | Tests are written and not run yet, see the table of D4 |
 | WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Planned |
 | G6 (F2) | Physical security | G6-T | Planned |
 | G7 (F2) | Work permits | G7-T | Planned |
 | G8 (F2) | Environmental duties | G8-T | Planned |
 | G9 (F2) | Continuous location during a shift | G9-T | Planned |
-| S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Planned |
+| S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Written |
 | S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Planned |
 | S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Planned |
 | S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Planned |

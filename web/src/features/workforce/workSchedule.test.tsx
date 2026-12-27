@@ -110,6 +110,13 @@ test('the month shows the load of a day and leads to it', async () => {
   expect(app.address()).toContain('view=day');
 });
 
+test('the week and the month begin on the first day of the profile', async () => {
+  const preferences = { [`GET /orgs/${NORTH.id}/user-preferences`]: () => ({ dateFormat: 'Language', weekStart: 'Sunday' }) };
+  await openApp(`${WEEK}&view=month`, schedule(preferences));
+  expect(await screen.findByRole('link', { name: 'Dec 27' })).toBeInTheDocument();
+  expect((await board('Days of the month')).getAllByRole('columnheader')[0]).toHaveTextContent('Sunday');
+});
+
 test('people and states show the same work with the same filters', async () => {
   const server = schedule();
   const app = await openApp(`${WEEK}&team=${NIGHT.id}`, server);
@@ -155,6 +162,18 @@ test('the keyboard moves work to another person and date and shows the load befo
   expect(sent).toEqual({ version: 7, membershipId: ECE.id, startsAt: sent?.startsAt, minutes: 45 });
   expect(Date.parse(sent?.startsAt ?? '')).toBe(Date.parse(PUMP_BOOKING.startsAt));
   expect(screen.getByText('Check the pump was moved.')).toBeInTheDocument();
+});
+
+test('work is not moved while its length is no number, and the length before it is not sent', async () => {
+  const server = schedule({ [MOVE]: () => PUMP_BOOKING });
+  const app = await openApp(WEEK, server);
+  await board();
+  await choose(app.user, 'Check the pump', 'Move');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Move' }));
+  await app.user.type(dialog.getByLabelText(/^Length/), 'many');
+  await app.user.click(dialog.getByRole('button', { name: 'Move' }));
+  await waitFor(() => expect(dialog.getByLabelText(/^Length/)).toBeInvalid());
+  expect(server.sent(MOVE)).toEqual([]);
 });
 
 test('a refused time is told before anybody saves', async () => {

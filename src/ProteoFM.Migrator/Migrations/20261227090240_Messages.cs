@@ -248,7 +248,7 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_notifications_subject",
                 schema: "org",
                 table: "notifications",
-                sql: "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id, conversation_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) AND (kind LIKE 'Message%') = (conversation_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)");
+                sql: "num_nonnulls(work_order_id, file_id, finding_id, leave_request_id, round_id, control_plan_id, certificate_id, proposal_id, conversation_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Leave%') = (leave_request_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) AND (kind LIKE 'Message%') = (conversation_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL) AND (kind = 'StockLow') = (proposal_id IS NOT NULL)");
 
             migrationBuilder.CreateIndex(
                 name: "ix_files_tenant_id_created_by",
@@ -268,7 +268,7 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_files_owner",
                 schema: "org",
                 table: "files",
-                sql: "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL) AND (purpose = 'Message') = (message_id IS NOT NULL) AND num_nonnulls(location_id, owner_facility_id) = CASE purpose WHEN 'Location' THEN 1 ELSE 0 END");
+                sql: "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL) AND (purpose = 'Part') = (part_id IS NOT NULL) AND (purpose = 'Message') = (message_id IS NOT NULL) AND num_nonnulls(location_id, owner_facility_id) = CASE purpose WHEN 'Location' THEN 1 ELSE 0 END");
 
             migrationBuilder.CreateIndex(
                 name: "ix_conversation_receipts_tenant_id_user_id",
@@ -434,7 +434,7 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_notifications_subject",
                 schema: "org",
                 table: "notifications",
-                sql: "num_nonnulls(work_order_id, file_id, finding_id, round_id, control_plan_id, certificate_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)");
+                sql: "num_nonnulls(work_order_id, file_id, finding_id, leave_request_id, round_id, control_plan_id, certificate_id, proposal_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Leave%') = (leave_request_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL) AND (kind = 'StockLow') = (proposal_id IS NOT NULL)");
 
             migrationBuilder.CreateIndex(
                 name: "ix_files_tenant_id_created_by",
@@ -447,7 +447,7 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_files_owner",
                 schema: "org",
                 table: "files",
-                sql: "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL) AND num_nonnulls(location_id, owner_facility_id) = CASE purpose WHEN 'Location' THEN 1 ELSE 0 END");
+                sql: "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL) AND (purpose = 'Part') = (part_id IS NOT NULL) AND num_nonnulls(location_id, owner_facility_id) = CASE purpose WHEN 'Location' THEN 1 ELSE 0 END");
         }
     }
 }

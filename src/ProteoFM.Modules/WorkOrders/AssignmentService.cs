@@ -35,9 +35,10 @@ public sealed class AssignmentService(
     AssignmentRules rules, WorkTimer timer, IdempotencyGuard idempotency, EventRecorder events,
     SlaClock slaClock, BookingKeeper bookings, Notifier notifier)
 {
-    /// <summary>The people who can be given work in a facility, by name.</summary>
+    /// <summary>The people who can be given work in a facility, by name. With a type, only those who may do that type.</summary>
     public Task<Page<PersonItem>> ListAssigneesAsync(
-        ActiveSession active, Guid facilityId, string? search, PageRequest page, CancellationToken cancellationToken)
+        ActiveSession active, Guid facilityId, Guid? workTypeId, string? search, PageRequest page,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(page);
@@ -48,7 +49,7 @@ public sealed class AssignmentService(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
-            var rows = rules.TechniciansOf(facilityId).Join(
+            var rows = rules.TechniciansOf(facilityId, new(workTypeId, null)).Join(
                 context.MemberProfiles, member => member.UserId, profile => profile.UserId,
                 (member, profile) => new { member.Id, profile.DisplayName });
             if (!string.IsNullOrWhiteSpace(search))
@@ -79,8 +80,7 @@ public sealed class AssignmentService(
         {
             await check(row, token);
             await rules.RequireAsync(
-                new Assignment(change.AssigneeId, change.TeamId, change.DepartmentId), row.FacilityId, row.CategoryId,
-                token);
+                new Assignment(change.AssigneeId, change.TeamId, change.DepartmentId), row.FacilityId, WorkKind.Of(row), token);
             var move = new AssignmentRecord(null, null);
             if (change.AssigneeId != row.AssigneeId)
             {
@@ -118,7 +118,7 @@ public sealed class AssignmentService(
             // Not through the list of visible work: whoever comes second no longer sees it, and has to learn why.
             var own = await context.Memberships.Where(member => member.UserId == active.UserId)
                 .Select(member => member.Id).SingleAsync(token);
-            var row = await reader.InQueuesOf(own, active.UserId).SingleOrDefaultAsync(work => work.Id == id, token);
+            var row = await reader.InQueuesOf(active.UserId, own).SingleOrDefaultAsync(work => work.Id == id, token);
             if (row is null || !AssignmentRules.IsTechnician(grants, row.FacilityId))
             {
                 await reader.FindAsync(grants, active.UserId, id, token);

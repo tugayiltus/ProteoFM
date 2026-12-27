@@ -52,7 +52,14 @@
       "inspection": "Inspection",
       "compliance": "Compliance",
       "emergency": "Emergency",
-      "service_request": "Service request"
+      "service_request": "Service request",
+      "project_task": "Project task",
+      "order_task": "Order task",
+      "general": "General work",
+      "downtime": "Downtime",
+      "condition_monitoring": "Condition monitoring",
+      "safety_incident": "Safety incident",
+      "periodic": "Periodic task"
     },
     "mail": {
       "subject": "{number}: {title}",
@@ -112,7 +119,14 @@
       "inspection": "Inspektion",
       "compliance": "Vorschriften",
       "emergency": "Notfall",
-      "service_request": "Serviceanfrage"
+      "service_request": "Serviceanfrage",
+      "project_task": "Projektaufgabe",
+      "order_task": "Auftragsaufgabe",
+      "general": "Allgemeine Arbeit",
+      "downtime": "Stillstand",
+      "condition_monitoring": "Zustandsüberwachung",
+      "safety_incident": "Sicherheitsvorfall",
+      "periodic": "Regelmäßige Aufgabe"
     },
     "mail": {
       "subject": "{number}: {title}",
@@ -172,7 +186,14 @@
       "inspection": "Inspection",
       "compliance": "Conformité",
       "emergency": "Urgence",
-      "service_request": "Demande de service"
+      "service_request": "Demande de service",
+      "project_task": "Tâche de projet",
+      "order_task": "Tâche de commande",
+      "general": "Travail général",
+      "downtime": "Arrêt",
+      "condition_monitoring": "Surveillance d’état",
+      "safety_incident": "Incident de sécurité",
+      "periodic": "Tâche périodique"
     },
     "mail": {
       "subject": "{number} : {title}",
@@ -232,7 +253,14 @@
       "inspection": "Inspección",
       "compliance": "Normativa",
       "emergency": "Emergencia",
-      "service_request": "Solicitud de servicio"
+      "service_request": "Solicitud de servicio",
+      "project_task": "Tarea de proyecto",
+      "order_task": "Tarea de pedido",
+      "general": "Trabajo general",
+      "downtime": "Parada",
+      "condition_monitoring": "Monitoreo de condición",
+      "safety_incident": "Incidente de seguridad",
+      "periodic": "Tarea periódica"
     },
     "mail": {
       "subject": "{number}: {title}",
@@ -292,7 +320,14 @@
       "inspection": "Denetim",
       "compliance": "Uygunluk",
       "emergency": "Acil",
-      "service_request": "Hizmet talebi"
+      "service_request": "Hizmet talebi",
+      "project_task": "Proje görevi",
+      "order_task": "Sipariş görevi",
+      "general": "Genel iş",
+      "downtime": "Duruş",
+      "condition_monitoring": "Durum izleme",
+      "safety_incident": "Güvenlik olayı",
+      "periodic": "Periyodik görev"
     },
     "mail": {
       "subject": "{number}: {title}",

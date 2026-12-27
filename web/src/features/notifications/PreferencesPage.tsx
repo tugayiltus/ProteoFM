@@ -38,6 +38,7 @@ export default function PreferencesPage() {
             {choice('mentions')}
             {choice('overdue')}
             {choice('status')}
+            {choice('stock')}
           </SettingsGroup>
           {canUseMessages(account) && <MessageSettings />}
           <SettingsGroup title={t('preferences.ways')} help={t('preferences.waysHelp')}>

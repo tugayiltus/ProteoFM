@@ -229,6 +229,30 @@ public sealed class MessageTests(DatabaseFixture database) : MessagingTestBase(d
     }
 
     [Fact]
+    public async Task ALimitToKindsOfWorkHidesLinkedWorkAndStopsNoMessage()
+    {
+        var work = await CreateWorkAsync(Ben.Member);
+        var id = await OpenAsync(Ada, Ben);
+        await WriteAsync(Ben, id, work: work);
+        Assert.Equal("Pump leaks", TextOf(Assert.Single(await HistoryAsync(Ben, id)).GetProperty("work"), "title"));
+
+        await LimitAsync(Ben.Member, "calibration");
+
+        var seen = Assert.Single(await HistoryAsync(Ben, id));
+        Assert.All(
+            ["id", "number", "title"],
+            name => Assert.Equal(JsonValueKind.Null, seen.GetProperty("work").GetProperty(name).ValueKind));
+        Assert.DoesNotContain(work.ToString(), seen.GetRawText(), StringComparison.Ordinal);
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "message.wrong_work"), (await SendAsync(Ben, id, work: work)).Refusal);
+
+        // The limit is about work, not about who may write to whom.
+        await WriteAsync(Ben, id);
+        await WriteAsync(Ada, id);
+        Assert.Equal(3, (await HistoryAsync(Ben, id)).Count);
+    }
+
+    [Fact]
     public async Task OnlyTheTwoPeopleSeeTheirConversation()
     {
         var id = await OpenAsync(Ada, Ben);

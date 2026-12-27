@@ -3,9 +3,10 @@ import { useMemo } from 'react';
 import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
+import type { FirstDay } from '../../shell/usePreferences';
 import { clockTime, onlyInstantOf, startOfDay } from '../../shell/zonedTime';
 import { useOrgId } from '../assets/assets';
-import { addDays, addMonths, firstOfMonth, mondayOf, weeksOfMonth } from '../maintenance/days';
+import { addDays, addMonths, firstOfMonth, firstOfWeek, weeksOfMonth } from '../maintenance/days';
 import { todayIn } from '../maintenance/maintenance';
 import { workforceRoot } from './workforce';
 
@@ -217,14 +218,14 @@ export const SCHEDULE_VIEWS = ['day', 'week', 'month'] as const;
 export type ScheduleView = (typeof SCHEDULE_VIEWS)[number];
 const WEEK = 7;
 
-/** The days of a view: one day, a week from Monday, or all weeks of a month. */
-export function daysOf(view: ScheduleView, day: string): { from: string; to: string; days: number } {
+/** The days of a view: one day, a week from its first day, or all weeks of a month. */
+export function daysOf(view: ScheduleView, day: string, first: FirstDay): { from: string; to: string; days: number } {
   if (view === 'day') {
     return { from: day, to: day, days: 1 };
   }
 
-  const from = mondayOf(view === 'week' ? day : firstOfMonth(day));
-  const days = view === 'week' ? WEEK : weeksOfMonth(day).length * WEEK;
+  const from = firstOfWeek(view === 'week' ? day : firstOfMonth(day), first);
+  const days = view === 'week' ? WEEK : weeksOfMonth(day, first).length * WEEK;
   return { from, to: addDays(from, days - 1), days };
 }
 

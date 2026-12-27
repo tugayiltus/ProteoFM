@@ -26,6 +26,12 @@ public enum FilePurpose
     /// <summary>The paper of a certificate. Which version has it stands in <see cref="Controls.CertificateVersion"/>.</summary>
     Certificate,
 
+    /// <summary>A photo that tells a part apart from similar ones.</summary>
+    Part,
+
+    /// <summary>Proves the skill of a person. Which one stands in <see cref="Workforce.Qualification"/>.</summary>
+    Qualification,
+
     /// <summary>
     /// For a message that is not written yet. Only the person who sent it can use it. With the message it becomes one of
     /// <see cref="Message"/>.
@@ -68,6 +74,9 @@ public sealed class StoredFile : ITenantOwned
 
     /// <summary>Set exactly when the purpose is an asset.</summary>
     public Guid? AssetId { get; init; }
+
+    /// <summary>Set exactly when the purpose is a part.</summary>
+    public Guid? PartId { get; init; }
 
     /// <summary>Set exactly when the purpose is a request or work.</summary>
     public Guid? WorkOrderId { get; init; }

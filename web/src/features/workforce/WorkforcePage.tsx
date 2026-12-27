@@ -5,50 +5,83 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isAllowedSomewhere } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { inSite, useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
+import { AffectedTab } from './AffectedTab';
 import { AssignmentTab } from './AssignmentTab';
+import { LeaveTab } from './LeaveTab';
+import { OwnTab } from './OwnTab';
 import { PeopleTab } from './PeopleTab';
 import { ShiftsTab } from './ShiftsTab';
 import { SitePicker } from './SitePicker';
 import { SkillsTab } from './SkillsTab';
+import { ZonesTab } from './ZonesTab';
 import { SCHEDULE_ADDRESS, usePlannedSites } from './workforce';
 
-const TABS = ['people', 'shifts', 'skills', 'assignment'] as const;
+const PLANNER_TABS = ['people', 'shifts', 'skills', 'zones', 'leave', 'affected', 'assignment', 'own'] as const;
+const OWN_TABS = ['own'] as const;
+type SiteTab = Exclude<(typeof PLANNER_TABS)[number], 'own'>;
 
-/** The people of a site, their shifts and skills, and how far the assistant may assign work. */
-export default function WorkforcePage() {
+/** A section about one site. Who plans no site sees that instead. */
+function SiteSection({ tab, address, onChange }: {
+  tab: SiteTab; address: ReturnType<typeof useAddressFilter>; onChange: (values: Record<string, string>) => void;
+}) {
   const { t } = useTranslation();
   const { timeZone } = useSignedIn().organization;
+  const { sites, error } = usePlannedSites();
+  const chosen = sites?.find(({ id }) => id === address.id('site')) ?? sites?.[0];
+  if (!sites || !chosen) {
+    return (
+      <>
+        <ProblemBanner error={error} />
+        {!sites && !error && <Spinner label={t('common.loading')} />}
+        {sites && <EmptyState title={t('schedule.noSite')} headingLevel={2} />}
+      </>
+    );
+  }
+
+  const site = { ...chosen, timeZone: chosen.timeZone ?? timeZone };
+  return (
+    <VStack gap={6}>
+      <HStack><SitePicker sites={sites} value={site.id} onChange={(next) => onChange({ site: next })} /></HStack>
+      {tab === 'people' && <PeopleTab key={site.id} site={site} address={address} />}
+      {tab === 'shifts' && <ShiftsTab key={site.id} site={site.id} address={address} />}
+      {tab === 'skills' && <SkillsTab address={address} />}
+      {tab === 'zones' && <ZonesTab key={site.id} site={site.id} address={address} />}
+      {tab === 'leave' && <LeaveTab key={site.id} site={site} address={address} />}
+      {tab === 'affected' && <AffectedTab key={site.id} site={site} address={address} />}
+      {tab === 'assignment' && <AssignmentTab key={site.id} site={site.id} />}
+    </VStack>
+  );
+}
+
+/** The people of a site with their shifts, skills, zones and leave, and what concerns only the signed-in person. */
+export default function WorkforcePage() {
+  const { t } = useTranslation();
   const address = useAddressFilter();
   const panelId = useId();
-  const { sites, error } = usePlannedSites();
-  const site = sites?.find(({ id }) => id === address.id('site')) ?? sites?.[0];
-  const tab = oneOf(TABS, address.text('tab')) ?? 'people';
-  // Another section is another list, so its search, state and page start again.
-  const change = (values: Record<string, string>) => address.changeAll({ search: null, state: null, ...values });
+  const canPlan = isAllowedSomewhere(useSignedIn(), 'ManageWorkOrders');
+  const tabs = canPlan ? PLANNER_TABS : OWN_TABS;
+  const tab = oneOf(tabs, address.text('tab')) ?? tabs[0];
+  // Another section is another list, so its search, filters and page start again.
+  const change = (values: Record<string, string>) => address.changeAll({ search: null, state: null, status: null, ...values });
   return (
-    <Page title={t('workforce.title')} actions={<Link href={inSite(SCHEDULE_ADDRESS, site?.id ?? null)}>{t('schedule.title')}</Link>}>
-      <ProblemBanner error={error} />
-      {!sites && !error && <Spinner label={t('common.loading')} />}
-      {sites?.length === 0 && <EmptyState title={t('schedule.noSite')} headingLevel={2} />}
-      {sites && site && (
-        <VStack gap={6}>
-          <HStack><SitePicker sites={sites} value={site.id} onChange={(next) => change({ site: next })} /></HStack>
-          <TabList role="tablist" aria-label={t('workforce.sections')} value={tab} onChange={(next) => change({ tab: next })} hasDivider>
-            {TABS.map((value) => <Tab key={value} value={value} label={t(`workforce.${value}`)} panelId={panelId} />)}
-          </TabList>
-          <VStack id={panelId} role="tabpanel" aria-label={t(`workforce.${tab}`)}>
-            {tab === 'people' && <PeopleTab key={site.id} site={{ ...site, timeZone: site.timeZone ?? timeZone }} address={address} />}
-            {tab === 'shifts' && <ShiftsTab key={site.id} site={site.id} address={address} />}
-            {tab === 'skills' && <SkillsTab address={address} />}
-            {tab === 'assignment' && <AssignmentTab key={site.id} site={site.id} />}
-          </VStack>
-        </VStack>
+    <Page
+      title={t('workforce.title')}
+      actions={canPlan && <Link href={inSite(SCHEDULE_ADDRESS, address.id('site'))}>{t('schedule.title')}</Link>}
+    >
+      {tabs.length > 1 && (
+        <TabList role="tablist" aria-label={t('workforce.sections')} value={tab} onChange={(next) => change({ tab: next })} hasDivider>
+          {tabs.map((value) => <Tab key={value} value={value} label={t(`workforce.${value}`)} panelId={panelId} />)}
+        </TabList>
       )}
+      <VStack id={panelId} {...(tabs.length > 1 && { role: 'tabpanel', 'aria-label': t(`workforce.${tab}`) })}>
+        {tab === 'own' ? <OwnTab address={address} /> : <SiteSection tab={tab} address={address} onChange={change} />}
+      </VStack>
     </Page>
   );
 }

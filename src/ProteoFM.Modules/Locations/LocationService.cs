@@ -15,6 +15,11 @@ namespace ProteoFM.Modules.Locations;
 public sealed record NewLocation(
     [property: JsonRequired] LocationKind Kind, Guid? ParentId, string Code, string Name, string? TimeZone);
 
+/// <param name="ParentId">Where the copy goes. Required for everything but a facility.</param>
+/// <param name="Code">Of the copied location itself. The codes below it follow from it.</param>
+/// <param name="Name">Of the copied location itself. Everything below keeps its name.</param>
+public sealed record LocationCopy(Guid? ParentId, string Code, string Name);
+
 public sealed record LocationChange(Guid? ParentId, string Code, string Name, string? TimeZone, int Version);
 
 /// <summary>Changes the location tree. Writes in one facility wait for each other, so the tree stays a tree.</summary>
@@ -100,6 +105,72 @@ public sealed class LocationService(
     /// <summary>Why a location cannot stand below another one, or null when it can.</summary>
     internal static string? FindParentProblem(LocationKind parent, bool isParentActive, LocationKind child) =>
         !LocationRules.CanContain(parent, child) ? "location.parent_kind" : isParentActive ? null : "location.inactive";
+
+    /// <summary>
+    /// Copies a location and everything below it. A place that is inactive stays inactive in the copy. Labels, assets,
+    /// files, work and history stay with the source. A copy may stand below its own source.
+    /// </summary>
+    /// <returns>The top of the copy.</returns>
+    public Task<LocationDetails> CopyAsync(
+        ActiveSession active, Guid sourceId, LocationCopy request, WriteKey? key, string collection,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(request);
+        return access.ExecuteAsync(active, Permission.ManageLocations, async (scope, token) =>
+        {
+            await idempotency.EnterAsync(key, token);
+            var source = await reader.FindAsync(scope, sourceId, token);
+            Validate(source.Kind, request.ParentId, request.Code, request.Name, source.TimeZone);
+            var parent = request.ParentId is { } parentId ? await reader.FindAsync(scope, parentId, token) : null;
+            await LockFacilitiesAsync([source.FacilityId, parent?.FacilityId ?? source.FacilityId], token);
+            source = await reader.FindAsync(scope, sourceId, token);
+            var below = await (await reader.Below(source, token)).AsNoTracking().OrderBy(row => row.Id).ToListAsync(token);
+            var top = new CopiedTop(Guid.CreateVersion7(), request.Code.Trim(), request.Name.Trim());
+            if (parent is null)
+            {
+                RequireWholeOrganization(scope);
+                context.Add(new Facility
+                {
+                    Id = top.Id,
+                    TenantId = active.TenantId,
+                    Code = top.Code,
+                    Name = top.Name,
+                    TimeZone = source.TimeZone!,
+                    IsActive = source.IsActive,
+                    CreatedAt = clock.GetUtcNow(),
+                });
+                AddCopies(active, top, source, below, top.Id, [top.Code]);
+            }
+            else
+            {
+                parent = await reader.FindAsync(scope, parent.Id, token);
+                RequireParent(parent, source.Kind);
+                var taken = await context.Locations.Where(row => row.FacilityId == parent.FacilityId)
+                    .Select(row => row.Code).ToListAsync(token);
+                context.Add(new Location
+                {
+                    Id = top.Id,
+                    TenantId = active.TenantId,
+                    FacilityId = parent.FacilityId,
+                    ParentId = ParentKey(parent),
+                    Kind = source.Kind,
+                    Code = top.Code,
+                    Name = top.Name,
+                    IsActive = source.IsActive,
+                    CreatedAt = clock.GetUtcNow(),
+                });
+                AddCopies(active, top, source, below, parent.FacilityId, [.. taken, top.Code]);
+            }
+
+            events.Audit(
+                "location.copied", LocationReader.Subject, top.Id, active.UserId,
+                new { SourceId = source.Id, request.ParentId, Others = below.Count });
+            idempotency.Complete(key, $"{collection}/{top.Id}");
+            await context.SaveOrRejectAsync(CodeTaken, token);
+            return await reader.DescribeAsync(await reader.FindAsync(scope, top.Id, token), token);
+        }, cancellationToken);
+    }
 
     /// <summary>Changes the names, or moves a location inside its facility.</summary>
     public Task<LocationDetails> UpdateAsync(
@@ -278,6 +349,40 @@ public sealed class LocationService(
         };
     }
 
+    /// <param name="active">The signed-in person.</param>
+    /// <param name="top">The top of the copy.</param>
+    /// <param name="source">The location that is copied.</param>
+    /// <param name="below">Everything below the source.</param>
+    /// <param name="facilityId">Where the copy stands.</param>
+    /// <param name="taken">The codes in that facility. Those of the copy are added.</param>
+    private void AddCopies(
+        ActiveSession active, CopiedTop top, LocationNode source, List<Location> below, Guid facilityId,
+        HashSet<string> taken)
+    {
+        var copies = below.ToDictionary(row => row.Id, _ => Guid.CreateVersion7());
+        copies[source.Id] = top.Id;
+        foreach (var row in below)
+        {
+            var id = copies[row.Id];
+            var code = LocationCodes.ForCopy(row.Code, source.Code, top.Code, Lengths.Code, taken);
+            context.Add(new Location
+            {
+                Id = id,
+                TenantId = active.TenantId,
+                FacilityId = facilityId,
+                ParentId = row.ParentId is { } parentId ? copies[parentId] : null,
+                Kind = row.Kind,
+                Code = code,
+                Name = row.Name,
+                IsActive = row.IsActive,
+                CreatedAt = clock.GetUtcNow(),
+            });
+            events.Audit(
+                "location.created", LocationReader.Subject, id, active.UserId,
+                new { row.Kind, ParentId = copies[row.ParentId ?? source.Id], SourceId = row.Id });
+        }
+    }
+
     private void RecordCreation(ActiveSession active, Guid id, NewLocation request) =>
         events.Audit("location.created", LocationReader.Subject, id, active.UserId, new { request.Kind, request.ParentId });
 
@@ -325,6 +430,11 @@ public sealed class LocationService(
         }
     }
 
+    /// <summary>Always in the same order, so two copies between the same facilities do not block each other.</summary>
+    private async Task LockFacilitiesAsync(Guid[] ids, CancellationToken cancellationToken) =>
+        await context.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM org.facilities WHERE id = ANY ({ids}) ORDER BY id FOR NO KEY UPDATE", cancellationToken);
+
     /// <summary>Locks the facility, then reads again what an earlier writer may have changed.</summary>
     private async Task<LocationNode> LockAsync(AccessScope scope, Guid id, CancellationToken cancellationToken)
     {
@@ -333,4 +443,6 @@ public sealed class LocationService(
             $"SELECT 1 FROM org.facilities WHERE id = {node.FacilityId} FOR NO KEY UPDATE", cancellationToken);
         return await reader.FindAsync(scope, id, cancellationToken);
     }
+
+    private sealed record CopiedTop(Guid Id, string Code, string Name);
 }
