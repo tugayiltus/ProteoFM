@@ -98,14 +98,16 @@ test('without a date the time is told too', async () => {
 });
 
 test('a fault of the form marks both halves, but a time that can be read stays read', async () => {
-  const { user, time, change, expectNeverUnread } = open(NINE, true);
+  const { user, time, change, expectNeverUnread, expectRead } = open(NINE, true);
   expect(time).toBeInvalid();
+  expectNeverUnread();
   await user.clear(time);
   await user.type(time, '10:15 AM');
   await user.tab();
   await waitFor(() => expect(change).toHaveBeenLastCalledWith('2027-01-04T10:15'));
   await waitFor(() => expect(time).toHaveDisplayValue(/^10:15/));
-  expectNeverUnread();
+  // Half of a time, on the way to a whole one, cannot be read. It must not be saved either, so only the end counts.
+  await expectRead();
 });
 
 test('a time that cannot be read is told beside a fault of the form, and no longer when the field goes away', async () => {
