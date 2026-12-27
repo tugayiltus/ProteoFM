@@ -33,6 +33,10 @@ erDiagram
   platform_tenants ||--o{ identity_phone_codes : ""
   org_facilities ||--o{ identity_role_assignments : ""
   identity_memberships ||--o{ identity_role_assignments : ""
+  org_facilities ||--o{ identity_role_profile_grants : ""
+  identity_memberships ||--o{ identity_role_profile_grants : ""
+  identity_role_profiles ||--o{ identity_role_profile_grants : ""
+  platform_tenants ||--o{ identity_role_profiles : ""
   platform_tenants ||--o{ identity_sample_sets : ""
   identity_auth_providers ||--o{ identity_sessions : ""
   identity_memberships ||--o{ identity_sessions : ""
@@ -56,6 +60,8 @@ erDiagram
   identity_sample_sets ||--o{ org_assets : ""
   org_work_orders ||--o{ org_assignment_checks : ""
   org_facilities ||--o{ org_assignment_policies : ""
+  platform_tenants ||--o{ org_automation_rules : ""
+  org_automation_rules ||--o{ org_automation_versions : ""
   identity_memberships ||--o{ org_bookings : ""
   org_shifts ||--o{ org_bookings : ""
   org_work_orders ||--o{ org_bookings : ""
@@ -267,6 +273,8 @@ erDiagram
   org_work_orders ||--o{ org_request_routes : ""
   platform_tenants ||--o{ org_request_routing_rule_versions : ""
   platform_tenants ||--o{ org_request_routings : ""
+  org_automation_versions ||--o{ org_rule_runs : ""
+  org_work_orders ||--o{ org_rule_runs : ""
   platform_tenants ||--o{ org_saved_filters : ""
   org_departments ||--o{ org_service_calls : ""
   org_work_orders ||--o{ org_service_calls : ""
@@ -285,6 +293,7 @@ erDiagram
   org_facilities ||--o{ org_sla_policies : ""
   platform_tenants ||--o{ org_sla_policies : ""
   org_work_calendars ||--o{ org_sla_policies : ""
+  platform_tenants ||--o{ org_status_names : ""
   identity_memberships ||--o{ org_team_members : ""
   org_teams ||--o{ org_team_members : ""
   org_facilities ||--o{ org_teams : ""
@@ -672,6 +681,45 @@ API: read, add, change, delete. Worker: read.
 
 `tenant_id, membership_id` refers to `identity.memberships`.
 
+## identity.role_profile_grants
+
+Which member has which own role.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `profile_id` | uuid | no |  |
+| `facility_id` | uuid | yes | Empty for the whole organization. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, profile_id` refers to `identity.role_profiles`.
+
+## identity.role_profiles
+
+The roles that an organization made itself. They never make an administrator.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `permissions` | text[] | no | Names of permissions. The database refuses those that stay with administrators, and the app ignores a name that it does not know. |
+| `is_active` | boolean | no | An inactive role gives nothing. |
+| `version` | integer | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## identity.sample_sets
 
 The samples of an organization, at most one set. It goes when its last record is removed.
@@ -983,6 +1031,45 @@ API: read, add, change. Worker: read, change.
 | `version` | integer | no |  |
 
 `tenant_id, facility_id` refers to `org.facilities`.
+
+## org.automation_rules
+
+The rules of an organization with their drafts.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `definition` | jsonb | no | The draft: trigger, condition and action. |
+| `published_number` | integer | no | The newest version, or 0 before the first. |
+| `is_active` | boolean | no | Whether the newest version runs. The older ones never run. |
+| `version` | integer | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.automation_versions
+
+The published rules. The app has no right to change or delete a row.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `rule_id` | uuid | no |  |
+| `number` | integer | no |  |
+| `name` | character varying(200) | no |  |
+| `trigger` | character varying(50) | no |  |
+| `definition` | jsonb | no |  |
+| `published_by` | uuid | no | The user in whose name the rule acts, with the rights of that moment. |
+| `published_at` | timestamp with time zone | no |  |
+
+`tenant_id, rule_id` refers to `org.automation_rules`.
 
 ## org.bookings
 
@@ -2797,6 +2884,30 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.rule_runs
+
+What a version did about an event. Unique for both, so the same event counts once.
+
+API: read. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `version_id` | uuid | no |  |
+| `event_id` | uuid | no | The event of the outbox. It has no foreign key, because the outbox is cleared earlier. |
+| `work_order_id` | uuid | no |  |
+| `outcome` | character varying(50) | no |  |
+| `code` | character varying(50) | yes | Why nothing happened. Set exactly when the action was refused. |
+| `made_work_order_id` | uuid | yes | The follow-up work, when the rule made one. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, version_id` refers to `org.automation_versions`.
+
+`tenant_id, made_work_order_id` refers to `org.work_orders`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.saved_filters
 
 What a person looks for in the list of the work, under a name. A person reads only their own rows.
@@ -2987,6 +3098,21 @@ API: read, add, change, delete. Worker: read.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, calendar_series_id` refers to `org.work_calendars`.
+
+## org.status_names
+
+The names that an organization gave to states of work. They are only shown. Rules, clocks, exports and the API know the state.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `status` (key) | character varying(50) | no |  |
+| `language` (key) | character varying(2) | no |  |
+| `name` | character varying(40) | no |  |
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.team_members
 
