@@ -430,7 +430,11 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), {Member}, id, '2026-01-01', gen_random_uuid(), now() FROM skill),
         leave_request AS (
             INSERT INTO org.leave_requests (tenant_id, id, membership_id, first_day, last_day, status, created_at, version)
-            VALUES ($1, gen_random_uuid(), {Member}, '2099-02-01', '2099-02-02', 'Waiting', now(), 1)),
+            VALUES ($1, gen_random_uuid(), {Member}, '2099-02-01', '2099-02-02', 'Waiting', now(), 1)
+            RETURNING id),
+        leave_notification AS (
+            INSERT INTO org.notifications (tenant_id, id, user_id, leave_request_id, kind, event_key, created_at)
+            SELECT $1, gen_random_uuid(), {Person}, id, 'LeaveRequested', 'L', now() FROM leave_request),
         zone AS (
             INSERT INTO org.service_zones (tenant_id, id, name, is_active, created_at, version)
             VALUES ($1, gen_random_uuid(), 'Z', true, now(), 1) RETURNING id),

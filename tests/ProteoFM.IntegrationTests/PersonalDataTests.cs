@@ -435,6 +435,12 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "created_at, version) SELECT $1, gen_random_uuid(), $2, current_date, current_date, 'Approved', id, now(), 1 "
             + "FROM absence",
             left.Id, member);
+        // A notification of somebody else about the leave does not stand in the way.
+        await left.ExecuteAsync(
+            "INSERT INTO org.notifications (tenant_id, id, user_id, leave_request_id, kind, event_key, created_at) "
+            + "SELECT $1, gen_random_uuid(), gen_random_uuid(), id, 'LeaveRequested', 'L', now() "
+            + "FROM org.leave_requests WHERE tenant_id = $1",
+            left.Id);
         var person = await OpenAsync(left, email);
         var request = await AskAsync(person);
         await SendAsync(person, Leave, Proof);

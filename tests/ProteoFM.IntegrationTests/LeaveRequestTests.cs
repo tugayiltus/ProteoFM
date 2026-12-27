@@ -217,6 +217,29 @@ public sealed class LeaveRequestTests(DatabaseFixture database) : PlanningTestBa
     }
 
     [Fact]
+    public async Task APlannerDecidesAboutTheOwnLeaveOnlyWhenNobodyElseCan()
+    {
+        var both = await SignInAsync("both", Role.Planner);
+        await Organization.GrantAsync(both.Member, Organization.FacilityId, Role.Technician);
+        var leave = await AskForLeaveAsync(both.Client, Tomorrow, Tomorrow);
+
+        Assert.Equal(Refused("schedule.own_leave"), (await DecideAsync(both.Client, leave, isApproved: true)).Refusal);
+        Assert.Equal(Refused("schedule.own_leave"), (await DecideAsync(both.Client, leave, isApproved: false)).Refusal);
+        Assert.Equal(0, await CountAsync("org.absences"));
+
+        // The planner of another site cannot decide, so that person does not count.
+        var elsewhere = await SignInAsync("elsewhere", Role.Planner);
+        await Organization.ExecuteAsync(
+            "UPDATE identity.role_assignments SET facility_id = $2 WHERE membership_id = $1", elsewhere.Member,
+            await Admin.AddFacilityAsync("B2"));
+        await Organization.ExecuteAsync(
+            "UPDATE identity.memberships SET is_active = false WHERE tenant_id = $1 AND id NOT IN ($2, $3)",
+            Organization.Id, both.Member, elsewhere.Member);
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(both.Client, leave, isApproved: true)).Status);
+        Assert.Equal(1, await CountAsync("org.absences"));
+    }
+
+    [Fact]
     public async Task AnotherOrganizationDoesNotReachTheLeave()
     {
         var leave = await AskForLeaveAsync(Technician, Tomorrow, Tomorrow);
