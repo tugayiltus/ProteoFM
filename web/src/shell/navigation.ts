@@ -34,6 +34,7 @@ import {
   MapIcon,
   MapPinIcon,
   PresentationChartBarIcon,
+  PresentationChartLineIcon,
   QrCodeIcon,
   QueueListIcon,
   RectangleGroupIcon,
@@ -119,6 +120,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
   }
 
+  if (isAllowedSomewhere(account, 'ViewAssets')) {
+    groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
+  }
+
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
     groups[1]?.items.push({ href: '/activity', text: 'activity', icon: ListBulletIcon });
   }
@@ -157,6 +162,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/request-catalog', text: 'requestCatalog', icon: ListBulletIcon });
     administration.push({ href: '/admin/request-routing', text: 'requestRouting', icon: ArrowsRightLeftIcon });
     administration.push({ href: '/admin/closure-codes', text: 'closureCodes', icon: CheckBadgeIcon });
+    administration.push({ href: '/admin/failure-modes', text: 'failureModes', icon: ExclamationTriangleIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
     administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });
   }

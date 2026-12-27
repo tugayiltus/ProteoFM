@@ -69,6 +69,14 @@ erDiagram
   org_departments ||--o{ org_departments : ""
   identity_memberships ||--o{ org_departments : ""
   platform_tenants ||--o{ org_departments : ""
+  org_downtimes ||--o{ org_downtime_corrections : ""
+  org_failure_modes ||--o{ org_downtime_corrections : ""
+  platform_tenants ||--o{ org_downtime_corrections : ""
+  org_work_orders ||--o{ org_downtime_corrections : ""
+  org_assets ||--o{ org_downtimes : ""
+  org_failure_modes ||--o{ org_downtimes : ""
+  platform_tenants ||--o{ org_downtimes : ""
+  org_work_orders ||--o{ org_downtimes : ""
   org_facilities ||--o{ org_escalation_rule_sets : ""
   platform_tenants ||--o{ org_escalation_rule_sets : ""
   org_sla_periods ||--o{ org_escalations : ""
@@ -76,6 +84,7 @@ erDiagram
   org_work_orders ||--o{ org_escalations : ""
   identity_sample_sets ||--o{ org_facilities : ""
   platform_tenants ||--o{ org_facilities : ""
+  platform_tenants ||--o{ org_failure_modes : ""
   org_field_rule_versions ||--o{ org_field_proofs : ""
   org_files ||--o{ org_field_proofs : ""
   platform_tenants ||--o{ org_field_proofs : ""
@@ -168,6 +177,22 @@ erDiagram
   org_work_types ||--o{ org_maintenance_plan_revisions : ""
   org_assets ||--o{ org_maintenance_plans : ""
   platform_tenants ||--o{ org_maintenance_plans : ""
+  org_meter_readings ||--o{ org_meter_crossings : ""
+  org_meter_rules ||--o{ org_meter_crossings : ""
+  org_work_orders ||--o{ org_meter_crossings : ""
+  org_meters ||--o{ org_meter_reading_tasks : ""
+  org_work_orders ||--o{ org_meter_reading_tasks : ""
+  org_meter_readings ||--o{ org_meter_readings : ""
+  org_meters ||--o{ org_meter_readings : ""
+  org_work_orders ||--o{ org_meter_readings : ""
+  org_meters ||--o{ org_meter_rules : ""
+  org_request_categories ||--o{ org_meter_rules : ""
+  org_teams ||--o{ org_meter_rules : ""
+  org_work_types ||--o{ org_meter_rules : ""
+  org_assets ||--o{ org_meters : ""
+  org_teams ||--o{ org_meters : ""
+  platform_tenants ||--o{ org_meters : ""
+  org_work_types ||--o{ org_meters : ""
   platform_tenants ||--o{ org_notification_preferences : ""
   org_findings ||--o{ org_notifications : ""
   platform_tenants ||--o{ org_notifications : ""
@@ -858,6 +883,9 @@ API: read, add, change, delete. Worker: read.
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 | `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
+| `operating_status_reason` | character varying(1000) | yes | Why the asset is in this state. It is not the reason of a downtime. |
+| `operating_status_since` | timestamp with time zone | yes | When the state began. Null for a state that nobody follows, and for one from before this was kept. |
+| `operating_status_source` | character varying(50) | yes | How the person knows the state. |
 
 `tenant_id, category_id` refers to `org.asset_categories`.
 
@@ -1024,6 +1052,69 @@ API: read, add, change. Worker: read.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.downtime_corrections
+
+The values before a correction, with its person and its reason. Rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `downtime_id` | uuid | no |  |
+| `is_planned` | boolean | no |  |
+| `started_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes |  |
+| `failure_mode_id` | uuid | yes |  |
+| `reason` | character varying(1000) | no |  |
+| `effect` | character varying(2000) | yes |  |
+| `root_cause` | character varying(2000) | yes |  |
+| `work_order_id` | uuid | yes |  |
+| `correction_reason` | character varying(1000) | no |  |
+| `corrected_by` | uuid | no |  |
+| `corrected_at` | timestamp with time zone | no |  |
+
+`tenant_id, downtime_id` refers to `org.downtimes`.
+
+`tenant_id, failure_mode_id` refers to `org.failure_modes`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.downtimes
+
+One time in which an asset stood still. Times of one asset may overlap. The figures count them once.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `is_planned` | boolean | no |  |
+| `started_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes | Null while the asset still stands still. An asset has one such row at most. |
+| `failure_mode_id` | uuid | yes | Only for a downtime that nobody planned. |
+| `reason` | character varying(1000) | no |  |
+| `effect` | character varying(2000) | yes |  |
+| `root_cause` | character varying(2000) | yes |  |
+| `work_order_id` | uuid | yes | Work on the same asset. The work does not change the downtime. |
+| `recorded_by` | uuid | no |  |
+| `recorded_at` | timestamp with time zone | no |  |
+| `ended_by` | uuid | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, failure_mode_id` refers to `org.failure_modes`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.escalation_rule_sets
 
 The levels at which late work reaches other people. One set for the organization and one for each site that has its own.
@@ -1086,6 +1177,23 @@ API: read, add, change, delete. Worker: read.
 | `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
 
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.failure_modes
+
+The ways in which assets of the organization fail.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no | Unique in the organization. |
+| `is_active` | boolean | no | An inactive one cannot be chosen any more. Recorded downtimes keep it. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -1838,6 +1946,146 @@ API: read, add, change. Worker: read, change.
 `tenant_id, asset_id` refers to `org.assets`.
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.meter_crossings
+
+One time that a rule was met. It makes one work order.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `rule_id` | uuid | no |  |
+| `period` | integer | no | 1, 2, 3 and so on for one rule. Each number exists once, so no crossing makes two work orders. |
+| `reading_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `crossed_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes | When the value was good again, or the rule was taken out of use. Always empty for EveryUse. |
+
+`tenant_id, reading_id` refers to `org.meter_readings`.
+
+`tenant_id, rule_id` refers to `org.meter_rules`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.meter_reading_tasks
+
+Work that asks for a reading. It never begins a period of use, and a meter has at most one without an answer.
+
+API: read, change. Worker: read, add, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `asked_at` | timestamp with time zone | no |  |
+| `answered_at` | timestamp with time zone | yes |  |
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.meter_readings
+
+The history of a meter. A line is only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `kind` | character varying(50) | no | A reading, or a reset after which the counter starts again. |
+| `epoch` | integer | no | The number of resets before it. The use of all epochs is added up. |
+| `value` | numeric(18,4) | no |  |
+| `observed_at` | timestamp with time zone | no | When the meter was read. It can be long before recorded_at. |
+| `recorded_at` | timestamp with time zone | no |  |
+| `recorded_by` | uuid | no |  |
+| `work_order_id` | uuid | yes | The work during which it was read. For maintenance, this value begins the next period of use. |
+| `corrects_id` | uuid | yes | The line whose place it takes. That one no longer counts, and it can be corrected only once. |
+| `reason` | character varying(1000) | yes | Set exactly for a correction and a reset. |
+
+`tenant_id, meter_id, corrects_id` refers to `org.meter_readings`.
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.meter_rules
+
+Which value of a meter makes work, and what the work says.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `condition` | character varying(50) | no |  |
+| `threshold` | numeric(18,4) | no | The limit, or for EveryUse the units of use between two maintenances. |
+| `start_value` | numeric(18,4) | yes | Only for EveryUse: the counter at the last maintenance, as a planner named it. Later finished work counts instead. |
+| `start_epoch` | integer | no | The number of resets when the start was named. |
+| `start_set_at` | timestamp with time zone | no |  |
+| `title` | character varying(200) | no |  |
+| `description` | character varying(4000) | no |  |
+| `work_type_id` | uuid | no |  |
+| `category_id` | uuid | yes |  |
+| `priority` | character varying(50) | no |  |
+| `team_id` | uuid | no |  |
+| `is_active` | boolean | no |  |
+| `version` | integer | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `changed_by` | uuid | no |  |
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id, team_id` refers to `org.teams`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.meters
+
+What is measured on one asset. A meter goes with its asset, so it has no site of its own.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `unit` | character varying(20) | no | Never changes, because the history is written in it. |
+| `kind` | character varying(50) | no | A counter only rises, a gauge shows a value of the moment. Never changes. |
+| `interval_days` | integer | no | So many days after a present reading the next one is due. |
+| `reading_title` | character varying(200) | no | The title of the work that asks for a reading. |
+| `reading_work_type_id` | uuid | no |  |
+| `reading_team_id` | uuid | no |  |
+| `next_reading_at` | timestamp with time zone | no |  |
+| `ask_at` | timestamp with time zone | yes | When the worker looks whether it has to ask for a reading. Empty for a meter out of use. |
+| `epoch` | integer | no | How often the counter was reset. |
+| `is_active` | boolean | no |  |
+| `version` | integer | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `changed_by` | uuid | no | The work that asks for a reading names this person. |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, reading_team_id` refers to `org.teams`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, reading_work_type_id` refers to `org.work_types`.
 
 ## org.notification_preferences
 

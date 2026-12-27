@@ -1225,6 +1225,49 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// The history of a meter is only added. The worker asks for readings, so it reads the meters and writes nothing but
+    /// when it asked. The rules and their crossings belong to the API alone.
+    /// </summary>
+    public const string Meters =
+        """
+        ALTER TABLE org.meters ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.meters FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.meters USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.meters FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND ask_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (name, interval_days, reading_title, reading_work_type_id, reading_team_id,
+            next_reading_at, ask_at, epoch, is_active, version, changed_by) ON org.meters TO proteofm_api;
+        GRANT SELECT, UPDATE (ask_at) ON org.meters TO proteofm_worker;
+
+        ALTER TABLE org.meter_readings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_readings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.meter_readings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.meter_readings TO proteofm_api;
+
+        ALTER TABLE org.meter_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.meter_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (threshold, start_value, start_epoch, start_set_at, title, description, work_type_id,
+            category_id, priority, team_id, is_active, version, changed_by) ON org.meter_rules TO proteofm_api;
+
+        ALTER TABLE org.meter_crossings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_crossings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.meter_crossings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (ended_at) ON org.meter_crossings TO proteofm_api;
+
+        ALTER TABLE org.meter_reading_tasks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_reading_tasks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.meter_reading_tasks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, UPDATE (answered_at) ON org.meter_reading_tasks TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (answered_at) ON org.meter_reading_tasks TO proteofm_worker;
+        """;
+
+    /// <summary>
     /// An inspection begins open and changes only while it is, and so do its answers and its evidence. An answer is only added. The worker
     /// takes the name of a refused file out of the evidence.
     /// </summary>
@@ -1627,6 +1670,35 @@ internal static class RowLevelSecurity
                 RAISE EXCEPTION 'There are records of approvals. The version before cannot keep them.';
             END IF;
         END $$;
+        """;
+
+    /// <summary>
+    /// Downtimes of assets. A record is ended and corrected but never deleted, and a correction is only added. The worker
+    /// has nothing to do with them.
+    /// </summary>
+    public const string Downtimes =
+        """
+        ALTER TABLE org.failure_modes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.failure_modes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.failure_modes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, is_active, version) ON org.failure_modes TO proteofm_api;
+
+        ALTER TABLE org.downtimes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.downtimes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.downtimes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (is_planned, started_at, ended_at, failure_mode_id, reason, effect, root_cause,
+            work_order_id, ended_by, version) ON org.downtimes TO proteofm_api;
+
+        ALTER TABLE org.downtime_corrections ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.downtime_corrections FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.downtime_corrections USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.downtime_corrections TO proteofm_api;
+
+        GRANT UPDATE (operating_status_since, operating_status_source, operating_status_reason) ON org.assets
+            TO proteofm_api;
         """;
 
     /// <summary>
