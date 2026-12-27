@@ -1739,4 +1739,56 @@ internal static class RowLevelSecurity
         -- Only the clearing of personal data changes a handover.
         GRANT UPDATE (reason, note) ON org.shift_handovers TO proteofm_api;
         """;
+
+    /// <summary>
+    /// Service zones, qualifications and leave. The days of a qualification never change, only its document does. The worker
+    /// reads what decides who may do work. It knows no leave, because only the absence counts.
+    /// </summary>
+    public const string RegionalPlanning =
+        """
+        ALTER TABLE org.service_zones ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_zones FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_zones USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.service_zone_places ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_zone_places FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_zone_places USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.service_zone_members ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_zone_members FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_zone_members USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.qualifications ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.qualifications FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.qualifications USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.leave_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.leave_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.leave_requests USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        GRANT SELECT, INSERT, UPDATE (name, is_active, version) ON org.service_zones TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE ON org.service_zone_places, org.service_zone_members TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE, UPDATE (file_id) ON org.qualifications TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE, UPDATE (status, absence_id, decided_by, decided_at, version)
+            ON org.leave_requests TO proteofm_api;
+        GRANT UPDATE (needs_qualification) ON org.skills TO proteofm_api;
+
+        GRANT SELECT ON org.service_zones, org.service_zone_places, org.service_zone_members, org.qualifications
+            TO proteofm_worker;
+        -- The worker takes the document away when the scan refuses it.
+        GRANT UPDATE (file_id) ON org.qualifications TO proteofm_worker;
+        """;
+
+    public const string RegionalPlanningDown =
+        """
+        -- The version before does not know this purpose. The owner sees rows only while the rules do not bind it.
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.files WHERE purpose = 'Qualification';
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        """;
 }
