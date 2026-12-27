@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
@@ -43,8 +44,107 @@ public sealed class InspectionRoundMaker(ProteoDbContext context, ScheduledWork 
         return round;
     }
 
+    /// <summary>
+    /// Makes up once for a round of cleaning that nobody began in time. Whoever calls it holds the row of that round. A round
+    /// that repeats another gets none, so that they do not follow each other without an end. The same is true for one that a
+    /// standstill made after its window, because nobody could begin it, and while the facility is out of use.
+    /// </summary>
+    internal async Task MakeUpAsync(CleaningRound missed, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var round = await context.InspectionRounds.AsNoTracking()
+            .SingleAsync(row => row.Id == missed.RoundId, cancellationToken);
+        if (missed.Repeats is not null || !round.IsMissed(now) || round.CreatedAt >= round.DueAt
+            || !await work.IsUsableAsync(new WorkPlace(round.FacilityId, null), cancellationToken))
+        {
+            return;
+        }
+
+        var program = await context.InspectionPrograms.AsNoTracking()
+            .SingleAsync(row => row.Id == round.ProgramId, cancellationToken);
+        var checkpoints = await context.InspectionRoundCheckpoints.AsNoTracking().Where(row => row.RoundId == round.Id)
+            .OrderBy(row => row.Position).ToListAsync(cancellationToken);
+        Repeat(program, missed, checkpoints, CleaningRepeat.NotStarted, null, now);
+    }
+
+    /// <summary>
+    /// A round that cleans some places of an earlier one again, with the same questions and the same people. It begins now and
+    /// has the window of the program.
+    /// </summary>
+    /// <param name="userId">Empty when the system makes it. Then it still waits for somebody to begin.</param>
+    internal InspectionRound Repeat(
+        InspectionProgram program, CleaningRound earlier, IReadOnlyList<InspectionRoundCheckpoint> checkpoints,
+        CleaningRepeat reason, Guid? userId, DateTimeOffset now)
+    {
+        var round = AddRound(program, now, now, null, userId);
+        context.AddRange(checkpoints.Select((checkpoint, index) => new InspectionRoundCheckpoint
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = round.TenantId,
+            RoundId = round.Id,
+            Position = index + 1,
+            FacilityId = round.FacilityId,
+            LocationId = checkpoint.LocationId,
+            AssetId = checkpoint.AssetId,
+            ProcedureVersionId = checkpoint.ProcedureVersionId,
+            AssigneeId = checkpoint.AssigneeId,
+            Hint = checkpoint.Hint,
+        }));
+        context.Add(new CleaningRound
+        {
+            TenantId = round.TenantId,
+            RoundId = round.Id,
+            FacilityId = round.FacilityId,
+            ZoneId = earlier.ZoneId,
+            Shift = earlier.Shift,
+            Products = [.. earlier.Products],
+            Equipment = [.. earlier.Equipment],
+            Repeats = reason,
+            RepeatsRoundId = earlier.RoundId,
+            NoticeAt = round.DueAt,
+        });
+        events.Audit(
+            "cleaning.round_repeated", InspectionRound.Subject, round.Id, userId,
+            new { repeats = reason.ToString(), roundId = earlier.RoundId });
+        return round;
+    }
+
     private InspectionRound Make(
         InspectionProgram program, RoundPlan plan, DateTimeOffset startsAt, DateTimeOffset now, DateOnly? periodOn, Guid? userId)
+    {
+        var round = AddRound(program, startsAt, now, periodOn, userId);
+        context.AddRange(plan.Checkpoints.Select(checkpoint => new InspectionRoundCheckpoint
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = program.TenantId,
+            RoundId = round.Id,
+            Position = checkpoint.Position,
+            FacilityId = program.FacilityId,
+            LocationId = checkpoint.LocationId,
+            AssetId = checkpoint.AssetId,
+            ProcedureVersionId = plan.VersionIds[checkpoint.ProcedureId],
+            AssigneeId = checkpoint.AssigneeId,
+            Hint = checkpoint.Hint,
+        }));
+        if (plan.Cleaning is { } cleaning)
+        {
+            context.Add(new CleaningRound
+            {
+                TenantId = program.TenantId,
+                RoundId = round.Id,
+                FacilityId = program.FacilityId,
+                ZoneId = cleaning.ZoneId,
+                Shift = cleaning.Shift,
+                Products = [.. cleaning.Products],
+                Equipment = [.. cleaning.Equipment],
+                NoticeAt = round.DueAt,
+            });
+        }
+
+        return round;
+    }
+
+    private InspectionRound AddRound(
+        InspectionProgram program, DateTimeOffset startsAt, DateTimeOffset now, DateOnly? periodOn, Guid? userId)
     {
         var round = new InspectionRound
         {
@@ -61,19 +161,6 @@ public sealed class InspectionRoundMaker(ProteoDbContext context, ScheduledWork 
             CreatedAt = now,
         };
         context.Add(round);
-        context.AddRange(plan.Checkpoints.Select(checkpoint => new InspectionRoundCheckpoint
-        {
-            Id = Guid.CreateVersion7(),
-            TenantId = program.TenantId,
-            RoundId = round.Id,
-            Position = checkpoint.Position,
-            FacilityId = program.FacilityId,
-            LocationId = checkpoint.LocationId,
-            AssetId = checkpoint.AssetId,
-            ProcedureVersionId = plan.VersionIds[checkpoint.ProcedureId],
-            AssigneeId = checkpoint.AssigneeId,
-            Hint = checkpoint.Hint,
-        }));
         return round;
     }
 
@@ -85,9 +172,12 @@ public sealed class InspectionRoundMaker(ProteoDbContext context, ScheduledWork 
         var versionIds = await context.NewestVersions([.. checkpoints.Select(row => row.ProcedureId).Distinct()])
             .Select(version => new { version.ProcedureId, version.Id })
             .ToDictionaryAsync(version => version.ProcedureId, version => version.Id, cancellationToken);
-        return new RoundPlan(checkpoints, versionIds);
+        var cleaning = await context.CleaningPrograms.AsNoTracking()
+            .SingleOrDefaultAsync(row => row.ProgramId == programId, cancellationToken);
+        return new RoundPlan(checkpoints, versionIds, cleaning);
     }
 
     private sealed record RoundPlan(
-        IReadOnlyList<InspectionProgramCheckpoint> Checkpoints, IReadOnlyDictionary<Guid, Guid> VersionIds);
+        IReadOnlyList<InspectionProgramCheckpoint> Checkpoints, IReadOnlyDictionary<Guid, Guid> VersionIds,
+        CleaningProgram? Cleaning);
 }

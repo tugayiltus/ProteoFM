@@ -29,6 +29,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `bulk.invalid_items` | 422 | Choose 1 to 50 different records. | The list of a bulk action is empty, too long, or names a record twice. |
 | `category.attribute_in_use` | 409 | Assets have a value for this field, so its type and unit cannot change. | Remove the field and add a new one instead. |
 | `category.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
+| `cleaning.no_photos` | 422 | The procedure has to ask for a photo before the work and one after it. | The newest version of the procedure has no required photo in the phase before the work or in the one after it. In a form, `errors` names the field. |
+| `cleaning.not_confirmed` | 409 | Scan the label of this place first. | The inspection of a place of a cleaning round begins with the label of the place. |
+| `cleaning.not_to_check` | 409 | This round cannot be checked now. Load it again. | The round has not ended, or somebody has checked it already. |
+| `cleaning.only_left_out` | 422 | A place of a cleaning round can only be cleaned or left out. | "Does not apply" does not exist in cleaning. A place that is not cleaned is left out and made up for. |
+| `cleaning.own_work` | 403 | Another person has to check this round, because you cleaned in it. | Whoever confirmed a place of the round or handed one in cannot check the round. |
+| `cleaning.work_exists` | 409 | There is already open work for this place. | What was reported at the place already has open work. A place of a program has one follow-up at a time. |
+| `cleaning.wrong_place` | 422 | This is not the label of this place. Go to the place and scan its label. | The code is not the valid label of the next place. The answer does not say whether it belongs to another place. |
 | `compliance_document.hidden_content` | 403 | This document holds forms or findings that you may not see. Somebody who plans the work can open it. | The person sees the work or the inspection, but not every form and finding in the record. The answer does not say what is hidden. |
 | `compliance_document.not_ready` | 409 | The document is not ready yet. Try again in a few minutes. | The worker has not put the file into the store. |
 | `compliance_document.nothing_to_repeat` | 409 | The document is already there or still being made. | It can be asked for again an hour after the last request, while there is no file. |
@@ -121,6 +128,11 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `calendar.draft_exists` | 409 | This calendar already has a draft. | A calendar has at most one draft at a time. |
 | `calendar.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
 | `closure_code.name_taken` | 409 | This name is already in use. | A name is unique among the closure codes, also the inactive ones. |
+| `downtime.already_open` | 409 | A downtime of this asset is still going on. End it first. | An asset has one downtime without an end at most, also for two requests at the same moment. |
+| `downtime.already_ended` | 409 | This downtime is already over. | Only a planner changes the end afterwards, with a reason. |
+| `downtime.in_future` | 400 | This time has not come yet. | A downtime is recorded after it began, and ended after it was over. |
+| `downtime.end_before_start` | 400 | The end has to be after the start. | A downtime has a length. |
+| `downtime.failure_mode_taken` | 409 | This name is already in use. | A name is unique among the failure modes, also the inactive ones. |
 | `request_category.name_taken` | 409 | This name is already in use. | A name is unique among the categories, also the inactive ones. |
 | `request_category.has_maintenance_plan` | 409 | The category cannot become sensitive, because a maintenance plan names it. | Everybody with the maintenance rights reads a plan, also its older revisions, so each of them counts. Take another category for sensitive requests. |
 | `request_category.site_without_team` | 409 | At a site with open work or requests, no active team with a member would handle this category. Name a team of that site and give it a member, or finish the work first. | Otherwise nobody could read this work. It comes when a category becomes sensitive or changes its teams, and when the last such team loses its members or is switched off. |
@@ -217,6 +229,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `inspection_round.missed` | 409 | Nobody began this round in time. Start a new one by hand. | The window of a round that was not begun is over. |
 | `inspection_round.not_next` | 409 | Settle the checkpoints in their order. Load the round again. | An earlier checkpoint is not settled, or this one is. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
+| `meter.already_corrected` | 409 | This reading was corrected before. Load the page again. | The wrong line stays in the history, and only one line replaces it. Correct the newer line. |
+| `meter.category_in_use` | 409 | A rule of a meter uses this category. Take another category for sensitive requests. | Everybody who sees an asset reads the rules of its meters, so a rule names no sensitive category. |
+| `meter.counter_only` | 422 | This is possible only for a counter, not for a measured value. | A reset and a rule by use need a value that only rises, for example hours. |
+| `meter.nothing_to_reset` | 409 | This meter has no reading yet. Enter the first reading. | The first reading says where a counter begins. |
+| `meter.out_of_use` | 409 | This meter or its asset is out of use. | The meter or its asset is not active. |
+| `meter.unit_mismatch` | 422 | This meter counts in another unit. Load the page again and check the value. | A value is never converted. The unit of a meter cannot change. |
+| `meter.wrong_work` | 422 | This work does not belong to the meter, or it is finished. | A reading names only open work that a rule or a due reading of this meter made. |
 | `phone.code_invalid` | 400 | This code is not valid any more. Enter the newest one, or ask for another. | The code is wrong, used, replaced by a newer one, older than 10 minutes, for another number, or was tried five times. The answer does not say which. |
 | `phone.limit` | 409 | No more text messages can be sent for now. Try again tomorrow. | One number and one person get 5 messages in 24 hours, one organization causes `Sms__MostMessagesPerDay`. A guest sees it only for the own requests, and nobody learns in the profile that a number is full. |
 | `phone.too_soon` | 409 | A message was sent a moment ago. Wait one minute before you ask for another. | 60 seconds pass between two messages. |

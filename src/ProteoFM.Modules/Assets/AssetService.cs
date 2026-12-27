@@ -69,6 +69,14 @@ public sealed record OperatingStatusChange
     public required int Version { get; init; }
 
     public required OperatingStatus Status { get; init; }
+
+    /// <summary>When it began. Without it a new state begins now.</summary>
+    public DateTimeOffset? Since { get; init; }
+
+    /// <summary>How the person knows it.</summary>
+    public OperatingStatusSource? Source { get; init; }
+
+    public string? Reason { get; init; }
 }
 
 /// <summary>Changes assets. Writes in one organization wait for each other, so the tree stays a tree.</summary>
@@ -209,6 +217,7 @@ public sealed class AssetService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(change);
+        Validate(change);
         return WriteAsync(active, key, collection, async (scope, token) =>
         {
             var asset = await FindAsync(scope, id, change.Version, token);
@@ -217,12 +226,21 @@ public sealed class AssetService(
                 throw new RejectedException(RejectionKind.Conflict, "asset.inactive");
             }
 
-            if (asset.OperatingStatus != change.Status)
+            var present = StateOf(asset);
+            var next = StateAfter(present, change);
+            if (next != present)
             {
                 events.Audit(
                     "asset.status_changed", AssetReader.Subject, id, active.UserId,
-                    new { Old = asset.OperatingStatus.ToString(), New = change.Status.ToString() });
-                asset.OperatingStatus = change.Status;
+                    new
+                    {
+                        Old = present.Status.ToString(),
+                        New = next.Status.ToString(),
+                        next.Since,
+                        Source = next.Source?.ToString(),
+                    });
+                (asset.OperatingStatus, asset.OperatingStatusSince, asset.OperatingStatusSource,
+                    asset.OperatingStatusReason) = (next.Status, next.Since, next.Source, next.Reason);
                 asset.Version++;
             }
 
@@ -248,11 +266,49 @@ public sealed class AssetService(
             {
                 asset.IsActive = false;
                 asset.Version++;
-                events.Audit("asset.deactivated", AssetReader.Subject, id, active.UserId);
+                events.Audit(AssetReader.Deactivated, AssetReader.Subject, id, active.UserId);
             }
 
             return asset;
         }, cancellationToken);
+    }
+
+    private static OperatingState StateOf(Asset asset) => new(
+        asset.OperatingStatus, asset.OperatingStatusSince, asset.OperatingStatusSource, asset.OperatingStatusReason);
+
+    /// <summary>
+    /// A new state says everything new. The same state keeps what the request leaves out. A state that nobody follows
+    /// has no beginning, no source and no reason.
+    /// </summary>
+    private OperatingState StateAfter(OperatingState present, OperatingStatusChange change)
+    {
+        if (change.Status == OperatingStatus.NotTracked)
+        {
+            return new OperatingState(OperatingStatus.NotTracked, null, null, null);
+        }
+
+        var since = change.Since is { } moment ? DatabaseClock.ToStored(moment) : (DateTimeOffset?)null;
+        var reason = string.IsNullOrWhiteSpace(change.Reason) ? null : change.Reason.Trim();
+        return change.Status == present.Status
+            ? present with
+            {
+                Since = since ?? present.Since,
+                Source = change.Source ?? present.Source,
+                Reason = reason ?? present.Reason,
+            }
+            : new OperatingState(change.Status, since ?? clock.GetUtcNow(), change.Source, reason);
+    }
+
+    private void Validate(OperatingStatusChange change)
+    {
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckOptionalText("reason", change.Reason, Lengths.Reason);
+        if (change.Since > clock.GetUtcNow())
+        {
+            errors["since"] = ["invalid"];
+        }
+
+        RejectedException.ThrowIfAny(errors);
     }
 
     private static void Validate(AssetInput input) => RejectedException.ThrowIfAny(Check(input));
@@ -468,4 +524,7 @@ public sealed class AssetService(
 
         context.RemoveRange(stored.Values);
     }
+
+    private sealed record OperatingState(
+        OperatingStatus Status, DateTimeOffset? Since, OperatingStatusSource? Source, string? Reason);
 }

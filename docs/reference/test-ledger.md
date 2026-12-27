@@ -387,6 +387,17 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | M4: opening a document asks for the rights again | `ComplianceDocumentTests.TheRightsAreAskedForEachTime` | Written, not run yet |
 | M4: a document that names a form or a finding which a person may not see stays closed for them, also in the list | `ComplianceDocumentTests.AFormThatAPersonMayNotSeeKeepsTheDocumentClosed`, `ComplianceDocumentTests.AFindingThatAPersonMayNotSeeKeepsTheDocumentClosed`, `ComplianceDocumentTests.AFindingThatIsNotFoundKeepsTheDocumentOfAnInspectionClosed`, `compliance.test.tsx` | Written, not run yet |
 | E08: the queues can be narrowed to a program and a facility | `FindingProgramTests.AProgramNarrowsTheQueues`, `FindingQueueTests.AFacilityAndAProcedureNarrowAQueue`, `findings.test.tsx` | Written, not run yet |
+| G5-T: a round with two of three places confirmed is not complete | `CleaningRoundTests.ARoundWithTwoOfThreePlacesConfirmedIsNotComplete`, `rounds.test.tsx` | Written, not run yet |
+| G5-T: the label of another place is refused | `CleaningRoundTests.TheLabelOfAnotherPlaceIsRefused`, `CleaningRoundTests.ALabelThatWasReplacedIsRefused`, `CleaningRoundTests.TheRoutesOfInspectionsDoNotLeadAroundTheLabel`, `rounds.test.tsx`, `cleaning.spec.ts` | Written, not run yet |
+| G5-T: a nonconformity that is reported again makes one follow-up, also at the same moment | `CleaningFollowUpTests.ANonconformityThatIsReportedAgainMakesOneFollowUp`, `CleaningFollowUpTests.TwoReportsAtTheSameMomentMakeOneFollowUp`, `CleaningIsolationTests.APlaceHasOneOpenFollowUp`, `rounds.test.tsx` | Written, not run yet |
+| G5: a program has a zone, ordered places, a shift, a frequency, persons, products and equipment | `CleaningProgramTests.AProgramHasAZonePlacesInTheirOrderAShiftAFrequencyPeopleAndLists`, `CleaningRoundTests.ThePlacesComeInTheirOrder`, `programs.test.tsx`, `cleaning.spec.ts` | Written, not run yet |
+| G5: a place needs evidence before and after, and a supervisor who did not clean checks the round | `CleaningRoundTests.APlaceIsHandedInWithAPhotoBeforeAndOneAfter`, `CleaningRoundTests.ASupervisorWhoDidNotCleanAcceptsTheRound`, `CleaningRoundTests.NobodyChecksTheirOwnWork`, `rounds.test.tsx`, `cleaning.spec.ts` | Written, not run yet |
+| G5: a place that is left out has a reason, is made up for and is told, and so is a delay | `CleaningRoundTests.APlaceIsLeftOutWithAReasonAndMadeUpForOnce`, `CleaningNoticeTests.ThePlannersHearOfAPlaceThatWasLeftOut`, `CleaningNoticeTests.ALateRoundIsToldOnceToThePlannersAndThePeopleOfTheOpenPlaces`, `rounds.test.tsx`, `notifications.test.tsx` | Written, not run yet |
+| G5: a round that nobody began is made up for once, and a missed make-up round makes no further one | `CleaningNoticeTests.ARoundThatNobodyBeganGetsOneMakeUpRoundAlsoWithTwoWorkers`, `CleaningNoticeTests.AMissedMakeUpRoundMakesNoFurtherOne`, `CleaningNoticeTests.ALateRoundThatSomebodyBeganGetsNoMakeUpRound`, `CleaningNoticeTests.ARoundThatAStandstillMadeTooLateGetsNoMakeUpRound`, `CleaningNoticeTests.ARoundThatIsMadeUpForCannotBeginAnyMore`, `rounds.test.tsx` | Written, not run yet |
+| G5: a sensitive follow-up stays the only one and is hidden, and a later finding is closed by hand | `CleaningFollowUpTests.ASensitiveFollowUpStaysTheOnlyOneAndIsHidden`, `CleaningFollowUpTests.WorkAfterAClosedFollowUpStaysHidden`, `CleaningFollowUpTests.WorkThatAPlannerMakesAfterAHiddenFollowUpStaysHidden`, `CleaningFollowUpTests.WorkThatAPlannerMakesStaysHiddenAfterTheEarlierFindingsClosed`, `CleaningFollowUpTests.WorkForAnOldFindingTakesTheCategoryOfItsOwnMatter`, `CleaningFollowUpTests.WorkForAFindingFromBeforeTheFirstWorkStaysHidden`, `CleaningFollowUpTests.TheFirstWorkByHandCountsForTheOtherOpenFindings`, `CleaningFollowUpTests.WorkForAFindingThatIsOpenedAgainStaysHidden`, `CleaningFollowUpTests.ANewMatterTakesNoCategoryFromAFinishedOne`, `CleaningFollowUpTests.ALaterFindingIsClosedByHandWhileTheWorkGoesOn`, `findings.test.tsx` | Written, not run yet |
+| G5: a place of a cleaning round leads back to that round | `CleaningRoundTests.APlaceSaysThatItsRoundIsOneOfCleaning`, `rounds.test.tsx`, `cleaning.spec.ts` | Written, not run yet |
+| G5: the report counts planned, done and repeated cleaning by zone and shift | `CleaningReportTests.EachZoneAndShiftCountsPlannedDoneAndCleanedAgain`, `cleaning/report.test.tsx`, `cleaning.spec.ts` | Written, not run yet |
+| G5: a follow-up stays at the site of its program and its work | `CrossingRelationTests.ARelationStaysInsideItsOrganizationAndItsSite`, `IsolationCatalogTests.ARelationKeepsTheOrganizationAndTheSite` | Written, not run yet |
 
 ## D1, work by location
 
@@ -511,6 +522,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | WB3-T: at a border of 300 m, 100 m is accepted, 450 m refused, and 295 m with ±20 m uncertain | `PlaceDistanceTests.TheCircleOfAccuracyDecidesAtTheBorder`, `FieldRulePlaceTests.TheServerDecidesAboutTheBorder`, `conditions.test.tsx`, `fieldRules.spec.ts` | Written |
 | WB3-T: a refused camera is never a success | `FieldRuleEvidenceTests.OnlyAPictureFromTheCameraIsALivePictureAndItsSourceIsNotProven`, `conditions.test.tsx`, `fieldRules.spec.ts` | Written |
 | WB3-T: work is not closed until the unit of pressure, temperature or acidity is confirmed | `FieldRuleMeasurementTests.EveryQuantityWaitsForItsConfirmedUnit`, `FieldRuleStageTests.WorkCannotBeClosedUntilTheUnitIsConfirmed`, `conditions.test.tsx` | Written |
+| WB3-T: a measurement outside of its limits becomes one finding for each condition, and whoever measured never verifies it | `MeasurementFindingTests.EveryConditionHasOneFindingAlsoAtTheSameTime`, `MeasurementFindingTests.WhoeverMeasuredNeverVerifies`, `MeasurementFindingTests.AValueInsideTheLimitsIsNotedAndClosesNothing`, `findings.test.tsx` | Written |
 | WB3-T: nobody takes the rules off the own work by changing its type | `FieldRuleExceptionTests.NobodyTakesTheRulesOffTheOwnWorkByChangingItsType`, `FieldRuleExceptionTests.AnotherTypeBringsItsRulesAndTheHistoryNamesThem` | Written |
 | WB3-T: a check of the place counts only for the asset it was measured at | `FieldRulePlaceTests.ACheckCountsOnlyForTheAssetItWasMeasuredAt` | Written |
 | WB3-T: a signature is no evidence of the work | `FieldRuleEvidenceTests.ASignatureIsNoEvidence`, `FieldRuleEvidenceTests.ASignatureIsNotThePhotoOfTheCategory`, `FieldRuleEvidenceTests.OneFileIsNotTheLivePictureAndTheSignature` | Written |
@@ -530,6 +542,32 @@ The server says for every record whether it is a sample, and the pages show it a
 | Measured places go away after their days | `FieldRulePlaceTests.TheMeasurementGoesAwayAfterItsDaysAndTheOutcomeStays` | Written |
 | Isolation | `FieldRuleIsolationTests`, `IsolationCatalogTests` | Written |
 | Camera, microphone and place only for the own address | `tools/test-deployment.sh` | Written |
+
+## M7, downtime and reliability
+
+`Written` means that the tests are written and wait for their first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M7-T: a downtime past midnight is cut to the range, also on a day of a clock change | `ReliabilityTests.ADowntimePastMidnightIsCutToTheDaysOfTheSite`, `ReliabilityFiguresTests.TimeOutsideOfTheRangeIsCut` | Written |
+| M7-T: time that downtimes share is not counted twice | `ReliabilityTests.OverlappingDowntimesCountOnce`, `ReliabilityFiguresTests.TimeThatDowntimesShareCountsOnce` | Written |
+| M7-T: the repair time of the dashboard stays the same | `ReliabilityTests.ADowntimeDoesNotChangeTheRepairTime`, `DashboardTests.TheRepairTimeRunsFromTheBeginningToTheDelivery` | Written |
+| A17-T: maintenance on a running machine adds no downtime | `ReliabilityTests.MaintenanceOnARunningMachineAddsNoDowntime`, `OperatingStateTests.WorkAndDowntimesDoNotChangeTheState` | Written |
+| A17-T: an asset without the day of commissioning has an unknown age | `ReliabilityTests.TheAgeIsUnknownWithoutTheDayOfCommissioning` | Written |
+| The same request twice counts once, and an asset has one open downtime also for requests at the same moment | `DowntimeTests.ARepeatedRequestCountsOnce`, `DowntimeTests.AnAssetHasOneOpenDowntimeAlsoForRequestsAtTheSameMoment` | Written |
+| A planner corrects with a reason, a technician does not, and the history keeps both | `DowntimeTests.APlannerCorrectsWithAReasonAndTheHistoryKeepsBoth`, `DowntimeTests.ATechnicianDoesNotCorrectAndARequesterDoesNotEvenRecord` | Written |
+| The operating state keeps its start, its source and its reason | `OperatingStateTests.AStateKeepsItsStartItsSourceAndItsReason` | Written |
+| Without a record there is no figure | `ReliabilityTests.WithoutARecordThereIsNoFigure`, `reliability.test.tsx` | Written |
+| The times of running and standing are a chart and a table | `stretches.test.ts`, `reliability.test.tsx`, `reliability.spec.ts` | Written |
+| Downtimes are recorded, ended and corrected, and failure modes are kept, in the web app | `reliability.test.tsx`, `reliability.spec.ts`, `screens.spec.ts` | Written |
+| The range begins with the day of commissioning and ends when the asset was taken out of use | `ReliabilityTests.NothingCountsBeforeTheDayOfCommissioning`, `ReliabilityTests.NothingCountsAfterAnAssetWasTakenOutOfUse` | Written |
+| A correction that ends a downtime names who ended it | `DowntimeTests.ACorrectionThatEndsADowntimeNamesWhoEndedIt` | Written |
+| Sensitive work is neither counted nor named for people who do not handle it | `ReliabilityTests.ThePlannedMaintenanceLeavesOutSensitiveWorkOfOthers`, `DowntimeTests.ADowntimeDoesNotNameSensitiveWorkToOthers` | Written |
+| The downtimes stay in reach without the figures, and a refused operating state keeps what was written | `reliability.test.tsx` | Written |
+| Organizations stay apart, and a trial that is over is read-only | `DowntimeIsolationTests`, `DowntimeTests.AnotherOrganizationNeitherSeesNorChangesADowntime`, `DowntimeTrialTests.ATrialThatIsOverReadsAndRecordsNothing` | Written |
+
+The link from a downtime to a corrective action is a connection point without code and without a test: a corrective action
+has no record yet (ADR-0051).
 
 ## M8, workforce and work schedule
 
@@ -587,12 +625,13 @@ The state changes to Passed with the first green run.
 | M3 (F2) | Inspections and field forms | M3-T, M3-E, A06-T, E07-T, U26, U27, U29, U30 | Written |
 | WB3 (F2) | Field rules by type of work | WB3-T | Planned |
 | M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Tests are written and not run yet, see the table of M4 |
-| G5 (F2) | Cleaning rounds | G5-T | Planned |
+| G5 (F2) | Cleaning rounds | G5-T | Tests are written and not run yet, see the table of G5 |
 | M5 (F2) | Examination and calibration | M5-T, A16-T | Planned |
-| M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Planned |
+| M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Written |
 | D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
 | D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
-| M7 (F2) | Downtime and reliability | M7-T, A17-T | Planned |
+| M7 (F2) | Downtime and reliability | M7-T, A17-T | Written |
+| M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Written |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Tests are written and not run yet, see the table of M9 |
 | M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Planned |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |

@@ -7,6 +7,7 @@ export type OldAddress<To extends string = string> = { from: string; to: To };
 export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/aktiviteler', to: '/activity' },
   { from: '/bildirimler', to: '/notifications' },
+  { from: '/bulgular', to: '/findings' },
   { from: '/formlar', to: '/forms' },
   { from: '/is-emirleri/yeni', to: '/work-orders/new' },
   { from: '/is-emirleri', to: '/work-orders' },
@@ -27,6 +28,8 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/denetimler', to: '/inspections' },
   { from: '/raporlar/is-emirleri', to: '/reports/work-orders' },
   { from: '/saha/islerim', to: '/field/my-jobs' },
+  { from: '/varliklar/:id/durus', to: '/assets/:id/downtime' },
+  { from: '/sayaclar', to: '/meters' },
   { from: '/varliklar/:id/etiket', to: '/assets/:id/label' },
   { from: '/varliklar/yeni', to: '/assets/new' },
   { from: '/varliklar/kritik', to: '/assets/critical' },
@@ -48,7 +51,6 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/tara', to: '/scan' },
   { from: '/bakim/planlar', to: '/maintenance/plans' },
   { from: '/bakim/takvim', to: '/maintenance/calendar' },
-  { from: '/bulgular', to: '/findings' },
   { from: '/deneme', to: '/trial' },
   { from: '/saha-servis', to: '/field-service' },
   // The pages of single records, for bookmarks and links in old mails.
@@ -83,10 +85,8 @@ export const plannedPages: readonly OldAddress[] = [
   { from: '/raporlar', to: '/reports' },
   { from: '/satinalma/karsilastir', to: '/purchasing/comparison' },
   { from: '/satinalma', to: '/purchasing' },
-  { from: '/sayaclar', to: '/meters' },
   { from: '/tedarikci/isler', to: '/vendor/jobs' },
   { from: '/tedarikciler', to: '/vendors' },
-  { from: '/varliklar/:id/durus', to: '/assets/:id/downtime' },
   { from: '/yonetim/akislar', to: '/admin/workflows' },
   { from: '/yonetim/yetkiler', to: '/admin/permissions' },
 ];

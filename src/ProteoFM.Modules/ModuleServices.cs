@@ -15,6 +15,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Identity.Invitations;
@@ -25,11 +26,13 @@ using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
@@ -227,6 +230,10 @@ public static class ModuleServices
             .AddScoped<RequestRoutingService>()
             .AddScoped<RequestRouter>()
             .AddScoped<ClosureCodeService>()
+            .AddScoped<FailureModeService>()
+            .AddScoped<DowntimeReader>()
+            .AddScoped<DowntimeService>()
+            .AddScoped<ReliabilityService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
             .AddScoped<PostponeService>()
@@ -268,6 +275,11 @@ public static class ModuleServices
             .AddScoped<MaintenanceCalendar>()
             .AddScoped<MaintenancePlanService>()
             .AddScoped<MaintenanceRescheduling>()
+            .AddScoped<MeterSettlement>()
+            .AddScoped<MeterReader>()
+            .AddScoped<MeterWriter>()
+            .AddScoped<MeterService>()
+            .AddScoped<MeterReadingService>()
             .AddScoped<WorkOrderService>()
             .AddScoped<DependentWork>()
             .AddScoped<AssignmentService>()
@@ -318,7 +330,16 @@ public static class ModuleServices
             .AddScoped<InspectionRoundClosing>()
             .AddScoped<InspectionRoundService>()
             .AddScoped<InspectionQueues>()
+            .AddScoped<CleaningTargets>()
+            .AddScoped<CleaningGate>()
+            .AddScoped<CleaningClosing>()
+            .AddScoped<CleaningFollowUps>()
+            .AddScoped<CleaningProgramService>()
+            .AddScoped<CleaningRoundReader>()
+            .AddScoped<CleaningRoundService>()
+            .AddScoped<CleaningReport>()
             .AddScoped<InspectionFindings>()
+            .AddScoped<MeasurementFindings>()
             .AddScoped<FindingReader>()
             .AddScoped<ComplianceRecorder>()
             .AddScoped<ComplianceDocumentReader>()
@@ -348,9 +369,11 @@ public static class ModuleServices
             .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
+            .AddScoped<MeterSettlement>().AddSingleton<MeterSweep>()
             .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
             .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>()
-            .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>();
+            .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
+            .AddSingleton<CleaningDelaySweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)
