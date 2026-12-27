@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { administrator, NORTH } from '../../../test/people';
 import { FAILED_STEP, REVIEW, WAITING_TITLE } from '../../../test/translations';
+import { ApiError } from '../../api/client';
 
 const ADDRESS = '/settings/translations?tab=review';
 const approvalOf = ({ translationId }: { translationId: string | null }) => `POST /orgs/${NORTH.id}/translations/${translationId}/approve`;
@@ -150,4 +151,25 @@ test('without the right to approve no translation stays on the screen', async ()
   await waitFor(() => expect(screen.queryByText('Pump leaks')).toBeNull());
   expect(screen.queryByRole('textbox')).toBeNull();
   expect(screen.queryByRole('table')).toBeNull();
+});
+
+test('while the connection is lost the list goes, and the open form keeps the typed text', async () => {
+  const api = server({ [APPROVE]: () => problem(409, 'version.conflict') });
+  const { user } = await openApp(ADDRESS, api);
+  await user.click(await screen.findByRole('button', { name: 'Check: Pump leaks' }));
+  await user.type(title(), ' stark');
+
+  api.on({
+    [`GET ${REVIEW}`]: () => {
+      throw new ApiError(0, 'network');
+    },
+  });
+  act(() => {
+    window.dispatchEvent(new Event('visibilitychange'));
+  });
+
+  await waitFor(() => expect(screen.queryByRole('table')).toBeNull(), { timeout: 5000 });
+  await expectAlert('There is no connection to the server.');
+  expect(title()).toHaveValue('Pumpe leckt stark');
+  expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
 });
