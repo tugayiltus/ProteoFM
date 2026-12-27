@@ -68,9 +68,9 @@ test('a technician sees only the own part and asks for days on a narrow screen',
   await expect(page.getByRole('heading', { name: 'My leave', exact: true })).toBeVisible();
   await expect(page.getByRole('tablist')).toHaveCount(0);
   await expectUsable(page);
-  await page.getByLabel(/^First day/).fill('2027-01-20');
+  await page.getByLabel(/^First day/).first().fill('2027-01-20');
   await page.keyboard.press('Enter');
-  await page.getByLabel(/^Last day/).fill('2027-01-22');
+  await page.getByLabel(/^Last day/).first().fill('2027-01-22');
   await page.keyboard.press('Enter');
   await press(page, page.getByRole('button', { name: 'Ask for leave' }));
   await expect(page.getByText(/^Your request waits for a decision/)).toBeVisible();
