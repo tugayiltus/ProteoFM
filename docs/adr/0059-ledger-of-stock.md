@@ -19,7 +19,7 @@ halfway. The work already has its own rules for who sees it (ADR-0018, ADR-0045)
   none. A count that differs needs a reason.
 - **The balance changes in the same transaction.** `org.stock_balances` holds one row per part and bin with what is there and
   what is reserved. A check constraint refuses less than zero and less than what is reserved. Locks are taken in one order:
-  the work, the reservation, the part, then the balances by part and bin.
+  the work, the reservation, the part, the store, then the balances by part and bin.
 - **Needed, reserved and used are three facts.** `org.part_needs` takes nothing from a bin, `org.stock_reservations` keeps a
   quantity in one bin for one work order, and the ledger says what was used. An issue uses up a reservation, so the last part
   goes to exactly one of two requests. A return names its issue, and all returns together never exceed it. Work that is
@@ -60,6 +60,12 @@ halfway. The work already has its own rules for who sees it (ADR-0018, ADR-0045)
 - A wrong line stays visible for ever, next to its correction.
 - An issue without a reservation is not possible, which is one step more for a part that is taken at once.
 - The levels of a part hold for each warehouse that has it. A large and a small store share the same reorder point.
+
+- Totals are physical. What is there, what is reserved and what was left after a movement include sensitive work that a person
+  may not see, because whoever counts a shelf needs the true number. So a store keeper can notice that a quantity is missing,
+  but neither the ledger nor the reservations say that hidden work took it.
+- The choice of slow parts follows the person who asks. An issue or a return for work that they cannot see does not count for
+  them, so a part can look slow to them although hidden work uses it. Counting it would tell them of that work.
 
 ### Risks
 - Until there are orders, an accepted proposal does not count as being on its way. The next change of the stock can propose
