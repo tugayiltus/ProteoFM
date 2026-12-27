@@ -302,6 +302,8 @@ public static class ModuleServices
             .AddScoped<FieldRuleGate>()
             .AddScoped<FieldConditionService>()
             .AddScoped<InspectionPdfService>()
+            .AddScoped<ResultLinkService>()
+            .AddScoped<SharedResultService>()
             .AddScoped<PrintPictures>()
             .AddScoped<InspectionStops>()
             .AddScoped<InspectionProgramReader>()

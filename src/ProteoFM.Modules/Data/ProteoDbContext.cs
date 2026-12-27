@@ -168,6 +168,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<FindingRule> FindingRules => Set<FindingRule>();
 
+    public DbSet<ResultLink> ResultLinks => Set<ResultLink>();
+
+    public DbSet<ResultLinkOpening> ResultLinkOpenings => Set<ResultLinkOpening>();
+
     public DbSet<ControlPlan> ControlPlans => Set<ControlPlan>();
 
     public DbSet<ControlRecord> ControlRecords => Set<ControlRecord>();
@@ -389,6 +393,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<FindingCorrection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FindingVerification>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FindingRule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ResultLink>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ResultLinkOpening>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
