@@ -38,3 +38,8 @@ export async function chooseEntry(user: UserEvent, field: HTMLElement, option: s
   await user.click(await screen.findByRole('option', { name: option, hidden: true }));
   await waitFor(() => expect(screen.getByRole('button', { name: new RegExp(option) })).toHaveFocus());
 }
+
+/** Types over what a date field shows. Enter ends the entry, so the field says whether it can read it. */
+export async function typeOver(user: UserEvent, field: HTMLInputElement, text: string) {
+  await user.type(field, `${text}{Enter}`, { initialSelectionStart: 0, initialSelectionEnd: field.value.length });
+}

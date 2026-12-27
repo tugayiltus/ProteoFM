@@ -6,7 +6,7 @@ import { FakeApi, problem, type Handler } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, WHOLE_ORGANIZATION } from '../../../test/people';
 import { CAUSE, CHECKS, CLOSING, FORM, LEAKS, OLD_ROUND, PRESSURE, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
-import { chooseEntry, listOf } from '../../../test/queries';
+import { chooseEntry, listOf, typeOver } from '../../../test/queries';
 import type { components } from '../../api/schema';
 
 type Change = components['schemas']['ProcedureDraftChange'];
@@ -98,6 +98,26 @@ test('instructions, stage, required, limits and the expected range are saved', a
   expect(saved()[0]?.definition.sections[0]?.fields[2]).toMatchObject({
     instructions: 'Read the gauge.', phase: 'Start', isRequired: true, minimum: 0, maximum: 20, expected: { minimum: 2, maximum: 8 },
   });
+});
+
+test('nothing is saved while a limit is no number', async () => {
+  const { user, saved } = await openEditor();
+  await openField(user, /^Pressure/);
+  const highest = screen.getByRole<HTMLInputElement>('spinbutton', { name: /^Highest value/ });
+  const button = screen.getByRole('button', { name: 'Save' });
+  await typeOver(user, highest, '20');
+  await waitFor(() => expect(button).not.toHaveAttribute('aria-disabled', 'true'));
+  await typeOver(user, highest, 'many');
+  await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'true'));
+  expect(highest).toBeInvalid();
+  await save(user);
+  expect(saved()).toEqual([]);
+
+  await typeOver(user, highest, '21');
+  await waitFor(() => expect(button).not.toHaveAttribute('aria-disabled', 'true'));
+  await save(user);
+  await waitFor(() => expect(saved()).toHaveLength(1));
+  expect(saved()[0]?.definition.sections[0]?.fields[2]).toMatchObject({ maximum: 21 });
 });
 
 test('a field that can fail takes the marks of an inspection', async () => {

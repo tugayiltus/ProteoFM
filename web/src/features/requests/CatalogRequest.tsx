@@ -23,6 +23,7 @@ import { useOrgId } from '../assets/assets';
 import { CreationConditions } from '../fieldRules/CreationConditions';
 import { useCreationConditions } from '../fieldRules/creation';
 import { fileBody } from '../files/files';
+import { useWrongEntries } from '../maintenance/schedule';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { FormFields } from '../requestCatalog/FormFields';
 import { evaluate, keepFitting, toAnsweredFields, toRequestAnswer, visibleAnswers, type Answers } from '../requestCatalog/answers';
@@ -77,6 +78,7 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
   /** Whether the person is asked if the first request may have arrived. */
   const [isAsking, setIsAsking] = useState(false);
   const creation = useCreationConditions(null);
+  const wrong = useWrongEntries();
   // Each step leads the focus to its own heading, and a refused form to its first wrong field.
   const [visit, setVisit] = useState(isReturn ? 1 : 0);
   const [refused, setRefused] = useState(0);
@@ -244,6 +246,12 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
     forget();
   };
   const drop = (name: string) => setRefusals(({ [name]: _corrected, ...others }) => others);
+  const watch = (name: string) => (error: object | null) => {
+    wrong.watch(name)(error);
+    if (!error) {
+      drop(name);
+    }
+  };
   const missing = (value: string) => (isChecked && !value.trim() ? t('fieldError.required') : undefined);
   const statusOf = (name: string, value: string): { status?: { type: 'error'; message: string } } => {
     const message = missing(value) ?? refusals[name];
@@ -252,7 +260,9 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
   const check = () => {
     renew.reset();
     setIsChecked(true);
-    if (states.some(({ isVisible, fault }) => isVisible && fault) || !place || !title.trim() || !description.trim()) {
+    const names = wrong.names();
+    setRefusals((current) => ({ ...current, ...Object.fromEntries(names.map((name) => [name, t('fieldError.invalid')])) }));
+    if (names.length > 0 || states.some(({ isVisible, fault }) => isVisible && fault) || !place || !title.trim() || !description.trim()) {
       setRefused((count) => count + 1);
       return;
     }
@@ -379,6 +389,7 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
                 setAnswers(next);
                 drop(fieldId);
               }}
+              watch={watch}
             />
             <CreationConditions creation={creation} error={send.error} />
             <HStack ref={bar} paddingBlock={3} style={{ position: 'sticky', bottom: 0, background: 'var(--color-background-surface)' }}>

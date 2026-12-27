@@ -14,6 +14,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { UnreadEntries, useUnreadEntries } from '../../shell/unreadEntries';
 import { AttachmentsGroup } from './AttachmentsGroup';
 import { ClosedNote, type Closed } from './ClosedNote';
 import { ConflictDialog } from './ConflictDialog';
@@ -62,6 +63,7 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
   const { t } = useTranslation();
   const navigate = useNavigate();
   const editor = useDraftEditor(procedure.id, draft, restored, name);
+  const { hasUnread, report } = useUnreadEntries();
   const { definition, saved, change, isUnsaved } = editor;
   const files = useProcedureFiles(procedure.id);
   useFreshFaults(files.data, saved.faults, isUnsaved, editor.readAgain);
@@ -73,13 +75,13 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
     setPlace(({ visit }) => ({ sectionId, fieldId, add, visit: visit + 1 }))
   );
   const visitOf = (add: Place['add']) => (place.add === add ? place.visit : 0);
-  const canPublish = !closed && !isUnsaved && !editor.isSaving && saved.faults.length === 0;
+  const canPublish = !closed && !isUnsaved && !hasUnread && !editor.isSaving && saved.faults.length === 0;
   return (
     <Page
       title={t('procedures.editTitle', { name: procedure.title })}
       actions={(
         <>
-          <Button label={t('common.save')} variant="primary" isDisabled={!isUnsaved || closed !== null} isLoading={editor.isSaving} onClick={editor.save} />
+          <Button label={t('common.save')} variant="primary" isDisabled={!isUnsaved || hasUnread || closed !== null} isLoading={editor.isSaving} onClick={editor.save} />
           <Button label={t('procedures.step.publish.action')} isDisabled={!canPublish} onClick={() => setPublishing((last) => last + 1)} />
           <Link href={procedureAddress(procedure.id)}>{t('procedures.toProcedure')}</Link>
         </>
@@ -119,55 +121,57 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
       </Text>
       {!isUnsaved && saved.faults.length === 0 && <Link href={previewAddress(procedure.id)}>{t('procedures.previewDraft')}</Link>}
       <FaultList definition={definition} faults={saved.faults} isUnsaved={isUnsaved} onChoose={go} />
-      <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
-        <VStack gap={6}>
-          <SectionList
-            definition={definition}
-            chosen={section?.id ?? null}
-            faults={saved.faults}
-            addVisit={visitOf('section')}
-            onChange={change}
-            onChoose={(id) => go(id, null)}
-          />
-          {section && (
-            <SectionPanel
-              key={section.id}
+      <UnreadEntries value={report}>
+        <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
+          <VStack gap={6}>
+            <SectionList
+              definition={definition}
+              chosen={section?.id ?? null}
+              faults={saved.faults}
+              addVisit={visitOf('section')}
+              onChange={change}
+              onChoose={(id) => go(id, null)}
+            />
+            {section && (
+              <SectionPanel
+                key={section.id}
+                section={section}
+                definition={definition}
+                chosen={field?.id ?? null}
+                faults={saved.faults}
+                visit={place.fieldId ? 0 : visitOf(null)}
+                addVisit={visitOf('field')}
+                onChange={(next) => change(changeSection(definition, next))}
+                onChoose={(id) => go(section.id, id)}
+                onRemove={() => {
+                  const before = definition.sections[definition.sections.indexOf(section) - 1];
+                  change({ ...definition, sections: definition.sections.filter(({ id }) => id !== section.id) });
+                  go(before?.id ?? null, null, before ? null : 'section');
+                }}
+              />
+            )}
+          </VStack>
+          {section && field && (
+            <FieldPanel
+              key={field.id}
+              field={field}
               section={section}
               definition={definition}
-              chosen={field?.id ?? null}
-              faults={saved.faults}
-              visit={place.fieldId ? 0 : visitOf(null)}
-              addVisit={visitOf('field')}
-              onChange={(next) => change(changeSection(definition, next))}
-              onChoose={(id) => go(section.id, id)}
+              faults={saved.faults.filter(({ fieldId }) => fieldId === field.id)}
+              files={files.data}
+              visit={place.visit}
+              onChange={(next) => change(changeField(definition, next, section.id))}
+              onMove={(sectionId) => change(changeField(definition, field, sectionId))}
               onRemove={() => {
-                const before = definition.sections[definition.sections.indexOf(section) - 1];
-                change({ ...definition, sections: definition.sections.filter(({ id }) => id !== section.id) });
-                go(before?.id ?? null, null, before ? null : 'section');
+                const before = section.fields[section.fields.indexOf(field) - 1];
+                change(changeSection(definition, { ...section, fields: section.fields.filter(({ id }) => id !== field.id) }));
+                go(section.id, before?.id ?? null, before ? null : 'field');
               }}
             />
           )}
-        </VStack>
-        {section && field && (
-          <FieldPanel
-            key={field.id}
-            field={field}
-            section={section}
-            definition={definition}
-            faults={saved.faults.filter(({ fieldId }) => fieldId === field.id)}
-            files={files.data}
-            visit={place.visit}
-            onChange={(next) => change(changeField(definition, next, section.id))}
-            onMove={(sectionId) => change(changeField(definition, field, sectionId))}
-            onRemove={() => {
-              const before = section.fields[section.fields.indexOf(field) - 1];
-              change(changeSection(definition, { ...section, fields: section.fields.filter(({ id }) => id !== field.id) }));
-              go(section.id, before?.id ?? null, before ? null : 'field');
-            }}
-          />
-        )}
-        {section && !field && <EmptyState title={t(section.fields.length > 0 ? 'procedures.chooseField' : 'procedures.noFields')} />}
-      </Grid>
+          {section && !field && <EmptyState title={t(section.fields.length > 0 ? 'procedures.chooseField' : 'procedures.noFields')} />}
+        </Grid>
+      </UnreadEntries>
       <LastControlChoice
         value={definition.lastControlProcedureId ?? null}
         onChange={(lastControlProcedureId) => change({ ...definition, lastControlProcedureId })}
