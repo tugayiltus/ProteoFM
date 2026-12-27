@@ -23,7 +23,7 @@ import { CheckDialog } from './CheckDialog';
 import { ConfirmPlace } from './ConfirmPlace';
 import { LeaveOutDialog } from './LeaveOutDialog';
 import { programAddress } from './programs';
-import { placeWorkAddress, ROUND_COLORS, roundAddress, ROUNDS_ADDRESS, useRound, type RoundDetails, type RoundPlace } from './rounds';
+import { placeWorkAddress, ROUND_COLORS, roundAddress, ROUNDS_ADDRESS, useRound, useRoundSteps, type RoundDetails, type RoundPlace } from './rounds';
 
 /** Text that a person wrote keeps its lines and never makes the page wider. */
 const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
@@ -31,6 +31,7 @@ const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
 /** What is to be done now: the next place in its order, with the ways to go on. */
 function NextPlace({ round, place, onLeaveOut }: { round: string; place: RoundPlace; onLeaveOut: () => void }) {
   const { t } = useTranslation();
+  const { confirm } = useRoundSteps(round);
   const { id, path, hint, procedure, assigneeName, inspectionId, canOpen, canSettle } = place.stop;
   return (
     <SettingsGroup title={t('cleaningRounds.next')} help={t('cleaningRounds.nextHelp')}>
@@ -40,7 +41,7 @@ function NextPlace({ round, place, onLeaveOut }: { round: string; place: RoundPl
         {hint && <Text style={WRITTEN}>{hint}</Text>}
       </VStack>
       {inspectionId && <HStack><Button label={t('cleaningRounds.goOn')} variant="primary" size="lg" href={placeWorkAddress(inspectionId)} /></HStack>}
-      {canOpen && <ConfirmPlace key={id} round={round} checkpoint={id} />}
+      {canOpen && <ConfirmPlace key={id} confirm={(code) => confirm(id, code)} />}
       {!canOpen && !inspectionId && <Text color="secondary">{t('cleaningRounds.waitsFor', { name: assigneeName ?? '–' })}</Text>}
       {canSettle && <HStack><Button label={t('cleaningRounds.leaveOut')} onClick={onLeaveOut} /></HStack>}
     </SettingsGroup>
@@ -183,6 +184,7 @@ function Facts({ round: { item, createdByName } }: { round: RoundDetails }) {
 function Round({ id }: { id: string }) {
   const { t } = useTranslation();
   const { data, error } = useRound(id);
+  const { leaveOut, refresh } = useRoundSteps(id);
   const [hasSaved, setHasSaved] = useState(false);
   const [dialog, setDialog] = useState<'leaveOut' | 'check' | null>(null);
   const next = data?.checkpoints.find(({ stop }) => stop.id === data.nextCheckpointId);
@@ -219,7 +221,16 @@ function Round({ id }: { id: string }) {
           <Related round={data} />
           <Places round={data} />
           <Facts round={data} />
-          {dialog === 'leaveOut' && next && <LeaveOutDialog round={id} place={next} onLeftOut={finish} onClose={close} />}
+          {dialog === 'leaveOut' && next && (
+            <LeaveOutDialog
+              place={placeName(next.stop.path)}
+              help={t('cleaningRounds.leaveOutHelp')}
+              leaveOut={(reason) => leaveOut(next.stop.id, reason)}
+              onLeftOut={finish}
+              onReload={() => void refresh()}
+              onClose={close}
+            />
+          )}
           {dialog === 'check' && <CheckDialog round={data} onChecked={finish} onClose={close} />}
         </VStack>
       )}

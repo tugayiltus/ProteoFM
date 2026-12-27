@@ -8,11 +8,12 @@ import { RecordPicker } from '../assets/RecordPicker';
 import type { Entry } from '../assets/assets';
 import { ProcedurePicker } from '../procedures/ProcedurePicker';
 import { useFindTargets } from '../workOrders/useFindTargets';
-import type { PlaceDraft } from './places';
+import type { PlaceDraft, PlaceTexts } from './places';
 
 interface Props {
+  texts: PlaceTexts;
   site: string;
-  /** The places of the zone that the round does not visit yet, and the one that is changed. */
+  /** The places that can be chosen, and the one that is changed. */
   places: { value: string; label: string }[];
   /** The place that is changed, or nothing for a new one. */
   edited: PlaceDraft | null;
@@ -23,7 +24,7 @@ interface Props {
 }
 
 /** One place of a round: where, with which form and by whom. It is saved with the program, not alone. */
-export function PlaceDialog({ site, places, edited, isPageUnsaved, onSave, onClose }: Props) {
+export function PlaceDialog({ texts, site, places, edited, isPageUnsaved, onSave, onClose }: Props) {
   const { t } = useTranslation();
   const formId = useId();
   const { findPeople } = useFindTargets(site);
@@ -65,7 +66,7 @@ export function PlaceDialog({ site, places, edited, isPageUnsaved, onSave, onClo
           isRequired
         />
         <RecordPicker
-          label={t('cleaningPrograms.person')}
+          label={t(texts.person)}
           placeholder={t('workOrders.findTechnician')}
           none={t('people.none')}
           find={findPeople}

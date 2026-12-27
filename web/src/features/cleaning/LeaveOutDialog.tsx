@@ -4,38 +4,43 @@ import { useTranslation } from 'react-i18next';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
-import { placeName } from '../assets/assets';
-import { useRoundSteps, type RoundPlace } from './rounds';
 
-/** Goes on without cleaning a place. The reason tells the supervisor why, and the place comes back in a make-up round. */
-export function LeaveOutDialog({ round, place: { stop }, onLeftOut, onClose }: {
-  round: string; place: RoundPlace; onLeftOut: () => void; onClose: () => void;
-}) {
+interface Props {
+  place: string;
+  /** Who reads the reason, and what becomes of the place. */
+  help: string;
+  leaveOut: (reason: string) => Promise<unknown>;
+  onLeftOut: () => void;
+  onReload: () => void;
+  onClose: () => void;
+}
+
+/** Goes on without a place of a round. The reason tells the supervisor why. */
+export function LeaveOutDialog({ place, help, leaveOut, onLeftOut, onReload, onClose }: Props) {
   const { t } = useTranslation();
   const formId = useId();
-  const { refresh, leaveOut } = useRoundSteps(round);
   const form = useForm({
     initial: { reason: '' },
     required: ['reason'],
     submit: async ({ reason }) => {
-      await leaveOut(stop.id, reason.trim());
+      await leaveOut(reason.trim());
       onLeftOut();
     },
   });
   return (
     <EditDialog
       title={t('cleaningRounds.leaveOut')}
-      subtitle={placeName(stop.path)}
+      subtitle={place}
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
       form={formId}
-      onReload={() => void refresh()}
+      onReload={onReload}
       onClose={onClose}
     >
       <Unconfirmed error={form.error} />
       <form id={formId} {...form.formProps}>
-        <TextArea {...form.field('reason')} label={t('approvals.reason')} description={t('cleaningRounds.leaveOutHelp')} />
+        <TextArea {...form.field('reason')} label={t('approvals.reason')} description={help} />
       </form>
     </EditDialog>
   );

@@ -10,13 +10,17 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { Camera } from '../labels/Camera';
 import { readLabelCode } from '../labels/labels';
-import { placeWorkAddress, useRoundSteps } from './rounds';
+import { placeWorkAddress } from './rounds';
+
+interface Props {
+  /** Sends the code and answers with the inspection of the place. Without one the first try had arrived. */
+  confirm: (code: string) => Promise<string | null>;
+}
 
 /** The label on the wall proves that the person is at the place. Whoever has no camera types its code. */
-export function ConfirmPlace({ round, checkpoint }: { round: string; checkpoint: string }) {
+export function ConfirmPlace({ confirm }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { confirm } = useRoundSteps(round);
   const form = useRef<HTMLFormElement>(null);
   const [text, setText] = useState('');
   const [isWrong, setIsWrong] = useState(false);
@@ -26,7 +30,7 @@ export function ConfirmPlace({ round, checkpoint }: { round: string; checkpoint:
   const focusCode = () => form.current?.querySelector('input')?.focus();
   const begin = useMutation({
     mutationFn: async (code: string) => {
-      const work = await confirm(checkpoint, code);
+      const work = await confirm(code);
       if (work) {
         await navigate(placeWorkAddress(work));
       }

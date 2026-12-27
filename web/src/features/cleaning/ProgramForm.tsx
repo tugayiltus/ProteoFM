@@ -25,11 +25,12 @@ import { numberInput, readSchedule, refused, REQUIRED_SCHEDULE, scheduleValues, 
 import { useFindTargets } from '../workOrders/useFindTargets';
 import { PlaceDialog } from './PlaceDialog';
 import { PlaceList } from './PlaceList';
-import { checkpointsOf, draftsOf, faultsOf, linesOf, placesBelow, type PlaceDraft, type PlaceFault } from './places';
+import { checkpointsOf, draftsOf, faultsOf, linesOf, placesBelow, type PlaceDraft, type PlaceFault, type PlaceTexts } from './places';
 import type { CleaningTerms, ProgramDetails, ProgramTerms } from './programs';
 
 /** Two hours to begin a round, unless somebody says otherwise. */
 const FIRST_WINDOW = '120';
+const TEXTS: PlaceTexts = { help: 'cleaningPrograms.placesHelp', first: 'cleaningPrograms.zoneFirst', person: 'cleaningPrograms.person' };
 
 interface Props {
   tree: LocationItem[];
@@ -178,6 +179,7 @@ export function ProgramForm({ tree, edited, site: firstSite = null, onSave, onRe
             <TextArea {...form.field('equipment')} label={t('cleaningPrograms.equipment')} />
           </SettingsGroup>
           <PlaceList
+            texts={TEXTS}
             drafts={drafts}
             faults={refusal?.checkpoints === text ? refusal.faults : []}
             status={form.field('checkpoints').status}
@@ -215,6 +217,7 @@ export function ProgramForm({ tree, edited, site: firstSite = null, onSave, onRe
       {/* Outside the form: what a dialog sends would reach a form around it too. */}
       {opened && (
         <PlaceDialog
+          texts={TEXTS}
           site={site}
           places={freePlaces}
           edited={editedDraft}

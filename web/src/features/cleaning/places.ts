@@ -2,6 +2,14 @@ import { placeName, type Entry } from '../assets/assets';
 import { wayTo, type LocationItem } from '../locations/locations';
 import type { ProgramDetails, ProgramTerms } from './programs';
 
+/** The words that differ between the round of a cleaner and the route of a guard. */
+export interface PlaceTexts {
+  help: 'cleaningPrograms.placesHelp' | 'patrolRoutes.pointsHelp';
+  /** Why no place can be added yet. */
+  first: 'cleaningPrograms.zoneFirst' | 'inspectionPrograms.siteFirst';
+  person: 'cleaningPrograms.person' | 'patrolRoutes.person';
+}
+
 /** The most places of a round. The server refuses more. */
 export const MAX_PLACES = 100;
 
