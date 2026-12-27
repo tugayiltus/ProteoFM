@@ -27,6 +27,7 @@ import {
   ExclamationTriangleIcon,
   FingerPrintIcon,
   FireIcon,
+  GlobeAltIcon,
   HandRaisedIcon,
   HomeIcon,
   IdentificationIcon,
@@ -104,6 +105,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/work-permits', text: 'workPermits', icon: FireIcon });
+    groups[0]?.items.push({ href: '/environment/obligations', text: 'environmentObligations', icon: GlobeAltIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
     groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
     groups[0]?.items.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });

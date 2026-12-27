@@ -6,6 +6,7 @@ import { CATEGORIES } from '../test/categories';
 import { onCleaning } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { onControls } from '../test/controls';
+import { onEnvironment } from '../test/environment';
 import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { conflictOf, rulesAnswers } from '../test/fieldRules';
@@ -71,6 +72,7 @@ export function server(locale = 'en') {
   const person = administrator({ organizations: [NORTH, SOUTH], permissions: [
     ...WHOLE_ORGANIZATION, ...([
       'ViewReports', 'HandleIncidents', 'ManageVisitors', 'RequestWorkPermits', 'ApproveWorkPermits', 'StartWorkPermits',
+      'ApproveEnvironmentLimits',
     ] as const).map((permission) => ({ permission, facilityIds: null })),
   ] });
   const api = new FakeApi({
@@ -224,7 +226,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onPermits(onControls(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))))))))));
+  return onEnvironment(onPermits(onControls(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api))))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

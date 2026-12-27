@@ -64,6 +64,8 @@ export const routePaths = [
   '/work-orders/:id/edit',
   '/work-permits',
   '/work-permits/:id',
+  '/environment/obligations',
+  '/environment/obligations/:id',
   '/maintenance/plans',
   '/maintenance/plans/new',
   '/maintenance/plans/:id',

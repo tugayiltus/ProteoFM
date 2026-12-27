@@ -1015,6 +1015,16 @@ connection shows.
 - **Period:** a date or time that cannot be read is refused and nothing is saved.
 - **Tests:** `permits.test.tsx`, `work-permits.spec.ts`, `screens.spec.ts`, `WorkPermitTests`, `WorkPermitVisibilityTests`.
 
+## `/environment/obligations` Environmental obligations, `/environment/obligations/:id` One obligation
+
+- **Who:** whoever can see the work of the site sees its obligations.
+- **Shows:** what a site has to record for waste, water, air and noise, who is responsible, and how many records are missing or
+  outside the limit. One obligation shows its limits with their approval, its documents and the result of each period.
+- **Filters:** area, site, and only with missing records. One obligation filters its periods by result. They stay in the address.
+- **Wording:** a limit is one of the organization. No text says that a value is allowed by law, and a period without a record or
+  without an approved limit is never shown as within the limit (ADR-0071).
+- **Tests:** `environment.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/work-permit-types` Types of work permits, `/admin/work-permit-types/:id` One type
 
 - **Who:** `ManageCategories` for the whole organization.
