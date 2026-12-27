@@ -302,8 +302,8 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         $"""
         INSERT INTO org.cleaning_follow_ups (tenant_id, id, facility_id, program_id, location_id, work_order_id, reports,
             opened_at, reported_at)
-        SELECT $1, gen_random_uuid(), $2, {program}, id, {work}, 1, now(), now()
-        FROM org.locations WHERE facility_id = $2 ORDER BY id LIMIT 1
+        SELECT $1, gen_random_uuid(), $2, {program}, place.id, {work}, 1, now(), now()
+        FROM org.locations place WHERE place.facility_id = $2 ORDER BY place.id LIMIT 1
         """;
 
     private static string NewAsset(string column) =>
