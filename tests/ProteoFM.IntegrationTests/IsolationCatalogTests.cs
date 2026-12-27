@@ -55,17 +55,18 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.phone_codes.subject_id", // A person, or a hash of the address of a guest. It is only compared.
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
+        "org.automation_versions.published_by", // The rule acts with the rights that this person has by then, or not at all.
         "org.bookings.created_by", // History. Empty when the assistant made the booking.
-        "org.cleaning_checks.checked_by", // History.
-        "org.cleaning_confirmations.confirmed_by", // History.
-        "org.compliance_documents.approved_by", // History.
         "org.calibrations.created_by", // History.
         "org.certificate_versions.created_by", // History.
         "org.certificates.created_by", // History.
-        "org.control_plans.created_by", // History.
-        "org.control_records.recorded_by", // History.
+        "org.cleaning_checks.checked_by", // History.
+        "org.cleaning_confirmations.confirmed_by", // History.
+        "org.compliance_documents.approved_by", // History.
         "org.compliance_documents.finding_ids", // The snapshot names them. They only hide a document, never open one.
         "org.compliance_documents.form_ids", // The same for the forms.
+        "org.control_plans.created_by", // History.
+        "org.control_records.recorded_by", // History.
         "org.downtime_corrections.corrected_by", // History. It outlives the person.
         "org.downtimes.ended_by", // History. It outlives the person.
         "org.downtimes.recorded_by", // History. It outlives the person.
@@ -114,6 +115,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.request_definitions.department_ids", // Checked when they are written, and only compared after that.
         "org.request_definitions.facility_ids", // Checked when they are written, and only compared after that.
         "org.request_routes.rule_id", // A rule inside the published version. It is only looked up there.
+        "org.rule_runs.event_id", // The event is deleted earlier. It is only compared.
         "org.saved_filters.user_id", // The person. The rows open only for that person.
         "org.service_calls.created_by", // History.
         "org.shift_handovers.created_by", // History.

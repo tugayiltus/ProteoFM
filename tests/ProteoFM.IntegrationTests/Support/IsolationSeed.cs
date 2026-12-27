@@ -558,6 +558,29 @@ internal static class IsolationSeed
         INSERT INTO org.assignment_checks (tenant_id, work_order_id, code, checked_at)
         SELECT $1, id, 'schedule.no_time', now() FROM work
         """,
+        $$"""
+        WITH role_profile AS (
+            INSERT INTO identity.role_profiles (tenant_id, id, name, permissions, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'R', ARRAY['ViewAssets'], true, now(), 1) RETURNING id),
+        role_profile_grant AS (
+            INSERT INTO identity.role_profile_grants (tenant_id, id, membership_id, profile_id, facility_id, created_at)
+            SELECT $1, gen_random_uuid(), {{Member}}, id, {{Site}}, now() FROM role_profile),
+        status_name AS (
+            INSERT INTO org.status_names (tenant_id, status, language, name) VALUES ($1, 'Open', 'en', 'New')),
+        rule AS (
+            INSERT INTO org.automation_rules (tenant_id, id, name, definition, published_number, is_active, created_at,
+                version)
+            VALUES ($1, gen_random_uuid(), 'R', '{}', 1, false, now(), 1) RETURNING id),
+        rule_version AS (
+            INSERT INTO org.automation_versions (tenant_id, id, rule_id, number, name, trigger, definition,
+                published_by, published_at)
+            SELECT $1, gen_random_uuid(), id, 1, 'R', 'WorkCreated', '{}', gen_random_uuid(), now() FROM rule
+            RETURNING id)
+        INSERT INTO org.rule_runs (tenant_id, id, version_id, event_id, work_order_id, outcome, code, created_at)
+        SELECT $1, gen_random_uuid(), rule_version.id, gen_random_uuid(), work.id, 'Refused',
+            'automation.not_in_force', now()
+        FROM rule_version, (SELECT id FROM org.work_orders WHERE tenant_id = $1 LIMIT 1) AS work
+        """,
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

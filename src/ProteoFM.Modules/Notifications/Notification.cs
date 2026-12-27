@@ -63,6 +63,9 @@ public enum NotificationKind
 
     /// <summary>A certificate of an asset ends soon.</summary>
     CertificateEnding,
+
+    /// <summary>A rule of the organization points to the work.</summary>
+    RuleNotice,
 }
 
 /// <summary>

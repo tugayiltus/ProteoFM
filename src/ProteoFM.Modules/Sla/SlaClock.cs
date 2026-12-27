@@ -123,7 +123,7 @@ public sealed class SlaClock(
     /// the rights of the target are read at this moment. The caller has locked the work, so one worker does it once.
     /// </summary>
     /// <returns>False when the work stays where it is: it is there already, or the target may not have it now.</returns>
-    private async Task<bool> HandOverAsync(
+    internal async Task<bool> HandOverAsync(
         WorkOrder work, EscalationTarget target, CancellationToken cancellationToken)
     {
         var isThere = target.AssigneeId is { } person ? work.AssigneeId == person : work.TeamId == target.TeamId;
