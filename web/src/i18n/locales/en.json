@@ -16,7 +16,10 @@
     "saved": "Your changes are saved.",
     "reload": "Load the current version",
     "add": "Add",
-    "choose": "Choose"
+    "choose": "Choose",
+    "open": "Open",
+    "join": "Join",
+    "disconnect": "Disconnect"
   },
   "language": {
     "label": "Language",

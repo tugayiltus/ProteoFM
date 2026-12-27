@@ -16,7 +16,10 @@
     "saved": "Vos modifications sont enregistrées.",
     "reload": "Charger la version actuelle",
     "add": "Ajouter",
-    "choose": "Choisir"
+    "choose": "Choisir",
+    "open": "Ouvrir",
+    "join": "Rejoindre",
+    "disconnect": "Dissocier"
   },
   "language": {
     "label": "Langue",
