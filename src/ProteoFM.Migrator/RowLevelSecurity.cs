@@ -3088,13 +3088,10 @@ internal static class RowLevelSecurity
 
         GRANT SELECT (is_active) ON org.work_types TO proteofm_worker;
 
-        -- A person of a vendor has the portal only: no own role, and nothing of the names and the rules.
+        -- A person of a vendor has the portal only: no own role, no own names and nothing of the rules. Their session
+        -- still reads the own roles, because its steps tell the planners, and some of them have an own role.
         CREATE TRIGGER tr_role_profile_grants_not_of_vendor BEFORE INSERT OR UPDATE ON identity.role_profile_grants
             FOR EACH ROW EXECUTE FUNCTION identity.check_not_of_vendor();
-        CREATE POLICY not_for_vendors ON identity.role_profiles AS RESTRICTIVE TO proteofm_api
-            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
-        CREATE POLICY not_for_vendors ON identity.role_profile_grants AS RESTRICTIVE TO proteofm_api
-            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.status_names AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.automation_rules AS RESTRICTIVE TO proteofm_api

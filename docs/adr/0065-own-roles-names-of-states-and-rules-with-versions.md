@@ -85,3 +85,14 @@ checks and writes nothing.
 
 - A rule with a wide condition can assign much work at once. The trial shows this before publishing, and stopping works at once.
 - The migration cannot be taken back while somebody has an own role or a rule is in force. The way back stops with a reason.
+
+## Amendment 2026-12-27
+
+Quality holds, stock, vendors, purchases and costs came with their own permissions, and people of vendors with a portal.
+
+- An own role can hold each of the new permissions, at the sites where it is given. Only `ManageMembers` and `ManageOrgSettings` stay
+  with the administrators of the organization.
+- Whoever is told or listed because of a permission is found by the permission, so a person with an own role counts like one with a role
+  of the app. A permission to change something brings no prices: they need `ViewStockCosts`, also in the answer to the change.
+- A person of a vendor gets no own role, and the database refuses it too. Their session reads neither the names of the states nor the
+  rules. It reads the own roles, because a step of a vendor tells the people who plan.

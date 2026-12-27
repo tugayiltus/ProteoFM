@@ -281,7 +281,11 @@ public sealed class PartService(
             var id = await change(token);
             idempotency.Complete(key, $"{collection}/{id}");
             await context.SaveOrRejectAsync(duplicateCode, token);
-            return await DescribeAsync(id, StockReader.Everything, StockReader.Everything.Stock, token);
+
+            // An own role can hold this right without the ones to see stock or prices.
+            var grants = await context.ReadGrantsAsync(active.UserId, token);
+            return await DescribeAsync(
+                id, StockView.Of(grants, active.UserId), AccessRules.ScopeOf(grants, Permission.ViewAssetNames), token);
         }, cancellationToken);
 
     private async Task<Part> LockAsync(Guid id, CancellationToken cancellationToken) =>

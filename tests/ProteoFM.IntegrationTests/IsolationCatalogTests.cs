@@ -236,10 +236,6 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             decode(nullif(current_setting('app.registration_code_hash', true), ''), 'hex'));
         CREATE POLICY worker_mail ON identity.registrations TO proteofm_worker USING (platform.current_tenant_id()
             IS NULL) WITH CHECK (platform.current_tenant_id() IS NULL);
-        CREATE POLICY not_for_vendors ON identity.role_profile_grants AS RESTRICTIVE TO proteofm_api
-            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
-        CREATE POLICY not_for_vendors ON identity.role_profiles AS RESTRICTIVE TO proteofm_api
-            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY end_own_sessions ON identity.sessions FOR DELETE USING (user_id =
             platform.current_user_id());
         CREATE POLICY own_sessions ON identity.sessions FOR SELECT USING (user_id = platform.current_user_id());

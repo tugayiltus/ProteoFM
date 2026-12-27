@@ -110,6 +110,36 @@ public sealed class VendorNoticeTests(DatabaseFixture database) : VendorTestBase
             ItemsOf(await planner.Client.ReadAsync("notifications")), row => TextOf(row, "kind") == "VendorReplied");
     }
 
+    /// <summary>Where nobody is a planner, whoever may plan by an own role hears of it, but only at that site.</summary>
+    [Fact]
+    public async Task WhoPlansByAnOwnRoleHearsOfItsSite()
+    {
+        var other = await Admin.AddFacilityAsync("OTHER");
+        var here = await SignInAsync("here", Role.Requester);
+        var there = await SignInAsync("there", Role.Requester);
+        string[] permissions = ["ViewWorkOrders", "ManageWorkOrders"];
+        var profile = await SucceedAsync(
+            Admin.PostAsync("role-profiles", new { name = "Plans", permissions }), HttpStatusCode.Created);
+        foreach (var (member, facilityId) in new[] { (here.Member, Organization.FacilityId), (there.Member, other) })
+        {
+            await SucceedAsync(Admin.PutAsync($"members/{member}/role-profiles", new
+            {
+                version = await MemberVersionAsync(member),
+                grants = new[] { new { profileId = profile.Id, facilityId } },
+            }));
+        }
+
+        var hired = await HireAsync("Alpha");
+        await SucceedAsync(StepAsync(hired.Client, hired.Job, "Accept"));
+        await SucceedAsync(StepAsync(hired.Client, hired.Job, "Submit"));
+        await DeliverAsync();
+
+        Assert.Contains(
+            ItemsOf(await here.Client.ReadAsync("notifications")), row => TextOf(row, "kind") == "VendorReplied");
+        Assert.DoesNotContain(
+            ItemsOf(await there.Client.ReadAsync("notifications")), row => TextOf(row, "kind") == "VendorReplied");
+    }
+
     private async Task<Guid> AddDocumentAsync(Guid vendor, DateOnly ends) =>
         (await SucceedAsync(
             Admin.PostAsync($"vendors/{vendor}/documents", new

@@ -269,4 +269,43 @@ public sealed class CostAccessTests(DatabaseFixture database) : CostTestBase(dat
             Assert.Equal(["vendorId"], (await TryCostAsync(1, new { kind = "OutsideService", vendorId }, head)).Fields);
         }
     }
+
+    /// <summary>An own role reaches the costs of its sites, and the lines of work only with the right to see the work.</summary>
+    [Fact]
+    public async Task AnOwnRoleForCostsReachesItsSiteAndNoWork()
+    {
+        var other = await Admin.AddFacilityAsync("OTHER");
+        var here = await SignInAsync("here", Role.Requester);
+        var there = await SignInAsync("there", Role.Requester);
+        await IssueAsync(await StartWorkAsync(Machine), 1);
+        Assert.Single(ItemsOf(await Admin.ReadAsync(Costs)));
+        Assert.Equal(Forbidden, (await here.Client.GetAsync(Costs)).Refusal);
+        string[] permissions = ["ViewStockCosts", "ManageCosts"];
+        var profile = (await SucceedAsync(
+            Admin.PostAsync("role-profiles", new { name = "Costs", permissions }), HttpStatusCode.Created)).Id;
+        await GiveAsync(here.Member, profile, Organization.FacilityId);
+        await GiveAsync(there.Member, profile, other);
+
+        Assert.Empty(ItemsOf(await here.Client.ReadAsync(Costs)));
+        Assert.Equal(Forbidden, (await there.Client.PostAsync(Budgets, Budget())).Refusal);
+        await SucceedAsync(here.Client.PostAsync(Budgets, Budget()), HttpStatusCode.Created);
+        Assert.Empty(ItemsOf(await there.Client.ReadAsync(Budgets)));
+    }
+
+    private object Budget() => new
+    {
+        facilityId = Organization.FacilityId,
+        departmentId = Department,
+        startsOn = Text(Today.AddDays(-30)),
+        endsOn = Text(Today.AddDays(30)),
+        amount = 1000,
+        currency = Lira,
+    };
+
+    private async Task GiveAsync(Guid member, Guid profileId, Guid facilityId) => await SucceedAsync(
+        Admin.PutAsync($"members/{member}/role-profiles", new
+        {
+            version = await MemberVersionAsync(member),
+            grants = new[] { new { profileId, facilityId } },
+        }));
 }

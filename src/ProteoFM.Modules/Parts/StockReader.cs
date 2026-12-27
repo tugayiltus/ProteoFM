@@ -33,8 +33,6 @@ public sealed record StockView(AccessScope Stock, AccessScope? Costs)
 /// <summary>Reads parts and stock. Quantities never leave the facilities that the person sees.</summary>
 public sealed class StockReader(ProteoDbContext context, OrganizationAccess access, WorkOrderReader workOrders)
 {
-    internal static readonly StockView Everything = new(new AccessScope(null), new AccessScope(null));
-
     public Task<T> ReadAsync<T>(
         ActiveSession active, Func<StockView, CancellationToken, Task<T>> read, CancellationToken cancellationToken)
     {

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -127,6 +128,43 @@ public sealed class RoleProfileTests(DatabaseFixture database) : WorkOrderTestBa
             (HttpStatusCode.Conflict, "version.conflict"),
             (await Admin.PutAsync($"{Profiles}/{profile}", Change(["ViewAssets"]))).Refusal);
         Assert.Equal(NotFound, (await Admin.PutAsync($"{Profiles}/{Guid.NewGuid()}", Change(["ViewAssets"]))).Refusal);
+    }
+
+    /// <summary>Every permission of the app stands in an own role, but for the two that decide who can do what.</summary>
+    [Fact]
+    public async Task OnlyMembersAndSettingsStayWithTheAdministrators()
+    {
+        Permission[] kept = [Permission.ManageMembers, Permission.ManageOrgSettings];
+        string[] offered = [.. Enum.GetValues<Permission>().Except(kept).Select(permission => permission.ToString()).Order()];
+
+        var list = await Admin.ReadAsync(Profiles);
+
+        Assert.Equal(offered, list.GetProperty("offered").EnumerateArray().Select(row => row.GetString()!).Order());
+        await CreateAsync("Everything", offered);
+        foreach (var permission in kept)
+        {
+            Assert.Equal(["permissions"], (await Admin.PostAsync(Profiles, Body("Kept", permission.ToString()))).Fields);
+        }
+    }
+
+    /// <summary>Money needs its own permission, also in the answer to a change.</summary>
+    [Fact]
+    public async Task ARoleForPartsShowsNoPriceAndARoleForOneSiteChangesNoPart()
+    {
+        var keeper = await SignInAsync("keeper", Role.Requester);
+        var other = await SignInAsync("other", Role.Requester);
+        var profile = await CreateAsync("Parts", "ManageParts");
+        await GiveAsync(keeper.Member, (profile, null));
+        await GiveAsync(other.Member, (profile, Organization.FacilityId));
+        var part = new { sku = "OWN-1", name = "Filter", unit = "Piece", unitCost = 12.5, currency = "EUR" };
+
+        var made = await keeper.Client.PostAsync("parts", part);
+
+        Assert.True(made.Status == HttpStatusCode.Created, $"{made.Status} {made.Body}");
+        Assert.Equal(JsonValueKind.Null, made.Body.GetProperty("part").GetProperty("unitCost").ValueKind);
+        Assert.Equal(Forbidden, (await keeper.Client.GetAsync($"parts/{made.Id}")).Refusal);
+        Assert.Equal(Forbidden, (await other.Client.PostAsync("parts", part)).Refusal);
+        Assert.Equal(12.5m, (await Admin.ReadAsync($"parts/{made.Id}")).GetProperty("part").GetProperty("unitCost").GetDecimal());
     }
 
     private static object Body(string name, params string[] permissions) => new { name, permissions };

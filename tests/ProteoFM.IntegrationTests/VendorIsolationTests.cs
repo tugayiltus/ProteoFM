@@ -41,6 +41,7 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
         await SucceedAsync(Admin.PostAsync($"vendor-jobs/{b.Job}/rating", new { score = 2, comment = "Late." }));
         await SucceedAsync(Admin.PostAsync($"vendor-jobs/{a.Job}/service-notes", new { text = "They called." }));
         await UploadAsync(Admin, $"work-orders/{a.Work}/files");
+        await PublishRuleAsync();
         await using var connection = await DatabaseFixture.OpenAsync(Database.ApiConnection);
         await using var transaction = await connection.BeginTransactionAsync(Token);
         await EnterAsync(connection, a.Vendor);
@@ -56,6 +57,7 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
         {
             "SELECT id FROM org.vendor_updates", "SELECT id FROM org.vendor_documents", "SELECT id FROM org.vendor_ratings",
             "SELECT facility_id FROM org.vendor_sites", "SELECT id FROM org.files",
+            "SELECT id FROM org.automation_rules", "SELECT id FROM org.automation_versions", "SELECT name FROM org.status_names",
         })
         {
             Assert.Empty(await IdsAsync(connection, query));
@@ -81,6 +83,22 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
             () => Organization.GrantAsync(member, Organization.FacilityId, Role.Technician));
 
         Assert.Equal(PostgresErrorCodes.CheckViolation, refused.SqlState);
+        string[] permissions = ["ViewAssets"];
+        var profile = await SucceedAsync(
+            Admin.PostAsync("role-profiles", new { name = "Clerk", permissions }), HttpStatusCode.Created);
+        var own = await Admin.PutAsync($"members/{member}/role-profiles", new
+        {
+            version = await MemberVersionAsync(member),
+            grants = new[] { new { profileId = profile.Id, facilityId = (Guid?)null } },
+        });
+        Assert.Equal(HttpStatusCode.NotFound, own.Status);
+        var written = await Assert.ThrowsAsync<PostgresException>(() => Organization.ExecuteAsync(
+            """
+            INSERT INTO identity.role_profile_grants (tenant_id, id, membership_id, profile_id, created_at)
+            SELECT tenant_id, gen_random_uuid(), $1, id, now() FROM identity.role_profiles WHERE id = $2
+            """,
+            member, profile.Id));
+        Assert.Equal(PostgresErrorCodes.CheckViolation, written.SqlState);
         var search = $"members?search={Uri.EscapeDataString(hired.Email)}";
         Assert.Empty(ItemsOf(await Admin.ReadAsync(search)));
         var team = await CreateTeamAsync();
@@ -195,6 +213,24 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
             "INSERT INTO org.vendor_assets (tenant_id, vendor_id, asset_id) VALUES ($1, $2, $3)",
             Organization.Id, vendor, asset));
         Assert.Equal("tr_vendor_assets_site", failure.ConstraintName);
+    }
+
+    private async Task PublishRuleAsync()
+    {
+        string[] recipients = ["Planner"];
+        var rule = await SucceedAsync(
+            Admin.PostAsync("automation-rules", new
+            {
+                name = "Tell the planners",
+                definition = new
+                {
+                    trigger = "WorkCreated",
+                    condition = new { },
+                    action = new { kind = "Notify", recipients },
+                },
+            }),
+            HttpStatusCode.Created);
+        await SucceedAsync(Admin.PostAsync($"automation-rules/{rule.Id}/publish", new { version = 1 }));
     }
 
     private async Task AddDocumentAsync(Guid vendor) => await SucceedAsync(
