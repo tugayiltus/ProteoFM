@@ -65,6 +65,9 @@ amendment before stay the same.
 A second change on the same day makes it eight machines, `integration-1` to `integration-8`: with the parts and stores
 (ADR-0059) a part of six took up to 53 minutes.
 
+A third change makes it twelve machines, `integration-1` to `integration-12`. On a slow machine one part of eight took 58 minutes
+and another was cancelled at 60 without a failed test, and the cards that follow bring more tests.
+
 ## Amendment 2026-12-27: own roles and rules
 
 Own roles, names of states and rules (ADR-0065) are tested against the real database. One test delivers the same event twice and
