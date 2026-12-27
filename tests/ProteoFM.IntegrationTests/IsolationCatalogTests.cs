@@ -82,10 +82,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.findings.created_by", // History.
         "org.findings.field_id", // Stands inside the version that the inspection asks.
         "org.guest_links.definition_ids", // Checked when they are written, and only compared after that.
-        "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
         "org.hold_rules.batch_field_id", // Stands inside the version that the inspection asks.
         "org.hold_rules.changed_by", // History.
         "org.hold_rules.product_field_id", // Stands inside the version that the inspection asks.
+        "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
         "org.inspection_answers.answered_by", // History.
         "org.inspection_answers.field_id", // Stands inside the version that the inspection asks.
         "org.inspection_evidence.created_by", // History.
