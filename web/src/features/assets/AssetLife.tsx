@@ -19,8 +19,10 @@ import { AssetEventTable } from './AssetEventTable';
 import { BackInUseDialog } from './BackInUseDialog';
 import { DepreciationForm } from './DepreciationForm';
 import { NewEventDialog } from './NewEventDialog';
+import { TransferDialog } from './TransferDialog';
 import { useAssetEvents } from './assetLife';
 import type { AssetDetails } from './assets';
+import { TRANSFERS_ADDRESS } from './transfers';
 
 /** How much the asset was used: the present values of its meters. */
 function Use({ id }: { id: string }) {
@@ -47,7 +49,7 @@ export function AssetLife({ asset }: { asset: AssetDetails }) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const address = useAddressFilter();
-  const [open, setOpen] = useState<'event' | 'return' | null>(null);
+  const [open, setOpen] = useState<'event' | 'return' | 'move' | null>(null);
   const { data, error } = useAssetEvents(asset.id, address.page);
   const { id, facilityId, isActive, isSample } = asset;
   const canChange = !isSample && isAllowedIn(account, 'ManageAssets', facilityId);
@@ -59,9 +61,12 @@ export function AssetLife({ asset }: { asset: AssetDetails }) {
       {canChange && (
         <HStack gap={2} wrap="wrap">
           <Button label={t('assetLife.add')} onClick={() => setOpen('event')} />
-          {!isActive && <Button label={t('assetLife.putBack')} onClick={() => setOpen('return')} />}
+          {isActive
+            ? <Button label={t('transfers.ask')} onClick={() => setOpen('move')} />
+            : <Button label={t('assetLife.putBack')} onClick={() => setOpen('return')} />}
         </HStack>
       )}
+      <HStack><Link href={`${TRANSFERS_ADDRESS}?asset=${id}`}>{t('transfers.title')}</Link></HStack>
       <ListFrame address={address} none={t('assetLife.none')} error={error} data={data}>
         <AssetEventTable events={data?.items ?? []} />
       </ListFrame>
@@ -74,6 +79,7 @@ export function AssetLife({ asset }: { asset: AssetDetails }) {
       )}
       {seesCosts && <DepreciationForm asset={asset} />}
       {open === 'event' && <NewEventDialog asset={asset} onClose={close} />}
+      {open === 'move' && <TransferDialog asset={asset} onClose={close} />}
       {open === 'return' && <BackInUseDialog asset={asset} onClose={close} />}
     </VStack>
   );

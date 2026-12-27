@@ -276,7 +276,7 @@ connection shows.
 - **Life:** the steps from the purchase to the retirement. People with `ManageAssets` add one, and put an asset that is out of use back.
   An amount needs `ViewStockCosts`, a vendor `ViewVendors`. Below stand the values of the meters and, with `ViewStockCosts`, the spending
   and a plan of the loss of value with the numbers of the person. The plan is marked as a calculation, not accounting, and nothing of
-  it is stored. It hides as soon as a number changes.
+  it is stored. It hides as soon as a number changes. An asset in use is asked for another site here, see `/assets/transfers`.
 - **Compliance:** a tab with the controls, the certificates and the measurements of the asset. An asset that is out of use keeps
   them and takes no new ones.
 - **Tests:** `assetLife.test.tsx`, `costs.spec.ts`, `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
@@ -323,6 +323,17 @@ connection shows.
 - **Refused:** a revoked label of an asset is named as such only to people who see the asset. Everyone else, and every revoked
   label of a location, gets the answer for an unknown code. The code is looked up in the organization that is open.
 - **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
+
+## `/assets/transfers` Moves between sites
+
+- **Who:** everybody with `ViewAssets` reads the moves of their sites. The assets page and the life of an asset lead here.
+- **Ask:** the life of an asset in use has the button, with `ManageAssets` in its site. The list holds only the sites that the person sees.
+- **Accept:** one person of each site with `ManageAssets` there, and two different people. The dialog says first what stays at the old
+  site, also how many open work orders. Only the new site gives the place. Nothing moves before the second acceptance.
+- **Serial number:** when the new site has the same one, the server refuses, and the dialog asks: keep it, enter another one, or leave
+  it empty. Barcodes are unique in the organization, so they cannot clash.
+- **End:** each site refuses, and only the old site cancels, both with a reason.
+- **Tests:** `transfers.test.tsx`, `costs.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/new` New asset, `/assets/:id/edit` Edit an asset
 

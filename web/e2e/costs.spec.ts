@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DEPRECIATION, onAssetLife } from '../test/assetLife';
+import { DEPRECIATION, HALF_ACCEPTED, onAssetLife, TRANSFERS } from '../test/assetLife';
 import { BOOSTER } from '../test/assets';
 import {
   BUDGETS, COST_SUMMARY, COSTS, CRANE, ELECTRIC_BUDGET, MANAGING_COSTS, onCosts, READING_COSTS, SUMMARY_WITHOUT_LABOUR,
 } from '../test/costs';
+import { problem } from '../test/fakeApi';
 import { administrator } from '../test/people';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -72,4 +73,26 @@ test('the loss of value is calculated on a phone and says that it is no accounti
   await expect(page.getByRole('table', { name: 'Calculated loss of value' })).toBeVisible();
   await expectUsable(page);
   expect(api.calls.filter(({ route }) => route === `GET ${DEPRECIATION}`)).toHaveLength(1);
+});
+
+test('a move is accepted on a phone with the keyboard only, after a decision about the serial number', async ({ page }) => {
+  const route = `POST ${TRANSFERS}/${HALF_ACCEPTED.id}/accept`;
+  let hasClash = true;
+  const api = onAssetLife(costs()).on({
+    [`GET ${TRANSFERS}`]: () => ({ items: [HALF_ACCEPTED], total: 1 }),
+    [route]: () => (hasClash ? problem(409, 'asset_transfer.serial_clash') : HALF_ACCEPTED),
+  });
+  await open(page, '/assets/transfers', api);
+  await expectUsable(page);
+  await press(page, page.getByRole('button', { name: `Accept ${BOOSTER.name} for ${HALF_ACCEPTED.toFacilityName}` }));
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText(`What stays at ${HALF_ACCEPTED.fromFacilityName}`)).toBeVisible();
+  await press(page, dialog.getByRole('button', { name: 'Accept the move' }));
+  await press(page, dialog.getByRole('combobox', { name: /^Serial number/ }));
+  await page.getByRole('option', { name: 'Leave it empty' }).click();
+  await expectUsable(page);
+  hasClash = false;
+  await press(page, dialog.getByRole('button', { name: 'Accept the move' }));
+  await expect(dialog).toBeHidden();
+  expect(api.sent(route).at(-1)).toEqual({ facilityId: HALF_ACCEPTED.toFacilityId, version: 2, serialChoice: 'Clear' });
 });

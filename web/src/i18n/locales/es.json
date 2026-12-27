@@ -5400,5 +5400,46 @@
     "period": "Período",
     "loss": "Pérdida",
     "value": "Valor al final"
+  },
+  "transfers": {
+    "title": "Traslados entre sitios",
+    "help": "Un activo solo se traslada cuando una persona de cada sitio lo ha aceptado. Tienen que ser dos personas distintas.",
+    "none": "Ningún traslado coincide.",
+    "anyStatus": "Todos los estados",
+    "statuses": {
+      "Requested": "Solicitado",
+      "Completed": "Trasladado",
+      "Refused": "Rechazado",
+      "Cancelled": "Cancelado"
+    },
+    "way": "Trayecto",
+    "fromTo": "De {{from}} a {{to}}",
+    "acceptedBy": "{{site}} ha aceptado",
+    "waiting": "{{site}} aún no ha aceptado",
+    "ask": "Solicitar un traslado",
+    "askHelp": "Nada se traslada hasta que una persona de cada sitio lo haya aceptado.",
+    "newSite": "Sitio nuevo",
+    "stays": "Lo que se queda en {{site}}",
+    "staysHelp": "El trabajo, las reservas, las piezas reservadas, los hallazgos y los costes hasta ahora se quedan en el sitio antiguo. Los planes, contadores, inspecciones y paradas en curso tienen que terminar antes.",
+    "openWork_one": "Ve {{count}} orden de trabajo abierta que se queda allí.",
+    "openWork_many": "Ve {{count}} de órdenes de trabajo abiertas que se quedan allí.",
+    "openWork_other": "Ve {{count}} órdenes de trabajo abiertas que se quedan allí.",
+    "accept": "Aceptar el traslado",
+    "acceptFor": "Aceptar por {{site}}",
+    "movesNow": "{{site}} ya ha aceptado. El activo se traslada en cuanto usted acepte.",
+    "waitsFor": "El activo se queda donde está hasta que otra persona acepte por {{site}}.",
+    "serial": "El número de serie {{number}} existe dos veces",
+    "serialHelp": "Otro activo del sitio nuevo lo tiene. Indique qué pasa con el número del activo que se traslada.",
+    "serialChoices": {
+      "Keep": "Conservarlo, ambos son correctos",
+      "Replace": "Introducir otro número",
+      "Clear": "Dejarlo vacío"
+    },
+    "newSerial": "Número de serie correcto",
+    "refuse": "Rechazar el traslado",
+    "cancel": "Cancelar el traslado",
+    "acceptOne": "Aceptar {{name}} por {{site}}",
+    "refuseOne": "Rechazar el traslado de {{name}}",
+    "cancelOne": "Cancelar el traslado de {{name}}"
   }
 }

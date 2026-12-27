@@ -5333,5 +5333,45 @@
     "period": "Time",
     "loss": "Loss",
     "value": "Value at the end"
+  },
+  "transfers": {
+    "title": "Moves between sites",
+    "help": "An asset moves only after one person of each site has accepted. They have to be two different people.",
+    "none": "No moves match.",
+    "anyStatus": "Every state",
+    "statuses": {
+      "Requested": "Asked for",
+      "Completed": "Moved",
+      "Refused": "Refused",
+      "Cancelled": "Cancelled"
+    },
+    "way": "Way",
+    "fromTo": "From {{from}} to {{to}}",
+    "acceptedBy": "{{site}} has accepted",
+    "waiting": "{{site}} has not accepted yet",
+    "ask": "Ask for a move",
+    "askHelp": "Nothing moves until one person of each site has accepted.",
+    "newSite": "New site",
+    "stays": "What stays at {{site}}",
+    "staysHelp": "Work, bookings, reserved parts, findings and the costs until now stay at the old site. Plans, meters, inspections and a downtime that still run have to end first.",
+    "openWork_one": "You see {{count}} open work order that stays there.",
+    "openWork_other": "You see {{count}} open work orders that stay there.",
+    "accept": "Accept the move",
+    "acceptFor": "Accept for {{site}}",
+    "movesNow": "{{site}} has already accepted. The asset moves as soon as you accept.",
+    "waitsFor": "The asset stays where it is until somebody else accepts for {{site}}.",
+    "serial": "Serial number {{number}} exists twice",
+    "serialHelp": "Another asset of the new site has it. Say what happens with the number of the asset that moves.",
+    "serialChoices": {
+      "Keep": "Keep it, both are right",
+      "Replace": "Enter another number",
+      "Clear": "Leave it empty"
+    },
+    "newSerial": "Right serial number",
+    "refuse": "Refuse the move",
+    "cancel": "Cancel the move",
+    "acceptOne": "Accept {{name}} for {{site}}",
+    "refuseOne": "Refuse the move of {{name}}",
+    "cancelOne": "Cancel the move of {{name}}"
   }
 }

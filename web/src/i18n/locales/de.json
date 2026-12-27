@@ -5333,5 +5333,45 @@
     "period": "Zeitraum",
     "loss": "Verlust",
     "value": "Wert am Ende"
+  },
+  "transfers": {
+    "title": "Umzüge zwischen Standorten",
+    "help": "Eine Anlage zieht erst um, wenn je eine Person beider Standorte zugestimmt hat. Es müssen zwei verschiedene Personen sein.",
+    "none": "Keine Umzüge passen dazu.",
+    "anyStatus": "Jeder Zustand",
+    "statuses": {
+      "Requested": "Angefragt",
+      "Completed": "Umgezogen",
+      "Refused": "Abgelehnt",
+      "Cancelled": "Abgebrochen"
+    },
+    "way": "Weg",
+    "fromTo": "Von {{from}} nach {{to}}",
+    "acceptedBy": "{{site}} hat zugestimmt",
+    "waiting": "{{site}} hat noch nicht zugestimmt",
+    "ask": "Umzug anfragen",
+    "askHelp": "Nichts zieht um, bis je eine Person beider Standorte zugestimmt hat.",
+    "newSite": "Neuer Standort",
+    "stays": "Was am Standort {{site}} bleibt",
+    "staysHelp": "Arbeiten, Buchungen, reservierte Teile, Befunde und die bisherigen Kosten bleiben am alten Standort. Laufende Pläne, Zähler, Prüfungen und Ausfallzeiten müssen zuerst enden.",
+    "openWork_one": "Sie sehen {{count}} offenen Arbeitsauftrag, der dort bleibt.",
+    "openWork_other": "Sie sehen {{count}} offene Arbeitsaufträge, die dort bleiben.",
+    "accept": "Umzug zustimmen",
+    "acceptFor": "Zustimmen für {{site}}",
+    "movesNow": "{{site}} hat schon zugestimmt. Die Anlage zieht um, sobald Sie zustimmen.",
+    "waitsFor": "Die Anlage bleibt, wo sie ist, bis jemand anderes für {{site}} zustimmt.",
+    "serial": "Die Seriennummer {{number}} gibt es doppelt",
+    "serialHelp": "Eine andere Anlage des neuen Standorts hat sie. Legen Sie fest, was mit der Nummer der umziehenden Anlage geschieht.",
+    "serialChoices": {
+      "Keep": "Behalten, beide stimmen",
+      "Replace": "Andere Nummer eingeben",
+      "Clear": "Leer lassen"
+    },
+    "newSerial": "Richtige Seriennummer",
+    "refuse": "Umzug ablehnen",
+    "cancel": "Umzug abbrechen",
+    "acceptOne": "{{name}} für {{site}} zustimmen",
+    "refuseOne": "Umzug von {{name}} ablehnen",
+    "cancelOne": "Umzug von {{name}} abbrechen"
   }
 }

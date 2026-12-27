@@ -1,7 +1,7 @@
 import type { components } from '../src/api/schema';
 import { BOOSTER, SCRAPPED } from './assets';
 import type { FakeApi } from './fakeApi';
-import { SITE } from './locations';
+import { OTHER_SITE, SITE } from './locations';
 import { onMeters } from './meters';
 import { NORTH } from './people';
 import { PUMP_CARE } from './vendors';
@@ -37,11 +37,28 @@ export const SCENARIO: Schemas['DepreciationScenario'] = {
   renewal: null,
 };
 
+export const TRANSFERS = `/orgs/${NORTH.id}/asset-transfers`;
+/** Nobody has accepted yet. */
+export const MOVE: Schemas['AssetTransferItem'] = {
+  id: id('e201'), assetId: BOOSTER.id, assetCode: BOOSTER.code, assetName: BOOSTER.name, serialNumber: BOOSTER.serialNumber,
+  fromFacilityId: SITE.id, fromFacilityName: SITE.name, toFacilityId: OTHER_SITE.id, toFacilityName: OTHER_SITE.name, toLocationId: null,
+  status: 'Requested', reason: 'The hotel needs a stronger pump', requestedBy: 'Ada Yilmaz', requestedAt: '2026-12-20T09:00:00Z',
+  fromAcceptedBy: null, fromAcceptedAt: null, toAcceptedBy: null, toAcceptedAt: null, serialChoice: null,
+  closedBy: null, closedAt: null, closeReason: null, openWork: 2, version: 1,
+};
+export const HALF_ACCEPTED: Schemas['AssetTransferItem'] = {
+  ...MOVE, fromAcceptedBy: 'Ada Yilmaz', fromAcceptedAt: '2026-12-21T09:00:00Z', version: 2,
+};
+export const REFUSED_MOVE: Schemas['AssetTransferItem'] = {
+  ...MOVE, id: id('e202'), status: 'Refused', closedBy: 'Bora Kaya', closedAt: '2026-12-01T09:00:00Z', closeReason: 'No room for it', version: 2,
+};
+
 /** The life of the booster pump and of the asset that is out of use. */
 export function onAssetLife(api: FakeApi) {
   return onMeters(api).on({
     [`GET ${EVENTS}`]: () => ({ items: [WARRANTY, PURCHASE], total: 2 }),
     [`GET ${root(SCRAPPED.id)}/events`]: () => ({ items: [], total: 0 }),
     [`GET ${DEPRECIATION}`]: () => SCENARIO,
+    [`GET ${TRANSFERS}`]: () => ({ items: [MOVE, REFUSED_MOVE], total: 2 }),
   });
 }

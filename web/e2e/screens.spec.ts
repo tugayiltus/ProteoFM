@@ -170,7 +170,7 @@ for (const path of PURCHASES) {
 /** The pages of the costs, for a person who may do everything there. */
 const COST_PAGES = [
   '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`,
-  `/assets/${BOOSTER.id}?tab=life`, '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
+  `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
 ];
 
 for (const path of COST_PAGES) {

@@ -38,14 +38,13 @@ export function useAssetEvents(id: string, page: number) {
   });
 }
 
-/** The changes of the life of one asset. Each counts once, also when it is sent again after a lost connection. */
-export function useAssetLife(id: string) {
+/** Sends a change that counts once, also when it is sent again after a lost connection, and reads the assets again. */
+export function useSendAsset() {
   const orgId = useOrgId();
   const refresh = useRefreshAssets();
-  const path = { orgId, id };
-  const send = async (what: string, body: object, request: (headers: Record<string, string>) => Promise<unknown>) => {
+  return async (what: string, body: object, request: (headers: Record<string, string>) => Promise<unknown>) => {
     try {
-      await sendOnce(['assets', orgId, id, what, body], request);
+      await sendOnce(['assets', orgId, what, body], request);
     } catch (error) {
       void refresh();
       throw error;
@@ -53,11 +52,18 @@ export function useAssetLife(id: string) {
 
     await refresh();
   };
+}
+
+/** The changes of the life of one asset. */
+export function useAssetLife(id: string) {
+  const orgId = useOrgId();
+  const send = useSendAsset();
+  const path = { orgId, id };
   return {
-    addEvent: (body: Schemas['NewAssetEvent']) => send('add event', body, (headers) => (
+    addEvent: (body: Schemas['NewAssetEvent']) => send(`add event ${id}`, body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/assets/{id}/events', { params: { path }, headers, body }))
     )),
-    putBack: (body: Schemas['AssetReturn']) => send('put back', body, (headers) => (
+    putBack: (body: Schemas['AssetReturn']) => send(`put back ${id}`, body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/assets/{id}/reactivate', { params: { path }, headers, body }))
     )),
     /** Asks for a calculation. The server stores nothing of it. */

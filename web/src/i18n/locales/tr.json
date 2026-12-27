@@ -5333,5 +5333,45 @@
     "period": "Dönem",
     "loss": "Kayıp",
     "value": "Sondaki değer"
+  },
+  "transfers": {
+    "title": "Tesisler arası taşımalar",
+    "help": "Bir varlık, ancak her tesisten bir kişi onay verince taşınır. Bunlar iki farklı kişi olmalıdır.",
+    "none": "Eşleşen taşıma yok.",
+    "anyStatus": "Tüm durumlar",
+    "statuses": {
+      "Requested": "İstendi",
+      "Completed": "Taşındı",
+      "Refused": "Reddedildi",
+      "Cancelled": "İptal edildi"
+    },
+    "way": "Yön",
+    "fromTo": "{{from}} tesisinden {{to}} tesisine",
+    "acceptedBy": "{{site}} onayladı",
+    "waiting": "{{site}} henüz onaylamadı",
+    "ask": "Taşıma iste",
+    "askHelp": "Her tesisten bir kişi onay verene kadar hiçbir şey taşınmaz.",
+    "newSite": "Yeni tesis",
+    "stays": "{{site}} tesisinde kalanlar",
+    "staysHelp": "İşler, rezervasyonlar, ayrılmış parçalar, bulgular ve bugüne kadarki maliyetler eski tesiste kalır. Süren planlar, sayaçlar, denetimler ve duruşlar önce bitirilmelidir.",
+    "openWork_one": "Orada kalan {{count}} açık iş emri görüyorsunuz.",
+    "openWork_other": "Orada kalan {{count}} açık iş emri görüyorsunuz.",
+    "accept": "Taşımayı onayla",
+    "acceptFor": "{{site}} adına onayla",
+    "movesNow": "{{site}} zaten onayladı. Siz onaylayınca varlık hemen taşınır.",
+    "waitsFor": "{{site}} adına başka biri onay verene kadar varlık yerinde kalır.",
+    "serial": "{{number}} seri numarası iki kez var",
+    "serialHelp": "Yeni tesisteki başka bir varlıkta da var. Taşınan varlığın numarasına ne olacağını seçin.",
+    "serialChoices": {
+      "Keep": "Koru, ikisi de doğru",
+      "Replace": "Başka numara gir",
+      "Clear": "Boş bırak"
+    },
+    "newSerial": "Doğru seri numarası",
+    "refuse": "Taşımayı reddet",
+    "cancel": "Taşımayı iptal et",
+    "acceptOne": "{{name}} için {{site}} adına onayla",
+    "refuseOne": "{{name}} taşımasını reddet",
+    "cancelOne": "{{name}} taşımasını iptal et"
   }
 }

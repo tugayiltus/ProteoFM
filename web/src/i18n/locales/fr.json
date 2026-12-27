@@ -5400,5 +5400,46 @@
     "period": "Période",
     "loss": "Perte",
     "value": "Valeur à la fin"
+  },
+  "transfers": {
+    "title": "Transferts entre sites",
+    "help": "Un équipement ne change de site qu’après l’accord d’une personne de chaque site. Ce doivent être deux personnes différentes.",
+    "none": "Aucun transfert ne correspond.",
+    "anyStatus": "Tous les états",
+    "statuses": {
+      "Requested": "Demandé",
+      "Completed": "Transféré",
+      "Refused": "Refusé",
+      "Cancelled": "Annulé"
+    },
+    "way": "Trajet",
+    "fromTo": "De {{from}} à {{to}}",
+    "acceptedBy": "{{site}} a accepté",
+    "waiting": "{{site}} n’a pas encore accepté",
+    "ask": "Demander un transfert",
+    "askHelp": "Rien ne bouge avant l’accord d’une personne de chaque site.",
+    "newSite": "Nouveau site",
+    "stays": "Ce qui reste à {{site}}",
+    "staysHelp": "Le travail, les réservations, les pièces réservées, les constats et les coûts jusqu’ici restent à l’ancien site. Les plans, compteurs, inspections et arrêts en cours doivent d’abord être terminés.",
+    "openWork_one": "Vous voyez {{count}} ordre de travail ouvert qui y reste.",
+    "openWork_many": "Vous voyez {{count}} d’ordres de travail ouverts qui y restent.",
+    "openWork_other": "Vous voyez {{count}} ordres de travail ouverts qui y restent.",
+    "accept": "Accepter le transfert",
+    "acceptFor": "Accepter pour {{site}}",
+    "movesNow": "{{site}} a déjà accepté. L’équipement est transféré dès que vous acceptez.",
+    "waitsFor": "L’équipement reste où il est jusqu’à ce qu’une autre personne accepte pour {{site}}.",
+    "serial": "Le numéro de série {{number}} existe deux fois",
+    "serialHelp": "Un autre équipement du nouveau site le porte. Dites ce que devient le numéro de l’équipement transféré.",
+    "serialChoices": {
+      "Keep": "Le garder, les deux sont justes",
+      "Replace": "Saisir un autre numéro",
+      "Clear": "Le laisser vide"
+    },
+    "newSerial": "Numéro de série correct",
+    "refuse": "Refuser le transfert",
+    "cancel": "Annuler le transfert",
+    "acceptOne": "Accepter {{name}} pour {{site}}",
+    "refuseOne": "Refuser le transfert de {{name}}",
+    "cancelOne": "Annuler le transfert de {{name}}"
   }
 }
