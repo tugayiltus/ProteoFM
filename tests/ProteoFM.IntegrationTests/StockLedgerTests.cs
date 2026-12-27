@@ -100,6 +100,9 @@ public sealed class StockLedgerTests(DatabaseFixture database) : StockTestBase(d
     {
         await ReceiveAsync(part, shelf, 1);
 
+        // The other bin has a balance already. Adding it would make the requests wait there, not at the bin with the unit.
+        await ReceiveAsync(part, other, 2);
+
         // Both requests wait for the balance at the same moment.
         await using var held = await HeldOrganization.HoldRecordAsync(
             Database, Organization, "SELECT 1 FROM org.stock_balances WHERE part_id = $1 FOR UPDATE", part);
@@ -109,7 +112,7 @@ public sealed class StockLedgerTests(DatabaseFixture database) : StockTestBase(d
 
         Assert.Equal(
             [HttpStatusCode.OK, HttpStatusCode.Conflict], (await answers).Select(answer => answer.Status).Order());
-        Assert.Equal(((0m, 0m), (1m, 0m)), (await StockAsync(part, shelf), await StockAsync(part, other)));
+        Assert.Equal(((0m, 0m), (3m, 0m)), (await StockAsync(part, shelf), await StockAsync(part, other)));
     }
 
     [Fact]
