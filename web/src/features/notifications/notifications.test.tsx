@@ -113,6 +113,14 @@ test('a preference is saved at once, together with the others', async () => {
   expect(screen.getByRole('switch', { name: 'Also by email' })).not.toBeChecked();
 });
 
+test('news about low stock is switched off on its own', async () => {
+  const server = signedIn({ [SAVED]: PREFERENCES, [SAVE]: (body) => body as object });
+  const { user } = await openApp('/profile/notifications', server);
+  await user.click(await screen.findByRole('switch', { name: 'Stock' }));
+
+  await waitFor(() => expect(server.sent(SAVE)).toEqual([{ ...PREFERENCES, stock: false }]));
+});
+
 test('a preference that was not saved goes back', async () => {
   const server = signedIn({ [SAVED]: PREFERENCES, [SAVE]: problem(403, 'auth.forbidden') });
   const { user } = await openApp('/profile/notifications', server);

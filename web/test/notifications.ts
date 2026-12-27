@@ -32,4 +32,4 @@ export const LATE_CORRECTION: NotificationItem = {
 };
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
 
-export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, email: false };
+export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, stock: true, email: false };
