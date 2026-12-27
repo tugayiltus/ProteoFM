@@ -198,15 +198,21 @@ public sealed class CleaningNoticeTests(DatabaseFixture database, StorageFixture
     private static async Task<IReadOnlyList<string?>> KindsAsync(OrganizationClient person) =>
         [.. (await ListAsync(person)).Select(row => TextOf(row, "kind"))];
 
-    private async Task<int> RemindAsync()
+    /// <summary>How many late rounds of this organization the worker handled. It also takes those that other tests left.</summary>
+    private async Task<long> RemindAsync()
     {
+        var before = await DueNoticeCountAsync();
         await using var worker = CreateWorker();
         using var logs = new LogRecorder();
         logs.Listen(worker);
-        var count = await worker.GetRequiredService<CleaningDelaySweep>().RunAsync(Token);
+        await worker.GetRequiredService<CleaningDelaySweep>().RunAsync(Token);
         Assert.DoesNotContain(logs.Lines, line => line.Contains("could not be sent", StringComparison.Ordinal));
-        return count;
+        return before - await DueNoticeCountAsync();
     }
+
+    private async Task<long> DueNoticeCountAsync() => (long)(await Organization.ExecuteAsync(
+        "SELECT count(*) FROM org.cleaning_rounds WHERE tenant_id = $1 AND notice_at <= $2",
+        Organization.Id, Api.Clock.GetUtcNow()))!;
 
     private async Task DeliverAsync()
     {

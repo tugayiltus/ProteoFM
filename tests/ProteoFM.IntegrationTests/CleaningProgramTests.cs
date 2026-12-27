@@ -73,7 +73,7 @@ public sealed class CleaningProgramTests(DatabaseFixture database, StorageFixtur
         var outside = await TryAddCleaningAsync(Daily(Stops(Places[0], Hall)), Terms());
         var twice = await TryAddCleaningAsync(Daily(Stops(Places[0], Places[0])), Terms());
         var none = await TryAddCleaningAsync(
-            Daily(new { locationId = (Guid?)null, procedureId = Procedure, assigneeId = Technician.Member }), Terms());
+            Daily(new { assetId = Guid.NewGuid(), procedureId = Procedure, assigneeId = Technician.Member }), Terms());
 
         Assert.Equal((HttpStatusCode.BadRequest, "cleaning.outside_zone"), (outside.Status, FaultOf(outside, "checkpoints[1].locationId")));
         Assert.Equal((HttpStatusCode.BadRequest, "cleaning.place_twice"), (twice.Status, FaultOf(twice, "checkpoints[1].locationId")));

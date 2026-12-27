@@ -251,6 +251,9 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
         {
             "ApprovePersonalDataRequest" or "RejectPersonalDataRequest" or "SuspendMaintenancePlan" =>
                 new { version = 1, reason = "The trial is over." },
+            "CreateCleaningProgram" => new { facilityId = Organization.FacilityId, terms = Round(), cleaning = Zone() },
+            "ChangeCleaningProgram" => new { version = 1, terms = Round(), cleaning = Zone() },
+            "CheckCleaningRound" => new { verdict = "Accepted", checkpointIds = Array.Empty<Guid>() },
             "SetMemberRoles" =>
                 new { version = 1, grants = new[] { new { role = "Technician", facilityId = Organization.FacilityId } } },
             "UpdateNotificationPreferences" =>
@@ -264,6 +267,33 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
             _ => Admin.PostAsync(path, body),
         };
     }
+
+    /// <summary>Complete, so that the end of the trial refuses it and not the check of the entries.</summary>
+    private object Round() => new
+    {
+        name = "Morning round",
+        unit = "Day",
+        every = 1,
+        startsOn = DateOnly.FromDateTime(Api.Clock.GetUtcNow().UtcDateTime).AddDays(1),
+        localMinute = 360,
+        timeZone = "UTC",
+        months = Array.Empty<int>(),
+        skippedDays = Array.Empty<DateOnly>(),
+        windowMinutes = 60,
+        isActive = true,
+        checkpoints = new[]
+        {
+            new { locationId = Guid.NewGuid(), procedureId = Guid.NewGuid(), assigneeId = Guid.NewGuid() },
+        },
+    };
+
+    private static object Zone() => new
+    {
+        zoneId = Guid.NewGuid(),
+        shift = "Early",
+        products = Array.Empty<string>(),
+        equipment = Array.Empty<string>(),
+    };
 
     private async Task<Answer> SetRolesAsync(Guid member, params Role[] roles)
     {
