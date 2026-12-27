@@ -1005,6 +1005,7 @@
     "schedule_no_zone": "Kişi bu bölgeye bakmıyor.",
     "schedule_not_qualified": "Kişinin bu işin tüm süresi boyunca geçerli bir yeterliliği yok.",
     "schedule_outside_shift": "Saat, bu kişinin bir vardiyasının içinde değil.",
+    "schedule_own_leave": "Kendi izniniz hakkında başka bir planlamacı karar vermelidir.",
     "schedule_overlap": "Kişinin bu saatte zaten başka bir işi var.",
     "schedule_policy_changed": "Atama kuralları değişti. Ön izlemeyi yeniden yükleyin.",
     "schedule_same_shift": "Devir için başka bir vardiya seçin.",

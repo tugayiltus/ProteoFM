@@ -588,6 +588,9 @@ The state changes to Passed with the first green run. The pages are not written 
 | D4: a distance names its source and its time | `FieldDayTests.TheDistanceSortsPeopleWhoAreFreeAtTheSameTime` | Written, not run yet |
 | D4: the document of a qualification is open to the person and the planners only | `QualificationDocumentTests` | Written, not run yet |
 | A04-T: the leave of the only qualified person shows the critical work | `LeaveRequestTests.WhenTheOnlyQualifiedPersonAsksTheCriticalWorkIsVisible`, `LeaveRequestTests.ADeputyIsFreeQualifiedAndNotAwayAtTheTime` | Written, not run yet |
+| A04: the look at a leave shows the coming maintenance, without the name of a plan of another site | `LeaveMaintenanceTests` | Written, not run yet |
+| A04: planners hear of a request and the person of the decision, without a reason or the work | `LeaveNotificationTests` | Written, not run yet |
+| A04: another planner decides about the leave of a planner, while there is one | `LeaveRequestTests.APlannerDecidesAboutTheOwnLeaveOnlyWhenNobodyElseCan` | Written, not run yet |
 | A04-T: a waiting leave does not change the shift | `LeaveRequestTests.AWaitingRequestDoesNotChangeTheShift` | Written, not run yet |
 | A04-T: the approval looks at the assigned work again | `LeaveRequestTests.TheApprovalLooksAtTheWorkAgainAndMovesNothing` | Written, not run yet |
 | A04-T: cancelling gives the time back | `LeaveRequestTests.CancellingGivesTheTimeBack` | Written, not run yet |

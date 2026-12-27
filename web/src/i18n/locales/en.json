@@ -1005,6 +1005,7 @@
     "schedule_no_zone": "The person does not serve this area.",
     "schedule_not_qualified": "The person has no valid qualification for the whole time of this work.",
     "schedule_outside_shift": "The time is not inside a shift of this person.",
+    "schedule_own_leave": "Another planner has to decide about your own leave.",
     "schedule_overlap": "The person already has other work at this time.",
     "schedule_policy_changed": "The rules for assigning work have changed. Load the preview again.",
     "schedule_same_shift": "Choose another shift for the handover.",

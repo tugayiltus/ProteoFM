@@ -1012,6 +1012,7 @@
     "schedule_no_zone": "La personne n’intervient pas dans cette zone.",
     "schedule_not_qualified": "La personne n’a pas de qualification valable pendant toute la durée de ce travail.",
     "schedule_outside_shift": "L’horaire n’est pas dans un poste de cette personne.",
+    "schedule_own_leave": "Une autre personne chargée de la planification doit décider de votre propre congé.",
     "schedule_overlap": "La personne a déjà un autre travail à cette heure.",
     "schedule_policy_changed": "Les règles d’affectation ont changé. Rechargez l’aperçu.",
     "schedule_same_shift": "Choisissez un autre poste pour la passation.",

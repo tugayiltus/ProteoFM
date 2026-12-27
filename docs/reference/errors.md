@@ -147,6 +147,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `schedule.no_zone` | 409 | The person does not serve this area. | The place lies in a service zone without the person, or in none while the person serves another part of the site. |
 | `schedule.not_qualified` | 409 | The person has no valid qualification for the whole time of this work. | A needed skill asks for a qualification that is valid from the first to the last day of the booking. |
 | `schedule.outside_shift` | 409 | The time is not inside a shift of this person. | The whole booking has to lie in one shift. |
+| `schedule.own_leave` | 409 | Another planner has to decide about your own leave. | Somebody else is active who may decide about it. Without such a person the planner decides alone. |
 | `schedule.overlap` | 409 | The person already has other work at this time. | The database also refuses the second of two bookings at the same moment. |
 | `schedule.policy_changed` | 409 | The rules for assigning work have changed. Load the preview again. | A dispatch names the version of the rules that the preview showed. |
 | `schedule.same_shift` | 409 | Choose another shift for the handover. | Inside of one shift, a booking is moved and not handed over. |

@@ -1012,6 +1012,7 @@
     "schedule_no_zone": "La persona no atiende esta zona.",
     "schedule_not_qualified": "La persona no tiene una cualificación válida durante todo el tiempo de este trabajo.",
     "schedule_outside_shift": "La hora no está dentro de un turno de esta persona.",
+    "schedule_own_leave": "Otra persona de planificación tiene que decidir sobre sus propias vacaciones.",
     "schedule_overlap": "La persona ya tiene otro trabajo a esa hora.",
     "schedule_policy_changed": "Las reglas de asignación han cambiado. Cargue de nuevo la vista previa.",
     "schedule_same_shift": "Elija otro turno para el traspaso.",

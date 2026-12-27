@@ -1005,6 +1005,7 @@
     "schedule_no_zone": "Die Person ist für dieses Gebiet nicht zuständig.",
     "schedule_not_qualified": "Die Person hat keine Qualifikation, die für die ganze Zeit dieser Arbeit gültig ist.",
     "schedule_outside_shift": "Die Zeit liegt nicht in einer Schicht dieser Person.",
+    "schedule_own_leave": "Über Ihren eigenen Urlaub muss eine andere planende Person entscheiden.",
     "schedule_overlap": "Die Person hat zu dieser Zeit schon andere Arbeit.",
     "schedule_policy_changed": "Die Regeln für die Zuweisung haben sich geändert. Laden Sie die Vorschau neu.",
     "schedule_same_shift": "Wählen Sie für die Übergabe eine andere Schicht.",

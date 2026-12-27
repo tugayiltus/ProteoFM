@@ -49,10 +49,17 @@ changes, existing work must not go to somebody else unseen.
 - A planner of one of the sites of the person decides. Before and with the decision they read the work that is in the
   way: bookings in the period, work of the person that is due in it, and open work that only this person could do.
   Each has its deputies by the rules above. Work without a deputy is critical and comes first.
+- The same look shows the coming periods of maintenance plans that have no work order yet: those that the person has by
+  the plan, and those that nobody has and only this person could do. The maintenance calendar computes them. Nothing is
+  stored. A very long leave looks at the first 2,000 periods and says so.
 - The approval holds the bookings of the person, reads the work again and writes one absence. The bookings stay. A
   booking that was made after the first look is in the answer.
 - Cancelling removes the absence, and the time is free again. When a planner removes the absence, the leave ends too.
-- Work that the planner may not see is shown as a time without content.
+- Work or maintenance that the planner may not see is shown as a time without content.
+- Whoever plans at a site of the person is told about a new request, and the person about the decision. The text names
+  the person and the days, but neither a reason nor the work. Both belong to the notifications about changes of state.
+- A planner decides about their own leave only when nobody else can: no other active member with the right to manage
+  work at a site of the person. Otherwise the decision is refused, also a rejection. Cancelling stays possible.
 
 ### Affected work
 
@@ -71,7 +78,7 @@ changes, existing work must not go to somebody else unseen.
 
 ### A stored list of affected work
 
-- **Pros**: a short read, and a note could be sent for each new line.
+- **Pros**: a short read, and a notice could be sent for each new line.
 - **Cons**: each place that changes a role, zone, shift, skill, certificate, leave or work has to update it.
 - **Why not**: one forgotten place hides work. The read touches only assigned work of one site.
 
@@ -101,9 +108,8 @@ changes, existing work must not go to somebody else unseen.
 
 ### Risks
 
-- Nobody is told about a new request, a decision or new affected work. The people have to look.
-- Planned maintenance that is not work yet is not part of the look at a leave.
-- A planner who is also a technician can approve their own leave. The audit names who decided.
+- Nobody is told about new affected work. The planner has to open the list.
+- In an organization with one planner that person still approves their own leave. The audit names who decided.
 
 ## Related
 
