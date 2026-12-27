@@ -85,7 +85,10 @@ public sealed class MaintenanceCalendar(
                     row.FromDueAt, row.ToDueAt, row.Reason, users.GetValueOrDefault(row.MovedBy), row.MovedAt)));
         }, cancellationToken);
 
-    /// <summary>The last and the next maintenance of an asset, for everybody who sees the asset.</summary>
+    /// <summary>
+    /// The last and the next maintenance of an asset, for everybody who sees the asset. A date of a hidden work type is left
+    /// out, like its period in the calendar.
+    /// </summary>
     public Task<AssetMaintenance> ReadAssetAsync(
         ActiveSession active, Guid assetId, CancellationToken cancellationToken) =>
         access.ExecuteAsync(active, Permission.ViewAssets, async (scope, token) =>
@@ -97,7 +100,10 @@ public sealed class MaintenanceCalendar(
                     (plan, revision) => new { Plan = plan, Revision = revision })
                 .OrderBy(row => row.Plan.CreatedAt).ThenBy(row => row.Plan.Id).ToListAsync(token);
             var ids = rows.ConvertAll(row => row.Plan.Id);
-            var work = await Recorded(ids, active.UserId).Where(row => row.Work != null)
+            var limits = await context.ReadLimitsAsync(active.UserId, token);
+            var seen = context.WorkOrders.WithinTypes(context, active.UserId);
+            var work = await Recorded(ids, active.UserId)
+                .Where(row => row.Work != null && seen.Any(known => known.Id == row.Work.Id))
                 .GroupBy(row => row.Occurrence.PlanId)
                 .Select(group => new
                 {
@@ -111,10 +117,11 @@ public sealed class MaintenanceCalendar(
             var shown = rows.ConvertAll(row =>
             {
                 var made = work.GetValueOrDefault(row.Plan.Id);
+                var isShown = limits is null || limits.Contains(row.Revision.WorkTypeId);
                 return new AssetMaintenancePlan(
                     row.Plan.Id, row.Revision.Title, MaintenanceReader.StateOf(row.Plan, row.Revision),
                     row.Revision.TimeZone, made?.LastDoneAt,
-                    Earliest(made?.NextDueAt, MaintenanceReader.NextDueOf(row.Plan, row.Revision)));
+                    Earliest(made?.NextDueAt, isShown ? MaintenanceReader.NextDueOf(row.Plan, row.Revision) : null));
             });
             return new AssetMaintenance(shown.Max(row => row.LastDoneAt), shown.Min(row => row.NextDueAt), shown);
         }, cancellationToken);

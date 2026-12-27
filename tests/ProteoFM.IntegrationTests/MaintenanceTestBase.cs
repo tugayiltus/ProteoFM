@@ -160,6 +160,10 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
         }
     }
 
+    protected async Task GiveTypeAsync(Guid work, string key) => await Organization.ExecuteAsync(
+        "UPDATE org.work_orders SET work_type_id = (SELECT id FROM org.work_types WHERE tenant_id = $2 AND key = $3) "
+        + "WHERE id = $1", work, Organization.Id, key);
+
     /// <summary>Copies a published plan without its records, an hour earlier for the worker.</summary>
     protected Task CopyPlanAsync(Guid plan, int count, string timeZone) => Organization.ExecuteAsync(
         """

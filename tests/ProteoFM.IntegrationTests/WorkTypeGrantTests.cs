@@ -103,7 +103,6 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
         Assert.Equal(NotAllowed, moved.Refusal);
     }
 
-    /// <summary>Otherwise the person could neither open the work nor stop the timer.</summary>
     /// <summary>The button makes corrective work, so it is for people who may see such work.</summary>
     [Fact]
     public async Task NobodyMakesCorrectiveWorkOutsideTheLimit()
@@ -119,6 +118,7 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
         Assert.NotNull(OrderOf(Done(await CreateOrderAsync(Planner.Client, finding))));
     }
 
+    /// <summary>Otherwise the person could neither open the work nor stop the timer.</summary>
     [Fact]
     public async Task WorkKeepsATypeThatItsPersonMaySee()
     {
