@@ -2633,6 +2633,24 @@ internal static class RowLevelSecurity
         END $$;
         CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.cost_entries FOR EACH ROW
             WHEN (NEW.asset_id IS NOT NULL) EXECUTE FUNCTION org.check_cost_asset();
+
+        -- A rate of a site counts only there, and a job of a vendor is paid at its own work.
+        CREATE FUNCTION org.check_cost_source() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.cost_rates r WHERE r.tenant_id = NEW.tenant_id AND r.id = NEW.rate_id
+                AND r.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The rate is for another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cost_entries_rate_facility';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.vendor_jobs j WHERE j.tenant_id = NEW.tenant_id AND j.id = NEW.vendor_job_id
+                AND (j.facility_id <> NEW.facility_id OR j.work_order_id <> NEW.work_order_id)) THEN
+                RAISE EXCEPTION 'The job belongs to other work.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cost_entries_job_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_source_on_insert BEFORE INSERT ON org.cost_entries FOR EACH ROW
+            WHEN (NEW.rate_id IS NOT NULL OR NEW.vendor_job_id IS NOT NULL) EXECUTE FUNCTION org.check_cost_source();
         CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.asset_events FOR EACH ROW
             EXECUTE FUNCTION org.check_inspection_asset();
 
@@ -2673,6 +2691,8 @@ internal static class RowLevelSecurity
         DROP TRIGGER check_asset_on_insert ON org.asset_transfers;
         DROP FUNCTION org.check_transfer_asset();
         DROP TRIGGER check_asset_on_insert ON org.asset_events;
+        DROP TRIGGER check_source_on_insert ON org.cost_entries;
+        DROP FUNCTION org.check_cost_source();
         DROP TRIGGER check_asset_on_insert ON org.cost_entries;
         DROP FUNCTION org.check_cost_asset();
         """;
