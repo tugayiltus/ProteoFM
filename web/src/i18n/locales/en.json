@@ -5060,7 +5060,6 @@
     "most": "Highest value",
     "basis": "Reason for the limit",
     "decidedBy": "Decided by",
-    "decidedAt": "Decided on",
     "documents": "Documents",
     "documentsHelp": "Permits, contracts and other papers of this obligation. Renew one before it ends.",
     "noDocuments": "There are no documents yet.",

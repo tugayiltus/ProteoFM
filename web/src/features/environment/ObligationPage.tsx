@@ -4,12 +4,16 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { isAllowedIn } from '../../api/session';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useFocusAfter } from '../../shell/useFocusAfter';
+import { useSignedIn } from '../../shell/useSignedIn';
+import { Breaches } from './Breaches';
 import { DocumentDialog } from './DocumentDialog';
 import { Documents } from './Documents';
+import { EvidenceExport } from './EvidenceExport';
 import { ObligationCounts, ObligationFacts } from './ObligationFacts';
 import { Periods } from './Periods';
 import { RefuseThresholdDialog } from './RefuseThresholdDialog';
@@ -21,6 +25,7 @@ type Step = { kind: 'limit' } | { kind: 'refuse'; threshold: ThresholdItem } | {
 
 function Obligation({ id }: { id: string }) {
   const { t } = useTranslation();
+  const account = useSignedIn();
   const { data, error } = useObligation(id);
   const [step, setStep] = useState<Step | null>(null);
   const [hasSaved, setHasSaved] = useState(false);
@@ -63,6 +68,8 @@ function Obligation({ id }: { id: string }) {
             onRenew={(renewed) => ask({ kind: 'document', renewed })}
           />
           <Periods obligationId={id} canRecord={data.canRecord} />
+          <Breaches obligation={data} />
+          {isAllowedIn(account, 'ManageWorkOrders', data.item.facilityId) && <EvidenceExport site={data.item.facilityId} />}
           {step?.kind === 'limit' && <ThresholdDialog item={data.item} onSaved={saved} onClose={close} />}
           {step?.kind === 'refuse' && <RefuseThresholdDialog item={data.item} threshold={step.threshold} onSaved={saved} onClose={close} />}
           {step?.kind === 'document' && <DocumentDialog item={data.item} renewed={step.renewed} onSaved={saved} onClose={close} />}

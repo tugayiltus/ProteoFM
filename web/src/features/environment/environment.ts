@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
+import { fileNameOf } from '../../shell/fileName';
+import { saveFile } from '../../shell/saveFile';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
 import { fileBody, pauseWhileChecked } from '../files/files';
@@ -144,4 +146,18 @@ export function useAmount() {
   const { i18n } = useTranslation();
   const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 20 });
   return (value: number, unit: string) => `${number.format(value)} ${unit}`;
+}
+
+/** Gets the evidence of a site as a file in the language of the interface and hands it to the browser. */
+export function useEvidence() {
+  const orgId = useOrgId();
+  const { i18n } = useTranslation();
+  return async ({ facilityId, from, to }: { facilityId: string; from: string; to: string }) => {
+    const query = { facilityId, from, to, language: i18n.language };
+    const call = api.GET('/api/v1/orgs/{orgId}/environment-evidence', { params: { path: { orgId }, query }, parseAs: 'blob' });
+    const file = await unwrap<Blob>(call);
+    const name = fileNameOf((await call).response, `environment-${from}-${to}.xlsx`);
+    saveFile(file, name);
+    return name;
+  };
 }

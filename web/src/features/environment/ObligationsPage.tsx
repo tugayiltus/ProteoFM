@@ -10,6 +10,7 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
 import { SiteFilter } from '../reports/SiteFilter';
+import { EvidenceOfSites } from './EvidenceExport';
 import { ObligationTable } from './ObligationTable';
 import { MEDIA, OBLIGATIONS_ADDRESS, useObligations } from './environment';
 
@@ -52,6 +53,7 @@ export default function ObligationsPage() {
       >
         <ObligationTable obligations={data?.items ?? []} />
       </ListFrame>
+      {canManage && <EvidenceOfSites />}
     </Page>
   );
 }
