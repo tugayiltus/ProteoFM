@@ -556,6 +556,24 @@ The state changes to Passed with the first green run.
 | M8: sensitive work shows in no pool and no calendar outside of its teams, only their people get it, and a booking ends when its person may not have the work | `SensitiveScheduleTests` | Written, not run yet |
 | People, shifts, skills and the assignment help of a site are kept on their page | `WorkforceTests`, `workforce.test.tsx` | Written, not run yet |
 
+## M9, field service
+
+The state changes to Passed with the first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M9-T: a refused place does not block the record of the service | `VisitTests.AVisitWithoutAPositionArrivesAndFinishes`, `visits.test.tsx`, `fieldService.spec.ts` | Written, not run yet |
+| M9-T: the call centre sees only the sites that it may see | `ServiceCallTests.ThePlannerOfOneSiteSeesOnlyItsCalls`, `FieldServiceIsolationTests.TheApiOfAnotherOrganizationKnowsNeitherTheCallNorTheVisit`, `calls.test.tsx` | Written, not run yet |
+| M9-T: the end of a visit does not skip the approval of the work | `VisitTests.FinishingAVisitLeavesTheWorkAndItsReviewAlone`, `visits.test.tsx` | Written, not run yet |
+| M9-E: the way from the list into work and back keeps filter and page | `calls.test.tsx`, `visits.test.tsx` | Written, not run yet |
+| M9-E: reopened work does not reset the old timer | `CallCentreTests.ReopeningKeepsTheOldTime`, `CallCentreTests.TheDispatcherHoldsAndContinuesWithoutTouchingTheOldTime`, `calls.test.tsx` | Written, not run yet |
+| M9-E: no list, report or file shows a telephone number | `CallCentreTests.TheTelephoneNumberStandsInNoListReportOrExport`, `ServiceCallTests.OnlyThePlannerReadsTheTelephoneNumber`, `calls.test.tsx` | Written, not run yet |
+| E05-T: the list works without a place and without a map service | `FieldDayTests.TheDayWorksWithoutAPositionAndAMap`, `visits.test.tsx` | Written, not run yet |
+| E05-T: an old place is never shown as the present one | `FieldDayTests.AnOldPositionSaysHowOldItIs`, `visits.test.tsx` | Written, not run yet |
+| E05-T: no tracking starts by itself | `VisitTests.EachActionKeepsAtMostOnePosition`, `FieldServiceIsolationTests.ASecondPositionForAnActionIsRefused`, `visits.test.tsx` | Written, not run yet |
+| M9: work gets a person and a time with the keyboard | `visits.test.tsx`, `fieldService.spec.ts` | Written, not run yet |
+| M9: a visit that nobody can finish ends with a reason | `VisitClosingTests.APlannerEndsTheVisitOfSomebodyWhoIsGone`, `visits.test.tsx` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -575,7 +593,7 @@ The state changes to Passed with the first green run.
 | D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
 | D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Planned |
-| M9 (F2) | Field service | M9-T, M9-E, E05-T | Planned |
+| M9 (F2) | Field service | M9-T, M9-E, E05-T | Tests are written and not run yet, see the table of M9 |
 | M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Planned |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |
 | WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Planned |

@@ -1044,6 +1044,55 @@ connection shows.
 - **Who:** `ManageWorkOrders`. The filters by team and department also need `ViewTeams`.
 - **Tests:** `workSchedule.test.tsx`, `schedule.test.ts`, `workforce.spec.ts`, `screens.spec.ts`.
 
+## `/field-service` Field service
+
+- **Calls:** telephone calls, requests of departments and requests of the portal in one table. A column tells them apart. Each
+  row has the caller, who opened it, who has it, place, time, type of work, department, priority, state and delay. The delay
+  counts from the target. No telephone number stands here; when there is one, only the opened call shows it.
+- **Filters:** period, site, source, state, priority, type of work, measure, team, department of the caller and a search. They and
+  the page stand in the address, so the way back from a call finds the same list. One button clears them. CSV and Excel
+  files have the same rows as the list.
+- **Day plan:** the people of one site on one day, their visits and the work that nobody has, all with the same filter. A person
+  shows shifts, absences, what they work on and the last place that they gave, always with its time and age. The page does not
+  read again by itself: it says of which time it is, and a button reads it again. It is a list, because no map service is
+  connected.
+- **My visits:** the open or the past visits of the signed-in person. It needs neither a place of the device nor a map.
+- **Who:** `ManageWorkOrders` for calls and day plan, `ViewWorkOrders` for the own visits.
+- **Tests:** `web/src/features/fieldService/calls.test.tsx`, `web/src/features/fieldService/visits.test.tsx`,
+  `web/e2e/fieldService.spec.ts`.
+
+## `/field-service/calls/new` Take a call
+
+- **Fields:** how the call came in, name, telephone number, department and document number of the caller, how to find the place, the
+  point of the fault, and the fields of a work order. A request of a department needs its department. A point needs both
+  numbers. A call makes exactly one work order, also when the answer is lost and the person sends it again.
+- **Who:** `ManageWorkOrders`. Only the sites of this right are offered.
+- **Tests:** `web/src/features/fieldService/calls.test.tsx`, `web/e2e/fieldService.spec.ts`.
+
+## `/field-service/calls/:id` Call
+
+- **Caller:** the telephone number, for people who plan the work of the site. Everybody else reads that there is one.
+- **Actions:** give to somebody else with a reason, pause with a reason, continue paused work, reopen closed work with a reason,
+  cancel, and comment. A pause stops a running timer. Neither "Continue" nor reopening starts or changes a timer.
+- **Visits:** the visits of the work, and a new one. The proposals say from when somebody is free, how much is booked, and how far
+  the last given place was, with its age. A person and a time can also be chosen without a proposal. All of it works with
+  the keyboard.
+- **Who:** `ManageWorkOrders` for the actions.
+- **Tests:** `web/src/features/fieldService/calls.test.tsx`, `web/e2e/fieldService.spec.ts`.
+
+## `/field-service/visits/:id` Visit
+
+- **Steps:** the person of the visit says that they have arrived, and later that they have finished. The end of a visit does not submit
+  or close the work.
+- **Place:** the browser is asked once for the place, only when the person ticks the box and presses the button of the step.
+  When there is no place, the step is saved all the same and a text says why. Only the person of the visit reads
+  which of the own places are kept.
+- **End without a finish:** a planner ends a visit that somebody has begun and nobody will finish, with a reason. No finish time and
+  no length are made up.
+- **Work out of sight:** a visit whose work the person may not see any more stays in the list without the work.
+- **Who:** the person of the visit, and `ManageWorkOrders` of the site.
+- **Tests:** `web/src/features/fieldService/visits.test.tsx`, `web/e2e/fieldService.spec.ts`.
+
 ## `/workforce` Workforce
 
 - **People:** who can do work at the site, with skills, types of work and absences. An absence is removed after a question.
