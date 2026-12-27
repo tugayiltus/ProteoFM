@@ -97,17 +97,7 @@ public sealed class CostAccessTests(DatabaseFixture database) : CostTestBase(dat
     {
         await AddRateAsync(300);
         await AddRateAsync(451.25m, new { facilityId = (Guid?)null, membershipId = Member });
-        await SucceedAsync(
-            Admin.PostAsync(Budgets, new
-            {
-                facilityId = Organization.FacilityId,
-                departmentId = Department,
-                startsOn = Text(Today.AddDays(-30)),
-                endsOn = Text(Today),
-                amount = 1000,
-                currency = Lira,
-            }),
-            HttpStatusCode.Created);
+        await PlanAsync();
         var work = await StartWorkAsync(Machine);
         await AddTimeAsync(work, 60);
         await IssueAsync(work, 1);
@@ -115,50 +105,70 @@ public sealed class CostAccessTests(DatabaseFixture database) : CostTestBase(dat
         var planner = (await SignInAsync("planner", Role.Planner)).Client;
         var head = (await SignInAtAsync("head", Organization.FacilityId, Role.FacilityAdmin)).Client;
 
-        foreach (var query in new[] { "", $"?from={day}&to={day}", $"?workOrderId={work}", $"?assetId={Machine}" })
+        foreach (var reader in new[] { planner, head })
         {
-            var page = await planner.ReadAsync($"{Costs}{query}");
-            var line = Assert.Single(ItemsOf(page));
-            Assert.Equal(("Part", 500m), (TextOf(line, "kind"), NumberOf(line, "amount")));
-            Assert.Equal(1, page.GetProperty("total").GetInt32());
-            Assert.True(page.GetProperty("isWithoutLabour").GetBoolean());
+            foreach (var query in new[] { "", $"?from={day}&to={day}", $"?workOrderId={work}", $"?assetId={Machine}" })
+            {
+                var page = await reader.ReadAsync($"{Costs}{query}");
+                var line = Assert.Single(ItemsOf(page));
+                Assert.Equal(("Part", 500m), (TextOf(line, "kind"), NumberOf(line, "amount")));
+                Assert.Equal(1, page.GetProperty("total").GetInt32());
+                Assert.True(page.GetProperty("isWithoutLabour").GetBoolean());
 
-            var summary = await planner.ReadAsync($"{Costs}/summary{query}");
-            var total = Assert.Single(RowsOf(summary, "totals"));
-            Assert.Equal(JsonValueKind.Null, total.GetProperty("labour").ValueKind);
-            Assert.Equal(500, NumberOf(total, "total"));
-            Assert.True(summary.GetProperty("isWithoutLabour").GetBoolean());
+                var summary = await reader.ReadAsync($"{Costs}/summary{query}");
+                var total = Assert.Single(RowsOf(summary, "totals"));
+                Assert.Equal(JsonValueKind.Null, total.GetProperty("labour").ValueKind);
+                Assert.Equal(500, NumberOf(total, "total"));
+                Assert.True(summary.GetProperty("isWithoutLabour").GetBoolean());
+            }
+
+            Assert.True(await HasNoCostAsync(reader, "?kind=Labour"));
+            Assert.True((await reader.ReadAsync($"{Costs}?kind=Labour")).GetProperty("isWithoutLabour").GetBoolean());
+            Assert.False((await reader.ReadAsync($"{Costs}?kind=Part")).GetProperty("isWithoutLabour").GetBoolean());
+
+            var budget = Assert.Single(ItemsOf(await reader.ReadAsync(Budgets)));
+            Assert.Equal((1000m, 500m), (NumberOf(budget, "amount"), NumberOf(budget, "actual")));
+            Assert.Equal(JsonValueKind.Null, budget.GetProperty("left").ValueKind);
+            Assert.True(budget.GetProperty("isWithoutLabour").GetBoolean());
+
+            var csv = Encoding.UTF8.GetString(await reader.ReadBytesAsync($"{Costs}/export?format=Csv&language=en"));
+            var sheet = await SheetAsync(reader);
+            foreach (var file in new[] { csv, sheet })
+            {
+                Assert.Contains("Amount without labour", file, StringComparison.Ordinal);
+                Assert.DoesNotContain("Labour", file, StringComparison.Ordinal);
+                Assert.DoesNotMatch("451[.,]25", file);
+            }
         }
 
-        Assert.True(await HasNoCostAsync(planner, "?kind=Labour"));
-        Assert.True((await planner.ReadAsync($"{Costs}?kind=Labour")).GetProperty("isWithoutLabour").GetBoolean());
-        Assert.False((await planner.ReadAsync($"{Costs}?kind=Part")).GetProperty("isWithoutLabour").GetBoolean());
-
-        var budget = Assert.Single(ItemsOf(await planner.ReadAsync(Budgets)));
-        Assert.Equal((1000m, 500m), (NumberOf(budget, "amount"), NumberOf(budget, "actual")));
-        Assert.Equal(JsonValueKind.Null, budget.GetProperty("left").ValueKind);
-        Assert.True(budget.GetProperty("isWithoutLabour").GetBoolean());
-
-        var csv = Encoding.UTF8.GetString(await planner.ReadBytesAsync($"{Costs}/export?format=Csv&language=en"));
-        var sheet = await SheetAsync(planner);
-        foreach (var file in new[] { csv, sheet })
-        {
-            Assert.Contains("Amount without labour", file, StringComparison.Ordinal);
-            Assert.DoesNotContain("Labour", file, StringComparison.Ordinal);
-            Assert.DoesNotMatch("451[.,]25", file);
-        }
-
-        Assert.Equal((451.25m, 500m, 0m, 0m, 951.25m), await SumAsync(head));
-        var labour = Assert.Single(ItemsOf(await head.ReadAsync($"{Costs}?kind=Labour")));
+        Assert.Equal((451.25m, 500m, 0m, 0m, 951.25m), await SumAsync(Admin));
+        var labour = Assert.Single(ItemsOf(await Admin.ReadAsync($"{Costs}?kind=Labour")));
         Assert.Equal((60m, 451.25m), (NumberOf(labour, "minutes"), NumberOf(labour, "unitPrice")));
-        Assert.False((await head.ReadAsync($"{Costs}/summary")).GetProperty("isWithoutLabour").GetBoolean());
-        budget = Assert.Single(ItemsOf(await head.ReadAsync(Budgets)));
-        Assert.Equal((951.25m, 48.75m), (NumberOf(budget, "actual"), NumberOf(budget, "left")));
-        Assert.False(budget.GetProperty("isWithoutLabour").GetBoolean());
-        Assert.DoesNotContain("without labour", await SheetAsync(head), StringComparison.Ordinal);
+        Assert.False((await Admin.ReadAsync($"{Costs}/summary")).GetProperty("isWithoutLabour").GetBoolean());
+        var whole = Assert.Single(ItemsOf(await Admin.ReadAsync(Budgets)));
+        Assert.Equal((951.25m, 48.75m), (NumberOf(whole, "actual"), NumberOf(whole, "left")));
+        Assert.False(whole.GetProperty("isWithoutLabour").GetBoolean());
+        Assert.DoesNotContain("without labour", await SheetAsync(Admin), StringComparison.Ordinal);
     }
 
-    /// <summary>Labour of the own site is in the sum, that of the other site is not, and the sum says so.</summary>
+    /// <summary>The manager of a site sees the labour that a rate of the site prices, because that rate is their own.</summary>
+    [Fact]
+    public async Task ARateOfTheOwnSiteShowsTheLabour()
+    {
+        await AddRateAsync(300);
+        await PlanAsync();
+        await AddTimeAsync(await StartWorkAsync(Machine), 60);
+        var head = (await SignInAtAsync("head", Organization.FacilityId, Role.FacilityAdmin)).Client;
+
+        var page = await head.ReadAsync($"{Costs}?kind=Labour");
+        var budget = Assert.Single(ItemsOf(await head.ReadAsync(Budgets)));
+
+        Assert.False(page.GetProperty("isWithoutLabour").GetBoolean());
+        Assert.Equal((60m, 300m), (NumberOf(Assert.Single(ItemsOf(page)), "minutes"), NumberOf(ItemsOf(page)[0], "amount")));
+        Assert.Equal((300m, 700m), (NumberOf(budget, "actual"), NumberOf(budget, "left")));
+    }
+
+    /// <summary>The right to manage costs at one site opens no labour that a rate of another site prices. One such line marks the sum.</summary>
     [Fact]
     public async Task OneLineThatIsLeftOutMarksTheSum()
     {
@@ -177,6 +187,19 @@ public sealed class CostAccessTests(DatabaseFixture database) : CostTestBase(dat
         Assert.True(summary.GetProperty("isWithoutLabour").GetBoolean());
         Assert.False(own.GetProperty("isWithoutLabour").GetBoolean());
     }
+
+    private async Task PlanAsync() =>
+        await SucceedAsync(
+            Admin.PostAsync(Budgets, new
+            {
+                facilityId = Organization.FacilityId,
+                departmentId = Department,
+                startsOn = Text(Today.AddDays(-30)),
+                endsOn = Text(Today),
+                amount = 1000,
+                currency = Lira,
+            }),
+            HttpStatusCode.Created);
 
     private static async Task<string> SheetAsync(OrganizationClient person)
     {

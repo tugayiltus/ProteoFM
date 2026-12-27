@@ -36,10 +36,7 @@ public sealed class RateService(
         ArgumentNullException.ThrowIfNull(page);
         return access.ExecuteAsync(active, Permission.ManageCosts, async (scope, token) =>
         {
-            var everywhere = scope.IsWholeOrganization;
-            var sites = (scope.FacilityIds ?? []).ToArray();
-            var rows = context.CostRates.Where(
-                row => everywhere || (row.FacilityId != null && sites.Contains(row.FacilityId.Value)));
+            var rows = context.CostRates.ReadableIn(scope);
             return new Page<RateItem>(await ReadAsync(rows, page.Offset, page.Size, token), await rows.CountAsync(token));
         }, cancellationToken);
     }
@@ -143,5 +140,19 @@ public sealed class RateService(
             row.Rate.Id, row.Rate.MembershipId, row.Rate.SkillId, row.Rate.FacilityId, row.Person ?? row.Skill ?? row.Site,
             row.Rate.HourlyRate, row.Rate.Currency, row.Rate.StartsOn, row.Rate.StartsOn <= today && !row.IsReplaced,
             row.Rate.CreatedAt));
+    }
+}
+
+internal static class RateRules
+{
+    /// <summary>
+    /// The rates that a person may read with this right to manage costs. A rate of a person or of a skill needs it in the whole
+    /// organization. The lines of labour follow the same rule (<see cref="CostReader"/>).
+    /// </summary>
+    public static IQueryable<RateVersion> ReadableIn(this IQueryable<RateVersion> rates, AccessScope? scope)
+    {
+        var everywhere = scope?.IsWholeOrganization == true;
+        var sites = (scope?.FacilityIds ?? []).ToArray();
+        return rates.Where(row => everywhere || (row.FacilityId != null && sites.Contains(row.FacilityId.Value)));
     }
 }

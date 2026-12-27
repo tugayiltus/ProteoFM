@@ -24,7 +24,7 @@ public sealed record CostItem(
     int? Minutes, decimal? Quantity, decimal? UnitPrice, Guid? PartId, string? PartName, Guid? VendorId, string? VendorName,
     Guid? VendorJobId, string? Description, Guid? ReversesId, bool IsReversed, DateTimeOffset CreatedAt);
 
-/// <param name="IsWithoutLabour">Labour was left out, because the person may not manage costs at its site.</param>
+/// <param name="IsWithoutLabour">Labour was left out, because the person may not read its rate.</param>
 public sealed record CostPage(IReadOnlyList<CostItem> Items, int Total, bool IsWithoutLabour);
 
 /// <summary>The cost in one currency. Amounts in different currencies are never added up.</summary>
@@ -36,7 +36,7 @@ public sealed record CostTotal(
 /// <summary>
 /// The cost that the person may see. Work that is hidden from them is missing in every line and in every sum, and nothing says
 /// that something is missing. So two people can get different sums for the same question. Labour is only for whoever may manage
-/// costs at its site. For everybody else the sums are without it and say so.
+/// costs at its site and read the rate behind it. For everybody else the sums are without it and say so.
 /// </summary>
 /// <param name="UncountedMinutes">Ended time on visible work that no rate fits yet.</param>
 /// <param name="UnpricedMovements">Issues of parts for visible work that had no price when they were handed out.</param>
@@ -49,7 +49,7 @@ internal sealed record CostLines(IQueryable<CostEntry> Shown, IQueryable<CostEnt
 
 /// <summary>
 /// The one door to the lines of cost. A line needs the right to see costs at its site, and a line of work needs that the
-/// person sees the work. Labour also needs the right to manage costs at its site: the minutes of everybody stand in the list of
+/// person sees the work. Labour also needs the right to manage costs at its site and to read its rate: the minutes of everybody stand in the list of
 /// time, so any amount of labour would tell what a colleague earns. Lists, sums, budgets and files all start here (ADR-0068).
 /// </summary>
 public sealed class CostReader(ProteoDbContext context, WorkOrderReader workOrders, TimeProvider clock)
@@ -66,9 +66,10 @@ public sealed class CostReader(ProteoDbContext context, WorkOrderReader workOrde
         var managed = AccessRules.ScopeOf(grants, Permission.ManageCosts);
         var seesAll = managed?.IsWholeOrganization == true;
         var managedSites = (managed?.FacilityIds ?? []).ToArray();
-        return new CostLines(
-            all.Where(row => row.Kind != CostKind.Labour || seesAll || managedSites.Contains(row.FacilityId)),
-            all.Where(row => row.Kind == CostKind.Labour && !seesAll && !managedSites.Contains(row.FacilityId)));
+        var rates = context.CostRates.ReadableIn(managed);
+        var shown = all.Where(row => row.Kind != CostKind.Labour
+            || ((seesAll || managedSites.Contains(row.FacilityId)) && rates.Any(rate => rate.Id == row.RateId)));
+        return new CostLines(shown, all.Where(row => !shown.Any(line => line.Id == row.Id)));
     }
 
     internal CostLines Find(IReadOnlyCollection<Grant> grants, Guid userId, CostFilter filter)
