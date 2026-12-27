@@ -25,6 +25,7 @@ import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { AssetCompliance } from '../controls/AssetCompliance';
 import { PlaceCenter } from '../fieldRules/PlaceCenter';
 import { AssetMaintenance } from '../maintenance/AssetMaintenance';
 import { newRequestAddress } from '../requests/requests';
@@ -40,7 +41,7 @@ import { useWriteValue } from './useWriteValue';
 
 type Value = components['schemas']['AssetAttributeItem'];
 
-const TABS = ['technical', 'service', 'parts', 'maintenance', 'files', 'history'] as const;
+const TABS = ['technical', 'service', 'parts', 'maintenance', 'compliance', 'files', 'history'] as const;
 
 function Values({ values }: { values: Value[] }) {
   const write = useWriteValue();
@@ -217,6 +218,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
         {tab === 'maintenance' && (
           <AssetMaintenance id={id} isActive={isActive} canPlan={isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
         )}
+        {tab === 'compliance' && <AssetCompliance asset={asset} />}
         {tab === 'files' && <AssetFiles id={id} canManage={canManage} />}
         {tab === 'history' && <History id={id} />}
       </VStack>
