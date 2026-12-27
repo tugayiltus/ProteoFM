@@ -190,6 +190,7 @@ organization.MapPurchaseOrders();
 organization.MapVendorOrders();
 organization.MapCosts();
 organization.MapAssetLife();
+organization.MapAssetTransfers();
 organization.MapComplianceDocuments();
 organization.MapReports();
 organization.MapNotifications();
