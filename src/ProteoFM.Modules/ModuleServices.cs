@@ -291,7 +291,7 @@ public static class ModuleServices
             .AddScoped<WorkforceService>()
             .AddScoped<ServiceZoneService>()
             .AddScoped<QualificationService>()
-            .AddScoped<DeputyFinder>().AddScoped<LeaveImpactReader>().AddScoped<LeaveService>()
+            .AddScoped<DeputyFinder>().AddScoped<LeaveImpactReader>().AddScoped<LeavePlanners>().AddScoped<LeaveService>()
             .AddScoped<AffectedWorkReader>()
             .AddScoped<ScheduleReader>()
             .AddScoped<BookingService>()

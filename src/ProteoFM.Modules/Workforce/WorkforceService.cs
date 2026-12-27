@@ -25,7 +25,7 @@ public sealed record NewAbsence(DateTimeOffset StartsAt, DateTimeOffset EndsAt);
 /// <summary>Keeps what the technicians of a site can do and when they are not there.</summary>
 public sealed class WorkforceService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, IdempotencyGuard idempotency,
-    EventRecorder events, TimeProvider clock)
+    EventRecorder events, LeavePlanners planners, TimeProvider clock)
 {
     private const string Subject = "member";
 
@@ -108,8 +108,9 @@ public sealed class WorkforceService(
         var startsAt = request.StartsAt.ToUniversalTime();
         startsAt = startsAt.AddTicks(-(startsAt.Ticks % TimeSpan.TicksPerMinute));
         var endsAt = AssignmentAssistant.NextMinute(request.EndsAt.ToUniversalTime());
-        return WriteAsync(active, membershipId, key, _ =>
+        return WriteAsync(active, membershipId, key, async token =>
         {
+            await planners.RequireOtherAsync(active, membershipId, token);
             var absence = new Absence
             {
                 Id = Guid.CreateVersion7(),
@@ -121,7 +122,7 @@ public sealed class WorkforceService(
             };
             context.Add(absence);
             events.Audit("workforce.absence_added", Subject, membershipId, active.UserId);
-            return Task.FromResult(location);
+            return location;
         }, cancellationToken);
     }
 
@@ -132,6 +133,8 @@ public sealed class WorkforceService(
         ArgumentNullException.ThrowIfNull(active);
         return WriteAsync(active, membershipId, key, async token =>
         {
+            // The person takes back their own leave as a request, and nobody else has to agree to that.
+            await planners.RequireOtherAsync(active, membershipId, token);
             context.Remove(await context.Absences.SingleOrDefaultAsync(
                 row => row.Id == absenceId && row.MembershipId == membershipId, token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found"));

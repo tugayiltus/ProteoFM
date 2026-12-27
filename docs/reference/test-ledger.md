@@ -658,6 +658,8 @@ The state changes to Passed with the first green run. The pages are not written 
 | A04: the look at a leave shows the coming maintenance, without the name of a plan of another site | `LeaveMaintenanceTests` | Written, not run yet |
 | A04: planners hear of a request and the person of the decision, without a reason or the work | `LeaveNotificationTests` | Written, not run yet |
 | A04: another planner decides about the leave of a planner, while there is one | `LeaveRequestTests.APlannerDecidesAboutTheOwnLeaveOnlyWhenNobodyElseCan` | Written, not run yet |
+| A04: a planner cannot go around that with their own absence | `LeaveRequestTests.APlannerWritesTheOwnAbsenceOnlyWhenNobodyElseCan`, `APlannerTakesBackTheOwnApprovedLeaveWithoutAnother` | Written, not run yet |
+| A04: a look at a year of many plans is limited and says so | `LeaveMaintenanceTests.ALongLeaveReadsTheMostUrgentAndTheFirstPeriodsAndSaysSo`, `ManyRecordsEndTheLookEarlierAndPromiseNothingWrong` | Written, not run yet |
 | A04-T: a waiting leave does not change the shift | `LeaveRequestTests.AWaitingRequestDoesNotChangeTheShift` | Written, not run yet |
 | A04-T: the approval looks at the assigned work again | `LeaveRequestTests.TheApprovalLooksAtTheWorkAgainAndMovesNothing` | Written, not run yet |
 | A04-T: cancelling gives the time back | `LeaveRequestTests.CancellingGivesTheTimeBack` | Written, not run yet |

@@ -239,6 +239,53 @@ public sealed class LeaveRequestTests(DatabaseFixture database) : PlanningTestBa
         Assert.Equal(1, await CountAsync("org.absences"));
     }
 
+    /// <summary>An absence that somebody writes for themselves would go around the decision about their leave.</summary>
+    [Fact]
+    public async Task APlannerWritesTheOwnAbsenceOnlyWhenNobodyElseCan()
+    {
+        var both = await SignInAsync("both", Role.Planner);
+        await Organization.GrantAsync(both.Member, Organization.FacilityId, Role.Technician);
+        var path = $"workforce/{both.Member}/absences";
+        var noon = new { startsAt = At(Tomorrow, Noon), endsAt = At(Tomorrow, Four) };
+
+        Assert.Equal(Refused("schedule.own_leave"), (await both.Client.PostAsync(path, noon)).Refusal);
+        Assert.Equal(0, await CountAsync("org.absences"));
+
+        // Somebody else writes it, and the person cannot take that back alone.
+        var added = await Planner.PostAsync(path, noon);
+        Assert.True(added.Status == HttpStatusCode.OK, $"absence: {added.Status} {added.Body}");
+        var absence = Assert.Single(added.Body.GetProperty("absences").EnumerateArray()).GetProperty("id").GetGuid();
+        Assert.Equal(Refused("schedule.own_leave"), (await both.Client.DeleteAsync($"{path}/{absence}")).Refusal);
+        Assert.Equal(1, await CountAsync("org.absences"));
+        Assert.Equal(
+            HttpStatusCode.OK, (await both.Client.PostAsync($"workforce/{Member}/absences", noon)).Status);
+
+        await Organization.ExecuteAsync(
+            "UPDATE identity.memberships SET is_active = false WHERE tenant_id = $1 AND id <> $2",
+            Organization.Id, both.Member);
+        Assert.Equal(HttpStatusCode.OK, (await both.Client.DeleteAsync($"{path}/{absence}")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await both.Client.PostAsync(path, noon)).Status);
+        Assert.Equal(1, await CountAsync("org.absences", $"membership_id = '{both.Member}'"));
+    }
+
+    [Fact]
+    public async Task APlannerTakesBackTheOwnApprovedLeaveWithoutAnother()
+    {
+        var both = await SignInAsync("both", Role.Planner);
+        await Organization.GrantAsync(both.Member, Organization.FacilityId, Role.Technician);
+        var leave = await AskForLeaveAsync(both.Client, Tomorrow, Tomorrow);
+        var version = (await ApproveAsync(leave)).GetProperty("leave").GetProperty("version").GetInt32();
+        var absence = (Guid)(await Organization.ExecuteAsync(
+            "SELECT id FROM org.absences WHERE membership_id = $1", both.Member))!;
+
+        Assert.Equal(
+            Refused("schedule.own_leave"),
+            (await both.Client.DeleteAsync($"workforce/{both.Member}/absences/{absence}")).Refusal);
+        Assert.Equal(
+            HttpStatusCode.OK, (await both.Client.PostAsync($"leave-requests/{leave.Id}/cancel", new { version })).Status);
+        Assert.Equal(0, await CountAsync("org.absences"));
+    }
+
     [Fact]
     public async Task AnotherOrganizationDoesNotReachTheLeave()
     {

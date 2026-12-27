@@ -29,7 +29,7 @@ public sealed record LeaveItem(
 public sealed class LeaveService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, BookingRules rules,
     LeaveImpactReader impact, PersonDirectory people, IdempotencyGuard idempotency, EventRecorder events,
-    Notifier notifier, TimeProvider clock)
+    Notifier notifier, LeavePlanners planners, TimeProvider clock)
 {
     private const string Subject = "leave_request";
     private const int LongestDays = 366;
@@ -88,7 +88,7 @@ public sealed class LeaveService(
             events.Audit("leave_request.created", Subject, leave.Id, active.UserId);
             notifier.NotifyAboutLeave(
                 leave.Id, $"leave_requested:{leave.Id}", active.UserId,
-                (await PlannersOfAsync(membershipId, active.UserId, token))
+                (await planners.ReadAsync(membershipId, active.UserId, token))
                     .Select(user => new NotificationTarget(user, NotificationKind.LeaveRequested)));
             idempotency.Complete(key, $"{collection}/{leave.Id}");
             await context.SaveOrRejectAsync("version.conflict", token);
@@ -140,22 +140,25 @@ public sealed class LeaveService(
         }, cancellationToken);
     }
 
-    /// <summary>Decides, and says what the leave means for the work at this moment.</summary>
-    public Task<LeaveImpact> DecideAsync(
+    /// <summary>
+    /// Decides, and says what the leave means for the work at this moment. The look comes after the decision: from then on
+    /// the absence keeps new bookings out, so the bookings of the person do not have to wait for the look.
+    /// </summary>
+    public async Task<LeaveImpact> DecideAsync(
         ActiveSession active, Guid id, LeaveDecision decision, WriteKey? key, string location,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(decision);
-        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        await access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             await idempotency.EnterAsync(key, token);
             var leave = await FindForPlannerAsync(grants, id, token);
-            // No booking of the person comes in between, so the answer names all work that is in the way.
+            // No booking of the person comes in between, so each one is either in the look or refused by the absence.
             await rules.HoldPersonAsync(leave.MembershipId, token);
             await context.Entry(leave).ReloadAsync(token);
             RequireVersion(leave, decision.Version);
-            await RequireOtherPlannerAsync(active, leave.MembershipId, token);
+            await planners.RequireOtherAsync(active, leave.MembershipId, token);
             var now = clock.GetUtcNow();
             var period = await PeriodOfAsync(leave.MembershipId, leave.FirstDay, leave.LastDay, token);
             if (leave.Status is not LeaveStatus.Waiting || (decision.IsApproved && period.EndsAt <= now))
@@ -196,9 +199,9 @@ public sealed class LeaveService(
                     asker, decision.IsApproved ? NotificationKind.LeaveApproved : NotificationKind.LeaveRejected)]);
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
-            return await impact.ReadAsync(
-                active, grants, (await DescribeAsync([leave], token))[0], period, token);
+            return id;
         }, cancellationToken);
+        return await ReadImpactAsync(active, id, cancellationToken);
     }
 
     /// <summary>The person takes the leave back, before or after the decision. The time is free again.</summary>
@@ -254,45 +257,6 @@ public sealed class LeaveService(
         context.Memberships.Where(member => member.UserId == active.UserId).Select(member => member.Id)
             .SingleAsync(cancellationToken);
 
-    /// <summary>Two people look at a leave, unless nobody else can decide about it.</summary>
-    private async Task RequireOtherPlannerAsync(
-        ActiveSession active, Guid membershipId, CancellationToken cancellationToken)
-    {
-        if (await OwnIdAsync(active, cancellationToken) == membershipId
-            && (await PlannersOfAsync(membershipId, active.UserId, cancellationToken)).Count > 0)
-        {
-            throw ScheduleRefusals.Refuse(ScheduleRefusals.OwnLeave);
-        }
-    }
-
-    /// <summary>
-    /// The other active planners of the sites where the person works. For a site without another planner, everybody else
-    /// who may manage work there.
-    /// </summary>
-    private async Task<IReadOnlyList<Guid>> PlannersOfAsync(
-        Guid membershipId, Guid exceptUserId, CancellationToken cancellationToken)
-    {
-        var sites = await SitesOf(membershipId).Select(site => site.Id).ToListAsync(cancellationToken);
-        var roles = AccessRules.RolesWith(Permission.ManageWorkOrders);
-        var holders = await (
-            from grant in context.RoleAssignments
-            join member in context.Memberships on grant.MembershipId equals member.Id
-            where member.IsActive && member.UserId != exceptUserId && roles.Contains(grant.Role)
-            select new { member.UserId, grant.Role, grant.FacilityId }).ToListAsync(cancellationToken);
-        return
-        [
-            .. sites.SelectMany(id =>
-            {
-                var here = holders.FindAll(row => row.FacilityId is null || row.FacilityId == id);
-                return here.Exists(row => row.Role == Role.Planner) ? here.FindAll(row => row.Role == Role.Planner) : here;
-            }).Select(row => row.UserId).Distinct(),
-        ];
-    }
-
-    private IQueryable<Facility> SitesOf(Guid membershipId) =>
-        context.Facilities.Where(site => context.RoleAssignments.Any(grant => grant.MembershipId == membershipId
-            && grant.Role == Role.Technician && (grant.FacilityId == null || grant.FacilityId == site.Id)));
-
     private async Task<LeaveRequest> FindForPlannerAsync(
         IReadOnlyCollection<Grant> grants, Guid id, CancellationToken cancellationToken)
     {
@@ -311,7 +275,7 @@ public sealed class LeaveService(
     private async Task<TimeSlot> PeriodOfAsync(
         Guid membershipId, DateOnly first, DateOnly last, CancellationToken cancellationToken)
     {
-        var names = await SitesOf(membershipId).Select(site => site.TimeZone).Distinct().ToListAsync(cancellationToken);
+        var names = await planners.SitesOf(membershipId).Select(site => site.TimeZone).Distinct().ToListAsync(cancellationToken);
         List<TimeZoneInfo> zones = names.Count == 0
             ? [TimeZoneInfo.Utc]
             : names.ConvertAll(TimeZoneInfo.FindSystemTimeZoneById);

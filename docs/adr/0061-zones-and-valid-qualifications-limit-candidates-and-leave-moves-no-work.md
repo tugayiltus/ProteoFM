@@ -51,15 +51,19 @@ changes, existing work must not go to somebody else unseen.
   Each has its deputies by the rules above. Work without a deputy is critical and comes first.
 - The same look shows the coming periods of maintenance plans that have no work order yet: those that the person has by
   the plan, and those that nobody has and only this person could do. The maintenance calendar computes them. Nothing is
-  stored. A very long leave looks at the first 2,000 periods and says so.
-- The approval holds the bookings of the person, reads the work again and writes one absence. The bookings stay. A
-  booking that was made after the first look is in the answer.
+  stored. One look reads at most 2,000 periods. When there are more, those with the highest priority stay, then the
+  earliest ones, and the answer says that it is not complete.
+- The approval holds the bookings of the person while it writes one absence, and reads the work again after that. The
+  bookings stay. A booking that was made after the first look is in the answer, and a later one is refused.
 - Cancelling removes the absence, and the time is free again. When a planner removes the absence, the leave ends too.
 - Work or maintenance that the planner may not see is shown as a time without content.
 - Whoever plans at a site of the person is told about a new request, and the person about the decision. The text names
   the person and the days, but neither a reason nor the work. Both belong to the notifications about changes of state.
 - A planner decides about their own leave only when nobody else can: no other active member with the right to manage
   work at a site of the person. Otherwise the decision is refused, also a rejection. Cancelling stays possible.
+- The same rule counts for an absence that planners write or remove for themselves, because it would go around the
+  request. An absence has no way to change it. This is new for the absences of ADR-0052: whoever plans and works at the
+  same site asks for leave, or lets the other planner write the absence.
 
 ### Affected work
 
