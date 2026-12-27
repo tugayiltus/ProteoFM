@@ -15,10 +15,11 @@ public sealed partial class VendorEndpointTests(DatabaseFixture database) : Vend
     /// <summary>A name here is a decision. Each of them touches only the person or the jobs of the person.</summary>
     private static readonly string[] Open =
     [
-        "ChangeLanguage", "ChangePassword", "ChangePhone", "CloseAccount", "ConfirmPhone", "CreatePersonalDataRequest",
+        "AnswerVendorPortalOrder", "ChangeLanguage", "ChangePassword", "ChangePhone", "CloseAccount", "ConfirmPhone",
+        "CreatePersonalDataRequest",
         "DisableMfa", "EnableMfa", "GetAccountSecurity", "GetMe", "GetPhone", "GetPortalFileContent", "GetPortalJob",
-        "GetProfile", "LeaveOrganization", "LinkIdentity", "LinkLdapIdentity", "ListMyIdentities",
-        "ListOwnPersonalDataRequests", "ListPortalJobs", "RemovePhone", "ReplaceRecoveryCodes", "SetUpMfa", "SignOut",
+        "GetProfile", "GetVendorPortalOrder", "LeaveOrganization", "LinkIdentity", "LinkLdapIdentity", "ListMyIdentities",
+        "ListOwnPersonalDataRequests", "ListPortalJobs", "ListVendorPortalOrders", "RemovePhone", "ReplaceRecoveryCodes", "SetUpMfa", "SignOut",
         "SignOutOidc", "StartReauthentication", "SwitchOrganization", "UnlinkIdentity", "UpdatePortalJob",
         "UpdateProfile", "UploadPortalFile",
     ];

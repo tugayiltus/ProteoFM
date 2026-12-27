@@ -38,7 +38,7 @@ test('a new rate of a site counts from a day on', async () => {
   const app = await openApp('/costs/rates', server);
   await press(app, 'Add a rate');
   const dialog = await dialogOf('Add a rate');
-  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Site/ }), SITE.name);
   await app.user.type(dialog.getByRole('spinbutton', { name: /^Price of one hour/ }), '330.5');
   await app.user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'try');
   await app.user.click(dialog.getByRole('button', { name: 'Add a rate' }));
@@ -57,7 +57,7 @@ test('a first day that cannot be read stops the rate', async () => {
   const app = await openApp('/costs/rates', server);
   await press(app, 'Add a rate');
   const dialog = await dialogOf('Add a rate');
-  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Site/ }), SITE.name);
   await app.user.type(dialog.getByRole('spinbutton', { name: /^Price of one hour/ }), '330.5');
   await app.user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'TRY');
   const day = dialog.getByLabelText<HTMLInputElement>(/^Counts from/);
@@ -105,7 +105,7 @@ test('a budget is added for a department, and an overlap stays in the dialog', a
   const app = await openApp('/budgets', server);
   await press(app, 'Add a budget');
   const dialog = await dialogOf('Add a budget');
-  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Site/ }), SITE.name);
   await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Department/ }), 'Operations › Electric');
   await app.user.type(dialog.getByLabelText(/^First day/), '2027-01-01{Enter}');
   await app.user.type(dialog.getByLabelText(/^Last day/), '2027-12-31{Enter}');
@@ -128,7 +128,7 @@ test.each(['First day', 'Last day'])('a budget with "%s" that cannot be read is 
   const app = await openApp('/budgets', server);
   await press(app, 'Add a budget');
   const dialog = await dialogOf('Add a budget');
-  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Site/ }), SITE.name);
   await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Department/ }), 'Operations › Electric');
   await app.user.type(dialog.getByLabelText(/^First day/), '2027-01-01{Enter}');
   await app.user.type(dialog.getByLabelText(/^Last day/), '2027-12-31{Enter}');
