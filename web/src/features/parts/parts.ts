@@ -29,7 +29,7 @@ export const PART_UNITS = [
 ] as const satisfies readonly PartUnit[];
 export const GROUPINGS = ['Category', 'Supplier', 'Warehouse', 'Bin'] as const satisfies readonly Schemas['PartGrouping'][];
 export const MOVEMENT_KINDS = [
-  'Receipt', 'Issue', 'Return', 'TransferOut', 'TransferIn', 'Count',
+  'Receipt', 'Issue', 'Return', 'TransferOut', 'TransferIn', 'Count', 'SupplierReturn', 'Reversal',
 ] as const satisfies readonly Schemas['StockMovementKind'][];
 export const PROPOSAL_STATES = ['Open', 'Accepted', 'Dismissed'] as const satisfies readonly Schemas['ProposalState'][];
 export const EXPORT_FORMATS = ['Csv', 'Xlsx'] as const satisfies readonly ExportFormat[];

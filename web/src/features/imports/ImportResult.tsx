@@ -9,7 +9,7 @@ import { locationAddress } from '../locations/locations';
 import { StepHeading } from './StepHeading';
 import type { AppliedImport, ImportDetails } from './imports';
 
-/** Where the new records are. */
+/** Where the new records are. The prices of a vendor have no list of their own yet. */
 const LISTS = {
   Locations: ({ facilityId }: ImportDetails) => locationAddress(facilityId),
   Assets: ({ facilityId }: ImportDetails) => `/assets?site=${facilityId}`,
@@ -28,7 +28,7 @@ export function ImportResult({ details, isEarlier, onStartAgain }: AppliedImport
       <Done text={t('imports.added', { count: validCount })} />
       {skippedCount > 0 && <Text type="supporting">{t('imports.leftAlone', { count: skippedCount })}</Text>}
       <HStack gap={4} vAlign="center" wrap="wrap">
-        <Link href={LISTS[kind](details)}>{t(`imports.show${kind}`)}</Link>
+        {kind !== 'Offers' && <Link href={LISTS[kind](details)}>{t(`imports.show${kind}`)}</Link>}
         <Button label={t('imports.startAgain')} onClick={onStartAgain} />
       </HStack>
     </VStack>
