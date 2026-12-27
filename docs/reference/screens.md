@@ -412,6 +412,43 @@ connection shows.
 - **API:** `POST /supplier-offers`.
 - **Tests:** `offers.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOfferTests`.
 
+## `/purchasing/orders` Purchase orders
+
+- **Who:** `ManagePurchases` for the orders of the own queues, `ApprovePurchases` for all orders of the site, `ReceiveStock`
+  for the orders that were sent. The server leaves out the rest. Prices need the right to see costs.
+- **List:** number, state, vendor, store, queue, and the totals with and without tax. State, queue, vendor and page stand in
+  the address.
+- **API:** `GET /purchase-orders`.
+- **Tests:** `orders.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOrderTests`.
+
+## `/purchasing/orders/new` New purchase order
+
+- **Who:** `ManagePurchases`.
+- **Start:** a request or an offer of the comparison fills in site, vendor, part, quantity, offer and request.
+- **Lines:** each line takes an offer of the vendor that is valid today, or a price that the purchaser enters. A line can take
+  over an open request, so that nobody buys it a second time.
+- **Totals:** the server counts them when the draft is saved. The page counts nothing.
+- **API:** `POST /purchase-orders`, `GET /purchase-comparisons`, `GET /purchase-requests`.
+- **Tests:** `orders.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOrderTests`.
+
+## `/purchasing/orders/:id` Purchase order
+
+- **Steps:** submit, approve, reject with a reason, send, make a new version, record an answer of the vendor, cancel or cancel
+  the rest with a reason. The server names the steps that the person may take; the page shows no other.
+- **Four eyes:** nobody approves the own order. The purchaser reads that somebody else decides.
+- **Versions:** the current one with its totals and lines. Earlier versions stay below with their prices and decisions.
+- **API:** `GET /purchase-orders/{id}`, `POST /purchase-orders/{id}/submit`, `/approve`, `/reject`, `/send`, `/revise`,
+  `/vendor-answer`, `/cancel`.
+- **Tests:** `orders.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOrderTests`.
+
+## `/purchasing/orders/:id/edit` Change purchase order
+
+- **Who:** whoever may change the draft. Another state explains itself instead of a form.
+- **Form:** as for a new order. Site, store and vendor stay, because the numbers and the approval belong to them. A person who
+  was slower than somebody else reads it and can load the order again.
+- **API:** `PUT /purchase-orders/{id}`.
+- **Tests:** `orders.test.tsx`, `screens.spec.ts`, `PurchaseOrderTests`.
+
 ## `/vendors` Vendors
 
 - **Who:** the navigation shows it with `ViewVendors` in at least one site. Adding a vendor needs `ManageVendors`.

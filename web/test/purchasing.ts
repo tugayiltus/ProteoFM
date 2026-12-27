@@ -82,6 +82,48 @@ export const PUMP_OFFER: Schemas['SupplierOfferItem'] = {
   }],
 };
 
+export const ORDERS = `/orgs/${NORTH.id}/purchase-orders`;
+const PACK_PRICE: Schemas['PurchasePrice'] = {
+  packSize: 10, packPrice: 900, discountPercent: 0, taxPercent: 20, carriage: 0, deliveryDays: 3, vendorCode: 'PC-25',
+};
+export const DRAFT: Schemas['PurchaseOrderItem'] = {
+  id: id('c501'), number: 'PO-000007', state: 'Draft', facilityId: SITE.id, vendor: { id: PUMP_CARE.id, name: PUMP_CARE.name },
+  warehouse: { id: MAIN_STORE.id, name: MAIN_STORE.name }, queue: { id: MAINTENANCE_QUEUE.id, name: MAINTENANCE_QUEUE.name },
+  currentVersion: 1, totals: { currency: 'TRY', net: 900, tax: 180, gross: 1080 }, createdAt: '2026-12-26T08:00:00Z', version: 4,
+};
+export const ORDER = `${ORDERS}/${DRAFT.id}`;
+/** Ten seals in one pack, just written. */
+export const FIRST_VERSION: Schemas['PurchaseOrderVersionItem'] = {
+  number: 1, deliveryAddress: 'Dock Street 1', invoiceAddress: 'Office Road 2', note: null, totals: DRAFT.totals, writtenBy: 'Bora Kaya',
+  createdAt: '2026-12-26T08:00:00Z', submittedBy: null, submittedAt: null, decision: null, decidedBy: null, decidedAt: null, decisionReason: null,
+  lines: [{
+    id: id('c601'), partId: SMALL_SEAL.id, sku: SMALL_SEAL.sku, partName: SMALL_SEAL.name, unit: SMALL_SEAL.unit, requestId: null,
+    quoteLineId: PACK_OFFER.quoteLineId, quantity: 10, received: 0, price: PACK_PRICE, net: 900, tax: 180, gross: 1080,
+  }],
+};
+export const DRAFT_DETAILS: Schemas['PurchaseOrderDetails'] = {
+  order: DRAFT, sentVersion: null, sentAt: null, closedAt: null, closeReason: null, versions: [FIRST_VERSION], updates: [], receipts: [],
+  actions: ['Change', 'Submit', 'Cancel'],
+};
+/** The first version was refused. The second one costs less and was sent. */
+export const SENT_DETAILS: Schemas['PurchaseOrderDetails'] = {
+  ...DRAFT_DETAILS,
+  order: { ...DRAFT, state: 'Sent', currentVersion: 2, totals: { currency: 'TRY', net: 850.5, tax: 170.1, gross: 1020.6 }, version: 11 },
+  sentVersion: 2, sentAt: '2026-12-27T07:00:00Z',
+  versions: [
+    {
+      ...FIRST_VERSION, number: 2, totals: { currency: 'TRY', net: 850.5, tax: 170.1, gross: 1020.6 }, submittedBy: 'Bora Kaya',
+      submittedAt: '2026-12-26T12:00:00Z', decision: 'Approved', decidedBy: 'Cem Er', decidedAt: '2026-12-26T13:00:00Z',
+      lines: FIRST_VERSION.lines.map((line) => ({ ...line, id: id('c602'), price: { ...PACK_PRICE, packPrice: 850.5 }, net: 850.5, tax: 170.1, gross: 1020.6 })),
+    },
+    {
+      ...FIRST_VERSION, submittedBy: 'Bora Kaya', submittedAt: '2026-12-26T09:00:00Z', decision: 'Rejected', decidedBy: 'Cem Er',
+      decidedAt: '2026-12-26T10:00:00Z', decisionReason: 'Too expensive.',
+    },
+  ],
+  actions: ['Revise', 'RecordAnswer', 'Receive', 'Cancel'],
+};
+
 /** Answers everything that the pages of the purchases ask for. */
 export function onPurchases(api: FakeApi) {
   return onVendors(api).on({
@@ -89,6 +131,8 @@ export function onPurchases(api: FakeApi) {
     [`GET ${REQUESTS}`]: () => page([WORK_REQUEST, STOCK_REQUEST], 60),
     [`GET ${COMPARISONS}`]: () => COMPARED,
     [`GET ${OFFERS}`]: () => page([PUMP_OFFER], 60),
+    [`GET ${ORDERS}`]: () => page([DRAFT], 60),
+    [`GET ${ORDER}`]: () => DRAFT_DETAILS,
     [`GET ${PURCHASE_NEEDS}`]: () => [SHORTAGE, BOUGHT],
   });
 }

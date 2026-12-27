@@ -30,6 +30,7 @@ const PAGES = [
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/2027-01-18`, '/maintenance/calendar', '/maintenance/calendar?view=list',
   '/purchasing', '/purchasing/queues', '/purchasing/comparison', '/purchasing/offers', '/purchasing/offers/new',
+  '/purchasing/orders', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501/edit',
   '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
 ];
 

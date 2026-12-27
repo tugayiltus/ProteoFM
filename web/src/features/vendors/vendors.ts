@@ -75,11 +75,12 @@ export function useVendors(filter: { search: string; isActive: boolean | null },
   });
 }
 
-export function useVendor(id: string) {
+export function useVendor(id: string | null) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: [...root(orgId), 'one', id],
-    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/vendors/{id}', { params: { path: { orgId, id } } })),
+    enabled: id !== null,
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/vendors/{id}', { params: { path: { orgId, id: id ?? '' } } })),
   });
 }
 

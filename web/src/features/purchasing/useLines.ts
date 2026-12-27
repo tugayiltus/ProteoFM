@@ -6,7 +6,9 @@ import { PRICE_NUMBERS } from './price';
 const LINE_FIELD = /^lines\[(\d+)\]\.(\w+)$/;
 const NUMBERS: readonly string[] = ['quantity', ...PRICE_NUMBERS];
 
-const nameOf = (field: string) => (field === 'price' ? 'packPrice' : field);
+/** The names of the fields that stand for something else in the request. */
+const FORM_NAMES: Record<string, string> = { price: 'packPrice', quoteLineId: 'source' };
+const nameOf = (field: string) => FORM_NAMES[field] ?? field;
 
 /** Puts the answer of the server beside the lines as the form knows them. */
 function named(lines: readonly string[], fields: ApiError['fields']) {

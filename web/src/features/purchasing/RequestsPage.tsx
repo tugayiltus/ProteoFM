@@ -7,7 +7,7 @@ import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isAllowedSomewhere } from '../../api/session';
+import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -22,7 +22,7 @@ import { PurchasingLinks } from './PurchasingLinks';
 import { ReasonDialog } from './ReasonDialog';
 import { RequestDialog } from './RequestDialog';
 import {
-  PURCHASING_ADDRESS, REQUEST_COLORS, REQUEST_STATES, usePurchaseChanges, usePurchaseQueues, usePurchaseRequests,
+  PURCHASING_ADDRESS, compareRequestAddress, orderRequestAddress, REQUEST_COLORS, REQUEST_STATES, usePurchaseChanges, usePurchaseQueues, usePurchaseRequests,
   type PurchaseRequest,
 } from './purchasing';
 
@@ -146,9 +146,19 @@ export default function RequestsPage() {
               key: 'mayCancel',
               header: t('purchases.steps'),
               width: proportional(1, { minWidth: TEXT_WIDTH }),
-              renderCell: (request) => (request.state === 'Open' && request.mayCancel
-                ? <HStack><Button label={t('purchases.cancelOne', { sku: request.sku })} onClick={() => setOpen(request)} /></HStack>
-                : null),
+              renderCell: (request) => (request.state !== 'Open' ? null : (
+                <VStack gap={2}>
+                  {isAllowedIn(account, 'ManagePurchases', request.facilityId) && (
+                    <>
+                      <Link href={compareRequestAddress(request)}>{t('purchases.compareOne', { sku: request.sku })}</Link>
+                      <Link href={orderRequestAddress(request)}>{t('purchases.orderOne', { sku: request.sku })}</Link>
+                    </>
+                  )}
+                  {request.mayCancel && (
+                    <HStack><Button label={t('purchases.cancelOne', { sku: request.sku })} onClick={() => setOpen(request)} /></HStack>
+                  )}
+                </VStack>
+              )),
             },
           ]}
         />

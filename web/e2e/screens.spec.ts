@@ -20,7 +20,7 @@ import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
 import { CATALOG, DISMISSED, MAIN_STORE, PROPOSAL, SMALL_SEAL } from '../test/parts';
 import { administrator, NORTH } from '../test/people';
 import { PUMP_ROUND } from '../test/procedures';
-import { APPROVING, onPurchases } from '../test/purchasing';
+import { APPROVING, DRAFT, onPurchases } from '../test/purchasing';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
@@ -151,6 +151,8 @@ for (const path of [...PUBLIC, ...PRIVATE]) {
 const PURCHASES = [
   '/purchasing', '/purchasing?state=Open&page=2', `/purchasing?part=${SMALL_SEAL.id}`, '/purchasing/queues',
   `/purchasing/comparison?site=${SITE.id}&part=${SMALL_SEAL.id}&quantity=10`, '/purchasing/offers', '/purchasing/offers/new',
+  '/purchasing/orders', '/purchasing/orders?state=Draft&page=2', `/purchasing/orders/${DRAFT.id}`, `/purchasing/orders/${DRAFT.id}/edit`,
+  `/purchasing/orders/new?site=${SITE.id}&part=${SMALL_SEAL.id}&vendor=${PUMP_CARE.id}&quantity=10`,
 ];
 
 for (const path of PURCHASES) {

@@ -103,11 +103,12 @@ export function usePartGroups(by: Schemas['PartGrouping'], filter: PartFilter, p
   });
 }
 
-export function usePart(id: string) {
+export function usePart(id: string | null) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: [...root(orgId), 'part', id],
-    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/parts/{id}', { params: { path: { orgId, id } } })),
+    enabled: id !== null,
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/parts/{id}', { params: { path: { orgId, id: id ?? '' } } })),
   });
 }
 

@@ -2,7 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../test/locations';
 import { SMALL_SEAL } from '../test/parts';
 import { administrator } from '../test/people';
-import { APPROVING, ASKING, COMPARISONS, onPurchases, PURCHASE_NEEDS, REQUESTS, SHORTAGE, WORK_REQUEST } from '../test/purchasing';
+import {
+  APPROVING, ASKING, BUYING, COMPARISONS, DRAFT, DRAFT_DETAILS, onPurchases, ORDER, PURCHASE_NEEDS, REQUESTS, SHORTAGE, WORK_REQUEST,
+} from '../test/purchasing';
 import { PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -59,4 +61,23 @@ test('a purchaser compares a pack with single parts on a phone', async ({ page }
   await press(page, page.getByRole('button', { name: 'Compare' }));
   await expect(page).toHaveURL(/quantity=25/);
   await expect.poll(() => api.asked(`GET ${COMPARISONS}`).at(-1)).toContain('quantity=25');
+});
+
+test('an order waits for somebody else on a phone with the keyboard only', async ({ page }) => {
+  let details = DRAFT_DETAILS;
+  const api = onPurchases(server()).on({
+    'GET /me': administrator({ permissions: BUYING }),
+    [`GET ${ORDER}`]: () => details,
+    [`POST ${ORDER}/submit`]: () => {
+      details = { ...DRAFT_DETAILS, order: { ...DRAFT, state: 'Submitted', version: DRAFT.version + 1 }, actions: ['Cancel'] };
+      return details;
+    },
+  });
+  await open(page, `/purchasing/orders/${DRAFT.id}`, api);
+  await expectUsable(page);
+  await press(page, page.getByRole('button', { name: 'Submit for approval' }));
+  await expect(page.getByText(/Nobody approves an own order\./)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await expectUsable(page);
 });

@@ -2,24 +2,27 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
+import { useSignedIn } from '../../shell/useSignedIn';
 import { NumberField, PartPicker } from '../parts/StockFields';
 import { partEntry, usePart, type PartEntry, type PartUnit } from '../parts/parts';
 import { useAmounts } from '../parts/useAmounts';
 import { useNumbers } from '../parts/useNumbers';
 import { PurchasingLinks } from './PurchasingLinks';
 import { SiteSelector } from './SiteSelector';
-import { useComparison, type ComparedOffer } from './purchasing';
+import { NEW_ORDER_ADDRESS, useComparison, type ComparedOffer } from './purchasing';
 import { useMoney } from './useMoney';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
@@ -40,7 +43,9 @@ function QuestionForm({ first, part: firstPart }: { first: Question; part: PartE
     required: ['facilityId', 'partId', 'quantity'],
     submit: ({ facilityId, partId, quantity }) => {
       numbers.check(['quantity']);
-      address.changeAll({ site: facilityId, part: partId, quantity });
+      // A request belongs to its part and its site.
+      const isSame = facilityId === first.facilityId && partId === first.partId;
+      address.changeAll({ site: facilityId, part: partId, quantity, ...(!isSame && { request: null }) });
       return Promise.resolve();
     },
   });
@@ -68,7 +73,7 @@ function QuestionForm({ first, part: firstPart }: { first: Question; part: PartE
   );
 }
 
-function OfferedBy({ offer }: { offer: ComparedOffer }) {
+function OfferedBy({ offer, orderAt }: { offer: ComparedOffer; orderAt: string | null }) {
   const { t } = useTranslation();
   const { day } = useDates();
   const { vendor, vendorCode, reference, rank, obstacle, validFrom, validUntil } = offer;
@@ -81,11 +86,12 @@ function OfferedBy({ offer }: { offer: ComparedOffer }) {
         {obstacle && <Badge variant="warning" label={t(`purchases.obstacles.${obstacle}`)} />}
       </HStack>
       <Text color="secondary">{t('purchases.validity', { from: day(validFrom), until: day(validUntil) })}</Text>
+      {orderAt && <Link href={orderAt}>{t('purchases.orderFrom', { name: vendor.name })}</Link>}
     </VStack>
   );
 }
 
-function Offers({ offers, unit }: { offers: ComparedOffer[]; unit: PartUnit }) {
+function Offers({ offers, unit, orderAt }: { offers: ComparedOffer[]; unit: PartUnit; orderAt: (offer: ComparedOffer) => string | null }) {
   const { t } = useTranslation();
   const { amount } = useAmounts();
   const { money, unitPrice, percent } = useMoney();
@@ -99,7 +105,7 @@ function Offers({ offers, unit }: { offers: ComparedOffer[]; unit: PartUnit }) {
           key: 'vendor',
           header: t('vendors.vendor'),
           width: proportional(2, { minWidth: NAME_WIDTH }),
-          renderCell: (offer) => <OfferedBy offer={offer} />,
+          renderCell: (offer) => <OfferedBy offer={offer} orderAt={orderAt(offer)} />,
         },
         {
           key: 'unitPrice',
@@ -146,9 +152,20 @@ function Offers({ offers, unit }: { offers: ComparedOffer[]; unit: PartUnit }) {
 
 function Comparison({ first, part }: { first: Question; part: PartEntry | null }) {
   const { t } = useTranslation();
+  const account = useSignedIn();
+  const address = useAddressFilter();
   const { facilityId, partId, quantity } = first;
   const question = facilityId && partId && quantity !== null ? { facilityId, partId, quantity } : null;
   const { data, error } = useComparison(question);
+  // Nobody can order from an offer that is not valid today.
+  const orderAt = ({ quoteLineId, vendor, currency, orderedQuantity, obstacle }: ComparedOffer) => (
+    obstacle === null && facilityId && partId && isAllowedIn(account, 'ManagePurchases', facilityId)
+      ? `${NEW_ORDER_ADDRESS}?${new URLSearchParams({
+        site: facilityId, part: partId, vendor: vendor.id, quantity: String(orderedQuantity), offer: quoteLineId, currency,
+        ...(address.id('request') && { request: address.id('request') ?? '' }),
+      })}`
+      : null
+  );
   return (
     <>
       <QuestionForm first={first} part={part} />
@@ -159,7 +176,7 @@ function Comparison({ first, part }: { first: Question; part: PartEntry | null }
         <VStack gap={4}>
           {!data.isRanked && <Banner status="info" title={t('purchases.notRanked')} description={t('purchases.notRankedHelp')} />}
           <Text color="secondary">{t('purchases.unitPriceHelp')}</Text>
-          <Offers offers={data.offers} unit={part.unit} />
+          <Offers offers={data.offers} unit={part.unit} orderAt={orderAt} />
         </VStack>
       )}
     </>

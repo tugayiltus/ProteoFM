@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { isAllowedSomewhere, type Permission } from '../../api/session';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { COMPARISON_ADDRESS, OFFERS_ADDRESS, PURCHASING_ADDRESS, QUEUES_ADDRESS } from './purchasing';
+import { COMPARISON_ADDRESS, OFFERS_ADDRESS, ORDERS_ADDRESS, PURCHASING_ADDRESS, QUEUES_ADDRESS } from './purchasing';
 
-const PLACES: { address: string; name: 'requests' | 'queues' | 'comparison' | 'offers'; permissions: readonly Permission[] }[] = [
+const PLACES: { address: string; name: 'orders' | 'requests' | 'queues' | 'comparison' | 'offers'; permissions: readonly Permission[] }[] = [
   { address: PURCHASING_ADDRESS, name: 'requests', permissions: ['RequestPurchases', 'ApprovePurchases'] },
+  { address: ORDERS_ADDRESS, name: 'orders', permissions: ['ManagePurchases', 'ApprovePurchases', 'ReceiveStock'] },
   { address: COMPARISON_ADDRESS, name: 'comparison', permissions: ['ManagePurchases', 'ApprovePurchases'] },
   { address: OFFERS_ADDRESS, name: 'offers', permissions: ['ManagePurchases'] },
   { address: QUEUES_ADDRESS, name: 'queues', permissions: ['RequestPurchases', 'ApprovePurchases'] },
