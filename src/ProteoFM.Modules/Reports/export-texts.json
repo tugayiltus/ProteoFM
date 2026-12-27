@@ -186,6 +186,7 @@
         "Amount",
         "Currency"
       ],
+      "amountWithoutLabour": "Amount without labour",
       "filters": {
         "Asset": "Asset",
         "WorkOrder": "Work order",
@@ -387,6 +388,7 @@
         "Betrag",
         "Währung"
       ],
+      "amountWithoutLabour": "Betrag ohne Arbeitszeit",
       "filters": {
         "Asset": "Anlage",
         "WorkOrder": "Arbeitsauftrag",
@@ -588,6 +590,7 @@
         "Importe",
         "Moneda"
       ],
+      "amountWithoutLabour": "Importe sin mano de obra",
       "filters": {
         "Asset": "Activo",
         "WorkOrder": "Orden de trabajo",
@@ -789,6 +792,7 @@
         "Montant",
         "Devise"
       ],
+      "amountWithoutLabour": "Montant hors main-d’œuvre",
       "filters": {
         "Asset": "Équipement",
         "WorkOrder": "Ordre de travail",
@@ -990,6 +994,7 @@
         "Tutar",
         "Para birimi"
       ],
+      "amountWithoutLabour": "İşçilik hariç tutar",
       "filters": {
         "Asset": "Varlık",
         "WorkOrder": "İş emri",

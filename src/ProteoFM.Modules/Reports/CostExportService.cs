@@ -21,17 +21,20 @@ public sealed class CostExportService(
         var texts = ExportTexts.Languages[active.LanguageFor(language)];
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
-            var rows = costs.Find(grants, active.UserId, filter);
-            if (await costs.Listed(rows, grants).Take(ReportExportService.LargestExport + 1).CountAsync(token)
-                > ReportExportService.LargestExport)
+            var (rows, leftOut) = costs.Find(grants, active.UserId, filter);
+            if (await rows.Take(ReportExportService.LargestExport + 1).CountAsync(token) > ReportExportService.LargestExport)
             {
                 throw new RejectedException(RejectionKind.Mismatch, "report.export_too_large");
             }
 
             var sites = await context.Facilities.ToDictionaryAsync(row => row.Id, row => row.Name, token);
             var lines = await costs.ReadAsync(rows, grants, 0, ReportExportService.LargestExport, token);
+            // The head of the amounts says it, because a CSV file has no other place that travels with the sums.
+            IReadOnlyList<string> columns = await leftOut.AnyAsync(token)
+                ? [.. texts.Costs.Columns.SkipLast(2), texts.Costs.AmountWithoutLabour, texts.Costs.Columns[^1]]
+                : texts.Costs.Columns;
             var sheet = new XlsxSheet(
-                texts.Costs.Sheet, texts.Costs.Columns,
+                texts.Costs.Sheet, columns,
                 lines.ConvertAll(row => (IReadOnlyList<object?>)
                 [
                     Day(row.CostOn), texts.Costs.Kinds[row.Kind], sites[row.FacilityId], row.DepartmentName, row.AssetName,

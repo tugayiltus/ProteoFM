@@ -89,67 +89,101 @@ public sealed class CostAccessTests(DatabaseFixture database) : CostTestBase(dat
     }
 
     /// <summary>
-    /// Minutes with an amount, or an hour with its price, tell what a colleague earns. Without the right to the rate, labour is one
-    /// amount for the work: in the list, for the asset and in both files. The sums stay whole.
+    /// The minutes of everybody stand in the list of time, so any amount of labour tells what a colleague earns. Without the right to
+    /// manage costs there is none in any form, and no sum from which it could be worked out.
     /// </summary>
     [Fact]
-    public async Task ACostReaderFindsNoRateOfAPerson()
+    public async Task ACostReaderFindsNoLabourInAnyForm()
     {
         await AddRateAsync(300);
         await AddRateAsync(451.25m, new { facilityId = (Guid?)null, membershipId = Member });
+        await SucceedAsync(
+            Admin.PostAsync(Budgets, new
+            {
+                facilityId = Organization.FacilityId,
+                departmentId = Department,
+                startsOn = Text(Today.AddDays(-30)),
+                endsOn = Text(Today),
+                amount = 1000,
+                currency = Lira,
+            }),
+            HttpStatusCode.Created);
         var work = await StartWorkAsync(Machine);
         await AddTimeAsync(work, 60);
-        await AddTimeAsync(work, 60, Api.Clock.GetUtcNow().AddDays(-2));
         await IssueAsync(work, 1);
+        var day = Text(Today);
         var planner = (await SignInAsync("planner", Role.Planner)).Client;
         var head = (await SignInAtAsync("head", Organization.FacilityId, Role.FacilityAdmin)).Client;
 
-        foreach (var reader in new[] { planner, head })
+        foreach (var query in new[] { "", $"?from={day}&to={day}", $"?workOrderId={work}", $"?assetId={Machine}" })
         {
-            foreach (var query in new[] { "", $"?assetId={Machine}", $"?workOrderId={work}", "?kind=Labour&pageSize=1" })
-            {
-                var page = await reader.ReadAsync($"{Costs}{query}");
-                var labour = Assert.Single(ItemsOf(page), row => TextOf(row, "kind") == "Labour");
-                Assert.Equal(902.5m, NumberOf(labour, "amount"));
-                Assert.True(labour.GetProperty("isTotal").GetBoolean());
-                Assert.Equal(JsonValueKind.Null, labour.GetProperty("minutes").ValueKind);
-                Assert.Equal(JsonValueKind.Null, labour.GetProperty("unitPrice").ValueKind);
-                Assert.DoesNotMatch("451[.,]25", page.ToString());
-            }
+            var page = await planner.ReadAsync($"{Costs}{query}");
+            var line = Assert.Single(ItemsOf(page));
+            Assert.Equal(("Part", 500m), (TextOf(line, "kind"), NumberOf(line, "amount")));
+            Assert.Equal(1, page.GetProperty("total").GetInt32());
+            Assert.True(page.GetProperty("isWithoutLabour").GetBoolean());
 
-            Assert.Equal(2, (await reader.ReadAsync(Costs)).GetProperty("total").GetInt32());
-            Assert.Equal((902.5m, 500m, 0m, 0m, 1402.5m), await SumAsync(reader));
-            Assert.DoesNotMatch("451[.,]25", (await reader.ReadAsync($"{Costs}/summary")).ToString());
-            var csv = Encoding.UTF8.GetString(await reader.ReadBytesAsync($"{Costs}/export?format=Csv"));
-            Assert.Matches("902[.,]5", csv);
-            Assert.DoesNotMatch("451[.,]25", csv);
-            using var book = new ZipArchive(new MemoryStream(await reader.ReadBytesAsync($"{Costs}/export?format=Xlsx")));
-            using var sheet = new StreamReader(book.GetEntry("xl/worksheets/sheet1.xml")!.Open());
-            var cells = await sheet.ReadToEndAsync(Token);
-            Assert.Matches("902[.,]5", cells);
-            Assert.DoesNotMatch("451[.,]25", cells);
+            var summary = await planner.ReadAsync($"{Costs}/summary{query}");
+            var total = Assert.Single(RowsOf(summary, "totals"));
+            Assert.Equal(JsonValueKind.Null, total.GetProperty("labour").ValueKind);
+            Assert.Equal(500, NumberOf(total, "total"));
+            Assert.True(summary.GetProperty("isWithoutLabour").GetBoolean());
         }
 
-        var lines = ItemsOf(await Admin.ReadAsync($"{Costs}?kind=Labour"));
-        Assert.Equal([(60m, 451.25m), (60m, 451.25m)], lines.Select(row => (NumberOf(row, "minutes"), NumberOf(row, "unitPrice"))));
+        Assert.True(await HasNoCostAsync(planner, "?kind=Labour"));
+        Assert.True((await planner.ReadAsync($"{Costs}?kind=Labour")).GetProperty("isWithoutLabour").GetBoolean());
+        Assert.False((await planner.ReadAsync($"{Costs}?kind=Part")).GetProperty("isWithoutLabour").GetBoolean());
+
+        var budget = Assert.Single(ItemsOf(await planner.ReadAsync(Budgets)));
+        Assert.Equal((1000m, 500m), (NumberOf(budget, "amount"), NumberOf(budget, "actual")));
+        Assert.Equal(JsonValueKind.Null, budget.GetProperty("left").ValueKind);
+        Assert.True(budget.GetProperty("isWithoutLabour").GetBoolean());
+
+        var csv = Encoding.UTF8.GetString(await planner.ReadBytesAsync($"{Costs}/export?format=Csv&language=en"));
+        var sheet = await SheetAsync(planner);
+        foreach (var file in new[] { csv, sheet })
+        {
+            Assert.Contains("Amount without labour", file, StringComparison.Ordinal);
+            Assert.DoesNotContain("Labour", file, StringComparison.Ordinal);
+            Assert.DoesNotMatch("451[.,]25", file);
+        }
+
+        Assert.Equal((451.25m, 500m, 0m, 0m, 951.25m), await SumAsync(head));
+        var labour = Assert.Single(ItemsOf(await head.ReadAsync($"{Costs}?kind=Labour")));
+        Assert.Equal((60m, 451.25m), (NumberOf(labour, "minutes"), NumberOf(labour, "unitPrice")));
+        Assert.False((await head.ReadAsync($"{Costs}/summary")).GetProperty("isWithoutLabour").GetBoolean());
+        budget = Assert.Single(ItemsOf(await head.ReadAsync(Budgets)));
+        Assert.Equal((951.25m, 48.75m), (NumberOf(budget, "actual"), NumberOf(budget, "left")));
+        Assert.False(budget.GetProperty("isWithoutLabour").GetBoolean());
+        Assert.DoesNotContain("without labour", await SheetAsync(head), StringComparison.Ordinal);
     }
 
-    /// <summary>The rate of a site is open to whoever sets the rates of that site, and to nobody else there.</summary>
+    /// <summary>Labour of the own site is in the sum, that of the other site is not, and the sum says so.</summary>
     [Fact]
-    public async Task TheRateOfASiteIsForItsOwnManager()
+    public async Task OneLineThatIsLeftOutMarksTheSum()
     {
         await AddRateAsync(300);
         var work = await StartWorkAsync(Machine);
         await AddTimeAsync(work, 60);
-        var planner = (await SignInAsync("planner", Role.Planner)).Client;
-        var head = (await SignInAtAsync("head", Organization.FacilityId, Role.FacilityAdmin)).Client;
+        var other = await Admin.AddFacilityAsync("NORTH");
+        var head = await SignInAtAsync("head", other, Role.FacilityAdmin);
+        await Organization.GrantAsync(head.Member, Organization.FacilityId, Role.Planner);
+        await AddCostAsync(20, new { facilityId = other });
 
-        var open = Assert.Single(ItemsOf(await head.ReadAsync(Costs)));
-        var closed = Assert.Single(ItemsOf(await planner.ReadAsync(Costs)));
+        var summary = await head.Client.ReadAsync($"{Costs}/summary");
+        var own = await head.Client.ReadAsync($"{Costs}/summary?facilityId={other}");
 
-        Assert.Equal((60m, 300m), (NumberOf(open, "minutes"), NumberOf(open, "unitPrice")));
-        Assert.Equal(JsonValueKind.Null, closed.GetProperty("minutes").ValueKind);
-        Assert.Equal(JsonValueKind.Null, closed.GetProperty("unitPrice").ValueKind);
+        Assert.Equal(20, NumberOf(Assert.Single(RowsOf(summary, "totals")), "total"));
+        Assert.True(summary.GetProperty("isWithoutLabour").GetBoolean());
+        Assert.False(own.GetProperty("isWithoutLabour").GetBoolean());
+    }
+
+    private static async Task<string> SheetAsync(OrganizationClient person)
+    {
+        using var book = new ZipArchive(
+            new MemoryStream(await person.ReadBytesAsync($"{Costs}/export?format=Xlsx&language=en")));
+        using var sheet = new StreamReader(book.GetEntry("xl/worksheets/sheet1.xml")!.Open());
+        return await sheet.ReadToEndAsync(Token);
     }
 
     /// <summary>A store keeper sees the cost of the site, but not which vendor it was paid to.</summary>

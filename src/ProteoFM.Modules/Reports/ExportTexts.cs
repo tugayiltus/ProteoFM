@@ -26,9 +26,10 @@ public enum ExportFilter
 }
 
 /// <summary>The words of the file with the lines of cost.</summary>
-/// <param name="Columns">In the order of the cells.</param>
+/// <param name="Columns">In the order of the cells. The last two are the amount and its currency.</param>
+/// <param name="AmountWithoutLabour">The head of the amounts when labour was left out for the reader.</param>
 public sealed record CostExportTexts(
-    string Sheet, IReadOnlyList<string> Columns, IReadOnlyDictionary<CostFilterLine, string> Filters,
+    string Sheet, IReadOnlyList<string> Columns, string AmountWithoutLabour, IReadOnlyDictionary<CostFilterLine, string> Filters,
     IReadOnlyDictionary<CostKind, string> Kinds);
 
 public enum CostFilterLine

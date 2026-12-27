@@ -20,11 +20,15 @@ public sealed record BudgetChange(
 public sealed record BudgetVersionItem(int Number, decimal Amount, string? Reason, DateTimeOffset CreatedAt);
 
 /// <param name="Actual">The cost of the department in the period and in this currency, as far as the person may see it.</param>
-/// <param name="Left">Planned less actual. Below zero when more was spent.</param>
+/// <param name="Left">
+/// Planned less actual. Below zero when more was spent. Null for whoever may not see labour at the site, because the actual value
+/// is then not the whole one.
+/// </param>
+/// <param name="IsWithoutLabour">Labour was left out of the actual value.</param>
 /// <param name="HasOtherCurrencies">There is cost in the period that this budget does not contain.</param>
 public sealed record BudgetItem(
     Guid Id, Guid FacilityId, Guid DepartmentId, string DepartmentName, DateOnly StartsOn, DateOnly EndsOn, string Currency,
-    decimal Amount, decimal Actual, decimal Left, bool HasOtherCurrencies, IReadOnlyList<BudgetVersionItem> Versions,
+    decimal Amount, decimal Actual, decimal? Left, bool HasOtherCurrencies, bool IsWithoutLabour, IReadOnlyList<BudgetVersionItem> Versions,
     int Version);
 
 /// <summary>Planned money of departments against what their assets and work cost.</summary>
@@ -173,7 +177,8 @@ public sealed class BudgetService(
         IQueryable<Budget> rows, IReadOnlyCollection<Grant> grants, Guid userId, int offset, int size,
         CancellationToken cancellationToken)
     {
-        var lines = costs.Visible(grants, userId);
+        var (lines, leftOut) = costs.Visible(grants, userId);
+        var managed = AccessRules.ScopeOf(grants, Permission.ManageCosts);
         var found = await rows.OrderByDescending(row => row.StartsOn).ThenBy(row => row.Id).Skip(offset).Take(size)
             .Select(row => new
             {
@@ -185,6 +190,8 @@ public sealed class BudgetService(
                     .Sum(line => (decimal?)line.Amount) ?? 0,
                 HasOthers = lines.Any(line => line.FacilityId == row.FacilityId && line.DepartmentId == row.DepartmentId
                     && line.Currency != row.Currency && line.CostOn >= row.StartsOn && line.CostOn <= row.EndsOn),
+                IsWithoutLabour = leftOut.Any(line => line.FacilityId == row.FacilityId
+                    && line.DepartmentId == row.DepartmentId && line.CostOn >= row.StartsOn && line.CostOn <= row.EndsOn),
             }).AsNoTracking().ToListAsync(cancellationToken);
         var ids = found.Select(row => row.Budget.Id).ToArray();
         var versions = (await context.BudgetVersions.AsNoTracking().Where(row => ids.Contains(row.BudgetId))
@@ -194,8 +201,9 @@ public sealed class BudgetService(
             var plans = versions[row.Budget.Id].ToList();
             return new BudgetItem(
                 row.Budget.Id, row.Budget.FacilityId, row.Budget.DepartmentId, row.Department, row.Budget.StartsOn,
-                row.Budget.EndsOn, row.Budget.Currency, plans[0].Amount, row.Actual, plans[0].Amount - row.Actual,
-                row.HasOthers,
+                row.Budget.EndsOn, row.Budget.Currency, plans[0].Amount, row.Actual,
+                managed?.Includes(row.Budget.FacilityId) == true ? plans[0].Amount - row.Actual : null, row.HasOthers,
+                row.IsWithoutLabour,
                 [.. plans.Select(plan => new BudgetVersionItem(plan.Number, plan.Amount, plan.Reason, plan.CreatedAt))],
                 row.Budget.Version);
         });

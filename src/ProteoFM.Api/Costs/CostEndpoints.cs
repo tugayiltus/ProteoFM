@@ -37,7 +37,7 @@ internal static class CostEndpoints
 
     private static string Budgets(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/budgets";
 
-    private static async Task<Ok<Page<CostItem>>> ListAsync(
+    private static async Task<Ok<CostPage>> ListAsync(
         HttpContext http, CostService costs, CancellationToken cancellationToken, Guid? facilityId = null,
         Guid? assetId = null, Guid? workOrderId = null, Guid? departmentId = null, CostKind? kind = null,
         DateOnly? from = null, DateOnly? to = null, int? page = null, int? pageSize = null)

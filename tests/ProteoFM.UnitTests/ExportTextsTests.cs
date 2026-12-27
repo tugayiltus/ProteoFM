@@ -1,3 +1,4 @@
+using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
@@ -12,6 +13,7 @@ public sealed class ExportTextsTests
     private const int CallColumnCount = 18;
     private const int StockColumnCount = 11;
     private const int LedgerColumnCount = 16;
+    private const int CostColumnCount = 13;
     private const int LongestSheetName = 31;
 
     public static TheoryData<string> Languages => ["en", "tr", "de", "fr", "es"];
@@ -60,5 +62,20 @@ public sealed class ExportTextsTests
             [.. texts.Columns, .. texts.LedgerColumns, .. texts.Filters.Values, .. texts.Kinds.Values, .. texts.Units.Values],
             text => Assert.False(string.IsNullOrWhiteSpace(text)));
         Assert.All([texts.Sheet, texts.LedgerSheet], name => Assert.InRange(name.Length, 1, LongestSheetName));
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void EveryValueOfTheCostHasAName(string language)
+    {
+        var texts = ExportTexts.Languages[language].Costs;
+
+        Assert.Equal(CostColumnCount, texts.Columns.Count);
+        Assert.Equal(Enum.GetValues<CostFilterLine>(), texts.Filters.Keys.Order());
+        Assert.Equal(Enum.GetValues<CostKind>(), texts.Kinds.Keys.Order());
+        Assert.All(
+            [.. texts.Columns, .. texts.Filters.Values, .. texts.Kinds.Values, texts.AmountWithoutLabour],
+            text => Assert.False(string.IsNullOrWhiteSpace(text)));
+        Assert.InRange(texts.Sheet.Length, 1, LongestSheetName);
     }
 }

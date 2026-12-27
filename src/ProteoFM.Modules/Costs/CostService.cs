@@ -36,7 +36,7 @@ public sealed class CostService(
 {
     private static readonly DateOnly FirstDay = new(1900, 1, 1);
 
-    public Task<Page<CostItem>> ListAsync(
+    public Task<CostPage> ListAsync(
         ActiveSession active, CostFilter filter, PageRequest page, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -44,10 +44,10 @@ public sealed class CostService(
         ArgumentNullException.ThrowIfNull(page);
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
-            var rows = costs.Find(grants, active.UserId, filter);
-            return new Page<CostItem>(
-                await costs.ReadAsync(rows, grants, page.Offset, page.Size, token),
-                await costs.Listed(rows, grants).CountAsync(token));
+            var lines = costs.Find(grants, active.UserId, filter);
+            return new CostPage(
+                await costs.ReadAsync(lines.Shown, grants, page.Offset, page.Size, token), await lines.Shown.CountAsync(token),
+                await lines.LeftOut.AnyAsync(token));
         }, cancellationToken);
     }
 
@@ -156,7 +156,7 @@ public sealed class CostService(
         RejectedException.ThrowIfAny(errors);
         return WriteAsync(active, key, async (scope, grants, token) =>
         {
-            var row = await costs.Visible(grants, active.UserId).AsNoTracking().SingleOrDefaultAsync(line => line.Id == id, token)
+            var row = await costs.Visible(grants, active.UserId).Shown.AsNoTracking().SingleOrDefaultAsync(line => line.Id == id, token)
                 ?? throw CostRefusals.NotFound();
             scope.Require(row.FacilityId);
             if (row.EnteredBy is null || row.ReversesId is not null)
