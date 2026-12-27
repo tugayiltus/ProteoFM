@@ -252,10 +252,19 @@ export async function open(page: Page, path: string, api: FakeApi) {
 }
 
 export async function expectAccessible(page: Page) {
-  // A dialog that still fades in has paler colors than the finished one. Endless animations never finish.
+  // A dialog that still fades in has paler colors than the finished one, and so has a button that was closed until an
+  // answer came. The change starts with a later frame, so the page is still only when two frames pass without one.
+  // Endless animations never finish.
   await page.evaluate(async () => {
-    const ending = document.getAnimations().filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
-    await Promise.allSettled(ending.map((animation) => animation.finished));
+    const twoFrames = () => new Promise((drawn) => { requestAnimationFrame(() => requestAnimationFrame(drawn)); });
+    const ending = () => document.getAnimations().filter((animation) => (
+      animation.playState !== 'finished' && animation.effect?.getComputedTiming().endTime !== Infinity
+    ));
+    await twoFrames();
+    for (let running = ending(); running.length > 0; running = ending()) {
+      await Promise.allSettled(running.map((animation) => animation.finished));
+      await twoFrames();
+    }
   });
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
   expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ html, failureSummary }) => ({ html, failureSummary })) }))).toEqual([]);

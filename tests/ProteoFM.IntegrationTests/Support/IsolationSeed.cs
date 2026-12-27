@@ -398,7 +398,8 @@ internal static class IsolationSeed
         rule AS (
             INSERT INTO org.field_rule_versions (tenant_id, id, work_type_id, number, definition, published_at,
                 published_by)
-            SELECT $1, gen_random_uuid(), work_type_id, 1, '[]', now(), {{Person}} FROM work RETURNING id),
+            SELECT $1, gen_random_uuid(), work_type_id, 1, '{"format": 1, "conditions": []}', now(),
+                {{Person}} FROM work RETURNING id),
         center AS (
             INSERT INTO org.place_centers (tenant_id, id, facility_id, latitude, longitude, version)
             SELECT $1, gen_random_uuid(), facility_id, 48, 11, 1 FROM work),
