@@ -181,6 +181,7 @@ public abstract class SlaTestBase(DatabaseFixture database) : IAsyncLifetime
             .AddProteoModules()
             .AddFileStorage()
             .AddDueSweep()
+            .AddOutboxProcessing()
             .BuildServiceProvider(validateScopes: true);
         using var logs = new LogRecorder();
         logs.Listen(worker);
