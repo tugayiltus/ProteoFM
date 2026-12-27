@@ -637,7 +637,10 @@ are not translated yet.
 | A refused retry says why, and a review keeps the typed text through a lost connection | `translatedText.test.tsx`, `reviewTranslations.test.tsx` | Written |
 | The list of templates shows their names in the language of the reader | `templates.test.tsx` | Written |
 | The questions of a published procedure are shown in translation only after an approval, and the page says so | `translatedProcedure.test.tsx` | Written |
-| Open: procedures in the phone preview and in an inspection, translations of messages (S5) and of work permits (G7) | None yet | Planned |
+| Who fills in an inspection reads questions, help texts, choices and follow-up questions in the approved translation, and answers are sent by key | `translatedInspection.test.tsx` | Written, not run yet |
+| The form of an inspection never waits for a translation, and one that arrives keeps what is typed | `translatedInspection.test.tsx` | Written, not run yet |
+| The phone preview shows a published version in its approved translation, and a draft as it is written | `procedurePreview.test.tsx` | Written, not run yet |
+| Open: procedures in an inspection that is only read, translations of messages (S5) and of work permits (G7) | None yet | Planned |
 | What is deleted or changed during the call is not stored | `TranslationTests.WhatChangesDuringTheCallIsNotStored`, `TranslationTests.ADeletedTranslationIsNotSent` | Written |
 | One sensitive use keeps an instruction or a template inside | `TranslationSafetyTests.AnInstructionOfASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnInstructionThatBecomesSensitiveWhileItWaitsIsNotSent`, `TranslationSafetyTests.EachUseForAnIncidentKeepsTheInstruction`, `TranslationSafetyTests.ALastControlIsAsSensitiveAsTheWorkThatAsksForIt`, `TranslationSafetyTests.ATemplateOfSensitiveWorkIsSentOnlyWithThePermission` | Written |
 
