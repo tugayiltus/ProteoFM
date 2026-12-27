@@ -13,6 +13,8 @@ namespace ProteoFM.Modules.FieldService;
 public sealed class CallExportService(
     ProteoDbContext context, OrganizationAccess access, CallList calls, ReportExportService exports)
 {
+    private const string PlaceSeparator = " / ";
+
     public Task<ExportedFile> ExportAsync(
         ActiveSession active, CallFilter filter, ExportFormat format, string? language,
         CancellationToken cancellationToken)
@@ -62,7 +64,8 @@ public sealed class CallExportService(
         return
         [
             work.Number, texts.Sources[row.Source], texts.Statuses[work.Status], texts.Priorities[work.Priority],
-            ReportExportService.NameOf(row.WorkType, texts), work.Title, site, work.Place, work.QueueName,
+            ReportExportService.NameOf(row.WorkType, texts), work.Title, site,
+            string.Join(PlaceSeparator, work.Place), work.QueueName,
             work.AssigneeName, row.OpenedByName, row.CallerDepartment, row.CallerName, row.DocumentNumber,
             work.TimeZone, Local(work.CreatedAt), Local(work.DueAt), row.LateMinutes,
         ];
