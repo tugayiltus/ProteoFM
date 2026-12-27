@@ -95,13 +95,10 @@ public sealed class VendorClosingTests(DatabaseFixture database, StorageFixture 
     public async Task AVendorOutOfUseCloses()
     {
         var (hired, file) = await HireWithFileAsync();
-        var path = $"vendors/{hired.Vendor}/deactivate";
-        Assert.Equal(
-            (HttpStatusCode.Conflict, "vendor.open_jobs"),
-            (await Admin.PostAsync(path, new { version = await VersionOfAsync("vendors", hired.Vendor) })).Refusal);
 
-        // The interface asks to end the jobs first. The portal does not rely on that.
-        await Organization.ExecuteAsync("UPDATE org.vendors SET is_active = false WHERE id = $1", hired.Vendor);
+        // The open job does not hold the vendor in use, and does not keep the portal open.
+        await SucceedAsync(Admin.PostAsync(
+            $"vendors/{hired.Vendor}/deactivate", new { version = await VersionOfAsync("vendors", hired.Vendor) }));
 
         await AssertClosedAsync(hired, file);
     }
