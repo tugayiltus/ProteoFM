@@ -55,17 +55,26 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.phone_codes.subject_id", // A person, or a hash of the address of a guest. It is only compared.
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
+        "org.asset_events.recorded_by", // History.
+        "org.asset_transfers.closed_by", // History.
+        "org.asset_transfers.from_accepted_by", // History.
+        "org.asset_transfers.requested_by", // History.
+        "org.asset_transfers.to_accepted_by", // History.
         "org.bookings.created_by", // History. Empty when the assistant made the booking.
-        "org.cleaning_checks.checked_by", // History.
-        "org.cleaning_confirmations.confirmed_by", // History.
-        "org.compliance_documents.approved_by", // History.
+        "org.budget_versions.created_by", // History.
+        "org.budgets.created_by", // History.
         "org.calibrations.created_by", // History.
         "org.certificate_versions.created_by", // History.
         "org.certificates.created_by", // History.
-        "org.control_plans.created_by", // History.
-        "org.control_records.recorded_by", // History.
+        "org.cleaning_checks.checked_by", // History.
+        "org.cleaning_confirmations.confirmed_by", // History.
+        "org.compliance_documents.approved_by", // History.
         "org.compliance_documents.finding_ids", // The snapshot names them. They only hide a document, never open one.
         "org.compliance_documents.form_ids", // The same for the forms.
+        "org.control_plans.created_by", // History.
+        "org.control_records.recorded_by", // History.
+        "org.cost_entries.entered_by", // History.
+        "org.cost_rates.created_by", // History.
         "org.downtime_corrections.corrected_by", // History. It outlives the person.
         "org.downtimes.ended_by", // History. It outlives the person.
         "org.downtimes.recorded_by", // History. It outlives the person.
@@ -239,10 +248,20 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             platform.current_tenant_id()));
         CREATE POLICY only_samples_go ON org.asset_categories AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (sample_set_id IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.asset_events AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.asset_transfers AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_open_change ON org.asset_transfers AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (closed_at IS NULL) WITH CHECK (true);
         CREATE POLICY only_samples_go ON org.assets AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY worker_due ON org.assignment_policies FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND mode = 'Automatic');
+        CREATE POLICY not_for_vendors ON org.budget_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.budgets AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY only_without_a_file ON org.certificate_versions AS RESTRICTIVE FOR UPDATE TO proteofm_api
             USING (file_id IS NULL) WITH CHECK (true);
         CREATE POLICY worker_due ON org.certificates FOR SELECT TO proteofm_worker USING
@@ -257,6 +276,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             WITH CHECK (stored_at IS NULL);
         CREATE POLICY worker_due ON org.control_plans FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.cost_entries AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.cost_rates AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY only_samples_go ON org.escalations AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = escalations.tenant_id
                 AND w.id = escalations.work_order_id AND w.sample_set_id IS NOT NULL));
@@ -704,8 +727,11 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     [InlineData("tenant_id")]
     [InlineData(
         "facility_id",
+        "fk_asset_events_assets_tenant_id_asset_id",
         "fk_cleaning_follow_ups_cleaning_programs_tenant_id_program_id",
         "fk_cleaning_follow_ups_work_orders_tenant_id_work_order_id",
+        "fk_cost_entries_assets_tenant_id_asset_id", "fk_cost_entries_cost_rates_tenant_id_rate_id",
+        "fk_cost_entries_vendor_jobs_tenant_id_vendor_id_vendor_job_id",
         "fk_findings_assets_tenant_id_asset_id", "fk_inspection_program_checkpoints_assets_tenant_id_asset_id",
         "fk_inspection_round_checkpoints_assets_tenant_id_asset_id", "fk_inspections_assets_tenant_id_asset_id",
         "fk_place_centers_assets_tenant_id_asset_id", "fk_work_orders_assets_tenant_id_asset_id")]
