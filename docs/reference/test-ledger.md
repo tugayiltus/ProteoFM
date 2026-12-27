@@ -747,6 +747,19 @@ The state changes to Passed with the first green run.
 | S5: the pages fit a narrow screen and are accessible | `web/e2e/screens.spec.ts` | Written, not run yet |
 | S5: the gateway allows the microphone and the live connection only for its own pages | `GatewayTests.TheGatewayAllowsTheMicrophoneAndTheLiveConnectionOnlyForItsOwnPages` | Written, not run yet |
 
+## WB4, operation panel
+
+The state changes to Passed with the first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| WB4-T: the cards, the list and the people show the same number for the same filters | `WorkDistributionTests.TheCardsTheListAndThePeopleAgree`, `workBoard.test.tsx` | Written, not run yet |
+| WB4-T: a limit by type hides the work and its requests, also in the numbers | `WorkDistributionTests.ALimitByWorkTypeHidesTheWorkFromTheBoard`, `SupportRequestTests.ALimitByWorkTypeHidesTheRequest` | Written, not run yet |
+| WB4-T: a card moves with the mouse and with the keyboard through the same dialog, and an old version is refused | `workBoard.test.tsx`, `workforce.spec.ts` | Written, not run yet |
+| WB4-T: a request changes nothing, and only an approved handover gives the work to somebody else, once | `SupportRequestTests.TheRequestAloneChangesNothing`, `SupportRequestTests.TwoApprovalsAtTheSameMomentGiveOneResult`, `support.test.tsx` | Written, not run yet |
+| WB4-T: a handover keeps the zone, the type of work, the skill, the leave and the limit of the next person | `SupportRequestTests.AHandoverKeepsTheConditionsOfTheWork`, `SupportRequestTests.AHandoverGoesToNobodyWhoseLimitHidesTheWork` | Written, not run yet |
+| WB4-T: a page that the menu does not have is closed | `closedPages.test.tsx`, `workforce.spec.ts` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |

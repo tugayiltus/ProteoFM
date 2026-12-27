@@ -1959,6 +1959,7 @@
       "title": "Menú rápido",
       "scan": "Escanear",
       "request": "Avisar de un problema con texto o foto",
+      "messages": "Mensajes",
       "schedule": "Plan de trabajo"
     }
   },

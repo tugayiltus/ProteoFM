@@ -95,7 +95,7 @@ test('a planner cannot decide about the own leave while there is another one', a
 
 test('an own absence that is refused leads to the leave request', async () => {
   const server = workforce({ [`DELETE ${PEOPLE}/${CAN.id}/absences/${ABSENCE.id}`]: problem(409, 'schedule.own_leave') });
-  const { user } = await openApp('/workforce', server);
+  const { user } = await openApp('/workforce?tab=people', server);
   await rowOf(CAN.name);
   await chooseAction(user, CAN.name, 'Absences');
   const dialog = within(await screen.findByRole('dialog', { name: 'Absences' }));

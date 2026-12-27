@@ -109,14 +109,14 @@ test('the board moves work with the keyboard only on a narrow screen', async ({ 
   });
   await open(page, '/workforce', api);
   await expectUsable(page);
-  await press(page, page.getByRole('button', { name: `Move ${JOB.title}` }));
-  const dialog = page.getByRole('dialog', { name: 'Move the work' });
-  await expect(dialog.getByRole('button', { name: 'Read: Mark as seen' })).toBeVisible();
+  await press(page, page.getByRole('button', { name: `Move ${JOB.title}`, exact: true }));
+  const dialog = page.getByRole('dialog', { name: 'Move the work', exact: true });
+  await expect(dialog.getByRole('button', { name: 'Read: Mark as seen', exact: true })).toBeVisible();
   await expectUsable(page);
-  await press(page, dialog.getByRole('button', { name: 'Started: Start the work' }));
+  await press(page, dialog.getByRole('button', { name: 'Started: Start the work', exact: true }));
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('region', { name: 'Started', exact: true }).getByRole('link', { name: JOB.title })).toBeVisible();
-  await expect(page.getByRole('button', { name: `Move ${JOB.title}` })).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Started', exact: true }).getByRole('link', { name: JOB.title, exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: `Move ${JOB.title}`, exact: true })).toBeFocused();
   expect(api.sent(START)).toEqual([{ version: JOB.version }]);
 });
 
@@ -129,19 +129,19 @@ test('a card that the mouse drops after a change in another tab is refused and l
   await expect(card).toBeVisible();
   job = { ...JOB, status: 'OnHold', version: 12 };
   await card.dragTo(page.getByRole('region', { name: 'Started', exact: true }));
-  const dialog = page.getByRole('dialog', { name: 'Move the work' });
-  await dialog.getByRole('button', { name: 'Started: Start the work' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Move the work', exact: true });
+  await dialog.getByRole('button', { name: 'Started: Start the work', exact: true }).click();
   await expect(dialog.getByRole('alert').getByText('Someone else has changed this in the meantime.')).toBeVisible();
   await expectUsable(page);
-  await dialog.getByRole('button', { name: 'Load the current version' }).click();
-  await expect(page.getByRole('region', { name: 'Paused', exact: true }).getByRole('link', { name: JOB.title })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Load the current version', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Paused', exact: true }).getByRole('link', { name: JOB.title, exact: true })).toBeVisible();
 });
 
 test('a page that the menu does not have stays closed, also on a narrow screen', async ({ page }) => {
   await page.setViewportSize(NARROW);
   const technician = account({ permissions: [{ permission: 'ViewWorkOrders', facilityIds: null }] });
-  await open(page, '/workforce', new FakeApi({ 'GET /me': technician }));
-  await expect(page.getByRole('heading', { level: 1, name: 'This page is not open to you' })).toBeVisible();
+  await open(page, '/work-schedule', new FakeApi({ 'GET /me': technician }));
+  await expect(page.getByRole('heading', { level: 1, name: 'This page is not open to you', exact: true })).toBeVisible();
   await expect(page.getByRole('alert').getByText('You are not allowed to do this.')).toBeVisible();
   await expectUsable(page);
 });

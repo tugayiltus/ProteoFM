@@ -20,7 +20,7 @@ async function openQualifications(more: Record<string, Handler | Reply> = {}) {
     [`GET /orgs/${NORTH.id}/locations/tree`]: () => TREE,
     [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: [], total: 0 }),
   })).on(more);
-  const { user } = await openApp('/workforce', server);
+  const { user } = await openApp('/workforce?tab=people', server);
   await rowOf(CAN.name);
   await chooseAction(user, CAN.name, 'Qualifications');
   const dialog = within(await screen.findByRole('dialog', { name: 'Qualifications' }));

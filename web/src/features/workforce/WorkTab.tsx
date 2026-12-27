@@ -5,7 +5,7 @@ import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { ToggleButton } from '@astryxdesign/core/ToggleButton';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { inSite, type useAddressFilter } from '../../shell/useAddressFilter';
@@ -57,6 +57,12 @@ export function WorkTab({ site, address }: { site: string; address: ReturnType<t
   /** The work that was changed last. Its card can stand in another column afterwards, and still gets the focus back. */
   const [changed, setChanged] = useState<string | null>(null);
   const button = useRef<HTMLButtonElement>(null);
+  // The columns are read one by one: the card can stand in the new column before it leaves the old one, and leaving must not take the new button away.
+  const keepButton = useCallback((next: HTMLButtonElement | null) => {
+    if (next) {
+      button.current = next;
+    }
+  }, []);
   useFocusAfter(open !== null, button);
   const show = (next: Open) => {
     setChanged(next.item.id);
@@ -79,7 +85,7 @@ export function WorkTab({ site, address }: { site: string; address: ReturnType<t
     <WorkCard key={item.id} item={item} {...(action && { onHold: hold })}>
       {action && (
         <Button
-          ref={item.id === changed ? button : undefined}
+          ref={item.id === changed ? keepButton : undefined}
           size="sm"
           label={t(action === 'move' ? 'workBoard.moveOne' : 'workforce.assignOne', { title: item.title })}
           onClick={() => show(action === 'move' ? { what: 'move', item, target: null } : { what: 'assign', item })}

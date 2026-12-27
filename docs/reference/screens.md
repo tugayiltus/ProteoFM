@@ -1138,7 +1138,8 @@ connection shows.
   accept or refuse an uncertain place and release one condition, each with a reason. Nobody decides about work of their own.
 - **Support and handover:** whoever has the work asks for help or for somebody else, and says what was tried and which skill is needed. The
   request changes nothing about the work. A planner refuses with a note, or approves. Only an approved handover gives the work to the chosen
-  person: the running time ends, what was done stays, and the earlier person loses the access that came from the assignment. The history of the requests stays (ADR-0064).
+  person: the running time ends, what was done stays, and the earlier person loses the access that came from the assignment. The next person serves
+  the place, does this type of work, has its skills and is there when the work is due. The history of the requests stays (ADR-0064).
 - **Parts:** needed, reserved, used and available are separate numbers. Whoever plans the work sets the need, reserves from a
   bin of the site and releases. Handing out and taking back need `IssueStock`.
 - **Tests:** `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
@@ -1489,7 +1490,7 @@ connection shows.
 - **Who:** the navigation shows it with `ViewWorkOrders`. It lists only the unfinished work assigned to the person.
 - **Order:** priority first, then the due date. Work without a due date comes last. The browser sorts, because the server
   lists the newest first.
-- **Quick menu:** scan a label, report a problem in words or a photo, and the work schedule. Each entry shows only when the menu of the person has
+- **Quick menu:** scan a label, report a problem in words or a photo, the messages, and the work schedule. Each entry shows only when the menu of the person has
   the page behind it. Sound is recorded inside the work, where a field rule asks for it.
 - **Row:** subject, state, priority, number, place, asset and due date in the time zone of the site. Late work says so. The
   server decides what is late, with the same rule as the dashboard and the report: also work that waits for a review.

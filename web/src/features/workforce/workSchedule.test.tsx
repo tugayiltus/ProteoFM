@@ -122,7 +122,7 @@ test('the schedule of one person asks the server for that person only', async ()
   const server = schedule();
   const app = await openApp(WEEK, server);
   await board();
-  await app.user.click(screen.getByRole('combobox', { name: /^Person/ }));
+  await app.user.click(screen.getByRole('button', { name: /^Person/ }));
   await app.user.click(await screen.findByRole('option', { name: ECE.name, hidden: true }));
   await waitFor(() => expect(app.address()).toContain(`person=${ECE.id}`));
   await waitFor(async () => expect((await board()).queryByRole('columnheader', { name: CAN.name })).not.toBeInTheDocument());

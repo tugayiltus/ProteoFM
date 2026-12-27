@@ -74,6 +74,26 @@ public sealed class BookingRules(
             shift, time);
     }
 
+    /// <summary>
+    /// Refuses a person who would stand in the list of affected work at once: the place, the kind of work, the skill, the
+    /// qualification and the leave count at the moment at which the work is due. The right is checked by the assignment.
+    /// </summary>
+    internal async Task RequireWithoutTimeAsync(
+        WorkOrder work, Guid membershipId, CancellationToken cancellationToken)
+    {
+        var zone = await times.ZoneOfAsync(work.FacilityId, cancellationToken);
+        var slot = DeputyFinder.DueTimeOf(work, clock.GetUtcNow());
+        var rules = await persons.ReadAsync(
+            work.FacilityId, [membershipId], [work.LocationId], zone, cancellationToken);
+        var isAway = await context.Absences.AnyAsync(
+            row => row.MembershipId == membershipId && row.StartsAt < slot.EndsAt && row.EndsAt > slot.StartsAt,
+            cancellationToken);
+        if ((rules.RefusalOf(work, membershipId, slot) ?? (isAway ? ScheduleRefusals.Absent : null)) is { } refusal)
+        {
+            throw ScheduleRefusals.Refuse(refusal);
+        }
+    }
+
     /// <param name="shift">The shift that holds the time, or null.</param>
     internal static string? RefusalOf(PersonTime time, ShiftOccurrence? shift, TimeSlot slot) =>
         shift is null ? ScheduleRefusals.OutsideShift

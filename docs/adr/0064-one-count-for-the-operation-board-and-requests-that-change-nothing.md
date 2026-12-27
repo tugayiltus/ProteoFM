@@ -57,3 +57,34 @@ The change came with the commits `e9ec8ea0`, `04b94065` and `b2b3dcf5`. It build
 ### Risks
 - The rule for closed pages compares with the menu. When the server allows reading a page that the menu hides, the page needs an
   exception in `closedPages.ts`.
+
+## Amendment 2026-12-27: the rules of the cards below
+
+### Context
+
+The board was written before the service zones, the leave and the messages (ADR-0061). A planner could approve a handover to a person who does not
+serve the place or is on leave at that time. The work then stood in the list of affected work at once.
+
+### Decision
+
+- An approved handover asks the conditions of ADR-0061 in their order: zone, kind of work, skill, qualification, absence. The time is the one of the
+  list of affected work: from the moment at which the work is due, as long as it is estimated. A refusal is one of the `schedule.*` codes, and the
+  request goes on waiting. The shift is not asked, because a handover has no time.
+- The right and the limit by type stay with the assignment, which answers `work_order.wrong_target`.
+- An assignment from a card of the board is the assignment of the page of the work. It keeps the right and the limits. Zones and leave
+  that do not fit show in the list of affected work, as before.
+- Lists, numbers and names of hidden work were checked again. They come from `WorkOrderReader.Visible`, and planners whose limit hides the work do
+  not hear of a request.
+- A technician has `/workforce` in the menu for the own leave, so the page is open. Only the sections of a planner are missing.
+
+### Alternatives Considered
+
+- **Leave it to the list of affected work:** the planner would decide twice about the same work.
+- **Ask the same conditions for each assignment:** a planner may give work on purpose to somebody who comes back tomorrow. ADR-0061 left this to
+  the list, and this card does not change it.
+
+### Consequences
+
+- The planner learns the reason in the dialog and chooses somebody else.
+- After an approved handover the earlier person may not see the work any more, so the notification about the decision is not delivered to that
+  person. A notification never names hidden work.
