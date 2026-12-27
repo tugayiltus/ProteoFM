@@ -394,7 +394,7 @@ connection shows.
 ## `/vendor/jobs` Jobs of a vendor, `/vendor/jobs/:id` One of them
 
 - **Who:** a person from outside, whose membership belongs to a vendor (ADR-0063). Every other address leads here, except the
-  pages of the own account.
+  pages of the own account and the choice between several organizations.
 - **Frame:** the name of the organization, the own account and signing out. No menu, search or notice from inside.
 - **Steps:** accept, give back with a reason, plan the arrival, report progress, add proof, hand in for review. The page shows
   only the steps that the state allows.
