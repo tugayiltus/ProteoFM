@@ -12,13 +12,16 @@ internal static class MeterQueries
         context.MeterReadings.Where(row => row.MeterId == meterId
             && !context.MeterReadings.Any(other => other.CorrectsId == row.Id));
 
-    /// <summary>The work of the sites in this scope, without the work of sensitive categories that others handle.</summary>
+    /// <summary>
+    /// The work of the sites in this scope, without the work of sensitive categories that others handle and of types outside
+    /// the limit of the person.
+    /// </summary>
     public static IQueryable<WorkOrder> SeenWork(this ProteoDbContext context, AccessScope scope, Guid userId)
     {
         var seesAll = scope.IsWholeOrganization;
         var sites = scope.FacilityIds ?? [];
         return context.WorkOrders.Where(row => seesAll || sites.Contains(row.FacilityId))
-            .WithoutForeignSensitive(context, userId);
+            .Within(context, userId);
     }
 
     /// <summary>The work during which somebody can still read a meter.</summary>
