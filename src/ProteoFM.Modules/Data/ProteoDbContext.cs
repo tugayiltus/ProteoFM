@@ -437,6 +437,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<CleaningConfirmation>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<CleaningCheck>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<CleaningFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Calibration>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Certificate>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<CertificateVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ControlPlan>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ControlRecord>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<LastControl>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);

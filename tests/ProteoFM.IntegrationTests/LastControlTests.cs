@@ -247,7 +247,8 @@ public sealed class LastControlTests(DatabaseFixture database, MailFixture mail)
         Assert.True(published.Status == HttpStatusCode.OK, $"publish: {published.Status} {published.Body}");
         var work = await StartedAsync(await DemandingAsync(await TwoQuestionsAsync()));
 
-        var refused = await ActAsync(Technician.Client, work, "submit", version => new { version, solution = "Done." });
+        var version = (await Technician.Client.ReadAsync($"work-orders/{work}")).GetProperty("version").GetInt32();
+        var refused = await Technician.Client.PostAsync($"work-orders/{work}/submit", new { version, solution = "Done." });
 
         Assert.Equal((HttpStatusCode.UnprocessableEntity, "field_rule.solution_too_short"), refused.Refusal);
         await DeliverAsync();
