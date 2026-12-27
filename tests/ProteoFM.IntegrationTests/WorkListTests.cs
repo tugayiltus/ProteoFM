@@ -18,7 +18,18 @@ public sealed class WorkListTests(DatabaseFixture database) : WorkOrderTestBase(
         var queued = await CreateWorkAsync(team: team);
         var planner = await SignInAsync("plan", Role.Planner);
         var request = await RequestAsync(planner.Client);
-        await RequestAsync(person.Client);
+        // A request becomes work when it is approved. Until then it stands in no list of the work.
+        foreach (var waiting in new[] { request, await RequestAsync(person.Client) })
+        {
+            await ActAsync(Admin, waiting, "approve", version => new
+            {
+                version,
+                workTypeId = WorkType,
+                priority = "High",
+                assignment = new { assigneeId = (Guid?)null },
+            });
+        }
+
         await CreateWorkAsync();
 
         Assert.Equal([both], await IdsAsync(person.Client, "AssignedToMe"));
