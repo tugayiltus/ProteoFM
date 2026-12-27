@@ -1002,6 +1002,28 @@ connection shows.
 - Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
   Whoever manages work is told when the work was handed in without a completed inspection.
 
+## `/work-permits` Work permits, `/work-permits/:id` One work permit
+
+- **Who:** whoever sees the work sees its permits. `RequestWorkPermits` asks for one, `ApproveWorkPermits` reviews, approves,
+  refuses and closes, `StartWorkPermits` starts and hands back.
+- **Shows:** type, work, place, status and period on the clocks of the site. One permit shows its terms, its crew, what is
+  missing, and what happened, with the signatures.
+- **Filters:** number or title of the work, status, type and site. They stay in the address.
+- **Next step:** only the steps that the server allows this person. Whoever has a part in the work reads that somebody else has
+  to go on.
+- **Without a connection:** every step is locked, a note says why, and nothing is kept to be sent later.
+- **Period:** a date or time that cannot be read is refused and nothing is saved.
+- **Tests:** `permits.test.tsx`, `work-permits.spec.ts`, `screens.spec.ts`, `WorkPermitTests`, `WorkPermitVisibilityTests`.
+
+## `/admin/work-permit-types` Types of work permits, `/admin/work-permit-types/:id` One type
+
+- **Who:** `ManageCategories` for the whole organization.
+- **Shows:** the three given types and the ones of the organization, with the published version. One type shows the next
+  version, the kinds of work and categories that need it, and its published versions.
+- **Write and publish:** one line is one point. The next version counts for nobody before it is published, and a published one
+  never changes. Publishing asks first.
+- **Tests:** `permitTypes.test.tsx`, `work-permits.spec.ts`, `screens.spec.ts`, `WorkPermitTypeTests`.
+
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 
 - **Addresses:** `/work-orders/new?asset=<id>` takes the asset and its site. The page of an active asset has a button for it.
