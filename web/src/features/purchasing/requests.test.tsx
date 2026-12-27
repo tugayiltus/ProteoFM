@@ -91,6 +91,19 @@ test('a quantity that cannot be read stops the request', async () => {
   expect(server.sent(`POST ${REQUESTS}`)).toEqual([]);
 });
 
+test('a day that cannot be read stops the request', async () => {
+  const route = `POST ${REQUESTS}`;
+  const server = purchases({ [route]: () => WORK_REQUEST }, ASKING);
+  const app = await openApp(WORK_PAGE, server);
+  await press(app, 'Ask for SEAL-25');
+  const day = inDialog().getByLabelText(/^Needed on/);
+  await app.user.type(day, 'sometime');
+  await app.user.tab();
+  await send(app, 'Ask for a part');
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.sent(route)).toEqual([]);
+});
+
 test('without the right to ask, a work order says nothing about purchases', async () => {
   const server = purchases({}, ASKING.filter(({ permission }) => permission !== 'RequestPurchases'));
   await openApp(WORK_PAGE, server);

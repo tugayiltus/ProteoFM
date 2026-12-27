@@ -131,7 +131,7 @@ public sealed class PurchaseQueueService(ProteoDbContext context, PurchaseGate g
 
         var members = memberIds.ToArray();
         var purchasers = await context.Memberships.CountAsync(
-            member => members.Contains(member.Id) && member.IsActive && context.RoleAssignments.Any(
+            member => members.Contains(member.Id) && member.IsActive && member.VendorId == null && context.RoleAssignments.Any(
                 role => role.MembershipId == member.Id && Purchasers.Contains(role.Role)
                     && (role.FacilityId == null || role.FacilityId == row.FacilityId)), cancellationToken);
         if (purchasers != members.Length)

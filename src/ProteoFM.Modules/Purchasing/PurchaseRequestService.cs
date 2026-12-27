@@ -288,6 +288,9 @@ public sealed class PurchaseRequestService(
         IQueryable<PurchaseRequest> rows, PurchaseView view, int offset, int size, CancellationToken cancellationToken)
     {
         var known = Known(view);
+
+        // What was written about hidden work would tell of it. Its request stays, because somebody has to buy the part.
+        var unhidden = stock.UnhiddenWork(StockView.Of(view.Grants, view.UserId));
         var found = await (
             from row in rows
             join part in context.Parts on row.PartId equals part.Id
@@ -304,6 +307,7 @@ public sealed class PurchaseRequestService(
                     .FirstOrDefault(),
                 Work = known.Where(work => work.Id == row.WorkOrderId)
                     .Select(work => new { work.Year, work.Sequence }).FirstOrDefault(),
+                TellsWords = row.WorkOrderId == null || unhidden.Any(work => work.Id == row.WorkOrderId),
                 Person = context.MemberProfiles.Where(profile => profile.UserId == row.CreatedBy)
                     .Select(profile => profile.DisplayName).FirstOrDefault(),
             }).AsNoTracking().Skip(offset).Take(size).ToListAsync(cancellationToken);
@@ -318,8 +322,10 @@ public sealed class PurchaseRequestService(
                     line.Work is { } work
                         ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{work.Year}-{work.Sequence:D5}")
                         : null,
-                    row.StockProposalId is not null, Named(row.VendorId, line.Vendor), row.NeededOn, row.Note, row.State,
-                    row.OrderId, line.Person, row.CreatedAt, row.CancelReason,
+                    row.StockProposalId is not null, Named(row.VendorId, line.Vendor), row.NeededOn,
+                    line.TellsWords ? row.Note : null, row.State,
+                    row.OrderId, line.Person, row.CreatedAt,
+                    line.TellsWords ? row.CancelReason : null,
                     row.State == PurchaseRequestState.Open && (row.CreatedBy == view.UserId
                         || view.Has(Permission.ManagePurchases, row.FacilityId)), row.Version);
             }),

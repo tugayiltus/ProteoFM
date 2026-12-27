@@ -738,6 +738,8 @@ answer of the vendor.
 | A vendor accepts, ships and follows a partial delivery, and reads only what was sent to it | `PurchasePortalTests.AVendorFollowsItsOrder`, `PurchasePortalTests.AVendorSeesNothingOfTheInside`, `PurchasePortalTests.AVendorReadsOnlyWhatWasSentToIt`, `portalOrders.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
 | The page of a vendor shows what was really bought, by currency, and no zero when nothing was bought | `PurchaseReceiptTests.TheSpendingCountsWhatStayed`, `vendors.test.tsx` | Written, not run yet |
 | The role of the purchaser can be given and tried in the preview of a service | `members.test.tsx`, `requestCatalog.test.tsx` | Written, not run yet |
+| A purchase request tells nothing of hidden sensitive work, and a person of a vendor buys for no queue | `PurchaseRequestTests.ARequestNeverTellsOfHiddenSensitiveWork`, `PurchaseIsolationTests.APersonOfAVendorBuysForNoQueue` | Written, not run yet |
+| No form of the purchases is sent while a day or a quantity in it cannot be read | `offers.test.tsx`, `requests.test.tsx`, `orders.test.tsx`, `receipts.test.tsx`, `portalOrders.test.tsx` | Written, not run yet |
 | S2 and ADR-0054: jobs of other types of work are neither listed, counted nor given away | `VendorRecordTests.TheRecordLeavesOutJobsOfOtherTypesOfWork`, `VendorPortalTests.WorkOfAnotherTypeIsNeverGivenAway`, `VendorPortalTests.AnAccessGetsNoJobOfAnotherType`, `VendorPortalTests.AClosedAccessOpensNoJobOfAnotherTypeAgain` | Written, not run yet |
 | S2: a person of a vendor is no candidate in the lists of the organization | `VendorIsolationTests.APersonOfAVendorStandsInNoListAndGetsNothing`, `VendorIsolationTests.ARuleOrAProcedureNamesNobodyOfAVendor` | Written, not run yet |
 

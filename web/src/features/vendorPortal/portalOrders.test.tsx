@@ -78,6 +78,18 @@ test('a vendor accepts, ships, and ships again after a partial delivery', async 
   ]);
 });
 
+test('an answer with a day that cannot be read is not sent', async () => {
+  const server = portal();
+  const app = await openApp(PAGE, server);
+  const dialog = await answerDialog(app);
+  const day = dialog.getByLabelText(/^Expected delivery/);
+  await app.user.type(day, 'sometime');
+  await app.user.tab();
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.sent(ANSWER)).toEqual([]);
+});
+
 test('declining needs a reason', async () => {
   const server = portal(undefined, { [ANSWER]: () => ({ ...SENT_ORDER, state: 'Declined' }) });
   const app = await openApp(PAGE, server);

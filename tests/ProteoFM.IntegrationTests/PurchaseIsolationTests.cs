@@ -7,6 +7,25 @@ namespace ProteoFM.IntegrationTests;
 /// <summary>The database keeps the purchases apart by itself, also when a query names neither the vendor nor the version.</summary>
 public sealed class PurchaseIsolationTests(DatabaseFixture database) : PurchaseTestBase(database)
 {
+    /// <summary>A person of a vendor buys for no queue, so no purchase request reaches the outside (ADR-0063).</summary>
+    [Fact]
+    public async Task APersonOfAVendorBuysForNoQueue()
+    {
+        var hired = await HireAsync("Beta");
+        var outsider = (Guid)(await Organization.ExecuteAsync(
+            "SELECT membership_id FROM org.vendor_accesses WHERE id = $1", hired.Access))!;
+        var refused = await Admin.PostAsync("purchase-queues", new
+        {
+            facilityId = Organization.FacilityId,
+            kind = "Maintenance",
+            name = "Outside",
+            categoryIds = new[] { Category },
+            memberIds = new[] { outsider },
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
+        Assert.Equal(["memberIds"], refused.Fields);
+    }
+
     [Fact]
     public async Task AVendorReadsOnlyWhatWasSentToIt()
     {

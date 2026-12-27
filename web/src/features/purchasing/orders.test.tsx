@@ -217,6 +217,19 @@ test('a purchaser records what the vendor said on the telephone', async () => {
   expect(server.sent(`POST ${ORDER}/vendor-answer`)).toEqual([{ version: 11, kind: 'Accepted', text: 'By lorry.', expectedOn: '2027-01-04' }]);
 });
 
+test('an answer with a day that cannot be read is not recorded', async () => {
+  const server = steps(SENT_DETAILS, { 'vendor-answer': SENT_DETAILS });
+  const app = await openApp(ORDER_PAGE, server);
+  await press(app, 'Record the vendor’s answer');
+  const dialog = within(await screen.findByRole('dialog'));
+  const day = dialog.getByLabelText(/^Expected delivery/);
+  await app.user.type(day, 'sometime');
+  await app.user.tab();
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.sent(`POST ${ORDER}/vendor-answer`)).toEqual([]);
+});
+
 test('a request leads to an order that takes it over', async () => {
   const app = await openApp('/purchasing', purchases());
   await app.user.click(await screen.findByRole('link', { name: `Order ${SMALL_SEAL.sku}` }));

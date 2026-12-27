@@ -141,6 +141,48 @@ public sealed class PurchaseRequestTests(DatabaseFixture database) : PurchaseTes
             new { version = await VersionOfAsync("purchase_requests", request), reason = "Not needed." });
     }
 
+    /// <summary>
+    /// The part of hidden work is still bought, but its request names neither the work nor what was written about it.
+    /// </summary>
+    [Fact]
+    public async Task ARequestNeverTellsOfHiddenSensitiveWork()
+    {
+        var category = await AddCategoryAsync("Private");
+        var work = await CreateWorkOfAsync(category);
+        await SucceedAsync(Admin.PutAsync($"work-orders/{work}/parts/{Part}", new { quantity = 2, version = 0 }));
+        var request = (await SucceedAsync(
+            Admin.PostAsync(Requests, new
+            {
+                facilityId = Organization.FacilityId,
+                partId = Part,
+                quantity = 2,
+                workOrderId = work,
+                note = "For the safe.",
+            }),
+            HttpStatusCode.Created)).Id;
+        foreach (var person in new[] { Admin, Buyer.Client })
+        {
+            Assert.Equal("For the safe.", TextOf(Assert.Single(ItemsOf(await person.ReadAsync(Requests))), "note"));
+        }
+
+        await SucceedAsync(MakeSensitiveAsync(category, await CreateTeamAsync()));
+
+        foreach (var person in new[] { Admin, Buyer.Client })
+        {
+            var row = Assert.Single(ItemsOf(await person.ReadAsync(Requests)));
+            Assert.Equal(request, IdOf(row));
+            Assert.Equal(2, row.GetProperty("quantity").GetDecimal());
+            foreach (var name in new[] { "workOrderId", "workOrderNumber", "note", "cancelReason" })
+            {
+                Assert.Equal(JsonValueKind.Null, row.GetProperty(name).ValueKind);
+            }
+
+            Assert.Empty(ItemsOf(await person.ReadAsync($"{Requests}?workOrderId={work}")));
+        }
+
+        Assert.Equal(NotFound, (await Admin.GetAsync($"work-orders/{work}/purchase-needs")).Refusal);
+    }
+
     /// <summary>A new piece of work that needs the part.</summary>
     private async Task<Guid> NeedAsync(decimal quantity)
     {
