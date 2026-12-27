@@ -205,7 +205,7 @@ public sealed class ApprovalService(
         RejectedException.ThrowIfAny(errors);
         return DecideStepAsync(active, id, stepId, transfer.Version, WorkOrderAction.Approve, key, location, async (row, step, token) =>
         {
-            var deciders = people.DecidersOf(row.FacilityId, row.CategoryId);
+            var deciders = people.DecidersOf(row.FacilityId, WorkKind.Of(row));
             if (step.DueAt is not { } due || due > clock.GetUtcNow())
             {
                 if (await deciders.AnyAsync(member => member.Id == step.ApproverId, token))
@@ -241,7 +241,7 @@ public sealed class ApprovalService(
             var others = context.RequestApprovalSteps.Where(
                 step => step.WorkOrderId == id && (step.OpenedAt == null || step.DecidedAt != null));
             return await people.ListAsync(
-                people.DecidersOf(row.FacilityId, row.CategoryId).Where(
+                people.DecidersOf(row.FacilityId, WorkKind.Of(row)).Where(
                     member => !others.Any(step => step.ApproverId == member.Id)), search, page, active.Language, token);
         }, cancellationToken);
     }

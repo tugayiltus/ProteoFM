@@ -44,32 +44,35 @@ public sealed class WorkOrderAccess(ProteoDbContext context)
         return new Page<PersonItem>(found, await rows.CountAsync(cancellationToken));
     }
 
-    /// <summary>The members who may decide a request of this category in this facility.</summary>
-    internal IQueryable<Membership> DecidersOf(Guid facilityId, Guid? categoryId) => context.Memberships
+    /// <summary>The members who may decide a request of this kind in this facility.</summary>
+    internal IQueryable<Membership> DecidersOf(Guid facilityId, WorkKind kind) => context.Memberships
         .Where(member => member.IsActive && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
             && (grant.FacilityId == null || grant.FacilityId == facilityId) && Planners.Contains(grant.Role)))
-        .WhoMayHandle(context, categoryId, facilityId);
+        .Doing(context, kind.TypeId).WhoMayHandle(context, kind.CategoryId, facilityId);
 
     /// <summary>
     /// The open steps whose approver cannot decide the request any more, by the rule of <see cref="DecidersOf"/>. The
-    /// database reads the facility and the category from each request, so the rule is written out here.
+    /// database reads the facility, the type and the category from each request, so the rule is written out here.
     /// </summary>
     internal IQueryable<RequestApprovalStep> StepsWithoutDecider() => context.RequestApprovalSteps.Where(step =>
         step.OpenedAt != null && step.DecidedAt == null && context.WorkOrders.Any(work => work.Id == step.WorkOrderId
             && !context.Memberships.Any(member => member.Id == step.ApproverId && member.IsActive
                 && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
                     && (grant.FacilityId == null || grant.FacilityId == work.FacilityId) && Planners.Contains(grant.Role))
+                && (!context.WorkTypeGrants.Any(limit => limit.MembershipId == member.Id)
+                    || context.WorkTypeGrants.Any(
+                        limit => limit.MembershipId == member.Id && limit.WorkTypeId == work.WorkTypeId))
                 && (!context.RequestCategories.Any(category => category.Id == work.CategoryId && category.IsSensitive)
                     || context.RequestCategoryTeams.Any(link =>
                         link.CategoryId == work.CategoryId && link.FacilityId == work.FacilityId
                         && context.TeamMembers.Any(row => row.TeamId == link.TeamId && row.MembershipId == member.Id))))));
 
-    /// <summary>The members who may decide a request of this category in at least one facility.</summary>
-    internal IQueryable<Membership> DecidersAnywhere(Guid? categoryId) => context.Memberships
+    /// <summary>The members who may decide a request of this kind in at least one facility.</summary>
+    internal IQueryable<Membership> DecidersAnywhere(WorkKind kind) => context.Memberships.Doing(context, kind.TypeId)
         .Where(member => member.IsActive && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
             && Planners.Contains(grant.Role)
-            && (!context.RequestCategories.Any(category => category.Id == categoryId && category.IsSensitive)
-                || context.RequestCategoryTeams.Any(link => link.CategoryId == categoryId
+            && (!context.RequestCategories.Any(category => category.Id == kind.CategoryId && category.IsSensitive)
+                || context.RequestCategoryTeams.Any(link => link.CategoryId == kind.CategoryId
                     && (grant.FacilityId == null || grant.FacilityId == link.FacilityId)
                     && context.TeamMembers.Any(row => row.TeamId == link.TeamId && row.MembershipId == member.Id)))));
 
