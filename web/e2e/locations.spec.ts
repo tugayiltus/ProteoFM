@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { problem } from '../test/fakeApi';
 import { BUILDING, details, FLOOR, ROOM, SITE, TREE } from '../test/locations';
 import { NORTH } from '../test/people';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ROOT = `/orgs/${NORTH.id}/locations`;
 
@@ -52,7 +52,7 @@ test('a building is deactivated after its effect was shown', async ({ page }) =>
 });
 
 test('a deep location keeps a readable name on a narrow screen', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
+  await page.setViewportSize(NARROW_SCREEN);
   await open(page, '/locations?search=r204', server());
   const name = page.getByRole('link', { name: ROOM.name });
   const lines = await name.evaluate((link) => {
@@ -65,7 +65,7 @@ test('a deep location keeps a readable name on a narrow screen', async ({ page }
 });
 
 test('on a screen of 320 px a location is copied with the keyboard only', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 740 });
+  await page.setViewportSize(NARROW_SCREEN);
   const copied = { ...BUILDING, id: '0199b3a0-0000-7000-8000-000000000079', code: 'B2', name: 'Second laboratory' };
   const copy = `POST ${ROOT}/${BUILDING.id}/copy`;
   let tree = TREE;

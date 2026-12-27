@@ -60,7 +60,9 @@ export function DomainsGroup({ connection: { id, domains } }: { connection: Conn
                     await unwrap(api.DELETE('/api/v1/orgs/{orgId}/auth-providers/{id}/domains/{domain}', { params: { path: { orgId, id, domain } } }));
                     await refresh();
                   }}
-                />
+                >
+                  {t('common.remove')}
+                </ConfirmButton>
               }
             />
           ))}

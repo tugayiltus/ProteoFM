@@ -5,9 +5,8 @@ import { BORA, MEMBERS } from '../test/members';
 import { NORTH } from '../test/people';
 import { PORTAL_DASHBOARD } from '../test/reports';
 import { CAN, PUMP_CHECK } from '../test/workOrders';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
-const PHONE = { width: 360, height: 740 };
 const DASHBOARD = `GET /orgs/${NORTH.id}/dashboard`;
 const REPORT = `GET /orgs/${NORTH.id}/reports/work-orders`;
 const EXPORT = `${REPORT}/export`;
@@ -17,7 +16,7 @@ const PEOPLE = `GET /orgs/${NORTH.id}/members`;
 const FILE_NAME = 'work-orders-2027-01-04.csv';
 
 test('on a phone a figure leads to the work behind it with the keyboard only, and its filter can be taken away', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server();
   await open(page, '/dashboard', api);
   await page.getByRole('link', { name: 'Overdue: 2' }).focus();
@@ -47,7 +46,7 @@ test('somebody who only asks for work gets a dashboard with short cuts and witho
 });
 
 test('on a phone the report is narrowed to a person and saved as a file with the keyboard only', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({
     [EXPORT]: () => new Response('Number\r\n2026-00021\r\n', {
       headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename=${FILE_NAME}` },
@@ -73,7 +72,7 @@ test('on a phone the report is narrowed to a person and saved as a file with the
 });
 
 test('a report that is too large for a file says what to do', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   await open(page, '/reports/work-orders', server().on({ [EXPORT]: () => problem(422, 'report.export_too_large') }));
   await page.getByRole('button', { name: 'Export as Excel file' }).click();
   await expect(page.getByText(/Choose a shorter period or more filters/)).toBeVisible();
@@ -82,7 +81,7 @@ test('a report that is too large for a file says what to do', async ({ page }) =
 });
 
 test('on a phone the activity of a person is found with the keyboard only', async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(NARROW_SCREEN);
   const api = server();
   api.on({
     [PEOPLE]: () => {

@@ -60,7 +60,7 @@ function Bins({ id, canManage }: { id: string; canManage: boolean }) {
               endContent={(
                 <HStack gap={2} vAlign="center">
                   {!bin.isActive && <Badge label={t('assets.inactive')} />}
-                  {canManage && <Button label={t('warehouses.changeBin', { code: bin.code })} variant="ghost" onClick={() => setOpen({ bin })} />}
+                  {canManage && <Button label={t('warehouses.changeBin', { code: bin.code })} variant="ghost" onClick={() => setOpen({ bin })}>{t('departments.edit')}</Button>}
                 </HStack>
               )}
             />

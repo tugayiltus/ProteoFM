@@ -38,7 +38,11 @@ test('a call is taken on a narrow screen, and somebody is sent there with the ke
   expect(api.sent(take)).toMatchObject([{ channel: 'Phone', callerName: 'Gül Acar', callerPhone: CALLER_PHONE, work: { facilityId: SITE.id } }]);
   await press(page, page.getByRole('button', { name: 'Plan a visit' }));
   const dialog = page.getByRole('dialog', { name: 'Plan a visit' });
-  await press(page, dialog.getByRole('button', { name: `Choose ${CAN.name}` }));
+  // A list cuts off what does not fit, and the page then does not scroll sideways.
+  const choose = dialog.getByRole('button', { name: `Choose ${CAN.name}` });
+  await choose.scrollIntoViewIfNeeded();
+  await expect(choose).toBeInViewport({ ratio: 1 });
+  await press(page, choose);
   await expect(dialog.getByRole('button', { name: /^Person/ })).toHaveText(new RegExp(CAN.name));
   await expectUsable(page);
   await press(page, dialog.getByRole('button', { name: 'Plan a visit' }));
