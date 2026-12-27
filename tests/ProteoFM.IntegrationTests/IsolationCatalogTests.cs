@@ -19,7 +19,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.assignment_policies", "org.certificates", "org.cleaning_rounds", "org.control_plans", "org.file_deletions",
         "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
         "org.patrol_rounds", "org.place_checks", "org.request_approval_steps", "org.security_incidents",
-        "org.security_visitors", "org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox",
+        "org.security_visitors", "org.sla_periods", "org.work_order_recurrences", "org.work_orders",
+        "org.work_permits", "platform.outbox",
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
@@ -139,6 +140,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.work_order_template_follow_ups.field_id", // Stands inside the definition of a procedure. It is only compared.
         "org.work_orders.created_by", // History.
         "org.work_orders.submitted_by", // History.
+        "org.work_permit_type_versions.published_by", // History.
+        "org.work_permits.applicant_id", // History. This person never decides about the permit.
+        "org.work_permits.closed_by", // History.
+        "org.work_permits.decided_by", // History.
+        "org.work_permits.handed_back_by", // History.
+        "org.work_permits.reviewed_by", // History.
+        "org.work_permits.started_by", // History.
+        "org.work_permits.stopped_by", // History.
         "org.work_support_requests.decided_by", // History.
         "org.workforce_profiles.skill_ids", // Checked when the profile is saved. They are only compared.
         "org.workforce_profiles.work_type_ids", // The same.
@@ -371,6 +380,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND remind_at IS NOT NULL AND reminded_at IS NULL);
         CREATE POLICY worker_postponed ON org.work_orders FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND status = 'Postponed');
+        CREATE POLICY new_ones_are_drafts ON org.work_permits AS RESTRICTIVE FOR INSERT TO proteofm_api WITH CHECK
+            (state = 'Draft' AND reviewed_by IS NULL AND decided_by IS NULL AND started_at IS NULL);
+        CREATE POLICY worker_due ON org.work_permits FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND state IN ('Approved', 'Active'));
         CREATE POLICY worker_lease ON platform.outbox FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL);
         CREATE POLICY worker_lease_update ON platform.outbox FOR UPDATE TO proteofm_worker USING
