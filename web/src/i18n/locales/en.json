@@ -4749,6 +4749,9 @@
     "waiting": "The translation is being made. Until then you read the original.",
     "waitsForApproval": "The translation waits for the approval of a person. Until then you read the original.",
     "failed": "There is no translation, so you read the original.",
+    "safety": "This procedure counts as a safety instruction. A translation is shown only after a person has approved it. What is not approved yet stands here in the original.",
+    "someWaiting": "Some translations are being made.",
+    "someFailed": "Some texts could not be translated. You read them in the original.",
     "kind": {
       "Work": "Work",
       "Report": "Report of work",

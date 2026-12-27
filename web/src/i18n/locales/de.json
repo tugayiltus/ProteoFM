@@ -4749,6 +4749,9 @@
     "waiting": "Die Übersetzung wird gerade erstellt. Bis dahin lesen Sie das Original.",
     "waitsForApproval": "Die Übersetzung wartet auf die Freigabe durch eine Person. Bis dahin lesen Sie das Original.",
     "failed": "Es gibt keine Übersetzung, deshalb lesen Sie das Original.",
+    "safety": "Dieses Verfahren gilt als Sicherheitsanweisung. Eine Übersetzung erscheint erst, wenn eine Person sie freigegeben hat. Was noch nicht freigegeben ist, steht hier im Original.",
+    "someWaiting": "Einige Übersetzungen werden gerade erstellt.",
+    "someFailed": "Einige Texte konnten nicht übersetzt werden. Sie lesen sie im Original.",
     "kind": {
       "Work": "Arbeit",
       "Report": "Arbeitsbericht",

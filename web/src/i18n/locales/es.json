@@ -4814,6 +4814,9 @@
     "waiting": "La traducción se está haciendo. Hasta entonces usted lee el original.",
     "waitsForApproval": "La traducción espera la aprobación de una persona. Hasta entonces usted lee el original.",
     "failed": "No hay traducción, por eso usted lee el original.",
+    "safety": "Este procedimiento cuenta como instrucción de seguridad. Una traducción solo se muestra después de que una persona la haya aprobado. Lo que aún no está aprobado aparece aquí en el original.",
+    "someWaiting": "Se están preparando algunas traducciones.",
+    "someFailed": "Algunos textos no se pudieron traducir. Usted los lee en el original.",
     "kind": {
       "Work": "Trabajo",
       "Report": "Informe del trabajo",

@@ -4749,6 +4749,9 @@
     "waiting": "Çeviri hazırlanıyor. O zamana kadar özgün metni okursunuz.",
     "waitsForApproval": "Çeviri bir kişinin onayını bekliyor. O zamana kadar özgün metni okursunuz.",
     "failed": "Çeviri yok, bu yüzden özgün metni okuyorsunuz.",
+    "safety": "Bu prosedür güvenlik talimatı sayılır. Bir çeviri ancak bir kişi onayladıktan sonra gösterilir. Henüz onaylanmayan metinler burada özgün hâliyle durur.",
+    "someWaiting": "Bazı çeviriler hazırlanıyor.",
+    "someFailed": "Bazı metinler çevrilemedi. Onları özgün hâliyle okursunuz.",
     "kind": {
       "Work": "İş",
       "Report": "İş raporu",
