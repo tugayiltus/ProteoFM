@@ -6,6 +6,7 @@ import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseAction, rowOf } from '../../../test/queries';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { INSPECTION, WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, ECE } from '../../../test/workOrders';
 import { ABSENCE, CAN_AT_WORK, ELECTRICAL, NIGHT_SHIFT, onWorkforce, PEOPLE, POLICY, SHIFTS, SKILLS } from '../../../test/workforce';
@@ -89,6 +90,20 @@ test('an absence needs a start and an end', async () => {
   await chooseAction(app.user, CAN.name, 'Absences');
   await app.user.click(within(await screen.findByRole('dialog', { name: 'Absences' })).getByRole('button', { name: 'Add absence' }));
   expect(server.sent(route)).toEqual([]);
+});
+
+test('an absence is not added while the time of its end cannot be read', async () => {
+  const server = workforce();
+  const app = await openApp('/workforce', server);
+  await rowOf(CAN.name);
+  await chooseAction(app.user, CAN.name, 'Absences');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Absences' }));
+  await app.user.type(dialog.getByRole('combobox', { name: /^Start/ }), '2027-01-20{Enter}');
+  await app.user.type(dialog.getByRole('combobox', { name: /^End/ }), '2027-01-22{Enter}');
+  await enterNoTime(app.user, dialog.getByRole('textbox', { name: /^End/ }));
+  await app.user.click(dialog.getByRole('button', { name: 'Add absence' }));
+  await expectUnreadRefused();
+  expect(server.sent(`POST ${PEOPLE}/${CAN.id}/absences`)).toEqual([]);
 });
 
 test('a shift past midnight says so, and a new one is offered for the working week', async () => {

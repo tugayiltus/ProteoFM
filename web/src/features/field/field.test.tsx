@@ -8,6 +8,7 @@ import { chosenFile, PHOTO } from '../../../test/files';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { listOf } from '../../../test/queries';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CLOSURE_CODES } from '../../../test/workCatalog';
 import { BY_HAND, JOB, MEASURED, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
 import type { WorkOrderDetails } from '../workOrders/workOrders';
@@ -390,6 +391,17 @@ test('a time that the clock shows twice is neither offered nor sent', async () =
   await enterTimes(user, dialog, '1:15 AM', '2:05 AM');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   expect(await dialog.findByText(/^The clocks change at this time/)).toBeInTheDocument();
+  expect(server.sent(ADD_TIME)).toEqual([]);
+});
+
+test('time by hand is not sent while its end cannot be read', async () => {
+  const server = field(JOB);
+  const { user } = await openApp(PAGE, server);
+  const dialog = await openDialog(user, 'Add time');
+  await enterTimes(user, dialog, '8:15 AM', '8:45 AM');
+  await enterNoTime(user, dialog.getByRole('textbox', { name: /^End time/ }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectUnreadRefused();
   expect(server.sent(ADD_TIME)).toEqual([]);
 });
 

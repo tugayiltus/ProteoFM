@@ -14,6 +14,7 @@ import { BORA, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
+import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CAN, ECE } from '../../../test/workOrders';
 import type { Permission } from '../../api/session';
 
@@ -346,6 +347,23 @@ test('a measurement is sent as it was read, without a judgement of the browser',
   expect(api.sent(create)).toEqual([{
     assetId: BOOSTER.id, name: 'Inlet pressure', referenceValue: 6, tolerance: 0.25, measuredValue: 6.2501, unit: 'bar', measuredAt: '2027-01-04T08:00:00.000Z', note: null,
   }]);
+});
+
+test('a measurement is not sent while its time cannot be read', async () => {
+  const api = server();
+  const { user } = await openApp('/checks?view=measurements', api);
+  const dialog = await openDialog(user, 'Record a measurement');
+  await choosePump(user, dialog);
+  await user.type(dialog.getByRole('textbox', { name: /^What was measured/ }), 'Inlet pressure');
+  await user.type(dialog.getByRole('textbox', { name: /^Unit of measurement/ }), 'bar');
+  await user.type(dialog.getByRole('spinbutton', { name: /^Reference value/ }), '6');
+  await user.type(dialog.getByRole('spinbutton', { name: /^Tolerance/ }), '0.25');
+  await user.type(dialog.getByRole('spinbutton', { name: /^Measured value/ }), '6.1');
+  await user.type(dialog.getByRole('combobox', { name: /^Measured at/ }), '2027-01-04{Enter}');
+  await enterNoTime(user, dialog.getByRole('textbox', { name: /^Measured at/ }));
+  await save(user, dialog);
+  await expectUnreadRefused();
+  expect(api.sent(`POST ${CALIBRATIONS}`)).toEqual([]);
 });
 
 test('a planner gives a last control to somebody else, and a refused person stays in the dialog', async () => {
