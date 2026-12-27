@@ -11,6 +11,7 @@ using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.EnvironmentDuties;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.FieldService;
@@ -380,6 +381,11 @@ public static class ModuleServices
             .AddScoped<ControlPlanReader>()
             .AddScoped<ControlPlanService>()
             .AddScoped<CertificateReader>()
+            .AddScoped<EnvironmentReader>()
+            .AddScoped<EnvironmentCases>()
+            .AddScoped<EnvironmentRecorder>()
+            .AddScoped<EnvironmentService>()
+            .AddScoped<EnvironmentEvidence>()
             .AddScoped<CertificateService>()
             .AddScoped<CalibrationReader>()
             .AddScoped<CalibrationService>()
@@ -414,7 +420,8 @@ public static class ModuleServices
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
             .AddSingleton<CleaningDelaySweep>().AddScoped<PatrolMisses>().AddSingleton<PatrolSweep>()
             .AddScoped<IncidentNotices>().AddSingleton<IncidentNoticeSweep>()
-            .AddSingleton<VisitorSweep>().AddScoped<PermitGate>().AddSingleton<PermitSweep>();
+            .AddSingleton<VisitorSweep>().AddScoped<PermitGate>().AddSingleton<PermitSweep>()
+            .AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)

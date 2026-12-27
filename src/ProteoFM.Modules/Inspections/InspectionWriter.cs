@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.EnvironmentDuties;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
@@ -14,7 +15,7 @@ public sealed class InspectionWriter(
     FieldRuleGate fieldRules, PermitGate permits)
 {
     /// <summary>
-    /// Holds the work or the round, and the inspection, until the change is stored, so that everything the change looks at stays as it is.
+    /// Holds the work, the round or the obligation, and the inspection, until the change is stored, so that everything the change looks at stays as it is.
     /// </summary>
     /// <param name="record">Writes down what the stored change says, in the same transaction. It cannot change the row.</param>
     internal Task<InspectionDetails> FillAsync(
@@ -53,6 +54,8 @@ public sealed class InspectionWriter(
                     .Select(control => (Guid?)control.WorkOrderId).SingleOrDefault(),
                 RoundId = context.InspectionRoundCheckpoints.Where(stop => stop.Id == row.RoundCheckpointId)
                     .Select(stop => (Guid?)stop.RoundId).SingleOrDefault(),
+                ObligationId = context.EnvironmentPeriods.Where(period => period.Id == row.EnvironmentPeriodId)
+                    .Select(period => (Guid?)period.ObligationId).SingleOrDefault(),
             }).SingleOrDefaultAsync(cancellationToken);
         if (holder?.WorkOrderId is { } workId)
         {
@@ -62,6 +65,11 @@ public sealed class InspectionWriter(
         if (holder?.RoundId is { } roundId)
         {
             await context.LockRoundAsync(roundId, cancellationToken);
+        }
+
+        if (holder?.ObligationId is { } obligationId)
+        {
+            await context.LockEnvironmentObligationAsync(obligationId, cancellationToken);
         }
 
         await context.LockInspectionAsync(id, cancellationToken);

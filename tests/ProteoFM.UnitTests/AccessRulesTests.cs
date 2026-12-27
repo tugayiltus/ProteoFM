@@ -36,6 +36,7 @@ public sealed class AccessRulesTests
         { Permission.RequestWorkPermits, "OrgAdmin FacilityAdmin Planner Technician" },
         { Permission.ApproveWorkPermits, "OrgAdmin FacilityAdmin" },
         { Permission.StartWorkPermits, "OrgAdmin FacilityAdmin Planner Technician" },
+        { Permission.ApproveEnvironmentLimits, "OrgAdmin FacilityAdmin" },
     };
 
     [Fact]

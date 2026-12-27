@@ -171,6 +171,10 @@ public sealed partial class FileCleanup(
             // The incident goes on saying that somebody added a file.
             await context.SecurityIncidentFiles.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(evidence => evidence.FileId, (Guid?)null), token);
+
+            // The document stays with its dates, and can get another scan.
+            await context.EnvironmentDocuments.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(document => document.FileId, (Guid?)null), token);
             if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;

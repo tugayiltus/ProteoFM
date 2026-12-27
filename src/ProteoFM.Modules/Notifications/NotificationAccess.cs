@@ -21,7 +21,8 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
 
     internal async Task<bool> MayReadAsync(
         Guid userId, Guid? workOrderId, Guid? findingId, Guid? controlPlanId, Guid? certificateId,
-        Guid? roundId, Guid? patrolRoundId, Guid? incidentId, NotificationKind kind, CancellationToken cancellationToken)
+        Guid? roundId, Guid? patrolRoundId, Guid? incidentId, Guid? environmentObligationId, NotificationKind kind,
+        CancellationToken cancellationToken)
     {
         if (controlPlanId is { } plan)
         {
@@ -51,6 +52,11 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
         if (incidentId is { } incident)
         {
             return await MayHearOfIncidentAsync(userId, incident, cancellationToken);
+        }
+
+        if (environmentObligationId is { } obligation)
+        {
+            return await MayHearOfEnvironmentAsync(userId, obligation, cancellationToken);
         }
 
         var membership = context.Memberships.Where(row => row.UserId == userId && row.IsActive);
@@ -136,6 +142,19 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
                     && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
                         && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)
                         && Guards.Contains(grant.Role))),
+            cancellationToken);
+
+    /// <summary>An environmental obligation is for whoever plans there or sees to it, alone or in its team.</summary>
+    private Task<bool> MayHearOfEnvironmentAsync(Guid userId, Guid obligationId, CancellationToken cancellationToken) =>
+        context.EnvironmentObligations.AnyAsync(
+            row => row.Id == obligationId
+                && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                    && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+                        && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)
+                        && (Planners.Contains(grant.Role)
+                            || (Viewers.Contains(grant.Role) && (member.Id == row.ResponsibleId
+                                || context.TeamMembers.Any(
+                                    one => one.TeamId == row.TeamId && one.MembershipId == member.Id)))))),
             cancellationToken);
 
     /// <summary>A round of cleaning is for whoever plans there or is responsible for one of its places.</summary>

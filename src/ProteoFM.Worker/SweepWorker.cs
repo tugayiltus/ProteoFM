@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Controls;
+using ProteoFM.Modules.EnvironmentDuties;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Maintenance;
@@ -22,6 +23,7 @@ internal sealed partial class SweepWorker(
     InspectionRoundSweep rounds, RegistrationMailSweep registrations, FindingSweep findings, AssignmentSweep assignments,
     CleaningDelaySweep cleaning, ControlSweep controls, CertificateSweep certificates,
     PatrolSweep patrols, IncidentNoticeSweep incidents, VisitorSweep visitors, PermitSweep permits,
+    EnvironmentSweep environment,
     TimeProvider clock, ILogger<SweepWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
@@ -37,6 +39,7 @@ internal sealed partial class SweepWorker(
                          rounds.RunAsync, registrations.RunAsync, findings.RunAsync, assignments.RunAsync,
                          cleaning.RunAsync, controls.RunAsync, certificates.RunAsync,
                          patrols.RunAsync, incidents.RunAsync, visitors.RunAsync, permits.RunAsync,
+                         environment.RunAsync,
                      ])
             {
                 try

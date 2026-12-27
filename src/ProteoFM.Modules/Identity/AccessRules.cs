@@ -39,6 +39,9 @@ public enum Permission
 
     /// <summary>Opens the place for the crew under an approved permit, and gives it back.</summary>
     StartWorkPermits,
+
+    /// <summary>Approves or refuses the limits that somebody else wrote for an environmental obligation (ADR-0071).</summary>
+    ApproveEnvironmentLimits,
 }
 
 /// <summary>A role at one facility, or in the whole organization when there is no facility.</summary>
@@ -57,7 +60,7 @@ public static class AccessRules
             Permission.ManageLabels, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
             Permission.ManageVisitors, Permission.RequestWorkPermits, Permission.ApproveWorkPermits,
-            Permission.StartWorkPermits,
+            Permission.StartWorkPermits, Permission.ApproveEnvironmentLimits,
         ],
         [Role.Planner] =
         [

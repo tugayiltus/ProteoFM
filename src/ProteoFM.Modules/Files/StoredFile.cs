@@ -30,6 +30,12 @@ public enum FilePurpose
     /// Evidence of a security incident. Which one it belongs to stands in <see cref="Security.SecurityIncidentFile"/>.
     /// </summary>
     Incident,
+
+    /// <summary>
+    /// A paper of an environmental obligation. Which one it belongs to stands in
+    /// <see cref="EnvironmentDuties.EnvironmentDocument"/>.
+    /// </summary>
+    Environment,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>

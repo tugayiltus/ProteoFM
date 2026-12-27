@@ -44,8 +44,8 @@ public sealed class NotificationDelivery(
             foreach (var kind in reasons.Where(preferences.Allows))
             {
                 if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, request.ControlPlanId,
-                    request.CertificateId, request.RoundId, request.PatrolRoundId, request.IncidentId, kind,
-                    cancellationToken))
+                    request.CertificateId, request.RoundId, request.PatrolRoundId, request.IncidentId,
+                    request.EnvironmentObligationId, kind, cancellationToken))
                 {
                     Add(message, request, user, kind, preferences.Email);
                     break;
@@ -81,6 +81,10 @@ public sealed class NotificationDelivery(
         || (request.IncidentId is { } incidentId && await context.Facilities.AnyAsync(
             row => row.SampleSetId != null
                 && context.SecurityIncidents.Any(incident => incident.Id == incidentId && incident.FacilityId == row.Id),
+            cancellationToken))
+        || (request.EnvironmentObligationId is { } obligationId && await context.Facilities.AnyAsync(
+            row => row.SampleSetId != null && context.EnvironmentObligations.Any(
+                obligation => obligation.Id == obligationId && obligation.FacilityId == row.Id),
             cancellationToken));
 
     private void Add(OutboxMessage message, NotificationRequest request, Guid user, NotificationKind kind, bool byMail)
@@ -98,6 +102,7 @@ public sealed class NotificationDelivery(
             RoundId = request.RoundId,
             PatrolRoundId = request.PatrolRoundId,
             IncidentId = request.IncidentId,
+            EnvironmentObligationId = request.EnvironmentObligationId,
             Kind = kind,
             EventKey = request.EventKey,
             ActorId = request.ActorId,
