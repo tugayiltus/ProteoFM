@@ -261,8 +261,29 @@ export async function expectAccessible(page: Page) {
   expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ html, failureSummary }) => ({ html, failureSummary })) }))).toEqual([]);
 }
 
-/** The page itself must not scroll sideways. A wide table scrolls in its own frame. */
+/** The page and the open dialog must not scroll sideways, and neither must the areas in them. A wide table scrolls in its own frame. */
 export async function expectNoSidewaysScroll(page: Page) {
-  const excess = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(excess).toBeLessThanOrEqual(0);
+  const wide = await page.evaluate(() => {
+    const root = document.documentElement;
+    const found = root.scrollWidth > root.clientWidth ? [`page: ${root.scrollWidth} of ${root.clientWidth}`] : [];
+    const areas = new Set<Element>();
+    // The heading leads to the areas of the page, and what a dialog holds leads to the areas of the dialog.
+    for (const start of document.querySelectorAll('h1, dialog[open] :is(h2, p, input, textarea, button)')) {
+      if (start.closest('table') === null) {
+        for (let area = start.parentElement; area !== null && area !== root; area = area.parentElement) {
+          areas.add(area);
+        }
+      }
+    }
+    for (const area of areas) {
+      // Both widths are rounded, so one pixel says nothing.
+      if (getComputedStyle(area).overflowX === 'auto' && area.scrollWidth > area.clientWidth + 1) {
+        const edge = area.getBoundingClientRect().right;
+        const outside = [...area.querySelectorAll('*')].find((part) => part.getBoundingClientRect().right > edge + 1);
+        found.push(`${area.tagName}: ${area.scrollWidth} of ${area.clientWidth}, first ${outside?.outerHTML.slice(0, 200)}`);
+      }
+    }
+    return found;
+  });
+  expect(wide).toEqual([]);
 }
