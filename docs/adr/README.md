@@ -61,3 +61,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0056](0056-a-visit-stands-beside-the-work-and-keeps-one-position-per-action.md) | A visit stands beside the work and keeps one position per action | accepted | 2026-12-27 |
 | [0058](0058-a-measurement-outside-its-limits-becomes-a-finding.md) | A measurement outside its limits becomes a finding | accepted | 2026-12-27 |
 | [0059](0059-ledger-of-stock.md) | Ledger of stock | accepted | 2026-12-27 |
+| [0063](0063-people-of-a-vendor-are-members-with-a-limit.md) | People of a vendor are members with a limit | accepted | 2026-12-27 |
