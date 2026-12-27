@@ -136,7 +136,7 @@ export function FieldsDialog({ category, onClose }: { category: CategoryItem; on
             <Heading level={4} accessibilityLevel={3}>{t('categories.removed')}</Heading>
             <Text type="supporting" color="secondary">{t('categories.removedHelp')}</Text>
             {inactive.map((item) => (
-              <HStack key={item.id} gap={2} hAlign="between" vAlign="center">
+              <HStack key={item.id} gap={2} hAlign="between" vAlign="center" wrap="wrap">
                 <Text>{item.label}</Text>
                 <Button
                   label={t('categories.restore', { name: item.label })}

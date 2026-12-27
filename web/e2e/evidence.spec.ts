@@ -1,16 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const PAGE = '/trial/evidence';
-const NARROW = { width: 360, height: 740 };
 const CAMERA = 'SecretCamera';
 /** EXIF: turn the picture a quarter to the right to see it upright. */
 const TURNED = 6;
 const RAW = { width: 1200, height: 800 };
 const POLICY = /Content-Security-Policy "([^"]+)"/.exec(readFileSync(new URL('../../deploy/Caddyfile', import.meta.url), 'utf8'))?.[1] ?? '';
 
-test.use({ viewport: NARROW, hasTouch: true });
+test.use({ viewport: NARROW_SCREEN, hasTouch: true });
 
 /** The part of a JPEG that tells the turn of the picture and the camera. */
 function cameraData() {
