@@ -55,7 +55,6 @@ internal static class ReportEndpoints
             FilterOf(facilityId, teamId, assigneeId, workTypeId, status, priority, measure, today, from, to),
             new PageRequest(page, pageSize), cancellationToken));
 
-    /// <summary>Never kept by the browser, so every download asks for the rights again.</summary>
     private static async Task<FileContentHttpResult> ExportAsync(
         ExportFormat format, HttpContext http, ReportExportService service, CancellationToken cancellationToken,
         string? language = null, Guid? facilityId = null, Guid? teamId = null, Guid? assigneeId = null,
@@ -67,9 +66,7 @@ internal static class ReportEndpoints
             http.GetSession(),
             FilterOf(facilityId, teamId, assigneeId, workTypeId, status, priority, measure, today, from, to), format,
             language, cancellationToken);
-        http.Response.Headers.CacheControl = "private, no-store";
-        http.Response.Headers.XContentTypeOptions = "nosniff";
-        return TypedResults.File(file.Content, file.ContentType, file.Name);
+        return http.Download(file);
     }
 
     /// <summary>Whole weeks, from the one with the first day to the one with the last day.</summary>

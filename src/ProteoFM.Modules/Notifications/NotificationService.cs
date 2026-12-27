@@ -92,12 +92,12 @@ public sealed class NotificationService(
             await context.Database.ExecuteSqlAsync(
                 $"""
                 INSERT INTO org.notification_preferences
-                    (tenant_id, user_id, comments, mentions, overdue, status, email)
+                    (tenant_id, user_id, comments, mentions, overdue, status, email, stock)
                 VALUES ({active.TenantId}, {active.UserId}, {preferences.Comments}, {preferences.Mentions},
-                    {preferences.Overdue}, {preferences.Status}, {preferences.Email})
+                    {preferences.Overdue}, {preferences.Status}, {preferences.Email}, {preferences.Stock})
                 ON CONFLICT (tenant_id, user_id) DO UPDATE SET comments = excluded.comments,
                     mentions = excluded.mentions, overdue = excluded.overdue, status = excluded.status,
-                    email = excluded.email
+                    email = excluded.email, stock = excluded.stock
                 """, token);
             return preferences;
         }, cancellationToken);

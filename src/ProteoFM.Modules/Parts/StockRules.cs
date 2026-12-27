@@ -13,6 +13,11 @@ public static class StockRules
 
     public const int CurrencyLength = 3;
 
+    /// <summary>After this time without an issue a part counts as slow, unless somebody chooses another one.</summary>
+    public const int SlowDays = 180;
+
+    public const int LongestSlowDays = 3650;
+
     /// <summary>More than any store holds, and still far from the end of the column.</summary>
     public const decimal LargestQuantity = 999_999_999m;
 

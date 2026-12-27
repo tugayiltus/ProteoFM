@@ -7,7 +7,7 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.Parts;
 
 /// <summary>Lists the stock and the ledger of the facilities that a person sees.</summary>
-public sealed class StockQueries(ProteoDbContext context, StockReader stock)
+public sealed class StockQueries(ProteoDbContext context, StockReader stock, TimeProvider clock)
 {
     public Task<Page<StockItem>> ListAsync(
         ActiveSession active, StockFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -18,6 +18,56 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock)
             var rows = Balances(view, filter);
             return new Page<StockItem>(
                 await ReadAsync(rows, view, page.Offset, page.Size, token), await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// The parts that lie in a store and that no work took out in the last days. A part that came in for the first time since
+    /// then is not among them, because nobody can say yet whether it moves.
+    /// </summary>
+    public Task<Page<SlowPartItem>> ListSlowAsync(
+        ActiveSession active, int days, Guid? facilityId, Guid? warehouseId, PageRequest page,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (days is < 1 or > StockRules.LongestSlowDays)
+        {
+            throw FieldChecks.NotSupported("days");
+        }
+
+        var since = clock.GetUtcNow().AddDays(-days);
+        return stock.ReadAsync(active, async (view, token) =>
+        {
+            var unhidden = stock.UnhiddenWork(view);
+            var rows =
+                from part in context.Parts
+                from store in stock.Warehouses(view.Stock)
+                where (facilityId == null || store.FacilityId == facilityId)
+                    && (warehouseId == null || store.Id == warehouseId)
+                    && context.StockBalances.Any(row =>
+                        row.PartId == part.Id && row.WarehouseId == store.Id && row.OnHand > 0)
+                    && context.StockMovements.Any(row =>
+                        row.PartId == part.Id && row.WarehouseId == store.Id && row.MovedAt < since)
+                    && !context.StockMovements.Any(row =>
+                        row.PartId == part.Id && row.WarehouseId == store.Id && row.Kind == StockMovementKind.Issue
+                        && row.MovedAt >= since)
+                select new { Part = part, Store = store };
+            var found = await rows.OrderBy(row => row.Part.Sku).ThenBy(row => row.Store.Name).ThenBy(row => row.Store.Id)
+                .Skip(page.Offset).Take(page.Size)
+                .Select(row => new SlowPartItem(
+                    row.Part.Id, row.Part.Sku, row.Part.Name, row.Part.Unit, row.Store.Id, row.Store.Name,
+                    row.Store.FacilityId,
+                    context.StockBalances.Where(bin => bin.PartId == row.Part.Id && bin.WarehouseId == row.Store.Id)
+                        .Sum(bin => bin.OnHand),
+                    context.StockMovements.Where(line =>
+                        line.PartId == row.Part.Id && line.WarehouseId == row.Store.Id
+                        && line.Kind == StockMovementKind.Issue && unhidden.Any(work => work.Id == line.WorkOrderId))
+                        .Max(line => (DateTimeOffset?)line.MovedAt),
+                    row.Part.UnitCost, row.Part.Currency)).ToListAsync(token);
+            return new Page<SlowPartItem>(
+                [.. found.Select(row =>
+                    view.SeesCostsAt(row.FacilityId) ? row : row with { UnitCost = null, Currency = null })],
+                await rows.CountAsync(token));
         }, cancellationToken);
     }
 

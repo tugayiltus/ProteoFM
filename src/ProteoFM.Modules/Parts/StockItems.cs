@@ -39,6 +39,13 @@ public sealed record StockCount(
     [property: JsonRequired] Guid PartId, [property: JsonRequired] Guid BinId, [property: JsonRequired] decimal Counted,
     string? Reason = null);
 
+/// <summary>A part that lies in a store and that nobody took out for work in the chosen time.</summary>
+/// <param name="LastIssuedAt">Null when it never was, or when only work took it that the person may not know of.</param>
+/// <param name="UnitCost">Null as well when the person may not see the costs of this facility.</param>
+public sealed record SlowPartItem(
+    Guid PartId, string Sku, string PartName, PartUnit Unit, Guid WarehouseId, string WarehouseName, Guid FacilityId,
+    decimal OnHand, DateTimeOffset? LastIssuedAt, decimal? UnitCost, string? Currency);
+
 public sealed record StockFilter(
     Guid? PartId = null, Guid? FacilityId = null, Guid? WarehouseId = null, Guid? BinId = null);
 

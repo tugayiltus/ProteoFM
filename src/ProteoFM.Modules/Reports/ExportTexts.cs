@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Reports;
@@ -19,15 +20,35 @@ public enum ExportFilter
     Measure,
 }
 
+/// <summary>The words of the files about the stock and the ledger.</summary>
+/// <param name="Columns">In the order of the cells.</param>
+/// <param name="LedgerColumns">In the order of the cells.</param>
+public sealed record StockExportTexts(
+    string Sheet, string LedgerSheet, IReadOnlyList<string> Columns, IReadOnlyList<string> LedgerColumns,
+    IReadOnlyDictionary<StockFilterLine, string> Filters, IReadOnlyDictionary<StockMovementKind, string> Kinds,
+    IReadOnlyDictionary<PartUnit, string> Units);
+
+/// <summary>The filters that only the files about the stock know.</summary>
+public enum StockFilterLine
+{
+    Part,
+    Store,
+    Bin,
+    Kind,
+    WorkOrder,
+}
+
 /// <summary>The words of an exported file in one language.</summary>
 /// <param name="Columns">In the order of the cells.</param>
 /// <param name="All">Stands for a filter that is not set.</param>
 /// <param name="WorkTypes">The names of the kinds of the system.</param>
+/// <param name="Stock">The words of the files about the stock.</param>
 public sealed record ExportTexts(
     string Sheet, string FilterSheet, string Filter, string Value, string All, string Today,
     IReadOnlyList<string> Columns, IReadOnlyDictionary<ExportFilter, string> Filters,
     IReadOnlyDictionary<WorkMeasure, string> Measures, IReadOnlyDictionary<WorkOrderStatus, string> Statuses,
-    IReadOnlyDictionary<WorkPriority, string> Priorities, IReadOnlyDictionary<string, string> WorkTypes)
+    IReadOnlyDictionary<WorkPriority, string> Priorities, IReadOnlyDictionary<string, string> WorkTypes,
+    StockExportTexts Stock)
 {
     private const string ResourceName = "ProteoFM.Modules.Reports.export-texts.json";
 

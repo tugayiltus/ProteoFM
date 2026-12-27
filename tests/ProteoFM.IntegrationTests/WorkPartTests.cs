@@ -26,7 +26,7 @@ public sealed class WorkPartTests(DatabaseFixture database) : StockTestBase(data
         work = await CreateWorkAsync(technician.Member);
     }
 
-    /// <summary>S1-E and U19: work says what it needs, holds it, and uses it up. None of the three changes another one.</summary>
+    /// <summary>U19: work says what it needs, holds it, and uses it up. None of the three changes another one.</summary>
     [Fact]
     public async Task NeededReservedAndUsedAreThreeFacts()
     {

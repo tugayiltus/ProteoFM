@@ -1247,6 +1247,7 @@ internal sealed class NotificationPreferenceConfiguration : IEntityTypeConfigura
     {
         builder.ToTable("notification_preferences", Schemas.Organization);
         builder.HasKey(row => new { row.TenantId, row.UserId });
+        builder.Property(row => row.Stock).HasDefaultValue(true);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }

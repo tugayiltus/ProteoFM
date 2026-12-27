@@ -6,6 +6,7 @@ using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Worker;
@@ -13,8 +14,8 @@ namespace ProteoFM.Worker;
 /// <summary>Looks regularly for records whose time has come.</summary>
 internal sealed partial class SweepWorker(
     DueSweep sweep, ReminderSweep reminders, RecurrenceSweep recurrences, MaintenanceSweep maintenance,
-    InspectionRoundSweep rounds, RegistrationMailSweep registrations, FindingSweep findings, TimeProvider clock,
-    ILogger<SweepWorker> logger) : BackgroundService
+    InspectionRoundSweep rounds, RegistrationMailSweep registrations, FindingSweep findings, StockSweep stock,
+    TimeProvider clock, ILogger<SweepWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
 
@@ -27,6 +28,7 @@ internal sealed partial class SweepWorker(
                      [
                          sweep.RunAsync, reminders.RunAsync, recurrences.RunAsync, maintenance.RunAsync,
                          rounds.RunAsync, registrations.RunAsync, findings.RunAsync,
+                         stock.RunAsync,
                      ])
             {
                 try

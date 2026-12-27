@@ -1705,6 +1705,8 @@ internal static class RowLevelSecurity
             USING (state = 'Open') WITH CHECK (true);
         GRANT SELECT, UPDATE (state, decided_by, decided_at, reason, version) ON org.stock_proposals TO proteofm_api;
         GRANT SELECT, INSERT ON org.stock_proposals TO proteofm_worker;
+
+        GRANT UPDATE (stock) ON org.notification_preferences TO proteofm_api;
         """;
 
     /// <summary>

@@ -1,3 +1,4 @@
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.WorkOrders;
@@ -7,6 +8,8 @@ namespace ProteoFM.UnitTests;
 public sealed class ExportTextsTests
 {
     private const int ColumnCount = 15;
+    private const int StockColumnCount = 11;
+    private const int LedgerColumnCount = 16;
     private const int LongestSheetName = 31;
 
     public static TheoryData<string> Languages => ["en", "tr", "de", "fr", "es"];
@@ -35,5 +38,21 @@ public sealed class ExportTextsTests
                 .. texts.Priorities.Values, .. texts.WorkTypes.Values, texts.Filter, texts.Value, texts.All, texts.Today],
             text => Assert.False(string.IsNullOrWhiteSpace(text)));
         Assert.All([texts.Sheet, texts.FilterSheet], name => Assert.InRange(name.Length, 1, LongestSheetName));
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void EveryValueOfTheStockHasAName(string language)
+    {
+        var texts = ExportTexts.Languages[language].Stock;
+
+        Assert.Equal((StockColumnCount, LedgerColumnCount), (texts.Columns.Count, texts.LedgerColumns.Count));
+        Assert.Equal(Enum.GetValues<StockFilterLine>(), texts.Filters.Keys.Order());
+        Assert.Equal(Enum.GetValues<StockMovementKind>(), texts.Kinds.Keys.Order());
+        Assert.Equal(Enum.GetValues<PartUnit>(), texts.Units.Keys.Order());
+        Assert.All(
+            [.. texts.Columns, .. texts.LedgerColumns, .. texts.Filters.Values, .. texts.Kinds.Values, .. texts.Units.Values],
+            text => Assert.False(string.IsNullOrWhiteSpace(text)));
+        Assert.All([texts.Sheet, texts.LedgerSheet], name => Assert.InRange(name.Length, 1, LongestSheetName));
     }
 }
