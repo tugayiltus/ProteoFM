@@ -17,6 +17,7 @@ erDiagram
   identity_invitations ||--o{ identity_invitation_grants : ""
   identity_memberships ||--o{ identity_invitations : ""
   platform_tenants ||--o{ identity_invitations : ""
+  org_vendors ||--o{ identity_invitations : ""
   org_facilities ||--o{ identity_join_links : ""
   platform_tenants ||--o{ identity_join_links : ""
   identity_join_links ||--o{ identity_join_proofs : ""
@@ -25,6 +26,7 @@ erDiagram
   identity_users ||--o{ identity_join_requests : ""
   platform_tenants ||--o{ identity_memberships : ""
   identity_users ||--o{ identity_memberships : ""
+  org_vendors ||--o{ identity_memberships : ""
   platform_tenants ||--o{ identity_onboarding_attempts : ""
   identity_users ||--o{ identity_onboarding_attempts : ""
   identity_users ||--o{ identity_onboarding_sessions : ""
@@ -238,6 +240,7 @@ erDiagram
   org_findings ||--o{ org_notifications : ""
   org_stock_proposals ||--o{ org_notifications : ""
   platform_tenants ||--o{ org_notifications : ""
+  org_vendors ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
   org_assets ||--o{ org_part_assets : ""
   org_parts ||--o{ org_part_assets : ""
@@ -265,6 +268,52 @@ erDiagram
   org_asset_categories ||--o{ org_procedures : ""
   platform_tenants ||--o{ org_procedures : ""
   org_work_types ||--o{ org_procedures : ""
+  platform_tenants ||--o{ org_purchase_order_counters : ""
+  org_parts ||--o{ org_purchase_order_lines : ""
+  org_purchase_order_versions ||--o{ org_purchase_order_lines : ""
+  org_purchase_requests ||--o{ org_purchase_order_lines : ""
+  org_quote_lines ||--o{ org_purchase_order_lines : ""
+  platform_tenants ||--o{ org_purchase_order_lines : ""
+  org_purchase_order_versions ||--o{ org_purchase_order_updates : ""
+  org_purchase_orders ||--o{ org_purchase_order_updates : ""
+  platform_tenants ||--o{ org_purchase_order_updates : ""
+  org_purchase_orders ||--o{ org_purchase_order_versions : ""
+  platform_tenants ||--o{ org_purchase_order_versions : ""
+  org_facilities ||--o{ org_purchase_orders : ""
+  org_purchase_queues ||--o{ org_purchase_orders : ""
+  platform_tenants ||--o{ org_purchase_orders : ""
+  org_vendors ||--o{ org_purchase_orders : ""
+  org_warehouses ||--o{ org_purchase_orders : ""
+  org_facilities ||--o{ org_purchase_queue_categories : ""
+  org_purchase_queues ||--o{ org_purchase_queue_categories : ""
+  org_request_categories ||--o{ org_purchase_queue_categories : ""
+  platform_tenants ||--o{ org_purchase_queue_categories : ""
+  identity_memberships ||--o{ org_purchase_queue_members : ""
+  org_purchase_queues ||--o{ org_purchase_queue_members : ""
+  platform_tenants ||--o{ org_purchase_queue_members : ""
+  org_facilities ||--o{ org_purchase_queues : ""
+  platform_tenants ||--o{ org_purchase_queues : ""
+  org_purchase_order_lines ||--o{ org_purchase_receipt_lines : ""
+  org_purchase_receipt_lines ||--o{ org_purchase_receipt_lines : ""
+  org_purchase_receipts ||--o{ org_purchase_receipt_lines : ""
+  org_stock_movements ||--o{ org_purchase_receipt_lines : ""
+  platform_tenants ||--o{ org_purchase_receipt_lines : ""
+  org_purchase_order_versions ||--o{ org_purchase_receipts : ""
+  org_purchase_orders ||--o{ org_purchase_receipts : ""
+  org_purchase_receipts ||--o{ org_purchase_receipts : ""
+  platform_tenants ||--o{ org_purchase_receipts : ""
+  org_facilities ||--o{ org_purchase_requests : ""
+  org_parts ||--o{ org_purchase_requests : ""
+  org_purchase_orders ||--o{ org_purchase_requests : ""
+  org_purchase_queues ||--o{ org_purchase_requests : ""
+  org_stock_proposals ||--o{ org_purchase_requests : ""
+  platform_tenants ||--o{ org_purchase_requests : ""
+  org_vendors ||--o{ org_purchase_requests : ""
+  org_warehouses ||--o{ org_purchase_requests : ""
+  org_work_orders ||--o{ org_purchase_requests : ""
+  org_parts ||--o{ org_quote_lines : ""
+  org_supplier_offers ||--o{ org_quote_lines : ""
+  platform_tenants ||--o{ org_quote_lines : ""
   org_request_definition_versions ||--o{ org_request_answer_sets : ""
   org_work_orders ||--o{ org_request_answer_sets : ""
   identity_memberships ||--o{ org_request_approval_steps : ""
@@ -310,6 +359,11 @@ erDiagram
   org_stock_balances ||--o{ org_stock_reservations : ""
   platform_tenants ||--o{ org_stock_reservations : ""
   org_work_orders ||--o{ org_stock_reservations : ""
+  platform_tenants ||--o{ org_supplier_catalog_versions : ""
+  org_vendors ||--o{ org_supplier_catalog_versions : ""
+  org_supplier_catalog_versions ||--o{ org_supplier_offers : ""
+  platform_tenants ||--o{ org_supplier_offers : ""
+  org_vendors ||--o{ org_supplier_offers : ""
   identity_memberships ||--o{ org_team_members : ""
   org_teams ||--o{ org_team_members : ""
   org_facilities ||--o{ org_teams : ""
@@ -320,6 +374,42 @@ erDiagram
   org_work_orders ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
+  platform_tenants ||--o{ org_vendor_access_jobs : ""
+  org_vendor_accesses ||--o{ org_vendor_access_jobs : ""
+  org_vendor_jobs ||--o{ org_vendor_access_jobs : ""
+  identity_invitations ||--o{ org_vendor_accesses : ""
+  identity_memberships ||--o{ org_vendor_accesses : ""
+  platform_tenants ||--o{ org_vendor_accesses : ""
+  org_vendors ||--o{ org_vendor_accesses : ""
+  org_assets ||--o{ org_vendor_assets : ""
+  platform_tenants ||--o{ org_vendor_assets : ""
+  org_vendors ||--o{ org_vendor_assets : ""
+  org_request_categories ||--o{ org_vendor_categories : ""
+  platform_tenants ||--o{ org_vendor_categories : ""
+  org_vendors ||--o{ org_vendor_categories : ""
+  platform_tenants ||--o{ org_vendor_contracts : ""
+  org_vendors ||--o{ org_vendor_contracts : ""
+  org_files ||--o{ org_vendor_documents : ""
+  platform_tenants ||--o{ org_vendor_documents : ""
+  org_vendors ||--o{ org_vendor_documents : ""
+  org_files ||--o{ org_vendor_files : ""
+  platform_tenants ||--o{ org_vendor_files : ""
+  org_vendor_jobs ||--o{ org_vendor_files : ""
+  platform_tenants ||--o{ org_vendor_jobs : ""
+  org_vendor_contracts ||--o{ org_vendor_jobs : ""
+  org_vendors ||--o{ org_vendor_jobs : ""
+  org_work_orders ||--o{ org_vendor_jobs : ""
+  org_parts ||--o{ org_vendor_parts : ""
+  platform_tenants ||--o{ org_vendor_parts : ""
+  org_vendors ||--o{ org_vendor_parts : ""
+  platform_tenants ||--o{ org_vendor_ratings : ""
+  org_vendor_jobs ||--o{ org_vendor_ratings : ""
+  org_facilities ||--o{ org_vendor_sites : ""
+  platform_tenants ||--o{ org_vendor_sites : ""
+  org_vendors ||--o{ org_vendor_sites : ""
+  platform_tenants ||--o{ org_vendor_updates : ""
+  org_vendor_jobs ||--o{ org_vendor_updates : ""
+  platform_tenants ||--o{ org_vendors : ""
   org_visits ||--o{ org_visit_positions : ""
   org_bookings ||--o{ org_visits : ""
   org_facilities ||--o{ org_warehouses : ""
@@ -476,10 +566,13 @@ API: read, add, change. Worker: read, change.
 | `version` | integer | no |  |
 | `phone` | character varying(16) | yes | The invited number in the form E.164. Unique among the open invitations of an organization. |
 | `phone_code_hash` | bytea | yes | The hash of the code in the text message. It only lets the person name an email address. |
+| `vendor_id` | uuid | yes | Set when the person is invited to work for a vendor. Such an invitation gives no role. |
 
 `tenant_id, invited_by_membership_id` refers to `identity.memberships`.
 
 `tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
 
 ## identity.join_links
 
@@ -567,10 +660,13 @@ API: read, add, change. Worker: read.
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 | `personal_data_cleared_at` | timestamp with time zone | yes | Set after an approved deletion. The organization then sees a neutral name. |
+| `vendor_id` | uuid | yes | Set for a person from outside, who then has no role and reaches only the vendor portal. It never changes. |
 
 `tenant_id` refers to `platform.tenants`.
 
 `user_id` refers to `identity.users`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
 
 ## identity.onboarding_attempts
 
@@ -2509,6 +2605,7 @@ API: read, change. Worker: read, add.
 | `certificate_id` | uuid | yes | Set exactly when the event is about a certificate. |
 | `control_plan_id` | uuid | yes | Set exactly when the event is about a control. |
 | `proposal_id` | uuid | yes | The proposed order. Set exactly when the notification is about low stock. |
+| `vendor_id` | uuid | yes | The vendor. Set exactly when the notification is about the end of a document or a contract. |
 
 `tenant_id, certificate_id` refers to `org.certificates`.
 
@@ -2521,6 +2618,8 @@ API: read, change. Worker: read, add.
 `tenant_id, proposal_id` refers to `org.stock_proposals`.
 
 `tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
@@ -2604,7 +2703,7 @@ API: read, add, change. Worker: read, change.
 | `unit` | character varying(50) | no | What a quantity counts. The application says which units can be divided. It stays once the ledger has a line. |
 | `properties` | jsonb | no | Technical properties as pairs of a short name and a value. |
 | `supplier_code` | character varying(200) | yes |  |
-| `supplier_name` | character varying(200) | yes | Plain text. There are no records of suppliers yet. |
+| `supplier_name` | character varying(200) | yes | Plain text. It is not a link to a vendor. |
 | `lead_time_days` | integer | yes |  |
 | `minimum_stock` | numeric(14,3) | yes | What should always be there. The three levels hold for each warehouse. |
 | `maximum_stock` | numeric(14,3) | yes | The target that a proposed order fills up to. |
@@ -2759,6 +2858,343 @@ API: read, add, change. Worker: nothing.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.purchase_order_counters
+
+The last number of an order for each organization and year.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `year` (key) | integer | no |  |
+| `last` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.purchase_order_lines
+
+The lines of a version with a copy of the price. They stay once the version was submitted.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `order_id` | uuid | no |  |
+| `version_number` | integer | no |  |
+| `position` | integer | no |  |
+| `part_id` | uuid | no |  |
+| `sku` | character varying(50) | no |  |
+| `part_name` | character varying(200) | no |  |
+| `unit` | character varying(50) | no |  |
+| `request_id` | uuid | yes |  |
+| `quote_line_id` | uuid | yes | The offer that the price was copied from. |
+| `vendor_code` | character varying(200) | yes |  |
+| `quantity` | numeric(14,3) | no |  |
+| `pack_size` | numeric(14,3) | no |  |
+| `pack_price` | numeric(16,4) | no |  |
+| `discount_percent` | numeric(5,2) | no |  |
+| `tax_percent` | numeric(5,2) | no |  |
+| `carriage` | numeric(16,2) | no |  |
+| `delivery_days` | integer | yes |  |
+| `net` | numeric(16,2) | no | Rounded to the cent. The totals of the version are sums of rounded lines. |
+| `tax` | numeric(16,2) | no |  |
+| `gross` | numeric(16,2) | no |  |
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id, order_id, version_number` refers to `org.purchase_order_versions`.
+
+`tenant_id, part_id, request_id` refers to `org.purchase_requests`.
+
+`tenant_id, part_id, quote_line_id` refers to `org.quote_lines`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.purchase_order_updates
+
+What the vendor answered, in the portal or by other ways.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `order_id` | uuid | no |  |
+| `version_number` | integer | no |  |
+| `kind` | character varying(50) | no |  |
+| `source` | character varying(50) | no |  |
+| `text` | character varying(1000) | yes |  |
+| `expected_on` | date | yes |  |
+| `recorded_by` | uuid | no |  |
+| `recorded_at` | timestamp with time zone | no |  |
+
+`tenant_id, order_id, version_number` refers to `org.purchase_order_versions`.
+
+`tenant_id, vendor_id, order_id` refers to `org.purchase_orders`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.purchase_order_versions
+
+The versions of an order with their addresses, totals and decision. A decided version never changes.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `order_id` (key) | uuid | no |  |
+| `number` (key) | integer | no |  |
+| `currency` | character varying(3) | no |  |
+| `delivery_address` | character varying(1000) | no |  |
+| `invoice_address` | character varying(1000) | no |  |
+| `note` | character varying(2000) | yes |  |
+| `net_total` | numeric(16,2) | no |  |
+| `tax_total` | numeric(16,2) | no |  |
+| `gross_total` | numeric(16,2) | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `submitted_by` | uuid | yes |  |
+| `submitted_at` | timestamp with time zone | yes |  |
+| `decision` | character varying(50) | yes |  |
+| `decided_by` | uuid | yes | Never the person who wrote or submitted the version. |
+| `decided_at` | timestamp with time zone | yes |  |
+| `decision_reason` | character varying(1000) | yes |  |
+
+`tenant_id, order_id` refers to `org.purchase_orders`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.purchase_orders
+
+The orders. What was agreed stands in their versions.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `warehouse_id` | uuid | no |  |
+| `queue_id` | uuid | yes |  |
+| `vendor_id` | uuid | no |  |
+| `year` | integer | no |  |
+| `sequence` | integer | no |  |
+| `state` | character varying(50) | no |  |
+| `current_version` | integer | no |  |
+| `sent_version` | integer | yes | The version that the vendor sees. It stays while a newer version is a draft, and then the vendor sees none. |
+| `sent_at` | timestamp with time zone | yes |  |
+| `closed_at` | timestamp with time zone | yes |  |
+| `close_reason` | character varying(1000) | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no | Counts every change of the record. It is not the number of the version of the order. |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, queue_id` refers to `org.purchase_queues`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+`tenant_id, facility_id, warehouse_id` refers to `org.warehouses`.
+
+## org.purchase_queue_categories
+
+The categories of requests that lead to a queue. A category has one queue at a site.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `facility_id` (key) | uuid | no |  |
+| `category_id` (key) | uuid | no |  |
+| `queue_id` | uuid | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, queue_id` refers to `org.purchase_queues`.
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.purchase_queue_members
+
+The purchasers who see and handle a queue.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `queue_id` (key) | uuid | no |  |
+| `membership_id` (key) | uuid | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, queue_id` refers to `org.purchase_queues`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.purchase_queues
+
+The purchasing queues of a site: general, maintenance and production.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `name` | character varying(200) | no |  |
+| `is_active` | boolean | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.purchase_receipt_lines
+
+What a receipt booked, with the movement in the ledger of the stock. Goods that left count below zero.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `receipt_id` | uuid | no |  |
+| `order_id` | uuid | no |  |
+| `version_number` | integer | no |  |
+| `order_line_id` | uuid | no |  |
+| `part_id` | uuid | no |  |
+| `movement_id` | uuid | no |  |
+| `quantity` | numeric(14,3) | no |  |
+| `source_line_id` | uuid | yes |  |
+
+`tenant_id, order_id, version_number, part_id, order_line_id` refers to `org.purchase_order_lines`.
+
+`tenant_id, facility_id, order_line_id, source_line_id` refers to `org.purchase_receipt_lines`.
+
+`tenant_id, facility_id, order_id, version_number, receipt_id` refers to `org.purchase_receipts`.
+
+`tenant_id, facility_id, part_id, movement_id` refers to `org.stock_movements`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.purchase_receipts
+
+Goods that arrived, went back or were booked by mistake. Rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `order_id` | uuid | no |  |
+| `version_number` | integer | no |  |
+| `kind` | character varying(50) | no |  |
+| `source_id` | uuid | yes | The receipt that this return or reversal belongs to. |
+| `delivery_note` | character varying(200) | yes |  |
+| `reason` | character varying(1000) | yes |  |
+| `recorded_by` | uuid | no |  |
+| `recorded_at` | timestamp with time zone | no |  |
+
+`tenant_id, order_id, version_number` refers to `org.purchase_order_versions`.
+
+`tenant_id, facility_id, order_id` refers to `org.purchase_orders`.
+
+`tenant_id, facility_id, order_id, version_number, source_id` refers to `org.purchase_receipts`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.purchase_requests
+
+What somebody wants to have bought. One order at most takes a request.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `queue_id` | uuid | yes | Null when the site has no queue that fits. Then purchasers without a queue handle the request. |
+| `part_id` | uuid | no |  |
+| `quantity` | numeric(14,3) | no |  |
+| `warehouse_id` | uuid | yes |  |
+| `work_order_id` | uuid | yes |  |
+| `stock_proposal_id` | uuid | yes | Set when an accepted proposal of the store made the request. |
+| `vendor_id` | uuid | yes |  |
+| `needed_on` | date | yes |  |
+| `note` | character varying(2000) | yes |  |
+| `state` | character varying(50) | no |  |
+| `order_id` | uuid | yes | The order that took the request. Set exactly while the request is ordered. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `cancel_reason` | character varying(1000) | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id, facility_id, order_id` refers to `org.purchase_orders`.
+
+`tenant_id, facility_id, queue_id` refers to `org.purchase_queues`.
+
+`tenant_id, facility_id, stock_proposal_id` refers to `org.stock_proposals`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+`tenant_id, facility_id, warehouse_id` refers to `org.warehouses`.
+
+`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
+
+## org.quote_lines
+
+Leads the product code of a vendor to an own part, with its price. A line never changes.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `offer_id` | uuid | no |  |
+| `part_id` | uuid | no |  |
+| `vendor_code` | character varying(200) | no |  |
+| `pack_size` | numeric(14,3) | no | How much of the unit of the part one pack holds. |
+| `pack_price` | numeric(16,4) | no | The price of one pack before the discount and without tax. |
+| `discount_percent` | numeric(5,2) | no |  |
+| `tax_percent` | numeric(5,2) | no |  |
+| `carriage` | numeric(16,2) | no | What the delivery of the line costs without tax, however many packs it has. |
+| `delivery_days` | integer | yes |  |
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id, vendor_id, offer_id` refers to `org.supplier_offers`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.request_answer_sets
 
@@ -3231,6 +3667,52 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
 
+## org.supplier_catalog_versions
+
+The imports of the catalogue of a vendor. The next one ends the offers of the one before.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `number` | integer | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+## org.supplier_offers
+
+What a vendor offers in one currency for a time.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `catalog_version_id` | uuid | yes | Null for an offer that somebody typed in. |
+| `reference` | character varying(200) | yes |  |
+| `currency` | character varying(3) | no |  |
+| `valid_from` | date | no |  |
+| `valid_until` | date | no | The last day that counts. |
+| `withdrawn_at` | timestamp with time zone | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, vendor_id, catalog_version_id` refers to `org.supplier_catalog_versions`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
 ## org.team_members
 
 Which members belong to a team. A person can belong to several.
@@ -3314,6 +3796,305 @@ API: read, add, change, delete. Worker: nothing.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.vendor_access_jobs
+
+The jobs that an access opens. All other jobs of the vendor stay closed for the person.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `access_id` (key) | uuid | no |  |
+| `job_id` (key) | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id, access_id` refers to `org.vendor_accesses`.
+
+`tenant_id, vendor_id, job_id` refers to `org.vendor_jobs`.
+
+## org.vendor_accesses
+
+Until when a person of a vendor may use the portal.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `invitation_id` | uuid | no |  |
+| `membership_id` | uuid | yes | Empty until the person has accepted the invitation. |
+| `valid_until` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+| `opens_orders` | boolean | no | Whether the person also sees and answers the orders that were sent to the vendor. |
+
+`tenant_id, invitation_id` refers to `identity.invitations`.
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+## org.vendor_assets
+
+The assets that a vendor looks after. A trigger keeps them at the sites of the vendor.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `vendor_id` (key) | uuid | no |  |
+| `asset_id` (key) | uuid | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+## org.vendor_categories
+
+The services of a vendor. A vendor without a line here takes any work.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `vendor_id` (key) | uuid | no |  |
+| `category_id` (key) | uuid | no |  |
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+## org.vendor_contracts
+
+The time in which a vendor may work, and the targets for its answer and its service.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `number` | character varying(50) | yes |  |
+| `starts_on` | date | no |  |
+| `ends_on` | date | no | The last day that counts, in the time zone of the organization. |
+| `response_minutes` | integer | yes |  |
+| `service_minutes` | integer | yes |  |
+| `notice_days` | integer | no |  |
+| `next_notice_at` | timestamp with time zone | yes | When the worker reminds of the renewal. Empty when it has done so. |
+| `ended_at` | timestamp with time zone | yes |  |
+| `end_reason` | character varying(1000) | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+## org.vendor_documents
+
+Papers of a vendor, for example an insurance. Each has an end of its own, apart from any contract.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `name` | character varying(200) | no |  |
+| `valid_until` | date | yes |  |
+| `notice_days` | integer | no |  |
+| `next_notice_at` | timestamp with time zone | yes | When the worker reminds of the end. Empty when it has done so. |
+| `file_id` | uuid | yes |  |
+| `withdrawn_at` | timestamp with time zone | yes | When somebody took the paper away. It stays readable and reminds of nothing. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+## org.vendor_files
+
+The files of the work that the vendor sees: those shared on purpose and its own evidence.
+
+API: read, add, delete. Worker: read, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `job_id` (key) | uuid | no |  |
+| `file_id` (key) | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `source` | character varying(50) | no | Whether the organization shared the file or the vendor added it. |
+| `added_at` | timestamp with time zone | no |  |
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id, job_id` refers to `org.vendor_jobs`.
+
+## org.vendor_jobs
+
+Work that was given to a vendor. A work order has at most one open job.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `contract_id` | uuid | no |  |
+| `status` | character varying(50) | no |  |
+| `instructions` | character varying(4000) | no |  |
+| `internal_note` | character varying(2000) | yes | A note of the organization about the outside service. The vendor portal never shows it. |
+| `dispatched_at` | timestamp with time zone | no |  |
+| `response_due_at` | timestamp with time zone | yes | Until when the vendor should answer. It comes from the contract and stays when the contract changes. |
+| `service_due_at` | timestamp with time zone | yes |  |
+| `responded_at` | timestamp with time zone | yes |  |
+| `planned_arrival_at` | timestamp with time zone | yes |  |
+| `submitted_at` | timestamp with time zone | yes |  |
+| `return_reason` | character varying(1000) | yes |  |
+| `closed_at` | timestamp with time zone | yes |  |
+| `close_reason` | character varying(1000) | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id, contract_id` refers to `org.vendor_contracts`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
+
+## org.vendor_parts
+
+The parts that a vendor delivers.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `vendor_id` (key) | uuid | no |  |
+| `part_id` (key) | uuid | no |  |
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+## org.vendor_ratings
+
+What the organization thinks of a finished job. One line per job, which nobody can change.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `job_id` | uuid | no |  |
+| `score` | integer | no |  |
+| `comment` | character varying(2000) | yes |  |
+| `rated_by` | uuid | no |  |
+| `rated_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id, job_id` refers to `org.vendor_jobs`.
+
+## org.vendor_sites
+
+The sites that a vendor covers. They decide who sees the vendor.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `vendor_id` (key) | uuid | no |  |
+| `facility_id` (key) | uuid | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+## org.vendor_updates
+
+What happened with a job. Lines are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `job_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `source` | character varying(50) | no | Whether the vendor wrote it in the portal, or the organization recorded it itself. |
+| `text` | character varying(2000) | yes |  |
+| `planned_arrival_at` | timestamp with time zone | yes |  |
+| `recorded_by` | uuid | no |  |
+| `recorded_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id, job_id` refers to `org.vendor_jobs`.
+
+## org.vendors
+
+The companies that do work or deliver parts. One record serves all its sites.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `name` | character varying(200) | no |  |
+| `external_code` | character varying(50) | yes | The number of the vendor in another system. Unique in the organization. |
+| `service_area` | character varying(1000) | yes |  |
+| `website` | character varying(1000) | yes |  |
+| `address` | character varying(1000) | yes |  |
+| `contact_name` | character varying(200) | yes |  |
+| `contact_email` | character varying(254) | yes | Can name a person. It is cleared with the data of that person, or by hand. |
+| `contact_phone` | character varying(16) | yes |  |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.visit_positions
 
