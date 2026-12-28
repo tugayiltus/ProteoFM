@@ -134,7 +134,9 @@
         "Return": "Returned",
         "TransferOut": "Moved out",
         "TransferIn": "Moved in",
-        "Count": "Counted"
+        "Count": "Counted",
+        "SupplierReturn": "Sent back to the vendor",
+        "Reversal": "Receipt reversed"
       },
       "units": {
         "Piece": "Piece",
@@ -312,7 +314,9 @@
         "Return": "Rückgabe",
         "TransferOut": "Umlagerung ab",
         "TransferIn": "Umlagerung zu",
-        "Count": "Zählung"
+        "Count": "Zählung",
+        "SupplierReturn": "An den Anbieter zurückgeschickt",
+        "Reversal": "Wareneingang storniert"
       },
       "units": {
         "Piece": "Stück",
@@ -490,7 +494,9 @@
         "Return": "Devolución",
         "TransferOut": "Traslado de salida",
         "TransferIn": "Traslado de entrada",
-        "Count": "Recuento"
+        "Count": "Recuento",
+        "SupplierReturn": "Devuelto al proveedor",
+        "Reversal": "Recepción anulada"
       },
       "units": {
         "Piece": "Unidad",
@@ -668,7 +674,9 @@
         "Return": "Retour",
         "TransferOut": "Transfert sortant",
         "TransferIn": "Transfert entrant",
-        "Count": "Comptage"
+        "Count": "Comptage",
+        "SupplierReturn": "Renvoyé au prestataire",
+        "Reversal": "Réception annulée"
       },
       "units": {
         "Piece": "Pièce",
@@ -846,7 +854,9 @@
         "Return": "İade",
         "TransferOut": "Aktarma çıkışı",
         "TransferIn": "Aktarma girişi",
-        "Count": "Sayım"
+        "Count": "Sayım",
+        "SupplierReturn": "Tedarikçiye iade edildi",
+        "Reversal": "Mal kabul geri alındı"
       },
       "units": {
         "Piece": "Adet",

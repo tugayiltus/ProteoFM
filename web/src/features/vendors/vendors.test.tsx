@@ -205,9 +205,21 @@ test('a person is invited for chosen jobs and a limited time', async () => {
 
   await waitFor(() => expect(server.sent(invite)).toHaveLength(1));
   const [sent] = server.sent(invite) as [{ email: string; validUntil: string; jobIds: string[] }];
-  expect(sent).toMatchObject({ email: 'kim@pumpcare.test', jobIds: [SUBMITTED.id] });
+  expect(sent).toMatchObject({ email: 'kim@pumpcare.test', jobIds: [SUBMITTED.id], opensOrders: false });
   // The site is three hours ahead of UTC.
   expect(Date.parse(sent.validUntil)).toBe(Date.parse('2027-03-01T15:00:00Z'));
+});
+
+test('a person who answers the orders needs no job', async () => {
+  const change = `PUT ${ONE}/accesses/${LEO.id}`;
+  const server = vendors({ [change]: () => ({ ...LEO, jobIds: [], opensOrders: true, version: 3 }) });
+  const app = await openApp(`${PAGE}?tab=access`, server);
+  await press(app, 'Change the access of Leo Brandt');
+  const dialog = await dialogOf('Change access');
+  await app.user.click(dialog.getByRole('checkbox', { name: /^Sees and answers the purchase orders/, hidden: true }));
+  await app.user.click(dialog.getByRole('button', { name: 'Save', hidden: true }));
+  await waitFor(() => expect(server.sent(change)).toHaveLength(1));
+  expect(server.sent(change)[0]).toMatchObject({ opensOrders: true, version: LEO.version });
 });
 
 test('an invitation is sent again, and an access ends after a question', async () => {

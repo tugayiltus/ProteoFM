@@ -1,5 +1,6 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';
@@ -29,7 +30,10 @@ const STATE_COLORS = { Invited: 'info', Active: 'success', Ended: 'neutral' } as
 
 const nameOf = ({ name, email }: VendorAccessItem) => name ?? email ?? '–';
 
-/** Invites a person for some jobs and a limited time, or changes both. */
+/** A form keeps text only, so a mark is this text or nothing. */
+const ON = 'on';
+
+/** Invites a person for some jobs, for the orders or for both, and for a limited time. */
 function AccessDialog({ vendorId, edited, onClose }: { vendorId: string; edited: VendorAccessItem | null; onClose: () => void }) {
   const { t } = useTranslation();
   const { timeZone } = useDates();
@@ -38,15 +42,18 @@ function AccessDialog({ vendorId, edited, onClose }: { vendorId: string; edited:
   const jobs = useOpenJobsOfVendor(vendorId);
   const [start] = useState(() => (edited ? clockTime(edited.validUntil, timeZone) : ''));
   const form = useForm({
-    initial: { email: edited?.email ?? '', validUntil: start, jobIds: joined(edited?.jobIds ?? []) },
-    required: edited ? ['validUntil', 'jobIds'] : ['email', 'validUntil', 'jobIds'],
+    initial: { email: edited?.email ?? '', validUntil: start, jobIds: joined(edited?.jobIds ?? []), opensOrders: edited?.opensOrders ? ON : '' },
+    required: (values) => [
+      ...(edited ? [] : ['email' as const]), 'validUntil', ...(values.opensOrders === ON ? [] : ['jobIds' as const]),
+    ],
     submit: async (values) => {
       const validUntil = moment.instantOf('validUntil', values.validUntil, edited ? { clock: start, instant: edited.validUntil } : undefined);
       const open = new Set((jobs.data ?? []).map(({ id }) => id));
       const jobIds = listOf(values.jobIds).filter((id) => !jobs.data || open.has(id));
+      const opensOrders = values.opensOrders === ON;
       await (edited
-        ? changeAccess(vendorId, edited.id, { validUntil, jobIds, version: edited.version })
-        : invite(vendorId, { email: values.email.trim(), validUntil, jobIds }));
+        ? changeAccess(vendorId, edited.id, { validUntil, jobIds, opensOrders, version: edited.version })
+        : invite(vendorId, { email: values.email.trim(), validUntil, jobIds, opensOrders }));
       onClose();
     },
   });
@@ -63,6 +70,12 @@ function AccessDialog({ vendorId, edited, onClose }: { vendorId: string; edited:
       {jobs.data?.length === 0 && <Text color="secondary">{t('vendors.noOpenJobs')}</Text>}
       {!edited && <TextInput {...form.field('email')} label={t('vendors.contactEmail')} description={t('vendors.inviteHelp')} type="email" />}
       <MomentField label={t('vendors.accessUntil')} field={form.field('validUntil')} moment={moment} />
+      <CheckboxInput
+        label={t('vendors.opensOrders')}
+        description={t('vendors.opensOrdersHelp')}
+        value={form.values.opensOrders === ON}
+        onChange={(isOn) => form.set('opensOrders', isOn ? ON : '')}
+      />
       <ChoicesField
         label={t('vendors.accessJobs')}
         description={t('vendors.accessJobsHelp')}
@@ -103,7 +116,7 @@ function Actions({ vendorId, access, onChange }: { vendorId: string; access: Ven
   );
 }
 
-/** The people of the vendor. Each one sees only the jobs of the own access, and only until it ends. */
+/** The people of the vendor. Each one sees only the jobs of the own access, and the orders when it opens them, and only until it ends. */
 export function VendorAccesses({ vendor: { id, canEdit, isActive } }: { vendor: VendorDetails }) {
   const { t } = useTranslation();
   const { dateTime } = useDates();
@@ -130,6 +143,7 @@ export function VendorAccesses({ vendor: { id, canEdit, isActive } }: { vendor: 
                     <Text>{`${t('vendors.accessUntil')}: ${dateTime(access.validUntil)}`}</Text>
                   </HStack>
                   <Text>{t('vendors.jobCount', { count: access.jobIds.length })}</Text>
+                  {access.opensOrders && <Text>{t('vendors.opensOrders')}</Text>}
                   {canEdit && <Actions vendorId={id} access={access} onChange={() => setOpen(access)} />}
                 </VStack>
               )}

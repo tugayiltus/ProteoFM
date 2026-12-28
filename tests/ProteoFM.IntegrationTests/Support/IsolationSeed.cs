@@ -720,7 +720,73 @@ internal static class IsolationSeed
         INSERT INTO org.vendor_access_jobs (tenant_id, vendor_id, access_id, job_id)
         SELECT $1, job.vendor_id, access.id, job.id FROM access, job
         """,
-
+        // An order that was sent and received, with what led to it.
+        $"""
+        WITH vendor AS (SELECT id FROM org.vendors WHERE tenant_id = $1 LIMIT 1),
+        moved AS (SELECT id, part_id, warehouse_id FROM org.stock_movements WHERE tenant_id = $1 AND facility_id = {Site}
+            ORDER BY id LIMIT 1),
+        queue AS (
+            INSERT INTO org.purchase_queues (tenant_id, id, facility_id, kind, name, is_active, version)
+            VALUES ($1, gen_random_uuid(), {Site}, 'Maintenance', 'Q', true, 1) RETURNING id),
+        category AS (
+            INSERT INTO org.purchase_queue_categories (tenant_id, facility_id, category_id, queue_id)
+            SELECT $1, {Site}, (SELECT id FROM org.request_categories WHERE tenant_id = $1 LIMIT 1), id FROM queue),
+        member AS (
+            INSERT INTO org.purchase_queue_members (tenant_id, queue_id, membership_id)
+            SELECT $1, id, (SELECT id FROM identity.memberships WHERE tenant_id = $1 LIMIT 1) FROM queue),
+        catalog AS (
+            INSERT INTO org.supplier_catalog_versions (tenant_id, id, vendor_id, number, created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 1, gen_random_uuid(), now() FROM vendor RETURNING id, vendor_id),
+        offer AS (
+            INSERT INTO org.supplier_offers (tenant_id, id, vendor_id, catalog_version_id, currency, valid_from, valid_until,
+                created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), vendor_id, id, 'EUR', '2025-01-01', '2099-01-01', gen_random_uuid(), now(), 1
+            FROM catalog RETURNING id, vendor_id),
+        quote AS (
+            INSERT INTO org.quote_lines (tenant_id, id, vendor_id, offer_id, part_id, vendor_code, pack_size, pack_price,
+                discount_percent, tax_percent, carriage)
+            SELECT $1, gen_random_uuid(), offer.vendor_id, offer.id, moved.part_id, 'C', 1, 10, 0, 20, 0 FROM offer, moved
+            RETURNING id),
+        counter AS (INSERT INTO org.purchase_order_counters (tenant_id, year, last) VALUES ($1, 2025, 1)),
+        purchase AS (
+            INSERT INTO org.purchase_orders (tenant_id, id, facility_id, warehouse_id, queue_id, vendor_id, year, sequence,
+                state, current_version, sent_version, sent_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), {Site}, moved.warehouse_id, queue.id, vendor.id, 2025, 1, 'Received', 1, 1, now(),
+                gen_random_uuid(), now(), 1
+            FROM moved, queue, vendor RETURNING id, vendor_id),
+        agreed AS (
+            INSERT INTO org.purchase_order_versions (tenant_id, order_id, number, currency, delivery_address,
+                invoice_address, net_total, tax_total, gross_total, created_by, created_at, submitted_by, submitted_at,
+                decision, decided_by, decided_at)
+            SELECT $1, id, 1, 'EUR', 'D', 'I', 20, 4, 24, gen_random_uuid(), now(), gen_random_uuid(), now(), 'Approved',
+                gen_random_uuid(), now()
+            FROM purchase),
+        request AS (
+            INSERT INTO org.purchase_requests (tenant_id, id, facility_id, queue_id, part_id, quantity, warehouse_id, state,
+                order_id, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), {Site}, queue.id, moved.part_id, 2, moved.warehouse_id, 'Ordered', purchase.id,
+                gen_random_uuid(), now(), 1
+            FROM queue, moved, purchase RETURNING id),
+        line AS (
+            INSERT INTO org.purchase_order_lines (tenant_id, id, order_id, version_number, position, part_id, sku, part_name,
+                unit, request_id, quote_line_id, quantity, pack_size, pack_price, discount_percent, tax_percent, carriage,
+                net, tax, gross)
+            SELECT $1, gen_random_uuid(), purchase.id, 1, 1, moved.part_id, 'S', 'P', 'Piece', request.id, quote.id, 2, 1, 10,
+                0, 20, 0, 20, 4, 24
+            FROM purchase, moved, request, quote RETURNING id, order_id, part_id),
+        reply AS (
+            INSERT INTO org.purchase_order_updates (tenant_id, id, vendor_id, order_id, version_number, kind, source,
+                recorded_by, recorded_at)
+            SELECT $1, gen_random_uuid(), vendor_id, id, 1, 'Accepted', 'Portal', gen_random_uuid(), now() FROM purchase),
+        receipt AS (
+            INSERT INTO org.purchase_receipts (tenant_id, id, facility_id, order_id, version_number, kind, recorded_by,
+                recorded_at)
+            SELECT $1, gen_random_uuid(), {Site}, id, 1, 'Receipt', gen_random_uuid(), now() FROM purchase RETURNING id)
+        INSERT INTO org.purchase_receipt_lines (tenant_id, id, facility_id, receipt_id, order_id, version_number,
+            order_line_id, part_id, movement_id, quantity)
+        SELECT $1, gen_random_uuid(), {Site}, receipt.id, line.order_id, 1, line.id, line.part_id, moved.id, 2
+        FROM receipt, line, moved
+        """,
         $"""
         WITH conversation AS (
             INSERT INTO org.conversations (tenant_id, id, kind, department_id, last_sequence, last_message_at, created_at)

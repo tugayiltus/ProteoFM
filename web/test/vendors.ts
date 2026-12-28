@@ -69,10 +69,12 @@ export const SUBMITTED: Schemas['VendorJobItem'] = {
 export const COMPLETED: Schemas['VendorJobItem'] = { ...SUBMITTED, status: 'Completed', closedAt: '2027-01-04T14:00:00Z', version: 6 };
 
 export const LEO: Schemas['VendorAccessItem'] = {
-  id: id('f501'), email: 'leo@pumpcare.test', name: 'Leo Brandt', state: 'Active', validUntil: '2027-03-01T20:59:30Z', jobIds: [SUBMITTED.id], version: 2,
+  id: id('f501'), email: 'leo@pumpcare.test', name: 'Leo Brandt', state: 'Active', validUntil: '2027-03-01T20:59:30Z', jobIds: [SUBMITTED.id],
+  opensOrders: false, version: 2,
 };
 export const INVITED_PERSON: Schemas['VendorAccessItem'] = {
-  id: id('f502'), email: 'kim@pumpcare.test', name: null, state: 'Invited', validUntil: '2027-03-01T20:59:00Z', jobIds: [SUBMITTED.id], version: 1,
+  id: id('f502'), email: 'kim@pumpcare.test', name: null, state: 'Invited', validUntil: '2027-03-01T20:59:00Z', jobIds: [SUBMITTED.id],
+  opensOrders: false, version: 1,
 };
 
 export const OVERVIEW: Schemas['VendorOverview'] = {
@@ -117,6 +119,19 @@ export const personOf = (vendor: Schemas['VendorDetails']) => {
   return { ...person, user: { ...person.user, displayName: 'Leo Brandt', email: 'leo@pumpcare.test' } };
 };
 
+export const PORTAL_ORDERS = `/orgs/${NORTH.id}/vendor-portal/orders`;
+/** An order as it goes out: no request, no approval and nobody from inside. */
+export const SENT_ORDER: Schemas['PortalOrder'] = {
+  id: id('c501'), number: 'PO-000007', state: 'Sent', orderVersion: 2, deliveryAddress: 'Dock Street 1', invoiceAddress: 'Office Road 2',
+  note: 'Deliver to the gate.', totals: { currency: 'TRY', net: 850.5, tax: 170.1, gross: 1020.6 }, sentAt: '2026-12-27T07:00:00Z',
+  lines: [{
+    vendorCode: 'PC-25', sku: 'SEAL-25', partName: 'Shaft seal', unit: 'Piece', quantity: 10, received: 0,
+    price: { packSize: 10, packPrice: 850.5, discountPercent: 0, taxPercent: 20, carriage: 0, deliveryDays: 3, vendorCode: 'PC-25' },
+    net: 850.5, tax: 170.1, gross: 1020.6,
+  }],
+  updates: [], version: 11,
+};
+
 export function onVendors(api: FakeApi) {
   api.on({ [`GET ${VENDORS}`]: () => page([PUMP_CARE_LINE, FLOW_WORKS_LINE], 60) });
   for (const vendor of [PUMP_CARE, FLOW_WORKS]) {
@@ -138,6 +153,8 @@ export function onPortal(api: FakeApi, vendor: Schemas['VendorDetails'], jobs: S
   api.on({
     'GET /me': personOf(vendor),
     [`GET ${PORTAL}`]: () => page(jobs.map(portalLine)),
+    [`GET ${PORTAL_ORDERS}`]: () => page([SENT_ORDER]),
+    [`GET ${PORTAL_ORDERS}/${SENT_ORDER.id}`]: () => SENT_ORDER,
     [`GET ${PORTAL}/${OFFERED.id}`]: () => problem(404, 'not_found'),
     [`GET ${PORTAL}/${OTHER_OFFER.id}`]: () => problem(404, 'not_found'),
   });

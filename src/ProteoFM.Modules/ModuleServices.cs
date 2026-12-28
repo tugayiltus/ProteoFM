@@ -36,6 +36,7 @@ using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Purchasing;
 using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Reports;
@@ -414,7 +415,16 @@ public static class ModuleServices
             .AddScoped<VendorJobService>()
             .AddScoped<VendorPortalService>()
             .AddScoped<VendorFigures>()
-            .AddScoped<IVendorSpending, NoVendorSpending>()
+            .AddScoped<IVendorSpending, PurchaseSpending>()
+            .AddScoped<PurchaseGate>()
+            .AddScoped<PurchaseQueueService>()
+            .AddScoped<PurchaseRequestService>()
+            .AddScoped<SupplierOfferService>()
+            .AddScoped<PurchaseOrderLines>()
+            .AddScoped<PurchaseOrderReader>()
+            .AddScoped<PurchaseOrderService>()
+            .AddScoped<PurchaseReceiptService>()
+            .AddScoped<PurchasePortalService>()
             .AddScoped<SettingsService>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
@@ -435,7 +445,7 @@ public static class ModuleServices
             .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>()
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
             .AddSingleton<CleaningDelaySweep>()
-            .AddScoped<IOpenOrders, NoOpenOrders>().AddScoped<StockLedger>().AddSingleton<StockSweep>()
+            .AddScoped<IOpenOrders, PurchaseOpenOrders>().AddScoped<StockLedger>().AddSingleton<StockSweep>()
             .AddSingleton<VendorDocumentSweep>().AddSingleton<VendorContractSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>

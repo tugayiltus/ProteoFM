@@ -339,7 +339,7 @@ public sealed class VendorRecordTests(DatabaseFixture database) : VendorTestBase
         return (target.GetProperty("met").GetInt32(), target.GetProperty("measured").GetInt32());
     }
 
-    /// <summary>Stands in for the prices and expenses that are not kept yet.</summary>
+    /// <summary>Stands in for the orders, so that the amounts are known.</summary>
     private sealed class KnownSpending(Dictionary<Guid, decimal> amounts) : IVendorSpending
     {
         public Task<IReadOnlyList<VendorAmount>> SinceAsync(

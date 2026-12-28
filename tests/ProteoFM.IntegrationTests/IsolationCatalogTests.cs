@@ -88,7 +88,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.hold_rules.batch_field_id", // Stands inside the version that the inspection asks.
         "org.hold_rules.changed_by", // History.
         "org.hold_rules.product_field_id", // Stands inside the version that the inspection asks.
-        "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
+        "org.import_rows.created_id", // The new record, of the kind that was imported. It is only shown.
         "org.inspection_answers.answered_by", // History.
         "org.inspection_answers.field_id", // Stands inside the version that the inspection asks.
         "org.inspection_evidence.created_by", // History.
@@ -124,6 +124,13 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.place_checks.reviewed_by", // History.
         "org.place_checks.target_id", // An asset or a location that may be gone. It is only compared.
         "org.presences.user_id", // The person. It only says whether a member is connected.
+        "org.purchase_order_updates.recorded_by", // History.
+        "org.purchase_order_versions.created_by", // History.
+        "org.purchase_order_versions.decided_by", // History.
+        "org.purchase_order_versions.submitted_by", // History.
+        "org.purchase_orders.created_by", // History.
+        "org.purchase_receipts.recorded_by", // History.
+        "org.purchase_requests.created_by", // History.
         "org.qualifications.created_by", // History.
         "org.quality_hold_decisions.decided_by", // History. Only the name is shown.
         "org.quality_hold_isolations.confirmed_by", // The same.
@@ -139,6 +146,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.stock_movements.transfer_id", // Joins the two lines of a transfer. There is no table of transfers.
         "org.stock_proposals.decided_by", // History.
         "org.stock_reservations.created_by", // History.
+        "org.supplier_catalog_versions.created_by", // History.
+        "org.supplier_offers.created_by", // History.
         "org.time_entries.user_id", // History.
         "org.user_preferences.user_id", // The person. The rows open only for that person.
         "org.vendor_ratings.rated_by", // History.
@@ -358,6 +367,61 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (true) WITH CHECK (false);
         CREATE POLICY worker_measured ON org.place_checks FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND measured_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.purchase_order_counters AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY vendor_reads_sent ON org.purchase_order_lines AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (
+                SELECT 1 FROM org.purchase_orders AS sent
+                WHERE sent.tenant_id = purchase_order_lines.tenant_id AND sent.id = purchase_order_lines.order_id
+                    AND sent.sent_version = purchase_order_lines.version_number))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_drafts_grow ON org.purchase_order_lines AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (
+                SELECT 1 FROM org.purchase_order_versions AS draft
+                WHERE draft.tenant_id = purchase_order_lines.tenant_id AND draft.order_id = purchase_order_lines.order_id
+                    AND draft.number = purchase_order_lines.version_number AND draft.submitted_at IS NULL));
+        CREATE POLICY only_drafts_shrink ON org.purchase_order_lines AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (EXISTS (
+                SELECT 1 FROM org.purchase_order_versions AS draft
+                WHERE draft.tenant_id = purchase_order_lines.tenant_id AND draft.order_id = purchase_order_lines.order_id
+                    AND draft.number = purchase_order_lines.version_number AND draft.submitted_at IS NULL));
+        CREATE POLICY vendor_own ON org.purchase_order_updates AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id()))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL
+                OR (vendor_id = (SELECT platform.current_vendor_id()) AND source = 'Portal'));
+        CREATE POLICY vendor_reads_sent ON org.purchase_order_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (
+                SELECT 1 FROM org.purchase_orders AS sent
+                WHERE sent.tenant_id = purchase_order_versions.tenant_id AND sent.id = purchase_order_versions.order_id
+                    AND sent.sent_version = purchase_order_versions.number))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_undecided_change ON org.purchase_order_versions AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (decision IS NULL) WITH CHECK (true);
+        CREATE POLICY vendor_own ON org.purchase_orders AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL
+                OR (vendor_id = (SELECT platform.current_vendor_id()) AND sent_version = current_version))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL
+                OR (vendor_id = (SELECT platform.current_vendor_id()) AND sent_version = current_version));
+        CREATE POLICY vendor_adds_none ON org.purchase_orders AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.purchase_queue_categories AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.purchase_queue_members AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.purchase_queues AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY vendor_reads_sent ON org.purchase_receipt_lines AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL OR EXISTS (
+                SELECT 1 FROM org.purchase_orders AS sent
+                WHERE sent.tenant_id = purchase_receipt_lines.tenant_id AND sent.id = purchase_receipt_lines.order_id
+                    AND sent.sent_version = purchase_receipt_lines.version_number))
+            WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.purchase_receipts AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.purchase_requests AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.quote_lines AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY only_open_steps_change ON org.request_approval_steps AS RESTRICTIVE FOR UPDATE USING
             (decided_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_late_steps ON org.request_approval_steps FOR SELECT TO proteofm_worker USING
@@ -389,6 +453,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND check_due_at IS NOT NULL);
         CREATE POLICY only_open_ones_change ON org.stock_proposals AS RESTRICTIVE FOR UPDATE TO proteofm_api USING
             (state = 'Open') WITH CHECK (true);
+        CREATE POLICY not_for_vendors ON org.supplier_catalog_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.supplier_offers AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY new_ones_have_a_finding ON org.threshold_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (finding_id IS NOT NULL);
         CREATE POLICY vendor_reads_own ON org.vendor_access_jobs AS RESTRICTIVE TO proteofm_api USING ((SELECT

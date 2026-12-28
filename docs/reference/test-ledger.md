@@ -698,7 +698,7 @@ The tests are written and have not run yet.
 
 ## S2, vendors and outside service
 
-The amounts wait for S3 and S4. Until then the page of a vendor says that no spending is recorded.
+The amounts come from the orders of S3; S4 adds the expenses. Without an order the page of a vendor says that no spending is recorded.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -720,7 +720,35 @@ The amounts wait for S3 and S4. Until then the page of a vendor says that no spe
 | Contracts are added, changed and ended early | `vendorRecords.test.tsx`, `vendors.test.tsx` | Written, not run yet |
 | Documents are added, renewed and withdrawn, and their file is sent, refused or sent again | `vendorRecords.test.tsx` | Written, not run yet |
 | A person is invited for chosen jobs and a limited time, and the access is changed, sent again and ended | `vendors.test.tsx`, `vendorRecords.test.tsx` | Written, not run yet |
+
+## S3, purchasing
+
+The live connection to a supplier is a later card (I1). Until then a purchaser sends an order through the portal, or records the
+answer of the vendor.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| S3-T: an order of ten is received with four and six | `PurchaseReceiptTests.FourAndSixFillAnOrderOfTen`, `receipts.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
+| S3-T: a repeat of the first receipt leaves four in stock | `PurchaseReceiptTests.ARepeatedReceiptBooksOnce`, `PurchaseReceiptTests.TwoReceiptsAtTheSameMomentBookOnce`, `receipts.test.tsx` | Written, not run yet |
+| S3-T: more than ordered and the own approval are refused | `PurchaseReceiptTests.MoreThanOrderedIsRefused`, `receipts.test.tsx`, `PurchaseOrderTests.NobodyApprovesTheOwnOrder`, `orders.test.tsx` | Written, not run yet |
+| S3-T: the rest is cancelled for a reason | `PurchaseReceiptTests.TheRestIsCancelledForAReason`, `orders.test.tsx` | Written, not run yet |
+| S3-E: a pack of ten for 900 and a single one for 95 show 90 and 95 | `PurchaseOfferTests.PacksAndSinglesAreComparedByTheUnit`, `offers.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
+| S3-E: an expired offer cannot be chosen | `PurchaseOfferTests.AnExpiredOfferCannotBeChosen`, `offers.test.tsx` | Written, not run yet |
+| S3-E: without a rate, different currencies are not ranked | `PurchaseOfferTests.DifferentCurrenciesAreNotRanked`, `offers.test.tsx` | Written, not run yet |
+| A10-T: a technician with the right to request cannot publish an order | `PurchaseRequestTests.ATechnicianRequestsButPublishesNoOrder` | Written, not run yet |
+| A10-T: the purchaser of maintenance sees only the own queue | `PurchaseRequestTests.APurchaserSeesOnlyTheOwnQueue`, `requests.test.tsx` | Written, not run yet |
+| A10-T: the same shortage is not bought twice | `PurchaseRequestTests.TheSameShortageIsNotBoughtTwice`, `PurchaseRequestTests.TwoRequestsAtTheSameMomentBuyOnce`, `PurchaseRequestTests.OneOrderTakesARequest`, `requests.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
+| E12-T: a corrected order keeps the old decision | `PurchaseOrderTests.ARejectedVersionAndItsDecisionStay`, `orders.test.tsx` | Written, not run yet |
+| E12-T: an old version receives nothing | `PurchaseReceiptTests.AnOldVersionReceivesNothing` | Written, not run yet |
+| E12-T: totals with and without tax agree to the cent | `PurchaseMoneyTests.TotalsWithAndWithoutTaxAgreeToTheCent`, `PurchaseOrderTests.TheTotalsOfAnOrderAreTheSumOfItsLines`, `orders.test.tsx` | Written, not run yet |
+| A technician asks for a missing part from the work order, and an accepted proposal leads to its request | `requests.test.tsx`, `stock.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
+| A purchaser adds an offer with several prices, and an imported price list leads to the offers | `offers.test.tsx`, `imports.test.tsx` | Written, not run yet |
+| An offer or a request becomes a draft, which is submitted, decided, sent and answered on the screen | `orders.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
+| A vendor accepts, ships and follows a partial delivery, and reads only what was sent to it | `PurchasePortalTests.AVendorFollowsItsOrder`, `PurchasePortalTests.AVendorSeesNothingOfTheInside`, `PurchasePortalTests.AVendorReadsOnlyWhatWasSentToIt`, `portalOrders.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
+| The page of a vendor shows what was really bought, by currency, and no zero when nothing was bought | `PurchaseReceiptTests.TheSpendingCountsWhatStayed`, `vendors.test.tsx` | Written, not run yet |
 | The role of the purchaser can be given and tried in the preview of a service | `members.test.tsx`, `requestCatalog.test.tsx` | Written, not run yet |
+| A purchase request tells nothing of hidden sensitive work, and a person of a vendor buys for no queue | `PurchaseRequestTests.ARequestNeverTellsOfHiddenSensitiveWork`, `PurchaseIsolationTests.APersonOfAVendorBuysForNoQueue` | Written, not run yet |
+| No form of the purchases is sent while a day or a quantity in it cannot be read | `offers.test.tsx`, `requests.test.tsx`, `orders.test.tsx`, `receipts.test.tsx`, `portalOrders.test.tsx` | Written, not run yet |
 | S2 and ADR-0054: jobs of other types of work are neither listed, counted nor given away | `VendorRecordTests.TheRecordLeavesOutJobsOfOtherTypesOfWork`, `VendorPortalTests.WorkOfAnotherTypeIsNeverGivenAway`, `VendorPortalTests.AnAccessGetsNoJobOfAnotherType`, `VendorPortalTests.AClosedAccessOpensNoJobOfAnotherTypeAgain` | Written, not run yet |
 | S2: a person of a vendor is no candidate in the lists of the organization | `VendorIsolationTests.APersonOfAVendorStandsInNoListAndGetsNothing`, `VendorIsolationTests.ARuleOrAProcedureNamesNobodyOfAVendor` | Written, not run yet |
 
@@ -827,7 +855,7 @@ The state changes to Passed with the first green run.
 | G9 (F2) | Continuous location during a shift | G9-T | Planned |
 | S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Written |
 | S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Written |
-| S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Planned |
+| S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Written, not run yet |
 | S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Planned |
 | WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Planned |
 | D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |

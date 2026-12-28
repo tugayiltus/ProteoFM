@@ -138,6 +138,22 @@ public sealed class StockLedger(ProteoDbContext context, EventRecorder events, T
         await ReleaseAsync(rows, userId, cancellationToken);
     }
 
+    /// <summary>
+    /// Asks the worker to look at these parts again, because less of them is on its way than before.
+    /// </summary>
+    internal async Task AskForCheckAsync(
+        IReadOnlyCollection<Guid> partIds, Guid warehouseId, CancellationToken cancellationToken)
+    {
+        var ids = partIds.ToArray();
+        var balances = await context.StockBalances.FromSql(
+            $"""
+            SELECT * FROM org.stock_balances WHERE part_id = ANY({ids}) AND warehouse_id = {warehouseId}
+            ORDER BY part_id, bin_id FOR UPDATE
+            """)
+            .ToListAsync(cancellationToken);
+        balances.ForEach(balance => Touch(balance));
+    }
+
     /// <summary>Asks the worker to compare the store with the reorder point of the part.</summary>
     internal DateTimeOffset Touch(StockBalance balance)
     {

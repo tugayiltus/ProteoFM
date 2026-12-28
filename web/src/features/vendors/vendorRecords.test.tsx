@@ -311,6 +311,6 @@ test('another job for a person leaves the end of the access as it was, to the se
   await save(app, dialog);
 
   await waitFor(() => expect(server.sent(change)).toEqual([{
-    validUntil: LEO.validUntil, jobIds: [SUBMITTED.id, OTHER_OFFER.id], version: LEO.version,
+    validUntil: LEO.validUntil, jobIds: [SUBMITTED.id, OTHER_OFFER.id], opensOrders: false, version: LEO.version,
   }]));
 });

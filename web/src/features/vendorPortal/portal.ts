@@ -8,9 +8,12 @@ import { fileBody } from '../files/files';
 
 type Schemas = components['schemas'];
 export type PortalJob = Schemas['VendorPortalJob'];
+export type PortalOrder = Schemas['PortalOrder'];
 export type PortalFile = Schemas['VendorPortalFile'];
 
 export const PORTAL_ADDRESS = '/vendor/jobs';
+export const PORTAL_ORDERS_ADDRESS = '/vendor/orders';
+export const portalOrderAddress = (id: string) => `${PORTAL_ORDERS_ADDRESS}/${id}`;
 export const portalJobAddress = (id: string) => `${PORTAL_ADDRESS}/${id}`;
 
 /** A job can be cancelled and an access can end at any time, so an open page asks again. */
@@ -21,7 +24,7 @@ const LIVE = { gcTime: 0, staleTime: 0, refetchInterval: REREAD_MS } as const;
 const NOT_ALLOWED = 403;
 const NOT_FOUND = 404;
 
-/** Whether the server no longer shows the job to this person. */
+/** Whether the server no longer shows the job or the order to this person. */
 export const isGone = (error: unknown) => error instanceof ApiError && (error.status === NOT_ALLOWED || error.status === NOT_FOUND);
 
 const root = (orgId: string) => ['vendor portal', orgId] as const;
@@ -69,5 +72,43 @@ export function usePortalChanges(id: string) {
     upload: (file: File) => unwrap(api.POST('/api/v1/orgs/{orgId}/vendor-portal/jobs/{id}/files', {
       params: { path, query: { name: file.name } }, ...fileBody(file),
     })).finally(refresh),
+  };
+}
+
+export function usePortalOrders(page: number) {
+  const orgId = useOrgId();
+  const query = { page, pageSize: PAGE_SIZE };
+  return useQuery({
+    ...LIVE,
+    queryKey: [...root(orgId), 'orders', page],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/vendor-portal/orders', { params: { path: { orgId }, query }, signal })),
+  });
+}
+
+export function usePortalOrder(id: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    ...LIVE,
+    queryKey: [...root(orgId), 'order', id],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/vendor-portal/orders/{id}', { params: { path: { orgId, id } }, signal })),
+  });
+}
+
+/** The answer of the vendor to an order. As with the jobs, the page reads it again also after a refusal. */
+export function usePortalOrderChanges(id: string) {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: root(orgId) });
+  return {
+    refresh,
+    answer: async (body: Schemas['VendorAnswer']) => {
+      try {
+        await sendOnce(['vendor portal order', orgId, id, body], (headers) => (
+          unwrap(api.POST('/api/v1/orgs/{orgId}/vendor-portal/orders/{id}/updates', { params: { path: { orgId, id } }, headers, body }))
+        ));
+      } finally {
+        await refresh();
+      }
+    },
   };
 }

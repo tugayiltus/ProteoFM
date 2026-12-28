@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Purchasing;
+using ProteoFM.Modules.Vendors;
 
 namespace ProteoFM.Modules.Parts;
 
@@ -51,7 +53,7 @@ public sealed class ProposalService(
     public Task<ProposalItem> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
         stock.ReadAsync(active, (view, token) => ReadOneAsync(id, view, token), cancellationToken);
 
-    /// <summary>Notes that somebody wants to order it. Nothing is sent to a supplier.</summary>
+    /// <summary>Asks the purchasers to buy it. Nothing is sent to a supplier.</summary>
     public Task<ProposalItem> AcceptAsync(
         ActiveSession active, Guid id, ProposalAcceptance decision, WriteKey? key, string location,
         CancellationToken cancellationToken)
@@ -104,6 +106,11 @@ public sealed class ProposalService(
             row.DecidedBy = active.UserId;
             row.DecidedAt = clock.GetUtcNow();
             row.Version++;
+            if (state == ProposalState.Accepted)
+            {
+                await RequestPurchaseAsync(row, active.UserId, token);
+            }
+
             events.Audit(
                 state == ProposalState.Accepted ? "stock.proposal_accepted" : "stock.proposal_dismissed",
                 StockProposal.Subject, id, active.UserId);
@@ -111,6 +118,32 @@ public sealed class ProposalService(
             await context.SaveChangesAsync(token);
             return await ReadOneAsync(id, view, token);
         }, cancellationToken);
+    }
+
+    /// <summary>
+    /// The purchasers get a request with the numbers of the proposal. It counts as on its way, so the store proposes the
+    /// same shortage no second time.
+    /// </summary>
+    private async Task RequestPurchaseAsync(StockProposal row, Guid userId, CancellationToken cancellationToken)
+    {
+        var request = new PurchaseRequest
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = row.TenantId,
+            FacilityId = row.FacilityId,
+            QueueId = await context.QueueForAsync(row.FacilityId, categoryId: null, cancellationToken),
+            PartId = row.PartId,
+            Quantity = row.Quantity,
+            WarehouseId = row.WarehouseId,
+            StockProposalId = row.Id,
+            VendorId = (await context.ProposeVendorAsync(
+                row.FacilityId, row.PartId, row.Quantity, await context.TodayAsync(clock, cancellationToken),
+                cancellationToken))?.Id,
+            CreatedBy = userId,
+            CreatedAt = clock.GetUtcNow(),
+        };
+        context.Add(request);
+        events.Audit("purchase_request.added", PurchaseRequest.Subject, request.Id, userId);
     }
 
     private IQueryable<StockProposal> Visible(StockView view)

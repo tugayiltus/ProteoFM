@@ -355,6 +355,17 @@ test('a person accepts a proposal, and its page says that nothing is sent', asyn
   expect(screen.getByText('Ada Yılmaz')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Accept the proposal' })).toBeNull();
   expect(server.sent(route)).toEqual([{ version: 1 }]);
+  expect(screen.queryByRole('link', { name: 'Show the purchase requests for this part' })).toBeNull();
+});
+
+test('an accepted proposal leads to the request that it made, for those who may ask for parts', async () => {
+  const accepted = { ...PROPOSAL, state: 'Accepted' as const, decidedBy: 'Ada Yılmaz', decidedAt: '2026-12-27T08:00:00Z', version: 2 };
+  await openApp(PROPOSAL_PAGE, stores(
+    { [`GET ${STOCK}/proposals/${PROPOSAL.id}`]: () => accepted },
+    [...STOCK_RIGHTS, LOCATIONS, { permission: 'RequestPurchases', facilityIds: null }],
+  ));
+  expect(await screen.findByRole('link', { name: 'Show the purchase requests for this part' }))
+    .toHaveAttribute('href', `/purchasing?part=${PROPOSAL.partId}`);
 });
 
 test('a proposal is dismissed with a reason', async () => {

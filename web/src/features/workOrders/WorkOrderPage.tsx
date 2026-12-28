@@ -25,6 +25,7 @@ import { FieldConditions } from '../fieldRules/FieldConditions';
 import { WorkFindings } from '../findings/WorkFindings';
 import { WorkInspection } from '../inspections/WorkInspection';
 import { WorkParts } from '../parts/WorkParts';
+import { PurchaseNeeds } from '../purchasing/PurchaseNeeds';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { ApprovalSteps } from '../requests/ApprovalSteps';
 import { Photos } from '../requests/Photos';
@@ -169,6 +170,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <WorkProgress workOrder={workOrder} />
       <DependentWork workOrder={workOrder} />
       <WorkParts workOrder={workOrder} />
+      <PurchaseNeeds workOrder={workOrder} />
       <WorkVendor workOrder={workOrder} />
       <WorkFindings workOrder={workOrder} />
       <WorkLastControls workOrder={workOrder} />

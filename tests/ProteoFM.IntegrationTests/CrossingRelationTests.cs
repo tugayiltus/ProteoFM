@@ -263,6 +263,124 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             SELECT $1, gen_random_uuid(), $2, $3, vendor_id, id, 'Offered', 'N', now(), 1 FROM org.vendor_contracts
             """,
             "fk_vendor_jobs_work_orders_tenant_id_facility_id_work_order_id"),
+        ["queue of a category"] = new(
+            "org.purchase_queues",
+            """
+            INSERT INTO org.purchase_queue_categories (tenant_id, facility_id, category_id, queue_id)
+            SELECT $1, $2, id, $3 FROM org.request_categories LIMIT 1
+            """,
+            "fk_purchase_queue_categories_purchase_queues_tenant_id_facilit"),
+        ["queue of an order"] = new(
+            "org.purchase_queues",
+            """
+            INSERT INTO org.purchase_orders (tenant_id, id, facility_id, warehouse_id, queue_id, vendor_id, year, sequence,
+                state, current_version, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), $2, warehouse_id, $3, vendor_id, 2026, 9, 'Draft', 1, gen_random_uuid(), now(), 1
+            FROM org.purchase_orders WHERE facility_id = $2
+            """,
+            "fk_purchase_orders_purchase_queues_tenant_id_facility_id_queue"),
+        ["warehouse of an order"] = new(
+            "org.warehouses",
+            """
+            INSERT INTO org.purchase_orders (tenant_id, id, facility_id, warehouse_id, queue_id, vendor_id, year, sequence,
+                state, current_version, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), $2, $3, NULL, vendor_id, 2026, 9, 'Draft', 1, gen_random_uuid(), now(), 1
+            FROM org.purchase_orders WHERE facility_id = $2
+            """,
+            "fk_purchase_orders_warehouses_tenant_id_facility_id_warehouse_"),
+        ["queue of a purchase request"] = new(
+            "org.purchase_queues",
+            """
+            INSERT INTO org.purchase_requests (tenant_id, id, facility_id, part_id, quantity, state, queue_id, created_by,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), $2, part_id, 1, 'Open', $3, gen_random_uuid(), now(), 1
+            FROM org.purchase_requests WHERE facility_id = $2
+            """,
+            "fk_purchase_requests_purchase_queues_tenant_id_facility_id_que"),
+        ["warehouse of a purchase request"] = new(
+            "org.warehouses",
+            """
+            INSERT INTO org.purchase_requests (tenant_id, id, facility_id, part_id, quantity, state, warehouse_id, created_by,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), $2, part_id, 1, 'Open', $3, gen_random_uuid(), now(), 1
+            FROM org.purchase_requests WHERE facility_id = $2
+            """,
+            "fk_purchase_requests_warehouses_tenant_id_facility_id_warehous"),
+        ["work of a purchase request"] = new(
+            "org.work_orders",
+            """
+            INSERT INTO org.purchase_requests (tenant_id, id, facility_id, part_id, quantity, state, work_order_id, created_by,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), $2, part_id, 1, 'Open', $3, gen_random_uuid(), now(), 1
+            FROM org.purchase_requests WHERE facility_id = $2
+            """,
+            "fk_purchase_requests_work_orders_tenant_id_facility_id_work_or"),
+        ["proposal of a purchase request"] = new(
+            "org.stock_proposals",
+            """
+            INSERT INTO org.purchase_requests (tenant_id, id, facility_id, part_id, quantity, state, stock_proposal_id, created_by,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), $2, part_id, 1, 'Open', $3, gen_random_uuid(), now(), 1
+            FROM org.purchase_requests WHERE facility_id = $2
+            """,
+            "fk_purchase_requests_stock_proposals_tenant_id_facility_id_sto"),
+        ["order of a purchase request"] = new(
+            "org.purchase_orders",
+            """
+            INSERT INTO org.purchase_requests (tenant_id, id, facility_id, part_id, quantity, state, order_id, created_by,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), $2, part_id, 1, 'Ordered', $3, gen_random_uuid(), now(), 1
+            FROM org.purchase_requests WHERE facility_id = $2
+            """,
+            "fk_purchase_requests_purchase_orders_tenant_id_facility_id_ord"),
+        ["order of a receipt"] = new(
+            "org.purchase_orders",
+            """
+            INSERT INTO org.purchase_receipts (tenant_id, id, facility_id, order_id, version_number, kind, recorded_by, recorded_at)
+            VALUES ($1, gen_random_uuid(), $2, $3, 1, 'Receipt', gen_random_uuid(), now())
+            """,
+            "fk_purchase_receipts_purchase_orders_tenant_id_facility_id_ord",
+            "fk_purchase_receipts_purchase_order_versions_tenant_id_order_i"),
+        ["receipt of a return"] = new(
+            "org.purchase_receipts",
+            """
+            INSERT INTO org.purchase_receipts (tenant_id, id, facility_id, order_id, version_number, kind, source_id, reason,
+                recorded_by, recorded_at)
+            SELECT $1, gen_random_uuid(), $2, order_id, 1, 'Return', $3, 'R', gen_random_uuid(), now()
+            FROM org.purchase_receipts WHERE facility_id = $2
+            """,
+            "fk_purchase_receipts_purchase_receipts_tenant_id_facility_id_o"),
+        ["receipt of a line"] = new(
+            "org.purchase_receipts",
+            """
+            INSERT INTO org.purchase_receipt_lines (tenant_id, id, facility_id, receipt_id, order_id, version_number,
+                order_line_id, part_id, movement_id, quantity, source_line_id)
+            SELECT $1, gen_random_uuid(), $2, $3, order_id, 1, order_line_id, part_id, (
+                SELECT id FROM org.stock_movements WHERE facility_id = $2
+                    AND id NOT IN (SELECT movement_id FROM org.purchase_receipt_lines) LIMIT 1), 1, NULL
+            FROM org.purchase_receipt_lines WHERE facility_id = $2
+            """,
+            "fk_purchase_receipt_lines_purchase_receipts_tenant_id_facility"),
+        ["movement of a receipt"] = new(
+            "org.stock_movements",
+            """
+            INSERT INTO org.purchase_receipt_lines (tenant_id, id, facility_id, receipt_id, order_id, version_number,
+                order_line_id, part_id, movement_id, quantity, source_line_id)
+            SELECT $1, gen_random_uuid(), $2, receipt_id, order_id, 1, order_line_id, part_id, $3, 1, NULL
+            FROM org.purchase_receipt_lines WHERE facility_id = $2
+            """,
+            "fk_purchase_receipt_lines_stock_movements_tenant_id_facility_i"),
+        ["line of a returned line"] = new(
+            "org.purchase_receipt_lines",
+            """
+            INSERT INTO org.purchase_receipt_lines (tenant_id, id, facility_id, receipt_id, order_id, version_number,
+                order_line_id, part_id, movement_id, quantity, source_line_id)
+            SELECT $1, gen_random_uuid(), $2, receipt_id, order_id, 1, order_line_id, part_id, (
+                SELECT id FROM org.stock_movements WHERE facility_id = $2
+                    AND id NOT IN (SELECT movement_id FROM org.purchase_receipt_lines) LIMIT 1), -1, $3
+            FROM org.purchase_receipt_lines WHERE facility_id = $2
+            """,
+            "fk_purchase_receipt_lines_purchase_receipt_lines_tenant_id_fac"),
     };
 
     private const string NewCheckpoint =
@@ -542,6 +660,67 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             """,
             organization.Id,
             organization.FacilityId);
+        await FillPurchasesAsync(organization);
+    }
+
+    /// <summary>
+    /// Adds an order with a receipt to the second site. At both sites the received line gets a movement of its own, so that
+    /// the first movement is free: one movement belongs to one line.
+    /// </summary>
+    private static async Task FillPurchasesAsync(TestOrganization organization)
+    {
+        await organization.ExecuteAsync("DELETE FROM org.purchase_queue_categories WHERE tenant_id = $1", organization.Id);
+        await organization.ExecuteAsync("DELETE FROM org.purchase_receipt_lines WHERE tenant_id = $1", organization.Id);
+        await organization.ExecuteAsync(
+            """
+            WITH balance AS (SELECT * FROM org.stock_balances WHERE tenant_id = $1),
+            moved AS (
+                INSERT INTO org.stock_movements (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, kind, quantity,
+                    on_hand_after, moved_by, moved_at)
+                SELECT $1, gen_random_uuid(), part_id, bin_id, warehouse_id, facility_id, 'Receipt', 1, 1,
+                    gen_random_uuid(), now()
+                FROM balance),
+            stock AS (SELECT * FROM balance WHERE facility_id = $2),
+            queue AS (
+                INSERT INTO org.purchase_queues (tenant_id, id, facility_id, kind, name, is_active, version)
+                VALUES ($1, gen_random_uuid(), $2, 'General', 'S', true, 1)),
+            proposal AS (
+                INSERT INTO org.stock_proposals (tenant_id, id, part_id, warehouse_id, facility_id, state, quantity, on_hand,
+                    reserved, open_orders, target, created_at, version)
+                SELECT $1, gen_random_uuid(), part_id, warehouse_id, $2, 'Open', 1, 0, 0, 0, 1, now(), 1 FROM stock),
+            purchase AS (
+                INSERT INTO org.purchase_orders (tenant_id, id, facility_id, warehouse_id, vendor_id, year, sequence, state,
+                    current_version, sent_version, sent_at, created_by, created_at, version)
+                SELECT $1, gen_random_uuid(), $2, stock.warehouse_id, vendor.id, 2026, 1, 'Received', 1, 1, now(),
+                    gen_random_uuid(), now(), 1
+                FROM stock, (SELECT id FROM org.vendors WHERE tenant_id = $1 LIMIT 1) vendor RETURNING id),
+            agreed AS (
+                INSERT INTO org.purchase_order_versions (tenant_id, order_id, number, currency, delivery_address,
+                    invoice_address, net_total, tax_total, gross_total, created_by, created_at)
+                SELECT $1, id, 1, 'EUR', 'D', 'I', 1, 0, 1, gen_random_uuid(), now() FROM purchase),
+            line AS (
+                INSERT INTO org.purchase_order_lines (tenant_id, id, order_id, version_number, position, part_id, sku,
+                    part_name, unit, quantity, pack_size, pack_price, discount_percent, tax_percent, carriage, net, tax, gross)
+                SELECT $1, gen_random_uuid(), purchase.id, 1, 1, stock.part_id, 'S', 'S', 'Piece', 1, 1, 1, 0, 0, 0, 1, 0, 1
+                FROM purchase, stock)
+            INSERT INTO org.purchase_receipts (tenant_id, id, facility_id, order_id, version_number, kind, recorded_by,
+                recorded_at)
+            SELECT $1, gen_random_uuid(), $2, id, 1, 'Receipt', gen_random_uuid(), now() FROM purchase
+            """,
+            organization.Id,
+            await SecondSiteAsync(organization));
+        await organization.ExecuteAsync(
+            """
+            INSERT INTO org.purchase_receipt_lines (tenant_id, id, facility_id, receipt_id, order_id, version_number,
+                order_line_id, part_id, movement_id, quantity)
+            SELECT $1, gen_random_uuid(), receipt.facility_id, receipt.id, receipt.order_id, 1, line.id, line.part_id,
+                (SELECT id FROM org.stock_movements WHERE tenant_id = $1 AND facility_id = receipt.facility_id
+                    ORDER BY moved_at DESC LIMIT 1), 1
+            FROM org.purchase_receipts receipt
+            JOIN org.purchase_order_lines line ON line.tenant_id = $1 AND line.order_id = receipt.order_id
+            WHERE receipt.tenant_id = $1
+            """,
+            organization.Id);
     }
 
     private static async Task<Guid> SecondSiteAsync(TestOrganization organization) =>

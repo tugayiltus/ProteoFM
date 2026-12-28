@@ -36,3 +36,6 @@ A role is given for one facility or for the whole organization. Everything that 
 | `ManageParts` | yes | yes | – | – | – | – | – |
 | `ViewVendors` | yes | yes | yes | – | – | – | yes |
 | `ManageVendors` | yes | yes | – | – | – | – | yes |
+| `RequestPurchases` | yes | yes | yes | yes | – | yes | yes |
+| `ManagePurchases` | yes | yes | – | – | – | – | yes |
+| `ApprovePurchases` | yes | yes | – | – | – | – | – |

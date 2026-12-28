@@ -68,3 +68,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0062](0062-messages-are-numbered-and-the-live-way-carries-only-signals.md) | Messages are numbered, and the live way carries only signals | accepted | 2026-12-27 |
 | [0063](0063-people-of-a-vendor-are-members-with-a-limit.md) | People of a vendor are members with a limit | accepted | 2026-12-27 |
 | [0064](0064-one-count-for-the-operation-board-and-requests-that-change-nothing.md) | One count for the operation board, and requests for support that change nothing | accepted | 2026-12-27 |
+| [0067](0067-versions-of-an-order-and-one-booking.md) | Versions of an order and one booking for each receipt | accepted | 2026-12-27 |

@@ -38,7 +38,7 @@ test('the frame leads only to the own account', async () => {
 
   await screen.findByRole('link', { name: OFFERED.title });
   const addresses = screen.getAllByRole('link').map((link) => link.getAttribute('href')).filter((href) => !href?.startsWith('#'));
-  expect(new Set(addresses)).toEqual(new Set(['/vendor/jobs', '/profile', '/profile/security', '/profile/data', PAGE]));
+  expect(new Set(addresses)).toEqual(new Set(['/vendor/jobs', '/vendor/orders', '/profile', '/profile/security', '/profile/data', PAGE]));
 });
 
 test('whoever belongs to two organizations can go to the other one', async () => {

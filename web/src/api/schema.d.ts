@@ -1444,6 +1444,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/purchase-needs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderPurchaseNeeds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-comparisons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ComparePurchasePrices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/summary": {
         parameters: {
             query?: never;
@@ -6644,6 +6676,342 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/purchase-queues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPurchaseQueues"];
+        put?: never;
+        post: operations["CreatePurchaseQueue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-queues/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdatePurchaseQueue"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPurchaseRequests"];
+        put?: never;
+        post: operations["CreatePurchaseRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelPurchaseRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/supplier-offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListSupplierOffers"];
+        put?: never;
+        post: operations["CreateSupplierOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/supplier-offers/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WithdrawSupplierOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPurchaseOrders"];
+        put?: never;
+        post: operations["CreatePurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPurchaseOrder"];
+        put: operations["ChangePurchaseOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-orders/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SubmitPurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-orders/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApprovePurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-orders/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RejectPurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-orders/{id}/revise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RevisePurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-orders/{id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SendPurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-orders/{id}/vendor-answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecordPurchaseOrderAnswer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelPurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-orders/{id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReceivePurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-receipts/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReturnPurchaseReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/purchase-receipts/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReversePurchaseReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-portal/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListVendorPortalOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-portal/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetVendorPortalOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/vendor-portal/orders/{id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AnswerVendorPortalOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/compliance-documents": {
         parameters: {
             query?: never;
@@ -9263,6 +9631,47 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        ComparedOffer: {
+            /** Format: int32 */
+            rank: null | number;
+            obstacle: null | components["schemas"]["OfferObstacle"];
+            /** Format: uuid */
+            quoteLineId: string;
+            /** Format: uuid */
+            offerId: string;
+            reference: null | string;
+            vendor: components["schemas"]["NamedReference"];
+            vendorCode: string;
+            currency: string;
+            /** Format: double */
+            packSize: number;
+            /** Format: double */
+            packPrice: number;
+            /** Format: double */
+            discountPercent: number;
+            /** Format: double */
+            taxPercent: number;
+            /** Format: double */
+            carriage: number;
+            /** Format: int32 */
+            deliveryDays: null | number;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string;
+            /** Format: double */
+            packs: number;
+            /** Format: double */
+            orderedQuantity: number;
+            /** Format: double */
+            unitPrice: number;
+            /** Format: double */
+            net: number;
+            /** Format: double */
+            tax: number;
+            /** Format: double */
+            gross: number;
+        };
         ComplianceDocumentItem: {
             /** Format: uuid */
             id: string;
@@ -10280,7 +10689,7 @@ export interface components {
             isSkipped: boolean;
         };
         /** @enum {unknown} */
-        ImportKind: "People" | "Locations" | "Assets";
+        ImportKind: "People" | "Locations" | "Assets" | "Offers";
         /** @enum {unknown} */
         ImportStatus: "Ready" | "Blocked" | "Applied" | "Expired";
         InspectedWork: {
@@ -11953,6 +12362,87 @@ export interface components {
             settings: components["schemas"]["ProviderSettings"];
             secret: null | string;
         };
+        NewPurchaseOrder: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            warehouseId: string;
+            /** Format: uuid */
+            vendorId: string;
+            currency: string;
+            deliveryAddress: string;
+            invoiceAddress: string;
+            lines: components["schemas"]["NewPurchaseOrderLine"][];
+            /** Format: uuid */
+            queueId?: null | string;
+            note?: null | string;
+        };
+        NewPurchaseOrderLine: {
+            /** Format: uuid */
+            partId: string;
+            /** Format: double */
+            quantity: number;
+            /** Format: uuid */
+            requestId?: null | string;
+            /** Format: uuid */
+            quoteLineId?: null | string;
+            price?: null | components["schemas"]["PurchasePrice"];
+        };
+        NewPurchaseQueueContent: {
+            /** Format: uuid */
+            facilityId: string;
+            kind: components["schemas"]["PurchaseQueueKind"];
+            name: string;
+            categoryIds: string[];
+            memberIds: string[];
+        };
+        NewPurchaseReceipt: {
+            /** Format: int32 */
+            orderVersion: number;
+            /** Format: int32 */
+            version: number;
+            lines: components["schemas"]["NewPurchaseReceiptLine"][];
+            deliveryNote?: null | string;
+        };
+        NewPurchaseReceiptLine: {
+            /** Format: uuid */
+            orderLineId: string;
+            /** Format: uuid */
+            binId: string;
+            /** Format: double */
+            quantity: number;
+        };
+        NewPurchaseRequest: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            partId: string;
+            /** Format: double */
+            quantity: number;
+            /** Format: uuid */
+            warehouseId?: null | string;
+            /** Format: uuid */
+            workOrderId?: null | string;
+            /** Format: uuid */
+            categoryId?: null | string;
+            /** Format: uuid */
+            vendorId?: null | string;
+            /** Format: date */
+            neededOn?: null | string;
+            note?: null | string;
+        };
+        NewPurchaseReturn: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+            lines: components["schemas"]["NewPurchaseReturnLine"][];
+        };
+        NewPurchaseReturnLine: {
+            /** Format: uuid */
+            receiptLineId: string;
+            /** Format: double */
+            quantity: number;
+        };
         NewQualification: {
             /** Format: uuid */
             skillId: string;
@@ -11960,6 +12450,11 @@ export interface components {
             validFrom: string;
             /** Format: date */
             validUntil?: null | string;
+        };
+        NewQuoteLine: {
+            /** Format: uuid */
+            partId: string;
+            price: components["schemas"]["PurchasePrice"];
         };
         NewRequest: {
             /** Format: uuid */
@@ -12055,6 +12550,17 @@ export interface components {
             /** @default false */
             needsQualification: boolean;
         };
+        NewSupplierOffer: {
+            /** Format: uuid */
+            vendorId: string;
+            reference: null | string;
+            currency: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string;
+            lines: components["schemas"]["NewQuoteLine"][];
+        };
         NewSupportRequest: {
             kind: components["schemas"]["SupportKind"];
             attempted: string;
@@ -12077,6 +12583,8 @@ export interface components {
             /** Format: date-time */
             validUntil: string;
             jobIds: string[];
+            /** @default false */
+            opensOrders: boolean;
         };
         NewVendorContract: {
             name: string;
@@ -12236,6 +12744,8 @@ export interface components {
         };
         /** @enum {unknown} */
         NumberComparison: "Equal" | "Less" | "LessOrEqual" | "Greater" | "GreaterOrEqual";
+        /** @enum {unknown} */
+        OfferObstacle: "Expired" | "NotYetValid" | null;
         OidcSettings: {
             issuer: string;
             clientId: string;
@@ -12624,6 +13134,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfPortalOrder: {
+            items: components["schemas"]["PortalOrder"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfPortalRequestItem: {
             items: components["schemas"]["PortalRequestItem"][];
             /** Format: int32 */
@@ -12651,6 +13166,21 @@ export interface components {
         };
         PageOfPublishedRoutingItem: {
             items: components["schemas"]["PublishedRoutingItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfPurchaseOrderItem: {
+            items: components["schemas"]["PurchaseOrderItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfPurchaseQueueItem: {
+            items: components["schemas"]["PurchaseQueueItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfPurchaseRequestItem: {
+            items: components["schemas"]["PurchaseRequestItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -12726,6 +13256,11 @@ export interface components {
         };
         PageOfStockMovementItem: {
             items: components["schemas"]["StockMovementItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfSupplierOfferItem: {
+            items: components["schemas"]["SupplierOfferItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -12928,7 +13463,7 @@ export interface components {
             recipientIds: string[];
         };
         /** @enum {unknown} */
-        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors";
+        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases";
         PermissionScope: {
             permission: components["schemas"]["Permission"];
             facilityIds: null | string[];
@@ -13117,6 +13652,49 @@ export interface components {
             /** Format: int64 */
             size: number;
             scanState: components["schemas"]["FileScanState"];
+        };
+        PortalOrder: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            state: components["schemas"]["PurchaseOrderState"];
+            /** Format: int32 */
+            orderVersion: number;
+            deliveryAddress: string;
+            invoiceAddress: string;
+            note: null | string;
+            totals: components["schemas"]["PurchaseTotals"];
+            /** Format: date-time */
+            sentAt: string;
+            lines: components["schemas"]["PortalOrderLine"][];
+            updates: components["schemas"]["PortalOrderUpdate"][];
+            /** Format: int32 */
+            version: number;
+        };
+        PortalOrderLine: {
+            vendorCode: null | string;
+            sku: string;
+            partName: string;
+            unit: components["schemas"]["PartUnit"];
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            received: number;
+            price: components["schemas"]["PurchasePrice"];
+            /** Format: double */
+            net: number;
+            /** Format: double */
+            tax: number;
+            /** Format: double */
+            gross: number;
+        };
+        PortalOrderUpdate: {
+            kind: components["schemas"]["PurchaseUpdateKind"];
+            text: null | string;
+            /** Format: date */
+            expectedOn: null | string;
+            /** Format: date-time */
+            recordedAt: string;
         };
         PortalRequest: {
             /** Format: uuid */
@@ -14046,6 +14624,268 @@ export interface components {
             /** Format: date-time */
             publishedAt: string;
         };
+        PurchaseComparison: {
+            /** Format: uuid */
+            partId: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: double */
+            quantity: number;
+            isRanked: boolean;
+            offers: components["schemas"]["ComparedOffer"][];
+        };
+        /** @enum {unknown} */
+        PurchaseDecision: "Approved" | "Rejected" | null;
+        PurchaseNeed: {
+            /** Format: uuid */
+            partId: string;
+            sku: string;
+            partName: string;
+            unit: components["schemas"]["PartUnit"];
+            /** Format: double */
+            needed: number;
+            /** Format: double */
+            covered: number;
+            /** Format: double */
+            requested: number;
+            /** Format: double */
+            missing: number;
+            proposedVendor: null | components["schemas"]["NamedReference"];
+        };
+        /** @enum {unknown} */
+        PurchaseOrderAction: "Change" | "Submit" | "Decide" | "Revise" | "Send" | "RecordAnswer" | "Receive" | "Cancel";
+        PurchaseOrderChange: {
+            currency: string;
+            deliveryAddress: string;
+            invoiceAddress: string;
+            lines: components["schemas"]["NewPurchaseOrderLine"][];
+            /** Format: int32 */
+            version: number;
+            note?: null | string;
+        };
+        PurchaseOrderDetails: {
+            order: components["schemas"]["PurchaseOrderItem"];
+            /** Format: int32 */
+            sentVersion: null | number;
+            /** Format: date-time */
+            sentAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            closeReason: null | string;
+            versions: components["schemas"]["PurchaseOrderVersionItem"][];
+            updates: components["schemas"]["PurchaseOrderUpdateItem"][];
+            receipts: components["schemas"]["PurchaseReceiptItem"][];
+            actions: components["schemas"]["PurchaseOrderAction"][];
+        };
+        PurchaseOrderItem: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            state: components["schemas"]["PurchaseOrderState"];
+            /** Format: uuid */
+            facilityId: string;
+            vendor: components["schemas"]["NamedReference"];
+            warehouse: components["schemas"]["NamedReference"];
+            queue: null | components["schemas"]["NamedReference"];
+            /** Format: int32 */
+            currentVersion: number;
+            totals: null | components["schemas"]["PurchaseTotals"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        PurchaseOrderLineItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            partId: string;
+            sku: string;
+            partName: string;
+            unit: components["schemas"]["PartUnit"];
+            /** Format: uuid */
+            requestId: null | string;
+            /** Format: uuid */
+            quoteLineId: null | string;
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            received: number;
+            price: null | components["schemas"]["PurchasePrice"];
+            /** Format: double */
+            net: null | number;
+            /** Format: double */
+            tax: null | number;
+            /** Format: double */
+            gross: null | number;
+        };
+        PurchaseOrderReason: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        /** @enum {unknown} */
+        PurchaseOrderState: "Draft" | "Submitted" | "Approved" | "Rejected" | "Sent" | "Accepted" | "Declined" | "PartlyReceived" | "Received" | "Closed";
+        PurchaseOrderUpdateItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            orderVersion: number;
+            kind: components["schemas"]["PurchaseUpdateKind"];
+            source: components["schemas"]["PurchaseUpdateSource"];
+            text: null | string;
+            /** Format: date */
+            expectedOn: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        PurchaseOrderVersionItem: {
+            /** Format: int32 */
+            number: number;
+            deliveryAddress: string;
+            invoiceAddress: string;
+            note: null | string;
+            totals: null | components["schemas"]["PurchaseTotals"];
+            writtenBy: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            submittedBy: null | string;
+            /** Format: date-time */
+            submittedAt: null | string;
+            decision: null | components["schemas"]["PurchaseDecision"];
+            decidedBy: null | string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            decisionReason: null | string;
+            lines: components["schemas"]["PurchaseOrderLineItem"][];
+        };
+        PurchasePrice: {
+            /** Format: double */
+            packSize: number;
+            /** Format: double */
+            packPrice: number;
+            /** Format: double */
+            discountPercent: number;
+            /** Format: double */
+            taxPercent: number;
+            /** Format: double */
+            carriage: number;
+            /** Format: int32 */
+            deliveryDays?: null | number;
+            vendorCode?: null | string;
+        };
+        PurchaseQueueItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            kind: components["schemas"]["PurchaseQueueKind"];
+            name: string;
+            isActive: boolean;
+            categoryIds: string[];
+            memberIds: string[];
+            isMine: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        PurchaseQueueKind: "General" | "Maintenance" | "Production";
+        PurchaseQueueUpdate: {
+            kind: components["schemas"]["PurchaseQueueKind"];
+            name: string;
+            categoryIds: string[];
+            memberIds: string[];
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        PurchaseReceiptItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PurchaseReceiptKind"];
+            /** Format: int32 */
+            orderVersion: number;
+            /** Format: uuid */
+            sourceId: null | string;
+            deliveryNote: null | string;
+            reason: null | string;
+            recordedBy: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+            mayReverse: boolean;
+            lines: components["schemas"]["PurchaseReceiptLineItem"][];
+        };
+        /** @enum {unknown} */
+        PurchaseReceiptKind: "Receipt" | "Return" | "Reversal";
+        PurchaseReceiptLineItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderLineId: string;
+            /** Format: uuid */
+            partId: string;
+            bin: components["schemas"]["NamedReference"];
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            returnable: number;
+            /** Format: uuid */
+            movementId: string;
+        };
+        PurchaseRequestCancellation: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        PurchaseRequestItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            queue: null | components["schemas"]["NamedReference"];
+            /** Format: uuid */
+            partId: string;
+            sku: string;
+            partName: string;
+            unit: components["schemas"]["PartUnit"];
+            /** Format: double */
+            quantity: number;
+            /** Format: uuid */
+            warehouseId: null | string;
+            /** Format: uuid */
+            workOrderId: null | string;
+            workOrderNumber: null | string;
+            isFromStock: boolean;
+            vendor: null | components["schemas"]["NamedReference"];
+            /** Format: date */
+            neededOn: null | string;
+            note: null | string;
+            state: components["schemas"]["PurchaseRequestState"];
+            /** Format: uuid */
+            orderId: null | string;
+            requestedBy: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            cancelReason: null | string;
+            mayCancel: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        PurchaseRequestState: "Open" | "Ordered" | "Cancelled";
+        PurchaseTotals: {
+            currency: string;
+            /** Format: double */
+            net: number;
+            /** Format: double */
+            tax: number;
+            /** Format: double */
+            gross: number;
+        };
+        /** @enum {unknown} */
+        PurchaseUpdateKind: "Accepted" | "Declined" | "Shipped";
+        /** @enum {unknown} */
+        PurchaseUpdateSource: "Portal" | "Organization";
         QualificationItem: {
             /** Format: uuid */
             id: string;
@@ -14087,6 +14927,16 @@ export interface components {
         };
         /** @enum {unknown} */
         QualityHoldState: "Open" | "Released" | "Rejected";
+        QuoteLineItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            partId: string;
+            sku: string;
+            partName: string;
+            unit: components["schemas"]["PartUnit"];
+            price: components["schemas"]["PurchasePrice"];
+        };
         ReadMark: {
             /** Format: int64 */
             sequence: number;
@@ -14909,7 +15759,7 @@ export interface components {
             movedAt: string;
         };
         /** @enum {unknown} */
-        StockMovementKind: "Receipt" | "Issue" | "Return" | "TransferOut" | "TransferIn" | "Count";
+        StockMovementKind: "Receipt" | "Issue" | "Return" | "TransferOut" | "TransferIn" | "Count" | "SupplierReturn" | "Reversal";
         StockReceipt: {
             /** Format: uuid */
             partId: string;
@@ -14941,6 +15791,25 @@ export interface components {
         };
         /** Format: binary */
         Stream: string;
+        SupplierOfferItem: {
+            /** Format: uuid */
+            id: string;
+            vendor: components["schemas"]["NamedReference"];
+            /** Format: int32 */
+            catalogNumber: null | number;
+            reference: null | string;
+            currency: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string;
+            obstacle: null | components["schemas"]["OfferObstacle"];
+            /** Format: date-time */
+            withdrawnAt: null | string;
+            lines: components["schemas"]["QuoteLineItem"][];
+            /** Format: int32 */
+            version: number;
+        };
         SupportApproval: {
             /** Format: int32 */
             version: number;
@@ -15094,6 +15963,7 @@ export interface components {
             jobIds: string[];
             /** Format: int32 */
             version: number;
+            opensOrders?: null | boolean;
         };
         VendorAccessItem: {
             /** Format: uuid */
@@ -15104,6 +15974,7 @@ export interface components {
             /** Format: date-time */
             validUntil: string;
             jobIds: string[];
+            opensOrders: boolean;
             /** Format: int32 */
             version: number;
         };
@@ -15113,6 +15984,14 @@ export interface components {
             currency: string;
             /** Format: double */
             amount: number;
+        };
+        VendorAnswer: {
+            /** Format: int32 */
+            version: number;
+            kind: components["schemas"]["PurchaseUpdateKind"];
+            text?: null | string;
+            /** Format: date */
+            expectedOn?: null | string;
         };
         VendorChange: {
             values: components["schemas"]["VendorValues"];
@@ -18462,6 +19341,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LastControlItem"][];
+                };
+            };
+        };
+    };
+    GetWorkOrderPurchaseNeeds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseNeed"][];
+                };
+            };
+        };
+    };
+    ComparePurchasePrices: {
+        parameters: {
+            query: {
+                facilityId: string;
+                partId: string;
+                quantity: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseComparison"];
                 };
             };
         };
@@ -28807,6 +29735,699 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": components["schemas"]["Stream"];
+                };
+            };
+        };
+    };
+    ListPurchaseQueues: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPurchaseQueueItem"];
+                };
+            };
+        };
+    };
+    CreatePurchaseQueue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPurchaseQueueContent"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseQueueItem"];
+                };
+            };
+        };
+    };
+    UpdatePurchaseQueue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseQueueUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseQueueItem"];
+                };
+            };
+        };
+    };
+    ListPurchaseRequests: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["PurchaseRequestState"];
+                facilityId?: string;
+                queueId?: string;
+                partId?: string;
+                workOrderId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPurchaseRequestItem"];
+                };
+            };
+        };
+    };
+    CreatePurchaseRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPurchaseRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequestItem"];
+                };
+            };
+        };
+    };
+    CancelPurchaseRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseRequestCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequestItem"];
+                };
+            };
+        };
+    };
+    ListSupplierOffers: {
+        parameters: {
+            query?: {
+                vendorId?: string;
+                partId?: string;
+                isWithdrawn?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfSupplierOfferItem"];
+                };
+            };
+        };
+    };
+    CreateSupplierOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSupplierOffer"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOfferItem"];
+                };
+            };
+        };
+    };
+    WithdrawSupplierOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOfferItem"];
+                };
+            };
+        };
+    };
+    ListPurchaseOrders: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["PurchaseOrderState"];
+                facilityId?: string;
+                vendorId?: string;
+                queueId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPurchaseOrderItem"];
+                };
+            };
+        };
+    };
+    CreatePurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPurchaseOrder"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    GetPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    ChangePurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    SubmitPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    ApprovePurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    RejectPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    RevisePurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    SendPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    RecordPurchaseOrderAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorAnswer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    CancelPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    ReceivePurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPurchaseReceipt"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    ReturnPurchaseReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPurchaseReturn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    ReversePurchaseReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderDetails"];
+                };
+            };
+        };
+    };
+    ListVendorPortalOrders: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPortalOrder"];
+                };
+            };
+        };
+    };
+    GetVendorPortalOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalOrder"];
+                };
+            };
+        };
+    };
+    AnswerVendorPortalOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorAnswer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalOrder"];
                 };
             };
         };

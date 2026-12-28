@@ -1010,6 +1010,60 @@ public sealed class UpgradeTests(DatabaseFixture database)
         await context.Database.MigrateAsync("SupportRequests", Token);
     }
 
+    [Fact]
+    public Task ThePurchasesMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Vendors", "Purchases");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereArePurchases()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Purchases", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddOrder =
+            """
+            INSERT INTO org.purchase_orders (tenant_id, id, facility_id, warehouse_id, vendor_id, year, sequence, state,
+                current_version, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 2026, 1,
+                'Draft', 1, gen_random_uuid(), now(), 1)
+            """;
+        const string AddRequest =
+            """
+            INSERT INTO org.purchase_requests (tenant_id, id, facility_id, part_id, quantity, state, created_by, created_at,
+                version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'Open', gen_random_uuid(),
+                now(), 1)
+            """;
+        const string AddImport =
+            """
+            INSERT INTO org.import_batches (tenant_id, id, facility_id, created_by_membership_id, kind, file_hash, mapping_hash,
+                source_hash, status, row_count, valid_count, invalid_count, skipped_count, error_count, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Offers', sha256('F'), sha256('M'), sha256('S'),
+                'Ready', 1, 1, 0, 0, 0, now(), 1)
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.purchase_orders", AddOrder, "There are purchases"),
+            ("org.purchase_requests", AddRequest, "There are purchases"),
+            ("org.import_batches", AddImport, "imported catalogues"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(() => context.Database.MigrateAsync("Vendors", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Vendors", Token);
+    }
+
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {

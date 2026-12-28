@@ -10,14 +10,16 @@ using ProteoFM.Modules.WorkOrders;
 namespace ProteoFM.Modules.Vendors;
 
 /// <param name="ValidUntil">The access ends at this time by itself.</param>
-/// <param name="JobIds">The jobs that the person works on. At least one, because the access is bound to jobs.</param>
+/// <param name="JobIds">The jobs that the person works on. Empty only for somebody who sees nothing but orders.</param>
+/// <param name="OpensOrders">Whether the person sees the purchase orders that were sent to the vendor, with their prices.</param>
 public sealed record NewVendorAccess(
     [property: JsonRequired] string Email, [property: JsonRequired] DateTimeOffset ValidUntil,
-    [property: JsonRequired] IReadOnlyList<Guid> JobIds);
+    [property: JsonRequired] IReadOnlyList<Guid> JobIds, bool OpensOrders = false);
 
+/// <param name="OpensOrders">Null leaves it as it is.</param>
 public sealed record VendorAccessChange(
     [property: JsonRequired] DateTimeOffset ValidUntil, [property: JsonRequired] IReadOnlyList<Guid> JobIds,
-    [property: JsonRequired] int Version);
+    [property: JsonRequired] int Version, bool? OpensOrders = null);
 
 public enum VendorAccessState
 {
@@ -32,7 +34,7 @@ public enum VendorAccessState
 /// <param name="Name">The name of the person, once the invitation was accepted.</param>
 public sealed record VendorAccessItem(
     Guid Id, string? Email, string? Name, VendorAccessState State, DateTimeOffset ValidUntil,
-    IReadOnlyList<Guid> JobIds, int Version);
+    IReadOnlyList<Guid> JobIds, bool OpensOrders, int Version);
 
 /// <summary>
 /// Decides which people of a vendor reach which jobs and until when. Each person has one membership that opens nothing but
@@ -69,7 +71,7 @@ public sealed class VendorAccessService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
-        Check(request.ValidUntil, request.JobIds);
+        Check(request.ValidUntil, request.JobIds, request.OpensOrders);
         var validUntil = request.ValidUntil.ToUniversalTime();
         return WriteAsync(active, vendorId, key, async (vendor, token) =>
         {
@@ -84,6 +86,7 @@ public sealed class VendorAccessService(
                 VendorId = vendorId,
                 InvitationId = invitation.Id,
                 ValidUntil = validUntil,
+                OpensOrders = request.OpensOrders,
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(row);
@@ -102,11 +105,13 @@ public sealed class VendorAccessService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(change);
-        Check(change.ValidUntil, change.JobIds);
+        Check(change.ValidUntil, change.JobIds, mayBeEmpty: true);
         return WriteAsync(active, vendorId, key, async (vendor, token) =>
         {
             RequireActive(vendor);
             var row = await LockAsync(vendorId, id, change.Version, token);
+            var opensOrders = change.OpensOrders ?? row.OpensOrders;
+            Check(change.ValidUntil, change.JobIds, opensOrders);
             var member = row.MembershipId is { } memberId
                 ? await context.Memberships.SingleAsync(person => person.Id == memberId, token)
                 : null;
@@ -126,6 +131,7 @@ public sealed class VendorAccessService(
             await context.VendorAccessJobs.Where(link => link.AccessId == id).ExecuteDeleteAsync(token);
             AddJobs(row, change.JobIds);
             row.ValidUntil = change.ValidUntil.ToUniversalTime();
+            row.OpensOrders = opensOrders;
             row.EndedAt = null;
             row.Version++;
             return await SaveAsync(
@@ -295,7 +301,7 @@ public sealed class VendorAccessService(
                     : person is null ? VendorAccessState.Invited : VendorAccessState.Active;
                 return new VendorAccessItem(
                     row.Id, emails.GetValueOrDefault(row.InvitationId), person?.Name, state, row.ValidUntil,
-                    [.. jobs[row.Id].Order()], row.Version);
+                    [.. jobs[row.Id].Order()], row.OpensOrders, row.Version);
             }),
         ];
     }
@@ -308,7 +314,7 @@ public sealed class VendorAccessService(
         }
     }
 
-    private void Check(DateTimeOffset validUntil, IReadOnlyList<Guid> jobIds)
+    private void Check(DateTimeOffset validUntil, IReadOnlyList<Guid> jobIds, bool mayBeEmpty)
     {
         var errors = new Dictionary<string, string[]>();
         var now = clock.GetUtcNow();
@@ -317,7 +323,7 @@ public sealed class VendorAccessService(
             errors["validUntil"] = ["not_supported"];
         }
 
-        if (jobIds is not { Count: > 0 })
+        if (jobIds is null || (jobIds.Count == 0 && !mayBeEmpty))
         {
             errors["jobIds"] = ["required"];
         }

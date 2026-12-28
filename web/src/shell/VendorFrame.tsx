@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useSession, type Account } from '../api/session';
 import { LanguageMenu } from './LanguageMenu';
 import { ProblemBanner } from './ProblemBanner';
-import { ORGANIZATIONS, VENDOR_HOME } from './vendorAddresses';
+import { ORGANIZATIONS, VENDOR_HOME, VENDOR_ORDERS } from './vendorAddresses';
 
 /** The narrow frame of an outside person. It has no menu of the organization and asks the server for nothing from inside. */
 export function VendorFrame({ account, languageError, children }: { account: Account; languageError: Error | null; children: ReactNode }) {
@@ -34,6 +34,7 @@ export function VendorFrame({ account, languageError, children }: { account: Acc
       <VStack>
         <HStack gap={4} padding={4} wrap="wrap" vAlign="center">
           <Link href={VENDOR_HOME}>{t('portal.title')}</Link>
+          <Link href={VENDOR_ORDERS}>{t('portal.orders')}</Link>
           <Link href="/profile">{t('profile.title')}</Link>
           <Link href="/profile/security">{t('nav.security')}</Link>
           <Link href="/profile/data">{t('nav.personalData')}</Link>

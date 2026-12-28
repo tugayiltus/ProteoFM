@@ -416,6 +416,94 @@ connection shows.
   `GET /stock/movements`.
 - **Tests:** `parts.test.tsx`, `screens.spec.ts`, `PartCatalogTests`, `PartPhotoTests`.
 
+## `/purchasing` Purchase requests
+
+- **Who:** `RequestPurchases` or `ApprovePurchases` in at least one site. The server sends the own requests and those of the
+  own queues; whoever approves sees all of the site.
+- **List:** part, quantity, queue, reason and note. State, queue, part, work order and page stand in the address.
+- **Ask for a part:** site, part, quantity, category, store, day and note. A request for a work order starts on the page of
+  that work order (`Parts to buy`), which also says what is already being bought.
+- **Cancel:** the reason is needed and stays with the request. Only an open request can be cancelled.
+- **API:** `GET /purchase-requests`, `POST /purchase-requests`, `POST /purchase-requests/{id}/cancel`,
+  `GET /work-orders/{id}/purchase-needs`.
+- **Tests:** `requests.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseRequestTests`.
+
+## `/purchasing/queues` Purchase queues
+
+- **Who:** the same people read. Adding and changing needs `ApprovePurchases` for the site.
+- **Form:** site, name, kind, categories and the people who buy. Only people who may buy at the site can be chosen.
+- **API:** `GET /purchase-queues`, `POST /purchase-queues`, `PUT /purchase-queues/{id}`.
+- **Tests:** `requests.test.tsx`, `screens.spec.ts`, `PurchaseRequestTests`.
+
+## `/purchasing/comparison` Compare prices
+
+- **Who:** `ManagePurchases` or `ApprovePurchases` for the site.
+- **Question:** site, part and quantity. They stand in the address, so that a colleague can open the same comparison.
+- **List:** the best price of one unit first, with discount and carriage and without tax. Packs, totals, tax, delivery time and
+  the days of the offer stand beside it. The server counts every amount.
+- **Not to be ordered:** an offer that has expired or is not valid yet has no rank and says why.
+- **Currencies:** there are no exchange rates. Offers in different currencies are not ranked, and the page says so.
+- **API:** `GET /purchase-comparisons`.
+- **Tests:** `offers.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOfferTests`.
+
+## `/purchasing/offers` Offers of the vendors
+
+- **Who:** `ManagePurchases`.
+- **List:** vendor, number, days and prices. Vendor, part, withdrawn offers and page stand in the address.
+- **Withdraw:** nobody can order from the offer any more. Orders that were made from it stay as they are.
+- **Import:** the link appears with `ImportData`. The result of an imported price list leads back to this page.
+- **API:** `GET /supplier-offers`, `POST /supplier-offers/{id}/withdraw`.
+- **Tests:** `offers.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOfferTests`.
+
+## `/purchasing/offers/new` Add an offer
+
+- **Who:** `ManagePurchases`.
+- **Form:** vendor, number, currency, first and last day, and one or more lines with part, pack, price, discount, tax,
+  carriage, delivery time and the code at the vendor. An error of the server stands beside the field of its line.
+- **API:** `POST /supplier-offers`.
+- **Tests:** `offers.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOfferTests`.
+
+## `/purchasing/orders` Purchase orders
+
+- **Who:** `ManagePurchases` for the orders of the own queues, `ApprovePurchases` for all orders of the site, `ReceiveStock`
+  for the orders that were sent. The server leaves out the rest. Prices need the right to see costs.
+- **List:** number, state, vendor, store, queue, and the totals with and without tax. State, queue, vendor and page stand in
+  the address.
+- **API:** `GET /purchase-orders`.
+- **Tests:** `orders.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOrderTests`.
+
+## `/purchasing/orders/new` New purchase order
+
+- **Who:** `ManagePurchases`.
+- **Start:** a request or an offer of the comparison fills in site, vendor, part, quantity, offer and request.
+- **Lines:** each line takes an offer of the vendor that is valid today, or a price that the purchaser enters. A line can take
+  over an open request, so that nobody buys it a second time.
+- **Totals:** the server counts them when the draft is saved. The page counts nothing.
+- **API:** `POST /purchase-orders`, `GET /purchase-comparisons`, `GET /purchase-requests`.
+- **Tests:** `orders.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOrderTests`.
+
+## `/purchasing/orders/:id` Purchase order
+
+- **Steps:** submit, approve, reject with a reason, send, make a new version, record an answer of the vendor, cancel or cancel
+  the rest with a reason. The server names the steps that the person may take; the page shows no other.
+- **Four eyes:** nobody approves the own order. The purchaser reads that somebody else decides.
+- **Goods:** a delivery names the bin and the quantity of each line that arrived. More than ordered is refused beside the
+  field. A second try after a lost connection sends the same delivery, so it books once. The dialog keeps what was typed.
+- **Return and reversal:** a new entry with a reason. Nothing is taken out of the list of deliveries.
+- **Versions:** the current one with its totals and lines. Earlier versions stay below with their prices and decisions.
+- **API:** `GET /purchase-orders/{id}`, `POST /purchase-orders/{id}/submit`, `/approve`, `/reject`, `/send`, `/revise`,
+  `/vendor-answer`, `/cancel`, `/receive`, `POST /purchase-receipts/{id}/return`, `/reverse`.
+- **Tests:** `orders.test.tsx`, `receipts.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchaseOrderTests`,
+  `PurchaseReceiptTests`.
+
+## `/purchasing/orders/:id/edit` Change purchase order
+
+- **Who:** whoever may change the draft. Another state explains itself instead of a form.
+- **Form:** as for a new order. Site, store and vendor stay, because the numbers and the approval belong to them. A person who
+  was slower than somebody else reads it and can load the order again.
+- **API:** `PUT /purchase-orders/{id}`.
+- **Tests:** `orders.test.tsx`, `screens.spec.ts`, `PurchaseOrderTests`.
+
 ## `/vendors` Vendors
 
 - **Who:** the navigation shows it with `ViewVendors` in at least one site. Adding a vendor needs `ManageVendors`.
@@ -441,6 +529,17 @@ connection shows.
 - **Jobs:** the last jobs of the vendor in the sites that the reader may see.
 - **API:** `GET /vendors/{id}`, `/overview`, `/contracts`, `/documents`, `/accesses`, `/jobs` below it.
 - **Tests:** `vendors.test.tsx`, `screens.spec.ts`, `VendorRecordTests`, `VendorNoticeTests`.
+
+## `/vendor/orders` Orders for a vendor, `/vendor/orders/:id` One of them
+
+- **Who:** a person from outside whose access opens the purchase orders of the vendor (ADR-0067). Without it the list is empty.
+- **Shown:** only the version that was sent, with addresses, note, lines and totals. No request, work, approval, queue, other
+  offer or person from inside. While the organization changes an order, it is not shown at all.
+- **Answers:** accept, decline with a reason, or report a shipment with the expected day. After a partial delivery the next
+  shipment can be reported. An answer that the organization wrote down itself does not stand here.
+- **Updates:** an open page asks again each minute.
+- **API:** `GET /vendor-portal/orders`, `GET /vendor-portal/orders/{id}`, `POST /vendor-portal/orders/{id}/updates`.
+- **Tests:** `portalOrders.test.tsx`, `purchasing.spec.ts`, `screens.spec.ts`, `PurchasePortalTests`.
 
 ## `/vendor/jobs` Jobs of a vendor, `/vendor/jobs/:id` One of them
 
@@ -481,7 +580,8 @@ connection shows.
 - **Who:** `ViewStock` reads. Only whoever receives goods in that store decides.
 - **What it is:** a draft that the server makes when a part falls to its reorder point. The page says that nothing is sent to a
   supplier. There is one open proposal for each part and store.
-- **Decision:** accept, or dismiss with a reason. A second person who decides later is told that it is done.
+- **Decision:** accept, or dismiss with a reason. A second person who decides later is told that it is done. Accepting makes a
+  purchase request; whoever may see requests gets a link to it.
 - **Way in:** the notice about low stock leads to the proposal. It has a switch in `/profile/notifications`.
 - **API:** `GET /stock/proposals`, `GET /stock/proposals/{id}`, `POST /stock/proposals/{id}/accept`, `/dismiss`.
 - **Tests:** `stock.test.tsx`, `parts.spec.ts`, `notifications.test.tsx`, `screens.spec.ts`, `StockProposalTests`.

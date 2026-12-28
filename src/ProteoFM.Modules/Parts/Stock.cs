@@ -40,6 +40,12 @@ public enum StockMovementKind
 
     /// <summary>The difference between the count and the balance.</summary>
     Count,
+
+    /// <summary>Received goods went back to the vendor.</summary>
+    SupplierReturn,
+
+    /// <summary>The receipt of a delivery was a mistake and is taken back.</summary>
+    Reversal,
 }
 
 /// <summary>One line of the ledger. Nobody can change or delete it; a correction is a new line.</summary>
