@@ -32,6 +32,7 @@ import { downtimeAddress } from '../reliability/reliability';
 import { newRequestAddress } from '../requests/requests';
 import { newWorkOrderAddress } from '../workOrders/workOrders';
 import { AssetFiles } from './AssetFiles';
+import { AssetLife } from './AssetLife';
 import { AssetTable } from './AssetList';
 import { OperatingState } from './OperatingState';
 import { OperatingStatusForm } from './OperatingStatusForm';
@@ -44,7 +45,9 @@ import { useWriteValue } from './useWriteValue';
 
 type Value = components['schemas']['AssetAttributeItem'];
 
-const TABS = ['technical', 'service', 'parts', 'maintenance', 'measurements', 'compliance', 'files', 'history'] as const;
+const TABS = [
+  'technical', 'service', 'life', 'parts', 'maintenance', 'measurements', 'compliance', 'files', 'history',
+] as const;
 
 function Values({ values }: { values: Value[] }) {
   const write = useWriteValue();
@@ -193,6 +196,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
       <VStack id={panelId} role="tabpanel" aria-label={t(`assets.${tab}`)}>
         {tab === 'technical' && <Technical asset={asset} canManage={canManage} />}
         {tab === 'service' && <Service asset={asset} />}
+        {tab === 'life' && <AssetLife asset={asset} />}
         {tab === 'parts' && <Parts asset={asset} canManage={canManage} />}
         {tab === 'maintenance' && (
           <AssetMaintenance id={id} isActive={isActive} canPlan={isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />

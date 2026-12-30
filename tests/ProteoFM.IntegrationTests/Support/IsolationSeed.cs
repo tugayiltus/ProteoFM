@@ -788,6 +788,29 @@ internal static class IsolationSeed
         FROM receipt, line, moved
         """,
         $"""
+        WITH area AS (SELECT id FROM org.departments WHERE tenant_id = $1 ORDER BY id LIMIT 1),
+        asset AS (SELECT id FROM org.assets WHERE tenant_id = $1 AND facility_id = {Site} ORDER BY id LIMIT 1),
+        rate AS (
+            INSERT INTO org.cost_rates (tenant_id, id, facility_id, hourly_rate, currency, starts_on, created_by, created_at)
+            VALUES ($1, gen_random_uuid(), {Site}, 1, 'EUR', '2025-01-01', gen_random_uuid(), now())),
+        cost AS (
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, asset_id, department_id, kind, cost_on, amount, currency,
+                description, entered_by, created_at)
+            SELECT $1, gen_random_uuid(), {Site}, asset.id, area.id, 'Other', '2025-01-01', 1, 'EUR', 'D', gen_random_uuid(),
+                now()
+            FROM asset, area),
+        budget AS (
+            INSERT INTO org.budgets (tenant_id, id, facility_id, department_id, starts_on, ends_on, currency, created_by,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), {Site}, id, '2025-01-01', '2025-12-31', 'EUR', gen_random_uuid(), now(), 1
+            FROM area RETURNING id),
+        plan AS (
+            INSERT INTO org.budget_versions (tenant_id, budget_id, number, amount, created_by, created_at)
+            SELECT $1, id, 1, 1, gen_random_uuid(), now() FROM budget)
+        INSERT INTO org.asset_events (tenant_id, id, asset_id, facility_id, kind, occurred_on, recorded_by, recorded_at)
+        SELECT $1, gen_random_uuid(), id, {Site}, 'Purchase', '2025-01-01', gen_random_uuid(), now() FROM asset
+        """,
+        $"""
         WITH conversation AS (
             INSERT INTO org.conversations (tenant_id, id, kind, department_id, last_sequence, last_message_at, created_at)
             SELECT $1, gen_random_uuid(), 'Department', id, 1, now(), now() FROM org.departments WHERE tenant_id = $1
@@ -812,7 +835,13 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), 2025, number, false, 'Open', site.id, type.id, 'Low', 'T', 'D',
                 gen_random_uuid(), now(), 1
             FROM site, org.work_types type, generate_series(1, 2) number
-            WHERE type.tenant_id = $1 AND type.key = 'inspection' RETURNING id, facility_id, sequence)
+            WHERE type.tenant_id = $1 AND type.key = 'inspection' RETURNING id, facility_id, sequence),
+        transfer AS (
+            INSERT INTO org.asset_transfers (tenant_id, id, asset_id, from_facility_id, to_facility_id, status, reason,
+                requested_by, requested_at, closed_by, closed_at, close_reason, version)
+            SELECT $1, gen_random_uuid(), asset.id, asset.facility_id, site.id, 'Cancelled', 'R', gen_random_uuid(), now(),
+                gen_random_uuid(), now(), 'R', 1
+            FROM org.assets asset, site WHERE asset.tenant_id = $1 LIMIT 1)
         INSERT INTO org.work_order_dependencies (tenant_id, work_order_id, main_work_order_id, facility_id, is_required,
             diagnosis, reason, created_by, created_at)
         SELECT $1, dependent.id, main.id, main.facility_id, true, 'D', 'R', gen_random_uuid(), now()

@@ -21,6 +21,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { WorkLastControls } from '../controls/WorkLastControls';
+import { WorkCosts } from '../costs/WorkCosts';
 import { FieldConditions } from '../fieldRules/FieldConditions';
 import { WorkFindings } from '../findings/WorkFindings';
 import { WorkInspection } from '../inspections/WorkInspection';
@@ -171,6 +172,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <DependentWork workOrder={workOrder} />
       <WorkParts workOrder={workOrder} />
       <PurchaseNeeds workOrder={workOrder} />
+      <WorkCosts workOrder={workOrder} />
       <WorkVendor workOrder={workOrder} />
       <WorkFindings workOrder={workOrder} />
       <WorkLastControls workOrder={workOrder} />

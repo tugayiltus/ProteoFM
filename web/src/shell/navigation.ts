@@ -4,6 +4,7 @@ import {
   ArrowPathIcon,
   ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
+  BanknotesIcon,
   Bars3Icon,
   BeakerIcon,
   BellAlertIcon,
@@ -60,6 +61,7 @@ import { isTrialOffered, type Entitlement } from '../api/entitlement';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import { REPORT_ADDRESS } from '../features/cleaning/report';
 import { CHECKS_ADDRESS } from '../features/controls/controls';
+import { COSTS_ADDRESS } from '../features/costs/costs';
 import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
@@ -132,6 +134,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   } else if (isAllowedSomewhere(account, 'ReceiveStock')) {
     // Whoever only receives has no requests, but the orders that were sent.
     groups[0]?.items.push({ href: ORDERS_ADDRESS, text: 'purchasing', icon: ShoppingCartIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewStockCosts')) {
+    groups[0]?.items.push({ href: COSTS_ADDRESS, text: 'costs', icon: BanknotesIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewVendors')) {

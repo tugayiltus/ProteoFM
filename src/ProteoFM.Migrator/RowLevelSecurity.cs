@@ -2898,4 +2898,158 @@ internal static class RowLevelSecurity
         DROP POLICY vendor_reads_sent ON org.purchase_order_lines;
         DROP POLICY vendor_reads_sent ON org.purchase_order_versions;
         """;
+
+    /// <summary>
+    /// Costs, budgets and the life of assets (ADR-0068). Lines, rates, events and versions of a budget are only added to, so nobody
+    /// has the right to change or delete one. A person of a vendor sees none of it.
+    /// </summary>
+    public const string Costs =
+        """
+        ALTER TABLE org.cost_rates ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cost_rates FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cost_rates USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.cost_rates AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.cost_rates TO proteofm_api;
+
+        ALTER TABLE org.cost_entries ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cost_entries FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cost_entries USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.cost_entries AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.cost_entries TO proteofm_api;
+
+        ALTER TABLE org.budgets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.budgets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.budgets USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.budgets AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.budgets TO proteofm_api;
+
+        ALTER TABLE org.budget_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.budget_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.budget_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.budget_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.budget_versions TO proteofm_api;
+
+        ALTER TABLE org.asset_events ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_events FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.asset_events USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.asset_events AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.asset_events TO proteofm_api;
+
+        ALTER TABLE org.asset_transfers ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_transfers FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.asset_transfers USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.asset_transfers AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.asset_transfers TO proteofm_api;
+
+        GRANT UPDATE (version) ON org.budgets TO proteofm_api;
+
+        -- A closed transfer is history.
+        CREATE POLICY only_open_change ON org.asset_transfers AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (closed_at IS NULL) WITH CHECK (true);
+        GRANT UPDATE (status, from_accepted_by, from_accepted_at, to_accepted_by, to_accepted_at, to_location_id,
+            serial_choice, new_serial_number, closed_by, closed_at, close_reason, version) ON org.asset_transfers TO proteofm_api;
+        GRANT UPDATE (facility_id) ON org.assets TO proteofm_api;
+        GRANT DELETE ON org.place_centers TO proteofm_api;
+
+        -- A line names an asset of its site. Work that stayed at the old site, and a line that is taken back, keep their asset.
+        CREATE FUNCTION org.check_cost_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.assets a WHERE a.tenant_id = NEW.tenant_id AND a.id = NEW.asset_id
+                    AND a.facility_id <> NEW.facility_id)
+                AND NOT EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = NEW.tenant_id
+                    AND w.id = NEW.work_order_id AND w.asset_id = NEW.asset_id)
+                AND NOT EXISTS (SELECT 1 FROM org.cost_entries c WHERE c.tenant_id = NEW.tenant_id
+                    AND c.id = NEW.reverses_id AND c.asset_id = NEW.asset_id) THEN
+                RAISE EXCEPTION 'The asset stands in another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cost_entries_asset_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.cost_entries FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL) EXECUTE FUNCTION org.check_cost_asset();
+
+        -- A rate of a site counts only there, and a job of a vendor is paid at its own work.
+        CREATE FUNCTION org.check_cost_source() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.cost_rates r WHERE r.tenant_id = NEW.tenant_id AND r.id = NEW.rate_id
+                AND r.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The rate is for another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cost_entries_rate_facility';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.vendor_jobs j WHERE j.tenant_id = NEW.tenant_id AND j.id = NEW.vendor_job_id
+                AND (j.facility_id <> NEW.facility_id OR j.work_order_id <> NEW.work_order_id)) THEN
+                RAISE EXCEPTION 'The job belongs to other work.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cost_entries_job_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_source_on_insert BEFORE INSERT ON org.cost_entries FOR EACH ROW
+            WHEN (NEW.rate_id IS NOT NULL OR NEW.vendor_job_id IS NOT NULL) EXECUTE FUNCTION org.check_cost_source();
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.asset_events FOR EACH ROW
+            EXECUTE FUNCTION org.check_inspection_asset();
+
+        -- A transfer starts where the asset stands.
+        CREATE FUNCTION org.check_transfer_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.assets a WHERE a.tenant_id = NEW.tenant_id AND a.id = NEW.asset_id
+                AND a.facility_id <> NEW.from_facility_id) THEN
+                RAISE EXCEPTION 'The asset stands in another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_asset_transfers_asset_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.asset_transfers FOR EACH ROW
+            EXECUTE FUNCTION org.check_transfer_asset();
+
+        -- The worker stops timers, and the time of a person is counted as a cost when its timer stops.
+        GRANT SELECT ON org.cost_rates TO proteofm_worker;
+        GRANT SELECT, INSERT ON org.cost_entries TO proteofm_worker;
+        GRANT SELECT (department_id) ON org.assets TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, facility_id, work_order_id) ON org.vendor_jobs TO proteofm_worker;
+        """;
+
+    /// <summary>Runs before the tables go. It keeps an organization with costs or with history of assets on this version.</summary>
+    public const string CostsDown =
+        """
+        ALTER TABLE org.cost_rates NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.cost_entries NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.budgets NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_events NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_transfers NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.cost_entries) OR EXISTS (SELECT 1 FROM org.cost_rates)
+                OR EXISTS (SELECT 1 FROM org.budgets) THEN
+                RAISE EXCEPTION 'There are costs. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.asset_events) OR EXISTS (SELECT 1 FROM org.asset_transfers) THEN
+                RAISE EXCEPTION 'There is history of assets. The version before cannot keep it.';
+            END IF;
+        END $$;
+        REVOKE DELETE ON org.place_centers FROM proteofm_api;
+        REVOKE SELECT (tenant_id, id, facility_id, work_order_id) ON org.vendor_jobs FROM proteofm_worker;
+        REVOKE SELECT (department_id) ON org.assets FROM proteofm_worker;
+        REVOKE SELECT, INSERT ON org.cost_entries FROM proteofm_worker;
+        REVOKE SELECT ON org.cost_rates FROM proteofm_worker;
+        REVOKE UPDATE (facility_id) ON org.assets FROM proteofm_api;
+        DROP TRIGGER check_asset_on_insert ON org.asset_transfers;
+        DROP FUNCTION org.check_transfer_asset();
+        DROP TRIGGER check_asset_on_insert ON org.asset_events;
+        DROP TRIGGER check_source_on_insert ON org.cost_entries;
+        DROP FUNCTION org.check_cost_source();
+        DROP TRIGGER check_asset_on_insert ON org.cost_entries;
+        DROP FUNCTION org.check_cost_asset();
+        """;
 }

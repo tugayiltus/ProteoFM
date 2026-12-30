@@ -5,6 +5,7 @@ import { isAllowedSomewhere } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { AssetList } from './AssetList';
+import { TRANSFERS_ADDRESS } from './transfers';
 
 /** All assets in the sites that this person can see. */
 export default function AssetsPage() {
@@ -17,6 +18,7 @@ export default function AssetsPage() {
         <>
           <Button label={t('nav.scan')} variant="secondary" href="/scan" />
           <Link href="/assets/critical">{t('assets.criticalTitle')}</Link>
+          <Link href={TRANSFERS_ADDRESS}>{t('transfers.title')}</Link>
           {canAdd && <Button label={t('assets.add')} variant="primary" href="/assets/new" />}
         </>
       )}

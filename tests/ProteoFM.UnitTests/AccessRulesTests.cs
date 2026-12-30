@@ -44,6 +44,7 @@ public sealed class AccessRulesTests
         { Permission.RequestPurchases, "OrgAdmin FacilityAdmin Planner Technician StoreKeeper Purchaser" },
         { Permission.ManagePurchases, "OrgAdmin FacilityAdmin Purchaser" },
         { Permission.ApprovePurchases, "OrgAdmin FacilityAdmin" },
+        { Permission.ManageCosts, "OrgAdmin FacilityAdmin" },
     };
 
     [Fact]

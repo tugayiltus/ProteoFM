@@ -217,6 +217,8 @@ public sealed class WorkOrderService(
         return access.ExecuteForMemberAsync(active, async (read, token) =>
         {
             await idempotency.EnterAsync(key, token);
+            // Ended time gets its cost here, so a rate that is just being added has to be visible first.
+            await context.ShareTenantAsync(active.TenantId, token);
             var grants = holdsGrants ? await context.HoldGrantsAsync(active, token) : read;
             await context.LockWorkOrderAsync(id, token);
             var row = await reader.FindAsync(grants, active.UserId, id, token);

@@ -313,7 +313,7 @@ connection shows.
 
 ## `/assets/:id` One asset
 
-- **Sections:** technical data, service and warranty, parts, maintenance, measurements, files, history. The open one stands in the address.
+- **Sections:** technical data, service and warranty, life, parts, maintenance, measurements, files, history. The open one stands in the address.
 - **Maintenance:** the last and the next maintenance, and the plans of the asset. People with `ManageWorkOrders` in the site
   start a new plan here, and suspend and resume one.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
@@ -324,9 +324,13 @@ connection shows.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
   an asset out of use cannot change.
 - **Center:** with `ManageAssets` an asset has a center for field rules, like a site.
+- **Life:** the steps from the purchase to the retirement. People with `ManageAssets` add one, and put an asset that is out of use back.
+  An amount needs `ViewStockCosts`, a vendor `ViewVendors`. Below stand the values of the meters and, with `ViewStockCosts`, the spending
+  and a plan of the loss of value with the numbers of the person. The plan is marked as a calculation, not accounting, and nothing of
+  it is stored. It hides as soon as a number changes. An asset in use is asked for another site here, see `/assets/transfers`.
 - **Compliance:** a tab with the controls, the certificates and the measurements of the asset. An asset that is out of use keeps
   them and takes no new ones.
-- **Tests:** `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+- **Tests:** `assetLife.test.tsx`, `costs.spec.ts`, `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/downtime` Downtime of one asset
@@ -366,10 +370,21 @@ connection shows.
   page says so, and the code can always be typed, in any case and with spaces or hyphens.
 - **Foreign codes:** only a code of a label is taken from what the camera reads. An address in a QR code is never opened.
 - **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset or
-  the location opens. People without `ViewAssets` or `ViewLocations` in its site get a new request about it instead.
+  the location opens. The asset has its history and, with `ManageWorkOrders`, the button for new work. People without `ViewAssets` or `ViewLocations` in its site get a new request about it instead.
 - **Refused:** a revoked label of an asset is named as such only to people who see the asset. Everyone else, and every revoked
   label of a location, gets the answer for an unknown code. The code is looked up in the organization that is open.
 - **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
+
+## `/assets/transfers` Moves between sites
+
+- **Who:** everybody with `ViewAssets` reads the moves of their sites. The assets page and the life of an asset lead here.
+- **Ask:** the life of an asset in use has the button, with `ManageAssets` in its site. The list holds only the sites that the person sees.
+- **Accept:** one person of each site with `ManageAssets` there, and two different people. The dialog says first what stays at the old
+  site, also how many open work orders. Only the new site gives the place. Nothing moves before the second acceptance.
+- **Serial number:** when the new site has the same one, the server refuses, and the dialog asks: keep it, enter another one, or leave
+  it empty. Barcodes are unique in the organization, so they cannot clash.
+- **End:** each site refuses, and only the old site cancels, both with a reason.
+- **Tests:** `transfers.test.tsx`, `costs.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/new` New asset, `/assets/:id/edit` Edit an asset
 
@@ -1280,7 +1295,9 @@ connection shows.
   the place, does this type of work, has its skills and is there when the work is due. The history of the requests stays (ADR-0064).
 - **Parts:** needed, reserved, used and available are separate numbers. Whoever plans the work sets the need, reserves from a
   bin of the site and releases. Handing out and taking back need `IssueStock`.
-- **Tests:** `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+- **Costs:** with `ViewStockCosts` in the site, time, parts and extra costs stand as lines of their own, with the sums of the server. Labour
+  that the reader may not see is named as left out. A link leads to every cost of the work.
+- **Tests:** `workCosts.test.tsx`, `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`,
   `workParts.test.tsx`, `parts.spec.ts`, `WorkPartTests`.
 
@@ -1470,6 +1487,42 @@ connection shows.
 - **Limits:** a page shows 25 people. The status view shows the people of the same page.
 - **Who:** `ManageWorkOrders`. The filters by team and department also need `ViewTeams`.
 - **Tests:** `workSchedule.test.tsx`, `schedule.test.ts`, `workforce.spec.ts`, `screens.spec.ts`.
+
+## `/costs` Costs
+
+- **Who:** `ViewStockCosts` for the site. A line of a work also needs the right to open that work. `ManageCosts` adds and takes back.
+- **List:** kind, day, work, asset, department and vendor, how the amount came about, and the amount. Work and asset are links for
+  whoever may open them.
+- **Sums:** one row for each currency, counted by the server over every page. Currencies are never added up.
+- **Labour:** when a line of labour is left out because the person may not read its rate, the page says so. The column shows
+  "Left out" or "Only a part of it", and the sum is called "Sum without all labour".
+- **Not counted:** minutes without a rate and movements of parts without a price are named above the sums.
+- **Filter:** site, kind, department and days stand in the address, `asset` and `work` come from other pages. The filter counts for the
+  lines, the sums and the file.
+- **Own cost:** only an outside service or another expense. Labour comes from the recorded time and parts from the stock.
+- **Taking back:** needs a reason and adds a second line below zero. Nothing is deleted.
+- **API:** `GET` and `POST /costs`, `GET /costs/summary`, `GET /costs/export`, `POST /costs/{id}/reverse`.
+- **Tests:** `costs.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `CostTests`, `CostAccessTests`.
+
+## `/costs/rates` Hourly rates
+
+- **Who:** `ManageCosts`. The list holds the rates that the person may read. The rate of a person or a skill needs the right in the whole
+  organization, and also `ViewMembers` or `ManageWorkOrders` to find them.
+- **List:** whose rate it is, the price of one hour and the first day. The rate that counts today is marked. Old rates stay, because
+  time was counted with them.
+- **New rate:** counts from its first day until a later one begins. It cannot be withdrawn.
+- **API:** `GET` and `POST /cost-rates`.
+- **Tests:** `budgets.test.tsx`, `screens.spec.ts`, `CostTests`, `CostAccessTests`.
+
+## `/budgets` Budgets
+
+- **Who:** `ViewStockCosts` for the site. `ManageCosts` adds and changes, and `ViewTeams` finds the department.
+- **List:** department, site, days, planned, spent and left, all counted by the server. More than planned is said in words. Costs in
+  other currencies are named, not added.
+- **Labour:** where labour is left out, the list explains why nothing is left to show. It never shows zero instead.
+- **New plan:** needs a reason. The plans before it can be opened in the row.
+- **API:** `GET` and `POST /budgets`, `PUT /budgets/{id}`.
+- **Tests:** `budgets.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `BudgetTests`.
 
 ## `/field-service` Field service
 

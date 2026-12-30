@@ -21,7 +21,7 @@ import { INSPECTION } from '../../test/workCatalog';
 
 /** Every page of the organization that reads something when it opens. */
 const PAGES = [
-  '/locations', `/locations/${ROOM.id}`, '/assets', '/assets/critical', `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}/edit`,
+  '/locations', `/locations/${ROOM.id}`, '/assets', '/assets/critical', '/assets/transfers', `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}/edit`,
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/q/${LABEL_CODE}`, '/admin/members', '/admin/roles', '/admin/invitations',
   '/admin/join-requests', '/admin/guest-links', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/request-categories', '/admin/request-routing', '/admin/request-routing/versions/2', '/admin/closure-codes', '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/work-types', '/admin/templates', '/admin/organization',
   '/inspection-rounds', `/inspection-rounds/${WAITING_ROUND.id}`, '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`,
@@ -34,7 +34,7 @@ const PAGES = [
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/2027-01-18`, '/maintenance/calendar', '/maintenance/calendar?view=list',
-  '/purchasing', '/purchasing/queues', '/purchasing/comparison', '/purchasing/offers',
+  '/budgets', '/costs', '/costs/rates', '/purchasing', '/purchasing/queues', '/purchasing/comparison', '/purchasing/offers',
   '/purchasing/orders', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501/edit',
   '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
   '/measurements', '/measurements/new', `/measurements/${COLD_STORE.measurement.id}`, `/measurements/${COLD_STORE.measurement.id}/edit`,
@@ -43,7 +43,10 @@ const PAGES = [
 /** The person is signed in, and every other question gets the same answer. */
 function refusing(refuse: () => Response): FakeApi {
   const api = new FakeApi({ 'GET /me': administrator({
-    permissions: [...WHOLE_ORGANIZATION, { permission: 'ViewReports', facilityIds: null }, { permission: 'RequestPurchases', facilityIds: null }],
+    permissions: [
+      ...WHOLE_ORGANIZATION,
+      ...(['ViewReports', 'RequestPurchases', 'ViewStockCosts'] as const).map((permission) => ({ permission, facilityIds: null })),
+    ],
   }) });
   const answer = api.handle;
   api.handle = async (input, init) =>

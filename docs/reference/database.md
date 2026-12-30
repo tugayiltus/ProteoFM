@@ -48,7 +48,16 @@ erDiagram
   org_asset_attribute_definitions ||--o{ org_asset_attribute_values : ""
   identity_sample_sets ||--o{ org_asset_categories : ""
   platform_tenants ||--o{ org_asset_categories : ""
+  org_asset_transfers ||--o{ org_asset_events : ""
+  org_assets ||--o{ org_asset_events : ""
+  org_facilities ||--o{ org_asset_events : ""
+  platform_tenants ||--o{ org_asset_events : ""
+  org_vendors ||--o{ org_asset_events : ""
   org_assets ||--o{ org_asset_labels : ""
+  org_assets ||--o{ org_asset_transfers : ""
+  org_facilities ||--o{ org_asset_transfers : ""
+  org_locations ||--o{ org_asset_transfers : ""
+  platform_tenants ||--o{ org_asset_transfers : ""
   org_asset_categories ||--o{ org_assets : ""
   org_assets ||--o{ org_assets : ""
   org_departments ||--o{ org_assets : ""
@@ -63,6 +72,11 @@ erDiagram
   identity_memberships ||--o{ org_bookings : ""
   org_shifts ||--o{ org_bookings : ""
   org_work_orders ||--o{ org_bookings : ""
+  org_budgets ||--o{ org_budget_versions : ""
+  platform_tenants ||--o{ org_budget_versions : ""
+  org_departments ||--o{ org_budgets : ""
+  org_facilities ||--o{ org_budgets : ""
+  platform_tenants ||--o{ org_budgets : ""
   org_assets ||--o{ org_calibrations : ""
   org_findings ||--o{ org_calibrations : ""
   platform_tenants ||--o{ org_calibrations : ""
@@ -102,6 +116,21 @@ erDiagram
   org_departments ||--o{ org_conversations : ""
   identity_memberships ||--o{ org_conversations : ""
   platform_tenants ||--o{ org_conversations : ""
+  org_assets ||--o{ org_cost_entries : ""
+  org_cost_entries ||--o{ org_cost_entries : ""
+  org_cost_rates ||--o{ org_cost_entries : ""
+  org_departments ||--o{ org_cost_entries : ""
+  org_facilities ||--o{ org_cost_entries : ""
+  org_stock_movements ||--o{ org_cost_entries : ""
+  platform_tenants ||--o{ org_cost_entries : ""
+  org_time_entries ||--o{ org_cost_entries : ""
+  org_vendor_jobs ||--o{ org_cost_entries : ""
+  org_vendors ||--o{ org_cost_entries : ""
+  org_work_orders ||--o{ org_cost_entries : ""
+  org_facilities ||--o{ org_cost_rates : ""
+  identity_memberships ||--o{ org_cost_rates : ""
+  org_skills ||--o{ org_cost_rates : ""
+  platform_tenants ||--o{ org_cost_rates : ""
   org_departments ||--o{ org_department_members : ""
   identity_memberships ||--o{ org_department_members : ""
   org_departments ||--o{ org_departments : ""
@@ -1054,6 +1083,40 @@ API: read, add, change, delete. Worker: nothing.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.asset_events
+
+The history of an asset from its purchase to its retirement. Rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `facility_id` | uuid | no | The site where the asset stood when the event was recorded. |
+| `kind` | character varying(50) | no |  |
+| `occurred_on` | date | no |  |
+| `ends_on` | date | yes | The last day of a contract, a warranty or an insurance. |
+| `amount` | numeric(16,2) | yes | What the event cost or brought. It is information and not a line of cost. |
+| `currency` | character varying(3) | yes |  |
+| `vendor_id` | uuid | yes |  |
+| `reference` | character varying(200) | yes |  |
+| `note` | character varying(1000) | yes |  |
+| `transfer_id` | uuid | yes |  |
+| `recorded_by` | uuid | no |  |
+| `recorded_at` | timestamp with time zone | no |  |
+
+`tenant_id, asset_id, transfer_id` refers to `org.asset_transfers`.
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
 ## org.asset_labels
 
 Printed codes that lead to an asset. A code gives no right.
@@ -1070,6 +1133,45 @@ API: read, add, change. Worker: nothing.
 | `revoked_at` | timestamp with time zone | yes | Empty while the label is valid. An asset has at most one valid label. A revoked one stays, so that its code is refused. |
 
 `tenant_id, asset_id` refers to `org.assets`.
+
+## org.asset_transfers
+
+Moves of an asset to another site. The asset moves when both sites have accepted.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `from_facility_id` | uuid | no |  |
+| `to_facility_id` | uuid | no |  |
+| `status` | character varying(50) | no |  |
+| `reason` | character varying(1000) | no |  |
+| `requested_by` | uuid | no |  |
+| `requested_at` | timestamp with time zone | no |  |
+| `from_accepted_by` | uuid | yes | Never the person who accepts for the new site. |
+| `from_accepted_at` | timestamp with time zone | yes |  |
+| `to_accepted_by` | uuid | yes |  |
+| `to_accepted_at` | timestamp with time zone | yes |  |
+| `to_location_id` | uuid | yes |  |
+| `serial_choice` | character varying(50) | yes | What a person chose for a serial number that the new site has already. |
+| `new_serial_number` | character varying(200) | yes |  |
+| `closed_by` | uuid | yes |  |
+| `closed_at` | timestamp with time zone | yes |  |
+| `close_reason` | character varying(1000) | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, from_facility_id` refers to `org.facilities`.
+
+`tenant_id, to_facility_id` refers to `org.facilities`.
+
+`tenant_id, to_facility_id, to_location_id` refers to `org.locations`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.assets
 
@@ -1204,6 +1306,51 @@ API: read, add, change. Worker: read, add.
 `tenant_id, shift_id` refers to `org.shifts`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.budget_versions
+
+The amounts of a budget. A new plan is a new row with a reason.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `budget_id` (key) | uuid | no |  |
+| `number` (key) | integer | no |  |
+| `amount` | numeric(16,2) | no |  |
+| `reason` | character varying(1000) | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, budget_id` refers to `org.budgets`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.budgets
+
+What a department of a site plans to spend in a period and a currency.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `department_id` | uuid | no |  |
+| `starts_on` | date | no |  |
+| `ends_on` | date | no |  |
+| `currency` | character varying(3) | no |  |
+| `version` | integer | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.calibrations
 
@@ -1542,6 +1689,87 @@ API: read, add, change. Worker: read.
 `tenant_id, first_membership_id` refers to `identity.memberships`.
 
 `tenant_id, second_membership_id` refers to `identity.memberships`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.cost_entries
+
+The cost of work and assets. Every source counts once, and rows are only added.
+
+API: read, add. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no | The site where the cost arose. It stays when the asset moves. |
+| `asset_id` | uuid | yes |  |
+| `work_order_id` | uuid | yes |  |
+| `department_id` | uuid | yes |  |
+| `kind` | character varying(50) | no |  |
+| `cost_on` | date | no | The day at the site. A line that takes back another one has the day of that line. |
+| `amount` | numeric(16,2) | no | Below zero for returned parts and for a line that takes back another one. |
+| `currency` | character varying(3) | no |  |
+| `minutes` | integer | yes |  |
+| `quantity` | numeric(14,3) | yes |  |
+| `unit_price` | numeric(14,4) | yes |  |
+| `time_entry_id` | uuid | yes | The time that the line counts. Set exactly for labour. |
+| `rate_id` | uuid | yes | The rate that priced the time. Only whoever may read this rate sees the line. |
+| `part_id` | uuid | yes |  |
+| `movement_id` | uuid | yes | The movement in the ledger of the stock. Set exactly for parts. |
+| `vendor_id` | uuid | yes |  |
+| `vendor_job_id` | uuid | yes | The job of a vendor. It is paid once until its line is taken back. |
+| `reverses_id` | uuid | yes | The line that this one takes back. |
+| `description` | character varying(1000) | yes |  |
+| `entered_by` | uuid | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, facility_id, reverses_id` refers to `org.cost_entries`.
+
+`tenant_id, rate_id` refers to `org.cost_rates`.
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, part_id, movement_id` refers to `org.stock_movements`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id, time_entry_id` refers to `org.time_entries`.
+
+`tenant_id, vendor_id, vendor_job_id` refers to `org.vendor_jobs`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
+
+## org.cost_rates
+
+What an hour of work costs from a day on. A new rate is a new row, so counted time keeps its amount.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `membership_id` | uuid | yes | The person. Exactly one of person, skill and site is set. The person comes first, then the skill, then the site. |
+| `skill_id` | uuid | yes |  |
+| `facility_id` | uuid | yes |  |
+| `hourly_rate` | numeric(16,4) | no |  |
+| `currency` | character varying(3) | no |  |
+| `starts_on` | date | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, skill_id` refers to `org.skills`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -2999,7 +3227,7 @@ API: read, add, change. Worker: read, change.
 
 The center of a facility or an asset. The place of a person is compared with it.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change, delete. Worker: nothing.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -4467,7 +4695,7 @@ API: read, add, delete. Worker: read, delete.
 
 Work that was given to a vendor. A work order has at most one open job.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |

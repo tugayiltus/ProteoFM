@@ -113,4 +113,6 @@ export const sideRoutes = (path: string) => ({
   [`GET ${path.slice(0, path.indexOf('/work-orders'))}/findings`]: () => ({ items: [], total: 0 }),
   [`GET ${path.slice(0, path.indexOf('/work-orders'))}/compliance-documents`]: () => ({ items: [], total: 0 }),
   [`GET /orgs/${NORTH.id}/inspections`]: () => ({ items: [], total: 0 }),
+  [`GET /orgs/${NORTH.id}/costs`]: () => ({ items: [], total: 0, isWithoutLabour: false }),
+  [`GET /orgs/${NORTH.id}/costs/summary`]: () => ({ totals: [], uncountedMinutes: 0, unpricedMovements: 0, isWithoutLabour: false }),
 });

@@ -10,6 +10,7 @@ using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
+using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
@@ -274,6 +275,10 @@ public static class ModuleServices
             .AddScoped<InspectionHistoryService>()
             .AddScoped<ReportExportService>()
             .AddScoped<StockExportService>()
+            .AddScoped<CostRecorder>().AddScoped<CostReader>().AddScoped<CostService>().AddScoped<RateService>()
+            .AddScoped<BudgetService>().AddScoped<CostExportService>()
+            .AddScoped<AssetLife>().AddScoped<AssetLifeService>().AddScoped<AssetTransferService>()
+            .AddScoped<DepreciationService>()
             .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<BookingKeeper>())
@@ -435,8 +440,8 @@ public static class ModuleServices
 
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
-        services.AddScoped<AssignmentRules>().AddScoped<WorkTimer>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
-            .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<ControlSweep>()
+        services.AddScoped<AssignmentRules>().AddScoped<CostRecorder>().AddScoped<WorkTimer>().AddScoped<SlaClock>()
+            .AddSingleton<DueSweep>().AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<ControlSweep>()
             .AddSingleton<CertificateSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()

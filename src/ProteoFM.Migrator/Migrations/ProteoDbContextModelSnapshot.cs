@@ -361,6 +361,100 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("asset_categories", "org");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AssetEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(16, 2)
+                        .HasColumnType("numeric(16,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("ends_on");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+
+                    b.Property<DateOnly>("OccurredOn")
+                        .HasColumnType("date")
+                        .HasColumnName("occurred_on");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RecordedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reference");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("TransferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transfer_id");
+
+                    b.Property<Guid?>("VendorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vendor_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_events");
+
+                    b.HasIndex("TenantId", "FacilityId")
+                        .HasDatabaseName("ix_asset_events_tenant_id_facility_id");
+
+                    b.HasIndex("TenantId", "VendorId")
+                        .HasDatabaseName("ix_asset_events_tenant_id_vendor_id");
+
+                    b.HasIndex("TenantId", "AssetId", "OccurredOn")
+                        .HasDatabaseName("ix_asset_events_tenant_id_asset_id_occurred_on");
+
+                    b.HasIndex("TenantId", "AssetId", "TransferId")
+                        .HasDatabaseName("ix_asset_events_tenant_id_asset_id_transfer_id");
+
+                    b.ToTable("asset_events", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_asset_events_amount", "(amount IS NULL) = (currency IS NULL) AND amount >= 0");
+
+                            t.HasCheckConstraint("ck_asset_events_period", "ends_on >= occurred_on");
+
+                            t.HasCheckConstraint("ck_asset_events_transfer", "(kind = 'Transfer') = (transfer_id IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Assets.AssetLabel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -403,6 +497,126 @@ namespace ProteoFM.Migrator.Migrations
                         .HasFilter("revoked_at IS NULL");
 
                     b.ToTable("asset_labels", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AssetTransfer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("CloseReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("close_reason");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<Guid?>("ClosedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("closed_by");
+
+                    b.Property<DateTimeOffset?>("FromAcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("from_accepted_at");
+
+                    b.Property<Guid?>("FromAcceptedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_accepted_by");
+
+                    b.Property<Guid>("FromFacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_facility_id");
+
+                    b.Property<string>("NewSerialNumber")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("new_serial_number");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<Guid>("RequestedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requested_by");
+
+                    b.Property<string>("SerialChoice")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("serial_choice");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("ToAcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("to_accepted_at");
+
+                    b.Property<Guid?>("ToAcceptedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_accepted_by");
+
+                    b.Property<Guid>("ToFacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_facility_id");
+
+                    b.Property<Guid?>("ToLocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_location_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_transfers");
+
+                    b.HasAlternateKey("TenantId", "AssetId", "Id")
+                        .HasName("ak_asset_transfers_tenant_id_asset_id_id");
+
+                    b.HasIndex("TenantId", "AssetId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_asset_transfers_open")
+                        .HasFilter("closed_at IS NULL");
+
+                    b.HasIndex("TenantId", "FromFacilityId")
+                        .HasDatabaseName("ix_asset_transfers_tenant_id_from_facility_id");
+
+                    b.HasIndex("TenantId", "ToFacilityId", "ToLocationId")
+                        .HasDatabaseName("ix_asset_transfers_tenant_id_to_facility_id_to_location_id");
+
+                    b.ToTable("asset_transfers", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_asset_transfers_accepted", "(from_accepted_by IS NULL) = (from_accepted_at IS NULL) AND (to_accepted_by IS NULL) = (to_accepted_at IS NULL) AND from_accepted_by <> to_accepted_by AND (status <> 'Completed' OR (from_accepted_by IS NOT NULL AND to_accepted_by IS NOT NULL))");
+
+                            t.HasCheckConstraint("ck_asset_transfers_closed", "(status = 'Requested') = (closed_at IS NULL) AND (closed_at IS NULL) = (closed_by IS NULL) AND (status NOT IN ('Refused', 'Cancelled') OR close_reason IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_asset_transfers_serial", "(serial_choice IS NOT DISTINCT FROM 'Replace') = (new_serial_number IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_asset_transfers_sites", "from_facility_id <> to_facility_id");
+                        });
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Assets.AttributeDefinition", b =>
@@ -1298,6 +1512,342 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("last_controls", "org", t =>
                         {
                             t.HasCheckConstraint("ck_last_controls_cancelled", "(cancelled_at IS NULL) = (cancel_reason IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Costs.Budget", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<DateOnly>("EndsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("ends_on");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("starts_on");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_budgets");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_budgets_tenant_id_id");
+
+                    b.HasIndex("TenantId", "DepartmentId")
+                        .HasDatabaseName("ix_budgets_tenant_id_department_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "DepartmentId", "Currency", "StartsOn")
+                        .IsUnique()
+                        .HasDatabaseName("ix_budgets_tenant_id_facility_id_department_id_currency_starts");
+
+                    b.ToTable("budgets", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_budgets_period", "starts_on <= ends_on");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Costs.BudgetVersion", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("BudgetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("budget_id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(16, 2)
+                        .HasColumnType("numeric(16,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("TenantId", "BudgetId", "Number")
+                        .HasName("pk_budget_versions");
+
+                    b.ToTable("budget_versions", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_budget_versions_amount", "amount > 0");
+
+                            t.HasCheckConstraint("ck_budget_versions_reason", "number = 1 OR reason IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Costs.CostEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(16, 2)
+                        .HasColumnType("numeric(16,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid?>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<DateOnly>("CostOn")
+                        .HasColumnType("date")
+                        .HasColumnName("cost_on");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid?>("EnteredBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entered_by");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kind");
+
+                    b.Property<int?>("Minutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("minutes");
+
+                    b.Property<Guid?>("MovementId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("movement_id");
+
+                    b.Property<Guid?>("PartId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("part_id");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasPrecision(14, 3)
+                        .HasColumnType("numeric(14,3)")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid?>("RateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rate_id");
+
+                    b.Property<Guid?>("ReversesId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reverses_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("TimeEntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("time_entry_id");
+
+                    b.Property<decimal?>("UnitPrice")
+                        .HasPrecision(14, 4)
+                        .HasColumnType("numeric(14,4)")
+                        .HasColumnName("unit_price");
+
+                    b.Property<Guid?>("VendorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vendor_id");
+
+                    b.Property<Guid?>("VendorJobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vendor_job_id");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cost_entries");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_cost_entries_tenant_id_facility_id_id");
+
+                    b.HasIndex("TenantId", "DepartmentId")
+                        .HasDatabaseName("ix_cost_entries_tenant_id_department_id");
+
+                    b.HasIndex("TenantId", "MovementId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cost_entries_tenant_id_movement_id");
+
+                    b.HasIndex("TenantId", "RateId")
+                        .HasDatabaseName("ix_cost_entries_tenant_id_rate_id");
+
+                    b.HasIndex("TenantId", "ReversesId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cost_entries_tenant_id_reverses_id");
+
+                    b.HasIndex("TenantId", "TimeEntryId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cost_entries_tenant_id_time_entry_id");
+
+                    b.HasIndex("TenantId", "AssetId", "CostOn")
+                        .HasDatabaseName("ix_cost_entries_tenant_id_asset_id_cost_on");
+
+                    b.HasIndex("TenantId", "FacilityId", "CostOn")
+                        .HasDatabaseName("ix_cost_entries_tenant_id_facility_id_cost_on");
+
+                    b.HasIndex("TenantId", "FacilityId", "ReversesId")
+                        .HasDatabaseName("ix_cost_entries_tenant_id_facility_id_reverses_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "WorkOrderId")
+                        .HasDatabaseName("ix_cost_entries_tenant_id_facility_id_work_order_id");
+
+                    b.HasIndex("TenantId", "VendorId", "VendorJobId")
+                        .HasDatabaseName("ix_cost_entries_tenant_id_vendor_id_vendor_job_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "TimeEntryId")
+                        .HasDatabaseName("ix_cost_entries_tenant_id_work_order_id_time_entry_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "PartId", "MovementId")
+                        .HasDatabaseName("ix_cost_entries_tenant_id_facility_id_part_id_movement_id");
+
+                    b.ToTable("cost_entries", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_cost_entries_amount", "CASE WHEN kind = 'Labour' THEN amount >= 0 WHEN kind = 'Part' THEN (amount < 0) = (quantity < 0) WHEN reverses_id IS NULL THEN amount > 0 ELSE amount < 0 END");
+
+                            t.HasCheckConstraint("ck_cost_entries_source", "(kind = 'Labour') = (time_entry_id IS NOT NULL) AND (kind = 'Labour') = (rate_id IS NOT NULL) AND (kind = 'Labour') = (minutes IS NOT NULL) AND (kind = 'Part') = (movement_id IS NOT NULL) AND (kind = 'Part') = (part_id IS NOT NULL) AND (kind IN ('OutsideService', 'Other')) = (entered_by IS NOT NULL) AND (entered_by IS NOT NULL) = (description IS NOT NULL) AND (kind NOT IN ('Labour', 'Part') OR work_order_id IS NOT NULL) AND (vendor_id IS NULL OR kind = 'OutsideService') AND (vendor_job_id IS NULL OR (vendor_id IS NOT NULL AND work_order_id IS NOT NULL)) AND (reverses_id IS NULL OR entered_by IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Costs.RateVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid?>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<decimal>("HourlyRate")
+                        .HasPrecision(16, 4)
+                        .HasColumnType("numeric(16,4)")
+                        .HasColumnName("hourly_rate");
+
+                    b.Property<Guid?>("MembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("membership_id");
+
+                    b.Property<Guid?>("SkillId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("skill_id");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("starts_on");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cost_rates");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_cost_rates_tenant_id_id");
+
+                    b.HasIndex("TenantId", "FacilityId")
+                        .HasDatabaseName("ix_cost_rates_tenant_id_facility_id");
+
+                    b.HasIndex("TenantId", "MembershipId")
+                        .HasDatabaseName("ix_cost_rates_tenant_id_membership_id");
+
+                    b.HasIndex("TenantId", "SkillId")
+                        .HasDatabaseName("ix_cost_rates_tenant_id_skill_id");
+
+                    b.HasIndex("TenantId", "StartsOn")
+                        .HasDatabaseName("ix_cost_rates_tenant_id_starts_on");
+
+                    b.ToTable("cost_rates", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_cost_rates_amount", "hourly_rate > 0");
+
+                            t.HasCheckConstraint("ck_cost_rates_owner", "num_nonnulls(membership_id, skill_id, facility_id) = 1");
                         });
                 });
 
@@ -11051,6 +11601,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasKey("Id")
                         .HasName("pk_time_entries");
 
+                    b.HasAlternateKey("TenantId", "WorkOrderId", "Id")
+                        .HasName("ak_time_entries_tenant_id_work_order_id_id");
+
                     b.HasIndex("TenantId", "UserId")
                         .IsUnique()
                         .HasDatabaseName("ix_time_entries_tenant_id_user_id")
@@ -12525,6 +13078,46 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_asset_categories_sample_sets_tenant_id_sample_set_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AssetEvent", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_events_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_events_assets_tenant_id_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_events_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Vendors.Vendor", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "VendorId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_asset_events_vendors_tenant_id_vendor_id");
+
+                    b.HasOne("ProteoFM.Modules.Assets.AssetTransfer", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssetId", "TransferId")
+                        .HasPrincipalKey("TenantId", "AssetId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_asset_events_asset_transfers_tenant_id_asset_id_transfer_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Assets.AssetLabel", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Assets.Asset", null)
@@ -12534,6 +13127,47 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_asset_labels_assets_tenant_id_asset_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AssetTransfer", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_transfers_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_transfers_assets_tenant_id_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FromFacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_transfers_facilities_tenant_id_from_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ToFacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_transfers_facilities_tenant_id_to_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ToFacilityId", "ToLocationId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_asset_transfers_locations_tenant_id_to_facility_id_to_locat");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Assets.AttributeDefinition", b =>
@@ -12863,6 +13497,162 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_last_controls_work_orders_tenant_id_facility_id_work_order_");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Costs.Budget", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_budgets_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Department", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DepartmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_budgets_departments_tenant_id_department_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_budgets_facilities_tenant_id_facility_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Costs.BudgetVersion", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_budget_versions_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Costs.Budget", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BudgetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_budget_versions_budgets_tenant_id_budget_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Costs.CostEntry", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cost_entries_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_entries_assets_tenant_id_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Department", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DepartmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_entries_departments_tenant_id_department_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cost_entries_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Costs.RateVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "RateId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_entries_cost_rates_tenant_id_rate_id");
+
+                    b.HasOne("ProteoFM.Modules.Vendors.Vendor", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "VendorId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_entries_vendors_tenant_id_vendor_id");
+
+                    b.HasOne("ProteoFM.Modules.Costs.CostEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ReversesId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_entries_cost_entries_tenant_id_facility_id_reverses_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_entries_work_orders_tenant_id_facility_id_work_order_id");
+
+                    b.HasOne("ProteoFM.Modules.Vendors.VendorJob", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "VendorId", "VendorJobId")
+                        .HasPrincipalKey("TenantId", "VendorId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_entries_vendor_jobs_tenant_id_vendor_id_vendor_job_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.TimeEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId", "TimeEntryId")
+                        .HasPrincipalKey("TenantId", "WorkOrderId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_entries_time_entries_tenant_id_work_order_id_time_entr");
+
+                    b.HasOne("ProteoFM.Modules.Parts.StockMovement", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "PartId", "MovementId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "PartId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_entries_stock_movements_tenant_id_facility_id_part_id_");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Costs.RateVersion", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cost_rates_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_rates_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_rates_memberships_tenant_id_membership_id");
+
+                    b.HasOne("ProteoFM.Modules.Workforce.Skill", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SkillId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cost_rates_skills_tenant_id_skill_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldProof", b =>

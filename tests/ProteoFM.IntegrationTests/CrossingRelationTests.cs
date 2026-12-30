@@ -369,7 +369,11 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             SELECT $1, gen_random_uuid(), $2, receipt_id, order_id, 1, order_line_id, part_id, $3, 1, NULL
             FROM org.purchase_receipt_lines WHERE facility_id = $2
             """,
-            "fk_purchase_receipt_lines_stock_movements_tenant_id_facility_i"),
+            "fk_purchase_receipt_lines_stock_movements_tenant_id_facility_i")
+        {
+            // A movement belongs to one line at most.
+            Target = "id NOT IN (SELECT movement_id FROM org.purchase_receipt_lines)",
+        },
         ["line of a returned line"] = new(
             "org.purchase_receipt_lines",
             """
@@ -381,6 +385,86 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             FROM org.purchase_receipt_lines WHERE facility_id = $2
             """,
             "fk_purchase_receipt_lines_purchase_receipt_lines_tenant_id_fac"),
+        ["asset of a cost"] = new(
+            "org.assets",
+            """
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, asset_id, kind, cost_on, amount, currency,
+                description, entered_by, created_at)
+            VALUES ($1, gen_random_uuid(), $2, $3, 'Other', '2026-01-01', 1, 'EUR', 'D', gen_random_uuid(), now())
+            """,
+            "tr_cost_entries_asset_facility", "fk_cost_entries_assets_tenant_id_asset_id"),
+        ["work of a cost"] = new(
+            "org.work_orders",
+            """
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, work_order_id, kind, cost_on, amount, currency,
+                description, entered_by, created_at)
+            VALUES ($1, gen_random_uuid(), $2, $3, 'Other', '2026-01-01', 1, 'EUR', 'D', gen_random_uuid(), now())
+            """,
+            "fk_cost_entries_work_orders_tenant_id_facility_id_work_order_id"),
+        ["line that a cost takes back"] = new(
+            "org.cost_entries",
+            """
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, reverses_id, kind, cost_on, amount, currency,
+                description, entered_by, created_at)
+            VALUES ($1, gen_random_uuid(), $2, $3, 'Other', '2026-01-01', -1, 'EUR', 'D', gen_random_uuid(), now())
+            """,
+            "fk_cost_entries_cost_entries_tenant_id_facility_id_reverses_id"),
+        ["movement of a cost"] = new(
+            "org.stock_movements",
+            """
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, work_order_id, kind, cost_on, amount, currency, quantity,
+                unit_price, part_id, movement_id, created_at)
+            SELECT $1, gen_random_uuid(), $2, id, 'Part', '2026-01-01', 1, 'EUR', 1, 1, COALESCE(
+                (SELECT part_id FROM org.stock_movements WHERE id = $3),
+                (SELECT part_id FROM org.stock_movements WHERE facility_id = $2 LIMIT 1)), $3, now()
+            FROM org.work_orders WHERE facility_id = $2 LIMIT 1
+            """,
+            "fk_cost_entries_stock_movements_tenant_id_facility_id_part_id_"),
+        ["rate of a cost"] = new(
+            "org.cost_rates",
+            """
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, work_order_id, kind, cost_on, amount, currency, minutes,
+                unit_price, time_entry_id, rate_id, created_at)
+            SELECT $1, gen_random_uuid(), $2, work.id, 'Labour', '2026-01-01', 1, 'EUR', 60, 1, entry.id, $3, now()
+            FROM org.time_entries entry JOIN org.work_orders work ON work.id = entry.work_order_id
+            WHERE work.facility_id = $2 LIMIT 1
+            """,
+            "tr_cost_entries_rate_facility", "fk_cost_entries_cost_rates_tenant_id_rate_id"),
+        ["job of a cost"] = new(
+            "org.vendor_jobs",
+            """
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, work_order_id, kind, cost_on, amount, currency, vendor_id,
+                vendor_job_id, description, entered_by, created_at)
+            SELECT $1, gen_random_uuid(), $2, work_order_id, 'OutsideService', '2026-01-01', 1, 'EUR', vendor_id, $3, 'D',
+                gen_random_uuid(), now()
+            FROM org.vendor_jobs WHERE facility_id = $2 LIMIT 1
+            """,
+            "tr_cost_entries_job_facility", "fk_cost_entries_vendor_jobs_tenant_id_vendor_id_vendor_job_id"),
+        ["asset of an event"] = new(
+            "org.assets",
+            """
+            INSERT INTO org.asset_events (tenant_id, id, facility_id, asset_id, kind, occurred_on, recorded_by, recorded_at)
+            VALUES ($1, gen_random_uuid(), $2, $3, 'Purchase', '2026-01-01', gen_random_uuid(), now())
+            """,
+            "tr_asset_events_asset_facility", "fk_asset_events_assets_tenant_id_asset_id"),
+        ["asset of a transfer"] = new(
+            "org.assets",
+            """
+            INSERT INTO org.asset_transfers (tenant_id, id, asset_id, from_facility_id, to_facility_id, status, reason,
+                requested_by, requested_at, version)
+            SELECT $1, gen_random_uuid(), $3, $2, id, 'Requested', 'R', gen_random_uuid(), now(), 1
+            FROM org.facilities WHERE id <> $2 LIMIT 1
+            """,
+            "tr_asset_transfers_asset_facility", "fk_asset_transfers_assets_tenant_id_asset_id"),
+        ["place of a transfer"] = new(
+            "org.locations",
+            """
+            INSERT INTO org.asset_transfers (tenant_id, id, asset_id, from_facility_id, to_facility_id, status, reason,
+                requested_by, requested_at, to_location_id, version)
+            SELECT $1, gen_random_uuid(), id, facility_id, $2, 'Requested', 'R', gen_random_uuid(), now(), $3, 1
+            FROM org.assets WHERE facility_id <> $2 LIMIT 1
+            """,
+            "fk_asset_transfers_locations_tenant_id_to_facility_id_to_locat"),
     };
 
     private const string NewCheckpoint =
@@ -394,7 +478,11 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         """;
 
     private sealed record Relation(
-        string Table, string Statement, string SiteGuard, string? OrganizationGuard = null, bool IsOfWorker = false);
+        string Table, string Statement, string SiteGuard, string? OrganizationGuard = null, bool IsOfWorker = false)
+    {
+        /// <summary>Which records of the table the statement can name, when not every one fits.</summary>
+        public string Target { get; init; } = "true";
+    }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -410,13 +498,13 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         await FillAsync(own);
         await FillAsync(other);
 
-        Assert.Null(await TryAsync(own, statement, await TargetAsync(own, table, own.FacilityId), isOfWorker));
+        Assert.Null(await TryAsync(own, statement, await TargetAsync(own, table, own.FacilityId, Relations[name].Target), isOfWorker));
         Assert.Equal(
             (PostgresErrorCodes.ForeignKeyViolation, siteGuard),
-            await TryAsync(own, statement, await TargetAsync(own, table, await SecondSiteAsync(own)), isOfWorker));
+            await TryAsync(own, statement, await TargetAsync(own, table, await SecondSiteAsync(own), Relations[name].Target), isOfWorker));
         Assert.Equal(
             (PostgresErrorCodes.ForeignKeyViolation, organizationGuard ?? siteGuard),
-            await TryAsync(own, statement, await TargetAsync(other, table, other.FacilityId), isOfWorker));
+            await TryAsync(own, statement, await TargetAsync(other, table, other.FacilityId, Relations[name].Target), isOfWorker));
     }
 
     /// <summary>A policy without a site is for the whole organization.</summary>
@@ -721,17 +809,41 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             WHERE receipt.tenant_id = $1
             """,
             organization.Id);
+        await organization.ExecuteAsync(
+            """
+            WITH work AS (
+                SELECT work.id, work.facility_id FROM org.work_orders work
+                JOIN org.facilities site ON site.tenant_id = work.tenant_id AND site.id = work.facility_id
+                WHERE work.tenant_id = $1 AND site.code = 'SECOND' LIMIT 1),
+            rate AS (
+                INSERT INTO org.cost_rates (tenant_id, id, facility_id, hourly_rate, currency, starts_on, created_by, created_at)
+                SELECT $1, gen_random_uuid(), facility_id, 1, 'EUR', '2025-01-01', gen_random_uuid(), now() FROM work),
+            covered AS (
+                INSERT INTO org.vendor_sites (tenant_id, vendor_id, facility_id)
+                SELECT DISTINCT $1::uuid, job.vendor_id, work.facility_id FROM org.vendor_jobs job, work WHERE job.tenant_id = $1),
+            job AS (
+                INSERT INTO org.vendor_jobs (tenant_id, id, facility_id, work_order_id, vendor_id, contract_id, status,
+                    instructions, dispatched_at, submitted_at, closed_at, version)
+                SELECT $1, gen_random_uuid(), work.facility_id, work.id, first.vendor_id, first.contract_id, 'Completed', 'I',
+                    now(), now(), now(), 1
+                FROM work, (SELECT vendor_id, contract_id FROM org.vendor_jobs WHERE tenant_id = $1 LIMIT 1) first)
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, kind, cost_on, amount, currency, description, entered_by,
+                created_at)
+            SELECT $1, gen_random_uuid(), facility_id, 'Other', '2025-01-01', 1, 'EUR', 'D', gen_random_uuid(), now() FROM work
+            """,
+            organization.Id);
     }
 
     private static async Task<Guid> SecondSiteAsync(TestOrganization organization) =>
         (Guid)(await organization.ExecuteAsync(
             "SELECT id FROM org.facilities WHERE tenant_id = $1 AND code = 'SECOND'", organization.Id))!;
 
-    private static async Task<Guid> TargetAsync(TestOrganization organization, string table, Guid? site)
+    private static async Task<Guid> TargetAsync(
+        TestOrganization organization, string table, Guid? site, string condition = "true")
     {
         var place = site is { } id ? $"facility_id = '{id}'" : "facility_id IS NULL";
         return (Guid)(await organization.ExecuteAsync(
-            $"SELECT id FROM {table} WHERE tenant_id = $1 AND {place}", organization.Id))!;
+            $"SELECT id FROM {table} WHERE tenant_id = $1 AND {place} AND {condition}", organization.Id))!;
     }
 
     /// <summary>

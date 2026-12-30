@@ -1064,6 +1064,74 @@ public sealed class UpgradeTests(DatabaseFixture database)
         await context.Database.MigrateAsync("Vendors", Token);
     }
 
+    [Fact]
+    public Task TheCostsMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Purchases", "Costs");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreCostsOrHistoryOfAssets()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Costs", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddCost =
+            """
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, kind, cost_on, amount, currency, description, entered_by,
+                created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Other', '2026-01-01', 1, 'EUR', 'D',
+                gen_random_uuid(), now())
+            """;
+        const string AddRate =
+            """
+            INSERT INTO org.cost_rates (tenant_id, id, facility_id, hourly_rate, currency, starts_on, created_by, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'EUR', '2026-01-01', gen_random_uuid(), now())
+            """;
+        const string AddBudget =
+            """
+            INSERT INTO org.budgets (tenant_id, id, facility_id, department_id, starts_on, ends_on, currency, created_by,
+                created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), '2026-01-01', '2026-12-31',
+                'EUR', gen_random_uuid(), now(), 1)
+            """;
+        const string AddEvent =
+            """
+            INSERT INTO org.asset_events (tenant_id, id, asset_id, facility_id, kind, occurred_on, recorded_by, recorded_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Purchase', '2026-01-01',
+                gen_random_uuid(), now())
+            """;
+        const string AddTransfer =
+            """
+            INSERT INTO org.asset_transfers (tenant_id, id, asset_id, from_facility_id, to_facility_id, status, reason,
+                requested_by, requested_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Requested',
+                'R', gen_random_uuid(), now(), 1)
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.cost_entries", AddCost, "There are costs"),
+            ("org.cost_rates", AddRate, "There are costs"),
+            ("org.budgets", AddBudget, "There are costs"),
+            ("org.asset_events", AddEvent, "There is history of assets"),
+            ("org.asset_transfers", AddTransfer, "There is history of assets"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(
+                () => context.Database.MigrateAsync("Purchases", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Purchases", Token);
+    }
+
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {

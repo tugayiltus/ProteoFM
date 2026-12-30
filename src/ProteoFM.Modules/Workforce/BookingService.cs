@@ -88,6 +88,8 @@ public sealed class BookingService(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             await idempotency.EnterAsync(key, token);
+            // Ended time gets its cost here, so a rate that is just being added has to be visible first.
+            await context.ShareTenantAsync(active.TenantId, token);
             await context.LockWorkOrderAsync(request.WorkOrderId, token);
             var work = await FindWorkAsync(active, grants, request.WorkOrderId, token);
             RequireChange(work, request.WorkOrderVersion);
@@ -356,6 +358,8 @@ public sealed class BookingService(
             var workOrderId = await context.Bookings.Where(row => row.Id == id)
                 .Select(row => (Guid?)row.WorkOrderId).SingleOrDefaultAsync(token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
+            // Ended time gets its cost here, so a rate that is just being added has to be visible first.
+            await context.ShareTenantAsync(active.TenantId, token);
             await context.LockWorkOrderAsync(workOrderId, token);
             var work = await FindWorkAsync(active, grants, workOrderId, token);
             // Read after the lock, so that a parallel move is visible here.
