@@ -161,10 +161,12 @@ public sealed class RoleProfileTests(DatabaseFixture database) : WorkOrderTestBa
         var made = await keeper.Client.PostAsync("parts", part);
 
         Assert.True(made.Status == HttpStatusCode.Created, $"{made.Status} {made.Body}");
-        Assert.Equal(JsonValueKind.Null, made.Body.GetProperty("part").GetProperty("unitCost").ValueKind);
-        Assert.Equal(Forbidden, (await keeper.Client.GetAsync($"parts/{made.Id}")).Refusal);
+        var item = made.Body.GetProperty("part");
+        var id = item.GetProperty("id").GetGuid();
+        Assert.Equal(JsonValueKind.Null, item.GetProperty("unitCost").ValueKind);
+        Assert.Equal(Forbidden, (await keeper.Client.GetAsync($"parts/{id}")).Refusal);
         Assert.Equal(Forbidden, (await other.Client.PostAsync("parts", part)).Refusal);
-        Assert.Equal(12.5m, (await Admin.ReadAsync($"parts/{made.Id}")).GetProperty("part").GetProperty("unitCost").GetDecimal());
+        Assert.Equal(12.5m, (await Admin.ReadAsync($"parts/{id}")).GetProperty("part").GetProperty("unitCost").GetDecimal());
     }
 
     private static object Body(string name, params string[] permissions) => new { name, permissions };

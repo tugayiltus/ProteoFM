@@ -26,24 +26,23 @@ public sealed class StatusNameTests(DatabaseFixture database) : SlaTestBase(data
         await NameAsync("Closed", "In progress");
         Assert.Equal(before, await ClockAsync(named));
 
-        // Both ways are the same, step by step, although the names say the opposite.
-        foreach (var id in new[] { plain, named })
-        {
-            Assert.Equal((HttpStatusCode.Conflict, "work_order.wrong_status"), Of(await CloseAsync(id)));
-            Assert.Equal(HttpStatusCode.OK, (await MoveAsync(Technician, id, "start", version => new { version })).Status);
-            Assert.Equal((HttpStatusCode.Conflict, "work_order.wrong_status"), Of(await CloseAsync(id)));
-            Assert.Equal("InProgress", (await ReadAsync(id)).GetProperty("status").GetString());
-        }
+        // Both ways are the same, step by step, although the names say the opposite. The clock stands still, and one person
+        // has one running timer, so one piece of work follows the other.
+        Assert.Equal(await WalkAsync(plain), await WalkAsync(named));
+    }
 
-        Assert.Equal(await ClockAsync(plain), await ClockAsync(named));
-        foreach (var id in new[] { plain, named })
-        {
-            Assert.Equal(HttpStatusCode.OK, (await MoveAsync(
-                Technician, id, "submit", version => new { version, solution = "New seal." })).Status);
-            Assert.Equal("PendingReview", (await ReadAsync(id)).GetProperty("status").GetString());
-        }
-
-        Assert.Equal(await ClockAsync(plain), await ClockAsync(named));
+    /// <summary>Takes a piece of work to the check of its result. Answers the promise after each step.</summary>
+    private async Task<(string Started, string Submitted)> WalkAsync(Guid id)
+    {
+        Assert.Equal((HttpStatusCode.Conflict, "work_order.wrong_status"), Of(await CloseAsync(id)));
+        Assert.Equal(HttpStatusCode.OK, (await MoveAsync(Technician, id, "start", version => new { version })).Status);
+        Assert.Equal((HttpStatusCode.Conflict, "work_order.wrong_status"), Of(await CloseAsync(id)));
+        Assert.Equal("InProgress", (await ReadAsync(id)).GetProperty("status").GetString());
+        var started = await ClockAsync(id);
+        Assert.Equal(HttpStatusCode.OK, (await MoveAsync(
+            Technician, id, "submit", version => new { version, solution = "New seal." })).Status);
+        Assert.Equal("PendingReview", (await ReadAsync(id)).GetProperty("status").GetString());
+        return (started, await ClockAsync(id));
     }
 
     [Fact]

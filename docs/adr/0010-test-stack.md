@@ -74,3 +74,9 @@ Own roles, names of states and rules (ADR-0065) are tested against the real data
 counts one run, also with the unique key alone. One test publishes two rules of which the first would start itself and
 the second, and sees one step. Another counts work, events, runs and messages before and after a trial. The pages have component
 tests for the forms, and browser tests at 320 px for each part.
+
+## Amendment 2026-12-30
+
+The browser tests run on two machines, `pages-1` and `pages-2`, and the component tests on a third, `web`. Together on one
+machine they took 45 to 60 minutes, and one run was cancelled at the limit without a failed test. Playwright makes the two
+parts itself (`--shard`). `tools/test-parts.mjs check` fails when the workflow leaves out one of them or its browsers.
