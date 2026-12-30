@@ -34,5 +34,6 @@
     <EmbeddedResource Include="Trials/sample-texts.json" LogicalName="ProteoFM.Modules.Trials.sample-texts.json" />
     <EmbeddedResource Include="EnvironmentDuties/evidence-texts.json" LogicalName="ProteoFM.Modules.EnvironmentDuties.evidence-texts.json" />
     <EmbeddedResource Include="Reports/export-texts.json" LogicalName="ProteoFM.Modules.Reports.export-texts.json" />
+    <EmbeddedResource Include="Reports/report-texts.json" LogicalName="ProteoFM.Modules.Reports.report-texts.json" />
   </ItemGroup>
 </Project>

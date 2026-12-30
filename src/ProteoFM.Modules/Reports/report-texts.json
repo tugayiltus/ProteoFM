@@ -1,0 +1,1267 @@
+{
+  "en": {
+    "name": "Name",
+    "site": "Site",
+    "day": "Day",
+    "kind": "Kind",
+    "value": "Value",
+    "unit": "Unit",
+    "numerator": "Numerator",
+    "denominator": "Denominator",
+    "total": "Total",
+    "noData": "No data",
+    "rows": "Rows",
+    "partial": "Without labour",
+    "filters": "Filters",
+    "all": "All",
+    "from": "From",
+    "to": "To",
+    "team": "Team",
+    "asset": "Asset",
+    "yes": "Yes",
+    "page": "Page",
+    "mailSubject": "Report {0}",
+    "mailText": "Your report for {0} to {1} is ready. Sign in to download it. The link is only for you and works until {2}.",
+    "groups": {
+      "Operations": "Operations",
+      "Maintenance": "Maintenance",
+      "Inspection": "Inspection",
+      "MaterialAndCost": "Material and cost"
+    },
+    "units": {
+      "Count": "Number",
+      "Percent": "%",
+      "Minutes": "minutes",
+      "Hours": "hours",
+      "Days": "days",
+      "Points": "points",
+      "Quantity": "Quantity",
+      "Money": "Amount"
+    },
+    "kinds": {
+      "HoldReason.Parts": "Waiting for parts",
+      "HoldReason.Access": "No access",
+      "HoldReason.Vendor": "Waiting for a vendor",
+      "HoldReason.Approval": "Waiting for approval",
+      "HoldReason.Other": "Other reason",
+      "MaintenanceStatus.Coming": "Coming",
+      "MaintenanceStatus.Late": "Late",
+      "MaintenanceStatus.Done": "Done",
+      "MaintenanceStatus.Missed": "Missed",
+      "MaintenanceStatus.Suspended": "Suspended",
+      "MaintenanceStatus.Cancelled": "Cancelled",
+      "PurchaseOrderState.Draft": "Draft",
+      "PurchaseOrderState.Submitted": "Waits for approval",
+      "PurchaseOrderState.Approved": "Approved",
+      "PurchaseOrderState.Rejected": "Rejected",
+      "PurchaseOrderState.Sent": "Sent to the vendor",
+      "PurchaseOrderState.Accepted": "Accepted by the vendor",
+      "PurchaseOrderState.Declined": "Declined by the vendor",
+      "PurchaseOrderState.PartlyReceived": "Partly received",
+      "PurchaseOrderState.Received": "Received",
+      "PurchaseOrderState.Closed": "Closed",
+      "AssetEventKind.Purchase": "Purchase",
+      "FindingSeverity.Low": "Low",
+      "FindingSeverity.Medium": "Medium",
+      "FindingSeverity.High": "High",
+      "FindingSeverity.Critical": "Critical",
+      "EscalationLevel": "Level",
+      "EscalationReason": "By hand",
+      "FailureMode.None": "Cause unknown"
+    },
+    "reports": {
+      "R01": {
+        "name": "Opened work",
+        "description": "Work by the day on which it was opened."
+      },
+      "R02": {
+        "name": "Completed work",
+        "description": "Work by the day on which it was closed."
+      },
+      "R03": {
+        "name": "Workload",
+        "description": "Open work now, by state and team."
+      },
+      "R04": {
+        "name": "Late work",
+        "description": "Open work whose target has passed."
+      },
+      "R05": {
+        "name": "Waiting for assignment",
+        "description": "Average minutes from the opening until the first assignment. Work that nobody has yet is not in the average."
+      },
+      "R06": {
+        "name": "First response",
+        "description": "Average minutes until the first response, over the service periods with a response target."
+      },
+      "R07": {
+        "name": "Resolution on time",
+        "description": "Share of the service periods that ended before their target."
+      },
+      "R08": {
+        "name": "Escalations",
+        "description": "Escalations by level or by hand."
+      },
+      "R09": {
+        "name": "Interruptions",
+        "description": "Hours in which work was on hold or postponed, by reason."
+      },
+      "R10": {
+        "name": "Use of the shifts",
+        "description": "Reserved minutes as a share of the minutes of the shifts."
+      },
+      "R11": {
+        "name": "Deviation from the estimate",
+        "description": "Recorded minutes minus the estimate, for closed work with both."
+      },
+      "R12": {
+        "name": "Maintenance on time",
+        "description": "Share of the due periods that were closed by their first target."
+      },
+      "R13": {
+        "name": "Coming maintenance",
+        "description": "Periods of the plans that are still to come."
+      },
+      "R14": {
+        "name": "Missed maintenance",
+        "description": "Periods that passed without any work."
+      },
+      "R15": {
+        "name": "Share of preventive work",
+        "description": "Preventive work as a share of all opened work."
+      },
+      "R16": {
+        "name": "Repair time (MTTR)",
+        "description": "Average hours from the opening of a repair until it was handed in."
+      },
+      "R17": {
+        "name": "Time between failures (MTBF)",
+        "description": "Running hours of the assets divided by their failures."
+      },
+      "R18": {
+        "name": "Availability",
+        "description": "Running hours as a share of the observed hours."
+      },
+      "R19": {
+        "name": "Unplanned downtime",
+        "description": "Hours in which an asset stood still without a plan. Overlapping times count once."
+      },
+      "R20": {
+        "name": "Causes of failures",
+        "description": "Unplanned downtimes by cause and asset."
+      },
+      "R21": {
+        "name": "Use by meter",
+        "description": "What the counters rose. A reset does not count as use."
+      },
+      "R22": {
+        "name": "Warranties that end",
+        "description": "Days until the warranty of an asset ends."
+      },
+      "R23": {
+        "name": "Finished rounds",
+        "description": "Share of the planned rounds that were finished."
+      },
+      "R24": {
+        "name": "Results of forms",
+        "description": "Average score by version of the form."
+      },
+      "R25": {
+        "name": "Critical failures",
+        "description": "Critical items that failed in handed in forms."
+      },
+      "R26": {
+        "name": "Missing evidence",
+        "description": "Required answers and photos that open forms still need."
+      },
+      "R27": {
+        "name": "Age of open findings",
+        "description": "Average days since the findings that are not corrected were recorded."
+      },
+      "R28": {
+        "name": "Corrections on time",
+        "description": "Share of the due findings whose correction was checked by the target."
+      },
+      "R29": {
+        "name": "Repeated findings",
+        "description": "The same item at the same asset, more than once."
+      },
+      "R30": {
+        "name": "Overdue calibrations",
+        "description": "Devices whose calibration is overdue."
+      },
+      "R31": {
+        "name": "Documents that end",
+        "description": "Days until a document is no longer valid."
+      },
+      "R32": {
+        "name": "Vendor service on time",
+        "description": "Share of the due vendor jobs that were served by their target."
+      },
+      "R33": {
+        "name": "Quality of vendors",
+        "description": "Average rating of finished vendor jobs."
+      },
+      "R34": {
+        "name": "Stock",
+        "description": "What lies in the stores now, by part."
+      },
+      "R35": {
+        "name": "Critical stock",
+        "description": "Parts of which a site has less than the smallest stock."
+      },
+      "R36": {
+        "name": "Slow stock",
+        "description": "Most days since a store last gave out a part."
+      },
+      "R37": {
+        "name": "Net use of parts",
+        "description": "What work took from the stores, minus what it brought back."
+      },
+      "R38": {
+        "name": "Differences of counts",
+        "description": "Counted quantity minus the recorded one."
+      },
+      "R39": {
+        "name": "Pending orders",
+        "description": "What vendors still have to deliver."
+      },
+      "R40": {
+        "name": "Delivery time",
+        "description": "Average days from the approval of an order until its first receipt."
+      },
+      "R41": {
+        "name": "Differences of offers",
+        "description": "Highest minus lowest price of one unit among the valid offers."
+      },
+      "R42": {
+        "name": "Cost per job",
+        "description": "Net cost of work divided by the jobs with costs."
+      },
+      "R43": {
+        "name": "Deviation from the budget",
+        "description": "Costs minus the budget, for budgets that touch the days."
+      },
+      "R44": {
+        "name": "Lifetime cost of assets",
+        "description": "Purchase plus all net costs of an asset until now."
+      },
+      "health-risk": {
+        "name": "Health and risk of assets",
+        "description": "Comes with the health score of assets, which does not exist yet."
+      }
+    }
+  },
+  "de": {
+    "name": "Name",
+    "site": "Standort",
+    "day": "Tag",
+    "kind": "Art",
+    "value": "Wert",
+    "unit": "Einheit",
+    "numerator": "Zähler",
+    "denominator": "Nenner",
+    "total": "Summe",
+    "noData": "Keine Daten",
+    "rows": "Zeilen",
+    "partial": "Ohne Arbeitszeit",
+    "filters": "Filter",
+    "all": "Alle",
+    "from": "Von",
+    "to": "Bis",
+    "team": "Team",
+    "asset": "Anlage",
+    "yes": "Ja",
+    "page": "Seite",
+    "mailSubject": "Bericht {0}",
+    "mailText": "Ihr Bericht für {0} bis {1} ist bereit. Melden Sie sich an, um ihn herunterzuladen. Der Link gilt nur für Sie und bis {2}.",
+    "groups": {
+      "Operations": "Betrieb",
+      "Maintenance": "Wartung",
+      "Inspection": "Prüfung",
+      "MaterialAndCost": "Material und Kosten"
+    },
+    "units": {
+      "Count": "Anzahl",
+      "Percent": "%",
+      "Minutes": "Minuten",
+      "Hours": "Stunden",
+      "Days": "Tage",
+      "Points": "Punkte",
+      "Quantity": "Menge",
+      "Money": "Betrag"
+    },
+    "kinds": {
+      "HoldReason.Parts": "Warten auf Teile",
+      "HoldReason.Access": "Kein Zugang",
+      "HoldReason.Vendor": "Warten auf einen Dienstleister",
+      "HoldReason.Approval": "Warten auf Freigabe",
+      "HoldReason.Other": "Anderer Grund",
+      "MaintenanceStatus.Coming": "Bevorstehend",
+      "MaintenanceStatus.Late": "Verspätet",
+      "MaintenanceStatus.Done": "Erledigt",
+      "MaintenanceStatus.Missed": "Verpasst",
+      "MaintenanceStatus.Suspended": "Ausgesetzt",
+      "MaintenanceStatus.Cancelled": "Abgebrochen",
+      "PurchaseOrderState.Draft": "Entwurf",
+      "PurchaseOrderState.Submitted": "Wartet auf Genehmigung",
+      "PurchaseOrderState.Approved": "Genehmigt",
+      "PurchaseOrderState.Rejected": "Abgelehnt",
+      "PurchaseOrderState.Sent": "An den Lieferanten gesendet",
+      "PurchaseOrderState.Accepted": "Vom Lieferanten angenommen",
+      "PurchaseOrderState.Declined": "Vom Lieferanten abgelehnt",
+      "PurchaseOrderState.PartlyReceived": "Teilweise erhalten",
+      "PurchaseOrderState.Received": "Erhalten",
+      "PurchaseOrderState.Closed": "Geschlossen",
+      "AssetEventKind.Purchase": "Kauf",
+      "FindingSeverity.Low": "Niedrig",
+      "FindingSeverity.Medium": "Mittel",
+      "FindingSeverity.High": "Hoch",
+      "FindingSeverity.Critical": "Kritisch",
+      "EscalationLevel": "Stufe",
+      "EscalationReason": "Von Hand",
+      "FailureMode.None": "Ursache unbekannt"
+    },
+    "reports": {
+      "R01": {
+        "name": "Eröffnete Arbeit",
+        "description": "Arbeit nach dem Tag, an dem sie eröffnet wurde."
+      },
+      "R02": {
+        "name": "Abgeschlossene Arbeit",
+        "description": "Arbeit nach dem Tag, an dem sie abgeschlossen wurde."
+      },
+      "R03": {
+        "name": "Arbeitslast",
+        "description": "Offene Arbeit jetzt, nach Status und Team."
+      },
+      "R04": {
+        "name": "Verspätete Arbeit",
+        "description": "Offene Arbeit, deren Ziel überschritten ist."
+      },
+      "R05": {
+        "name": "Warten auf Zuweisung",
+        "description": "Durchschnittliche Minuten von der Eröffnung bis zur ersten Zuweisung. Arbeit ohne Zuweisung zählt nicht mit."
+      },
+      "R06": {
+        "name": "Erste Reaktion",
+        "description": "Durchschnittliche Minuten bis zur ersten Reaktion, über die Zeiträume mit einem Reaktionsziel."
+      },
+      "R07": {
+        "name": "Lösung im Zeitziel",
+        "description": "Anteil der Zeiträume, die vor ihrem Ziel endeten."
+      },
+      "R08": {
+        "name": "Eskalationen",
+        "description": "Eskalationen nach Stufe oder von Hand."
+      },
+      "R09": {
+        "name": "Unterbrechungen",
+        "description": "Stunden, in denen Arbeit angehalten oder verschoben war, nach Grund."
+      },
+      "R10": {
+        "name": "Auslastung der Schichten",
+        "description": "Reservierte Minuten als Anteil der Schichtminuten."
+      },
+      "R11": {
+        "name": "Abweichung von der Schätzung",
+        "description": "Erfasste Minuten minus Schätzung, für abgeschlossene Arbeit mit beiden Werten."
+      },
+      "R12": {
+        "name": "Wartung im Plan",
+        "description": "Anteil der fälligen Termine, die bis zu ihrem ersten Ziel abgeschlossen wurden."
+      },
+      "R13": {
+        "name": "Kommende Wartung",
+        "description": "Termine der Pläne, die noch bevorstehen."
+      },
+      "R14": {
+        "name": "Versäumte Wartung",
+        "description": "Termine, die ohne Arbeit verstrichen sind."
+      },
+      "R15": {
+        "name": "Anteil vorbeugender Arbeit",
+        "description": "Vorbeugende Arbeit als Anteil aller eröffneten Arbeit."
+      },
+      "R16": {
+        "name": "Reparaturzeit (MTTR)",
+        "description": "Durchschnittliche Stunden von der Eröffnung einer Reparatur bis zur Abgabe."
+      },
+      "R17": {
+        "name": "Zeit zwischen Ausfällen (MTBF)",
+        "description": "Betriebsstunden der Anlagen geteilt durch ihre Ausfälle."
+      },
+      "R18": {
+        "name": "Verfügbarkeit",
+        "description": "Betriebsstunden als Anteil der beobachteten Stunden."
+      },
+      "R19": {
+        "name": "Ungeplanter Stillstand",
+        "description": "Stunden, in denen eine Anlage ungeplant stillstand. Überschneidungen zählen einmal."
+      },
+      "R20": {
+        "name": "Ausfallursachen",
+        "description": "Ungeplante Stillstände nach Ursache und Anlage."
+      },
+      "R21": {
+        "name": "Nutzung nach Zähler",
+        "description": "Um wie viel die Zähler stiegen. Ein Zurücksetzen zählt nicht als Nutzung."
+      },
+      "R22": {
+        "name": "Endende Garantien",
+        "description": "Tage bis zum Ende der Garantie einer Anlage."
+      },
+      "R23": {
+        "name": "Beendete Rundgänge",
+        "description": "Anteil der geplanten Rundgänge, die beendet wurden."
+      },
+      "R24": {
+        "name": "Ergebnisse der Formulare",
+        "description": "Durchschnittliche Punktzahl je Version des Formulars."
+      },
+      "R25": {
+        "name": "Kritische Abweichungen",
+        "description": "Kritische Punkte, die in abgegebenen Formularen nicht bestanden wurden."
+      },
+      "R26": {
+        "name": "Fehlende Nachweise",
+        "description": "Pflichtantworten und Fotos, die offenen Formularen noch fehlen."
+      },
+      "R27": {
+        "name": "Alter offener Feststellungen",
+        "description": "Durchschnittliche Tage seit der Erfassung der noch nicht behobenen Feststellungen."
+      },
+      "R28": {
+        "name": "Behebung im Zeitziel",
+        "description": "Anteil der fälligen Feststellungen, deren Behebung bis zum Ziel geprüft wurde."
+      },
+      "R29": {
+        "name": "Wiederholte Feststellungen",
+        "description": "Derselbe Punkt an derselben Anlage, mehr als einmal."
+      },
+      "R30": {
+        "name": "Überfällige Kalibrierungen",
+        "description": "Geräte, deren Kalibrierung überfällig ist."
+      },
+      "R31": {
+        "name": "Ablaufende Dokumente",
+        "description": "Tage, bis ein Dokument ungültig wird."
+      },
+      "R32": {
+        "name": "Dienstleister im Zeitziel",
+        "description": "Anteil der fälligen Aufträge, die bis zu ihrem Ziel erledigt wurden."
+      },
+      "R33": {
+        "name": "Qualität der Dienstleister",
+        "description": "Durchschnittliche Bewertung erledigter Aufträge."
+      },
+      "R34": {
+        "name": "Lagerbestand",
+        "description": "Was jetzt in den Lagern liegt, nach Teil."
+      },
+      "R35": {
+        "name": "Kritischer Bestand",
+        "description": "Teile, von denen ein Standort weniger als den Mindestbestand hat."
+      },
+      "R36": {
+        "name": "Langsame Lagerteile",
+        "description": "Meiste Tage seit der letzten Ausgabe eines Teils."
+      },
+      "R37": {
+        "name": "Nettoverbrauch",
+        "description": "Was Arbeit den Lagern entnahm, abzüglich der Rückgaben."
+      },
+      "R38": {
+        "name": "Zähldifferenzen",
+        "description": "Gezählte Menge minus gebuchte Menge."
+      },
+      "R39": {
+        "name": "Offene Bestellungen",
+        "description": "Was Lieferanten noch liefern müssen."
+      },
+      "R40": {
+        "name": "Lieferzeit",
+        "description": "Durchschnittliche Tage von der Freigabe einer Bestellung bis zum ersten Eingang."
+      },
+      "R41": {
+        "name": "Angebotsunterschiede",
+        "description": "Höchster minus niedrigster Stückpreis der gültigen Angebote."
+      },
+      "R42": {
+        "name": "Kosten je Auftrag",
+        "description": "Nettokosten der Arbeit geteilt durch die Aufträge mit Kosten."
+      },
+      "R43": {
+        "name": "Budgetabweichung",
+        "description": "Kosten minus Budget, für Budgets, die den Zeitraum berühren."
+      },
+      "R44": {
+        "name": "Lebenszykluskosten",
+        "description": "Anschaffung plus alle Nettokosten einer Anlage bis jetzt."
+      },
+      "health-risk": {
+        "name": "Zustand und Risiko der Anlagen",
+        "description": "Kommt mit der Zustandsbewertung der Anlagen, die es noch nicht gibt."
+      }
+    }
+  },
+  "es": {
+    "name": "Nombre",
+    "site": "Sede",
+    "day": "Día",
+    "kind": "Tipo",
+    "value": "Valor",
+    "unit": "Unidad",
+    "numerator": "Numerador",
+    "denominator": "Denominador",
+    "total": "Total",
+    "noData": "Sin datos",
+    "rows": "Filas",
+    "partial": "Sin mano de obra",
+    "filters": "Filtros",
+    "all": "Todos",
+    "from": "Desde",
+    "to": "Hasta",
+    "team": "Equipo",
+    "asset": "Activo",
+    "yes": "Sí",
+    "page": "Página",
+    "mailSubject": "Informe {0}",
+    "mailText": "Su informe del {0} al {1} está listo. Inicie sesión para descargarlo. El enlace es solo para usted y funciona hasta el {2}.",
+    "groups": {
+      "Operations": "Operaciones",
+      "Maintenance": "Mantenimiento",
+      "Inspection": "Inspección",
+      "MaterialAndCost": "Material y costes"
+    },
+    "units": {
+      "Count": "Número",
+      "Percent": "%",
+      "Minutes": "minutos",
+      "Hours": "horas",
+      "Days": "días",
+      "Points": "puntos",
+      "Quantity": "Cantidad",
+      "Money": "Importe"
+    },
+    "kinds": {
+      "HoldReason.Parts": "A la espera de piezas",
+      "HoldReason.Access": "Sin acceso",
+      "HoldReason.Vendor": "A la espera de un proveedor",
+      "HoldReason.Approval": "A la espera de aprobación",
+      "HoldReason.Other": "Otro motivo",
+      "MaintenanceStatus.Coming": "Próximo",
+      "MaintenanceStatus.Late": "Atrasado",
+      "MaintenanceStatus.Done": "Hecho",
+      "MaintenanceStatus.Missed": "Perdido",
+      "MaintenanceStatus.Suspended": "Suspendido",
+      "MaintenanceStatus.Cancelled": "Cancelado",
+      "PurchaseOrderState.Draft": "Borrador",
+      "PurchaseOrderState.Submitted": "Pendiente de aprobación",
+      "PurchaseOrderState.Approved": "Aprobado",
+      "PurchaseOrderState.Rejected": "Rechazado",
+      "PurchaseOrderState.Sent": "Enviado al proveedor",
+      "PurchaseOrderState.Accepted": "Aceptado por el proveedor",
+      "PurchaseOrderState.Declined": "Rechazado por el proveedor",
+      "PurchaseOrderState.PartlyReceived": "Recibido en parte",
+      "PurchaseOrderState.Received": "Recibido",
+      "PurchaseOrderState.Closed": "Cerrado",
+      "AssetEventKind.Purchase": "Compra",
+      "FindingSeverity.Low": "Baja",
+      "FindingSeverity.Medium": "Media",
+      "FindingSeverity.High": "Alta",
+      "FindingSeverity.Critical": "Crítica",
+      "EscalationLevel": "Nivel",
+      "EscalationReason": "A mano",
+      "FailureMode.None": "Causa desconocida"
+    },
+    "reports": {
+      "R01": {
+        "name": "Trabajo abierto",
+        "description": "Trabajo según el día en que se abrió."
+      },
+      "R02": {
+        "name": "Trabajo terminado",
+        "description": "Trabajo según el día en que se cerró."
+      },
+      "R03": {
+        "name": "Carga de trabajo",
+        "description": "Trabajo abierto ahora, por estado y equipo."
+      },
+      "R04": {
+        "name": "Trabajo atrasado",
+        "description": "Trabajo abierto cuyo objetivo ya pasó."
+      },
+      "R05": {
+        "name": "Espera de asignación",
+        "description": "Media de minutos desde la apertura hasta la primera asignación. El trabajo sin asignar no cuenta en la media."
+      },
+      "R06": {
+        "name": "Primera respuesta",
+        "description": "Media de minutos hasta la primera respuesta, en los periodos con objetivo de respuesta."
+      },
+      "R07": {
+        "name": "Resolución a tiempo",
+        "description": "Parte de los periodos que terminaron antes de su objetivo."
+      },
+      "R08": {
+        "name": "Escalaciones",
+        "description": "Escalaciones por nivel o hechas a mano."
+      },
+      "R09": {
+        "name": "Interrupciones",
+        "description": "Horas en que el trabajo estuvo en espera o aplazado, por motivo."
+      },
+      "R10": {
+        "name": "Uso de los turnos",
+        "description": "Minutos reservados como parte de los minutos de los turnos."
+      },
+      "R11": {
+        "name": "Desviación de la estimación",
+        "description": "Minutos registrados menos la estimación, en trabajo cerrado con ambos datos."
+      },
+      "R12": {
+        "name": "Mantenimiento a tiempo",
+        "description": "Parte de los periodos vencidos que se cerraron antes de su primer objetivo."
+      },
+      "R13": {
+        "name": "Mantenimiento próximo",
+        "description": "Periodos de los planes que están por venir."
+      },
+      "R14": {
+        "name": "Mantenimiento omitido",
+        "description": "Periodos que pasaron sin ningún trabajo."
+      },
+      "R15": {
+        "name": "Parte de trabajo preventivo",
+        "description": "Trabajo preventivo como parte de todo el trabajo abierto."
+      },
+      "R16": {
+        "name": "Tiempo de reparación (MTTR)",
+        "description": "Media de horas desde la apertura de una reparación hasta su entrega."
+      },
+      "R17": {
+        "name": "Tiempo entre fallos (MTBF)",
+        "description": "Horas de marcha de los activos divididas entre sus fallos."
+      },
+      "R18": {
+        "name": "Disponibilidad",
+        "description": "Horas de marcha como parte de las horas observadas."
+      },
+      "R19": {
+        "name": "Parada no planificada",
+        "description": "Horas en que un activo estuvo parado sin plan. Los tiempos que se solapan cuentan una vez."
+      },
+      "R20": {
+        "name": "Causas de fallos",
+        "description": "Paradas no planificadas por causa y activo."
+      },
+      "R21": {
+        "name": "Uso por contador",
+        "description": "Cuánto subieron los contadores. Un reinicio no cuenta como uso."
+      },
+      "R22": {
+        "name": "Garantías que vencen",
+        "description": "Días hasta que vence la garantía de un activo."
+      },
+      "R23": {
+        "name": "Rondas terminadas",
+        "description": "Parte de las rondas planificadas que se terminaron."
+      },
+      "R24": {
+        "name": "Resultados de formularios",
+        "description": "Puntuación media por versión del formulario."
+      },
+      "R25": {
+        "name": "Fallos críticos",
+        "description": "Puntos críticos no superados en formularios entregados."
+      },
+      "R26": {
+        "name": "Pruebas pendientes",
+        "description": "Respuestas y fotos obligatorias que faltan en formularios abiertos."
+      },
+      "R27": {
+        "name": "Antigüedad de hallazgos abiertos",
+        "description": "Media de días desde que se registraron los hallazgos sin corregir."
+      },
+      "R28": {
+        "name": "Correcciones a tiempo",
+        "description": "Parte de los hallazgos vencidos cuya corrección se verificó antes del objetivo."
+      },
+      "R29": {
+        "name": "Hallazgos repetidos",
+        "description": "El mismo punto en el mismo activo, más de una vez."
+      },
+      "R30": {
+        "name": "Calibraciones vencidas",
+        "description": "Equipos cuya calibración está vencida."
+      },
+      "R31": {
+        "name": "Documentos que vencen",
+        "description": "Días hasta que un documento deja de ser válido."
+      },
+      "R32": {
+        "name": "Servicio del proveedor a tiempo",
+        "description": "Parte de los trabajos vencidos del proveedor atendidos antes de su objetivo."
+      },
+      "R33": {
+        "name": "Calidad de los proveedores",
+        "description": "Valoración media de los trabajos terminados."
+      },
+      "R34": {
+        "name": "Existencias",
+        "description": "Lo que hay ahora en los almacenes, por pieza."
+      },
+      "R35": {
+        "name": "Existencias críticas",
+        "description": "Piezas de las que una sede tiene menos del mínimo."
+      },
+      "R36": {
+        "name": "Existencias sin movimiento",
+        "description": "Máximo de días desde la última salida de una pieza."
+      },
+      "R37": {
+        "name": "Consumo neto",
+        "description": "Lo que el trabajo tomó de los almacenes menos lo devuelto."
+      },
+      "R38": {
+        "name": "Diferencias de recuento",
+        "description": "Cantidad contada menos la registrada."
+      },
+      "R39": {
+        "name": "Pedidos pendientes",
+        "description": "Lo que los proveedores aún deben entregar."
+      },
+      "R40": {
+        "name": "Plazo de entrega",
+        "description": "Media de días desde la aprobación de un pedido hasta su primera recepción."
+      },
+      "R41": {
+        "name": "Diferencias entre ofertas",
+        "description": "Precio más alto menos el más bajo por unidad entre las ofertas válidas."
+      },
+      "R42": {
+        "name": "Coste por trabajo",
+        "description": "Coste neto del trabajo dividido entre los trabajos con costes."
+      },
+      "R43": {
+        "name": "Desviación del presupuesto",
+        "description": "Costes menos presupuesto, para presupuestos que tocan los días."
+      },
+      "R44": {
+        "name": "Coste de vida de los activos",
+        "description": "Compra más todos los costes netos de un activo hasta ahora."
+      },
+      "health-risk": {
+        "name": "Estado y riesgo de los activos",
+        "description": "Llega con la puntuación de estado de los activos, que aún no existe."
+      }
+    }
+  },
+  "fr": {
+    "name": "Nom",
+    "site": "Site",
+    "day": "Jour",
+    "kind": "Type",
+    "value": "Valeur",
+    "unit": "Unité",
+    "numerator": "Numérateur",
+    "denominator": "Dénominateur",
+    "total": "Total",
+    "noData": "Aucune donnée",
+    "rows": "Lignes",
+    "partial": "Sans main-d’œuvre",
+    "filters": "Filtres",
+    "all": "Tous",
+    "from": "Du",
+    "to": "Au",
+    "team": "Équipe",
+    "asset": "Équipement",
+    "yes": "Oui",
+    "page": "Page",
+    "mailSubject": "Rapport {0}",
+    "mailText": "Votre rapport du {0} au {1} est prêt. Connectez-vous pour le télécharger. Le lien est réservé à vous et fonctionne jusqu’au {2}.",
+    "groups": {
+      "Operations": "Exploitation",
+      "Maintenance": "Maintenance",
+      "Inspection": "Inspection",
+      "MaterialAndCost": "Matériel et coûts"
+    },
+    "units": {
+      "Count": "Nombre",
+      "Percent": "%",
+      "Minutes": "minutes",
+      "Hours": "heures",
+      "Days": "jours",
+      "Points": "points",
+      "Quantity": "Quantité",
+      "Money": "Montant"
+    },
+    "kinds": {
+      "HoldReason.Parts": "En attente de pièces",
+      "HoldReason.Access": "Pas d’accès",
+      "HoldReason.Vendor": "En attente d’un prestataire",
+      "HoldReason.Approval": "En attente d’un accord",
+      "HoldReason.Other": "Autre raison",
+      "MaintenanceStatus.Coming": "À venir",
+      "MaintenanceStatus.Late": "En retard",
+      "MaintenanceStatus.Done": "Fait",
+      "MaintenanceStatus.Missed": "Manqué",
+      "MaintenanceStatus.Suspended": "Suspendu",
+      "MaintenanceStatus.Cancelled": "Annulé",
+      "PurchaseOrderState.Draft": "Brouillon",
+      "PurchaseOrderState.Submitted": "En attente d’approbation",
+      "PurchaseOrderState.Approved": "Approuvée",
+      "PurchaseOrderState.Rejected": "Rejetée",
+      "PurchaseOrderState.Sent": "Envoyée au fournisseur",
+      "PurchaseOrderState.Accepted": "Acceptée par le fournisseur",
+      "PurchaseOrderState.Declined": "Refusée par le fournisseur",
+      "PurchaseOrderState.PartlyReceived": "Reçue en partie",
+      "PurchaseOrderState.Received": "Reçue",
+      "PurchaseOrderState.Closed": "Clôturée",
+      "AssetEventKind.Purchase": "Achat",
+      "FindingSeverity.Low": "Faible",
+      "FindingSeverity.Medium": "Moyenne",
+      "FindingSeverity.High": "Élevée",
+      "FindingSeverity.Critical": "Critique",
+      "EscalationLevel": "Niveau",
+      "EscalationReason": "À la main",
+      "FailureMode.None": "Cause inconnue"
+    },
+    "reports": {
+      "R01": {
+        "name": "Travail ouvert",
+        "description": "Travail selon le jour de son ouverture."
+      },
+      "R02": {
+        "name": "Travail terminé",
+        "description": "Travail selon le jour de sa clôture."
+      },
+      "R03": {
+        "name": "Charge de travail",
+        "description": "Travail ouvert à ce moment, par état et par équipe."
+      },
+      "R04": {
+        "name": "Travail en retard",
+        "description": "Travail ouvert dont l’échéance est passée."
+      },
+      "R05": {
+        "name": "Attente d’affectation",
+        "description": "Moyenne des minutes entre l’ouverture et la première affectation. Le travail non affecté n’entre pas dans la moyenne."
+      },
+      "R06": {
+        "name": "Première réponse",
+        "description": "Moyenne des minutes jusqu’à la première réponse, sur les périodes avec un objectif de réponse."
+      },
+      "R07": {
+        "name": "Résolution dans les délais",
+        "description": "Part des périodes terminées avant leur échéance."
+      },
+      "R08": {
+        "name": "Escalades",
+        "description": "Escalades par niveau ou faites à la main."
+      },
+      "R09": {
+        "name": "Interruptions",
+        "description": "Heures pendant lesquelles le travail était en attente ou reporté, par motif."
+      },
+      "R10": {
+        "name": "Utilisation des équipes de travail",
+        "description": "Minutes réservées par rapport aux minutes des postes."
+      },
+      "R11": {
+        "name": "Écart par rapport à l’estimation",
+        "description": "Minutes enregistrées moins l’estimation, pour le travail clos qui a les deux."
+      },
+      "R12": {
+        "name": "Maintenance dans les délais",
+        "description": "Part des échéances dues closes avant leur première date prévue."
+      },
+      "R13": {
+        "name": "Maintenance à venir",
+        "description": "Échéances des plans encore à venir."
+      },
+      "R14": {
+        "name": "Maintenance manquée",
+        "description": "Échéances passées sans aucun travail."
+      },
+      "R15": {
+        "name": "Part du travail préventif",
+        "description": "Travail préventif par rapport à tout le travail ouvert."
+      },
+      "R16": {
+        "name": "Temps de réparation (MTTR)",
+        "description": "Moyenne des heures entre l’ouverture d’une réparation et sa remise."
+      },
+      "R17": {
+        "name": "Temps entre pannes (MTBF)",
+        "description": "Heures de marche des équipements divisées par leurs pannes."
+      },
+      "R18": {
+        "name": "Disponibilité",
+        "description": "Heures de marche par rapport aux heures observées."
+      },
+      "R19": {
+        "name": "Arrêt non planifié",
+        "description": "Heures d’arrêt non prévu d’un équipement. Les temps qui se chevauchent comptent une fois."
+      },
+      "R20": {
+        "name": "Causes des pannes",
+        "description": "Arrêts non planifiés par cause et par équipement."
+      },
+      "R21": {
+        "name": "Utilisation par compteur",
+        "description": "De combien les compteurs ont monté. Une remise à zéro ne compte pas."
+      },
+      "R22": {
+        "name": "Garanties qui expirent",
+        "description": "Jours avant la fin de la garantie d’un équipement."
+      },
+      "R23": {
+        "name": "Rondes terminées",
+        "description": "Part des rondes prévues qui ont été terminées."
+      },
+      "R24": {
+        "name": "Résultats des formulaires",
+        "description": "Note moyenne par version du formulaire."
+      },
+      "R25": {
+        "name": "Non-conformités critiques",
+        "description": "Points critiques non réussis dans les formulaires remis."
+      },
+      "R26": {
+        "name": "Preuves manquantes",
+        "description": "Réponses et photos obligatoires qui manquent aux formulaires ouverts."
+      },
+      "R27": {
+        "name": "Ancienneté des constats ouverts",
+        "description": "Moyenne des jours depuis l’enregistrement des constats non corrigés."
+      },
+      "R28": {
+        "name": "Corrections dans les délais",
+        "description": "Part des constats échus dont la correction a été vérifiée avant l’échéance."
+      },
+      "R29": {
+        "name": "Constats répétés",
+        "description": "Le même point sur le même équipement, plus d’une fois."
+      },
+      "R30": {
+        "name": "Étalonnages en retard",
+        "description": "Appareils dont l’étalonnage est en retard."
+      },
+      "R31": {
+        "name": "Documents qui expirent",
+        "description": "Jours avant qu’un document ne soit plus valable."
+      },
+      "R32": {
+        "name": "Service du prestataire dans les délais",
+        "description": "Part des missions dues réalisées avant leur échéance."
+      },
+      "R33": {
+        "name": "Qualité des prestataires",
+        "description": "Note moyenne des missions terminées."
+      },
+      "R34": {
+        "name": "Stock",
+        "description": "Ce qui se trouve dans les magasins, par pièce."
+      },
+      "R35": {
+        "name": "Stock critique",
+        "description": "Pièces dont un site a moins que le minimum."
+      },
+      "R36": {
+        "name": "Stock dormant",
+        "description": "Nombre maximal de jours depuis la dernière sortie d’une pièce."
+      },
+      "R37": {
+        "name": "Consommation nette",
+        "description": "Ce que le travail a pris dans les magasins, moins les retours."
+      },
+      "R38": {
+        "name": "Écarts d’inventaire",
+        "description": "Quantité comptée moins quantité enregistrée."
+      },
+      "R39": {
+        "name": "Commandes en attente",
+        "description": "Ce que les fournisseurs doivent encore livrer."
+      },
+      "R40": {
+        "name": "Délai de livraison",
+        "description": "Moyenne des jours entre l’approbation d’une commande et sa première réception."
+      },
+      "R41": {
+        "name": "Écarts entre offres",
+        "description": "Prix unitaire le plus haut moins le plus bas parmi les offres valables."
+      },
+      "R42": {
+        "name": "Coût par intervention",
+        "description": "Coût net du travail divisé par les interventions qui ont des coûts."
+      },
+      "R43": {
+        "name": "Écart budgétaire",
+        "description": "Coûts moins budget, pour les budgets qui touchent les jours choisis."
+      },
+      "R44": {
+        "name": "Coût de vie des équipements",
+        "description": "Achat plus tous les coûts nets d’un équipement à ce jour."
+      },
+      "health-risk": {
+        "name": "État et risque des équipements",
+        "description": "Viendra avec la note d’état des équipements, qui n’existe pas encore."
+      }
+    }
+  },
+  "tr": {
+    "name": "Ad",
+    "site": "Tesis",
+    "day": "Gün",
+    "kind": "Tür",
+    "value": "Değer",
+    "unit": "Birim",
+    "numerator": "Pay",
+    "denominator": "Payda",
+    "total": "Toplam",
+    "noData": "Veri yok",
+    "rows": "Satır",
+    "partial": "İşçilik hariç",
+    "filters": "Filtreler",
+    "all": "Tümü",
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "team": "Ekip",
+    "asset": "Varlık",
+    "yes": "Evet",
+    "page": "Sayfa",
+    "mailSubject": "{0} raporu",
+    "mailText": "{0} - {1} raporunuz hazır. İndirmek için oturum açın. Bağlantı yalnızca size özeldir ve {2} tarihine kadar çalışır.",
+    "groups": {
+      "Operations": "Operasyon",
+      "Maintenance": "Bakım",
+      "Inspection": "Denetim",
+      "MaterialAndCost": "Malzeme ve maliyet"
+    },
+    "units": {
+      "Count": "Adet",
+      "Percent": "%",
+      "Minutes": "dakika",
+      "Hours": "saat",
+      "Days": "gün",
+      "Points": "puan",
+      "Quantity": "Miktar",
+      "Money": "Tutar"
+    },
+    "kinds": {
+      "HoldReason.Parts": "Parça bekleniyor",
+      "HoldReason.Access": "Erişim yok",
+      "HoldReason.Vendor": "Tedarikçi bekleniyor",
+      "HoldReason.Approval": "Onay bekleniyor",
+      "HoldReason.Other": "Başka neden",
+      "MaintenanceStatus.Coming": "Yaklaşan",
+      "MaintenanceStatus.Late": "Geciken",
+      "MaintenanceStatus.Done": "Yapıldı",
+      "MaintenanceStatus.Missed": "Kaçan",
+      "MaintenanceStatus.Suspended": "Askıda",
+      "MaintenanceStatus.Cancelled": "İptal edildi",
+      "PurchaseOrderState.Draft": "Taslak",
+      "PurchaseOrderState.Submitted": "Onay bekliyor",
+      "PurchaseOrderState.Approved": "Onaylandı",
+      "PurchaseOrderState.Rejected": "Reddedildi",
+      "PurchaseOrderState.Sent": "Tedarikçiye gönderildi",
+      "PurchaseOrderState.Accepted": "Tedarikçi kabul etti",
+      "PurchaseOrderState.Declined": "Tedarikçi reddetti",
+      "PurchaseOrderState.PartlyReceived": "Kısmen teslim alındı",
+      "PurchaseOrderState.Received": "Teslim alındı",
+      "PurchaseOrderState.Closed": "Kapatıldı",
+      "AssetEventKind.Purchase": "Satın alma",
+      "FindingSeverity.Low": "Düşük",
+      "FindingSeverity.Medium": "Orta",
+      "FindingSeverity.High": "Yüksek",
+      "FindingSeverity.Critical": "Kritik",
+      "EscalationLevel": "Seviye",
+      "EscalationReason": "Elle",
+      "FailureMode.None": "Neden bilinmiyor"
+    },
+    "reports": {
+      "R01": {
+        "name": "Açılan işler",
+        "description": "Açıldığı güne göre işler."
+      },
+      "R02": {
+        "name": "Tamamlanan işler",
+        "description": "Kapatıldığı güne göre işler."
+      },
+      "R03": {
+        "name": "İş yükü",
+        "description": "Şu an açık olan işler, duruma ve ekibe göre."
+      },
+      "R04": {
+        "name": "Geciken işler",
+        "description": "Hedef zamanı geçmiş açık işler."
+      },
+      "R05": {
+        "name": "Atama bekleme süresi",
+        "description": "Açılıştan ilk atamaya kadar geçen ortalama dakika. Henüz atanmamış işler ortalamaya girmez."
+      },
+      "R06": {
+        "name": "İlk yanıt",
+        "description": "Yanıt hedefi olan hizmet dönemlerinde ilk yanıta kadar geçen ortalama dakika."
+      },
+      "R07": {
+        "name": "Zamanında çözüm",
+        "description": "Hedefinden önce biten hizmet dönemlerinin payı."
+      },
+      "R08": {
+        "name": "Yükseltmeler",
+        "description": "Seviyeye göre veya elle yapılan yükseltmeler."
+      },
+      "R09": {
+        "name": "Ertelemeler",
+        "description": "İşin beklediği veya ertelendiği saatler, nedene göre."
+      },
+      "R10": {
+        "name": "Vardiya doluluğu",
+        "description": "Ayrılan dakikaların vardiya dakikalarına oranı."
+      },
+      "R11": {
+        "name": "Tahmin sapması",
+        "description": "Kaydedilen dakika eksi tahmin; ikisi de olan kapalı işler için."
+      },
+      "R12": {
+        "name": "Bakım planına uyum",
+        "description": "Vadesi gelen dönemlerden ilk hedefe kadar kapananların payı."
+      },
+      "R13": {
+        "name": "Yaklaşan bakım",
+        "description": "Planların henüz gelmemiş dönemleri."
+      },
+      "R14": {
+        "name": "Kaçırılan bakım",
+        "description": "Hiç iş yapılmadan geçen dönemler."
+      },
+      "R15": {
+        "name": "Önleyici iş payı",
+        "description": "Önleyici işlerin açılan tüm işlere oranı."
+      },
+      "R16": {
+        "name": "Onarım süresi (MTTR)",
+        "description": "Onarımın açılmasından teslimine kadar geçen ortalama saat."
+      },
+      "R17": {
+        "name": "Arızalar arası süre (MTBF)",
+        "description": "Varlıkların çalışma saatinin arıza sayısına bölümü."
+      },
+      "R18": {
+        "name": "Kullanılabilirlik",
+        "description": "Çalışma saatinin izlenen saate oranı."
+      },
+      "R19": {
+        "name": "Plansız duruş",
+        "description": "Varlığın plansız durduğu saatler. Çakışan süreler bir kez sayılır."
+      },
+      "R20": {
+        "name": "Arıza nedenleri",
+        "description": "Nedene ve varlığa göre plansız duruşlar."
+      },
+      "R21": {
+        "name": "Sayaç kullanımı",
+        "description": "Sayaçların artışı. Sıfırlama kullanım sayılmaz."
+      },
+      "R22": {
+        "name": "Biten garantiler",
+        "description": "Varlığın garantisinin bitmesine kalan gün."
+      },
+      "R23": {
+        "name": "Tamamlanan turlar",
+        "description": "Planlanan turlardan bitirilenlerin payı."
+      },
+      "R24": {
+        "name": "Form sonuçları",
+        "description": "Form sürümüne göre ortalama puan."
+      },
+      "R25": {
+        "name": "Kritik uygunsuzluklar",
+        "description": "Teslim edilen formlarda kalan kritik maddeler."
+      },
+      "R26": {
+        "name": "Bekleyen kanıt",
+        "description": "Açık formlarda eksik olan zorunlu yanıt ve fotoğraflar."
+      },
+      "R27": {
+        "name": "Açık bulguların yaşı",
+        "description": "Düzeltilmemiş bulguların kaydından bu yana geçen ortalama gün."
+      },
+      "R28": {
+        "name": "Zamanında düzeltme",
+        "description": "Vadesi gelen bulgulardan düzeltmesi hedefe kadar doğrulananların payı."
+      },
+      "R29": {
+        "name": "Tekrarlanan bulgular",
+        "description": "Aynı varlıkta aynı madde, birden fazla kez."
+      },
+      "R30": {
+        "name": "Geciken kalibrasyonlar",
+        "description": "Kalibrasyon zamanı geçmiş cihazlar."
+      },
+      "R31": {
+        "name": "Süresi dolan belgeler",
+        "description": "Belgenin geçerliliğinin bitmesine kalan gün."
+      },
+      "R32": {
+        "name": "Zamanında tedarikçi hizmeti",
+        "description": "Vadesi gelen tedarikçi işlerinden hedefe kadar yapılanların payı."
+      },
+      "R33": {
+        "name": "Tedarikçi kalitesi",
+        "description": "Biten tedarikçi işlerinin ortalama puanı."
+      },
+      "R34": {
+        "name": "Stok bakiyesi",
+        "description": "Depolarda şu an bulunan miktar, parçaya göre."
+      },
+      "R35": {
+        "name": "Kritik stok",
+        "description": "Tesiste en az stok miktarının altına düşen parçalar."
+      },
+      "R36": {
+        "name": "Yavaş hareket eden stok",
+        "description": "Parçanın depodan son çıkışından bu yana geçen en uzun gün."
+      },
+      "R37": {
+        "name": "Net tüketim",
+        "description": "İşlerin depodan aldığı miktar eksi geri verdikleri."
+      },
+      "R38": {
+        "name": "Sayım farkı",
+        "description": "Sayılan miktar eksi kayıtlı miktar."
+      },
+      "R39": {
+        "name": "Bekleyen siparişler",
+        "description": "Tedarikçilerin henüz teslim etmediği miktar."
+      },
+      "R40": {
+        "name": "Teslim süresi",
+        "description": "Sipariş onayından ilk teslim alışa kadar geçen ortalama gün."
+      },
+      "R41": {
+        "name": "Teklif farkı",
+        "description": "Geçerli teklifler arasında en yüksek eksi en düşük birim fiyat."
+      },
+      "R42": {
+        "name": "İş başına maliyet",
+        "description": "İşlerin net maliyetinin, maliyeti olan iş sayısına bölümü."
+      },
+      "R43": {
+        "name": "Bütçe sapması",
+        "description": "Seçilen günlere denk gelen bütçeler için maliyet eksi bütçe."
+      },
+      "R44": {
+        "name": "Varlık ömür maliyeti",
+        "description": "Satın alma ile varlığın bugüne kadarki net maliyetlerinin toplamı."
+      },
+      "health-risk": {
+        "name": "Varlık sağlığı ve riski",
+        "description": "Henüz olmayan varlık sağlık puanı ile gelecek."
+      }
+    }
+  }
+}

@@ -92,6 +92,18 @@ public sealed class VendorFigures(
     /// Leaves out jobs at other sites, jobs whose type of work this person may not see (ADR-0054), and jobs whose work
     /// became sensitive afterwards, unless this person handles it.
     /// </summary>
+    internal IQueryable<VendorJob> JobsFor(IReadOnlyCollection<AccessGrant> grants, Guid userId)
+    {
+        var scope = AccessRules.ScopeOf(grants, Permission.ViewVendors) ?? throw VendorRefusals.Forbidden();
+        var facilities = scope.FacilityIds;
+        var seen = workOrders.VisibleOrNone(grants, userId);
+        var ofTypes = context.WorkOrders.WithinTypes(context, userId);
+        return context.VendorJobs.AsNoTracking().Where(row => (facilities == null || facilities.Contains(row.FacilityId))
+            && (seen.Any(work => work.Id == row.WorkOrderId)
+                || ofTypes.Any(work => work.Id == row.WorkOrderId && !context.RequestCategories.Any(
+                    category => category.Id == work.CategoryId && category.IsSensitive))));
+    }
+
     private Task<T> ReadAsync<T>(
         ActiveSession active, Guid vendorId,
         Func<IQueryable<VendorJob>, IReadOnlyCollection<AccessGrant>, IQueryable<WorkOrder>, CancellationToken, Task<T>> read,
@@ -106,15 +118,8 @@ public sealed class VendorFigures(
                 throw VendorRefusals.NotFound();
             }
 
-            var facilities = scope.FacilityIds;
-            var seen = workOrders.VisibleOrNone(grants, active.UserId);
-            var ofTypes = context.WorkOrders.WithinTypes(context, active.UserId);
-            var rows = context.VendorJobs.AsNoTracking().Where(row => row.VendorId == vendorId
-                && (facilities == null || facilities.Contains(row.FacilityId))
-                && (seen.Any(work => work.Id == row.WorkOrderId)
-                    || ofTypes.Any(work => work.Id == row.WorkOrderId && !context.RequestCategories.Any(
-                        category => category.Id == work.CategoryId && category.IsSensitive))));
-            return await read(rows, grants, seen, token);
+            var rows = JobsFor(grants, active.UserId).Where(row => row.VendorId == vendorId);
+            return await read(rows, grants, workOrders.VisibleOrNone(grants, active.UserId), token);
         }, cancellationToken);
     }
 }
