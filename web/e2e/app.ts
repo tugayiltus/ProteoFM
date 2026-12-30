@@ -6,6 +6,7 @@ import { CATEGORIES } from '../test/categories';
 import { onCleaning } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { onControls } from '../test/controls';
+import { onDashboards } from '../test/dashboards';
 import { onEnvironment } from '../test/environment';
 import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
@@ -241,9 +242,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+  return onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
     onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  )))))))));
+  ))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

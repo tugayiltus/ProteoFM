@@ -26,11 +26,20 @@ export type ReportFigure = components['schemas']['ReportFigure'];
 export type ReportFilter = components['schemas']['ReportFilter'];
 export type ReportResult = components['schemas']['ReportResult'];
 export type ReportRow = components['schemas']['ReportRow'];
+export type ReportMeasure = components['schemas']['CardMeasure'];
 export type ReportSlice = components['schemas']['ReportSlice'];
 export type ReportSubject = components['schemas']['ReportSubject'];
 export type ReportUnit = components['schemas']['ReportUnit'];
 
 export const REPORT_FORMATS = ['Csv', 'Xlsx', 'Pdf'] as const satisfies readonly ReportFormat[];
+
+/** Which number of a figure is meant. */
+export const MEASURES: Readonly<Record<ReportMeasure, (figure: ReportFigure) => number | null>> = {
+  Value: ({ value }) => value,
+  Numerator: ({ numerator }) => numerator,
+  Denominator: ({ denominator }) => denominator,
+  Rows: ({ rows }) => rows,
+};
 
 type Address = ReturnType<typeof useAddressFilter>;
 type Offer = Pick<ReportItem, 'time' | 'hasTeam' | 'hasAsset' | 'dimensions'>;

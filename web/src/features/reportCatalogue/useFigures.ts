@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
 import type { ReportItem } from './catalogue';
-import type { ReportDimension, ReportFigure, ReportSlice, ReportUnit } from './result';
+import { MEASURES, type ReportDimension, type ReportFigure, type ReportMeasure, type ReportSlice, type ReportUnit } from './result';
 
 const HUNDRED = 100;
 const TIME_UNITS = { Minutes: 'minute', Hours: 'hour', Days: 'day' } as const;
@@ -35,9 +35,13 @@ export function useFigures() {
     return own ? `${write(value)} ${own}` : write(value);
   };
   const figure = ({ value, unit: own }: Pick<ReportFigure, 'value' | 'unit'>, unit: ReportUnit) => amount(value, unit, own);
+  /** One of the numbers of a figure. Only its value has the unit of the report. */
+  const measured = (one: ReportFigure, measure: ReportMeasure, unit: ReportUnit) => (
+    measure === 'Value' ? figure(one, unit) : write(MEASURES[measure](one) ?? 0)
+  );
   /** Different units cannot be added, so each stands for itself. */
-  const figures = (all: readonly ReportFigure[], unit: ReportUnit) => (
-    all.length === 0 ? t('reportResult.noData') : all.map((one) => figure(one, unit)).join(', ')
+  const figures = (all: readonly ReportFigure[], unit: ReportUnit, measure: ReportMeasure = 'Value') => (
+    all.length === 0 ? t('reportResult.noData') : all.map((one) => measured(one, measure, unit)).join(', ')
   );
   /** How a value came about. A share and an average are made of two other numbers, so both are shown. */
   const basis = ({ numerator, denominator, rows }: ReportFigure, { fold }: Pick<ReportItem, 'fold'>) => (
@@ -54,5 +58,5 @@ export function useFigures() {
       ? new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(on.slice(0, DAY_LENGTH)))
       : day(on);
   };
-  return { number: write, amount, figure, figures, basis, sliceName };
+  return { number: write, amount, figure, measured, figures, basis, sliceName };
 }

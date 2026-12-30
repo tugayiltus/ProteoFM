@@ -238,7 +238,8 @@
     "workPermits": "Permis de travail",
     "environmentObligations": "Obligations environnementales",
     "workPermitTypes": "Types de permis de travail",
-    "reportCatalogue": "Tous les rapports"
+    "reportCatalogue": "Tous les rapports",
+    "dashboards": "Tableaux de bord"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -7064,6 +7065,47 @@
       "Csv": "Exporter en CSV",
       "Xlsx": "Exporter en fichier Excel",
       "Pdf": "Exporter en PDF"
+    },
+    "measure": {
+      "Value": "Valeur",
+      "Numerator": "Partie comptée",
+      "Denominator": "Ensemble de référence",
+      "Rows": "Nombre d’enregistrements"
+    }
+  },
+  "dashboards": {
+    "all": "Tableaux de bord",
+    "one": "Tableau de bord",
+    "help": "Un tableau de bord présente côte à côte les chiffres de plusieurs rapports. Chaque lecteur ne voit que ce que ses droits permettent.",
+    "none": "Il n’y a pas encore de tableau de bord.",
+    "noCards": "Ce tableau de bord n’a pas encore de cartes.",
+    "sharing": "Partage",
+    "sharedWith": "Toute personne ayant le droit « {{right}} »",
+    "private": "Vous seul",
+    "fromOthers": "Partagé par une autre personne",
+    "cards": "Cartes",
+    "filterHelp": "Ces filtres remplacent les mêmes filtres des cartes.",
+    "closed": "Vous ne pouvez plus voir cette carte. Vos droits ou le tableau de bord ont changé.",
+    "delete": "Supprimer le tableau de bord",
+    "deleteQuestion": "Supprimer « {{name}} » pour toutes les personnes qui l’utilisent ? Les données des rapports sont conservées.",
+    "before": "{{value}} sur la période précédente.",
+    "course": {
+      "more": "C’est plus élevé maintenant.",
+      "less": "C’est plus bas maintenant.",
+      "same": "Rien n’a changé."
+    },
+    "atLeast": "Objectif : au moins {{value}}",
+    "atMost": "Objectif : au plus {{value}}",
+    "kept": "Objectif atteint",
+    "missed": "Objectif manqué",
+    "asTable": "Afficher les chiffres dans un tableau",
+    "otherParts": "Tous les autres",
+    "color": {
+      "Neutral": "Neutre",
+      "Accent": "Mis en avant",
+      "Good": "Bon",
+      "Warning": "Attention",
+      "Critical": "Critique"
     }
   }
 }

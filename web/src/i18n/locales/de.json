@@ -238,7 +238,8 @@
     "workPermits": "Erlaubnisscheine",
     "environmentObligations": "Umweltpflichten",
     "workPermitTypes": "Arten von Erlaubnisscheinen",
-    "reportCatalogue": "Alle Berichte"
+    "reportCatalogue": "Alle Berichte",
+    "dashboards": "Dashboards"
   },
   "home": {
     "title": "Übersicht",
@@ -6965,6 +6966,47 @@
       "Csv": "Als CSV exportieren",
       "Xlsx": "Als Excel-Datei exportieren",
       "Pdf": "Als PDF exportieren"
+    },
+    "measure": {
+      "Value": "Wert",
+      "Numerator": "Gezählter Teil",
+      "Denominator": "Vergleichsmenge",
+      "Rows": "Anzahl der Datensätze"
+    }
+  },
+  "dashboards": {
+    "all": "Dashboards",
+    "one": "Dashboard",
+    "help": "Ein Dashboard zeigt die Zahlen mehrerer Berichte nebeneinander. Jede Person sieht nur, was ihre eigenen Rechte erlauben.",
+    "none": "Es gibt noch kein Dashboard.",
+    "noCards": "Dieses Dashboard hat noch keine Karten.",
+    "sharing": "Geteilt mit",
+    "sharedWith": "Alle mit dem Recht „{{right}}“",
+    "private": "Nur Sie",
+    "fromOthers": "Von einer anderen Person geteilt",
+    "cards": "Karten",
+    "filterHelp": "Diese Filter ersetzen dieselben Filter der Karten.",
+    "closed": "Sie können diese Karte nicht mehr sehen. Ihre Rechte oder das Dashboard haben sich geändert.",
+    "delete": "Dashboard löschen",
+    "deleteQuestion": "„{{name}}“ für alle löschen, die es nutzen? Die Datensätze der Berichte bleiben erhalten.",
+    "before": "{{value}} im Zeitraum davor.",
+    "course": {
+      "more": "Jetzt ist es höher.",
+      "less": "Jetzt ist es niedriger.",
+      "same": "Es hat sich nichts geändert."
+    },
+    "atLeast": "Ziel: mindestens {{value}}",
+    "atMost": "Ziel: höchstens {{value}}",
+    "kept": "Ziel erreicht",
+    "missed": "Ziel verfehlt",
+    "asTable": "Zahlen als Tabelle zeigen",
+    "otherParts": "Alle anderen",
+    "color": {
+      "Neutral": "Neutral",
+      "Accent": "Hervorgehoben",
+      "Good": "Gut",
+      "Warning": "Achtung",
+      "Critical": "Kritisch"
     }
   }
 }

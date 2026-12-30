@@ -1438,6 +1438,23 @@ connection shows.
 - **Period changed:** old figures are not shown under a new period.
 - **Tests:** `dashboard.test.tsx`, `period.test.ts`, `reports.spec.ts`, `screens.spec.ts`.
 
+## `/dashboards` List of the dashboards
+
+- **Who:** the navigation shows it with `ViewReports`. It holds the own dashboards and those that others share by a right.
+- **Content:** name, who may read it and the number of cards.
+- **Tests:** `dashboards.test.tsx`, `screens.spec.ts`.
+
+## `/dashboards/:id` One dashboard
+
+- **Who:** its owner, and everyone with the right that it is shared by. Each reader gets the figures of their own rights.
+- **Address:** `from`, `to` and `site`. They replace the same filters of the cards. Days reach only the cards that take days.
+- **Cards:** a number, a table, a ring, columns or a line, with the target and the period before. Columns of places, teams,
+  assets and kinds lie on their side, so that their names have room. Below each drawing the same numbers open as a table.
+- **Link:** the name of a card opens its report with the filter that the card used.
+- **Again:** a card with an interval reads again only while the page is visible.
+- **Lost right:** the figures leave the card and the memory of the browser, and a sentence takes their place.
+- **Tests:** `dashboards.test.tsx`, `screens.spec.ts`.
+
 ## `/reports` Catalogue of the reports
 
 - **Who:** the navigation shows it with `ViewReports`.

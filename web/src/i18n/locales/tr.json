@@ -238,7 +238,8 @@
     "workPermits": "Çalışma izinleri",
     "environmentObligations": "Çevre yükümlülükleri",
     "workPermitTypes": "Çalışma izni türleri",
-    "reportCatalogue": "Tüm raporlar"
+    "reportCatalogue": "Tüm raporlar",
+    "dashboards": "Panolar"
   },
   "home": {
     "title": "Genel bakış",
@@ -6965,6 +6966,47 @@
       "Csv": "CSV olarak dışa aktar",
       "Xlsx": "Excel dosyası olarak dışa aktar",
       "Pdf": "PDF olarak dışa aktar"
+    },
+    "measure": {
+      "Value": "Değer",
+      "Numerator": "Sayılan kısım",
+      "Denominator": "Karşılaştırılan bütün",
+      "Rows": "Kayıt sayısı"
+    }
+  },
+  "dashboards": {
+    "all": "Panolar",
+    "one": "Pano",
+    "help": "Pano, birkaç raporun rakamlarını yan yana gösterir. Herkes yalnızca kendi yetkisinin izin verdiğini görür.",
+    "none": "Henüz pano yok.",
+    "noCards": "Bu panoda henüz kart yok.",
+    "sharing": "Paylaşım",
+    "sharedWith": "“{{right}}” yetkisi olan herkes",
+    "private": "Yalnızca siz",
+    "fromOthers": "Başka biri paylaştı",
+    "cards": "Kartlar",
+    "filterHelp": "Bu filtreler, kartlardaki aynı filtrelerin yerine geçer.",
+    "closed": "Bu kartı artık göremezsiniz. Yetkileriniz ya da pano değişti.",
+    "delete": "Panoyu sil",
+    "deleteQuestion": "“{{name}}” onu kullanan herkes için silinsin mi? Raporların kayıtları kalır.",
+    "before": "Önceki dönemde {{value}}.",
+    "course": {
+      "more": "Şimdi daha yüksek.",
+      "less": "Şimdi daha düşük.",
+      "same": "Değişen bir şey yok."
+    },
+    "atLeast": "Hedef: en az {{value}}",
+    "atMost": "Hedef: en fazla {{value}}",
+    "kept": "Hedef tuttu",
+    "missed": "Hedef tutmadı",
+    "asTable": "Sayıları tablo olarak göster",
+    "otherParts": "Diğerleri",
+    "color": {
+      "Neutral": "Nötr",
+      "Accent": "Vurgulu",
+      "Good": "İyi",
+      "Warning": "Dikkat",
+      "Critical": "Kritik"
     }
   }
 }

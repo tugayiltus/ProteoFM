@@ -57,6 +57,7 @@ import {
   ShieldExclamationIcon,
   ShoppingCartIcon,
   SparklesIcon,
+  Squares2X2Icon,
   TableCellsIcon,
   TagIcon,
   TruckIcon,
@@ -70,6 +71,7 @@ import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import { REPORT_ADDRESS } from '../features/cleaning/report';
 import { CHECKS_ADDRESS } from '../features/controls/controls';
 import { COSTS_ADDRESS } from '../features/costs/costs';
+import { DASHBOARDS_ADDRESS } from '../features/dashboards/dashboards';
 import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
@@ -185,6 +187,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   }
 
   if (isAllowedSomewhere(account, 'ViewReports')) {
+    groups[0]?.items.push({ href: DASHBOARDS_ADDRESS, text: 'dashboards', icon: Squares2X2Icon });
     groups[0]?.items.push({ href: CATALOGUE_ADDRESS, text: 'reportCatalogue', icon: FolderOpenIcon });
     groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
     groups[0]?.items.push({ href: REPORT_ADDRESS, text: 'cleaningReport', icon: TableCellsIcon });

@@ -238,7 +238,8 @@
     "workPermits": "Permisos de trabajo",
     "environmentObligations": "Obligaciones ambientales",
     "workPermitTypes": "Tipos de permisos de trabajo",
-    "reportCatalogue": "Todos los informes"
+    "reportCatalogue": "Todos los informes",
+    "dashboards": "Paneles"
   },
   "home": {
     "title": "Resumen",
@@ -7064,6 +7065,47 @@
       "Csv": "Exportar como CSV",
       "Xlsx": "Exportar como archivo de Excel",
       "Pdf": "Exportar como PDF"
+    },
+    "measure": {
+      "Value": "Valor",
+      "Numerator": "Parte contada",
+      "Denominator": "Conjunto de referencia",
+      "Rows": "Número de registros"
+    }
+  },
+  "dashboards": {
+    "all": "Paneles",
+    "one": "Panel",
+    "help": "Un panel muestra juntas las cifras de varios informes. Cada lector solo ve lo que permiten sus propios derechos.",
+    "none": "Todavía no hay ningún panel.",
+    "noCards": "Este panel todavía no tiene tarjetas.",
+    "sharing": "Compartido con",
+    "sharedWith": "Todas las personas con el derecho «{{right}}»",
+    "private": "Solo usted",
+    "fromOthers": "Compartido por otra persona",
+    "cards": "Tarjetas",
+    "filterHelp": "Estos filtros sustituyen los mismos filtros de las tarjetas.",
+    "closed": "Ya no puede ver esta tarjeta. Sus derechos o el panel han cambiado.",
+    "delete": "Eliminar el panel",
+    "deleteQuestion": "¿Eliminar «{{name}}» para todas las personas que lo usan? Los registros de los informes se conservan.",
+    "before": "{{value}} en el período anterior.",
+    "course": {
+      "more": "Ahora es más alto.",
+      "less": "Ahora es más bajo.",
+      "same": "No ha cambiado nada."
+    },
+    "atLeast": "Objetivo: al menos {{value}}",
+    "atMost": "Objetivo: como máximo {{value}}",
+    "kept": "Objetivo cumplido",
+    "missed": "Objetivo no cumplido",
+    "asTable": "Mostrar los números en una tabla",
+    "otherParts": "Todos los demás",
+    "color": {
+      "Neutral": "Neutro",
+      "Accent": "Destacado",
+      "Good": "Bueno",
+      "Warning": "Atención",
+      "Critical": "Crítico"
     }
   }
 }

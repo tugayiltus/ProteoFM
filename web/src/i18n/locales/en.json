@@ -238,7 +238,8 @@
     "workPermits": "Work permits",
     "environmentObligations": "Environmental obligations",
     "workPermitTypes": "Types of work permits",
-    "reportCatalogue": "All reports"
+    "reportCatalogue": "All reports",
+    "dashboards": "Dashboards"
   },
   "home": {
     "title": "Overview",
@@ -6965,6 +6966,47 @@
       "Csv": "Export as CSV",
       "Xlsx": "Export as Excel file",
       "Pdf": "Export as PDF"
+    },
+    "measure": {
+      "Value": "Value",
+      "Numerator": "Counted part",
+      "Denominator": "Whole that it is held against",
+      "Rows": "Number of records"
+    }
+  },
+  "dashboards": {
+    "all": "Dashboards",
+    "one": "Dashboard",
+    "help": "A dashboard puts the figures of several reports beside each other. Each reader sees only what their own rights allow.",
+    "none": "There is no dashboard yet.",
+    "noCards": "This dashboard has no cards yet.",
+    "sharing": "Shared with",
+    "sharedWith": "Everyone with the right “{{right}}”",
+    "private": "Only you",
+    "fromOthers": "Shared by another person",
+    "cards": "Cards",
+    "filterHelp": "These filters replace the same filters of the cards.",
+    "closed": "You cannot see this card any more. Your rights or the dashboard have changed.",
+    "delete": "Delete dashboard",
+    "deleteQuestion": "Delete “{{name}}” for everyone who uses it? The records of the reports stay.",
+    "before": "{{value}} in the period before.",
+    "course": {
+      "more": "Now it is higher.",
+      "less": "Now it is lower.",
+      "same": "Nothing has changed."
+    },
+    "atLeast": "Target: at least {{value}}",
+    "atMost": "Target: at most {{value}}",
+    "kept": "Target met",
+    "missed": "Target missed",
+    "asTable": "Show the numbers as a table",
+    "otherParts": "All others",
+    "color": {
+      "Neutral": "Neutral",
+      "Accent": "Highlighted",
+      "Good": "Good",
+      "Warning": "Attention",
+      "Critical": "Critical"
     }
   }
 }

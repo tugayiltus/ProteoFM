@@ -10,7 +10,9 @@ import { useDates } from '../../shell/useDates';
 import { FigureCard } from '../reports/FigureCard';
 import { SliceChart, type ChartShape } from './SliceChart';
 import type { ReportItem } from './catalogue';
-import { recordAddress, type ReportDimension, type ReportFigure, type ReportResult, type ReportRow, type ReportSlice } from './result';
+import {
+  MEASURES, recordAddress, type ReportDimension, type ReportFigure, type ReportMeasure, type ReportResult, type ReportRow, type ReportSlice,
+} from './result';
 import { useFigures } from './useFigures';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
@@ -45,8 +47,8 @@ function Totals({ report, totals }: { report: ReportItem; totals: readonly Repor
 }
 
 /** The same numbers as the drawing, and what they were made of. */
-export function SliceTable({ report, dimension, slices, label }: {
-  report: ReportItem; dimension: ReportDimension; slices: readonly ReportSlice[]; label: string;
+export function SliceTable({ report, dimension, slices, label, measure = 'Value' }: {
+  report: ReportItem; dimension: ReportDimension; slices: readonly ReportSlice[]; label: string; measure?: ReportMeasure;
 }) {
   const { t } = useTranslation();
   const { figures, basis, sliceName } = useFigures();
@@ -61,8 +63,8 @@ export function SliceTable({ report, dimension, slices, label }: {
           renderCell: (slice) => <Text>{sliceName(slice, dimension)}</Text>,
         },
         {
-          key: 'value', header: t('reportResult.value'), width: proportional(1, { minWidth: NUMBER_WIDTH }),
-          renderCell: (slice) => <Text>{figures(slice.figures, report.unit)}</Text>,
+          key: 'value', header: t(`reportResult.measure.${measure}`), width: proportional(1, { minWidth: NUMBER_WIDTH }),
+          renderCell: (slice) => <Text>{figures(slice.figures, report.unit, measure)}</Text>,
         },
         {
           key: 'basis', header: t('reportResult.basisHeader'), width: proportional(2, { minWidth: TEXT_WIDTH }),
@@ -75,27 +77,37 @@ export function SliceTable({ report, dimension, slices, label }: {
 
 const SHAPES: Readonly<Record<ReportDimension, ChartShape>> = { Day: 'Line', Month: 'Column', Site: 'Bar', Team: 'Bar', Asset: 'Bar', Kind: 'Bar' };
 
+/** One drawing for each unit, because different units never share an axis. */
+export function SliceCharts({ report, dimension, slices, name, measure = 'Value', shape = SHAPES[dimension], color }: {
+  report: ReportItem; dimension: ReportDimension; slices: readonly ReportSlice[]; name: string;
+  measure?: ReportMeasure; shape?: ChartShape; color?: string;
+}) {
+  const { number, amount, sliceName } = useFigures();
+  const units = [...new Set(slices.flatMap(({ figures }) => figures.map(({ unit }) => unit)))].slice(0, MOST_CHARTS);
+  return units.map((unit) => (
+    <SliceChart
+      key={unit ?? ''}
+      name={unit ? `${name}, ${unit}` : name}
+      shape={shape}
+      points={slices.map((slice) => {
+        const one = slice.figures.find((figure) => figure.unit === unit);
+        return { key: slice.key, label: sliceName(slice, dimension), value: one ? MEASURES[measure](one) : null };
+      })}
+      write={(value) => (measure === 'Value' || value === null ? amount(value, report.unit, unit) : number(value))}
+      {...(color && { color })}
+    />
+  ));
+}
+
 function Slices({ report, dimension, result }: { report: ReportItem; dimension: ReportDimension; result: ReportResult }) {
   const { t } = useTranslation();
-  const { amount, sliceName } = useFigures();
   const { slices, sliceCount } = result;
   const title = t('reportResult.by', { dimension: t(`reportResult.dimension.${dimension}`) });
-  const units = [...new Set(slices.flatMap(({ figures }) => figures.map(({ unit }) => unit)))].slice(0, MOST_CHARTS);
   return (
     <VStack gap={4}>
       <Heading level={3} accessibilityLevel={2}>{title}</Heading>
       {sliceCount > slices.length && <Text>{t('reportResult.firstSlices', { shown: slices.length, count: sliceCount })}</Text>}
-      {units.map((unit) => (
-        <SliceChart
-          key={unit ?? ''}
-          name={unit ? `${title}, ${unit}` : title}
-          shape={SHAPES[dimension]}
-          points={slices.map((slice) => ({
-            key: slice.key, label: sliceName(slice, dimension), value: slice.figures.find((figure) => figure.unit === unit)?.value ?? null,
-          }))}
-          write={(value) => amount(value, report.unit, unit)}
-        />
-      ))}
+      <SliceCharts report={report} dimension={dimension} slices={slices} name={title} />
       {slices.length === 0 ? <Text>{t('reportResult.noData')}</Text> : <SliceTable report={report} dimension={dimension} slices={slices} label={title} />}
     </VStack>
   );
