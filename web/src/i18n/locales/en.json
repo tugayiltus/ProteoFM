@@ -238,7 +238,8 @@
     "workPermits": "Work permits",
     "environmentObligations": "Environmental obligations",
     "workPermitTypes": "Types of work permits",
-    "sharingPolicy": "Rules for live positions"
+    "sharingPolicy": "Rules for live positions",
+    "locationSharing": "Share my position"
   },
   "home": {
     "title": "Overview",
@@ -6935,6 +6936,41 @@
     "every_one": "At most every {{count}} second",
     "every_other": "At most every {{count}} seconds",
     "keptFor_one": "{{count}} hour",
-    "keptFor_other": "{{count}} hours"
+    "keptFor_other": "{{count}} hours",
+    "ownHelp": "You start and stop this yourself. It ends with your shift at the latest.",
+    "what": "What happens with your position",
+    "onlyVisible": "A browser sends positions only while this app is open and visible. If you change to another tab or lock the screen, it stops sending.",
+    "byHand": "Work can still be assigned to you by hand, without a position.",
+    "shift": "Shift",
+    "shiftUntil": "{{shift}}, {{site}}, until {{end}}",
+    "noShift": "No shift of yours runs now",
+    "noShiftHelp": "You can share your position only while your shift runs.",
+    "start": "Agree and start",
+    "startHelp": "When you start, the browser asks for the permission to use your position.",
+    "agree": "Agree to the new rules",
+    "pause": "Pause",
+    "resume": "Resume",
+    "goOn": "Go on sending from this page",
+    "stop": "Stop sharing",
+    "startedAt": "Started",
+    "endsAt": "Ends at the latest",
+    "lastPoint": "Last position",
+    "noPoint": "None so far",
+    "late": "The last position did not arrive. It is not sent later; the next one is a new try.",
+    "sign": "This browser sends your position",
+    "show": "Show sharing",
+    "state": {
+      "sending": "Your position is sent from this page",
+      "idle": "Sharing is on, but this page sends no position",
+      "paused": "Paused. No position is sent.",
+      "changed": "The rules have changed. No position is sent until you agree.",
+      "elsewhere": "Sharing was started in another sign-in. You can stop it here."
+    },
+    "device": {
+      "denied": "The browser refused the permission for your position. You can give it in the site settings of the browser.",
+      "unsupported": "This browser cannot tell a position.",
+      "timeout": "The device did not find the position in time.",
+      "unavailable": "The device could not find the position."
+    }
   }
 }

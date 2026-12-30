@@ -176,6 +176,17 @@ Side effects: a new password ends all other sessions. Removing a connection asks
 - **API:** `GET /notifications`, `POST /notifications/{id}/read`, `POST /notifications/read-all`.
 - **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`.
 
+## `/profile/location-sharing` Share my position
+
+- **Who:** every member, only for themselves and the current organization.
+- **Before the start:** purpose, who can look, time between two positions and time to keep them stand above the button. The
+  browser is asked for its permission only after the person has pressed it. A refusal is explained and starts nothing.
+- **While it runs:** pause, resume, stop, and a new consent after a new decision. A notice stands above every page of the app
+  while this browser sends. After a new start of the app nothing is sent until the person says so again.
+- **Other sign-ins:** only the one that started can send. Every other one can stop (ADR-0074).
+- **API:** `GET /profile/location-sharing`, `POST` of `/start`, `/pause`, `/resume`, `/consent` and `/stop` below it.
+- **Tests:** `locationSharing.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
+
 ## `/profile/notifications` Notification settings
 
 - **Who:** every member, only for themselves and the current organization.

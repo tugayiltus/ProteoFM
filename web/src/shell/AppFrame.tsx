@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { hasTrialNotice, useEntitlement, useReadAtTrialEnd } from '../api/entitlement';
 import { useSession, type Account } from '../api/session';
+import { SharingSign } from '../features/locationSharing/SharingSign';
 import { MESSAGES_ADDRESS } from '../features/messages/messages';
 import { usePresenceSync, useUnread } from '../features/messages/usePresenceSync';
 import { LanguageMenu } from './LanguageMenu';
@@ -36,7 +37,12 @@ export function AppFrame({ account, languageError, children }: { account: Accoun
   return (
     <AppShell
       contentPadding={0}
-      banner={hasTrialNotice(entitlement) && <TrialNotice entitlement={entitlement} timeZone={account.organization.timeZone} />}
+      banner={(
+        <VStack gap={0}>
+          <SharingSign orgId={account.organization.id} />
+          {hasTrialNotice(entitlement) && <TrialNotice entitlement={entitlement} timeZone={account.organization.timeZone} />}
+        </VStack>
+      )}
       sideNav={
         <SideNav
           aria-label={t('nav.main')}

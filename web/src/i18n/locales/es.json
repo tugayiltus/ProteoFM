@@ -238,7 +238,8 @@
     "workPermits": "Permisos de trabajo",
     "environmentObligations": "Obligaciones ambientales",
     "workPermitTypes": "Tipos de permisos de trabajo",
-    "sharingPolicy": "Reglas de las posiciones en directo"
+    "sharingPolicy": "Reglas de las posiciones en directo",
+    "locationSharing": "Compartir mi posición"
   },
   "home": {
     "title": "Resumen",
@@ -7033,6 +7034,41 @@
     "every_other": "Como mucho cada {{count}} segundos",
     "keptFor_one": "{{count}} hora",
     "keptFor_many": "{{count}} horas",
-    "keptFor_other": "{{count}} horas"
+    "keptFor_other": "{{count}} horas",
+    "ownHelp": "Usted mismo lo inicia y lo detiene. Termina a más tardar con su turno.",
+    "what": "Qué ocurre con su posición",
+    "onlyVisible": "Un navegador solo envía posiciones mientras esta aplicación está abierta y visible. Si cambia de pestaña o bloquea la pantalla, deja de enviar.",
+    "byHand": "Se le puede seguir asignando trabajo a mano, sin posición.",
+    "shift": "Turno",
+    "shiftUntil": "{{shift}}, {{site}}, hasta {{end}}",
+    "noShift": "Ninguno de sus turnos está en curso",
+    "noShiftHelp": "Solo puede compartir su posición mientras dura su turno.",
+    "start": "Aceptar e iniciar",
+    "startHelp": "Al iniciar, el navegador pide permiso para usar su posición.",
+    "agree": "Aceptar las nuevas reglas",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "goOn": "Seguir enviando desde esta página",
+    "stop": "Dejar de compartir",
+    "startedAt": "Inicio",
+    "endsAt": "Termina a más tardar",
+    "lastPoint": "Última posición",
+    "noPoint": "Ninguna por ahora",
+    "late": "La última posición no llegó. No se envía más tarde; la siguiente será un nuevo intento.",
+    "sign": "Este navegador envía su posición",
+    "show": "Mostrar el uso compartido",
+    "state": {
+      "sending": "Su posición se envía desde esta página",
+      "idle": "El uso compartido está activo, pero esta página no envía ninguna posición",
+      "paused": "En pausa. No se envía ninguna posición.",
+      "changed": "Las reglas han cambiado. No se envía ninguna posición hasta que acepte.",
+      "elsewhere": "El uso compartido se inició en otra sesión. Puede detenerlo aquí."
+    },
+    "device": {
+      "denied": "El navegador denegó el permiso para su posición. Puede concederlo en los ajustes del sitio en el navegador.",
+      "unsupported": "Este navegador no puede indicar una posición.",
+      "timeout": "El dispositivo no encontró la posición a tiempo.",
+      "unavailable": "El dispositivo no pudo encontrar la posición."
+    }
   }
 }

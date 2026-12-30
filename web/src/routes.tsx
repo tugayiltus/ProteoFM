@@ -167,6 +167,7 @@ export const routes: RouteObject[] = [
           { path: '/messages', lazy: page(() => import('./features/messages/MessagesPage')) },
           { path: '/messages/:id', lazy: page(() => import('./features/messages/ConversationPage')) },
           { path: '/notifications', lazy: page(() => import('./features/notifications/NotificationsPage')) },
+          { path: '/profile/location-sharing', lazy: page(() => import('./features/locationSharing/LocationSharingPage')) },
           { path: '/profile/notifications', lazy: page(() => import('./features/notifications/PreferencesPage')) },
           { path: '/field/my-jobs', lazy: page(() => import('./features/field/MyJobsPage')) },
           { path: '/field/my-jobs/:id', lazy: page(() => import('./features/field/MyJobPage')) },

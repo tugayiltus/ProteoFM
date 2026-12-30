@@ -102,6 +102,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
         { href: '/profile', text: 'profile', icon: UserCircleIcon },
         { href: '/profile/security', text: 'security', icon: ShieldCheckIcon },
         { href: '/profile/data', text: 'personalData', icon: LockClosedIcon },
+        { href: '/profile/location-sharing', text: 'locationSharing', icon: MapPinIcon },
         { href: '/profile/notifications', text: 'preferences', icon: BellAlertIcon },
       ],
     },

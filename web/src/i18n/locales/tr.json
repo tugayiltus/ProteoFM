@@ -238,7 +238,8 @@
     "workPermits": "Çalışma izinleri",
     "environmentObligations": "Çevre yükümlülükleri",
     "workPermitTypes": "Çalışma izni türleri",
-    "sharingPolicy": "Canlı konum kuralları"
+    "sharingPolicy": "Canlı konum kuralları",
+    "locationSharing": "Konumumu paylaş"
   },
   "home": {
     "title": "Genel bakış",
@@ -6935,6 +6936,41 @@
     "every_one": "En çok her {{count}} saniyede bir",
     "every_other": "En çok her {{count}} saniyede bir",
     "keptFor_one": "{{count}} saat",
-    "keptFor_other": "{{count}} saat"
+    "keptFor_other": "{{count}} saat",
+    "ownHelp": "Paylaşımı kendiniz başlatır ve bitirirsiniz. En geç vardiyanızla birlikte sona erer.",
+    "what": "Konumunuzla ne yapılır",
+    "onlyVisible": "Tarayıcı yalnızca bu uygulama açık ve görünür durumdayken konum gönderir. Başka bir sekmeye geçerseniz veya ekranı kilitlerseniz gönderim durur.",
+    "byHand": "İşler size konum olmadan da elle atanabilir.",
+    "shift": "Vardiya",
+    "shiftUntil": "{{shift}}, {{site}}, bitiş {{end}}",
+    "noShift": "Şu anda çalışan bir vardiyanız yok",
+    "noShiftHelp": "Konumunuzu yalnızca vardiyanız sürerken paylaşabilirsiniz.",
+    "start": "Kabul et ve başlat",
+    "startHelp": "Başlattığınızda tarayıcı konum için izin ister.",
+    "agree": "Yeni kuralları kabul et",
+    "pause": "Ara ver",
+    "resume": "Devam et",
+    "goOn": "Bu sayfadan göndermeyi sürdür",
+    "stop": "Paylaşımı bitir",
+    "startedAt": "Başlangıç",
+    "endsAt": "En geç bitiş",
+    "lastPoint": "Son konum",
+    "noPoint": "Henüz yok",
+    "late": "Son konum gönderilemedi. Sonradan gönderilmez; bir sonraki konum yeniden denenir.",
+    "sign": "Bu tarayıcı konumunuzu gönderiyor",
+    "show": "Paylaşımı göster",
+    "state": {
+      "sending": "Konumunuz bu sayfadan gönderiliyor",
+      "idle": "Paylaşım açık, ancak bu sayfa konum göndermiyor",
+      "paused": "Ara verildi. Konum gönderilmiyor.",
+      "changed": "Kurallar değişti. Siz kabul edene kadar konum gönderilmez.",
+      "elsewhere": "Paylaşım başka bir oturumda başlatıldı. Buradan bitirebilirsiniz."
+    },
+    "device": {
+      "denied": "Tarayıcı konum iznini reddetti. İzni tarayıcının site ayarlarından verebilirsiniz.",
+      "unsupported": "Bu tarayıcı konum veremiyor.",
+      "timeout": "Cihaz konumu zamanında bulamadı.",
+      "unavailable": "Cihaz konumu bulamadı."
+    }
   }
 }

@@ -238,7 +238,8 @@
     "workPermits": "Permis de travail",
     "environmentObligations": "Obligations environnementales",
     "workPermitTypes": "Types de permis de travail",
-    "sharingPolicy": "Règles des positions en direct"
+    "sharingPolicy": "Règles des positions en direct",
+    "locationSharing": "Partager ma position"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -7033,6 +7034,41 @@
     "every_other": "Au plus toutes les {{count}} secondes",
     "keptFor_one": "{{count}} heure",
     "keptFor_many": "{{count}} heures",
-    "keptFor_other": "{{count}} heures"
+    "keptFor_other": "{{count}} heures",
+    "ownHelp": "Vous le démarrez et l’arrêtez vous-même. Il prend fin au plus tard avec votre poste.",
+    "what": "Ce que devient votre position",
+    "onlyVisible": "Un navigateur n’envoie des positions que lorsque cette application est ouverte et visible. Si vous changez d’onglet ou verrouillez l’écran, l’envoi s’arrête.",
+    "byHand": "Du travail peut toujours vous être attribué à la main, sans position.",
+    "shift": "Poste",
+    "shiftUntil": "{{shift}}, {{site}}, jusqu’au {{end}}",
+    "noShift": "Aucun de vos postes n’est en cours",
+    "noShiftHelp": "Vous ne pouvez partager votre position que pendant votre poste.",
+    "start": "Accepter et démarrer",
+    "startHelp": "Au démarrage, le navigateur demande l’autorisation d’utiliser votre position.",
+    "agree": "Accepter les nouvelles règles",
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "goOn": "Continuer l’envoi depuis cette page",
+    "stop": "Arrêter le partage",
+    "startedAt": "Début",
+    "endsAt": "Fin au plus tard",
+    "lastPoint": "Dernière position",
+    "noPoint": "Aucune pour l’instant",
+    "late": "La dernière position n’est pas arrivée. Elle ne sera pas renvoyée ; la prochaine sera un nouvel essai.",
+    "sign": "Ce navigateur envoie votre position",
+    "show": "Afficher le partage",
+    "state": {
+      "sending": "Votre position est envoyée depuis cette page",
+      "idle": "Le partage est actif, mais cette page n’envoie pas de position",
+      "paused": "En pause. Aucune position n’est envoyée.",
+      "changed": "Les règles ont changé. Aucune position n’est envoyée tant que vous n’avez pas accepté.",
+      "elsewhere": "Le partage a été démarré dans une autre connexion. Vous pouvez l’arrêter ici."
+    },
+    "device": {
+      "denied": "Le navigateur a refusé l’autorisation d’utiliser votre position. Vous pouvez la donner dans les paramètres du site.",
+      "unsupported": "Ce navigateur ne peut pas donner de position.",
+      "timeout": "L’appareil n’a pas trouvé la position à temps.",
+      "unavailable": "L’appareil n’a pas pu trouver la position."
+    }
   }
 }

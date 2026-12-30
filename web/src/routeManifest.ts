@@ -141,6 +141,7 @@ export const routePaths = [
   '/messages',
   '/messages/:id',
   '/notifications',
+  '/profile/location-sharing',
   '/profile/notifications',
   '/field/my-jobs',
   '/field/my-jobs/:id',

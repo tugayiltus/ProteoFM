@@ -238,7 +238,8 @@
     "workPermits": "Erlaubnisscheine",
     "environmentObligations": "Umweltpflichten",
     "workPermitTypes": "Arten von Erlaubnisscheinen",
-    "sharingPolicy": "Regeln für Live-Positionen"
+    "sharingPolicy": "Regeln für Live-Positionen",
+    "locationSharing": "Meine Position teilen"
   },
   "home": {
     "title": "Übersicht",
@@ -6935,6 +6936,41 @@
     "every_one": "Höchstens alle {{count}} Sekunde",
     "every_other": "Höchstens alle {{count}} Sekunden",
     "keptFor_one": "{{count}} Stunde",
-    "keptFor_other": "{{count}} Stunden"
+    "keptFor_other": "{{count}} Stunden",
+    "ownHelp": "Sie starten und beenden das selbst. Spätestens mit Ihrer Schicht endet es.",
+    "what": "Was mit Ihrer Position geschieht",
+    "onlyVisible": "Ein Browser sendet Positionen nur, solange diese App geöffnet und sichtbar ist. Wenn Sie den Tab wechseln oder den Bildschirm sperren, sendet er nicht mehr.",
+    "byHand": "Arbeit kann Ihnen auch ohne Position weiterhin von Hand zugewiesen werden.",
+    "shift": "Schicht",
+    "shiftUntil": "{{shift}}, {{site}}, bis {{end}}",
+    "noShift": "Zurzeit läuft keine Schicht von Ihnen",
+    "noShiftHelp": "Sie können Ihre Position nur teilen, während Ihre Schicht läuft.",
+    "start": "Zustimmen und starten",
+    "startHelp": "Wenn Sie starten, fragt der Browser nach der Erlaubnis für Ihre Position.",
+    "agree": "Den neuen Regeln zustimmen",
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "goOn": "Von dieser Seite aus weiter senden",
+    "stop": "Teilen beenden",
+    "startedAt": "Begonnen",
+    "endsAt": "Endet spätestens",
+    "lastPoint": "Letzte Position",
+    "noPoint": "Bisher keine",
+    "late": "Die letzte Position kam nicht an. Sie wird nicht nachgesendet; die nächste ist ein neuer Versuch.",
+    "sign": "Dieser Browser sendet Ihre Position",
+    "show": "Teilen anzeigen",
+    "state": {
+      "sending": "Ihre Position wird von dieser Seite gesendet",
+      "idle": "Das Teilen ist an, aber diese Seite sendet keine Position",
+      "paused": "Pausiert. Es wird keine Position gesendet.",
+      "changed": "Die Regeln haben sich geändert. Bis Sie zustimmen, wird keine Position gesendet.",
+      "elsewhere": "Das Teilen wurde in einer anderen Anmeldung gestartet. Sie können es hier beenden."
+    },
+    "device": {
+      "denied": "Der Browser hat die Erlaubnis für Ihre Position verweigert. Sie können sie in den Website-Einstellungen des Browsers erteilen.",
+      "unsupported": "Dieser Browser kann keine Position angeben.",
+      "timeout": "Das Gerät hat die Position nicht rechtzeitig gefunden.",
+      "unavailable": "Das Gerät konnte die Position nicht finden."
+    }
   }
 }
