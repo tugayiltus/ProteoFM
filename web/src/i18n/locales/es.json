@@ -155,7 +155,8 @@
     "work_permit_period_order": "El final es anterior al inicio.",
     "work_permit_period_past": "El final ya ha pasado.",
     "work_permit_type_hours_range": "Introduzca de 1 a 168 horas.",
-    "part_twice": "Esta pieza ya está en la lista."
+    "part_twice": "Esta pieza ya está en la lista.",
+    "serial_count": "Escriba un número de serie por línea, tantos como piezas y cada uno una sola vez."
   },
   "nav": {
     "main": "Navegación principal",
@@ -5337,7 +5338,12 @@
       "SupplierReturn": "Devuelto al proveedor",
       "Reversal": "Recepción anulada"
     },
-    "export": "Guardar como {{format}}"
+    "export": "Guardar como {{format}}",
+    "partCode": "Código de la pieza",
+    "partCodeHelp": "Escanee o escriba el código de barras o el SKU. Otra pieza se rechaza. Sin código no se compara nada.",
+    "serials": "Números de serie",
+    "serialsHelp": "Uno por línea, tantos como piezas.",
+    "serialsOut": "Todavía fuera: {{serials}}"
   },
   "proposals": {
     "title": "Propuestas de pedido",

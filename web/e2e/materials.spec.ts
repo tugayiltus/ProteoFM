@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MANUAL } from '../test/files';
 import { SEAL_CHANGE, WORK_MATERIALS } from '../test/materials';
-import { SMALL_SEAL } from '../test/parts';
+import { SMALL_SEAL, STOCK } from '../test/parts';
 import { NORTH } from '../test/people';
 import { procedureServer } from '../test/procedures';
 import { REQUESTS, SHORTAGE } from '../test/purchasing';
@@ -56,4 +56,18 @@ test('work says on a phone what is missing and leads to a request that is filled
   await expect(dialog.getByRole('spinbutton', { name: /^Quantity/ })).toHaveValue('2');
   await expectUsable(page);
   expect(api.sent(`POST ${REQUESTS}`)).toEqual([]);
+});
+
+test('a numbered part is handed out on a phone with its code and its numbers', async ({ page }) => {
+  const issue = `POST ${STOCK}/issue`;
+  const api = server().on({ [`GET ${WORK}/materials`]: () => WORK_MATERIALS, [issue]: () => undefined });
+  await open(page, `/work-orders/${PUMP_CHECK.id}`, api);
+  await page.getByRole('button', { name: 'Hand out SEAL-25' }).click();
+  const dialog = page.getByRole('dialog');
+  await expectUsable(page);
+  await dialog.getByRole('textbox', { name: /^Code on the part/ }).fill('SEAL-25');
+  await dialog.getByRole('textbox', { name: /^Serial numbers/ }).fill('SN-1\nSN-2\nSN-3');
+  await dialog.getByRole('button', { name: 'Hand out' }).click();
+  await expect(dialog).toBeHidden();
+  expect(api.sent(issue)).toEqual([expect.objectContaining({ quantity: 3, code: 'SEAL-25', serials: ['SN-1', 'SN-2', 'SN-3'] })]);
 });

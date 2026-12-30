@@ -69,6 +69,11 @@ export const ISSUED: Schemas['StockMovementItem'] = {
   quantity: -2, onHandAfter: 3, returned: 1, reason: null, transferId: null, returnsId: null, workOrderId: PUMP_CHECK.id,
   workOrderNumber: PUMP_CHECK.number, unitCost: 12.5, currency: 'EUR', movedBy: 'Ece Arslan', movedAt: '2026-12-25T09:00:00Z',
 };
+/** One of the two seals has a number and is still with the work. */
+export const SERIAL_OUT: Schemas['SerialUseItem'] = {
+  id: id('b601'), partId: SMALL_SEAL.id, sku: SMALL_SEAL.sku, partName: SMALL_SEAL.name, serial: 'SN-1001',
+  workOrderId: PUMP_CHECK.id, workOrderNumber: PUMP_CHECK.number, issueId: ISSUED.id, issuedAt: ISSUED.movedAt, returnedAt: null,
+};
 /** Its work is hidden from the person, so the server does not name it. */
 export const HIDDEN_ISSUE: Schemas['StockMovementItem'] = {
   ...ISSUED, id: id('b502'), quantity: -1, onHandAfter: 5, returned: 1, workOrderId: null, workOrderNumber: null, movedAt: '2026-12-24T12:00:00Z',

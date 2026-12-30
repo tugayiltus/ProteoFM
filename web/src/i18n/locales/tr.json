@@ -155,7 +155,8 @@
     "work_permit_period_order": "Bitiş, başlangıçtan önce.",
     "work_permit_period_past": "Bitiş zamanı geçti.",
     "work_permit_type_hours_range": "1 ile 168 saat arasında bir değer girin.",
-    "part_twice": "Bu parça zaten listede."
+    "part_twice": "Bu parça zaten listede.",
+    "serial_count": "Her satıra bir seri numarası yazın: parça sayısı kadar ve her biri yalnızca bir kez."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -5265,7 +5266,12 @@
       "SupplierReturn": "Tedarikçiye iade edildi",
       "Reversal": "Mal kabul geri alındı"
     },
-    "export": "{{format}} olarak kaydet"
+    "export": "{{format}} olarak kaydet",
+    "partCode": "Parçanın üzerindeki kod",
+    "partCodeHelp": "Barkodu ya da stok kodunu okutun veya yazın. O zaman başka bir parça reddedilir. Kod olmazsa hiçbir şey karşılaştırılmaz.",
+    "serials": "Seri numaraları",
+    "serialsHelp": "Her satıra bir tane, parça sayısı kadar.",
+    "serialsOut": "Hâlâ dışarıda: {{serials}}"
   },
   "proposals": {
     "title": "Sipariş önerileri",

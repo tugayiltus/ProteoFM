@@ -22,12 +22,15 @@ export type StockItem = Schemas['StockItem'];
 export type MovementItem = Schemas['StockMovementItem'];
 export type ReservationItem = Schemas['ReservationItem'];
 export type ProposalItem = Schemas['ProposalItem'];
+export type SerialUse = Schemas['SerialUseItem'];
 export type WorkPartItem = Schemas['WorkPartItem'];
 export type ExportFormat = Schemas['ExportFormat'];
 
 export const PART_UNITS = [
   'Piece', 'Pair', 'Set', 'Box', 'Roll', 'Meter', 'SquareMeter', 'Liter', 'Kilogram',
 ] as const satisfies readonly PartUnit[];
+/** Whether the unit has single pieces, which can have a number. */
+export const isCounted = (unit: PartUnit) => !['Meter', 'SquareMeter', 'Liter', 'Kilogram'].includes(unit);
 export const GROUPINGS = ['Category', 'Supplier', 'Warehouse', 'Bin'] as const satisfies readonly Schemas['PartGrouping'][];
 export const MOVEMENT_KINDS = [
   'Receipt', 'Issue', 'Return', 'TransferOut', 'TransferIn', 'Count', 'SupplierReturn', 'Reversal',
@@ -197,6 +200,31 @@ export function useMovements(filter: MovementFilter, page: number, isShown = tru
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/stock/movements', { params: { path: { orgId }, query }, signal })),
     placeholderData: (previous) => previous,
     enabled: isShown,
+  });
+}
+
+/** The numbered pieces that work took. A number is found only as a whole. */
+export function useSerials(filter: { partId: string; serial?: string; isOut: boolean | null }, page: number) {
+  const orgId = useOrgId();
+  const query = { ...given(filter), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'serials', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/stock/serials', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** Every numbered piece of this issue that has not come back. */
+export function useSerialsOut({ id, partId, workOrderId }: MovementItem) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...root(orgId), 'serials out', id],
+    queryFn: async ({ signal }) => {
+      const found = await readAll((page) => unwrap(api.GET('/api/v1/orgs/{orgId}/stock/serials', {
+        params: { path: { orgId }, query: { partId, ...(workOrderId && { workOrderId }), isOut: true, ...page } }, signal,
+      })));
+      return found.filter(({ issueId }) => issueId === id).map(({ serial }) => serial);
+    },
   });
 }
 

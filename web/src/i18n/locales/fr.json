@@ -155,7 +155,8 @@
     "work_permit_period_order": "La fin est avant le début.",
     "work_permit_period_past": "La fin est déjà passée.",
     "work_permit_type_hours_range": "Saisissez de 1 à 168 heures.",
-    "part_twice": "Cette pièce est déjà dans la liste."
+    "part_twice": "Cette pièce est déjà dans la liste.",
+    "serial_count": "Saisissez un numéro de série par ligne, autant que de pièces et chacun une seule fois."
   },
   "nav": {
     "main": "Navigation principale",
@@ -5337,7 +5338,12 @@
       "SupplierReturn": "Renvoyé au prestataire",
       "Reversal": "Réception annulée"
     },
-    "export": "Enregistrer en {{format}}"
+    "export": "Enregistrer en {{format}}",
+    "partCode": "Code sur la pièce",
+    "partCodeHelp": "Scannez ou saisissez le code-barres ou la référence. Une autre pièce est alors refusée. Sans code, rien n’est comparé.",
+    "serials": "Numéros de série",
+    "serialsHelp": "Un par ligne, autant que de pièces.",
+    "serialsOut": "Encore sortis : {{serials}}"
   },
   "proposals": {
     "title": "Propositions de commande",
