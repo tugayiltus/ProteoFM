@@ -7153,5 +7153,13 @@
     "cancel": "Zustellung abbrechen",
     "cancelQuestion": "Der Empfänger erhält diesen Bericht nicht. Der Plan selbst läuft weiter.",
     "cancelSentQuestion": "Die E-Mail wurde bereits gesendet. Ihr Link funktioniert ab sofort nicht mehr. Der Plan selbst läuft weiter."
+  },
+  "reportRun": {
+    "title": "Geplanter Bericht",
+    "help": "Dieser Link gehört zu einem geplanten Bericht. Die Datei wird erst erstellt, wenn Sie die Schaltfläche drücken, mit den Rechten, die Sie in diesem Moment haben.",
+    "download": "Bericht herunterladen",
+    "notYours": "Dieser Link ist in dieser Organisation für dieses Konto nicht offen. Melden Sie sich mit dem Konto an, das die E-Mail erhalten hat, oder wählen Sie die andere Organisation.",
+    "noRight": "Sie haben nicht mehr das Recht, diesen Bericht zu öffnen. Fragen Sie die Administration.",
+    "all": "Alle Zustellungen"
   }
 }

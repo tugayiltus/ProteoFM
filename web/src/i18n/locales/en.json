@@ -7153,5 +7153,13 @@
     "cancel": "Cancel delivery",
     "cancelQuestion": "The recipient does not get this report. The plan itself goes on.",
     "cancelSentQuestion": "The mail was already sent. Its link stops working at once. The plan itself goes on."
+  },
+  "reportRun": {
+    "title": "Planned report",
+    "help": "This link belongs to a planned report. The file is made only after you press the button, with the rights that you have at that moment.",
+    "download": "Download report",
+    "notYours": "This link is not open to this account in this organization. Sign in with the account that got the mail, or choose the other organization.",
+    "noRight": "You do not have the right to open this report any more. Ask an administrator.",
+    "all": "All deliveries"
   }
 }

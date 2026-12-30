@@ -173,6 +173,8 @@ test('only who planned a delivery can try it again or cancel it', async () => {
   const mine = await rowOf(MY_RUN.name);
   expect(mine.getByText('You')).toBeInTheDocument();
   expect(mine.queryByRole('button')).toBeNull();
+  expect(mine.getByRole('link', { name: MY_RUN.name })).toHaveAttribute('href', `/reports/runs/${MY_RUN.id}`);
+  expect((await rowOf(WAITING_RUN.name)).queryByRole('link')).toBeNull();
 });
 
 test('a failed delivery is tried again with its version', async () => {

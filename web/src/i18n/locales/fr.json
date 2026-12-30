@@ -7252,5 +7252,13 @@
     "cancel": "Annuler l’envoi",
     "cancelQuestion": "Le destinataire ne reçoit pas ce rapport. Le plan, lui, continue.",
     "cancelSentQuestion": "Le courriel a déjà été envoyé. Son lien cesse aussitôt de fonctionner. Le plan, lui, continue."
+  },
+  "reportRun": {
+    "title": "Rapport planifié",
+    "help": "Ce lien appartient à un rapport planifié. Le fichier n’est créé que lorsque vous appuyez sur le bouton, avec les droits que vous avez à ce moment-là.",
+    "download": "Télécharger le rapport",
+    "notYours": "Ce lien n’est pas ouvert à ce compte dans cette organisation. Connectez-vous avec le compte qui a reçu le courriel, ou choisissez l’autre organisation.",
+    "noRight": "Vous n’avez plus le droit d’ouvrir ce rapport. Adressez-vous à un administrateur.",
+    "all": "Tous les envois"
   }
 }

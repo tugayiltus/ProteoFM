@@ -16,6 +16,9 @@ export type ReportSchedulePlan = Schemas['ReportSchedulePlan'];
 
 export const SCHEDULES_ADDRESS = '/reports/schedules';
 export const DELIVERIES_TAB = 'deliveries';
+export const DELIVERIES_ADDRESS = `${SCHEDULES_ADDRESS}?tab=${DELIVERIES_TAB}`;
+/** The mail of a delivery leads here. */
+export const runAddress = (id: string) => `/reports/runs/${id}`;
 export const REPORT_FREQUENCIES = ['Daily', 'Weekly', 'Monthly'] as const satisfies readonly ReportFrequency[];
 /** Names of file formats. They are the same in every language. */
 export const FORMAT_NAMES: Readonly<Record<ReportFormat, string>> = { Csv: 'CSV', Xlsx: 'Excel', Pdf: 'PDF' };

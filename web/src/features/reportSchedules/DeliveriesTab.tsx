@@ -1,6 +1,7 @@
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Badge, type BadgeProps } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
+import { Link } from '@astryxdesign/core/Link';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
@@ -15,7 +16,7 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useOrgId } from '../assets/assets';
-import { canCancel, canRetry, FORMAT_NAMES, NO_ADDRESS, useRuns, useSendSchedule, type ReportRunItem, type ReportRunState } from './schedules';
+import { canCancel, canRetry, FORMAT_NAMES, NO_ADDRESS, runAddress, useRuns, useSendSchedule, type ReportRunItem, type ReportRunState } from './schedules';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TEXT_WIDTH = 180;
@@ -92,9 +93,9 @@ export function DeliveriesTab({ address }: { address: ReturnType<typeof useAddre
           columns={[
             {
               key: 'name', header: t('locations.name'), width: proportional(2, { minWidth: TEXT_WIDTH }),
-              renderCell: ({ name, reportName, format }) => (
+              renderCell: ({ id, name, reportName, format, canDownload }) => (
                 <VStack gap={0}>
-                  <Text weight="semibold">{name}</Text>
+                  <Text weight="semibold">{canDownload ? <Link href={runAddress(id)}>{name}</Link> : name}</Text>
                   <Text color="secondary">{`${reportName}, ${FORMAT_NAMES[format]}`}</Text>
                 </VStack>
               ),

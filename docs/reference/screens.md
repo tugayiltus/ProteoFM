@@ -1509,6 +1509,16 @@ connection shows.
   of the link. Who planned it can try a failed or refused one again and cancel one, also after the mail was sent.
 - **Tests:** `schedules.test.tsx`, `screens.spec.ts`.
 
+## `/reports/runs/:runId` The link in the mail of a planned report
+
+- **Who:** everybody who is signed in. The server gives the file only to the recipient, with the rights of that moment.
+- **Content:** what the link is for, and one button. The server is asked for nothing before the button is pressed, so
+  the page says nothing about the report.
+- **File:** in the language of the reader, with the name that the server gives.
+- **Closed links:** an expired and a cancelled link read the same. A link of another person or organization, an unknown one
+  and a lost right have a sentence each, without what the link held.
+- **Tests:** `reportRun.test.tsx`, `report-run.spec.ts`, `screens.spec.ts`.
+
 ## `/reports/work-orders` Work order report
 
 - **Who:** the navigation shows it with `ViewReports`. The report covers the sites in which the person has this right.

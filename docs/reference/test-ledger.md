@@ -922,7 +922,7 @@ The state changes to Passed with the first green run.
 
 ## S6, reports and own dashboards
 
-The state changes to Passed with the first green run. The screens follow after the generated client types.
+The state changes to Passed with the first green run.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -939,6 +939,7 @@ The state changes to Passed with the first green run. The screens follow after t
 | S6: a dashboard is put together with the mouse or the keyboard, and a conflict loses nothing | `editor.test.tsx`, `draft.test.ts`, `dashboard-editor.spec.ts` | Written, not run yet |
 | S6-E: a dashboard can be read on a phone | `screens.spec.ts`, `dashboard-editor.spec.ts` | Written, not run yet |
 | E14: a report is planned, stopped and started again, and each delivery tells its result | `schedules.test.tsx`, `screens.spec.ts` | Written, not run yet |
+| E14: the link in the mail gives the file only after a press, and a closed link does not tell what it held | `reportRun.test.tsx`, `report-run.spec.ts` | Written, not run yet |
 | E14-T: two people with different rights get different rows | `ReportScheduleTests.TwoRecipientsWithDifferentRightsGetDifferentRows` | Written, not run yet |
 | E14-T: a change of the clock gives one delivery | `ReportScheduleTests.AChangeOfTheClockGivesOneDeliveryForThePeriod`, `ReportCalendarTests.AChangeOfTheClockGivesOneRunForEachDay` | Written, not run yet |
 | E14-T: an old link is closed for a recipient without the right | `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |
@@ -982,7 +983,7 @@ The state changes to Passed with the first green run. The screens follow after t
 | WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Planned |
 | D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
 | S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Tests are written and not run yet, see the table of S5. A28 waits for S2 and S3 |
-| S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | The server part is written and not run yet, the screens are open |
+| S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | The server part and the screens are written, not run yet |
 | WB6 (F3) | Operation reports | WB6-T, A23-T | Planned |
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
 | S7 (F3) | Own roles, states and rules | S7-T | Written |

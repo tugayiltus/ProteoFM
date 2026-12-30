@@ -26,6 +26,7 @@ export const routePaths = [
   '/reports',
   '/reports/:reportId',
   '/reports/schedules',
+  '/reports/runs/:runId',
   '/reports/work-orders',
   '/reports/cleaning',
   '/reports/patrols',

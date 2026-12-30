@@ -7252,5 +7252,13 @@
     "cancel": "Cancelar el envío",
     "cancelQuestion": "El destinatario no recibe este informe. El plan sigue en marcha.",
     "cancelSentQuestion": "El correo ya se envió. Su enlace deja de funcionar al instante. El plan sigue en marcha."
+  },
+  "reportRun": {
+    "title": "Informe programado",
+    "help": "Este enlace pertenece a un informe programado. El archivo se crea solo cuando usted pulsa el botón, con los derechos que tiene en ese momento.",
+    "download": "Descargar el informe",
+    "notYours": "Este enlace no está abierto para esta cuenta en esta organización. Inicie sesión con la cuenta que recibió el correo o elija la otra organización.",
+    "noRight": "Ya no tiene derecho a abrir este informe. Pregunte a un administrador.",
+    "all": "Todos los envíos"
   }
 }

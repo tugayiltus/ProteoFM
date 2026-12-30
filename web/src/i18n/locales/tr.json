@@ -7153,5 +7153,13 @@
     "cancel": "Gönderimi iptal et",
     "cancelQuestion": "Alıcı bu raporu almaz. Plan devam eder.",
     "cancelSentQuestion": "E-posta zaten gönderildi. İçindeki bağlantı hemen çalışmaz olur. Plan devam eder."
+  },
+  "reportRun": {
+    "title": "Planlı rapor",
+    "help": "Bu bağlantı planlı bir rapora aittir. Dosya ancak siz düğmeye bastıktan sonra, o andaki yetkilerinizle hazırlanır.",
+    "download": "Raporu indir",
+    "notYours": "Bu bağlantı bu kuruluşta bu hesaba açık değil. E-postayı alan hesapla oturum açın veya diğer kuruluşu seçin.",
+    "noRight": "Artık bu raporu açma yetkiniz yok. Bir yöneticiye sorun.",
+    "all": "Tüm gönderimler"
   }
 }
