@@ -74,6 +74,8 @@ test('on a phone work is given to a technician with the keyboard only', async ({
   await expect(page.getByRole('option')).toHaveText([new RegExp(ECE.name)]);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
+  // The chosen person takes the focus one frame later. Before that, it would take it back from the next button.
+  await expect(dialog.getByRole('button', { name: new RegExp(`^Person.*${ECE.name}`) })).toBeFocused();
   await dialog.getByRole('button', { name: 'Save' }).focus();
   await page.keyboard.press('Enter');
 
