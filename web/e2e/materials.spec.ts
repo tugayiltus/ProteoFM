@@ -1,0 +1,41 @@
+import { expect, test, type Page } from '@playwright/test';
+import { MANUAL } from '../test/files';
+import { SEAL_CHANGE } from '../test/materials';
+import { SMALL_SEAL } from '../test/parts';
+import { NORTH } from '../test/people';
+import { procedureServer } from '../test/procedures';
+import { PUMP_CARE } from '../test/vendors';
+import { expectAccessible, expectNoSidewaysScroll, NARROW_SCREEN, open, server } from './app';
+
+const TEMPLATES = `/orgs/${NORTH.id}/work-order-templates`;
+
+const expectUsable = async (page: Page) => {
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize(NARROW_SCREEN);
+});
+
+test('a template says on a phone what new work needs', async ({ page }) => {
+  const change = `PUT ${TEMPLATES}/${SEAL_CHANGE.id}`;
+  const api = server().on({
+    ...procedureServer({ files: [MANUAL] }).routes,
+    [`GET ${TEMPLATES}`]: () => ({ items: [SEAL_CHANGE], total: 1 }),
+    [change]: () => SEAL_CHANGE,
+  });
+  await open(page, '/admin/templates', api);
+  await page.getByRole('button', { name: `Actions for ${SEAL_CHANGE.name}` }).click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('group', { name: 'Part 1' })).toBeVisible();
+  await expectUsable(page);
+  await dialog.getByRole('spinbutton', { name: /^Spare quantity/ }).fill('2');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+  expect(api.sent(change)).toEqual([expect.objectContaining({ materials: {
+    parts: [{ partId: SMALL_SEAL.id, quantity: 2, spareQuantity: 2, needsSerial: true }],
+    expectedCost: 450, currency: 'TRY', documentId: MANUAL.id, vendorId: PUMP_CARE.id, requiresParts: true,
+  } })]);
+});

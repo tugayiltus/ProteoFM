@@ -154,7 +154,8 @@
     "work_permit_period_long": "This period is longer than the type allows.",
     "work_permit_period_order": "The end is before the start.",
     "work_permit_period_past": "The end is already over.",
-    "work_permit_type_hours_range": "Enter 1 to 168 hours."
+    "work_permit_type_hours_range": "Enter 1 to 168 hours.",
+    "part_twice": "This part is already in the list."
   },
   "nav": {
     "main": "Main navigation",
@@ -6898,5 +6899,28 @@
     "from": "From",
     "to": "To",
     "download": "Download the evidence"
+  },
+  "templateMaterials": {
+    "title": "Materials and cost",
+    "help": "New work gets a copy of these values. A later change of the template changes no work.",
+    "part": "Part {{number}}",
+    "add": "Add a part",
+    "remove": "Remove part {{number}}",
+    "spare": "Spare quantity",
+    "spareHelp": "What the person takes along as well.",
+    "needsSerial": "Each piece needs its serial number",
+    "needsSerialRefused": "Only parts that are counted whole can have serial numbers.",
+    "archivedPart": "This part is archived. New work does not get it.",
+    "hiddenParts": "You may not see parts, so the parts of a template are hidden here. Saving leaves them as they are.",
+    "hiddenCost": "You may not see costs, so the expected cost is hidden here. Saving leaves it as it is.",
+    "hiddenVendor": "You may not see vendors, so the vendor is hidden here. Saving leaves it as it is.",
+    "otherVendor": "You see the vendors of your own sites only. If this template has another one, it is hidden and stays as it is until you choose one.",
+    "expectedCost": "Expected cost",
+    "expectedCostHelp": "An estimate. It is never counted as a real cost.",
+    "document": "Document for the work",
+    "documentHelp": "A document of the newest version of the procedure.",
+    "noDocument": "The work can get a document once a procedure is chosen.",
+    "vendorHelp": "The company that usually does this work. Nothing is ordered by it.",
+    "requiresParts": "The work starts only when its parts are there"
   }
 }

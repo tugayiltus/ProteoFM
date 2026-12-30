@@ -154,7 +154,8 @@
     "work_permit_period_long": "Cette période dépasse la durée autorisée par le type.",
     "work_permit_period_order": "La fin est avant le début.",
     "work_permit_period_past": "La fin est déjà passée.",
-    "work_permit_type_hours_range": "Saisissez de 1 à 168 heures."
+    "work_permit_type_hours_range": "Saisissez de 1 à 168 heures.",
+    "part_twice": "Cette pièce est déjà dans la liste."
   },
   "nav": {
     "main": "Navigation principale",
@@ -6994,5 +6995,28 @@
     "from": "Du",
     "to": "Au",
     "download": "Télécharger le justificatif"
+  },
+  "templateMaterials": {
+    "title": "Matériel et coût",
+    "help": "Un nouveau travail reçoit une copie de ces valeurs. Une modification ultérieure du modèle ne change aucun travail.",
+    "part": "Pièce {{number}}",
+    "add": "Ajouter une pièce",
+    "remove": "Retirer la pièce {{number}}",
+    "spare": "Quantité de réserve",
+    "spareHelp": "Ce que la personne emporte en plus.",
+    "needsSerial": "Chaque pièce a besoin de son numéro de série",
+    "needsSerialRefused": "Seules les pièces comptées entières peuvent avoir des numéros de série.",
+    "archivedPart": "Cette pièce est archivée. Un nouveau travail ne la reçoit pas.",
+    "hiddenParts": "Vous ne pouvez pas voir les pièces. Celles d’un modèle sont donc masquées ici. L’enregistrement ne les change pas.",
+    "hiddenCost": "Vous ne pouvez pas voir les coûts. Le coût prévu est donc masqué ici. L’enregistrement ne le change pas.",
+    "hiddenVendor": "Vous ne pouvez pas voir les prestataires. Le prestataire est donc masqué ici. L’enregistrement ne le change pas.",
+    "otherVendor": "Vous ne voyez que les prestataires de vos propres sites. Si ce modèle en a un autre, il est masqué et reste tel quel jusqu’à votre choix.",
+    "expectedCost": "Coût prévu",
+    "expectedCostHelp": "Une estimation. Elle ne compte jamais comme un coût réel.",
+    "document": "Document pour le travail",
+    "documentHelp": "Un document de la dernière version de la procédure.",
+    "noDocument": "Le travail peut recevoir un document dès qu’une procédure est choisie.",
+    "vendorHelp": "L’entreprise qui fait d’habitude ce travail. Rien n’est commandé ainsi.",
+    "requiresParts": "Le travail ne commence que lorsque ses pièces sont là"
   }
 }

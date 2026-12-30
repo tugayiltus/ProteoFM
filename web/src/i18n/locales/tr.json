@@ -154,7 +154,8 @@
     "work_permit_period_long": "Bu süre, türün izin verdiğinden uzun.",
     "work_permit_period_order": "Bitiş, başlangıçtan önce.",
     "work_permit_period_past": "Bitiş zamanı geçti.",
-    "work_permit_type_hours_range": "1 ile 168 saat arasında bir değer girin."
+    "work_permit_type_hours_range": "1 ile 168 saat arasında bir değer girin.",
+    "part_twice": "Bu parça zaten listede."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -6898,5 +6899,28 @@
     "from": "Başlangıç",
     "to": "Bitiş",
     "download": "Kanıtı indir"
+  },
+  "templateMaterials": {
+    "title": "Malzeme ve maliyet",
+    "help": "Yeni iş bu değerlerin bir kopyasını alır. Şablondaki sonraki bir değişiklik hiçbir işi değiştirmez.",
+    "part": "Parça {{number}}",
+    "add": "Parça ekle",
+    "remove": "Parça {{number}} kaldır",
+    "spare": "Yedek miktar",
+    "spareHelp": "Kişinin ayrıca yanına aldığı miktar.",
+    "needsSerial": "Her parçanın seri numarası gerekir",
+    "needsSerialRefused": "Yalnızca tam sayılan parçaların seri numarası olabilir.",
+    "archivedPart": "Bu parça arşivde. Yeni işler onu almaz.",
+    "hiddenParts": "Parçaları göremezsiniz, bu yüzden şablonun parçaları burada gizlidir. Kaydetmek onları değiştirmez.",
+    "hiddenCost": "Maliyetleri göremezsiniz, bu yüzden beklenen maliyet burada gizlidir. Kaydetmek onu değiştirmez.",
+    "hiddenVendor": "Tedarikçileri göremezsiniz, bu yüzden tedarikçi burada gizlidir. Kaydetmek onu değiştirmez.",
+    "otherVendor": "Yalnızca kendi tesislerinizin tedarikçilerini görürsünüz. Şablonda başka bir tedarikçi varsa gizlidir ve siz seçene kadar aynı kalır.",
+    "expectedCost": "Beklenen maliyet",
+    "expectedCostHelp": "Bir tahmindir. Hiçbir zaman gerçek maliyet sayılmaz.",
+    "document": "İş için belge",
+    "documentHelp": "Prosedürün en yeni sürümündeki bir belge.",
+    "noDocument": "Bir prosedür seçilince işe belge eklenebilir.",
+    "vendorHelp": "Bu işi genelde yapan şirket. Bununla hiçbir şey sipariş edilmez.",
+    "requiresParts": "İş ancak parçaları hazır olunca başlar"
   }
 }

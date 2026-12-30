@@ -154,7 +154,8 @@
     "work_permit_period_long": "Dieser Zeitraum ist länger, als die Art erlaubt.",
     "work_permit_period_order": "Das Ende liegt vor dem Beginn.",
     "work_permit_period_past": "Das Ende ist bereits vorbei.",
-    "work_permit_type_hours_range": "Geben Sie 1 bis 168 Stunden ein."
+    "work_permit_type_hours_range": "Geben Sie 1 bis 168 Stunden ein.",
+    "part_twice": "Dieses Teil steht schon in der Liste."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -6898,5 +6899,28 @@
     "from": "Von",
     "to": "Bis",
     "download": "Nachweis herunterladen"
+  },
+  "templateMaterials": {
+    "title": "Material und Kosten",
+    "help": "Neue Arbeit bekommt eine Kopie dieser Werte. Eine spätere Änderung der Vorlage ändert keine Arbeit.",
+    "part": "Teil {{number}}",
+    "add": "Teil hinzufügen",
+    "remove": "Teil {{number}} entfernen",
+    "spare": "Reservemenge",
+    "spareHelp": "Was die Person zusätzlich mitnimmt.",
+    "needsSerial": "Jedes Stück braucht seine Seriennummer",
+    "needsSerialRefused": "Nur Teile, die ganz gezählt werden, können Seriennummern haben.",
+    "archivedPart": "Dieses Teil ist archiviert. Neue Arbeit bekommt es nicht.",
+    "hiddenParts": "Sie dürfen Teile nicht sehen. Die Teile einer Vorlage sind hier deshalb verborgen. Beim Speichern bleiben sie, wie sie sind.",
+    "hiddenCost": "Sie dürfen Kosten nicht sehen. Die erwarteten Kosten sind hier deshalb verborgen. Beim Speichern bleiben sie, wie sie sind.",
+    "hiddenVendor": "Sie dürfen Dienstleister nicht sehen. Der Dienstleister ist hier deshalb verborgen. Beim Speichern bleibt er, wie er ist.",
+    "otherVendor": "Sie sehen nur die Dienstleister Ihrer eigenen Standorte. Hat diese Vorlage einen anderen, ist er verborgen und bleibt, bis Sie einen wählen.",
+    "expectedCost": "Erwartete Kosten",
+    "expectedCostHelp": "Eine Schätzung. Sie zählt nie als wirkliche Kosten.",
+    "document": "Dokument für die Arbeit",
+    "documentHelp": "Ein Dokument der neuesten Version des Verfahrens.",
+    "noDocument": "Die Arbeit kann ein Dokument bekommen, sobald ein Verfahren gewählt ist.",
+    "vendorHelp": "Die Firma, die diese Arbeit gewöhnlich macht. Damit wird nichts bestellt.",
+    "requiresParts": "Die Arbeit beginnt erst, wenn ihre Teile da sind"
   }
 }

@@ -154,7 +154,8 @@
     "work_permit_period_long": "Este período es más largo de lo que permite el tipo.",
     "work_permit_period_order": "El final es anterior al inicio.",
     "work_permit_period_past": "El final ya ha pasado.",
-    "work_permit_type_hours_range": "Introduzca de 1 a 168 horas."
+    "work_permit_type_hours_range": "Introduzca de 1 a 168 horas.",
+    "part_twice": "Esta pieza ya está en la lista."
   },
   "nav": {
     "main": "Navegación principal",
@@ -6994,5 +6995,28 @@
     "from": "Desde",
     "to": "Hasta",
     "download": "Descargar el justificante"
+  },
+  "templateMaterials": {
+    "title": "Materiales y coste",
+    "help": "El trabajo nuevo recibe una copia de estos valores. Un cambio posterior de la plantilla no cambia ningún trabajo.",
+    "part": "Pieza {{number}}",
+    "add": "Añadir una pieza",
+    "remove": "Quitar pieza {{number}}",
+    "spare": "Cantidad de reserva",
+    "spareHelp": "Lo que la persona lleva además.",
+    "needsSerial": "Cada pieza necesita su número de serie",
+    "needsSerialRefused": "Solo las piezas que se cuentan enteras pueden tener números de serie.",
+    "archivedPart": "Esta pieza está archivada. El trabajo nuevo no la recibe.",
+    "hiddenParts": "No puede ver piezas, por eso las piezas de una plantilla están ocultas aquí. Al guardar quedan como están.",
+    "hiddenCost": "No puede ver costes, por eso el coste previsto está oculto aquí. Al guardar queda como está.",
+    "hiddenVendor": "No puede ver proveedores, por eso el proveedor está oculto aquí. Al guardar queda como está.",
+    "otherVendor": "Solo ve los proveedores de sus propios centros. Si esta plantilla tiene otro, está oculto y queda como está hasta que elija uno.",
+    "expectedCost": "Coste previsto",
+    "expectedCostHelp": "Una estimación. Nunca cuenta como coste real.",
+    "document": "Documento para el trabajo",
+    "documentHelp": "Un documento de la versión más reciente del procedimiento.",
+    "noDocument": "El trabajo puede recibir un documento cuando se haya elegido un procedimiento.",
+    "vendorHelp": "La empresa que suele hacer este trabajo. Con esto no se pide nada.",
+    "requiresParts": "El trabajo empieza solo cuando están sus piezas"
   }
 }

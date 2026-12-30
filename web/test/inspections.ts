@@ -78,7 +78,7 @@ export function inspectionServer({ item = OPEN, answers = [], pieces = [], defin
       field.fieldId === SIGNED ? { ...field, isRequired: true, fault: isSigned ? null : 'Missing' as const } : field
     ));
     return {
-      id: item.id, version: state.item.version, item: state.item, answers: state.answers, evidence: state.pieces, fields,
+      id: item.id, version: state.item.version, item: state.item, answers: state.answers, evidence: state.pieces, reviews: [], fields,
       result: { score: null, points: 0, highestPoints: 0, failedFieldIds: [], criticalFieldIds: [], isNonconforming: false },
       answersVersion: state.answersVersion, createdByName: CAN.name, createdAt: NOW, handedInByName: null, cancelledAt: null, cancelReason: null,
       canStart: false, canAnswer: false, canCancel: false, ...state.more,

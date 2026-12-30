@@ -85,7 +85,7 @@ test('a template is added, and a name in use is told', async () => {
   await expectAlert('This name is already in use.');
   expect(server.sent(`POST ${LIST}`)).toEqual([{
     name: 'Filter', title: 'Change the filter', description: 'All of them.', workTypeId: INSPECTION.id, priority: 'None', estimateMinutes: null,
-    departmentId: null, procedureId: null, followUps: [],
+    departmentId: null, procedureId: null, followUps: [], materials: { vendorId: null, documentId: null, requiresParts: false },
   }]);
 });
 
@@ -101,6 +101,7 @@ test('a template is changed with the version that the person saw, and an inactiv
   await waitFor(() => expect(server.sent(change)).toEqual([{
     version: 1, name: 'Filter change 2', title: FILTER_CHANGE.title, description: FILTER_CHANGE.description, workTypeId: INSPECTION.id,
     priority: 'High', estimateMinutes: 45, departmentId: null, procedureId: null, followUps: [],
+    materials: { vendorId: null, documentId: null, requiresParts: false },
   }]));
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Filter change' })).not.toBeInTheDocument());
   await chooseAction(user, 'Windows', 'Activate');

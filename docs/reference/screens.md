@@ -942,9 +942,14 @@ connection shows.
 - **Follow-ups:** a question of the newest version and the template for the work that can follow. Pictures are left out,
   because nobody answers them. The follow-ups of a procedure come back when another one was only tried in the dialog.
 - **Inactive type:** the template keeps it, but the form leaves the type empty.
+- **Materials and cost:** parts with a quantity, a spare quantity and whether each piece needs its serial number, the
+  expected cost with its currency, a document of the newest version of the procedure, the usual vendor, and whether the work
+  waits for its parts. New work gets a copy. The expected cost is an estimate and never a cost.
+- **Hidden:** parts need `ViewStock`, the expected cost `ViewStockCosts` and the vendor `ViewVendors`. Without the right the
+  dialog says that the value is hidden and leaves it out of what it sends, so the template keeps it.
 - **Refused:** a name in use, also by an inactive template, an inactive type, and follow-ups that lead back to the template.
   The reason stands at the follow-ups, and all entries stay.
-- **Tests:** `templates.test.tsx`, `screens.spec.ts`.
+- **Tests:** `templates.test.tsx`, `templateMaterials.test.tsx`, `materials.spec.ts`, `screens.spec.ts`.
 
 ## `/admin/invitations` Invitations
 
