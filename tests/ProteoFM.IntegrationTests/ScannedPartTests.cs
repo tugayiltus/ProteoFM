@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -108,10 +109,84 @@ public sealed class ScannedPartTests(DatabaseFixture database) : MaterialTestBas
         Assert.Equal(1, await CountAsync("serial_uses"));
     }
 
+    /// <summary>Who may not hand the part out learns nothing about a serial number.</summary>
+    [Fact]
+    public async Task WithoutTheRightAUsedSerialAnswersLikeAFreeOne()
+    {
+        await PutOnShelfAsync(5);
+        await TakeAsync(await HoldForNewWorkAsync(1), 1, serials: ["SN-1"]);
+        var held = await HoldForNewWorkAsync(1);
+        var site = await Admin.AddFacilityAsync("NORTH");
+        var foreign = await SignInAsync("north", Role.Requester);
+        await Organization.GrantAsync(foreign.Member, site, Role.StoreKeeper);
+
+        foreach (var (person, expected) in new[]
+        {
+            (Technician, Forbidden),
+            (foreign.Client, Invalid),
+        })
+        {
+            var used = await TryTakeAsync(held, 1, serials: ["SN-1"], person: person);
+            var free = await TryTakeAsync(held, 1, serials: ["SN-2"], person: person);
+            Assert.Equal(expected, used.Refusal);
+            Assert.Equal(WordsOf(free), WordsOf(used));
+        }
+    }
+
+    /// <summary>The refusal says that the number is in use, and neither where nor for what.</summary>
+    [Fact]
+    public async Task ASerialInUseAtAnUnseenSiteIsRefusedWithoutDetails()
+    {
+        await PutOnShelfAsync(5);
+        var held = await HoldForNewWorkAsync(1);
+        var site = await Admin.AddFacilityAsync("NORTH");
+        var store = (await SucceedAsync(
+            Admin.PostAsync("warehouses", new { facilityId = site, code = "FAR", name = "Far store" }),
+            HttpStatusCode.Created)).Id;
+        var bin = (await SucceedAsync(
+            Admin.PostAsync($"warehouses/{store}/bins", new { code = "N-1" }), HttpStatusCode.Created)).Id;
+        await PutOnShelfAsync(1, bin: bin);
+        var work = (await SucceedAsync(
+            Admin.PostAsync("work-orders", new
+            {
+                facilityId = site,
+                workTypeId = WorkType,
+                priority = "Medium",
+                title = "Far work",
+                description = "At the other site.",
+            }), HttpStatusCode.Created)).Id;
+        var reservation = (await SucceedAsync(
+            Admin.PostAsync("stock/reserve", new { workOrderId = work, partId = Part, binId = bin, quantity = 1 }),
+            HttpStatusCode.Created)).Id;
+        await TakeAsync(reservation, 1, serials: ["SN-1"]);
+        var keeper = await SignInAsync("keeper", Role.StoreKeeper);
+
+        var refused = await TryTakeAsync(held, 1, serials: ["SN-1"], person: keeper.Client);
+
+        Assert.Equal(InUse, refused.Refusal);
+        var text = refused.Body.GetRawText();
+        foreach (var secret in new[] { $"{site}", $"{store}", $"{bin}", $"{work}", "NORTH", "FAR", "Far", "N-1" })
+        {
+            Assert.DoesNotContain(secret, text, StringComparison.Ordinal);
+        }
+
+        Assert.Empty(ItemsOf(await keeper.Client.ReadAsync($"stock/serials?partId={Part}&serial=SN-1")));
+        await SucceedAsync(TryTakeAsync(held, 1, serials: ["SN-2"], person: keeper.Client));
+    }
+
+    /// <summary>The whole answer without the number of the request, which is always another one.</summary>
+    private static string[] WordsOf(Answer answer) =>
+    [
+        .. answer.Body.EnumerateObject().Where(field => field.Name != "traceId")
+            .Select(field => $"{field.Name}={field.Value.GetRawText()}"),
+    ];
+
     private async Task<Guid> HoldForNewWorkAsync(decimal quantity) => await ReserveAsync(await AddWorkAsync(), quantity);
 
-    private Task<Answer> TryTakeAsync(Guid reservation, decimal quantity, string? code = null, string[]? serials = null) =>
-        Admin.PostAsync("stock/issue", new { reservationId = reservation, quantity, code, serials });
+    private Task<Answer> TryTakeAsync(
+        Guid reservation, decimal quantity, string? code = null, string[]? serials = null,
+        OrganizationClient? person = null) =>
+        (person ?? Admin).PostAsync("stock/issue", new { reservationId = reservation, quantity, code, serials });
 
     private async Task<Guid> TakeAsync(
         Guid reservation, decimal quantity, string? code = null, string[]? serials = null) =>

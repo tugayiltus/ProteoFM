@@ -50,7 +50,11 @@ internal static class ScannedParts
         }
     }
 
-    /// <summary>Notes which pieces this issue takes. The caller saves with <see cref="SerialInUse"/>.</summary>
+    /// <summary>
+    /// Notes which pieces this issue takes. The caller has checked the right to issue at the site, the sight of the work and
+    /// the place of the store, so nobody else learns whether a number is in use. The refusal never says where it is in use.
+    /// The caller saves with <see cref="SerialInUse"/>, so the rule of the database gives the same answer.
+    /// </summary>
     /// <param name="needsSerial">Whether the work asks for the number of each piece.</param>
     public static async Task TakeSerialsAsync(
         this ProteoDbContext context, StockMovement issue, IReadOnlyList<string>? serials, bool needsSerial,
