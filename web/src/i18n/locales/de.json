@@ -239,7 +239,8 @@
     "environmentObligations": "Umweltpflichten",
     "workPermitTypes": "Arten von Erlaubnisscheinen",
     "reportCatalogue": "Alle Berichte",
-    "dashboards": "Dashboards"
+    "dashboards": "Dashboards",
+    "reportSchedules": "Geplante Berichte"
   },
   "home": {
     "title": "Übersicht",
@@ -7066,5 +7067,91 @@
     },
     "tone": "Hervorhebung",
     "toneHelp": "Die Karte zeigt es als Farbe und als Wort."
+  },
+  "reportSchedules": {
+    "sections": "Bereiche dieser Seite",
+    "plans": "Pläne",
+    "deliveries": "Zustellungen",
+    "help": "Ein geplanter Bericht sendet jedem Empfänger eine E-Mail mit einem Link. Der Link öffnet den Bericht mit den Rechten, die die Person in diesem Moment hat.",
+    "none": "Sie haben keine geplanten Berichte.",
+    "add": "Bericht planen",
+    "change": "Plan ändern",
+    "restart": "Ändern und wieder starten",
+    "start": "Speichern und wieder starten",
+    "stop": "Plan stoppen",
+    "stopTitle": "{{name}} stoppen?",
+    "stopQuestion": "Es wird nichts mehr gesendet, und wartende Zustellungen werden abgebrochen. Bereits gesendete Links funktionieren bis zu ihrem eigenen Ende. Sie können den Plan später wieder starten.",
+    "showDeliveries": "Zustellungen anzeigen",
+    "caughtUp": "Ihre Eingaben sind noch da. Wenn Sie jetzt speichern, ersetzen sie die neuere Version.",
+    "frequency": "Wie oft",
+    "frequencies": {
+      "Daily": "Jeden Tag",
+      "Weekly": "Jede Woche",
+      "Monthly": "Jeden Monat"
+    },
+    "when": {
+      "Daily": "Jeden Tag um {{time}}",
+      "Weekly": "Jede Woche, {{day}} um {{time}}",
+      "Monthly": "Jeden Monat am {{day}}. um {{time}}"
+    },
+    "back": {
+      "Daily": "Jeder Bericht umfasst den Tag vor dem Versand.",
+      "Weekly": "Jeder Bericht umfasst die sieben Tage vor dem Versand.",
+      "Monthly": "Jeder Bericht umfasst den Monat vor dem Versand."
+    },
+    "ahead": {
+      "Daily": "Dieser Bericht blickt voraus. Jeder umfasst den Tag des Versands.",
+      "Weekly": "Dieser Bericht blickt voraus. Jeder umfasst sieben Tage ab dem Tag des Versands.",
+      "Monthly": "Dieser Bericht blickt voraus. Jeder umfasst einen Monat ab dem Tag des Versands."
+    },
+    "weekday": "Wochentag",
+    "monthDay": "Tag des Monats",
+    "monthDayHelp": "Nur die Tage, die es in jedem Monat gibt.",
+    "clock": "Standort, dessen Uhr gilt",
+    "clockHelp": "Der Bericht wird nach der Zeitzone dieses Standorts gesendet.",
+    "zone": "Zeitzone: {{zone}}",
+    "time": "Uhrzeit des Versands",
+    "siteClosed": "Dieser Bericht ist am gewählten Standort nicht für Sie offen. Wählen Sie einen anderen Standort.",
+    "recipients": "Empfänger",
+    "recipientsHelp": "Nur Personen, die diesen Bericht öffnen können, höchstens {{most}}.",
+    "withoutRight": "{{name}} (kann diesen Bericht nicht öffnen)",
+    "unknownPerson": "Eine Person ohne Namen",
+    "format": "Dateiformat",
+    "languageHelp": "Alle erhalten die E-Mail in ihrer eigenen Sprache und die Datei in der Sprache, die sie beim Herunterladen verwenden.",
+    "validUntil": "Läuft bis",
+    "validUntilHelp": "Der letzte Tag des Plans, höchstens ein Jahr ab heute.",
+    "next": "Nächster Versand: {{time}}",
+    "until": "Läuft bis {{day}}",
+    "state": {
+      "Active": "Aktiv",
+      "Stopped": "Gestoppt",
+      "Ended": "Beendet",
+      "OwnerWithoutRight": "Gestoppt: Ihr Recht fehlt"
+    },
+    "ownerHelp": "Als der Bericht fällig war, konnten Sie ihn selbst nicht öffnen, deshalb wurde niemandem etwas gesendet. Bitten Sie die Administration um das Recht oder wählen Sie einen anderen Standort, und starten Sie den Plan dann wieder.",
+    "deliveriesHelp": "Die Zustellungen, die Sie geplant haben oder erhalten, die neuesten zuerst.",
+    "allDeliveries": "Zustellungen aller Pläne anzeigen",
+    "noDeliveries": "Es gibt noch keine Zustellungen.",
+    "period": "Tage des Berichts",
+    "recipient": "Empfänger",
+    "toYou": "Sie",
+    "run": {
+      "Waiting": "Wartet",
+      "Sent": "Gesendet",
+      "Refused": "Nicht gesendet: kein Recht",
+      "Failed": "Fehlgeschlagen",
+      "Cancelled": "Abgebrochen"
+    },
+    "refusedHelp": "Der Empfänger konnte diesen Bericht nicht mehr öffnen. Versuchen Sie es erneut, sobald die Person das Recht hat.",
+    "noAddress": "Der Empfänger hat keine E-Mail-Adresse. Versuchen Sie es erneut, sobald es eine gibt.",
+    "lastError": "Die E-Mail konnte nicht gesendet werden. Letzter Fehler: {{error}}",
+    "attempts": "Versuche: {{number}}",
+    "nextTry": "Nächster Versuch: {{time}}",
+    "sentAt": "Gesendet: {{time}}",
+    "linkUntil": "Der Link funktioniert bis {{time}}",
+    "downloadedAt": "Heruntergeladen: {{time}}",
+    "cancel": "Zustellung abbrechen",
+    "cancelQuestion": "Der Empfänger erhält diesen Bericht nicht. Der Plan selbst läuft weiter.",
+    "cancelSentQuestion": "Die E-Mail wurde bereits gesendet. Ihr Link funktioniert ab sofort nicht mehr. Der Plan selbst läuft weiter."
   }
 }

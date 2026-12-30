@@ -1492,6 +1492,23 @@ connection shows.
 - **Files:** CSV, Excel and PDF with the same filter, in the language of the person.
 - **Tests:** `result.test.tsx`, `catalogue-reports.spec.ts`, `screens.spec.ts`.
 
+## `/reports/schedules` Planned reports
+
+- **Who:** the navigation shows it with `ViewReports`. Each person sees the own plans, and the deliveries that they planned
+  or get.
+- **Address:** `tab=deliveries`, `schedule` for the deliveries of one plan, and `page`.
+- **Plan:** report, site, team, asset, how often, day, time, format, recipients and the last day. The clock is the one of a
+  chosen site, and its time zone stands beside it. The recipients are the people who can open the report at that site. Who
+  lost the right stays named as such and can be taken out.
+- **Language:** a plan has none. The mail comes in the language of each recipient, and the file in the language in use at
+  the download.
+- **States:** active, stopped, ended, and stopped because the person who planned it lost the right. That one tells what to
+  do. Changing a plan that does not run starts it again, and the button says so.
+- **Conflict:** the entries stay. The person decides to save them over the newer version.
+- **Deliveries:** the days of the report, the recipient and the result in words, with the reason, the attempts and the end
+  of the link. Who planned it can try a failed or refused one again and cancel one, also after the mail was sent.
+- **Tests:** `schedules.test.tsx`, `screens.spec.ts`.
+
 ## `/reports/work-orders` Work order report
 
 - **Who:** the navigation shows it with `ViewReports`. The report covers the sites in which the person has this right.

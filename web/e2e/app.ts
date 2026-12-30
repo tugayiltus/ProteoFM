@@ -38,6 +38,7 @@ import { LEAKS, procedureServer } from '../test/procedures';
 import { onQuality } from '../test/quality';
 import { reliabilityAnswers } from '../test/reliability';
 import { onReportCatalogue } from '../test/reportCatalogue';
+import { onReportSchedules } from '../test/reportSchedules';
 import { ACTIVITIES, DASHBOARD, OVERVIEW, REPORT } from '../test/reports';
 import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
@@ -242,9 +243,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+  return onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
     onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  ))))))))));
+  )))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

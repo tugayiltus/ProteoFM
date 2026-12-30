@@ -239,7 +239,8 @@
     "environmentObligations": "Obligaciones ambientales",
     "workPermitTypes": "Tipos de permisos de trabajo",
     "reportCatalogue": "Todos los informes",
-    "dashboards": "Paneles"
+    "dashboards": "Paneles",
+    "reportSchedules": "Informes programados"
   },
   "home": {
     "title": "Resumen",
@@ -7165,5 +7166,91 @@
     },
     "tone": "Énfasis",
     "toneHelp": "La tarjeta lo indica con un color y con una palabra."
+  },
+  "reportSchedules": {
+    "sections": "Partes de esta página",
+    "plans": "Planes",
+    "deliveries": "Envíos",
+    "help": "Un informe programado envía a cada destinatario un correo con un enlace. El enlace abre el informe con los derechos que la persona tiene en ese momento.",
+    "none": "No tiene informes programados.",
+    "add": "Programar un informe",
+    "change": "Cambiar el plan",
+    "restart": "Cambiar y volver a iniciar",
+    "start": "Guardar y volver a iniciar",
+    "stop": "Detener el plan",
+    "stopTitle": "¿Detener {{name}}?",
+    "stopQuestion": "No se envía nada más y los envíos en espera se cancelan. Los enlaces ya enviados funcionan hasta su propio final. Puede volver a iniciar el plan más tarde.",
+    "showDeliveries": "Mostrar los envíos",
+    "caughtUp": "Sus datos siguen aquí. Si guarda ahora, sustituyen la versión más reciente.",
+    "frequency": "Con qué frecuencia",
+    "frequencies": {
+      "Daily": "Cada día",
+      "Weekly": "Cada semana",
+      "Monthly": "Cada mes"
+    },
+    "when": {
+      "Daily": "Cada día a las {{time}}",
+      "Weekly": "Cada semana, {{day}} a las {{time}}",
+      "Monthly": "Cada mes, el día {{day}} a las {{time}}"
+    },
+    "back": {
+      "Daily": "Cada informe cubre el día anterior al envío.",
+      "Weekly": "Cada informe cubre los siete días anteriores al envío.",
+      "Monthly": "Cada informe cubre el mes anterior al envío."
+    },
+    "ahead": {
+      "Daily": "Este informe mira hacia delante. Cada uno cubre el día del envío.",
+      "Weekly": "Este informe mira hacia delante. Cada uno cubre siete días a partir del día del envío.",
+      "Monthly": "Este informe mira hacia delante. Cada uno cubre un mes a partir del día del envío."
+    },
+    "weekday": "Día de la semana",
+    "monthDay": "Día del mes",
+    "monthDayHelp": "Solo los días que tiene cada mes.",
+    "clock": "Sitio cuyo reloj cuenta",
+    "clockHelp": "El informe se envía según la zona horaria de este sitio.",
+    "zone": "Zona horaria: {{zone}}",
+    "time": "Hora del envío",
+    "siteClosed": "Este informe no está abierto para usted en el sitio elegido. Elija otro sitio.",
+    "recipients": "Destinatarios",
+    "recipientsHelp": "Solo personas que pueden abrir este informe, {{most}} como máximo.",
+    "withoutRight": "{{name}} (no puede abrir este informe)",
+    "unknownPerson": "Una persona sin nombre",
+    "format": "Formato del archivo",
+    "languageHelp": "Cada persona recibe el correo en su idioma y el archivo en el idioma que usa al descargarlo.",
+    "validUntil": "Activo hasta",
+    "validUntilHelp": "El último día del plan, como máximo un año desde hoy.",
+    "next": "Próximo envío: {{time}}",
+    "until": "Activo hasta el {{day}}",
+    "state": {
+      "Active": "Activo",
+      "Stopped": "Detenido",
+      "Ended": "Finalizado",
+      "OwnerWithoutRight": "Detenido: le falta el derecho"
+    },
+    "ownerHelp": "Usted no podía abrir este informe cuando tocaba enviarlo, así que no se envió nada a nadie. Pida el derecho a un administrador o elija otro sitio y vuelva a iniciar el plan.",
+    "deliveriesHelp": "Los envíos que usted programó y los que recibe, los más recientes primero.",
+    "allDeliveries": "Mostrar los envíos de todos los planes",
+    "noDeliveries": "Todavía no hay envíos.",
+    "period": "Días del informe",
+    "recipient": "Destinatario",
+    "toYou": "Usted",
+    "run": {
+      "Waiting": "En espera",
+      "Sent": "Enviado",
+      "Refused": "No enviado: sin derecho",
+      "Failed": "Fallido",
+      "Cancelled": "Cancelado"
+    },
+    "refusedHelp": "El destinatario ya no podía abrir este informe. Inténtelo de nuevo cuando la persona tenga el derecho.",
+    "noAddress": "El destinatario no tiene dirección de correo. Inténtelo de nuevo cuando la tenga.",
+    "lastError": "No se pudo enviar el correo. Último error: {{error}}",
+    "attempts": "Intentos: {{number}}",
+    "nextTry": "Próximo intento: {{time}}",
+    "sentAt": "Enviado: {{time}}",
+    "linkUntil": "El enlace funciona hasta el {{time}}",
+    "downloadedAt": "Descargado: {{time}}",
+    "cancel": "Cancelar el envío",
+    "cancelQuestion": "El destinatario no recibe este informe. El plan sigue en marcha.",
+    "cancelSentQuestion": "El correo ya se envió. Su enlace deja de funcionar al instante. El plan sigue en marcha."
   }
 }

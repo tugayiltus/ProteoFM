@@ -239,7 +239,8 @@
     "environmentObligations": "Çevre yükümlülükleri",
     "workPermitTypes": "Çalışma izni türleri",
     "reportCatalogue": "Tüm raporlar",
-    "dashboards": "Panolar"
+    "dashboards": "Panolar",
+    "reportSchedules": "Planlı raporlar"
   },
   "home": {
     "title": "Genel bakış",
@@ -7066,5 +7067,91 @@
     },
     "tone": "Vurgu",
     "toneHelp": "Kart bunu hem renkle hem sözle gösterir."
+  },
+  "reportSchedules": {
+    "sections": "Bu sayfanın bölümleri",
+    "plans": "Planlar",
+    "deliveries": "Gönderimler",
+    "help": "Planlı rapor her alıcıya bağlantılı bir e-posta gönderir. Bağlantı, raporu kişinin o andaki yetkileriyle açar.",
+    "none": "Planlı raporunuz yok.",
+    "add": "Rapor planla",
+    "change": "Planı değiştir",
+    "restart": "Değiştir ve yeniden başlat",
+    "start": "Kaydet ve yeniden başlat",
+    "stop": "Planı durdur",
+    "stopTitle": "{{name}} durdurulsun mu?",
+    "stopQuestion": "Artık hiçbir şey gönderilmez ve bekleyen gönderimler iptal edilir. Daha önce gönderilen bağlantılar kendi sürelerinin sonuna kadar çalışır. Planı daha sonra yeniden başlatabilirsiniz.",
+    "showDeliveries": "Gönderimleri göster",
+    "caughtUp": "Yazdıklarınız duruyor. Şimdi kaydederseniz yeni sürümün yerine geçer.",
+    "frequency": "Ne sıklıkta",
+    "frequencies": {
+      "Daily": "Her gün",
+      "Weekly": "Her hafta",
+      "Monthly": "Her ay"
+    },
+    "when": {
+      "Daily": "Her gün, {{time}}",
+      "Weekly": "Her hafta, {{day}}, {{time}}",
+      "Monthly": "Her ayın {{day}}. günü, {{time}}"
+    },
+    "back": {
+      "Daily": "Her rapor, gönderildiği günden önceki günü kapsar.",
+      "Weekly": "Her rapor, gönderildiği günden önceki yedi günü kapsar.",
+      "Monthly": "Her rapor, gönderildiği günden önceki bir ayı kapsar."
+    },
+    "ahead": {
+      "Daily": "Bu rapor ileriye bakar. Her biri gönderildiği günü kapsar.",
+      "Weekly": "Bu rapor ileriye bakar. Her biri gönderildiği günden başlayarak yedi günü kapsar.",
+      "Monthly": "Bu rapor ileriye bakar. Her biri gönderildiği günden başlayarak bir ayı kapsar."
+    },
+    "weekday": "Haftanın günü",
+    "monthDay": "Ayın günü",
+    "monthDayHelp": "Yalnızca her ayda bulunan günler.",
+    "clock": "Saati esas alınan tesis",
+    "clockHelp": "Rapor bu tesisin saat dilimine göre gönderilir.",
+    "zone": "Saat dilimi: {{zone}}",
+    "time": "Gönderim saati",
+    "siteClosed": "Bu rapor, seçilen tesiste size açık değil. Başka bir tesis seçin.",
+    "recipients": "Alıcılar",
+    "recipientsHelp": "Yalnızca bu raporu açabilen kişiler, en fazla {{most}}.",
+    "withoutRight": "{{name}} (bu raporu açamaz)",
+    "unknownPerson": "Adı olmayan kişi",
+    "format": "Dosya biçimi",
+    "languageHelp": "Herkes e-postayı kendi dilinde, dosyayı ise indirirken kullandığı dilde alır.",
+    "validUntil": "Bitiş günü",
+    "validUntilHelp": "Planın son günü, bugünden en fazla bir yıl sonra.",
+    "next": "Sonraki: {{time}}",
+    "until": "Bitiş: {{day}}",
+    "state": {
+      "Active": "Etkin",
+      "Stopped": "Durduruldu",
+      "Ended": "Süresi doldu",
+      "OwnerWithoutRight": "Durdu: yetkiniz yok"
+    },
+    "ownerHelp": "Gönderim zamanı geldiğinde bu raporu kendiniz açamıyordunuz, bu yüzden kimseye bir şey gönderilmedi. Yöneticiden yetki isteyin veya başka bir tesis seçin, sonra planı yeniden başlatın.",
+    "deliveriesHelp": "Planladığınız ve size gelen gönderimler, en yenisi önce.",
+    "allDeliveries": "Tüm planların gönderimlerini göster",
+    "noDeliveries": "Henüz gönderim yok.",
+    "period": "Raporun günleri",
+    "recipient": "Alıcı",
+    "toYou": "Siz",
+    "run": {
+      "Waiting": "Bekliyor",
+      "Sent": "Gönderildi",
+      "Refused": "Gönderilmedi: yetki yok",
+      "Failed": "Başarısız",
+      "Cancelled": "İptal edildi"
+    },
+    "refusedHelp": "Alıcı bu raporu artık açamıyordu. Kişi yetkiyi aldıktan sonra yeniden deneyin.",
+    "noAddress": "Alıcının e-posta adresi yok. Adres eklendikten sonra yeniden deneyin.",
+    "lastError": "E-posta gönderilemedi. Son hata: {{error}}",
+    "attempts": "Deneme sayısı: {{number}}",
+    "nextTry": "Sonraki deneme: {{time}}",
+    "sentAt": "Gönderildi: {{time}}",
+    "linkUntil": "Bağlantı şu zamana kadar çalışır: {{time}}",
+    "downloadedAt": "İndirildi: {{time}}",
+    "cancel": "Gönderimi iptal et",
+    "cancelQuestion": "Alıcı bu raporu almaz. Plan devam eder.",
+    "cancelSentQuestion": "E-posta zaten gönderildi. İçindeki bağlantı hemen çalışmaz olur. Plan devam eder."
   }
 }

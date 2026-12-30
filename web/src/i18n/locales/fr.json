@@ -239,7 +239,8 @@
     "environmentObligations": "Obligations environnementales",
     "workPermitTypes": "Types de permis de travail",
     "reportCatalogue": "Tous les rapports",
-    "dashboards": "Tableaux de bord"
+    "dashboards": "Tableaux de bord",
+    "reportSchedules": "Rapports planifiés"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -7165,5 +7166,91 @@
     },
     "tone": "Mise en évidence",
     "toneHelp": "La carte l’indique par une couleur et par un mot."
+  },
+  "reportSchedules": {
+    "sections": "Parties de cette page",
+    "plans": "Plans",
+    "deliveries": "Envois",
+    "help": "Un rapport planifié envoie à chaque destinataire un courriel avec un lien. Le lien ouvre le rapport avec les droits que la personne a à ce moment-là.",
+    "none": "Vous n’avez aucun rapport planifié.",
+    "add": "Planifier un rapport",
+    "change": "Modifier le plan",
+    "restart": "Modifier et relancer",
+    "start": "Enregistrer et relancer",
+    "stop": "Arrêter le plan",
+    "stopTitle": "Arrêter {{name}} ?",
+    "stopQuestion": "Plus rien n’est envoyé, et les envois en attente sont annulés. Les liens déjà envoyés fonctionnent jusqu’à leur propre fin. Vous pouvez relancer le plan plus tard.",
+    "showDeliveries": "Afficher les envois",
+    "caughtUp": "Vos saisies sont toujours là. Si vous enregistrez maintenant, elles remplacent la version plus récente.",
+    "frequency": "Fréquence",
+    "frequencies": {
+      "Daily": "Chaque jour",
+      "Weekly": "Chaque semaine",
+      "Monthly": "Chaque mois"
+    },
+    "when": {
+      "Daily": "Chaque jour à {{time}}",
+      "Weekly": "Chaque semaine, {{day}} à {{time}}",
+      "Monthly": "Chaque mois, le {{day}} à {{time}}"
+    },
+    "back": {
+      "Daily": "Chaque rapport couvre la veille de l’envoi.",
+      "Weekly": "Chaque rapport couvre les sept jours avant l’envoi.",
+      "Monthly": "Chaque rapport couvre le mois avant l’envoi."
+    },
+    "ahead": {
+      "Daily": "Ce rapport regarde vers l’avenir. Chacun couvre le jour de l’envoi.",
+      "Weekly": "Ce rapport regarde vers l’avenir. Chacun couvre sept jours à partir du jour de l’envoi.",
+      "Monthly": "Ce rapport regarde vers l’avenir. Chacun couvre un mois à partir du jour de l’envoi."
+    },
+    "weekday": "Jour de la semaine",
+    "monthDay": "Jour du mois",
+    "monthDayHelp": "Seulement les jours que chaque mois possède.",
+    "clock": "Site dont l’heure compte",
+    "clockHelp": "Le rapport est envoyé selon le fuseau horaire de ce site.",
+    "zone": "Fuseau horaire : {{zone}}",
+    "time": "Heure de l’envoi",
+    "siteClosed": "Ce rapport ne vous est pas ouvert sur le site choisi. Choisissez un autre site.",
+    "recipients": "Destinataires",
+    "recipientsHelp": "Seulement les personnes qui peuvent ouvrir ce rapport, {{most}} au plus.",
+    "withoutRight": "{{name}} (ne peut pas ouvrir ce rapport)",
+    "unknownPerson": "Une personne sans nom",
+    "format": "Format du fichier",
+    "languageHelp": "Chacun reçoit le courriel dans sa langue, et le fichier dans la langue qu’il utilise au moment du téléchargement.",
+    "validUntil": "Actif jusqu’au",
+    "validUntilHelp": "Le dernier jour du plan, au plus un an à partir d’aujourd’hui.",
+    "next": "Prochain envoi : {{time}}",
+    "until": "Actif jusqu’au {{day}}",
+    "state": {
+      "Active": "Actif",
+      "Stopped": "Arrêté",
+      "Ended": "Terminé",
+      "OwnerWithoutRight": "Arrêté : votre droit manque"
+    },
+    "ownerHelp": "Vous ne pouviez pas ouvrir ce rapport vous-même au moment prévu, donc rien n’a été envoyé à personne. Demandez le droit à un administrateur ou choisissez un autre site, puis relancez le plan.",
+    "deliveriesHelp": "Les envois que vous avez planifiés et ceux que vous recevez, les plus récents d’abord.",
+    "allDeliveries": "Afficher les envois de tous les plans",
+    "noDeliveries": "Il n’y a pas encore d’envois.",
+    "period": "Jours du rapport",
+    "recipient": "Destinataire",
+    "toYou": "Vous",
+    "run": {
+      "Waiting": "En attente",
+      "Sent": "Envoyé",
+      "Refused": "Non envoyé : aucun droit",
+      "Failed": "Échec",
+      "Cancelled": "Annulé"
+    },
+    "refusedHelp": "Le destinataire ne pouvait plus ouvrir ce rapport. Réessayez quand la personne aura le droit.",
+    "noAddress": "Le destinataire n’a pas d’adresse e-mail. Réessayez quand il y en aura une.",
+    "lastError": "Le courriel n’a pas pu être envoyé. Dernière erreur : {{error}}",
+    "attempts": "Tentatives : {{number}}",
+    "nextTry": "Prochain essai : {{time}}",
+    "sentAt": "Envoyé : {{time}}",
+    "linkUntil": "Le lien fonctionne jusqu’au {{time}}",
+    "downloadedAt": "Téléchargé : {{time}}",
+    "cancel": "Annuler l’envoi",
+    "cancelQuestion": "Le destinataire ne reçoit pas ce rapport. Le plan, lui, continue.",
+    "cancelSentQuestion": "Le courriel a déjà été envoyé. Son lien cesse aussitôt de fonctionner. Le plan, lui, continue."
   }
 }

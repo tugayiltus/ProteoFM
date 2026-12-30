@@ -938,6 +938,7 @@ The state changes to Passed with the first green run. The screens follow after t
 | S6: a lost right takes the figures of a card from the page and from the memory of the browser | `dashboards.test.tsx` | Written, not run yet |
 | S6: a dashboard is put together with the mouse or the keyboard, and a conflict loses nothing | `editor.test.tsx`, `draft.test.ts`, `dashboard-editor.spec.ts` | Written, not run yet |
 | S6-E: a dashboard can be read on a phone | `screens.spec.ts`, `dashboard-editor.spec.ts` | Written, not run yet |
+| E14: a report is planned, stopped and started again, and each delivery tells its result | `schedules.test.tsx`, `screens.spec.ts` | Written, not run yet |
 | E14-T: two people with different rights get different rows | `ReportScheduleTests.TwoRecipientsWithDifferentRightsGetDifferentRows` | Written, not run yet |
 | E14-T: a change of the clock gives one delivery | `ReportScheduleTests.AChangeOfTheClockGivesOneDeliveryForThePeriod`, `ReportCalendarTests.AChangeOfTheClockGivesOneRunForEachDay` | Written, not run yet |
 | E14-T: an old link is closed for a recipient without the right | `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |

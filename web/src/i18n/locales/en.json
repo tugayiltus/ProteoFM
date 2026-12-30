@@ -239,7 +239,8 @@
     "environmentObligations": "Environmental obligations",
     "workPermitTypes": "Types of work permits",
     "reportCatalogue": "All reports",
-    "dashboards": "Dashboards"
+    "dashboards": "Dashboards",
+    "reportSchedules": "Planned reports"
   },
   "home": {
     "title": "Overview",
@@ -7066,5 +7067,91 @@
     },
     "tone": "Emphasis",
     "toneHelp": "The card shows it as a color and as a word."
+  },
+  "reportSchedules": {
+    "sections": "Parts of this page",
+    "plans": "Plans",
+    "deliveries": "Deliveries",
+    "help": "A planned report sends each recipient a mail with a link. The link opens the report with the rights that the person has at that moment.",
+    "none": "You have no planned reports.",
+    "add": "Plan a report",
+    "change": "Change plan",
+    "restart": "Change and start again",
+    "start": "Save and start again",
+    "stop": "Stop plan",
+    "stopTitle": "Stop {{name}}?",
+    "stopQuestion": "Nothing more is sent, and deliveries that wait are cancelled. Links that were already sent work until their own end. You can start the plan again later.",
+    "showDeliveries": "Show deliveries",
+    "caughtUp": "Your entries are still here. If you save now, they replace the newer version.",
+    "frequency": "How often",
+    "frequencies": {
+      "Daily": "Every day",
+      "Weekly": "Every week",
+      "Monthly": "Every month"
+    },
+    "when": {
+      "Daily": "Every day at {{time}}",
+      "Weekly": "Every week, {{day}} at {{time}}",
+      "Monthly": "Every month on day {{day}} at {{time}}"
+    },
+    "back": {
+      "Daily": "Each report covers the day before it is sent.",
+      "Weekly": "Each report covers the seven days before it is sent.",
+      "Monthly": "Each report covers the month before it is sent."
+    },
+    "ahead": {
+      "Daily": "This report looks ahead. Each one covers the day on which it is sent.",
+      "Weekly": "This report looks ahead. Each one covers seven days from the day on which it is sent.",
+      "Monthly": "This report looks ahead. Each one covers a month from the day on which it is sent."
+    },
+    "weekday": "Day of the week",
+    "monthDay": "Day of the month",
+    "monthDayHelp": "Only the days that every month has.",
+    "clock": "Site whose clock counts",
+    "clockHelp": "The report is sent by the time zone of this site.",
+    "zone": "Time zone: {{zone}}",
+    "time": "Time of sending",
+    "siteClosed": "This report is not open to you at the chosen site. Choose another site.",
+    "recipients": "Recipients",
+    "recipientsHelp": "Only people who can open this report, at most {{most}}.",
+    "withoutRight": "{{name}} (cannot open this report)",
+    "unknownPerson": "A person without a name",
+    "format": "File format",
+    "languageHelp": "Everyone gets the mail in their own language, and the file in the language that they use when they download it.",
+    "validUntil": "Runs until",
+    "validUntilHelp": "The last day of the plan, at most one year from today.",
+    "next": "Next: {{time}}",
+    "until": "Runs until {{day}}",
+    "state": {
+      "Active": "Active",
+      "Stopped": "Stopped",
+      "Ended": "Ended",
+      "OwnerWithoutRight": "Stopped: your right is missing"
+    },
+    "ownerHelp": "You could not open this report yourself when it was due, so nothing was sent to anybody. Ask an administrator for the right, or choose another site, and then start the plan again.",
+    "deliveriesHelp": "The deliveries that you planned and those that you get, the newest first.",
+    "allDeliveries": "Show the deliveries of all plans",
+    "noDeliveries": "There are no deliveries yet.",
+    "period": "Days of the report",
+    "recipient": "Recipient",
+    "toYou": "You",
+    "run": {
+      "Waiting": "Waiting",
+      "Sent": "Sent",
+      "Refused": "Not sent: no right",
+      "Failed": "Failed",
+      "Cancelled": "Cancelled"
+    },
+    "refusedHelp": "The recipient could not open this report any more. Try again after the person has the right.",
+    "noAddress": "The recipient has no email address. Try again after there is one.",
+    "lastError": "The mail could not be sent. Last error: {{error}}",
+    "attempts": "Attempts: {{number}}",
+    "nextTry": "Next try: {{time}}",
+    "sentAt": "Sent: {{time}}",
+    "linkUntil": "The link works until {{time}}",
+    "downloadedAt": "Downloaded: {{time}}",
+    "cancel": "Cancel delivery",
+    "cancelQuestion": "The recipient does not get this report. The plan itself goes on.",
+    "cancelSentQuestion": "The mail was already sent. Its link stops working at once. The plan itself goes on."
   }
 }
