@@ -19,3 +19,14 @@ export const SEAL_CHANGE: Schemas['WorkOrderTemplateItem'] = {
     requiresParts: true,
   },
 };
+
+/** Work that needs four seals and a spare one while the site has two free. It holds one already. */
+export const WORK_MATERIALS: Schemas['WorkMaterialItem'] = {
+  isEnough: false, requiresParts: true,
+  parts: [{
+    partId: SMALL_SEAL.id, sku: SMALL_SEAL.sku, name: SMALL_SEAL.name, unit: SMALL_SEAL.unit, needed: 4, spare: 1, needsSerial: true, reserved: 1,
+    used: 0, notReserved: 4, available: 2, missing: 2,
+  }],
+  expectedCost: 450, currency: 'TRY', procedureId: null, document: { id: MANUAL.id, name: MANUAL.name },
+  vendor: { id: PUMP_CARE.id, name: PUMP_CARE.name }, canRequestPurchase: true, followUp: null,
+};

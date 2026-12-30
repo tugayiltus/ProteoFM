@@ -471,6 +471,8 @@ connection shows.
 - **List:** part, quantity, queue, reason and note. State, queue, part, work order and page stand in the address.
 - **Ask for a part:** site, part, quantity, category, store, day and note. A request for a work order starts on the page of
   that work order (`Parts to buy`), which also says what is already being bought.
+- **Way in:** `?ask=<part>&site=<site>&quantity=<number>`, with `work=<work order>` when it is for work, opens the form with these
+  values. The person still sends it. When the part is no longer missing for the work, the page says so and opens no form.
 - **Cancel:** the reason is needed and stays with the request. Only an open request can be cancelled.
 - **API:** `GET /purchase-requests`, `POST /purchase-requests`, `POST /purchase-requests/{id}/cancel`,
   `GET /work-orders/{id}/purchase-needs`.
@@ -1349,13 +1351,18 @@ connection shows.
   request changes nothing about the work. A planner refuses with a note, or approves. Only an approved handover gives the work to the chosen
   person: the running time ends, what was done stays, and the earlier person loses the access that came from the assignment. The next person serves
   the place, does this type of work, has its skills and is there when the work is due. The history of the requests stays (ADR-0064).
+- **Materials:** what the template or an earlier work has given: parts with their spare quantity, an expected cost, a document and
+  the usual vendor. One sentence says whether all parts are there, and whether the work may start without them. Without `ViewStock`
+  the page says that the stock is hidden, not that nothing is missing. The expected cost is named an estimate. Follow-up work
+  shows its reason, the serial number and the work that it comes from. A missing part leads to a purchase request that is
+  filled in, and nothing is sent by itself (ADR-0072).
 - **Parts:** needed, reserved, used and available are separate numbers. Whoever plans the work sets the need, reserves from a
   bin of the site and releases. Handing out and taking back need `IssueStock`.
 - **Costs:** with `ViewStockCosts` in the site, time, parts and extra costs stand as lines of their own, with the sums of the server. Labour
   that the reader may not see is named as left out. A link leads to every cost of the work.
 - **Tests:** `workCosts.test.tsx`, `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`,
-  `workParts.test.tsx`, `parts.spec.ts`, `WorkPartTests`.
+  `workParts.test.tsx`, `workMaterials.test.tsx`, `parts.spec.ts`, `materials.spec.ts`, `WorkPartTests`.
 
 - Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
   Whoever manages work is told when the work was handed in without a completed inspection.
@@ -1861,6 +1868,7 @@ connection shows.
 - **Procedure:** the bound version to read. Answering its questions is not possible yet.
 - **Support and handover:** the page shows the same part as the page of the work order. A pause is another button and asks for nobody.
 - **Pausing:** needs a reason. "Other reason" also needs a note.
+- **Missing parts:** when the work may not start without its parts, the refusal is followed by the parts that are missing.
 - **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
   that the person added after the start, a return or a reopening. A closed dialog keeps what was written.
 - **Time and files:** time by hand uses the clock of the site. A time at which the clocks change is refused at the field. A photo or a document is added while the work is unfinished.

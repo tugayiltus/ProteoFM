@@ -5968,7 +5968,8 @@
     "returnGoods": "Ware zurückschicken",
     "returnHelp": "Die Ware verlässt das Lager. Eine offene Bestellung erwartet sie wieder.",
     "reverse": "Lieferung stornieren",
-    "reverseHelp": "Für eine irrtümlich gebuchte Lieferung. Die ganze Lieferung verlässt den Bestand wieder."
+    "reverseHelp": "Für eine irrtümlich gebuchte Lieferung. Die ganze Lieferung verlässt den Bestand wieder.",
+    "nothingToAsk": "Es gibt nichts anzufordern: Dieses Teil fehlt der Arbeit nicht mehr, oder jemand hat es schon angefordert."
   },
   "costs": {
     "title": "Kosten",
@@ -6922,5 +6923,23 @@
     "noDocument": "Die Arbeit kann ein Dokument bekommen, sobald ein Verfahren gewählt ist.",
     "vendorHelp": "Die Firma, die diese Arbeit gewöhnlich macht. Damit wird nichts bestellt.",
     "requiresParts": "Die Arbeit beginnt erst, wenn ihre Teile da sind"
+  },
+  "workMaterials": {
+    "title": "Material",
+    "help": "Was diese Arbeit braucht, was da ist und was fehlt. Die benötigten Teile kommen aus der Vorlage oder von denen, die die Arbeit planen.",
+    "enough": "Alle Teile für diese Arbeit sind da.",
+    "missingParts": "Es fehlen Teile. Die Arbeit kann trotzdem beginnen.",
+    "missingStops": "Es fehlen Teile. Die Arbeit kann erst beginnen, wenn sie da sind.",
+    "hiddenStock": "Sie dürfen den Bestand nicht sehen. Diese Seite sagt deshalb nicht, ob die Teile da sind.",
+    "missing": "Fehlt",
+    "needsSerial": "Braucht Seriennummern",
+    "expectedCost": "Erwartete Kosten (Schätzung)",
+    "notACost": "{{amount}}. Das sind keine wirklichen Kosten, sie zählen in keiner Summe.",
+    "document": "Dokument",
+    "vendor": "Üblicher Dienstleister",
+    "followUp": "Grund dieser Folgearbeit",
+    "origin": "Folgt aus",
+    "service": "Dafür wird eine andere Firma gebraucht. Es wurde nichts bestellt.",
+    "stopsStart": "Fehlt für den Beginn"
   }
 }

@@ -6050,7 +6050,8 @@
     "returnGoods": "Devolver mercancía",
     "returnHelp": "La mercancía sale del almacén. Un pedido abierto vuelve a esperarla.",
     "reverse": "Anular la entrega",
-    "reverseHelp": "Úselo cuando la entrega se registró por error. Toda la entrega sale de nuevo del almacén."
+    "reverseHelp": "Úselo cuando la entrega se registró por error. Toda la entrega sale de nuevo del almacén.",
+    "nothingToAsk": "No hay nada que solicitar: esta pieza ya no falta en el trabajo o alguien ya la ha solicitado."
   },
   "costs": {
     "title": "Costes",
@@ -7018,5 +7019,23 @@
     "noDocument": "El trabajo puede recibir un documento cuando se haya elegido un procedimiento.",
     "vendorHelp": "La empresa que suele hacer este trabajo. Con esto no se pide nada.",
     "requiresParts": "El trabajo empieza solo cuando están sus piezas"
+  },
+  "workMaterials": {
+    "title": "Materiales",
+    "help": "Lo que este trabajo necesita, lo que hay y lo que falta. Las piezas necesarias vienen de la plantilla o de quienes planifican el trabajo.",
+    "enough": "Todas las piezas para este trabajo están disponibles.",
+    "missingParts": "Faltan piezas. El trabajo puede empezar de todos modos.",
+    "missingStops": "Faltan piezas. El trabajo no puede empezar hasta que estén.",
+    "hiddenStock": "No puede ver las existencias, por eso esta página no dice si las piezas están.",
+    "missing": "Falta",
+    "needsSerial": "Necesita números de serie",
+    "expectedCost": "Coste previsto (estimación)",
+    "notACost": "{{amount}}. No es un coste real y no cuenta en ningún total.",
+    "document": "Documento",
+    "vendor": "Proveedor habitual",
+    "followUp": "Motivo de este trabajo posterior",
+    "origin": "Viene de",
+    "service": "Se necesita otra empresa. No se ha pedido nada.",
+    "stopsStart": "Falta para empezar"
   }
 }

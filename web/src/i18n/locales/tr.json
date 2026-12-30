@@ -5968,7 +5968,8 @@
     "returnGoods": "Malı iade et",
     "returnHelp": "Mallar depodan çıkar. Açık sipariş onları yeniden bekler.",
     "reverse": "Teslimatı geri al",
-    "reverseHelp": "Teslimat yanlışlıkla kaydedildiyse kullanın. Teslimatın tamamı stoktan çıkar."
+    "reverseHelp": "Teslimat yanlışlıkla kaydedildiyse kullanın. Teslimatın tamamı stoktan çıkar.",
+    "nothingToAsk": "İstenecek bir şey yok: bu parça artık iş için eksik değil ya da biri zaten istedi."
   },
   "costs": {
     "title": "Maliyetler",
@@ -6922,5 +6923,23 @@
     "noDocument": "Bir prosedür seçilince işe belge eklenebilir.",
     "vendorHelp": "Bu işi genelde yapan şirket. Bununla hiçbir şey sipariş edilmez.",
     "requiresParts": "İş ancak parçaları hazır olunca başlar"
+  },
+  "workMaterials": {
+    "title": "Malzemeler",
+    "help": "Bu işin neye ihtiyacı olduğu, neyin hazır olduğu ve neyin eksik olduğu. Gereken parçalar şablondan ya da işi planlayanlardan gelir.",
+    "enough": "Bu iş için bütün parçalar hazır.",
+    "missingParts": "Eksik parça var. İş yine de başlayabilir.",
+    "missingStops": "Eksik parça var. Parçalar gelene kadar iş başlayamaz.",
+    "hiddenStock": "Stoğu göremezsiniz, bu yüzden bu sayfa parçaların hazır olup olmadığını söylemez.",
+    "missing": "Eksik",
+    "needsSerial": "Seri numarası gerekir",
+    "expectedCost": "Beklenen maliyet (tahmin)",
+    "notACost": "{{amount}}. Bu gerçek bir maliyet değildir ve hiçbir toplama girmez.",
+    "document": "Belge",
+    "vendor": "Olağan tedarikçi",
+    "followUp": "Bu takip işinin nedeni",
+    "origin": "Kaynağı",
+    "service": "Bunun için başka bir şirket gerekiyor. Hiçbir şey sipariş edilmedi.",
+    "stopsStart": "Başlamak için eksik olanlar"
   }
 }

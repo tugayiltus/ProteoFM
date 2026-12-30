@@ -5968,7 +5968,8 @@
     "returnGoods": "Send goods back",
     "returnHelp": "The goods leave the store. An open order expects them again.",
     "reverse": "Reverse delivery",
-    "reverseHelp": "Use this when the delivery was booked by mistake. The whole delivery leaves the stock again."
+    "reverseHelp": "Use this when the delivery was booked by mistake. The whole delivery leaves the stock again.",
+    "nothingToAsk": "There is nothing to ask for: this part is no longer missing for the work, or somebody already asked for it."
   },
   "costs": {
     "title": "Costs",
@@ -6922,5 +6923,23 @@
     "noDocument": "The work can get a document once a procedure is chosen.",
     "vendorHelp": "The company that usually does this work. Nothing is ordered by it.",
     "requiresParts": "The work starts only when its parts are there"
+  },
+  "workMaterials": {
+    "title": "Materials",
+    "help": "What this work needs, what is there and what is missing. Needed parts come from the template or from the people who plan the work.",
+    "enough": "All parts for this work are there.",
+    "missingParts": "Parts are missing. The work can start all the same.",
+    "missingStops": "Parts are missing. The work cannot start until they are there.",
+    "hiddenStock": "You may not see the stock, so this page does not say whether the parts are there.",
+    "missing": "Missing",
+    "needsSerial": "Needs serial numbers",
+    "expectedCost": "Expected cost (estimate)",
+    "notACost": "{{amount}}. This is no real cost and counts in no total.",
+    "document": "Document",
+    "vendor": "Usual vendor",
+    "followUp": "Reason of this follow-up work",
+    "origin": "Follows from",
+    "service": "Another company is needed for it. Nothing has been ordered.",
+    "stopsStart": "Missing for the start"
   }
 }

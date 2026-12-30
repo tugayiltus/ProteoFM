@@ -15,13 +15,20 @@ export const problem = (status: number, code: string, more: object = {}, headers
   Response.json({ status, code, ...more }, { status, headers });
 
 /** What a server answers when nobody wrote a field rule, no place has a center, no work needs a last control, support or a permit, none went to a
- * vendor, nothing has cost anything and translation has nothing to say. */
+ * vendor, no template gave materials, nothing has cost anything and translation has nothing to say. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/last-controls$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/support-requests$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/vendor-jobs$/, []],
+  [
+    /^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/materials$/,
+    {
+      isEnough: true, requiresParts: false, parts: [], expectedCost: null, currency: null, procedureId: null, document: null, vendor: null,
+      canRequestPurchase: false, followUp: null,
+    },
+  ],
   [/^GET \/orgs\/[^/]+\/costs$/, { items: [], total: 0, isWithoutLabour: false }],
   [/^GET \/orgs\/[^/]+\/costs\/summary$/, { totals: [], uncountedMinutes: 0, unpricedMovements: 0, isWithoutLabour: false }],
   [

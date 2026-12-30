@@ -6050,7 +6050,8 @@
     "returnGoods": "Renvoyer la marchandise",
     "returnHelp": "La marchandise quitte le magasin. Une commande ouverte l’attend de nouveau.",
     "reverse": "Annuler la livraison",
-    "reverseHelp": "À utiliser quand la livraison a été enregistrée par erreur. Toute la livraison quitte le stock."
+    "reverseHelp": "À utiliser quand la livraison a été enregistrée par erreur. Toute la livraison quitte le stock.",
+    "nothingToAsk": "Il n’y a rien à demander : cette pièce ne manque plus au travail, ou quelqu’un l’a déjà demandée."
   },
   "costs": {
     "title": "Coûts",
@@ -7018,5 +7019,23 @@
     "noDocument": "Le travail peut recevoir un document dès qu’une procédure est choisie.",
     "vendorHelp": "L’entreprise qui fait d’habitude ce travail. Rien n’est commandé ainsi.",
     "requiresParts": "Le travail ne commence que lorsque ses pièces sont là"
+  },
+  "workMaterials": {
+    "title": "Matériel",
+    "help": "Ce dont ce travail a besoin, ce qui est là et ce qui manque. Les pièces viennent du modèle ou de ceux qui planifient le travail.",
+    "enough": "Toutes les pièces pour ce travail sont là.",
+    "missingParts": "Des pièces manquent. Le travail peut commencer quand même.",
+    "missingStops": "Des pièces manquent. Le travail ne peut pas commencer avant leur arrivée.",
+    "hiddenStock": "Vous ne pouvez pas voir le stock. Cette page ne dit donc pas si les pièces sont là.",
+    "missing": "Manque",
+    "needsSerial": "Numéros de série nécessaires",
+    "expectedCost": "Coût prévu (estimation)",
+    "notACost": "{{amount}}. Ce n’est pas un coût réel et il ne compte dans aucun total.",
+    "document": "Document",
+    "vendor": "Prestataire habituel",
+    "followUp": "Raison de ce travail de suivi",
+    "origin": "Fait suite à",
+    "service": "Une autre entreprise est nécessaire. Rien n’a été commandé.",
+    "stopsStart": "Manque pour commencer"
   }
 }
