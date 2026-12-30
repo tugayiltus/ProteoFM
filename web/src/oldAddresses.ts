@@ -32,6 +32,7 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/denetimler', to: '/inspections' },
   { from: '/butceler', to: '/budgets' },
   { from: '/maliyetler', to: '/costs' },
+  { from: '/raporlar', to: '/reports' },
   { from: '/raporlar/is-emirleri', to: '/reports/work-orders' },
   { from: '/olcumler', to: '/measurements' },
   { from: '/saha/islerim', to: '/field/my-jobs' },
@@ -88,7 +89,6 @@ export const plannedPages: readonly OldAddress[] = [
   { from: '/guvenilirlik', to: '/reliability' },
   { from: '/panolar', to: '/dashboards' },
   { from: '/raporlar/operasyon', to: '/reports/operations' },
-  { from: '/raporlar', to: '/reports' },
 ];
 
 /** The address that took the place of an old one. Every other address comes back unchanged. */

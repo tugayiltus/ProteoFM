@@ -29,7 +29,7 @@ const PAGES = [
   `/inspection-programs/${MORNING.id}/edit`, '/reports/inspections',
   `/inspections/${FAILED.id}/result`, '/quality-holds', `/quality-holds/${HELD.id}`, `/procedures/${PUMP_ROUND.id}/hold-rule`,
   `/admin/work-types/${INSPECTION.id}/rules`,
-  '/dashboard', '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
+  '/dashboard', '/reports', '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
   '/notifications', '/profile/notifications', '/messages',
   '/settings/translations', '/settings/translations?tab=glossary', '/settings/translations?tab=review',
   '/checks', '/checks?view=certificates', '/checks?view=measurements', '/checks?view=lastControls', `/checks/controls/${YEARLY.id}`,

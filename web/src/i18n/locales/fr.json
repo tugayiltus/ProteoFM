@@ -237,7 +237,8 @@
     "incidentReport": "Rapport des incidents",
     "workPermits": "Permis de travail",
     "environmentObligations": "Obligations environnementales",
-    "workPermitTypes": "Types de permis de travail"
+    "workPermitTypes": "Types de permis de travail",
+    "reportCatalogue": "Tous les rapports"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -6994,5 +6995,30 @@
     "from": "Du",
     "to": "Au",
     "download": "Télécharger le justificatif"
+  },
+  "reportCatalogue": {
+    "title": "Tous les rapports",
+    "search": "Rechercher par nom ou description",
+    "none": "Aucun rapport ne correspond à cette recherche.",
+    "group": {
+      "Operations": "Exploitation",
+      "Maintenance": "Maintenance",
+      "Inspection": "Contrôle",
+      "MaterialAndCost": "Matériel et coûts"
+    },
+    "closed": "Pas ouvert",
+    "obstacle": {
+      "NoRight": "Vous n’avez pas les droits sur les données de ce rapport.",
+      "NotKept": "ProteoFM ne conserve pas encore les données de ce rapport."
+    },
+    "ownPages": "Rapports avec leur propre page",
+    "ownPageHelp": {
+      "workOrders": "Le travail par équipe, personne, type et état, en liste ou en fichier.",
+      "criticalAssets": "Pannes et temps de marche des équipements critiques.",
+      "cleaning": "Tournées de nettoyage prévues et faites, par zone et par équipe.",
+      "inspections": "Ce qui a été contrôlé chaque semaine, et ce qui était en retard.",
+      "patrols": "Rondes prévues et faites avec leurs points de contrôle.",
+      "incidents": "Incidents de sécurité par gravité, avec le délai de réponse."
+    }
   }
 }

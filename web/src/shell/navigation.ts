@@ -33,6 +33,7 @@ import {
   ExclamationTriangleIcon,
   FingerPrintIcon,
   FireIcon,
+  FolderOpenIcon,
   GlobeAltIcon,
   HandRaisedIcon,
   HomeIcon,
@@ -77,6 +78,7 @@ import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import { canSeeRequests, ORDERS_ADDRESS, PURCHASING_ADDRESS } from '../features/purchasing/purchasing';
 import { HOLDS_ADDRESS } from '../features/quality/holds';
+import { CATALOGUE_ADDRESS } from '../features/reportCatalogue/catalogue';
 import { HANDOVERS_ADDRESS } from '../features/security/handovers';
 import { INCIDENTS_ADDRESS } from '../features/security/incidents';
 import { PATROLS_ADDRESS } from '../features/security/patrols';
@@ -183,6 +185,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   }
 
   if (isAllowedSomewhere(account, 'ViewReports')) {
+    groups[0]?.items.push({ href: CATALOGUE_ADDRESS, text: 'reportCatalogue', icon: FolderOpenIcon });
     groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
     groups[0]?.items.push({ href: REPORT_ADDRESS, text: 'cleaningReport', icon: TableCellsIcon });
     groups[0]?.items.push({ href: HISTORY_ADDRESS, text: 'inspectionHistory', icon: PresentationChartBarIcon });

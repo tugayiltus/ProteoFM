@@ -237,7 +237,8 @@
     "incidentReport": "Olay raporu",
     "workPermits": "Çalışma izinleri",
     "environmentObligations": "Çevre yükümlülükleri",
-    "workPermitTypes": "Çalışma izni türleri"
+    "workPermitTypes": "Çalışma izni türleri",
+    "reportCatalogue": "Tüm raporlar"
   },
   "home": {
     "title": "Genel bakış",
@@ -6898,5 +6899,30 @@
     "from": "Başlangıç",
     "to": "Bitiş",
     "download": "Kanıtı indir"
+  },
+  "reportCatalogue": {
+    "title": "Tüm raporlar",
+    "search": "Ada veya açıklamaya göre ara",
+    "none": "Bu aramaya uyan rapor yok.",
+    "group": {
+      "Operations": "Operasyon",
+      "Maintenance": "Bakım",
+      "Inspection": "Denetim",
+      "MaterialAndCost": "Malzeme ve maliyet"
+    },
+    "closed": "Açık değil",
+    "obstacle": {
+      "NoRight": "Bu raporun kayıtları için yetkiniz yok.",
+      "NotKept": "ProteoFM bu raporun kayıtlarını henüz tutmuyor."
+    },
+    "ownPages": "Kendi sayfası olan raporlar",
+    "ownPageHelp": {
+      "workOrders": "Ekip, kişi, tür ve duruma göre işler; liste veya dosya olarak.",
+      "criticalAssets": "Kritik varlıkların arızaları ve çalışma süresi.",
+      "cleaning": "Bölge ve vardiyaya göre planlanan ve yapılan temizlik turları.",
+      "inspections": "Her hafta neyin denetlendiği ve neyin geciktiği.",
+      "patrols": "Planlanan ve yapılan devriyeler, kontrol noktalarıyla.",
+      "incidents": "Önem derecesine göre güvenlik olayları ve yanıt süresi."
+    }
   }
 }

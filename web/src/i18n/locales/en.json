@@ -237,7 +237,8 @@
     "incidentReport": "Incident report",
     "workPermits": "Work permits",
     "environmentObligations": "Environmental obligations",
-    "workPermitTypes": "Types of work permits"
+    "workPermitTypes": "Types of work permits",
+    "reportCatalogue": "All reports"
   },
   "home": {
     "title": "Overview",
@@ -6898,5 +6899,30 @@
     "from": "From",
     "to": "To",
     "download": "Download the evidence"
+  },
+  "reportCatalogue": {
+    "title": "All reports",
+    "search": "Search by name or description",
+    "none": "No report matches this search.",
+    "group": {
+      "Operations": "Operations",
+      "Maintenance": "Maintenance",
+      "Inspection": "Inspection",
+      "MaterialAndCost": "Material and cost"
+    },
+    "closed": "Not open",
+    "obstacle": {
+      "NoRight": "You do not have the rights for the records of this report.",
+      "NotKept": "ProteoFM does not keep the records for this report yet."
+    },
+    "ownPages": "Reports with their own page",
+    "ownPageHelp": {
+      "workOrders": "Work by team, person, type and state, as a list or a file.",
+      "criticalAssets": "Failures and running time of the critical assets.",
+      "cleaning": "Planned and done cleaning rounds by zone and shift.",
+      "inspections": "What was checked in each week, and what came late.",
+      "patrols": "Planned and walked patrols with their checkpoints.",
+      "incidents": "Security incidents by severity, with the time to an answer."
+    }
   }
 }

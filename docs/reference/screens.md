@@ -1438,6 +1438,15 @@ connection shows.
 - **Period changed:** old figures are not shown under a new period.
 - **Tests:** `dashboard.test.tsx`, `period.test.ts`, `reports.spec.ts`, `screens.spec.ts`.
 
+## `/reports` Catalogue of the reports
+
+- **Who:** the navigation shows it with `ViewReports`.
+- **Content:** every report in its group, with the name and the description in the language of the person. A report without
+  the rights for its records, or without kept records, has no link and says why.
+- **Search:** looks at names and descriptions and stands in the address.
+- **Reports with their own page:** the older report pages, each for those who may open it.
+- **Tests:** `catalogue.test.tsx`, `screens.spec.ts`.
+
 ## `/reports/work-orders` Work order report
 
 - **Who:** the navigation shows it with `ViewReports`. The report covers the sites in which the person has this right.

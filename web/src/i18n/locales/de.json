@@ -237,7 +237,8 @@
     "incidentReport": "Bericht über Vorfälle",
     "workPermits": "Erlaubnisscheine",
     "environmentObligations": "Umweltpflichten",
-    "workPermitTypes": "Arten von Erlaubnisscheinen"
+    "workPermitTypes": "Arten von Erlaubnisscheinen",
+    "reportCatalogue": "Alle Berichte"
   },
   "home": {
     "title": "Übersicht",
@@ -6898,5 +6899,30 @@
     "from": "Von",
     "to": "Bis",
     "download": "Nachweis herunterladen"
+  },
+  "reportCatalogue": {
+    "title": "Alle Berichte",
+    "search": "Nach Name oder Beschreibung suchen",
+    "none": "Kein Bericht passt zu dieser Suche.",
+    "group": {
+      "Operations": "Betrieb",
+      "Maintenance": "Wartung",
+      "Inspection": "Prüfung",
+      "MaterialAndCost": "Material und Kosten"
+    },
+    "closed": "Nicht offen",
+    "obstacle": {
+      "NoRight": "Ihnen fehlen die Rechte für die Datensätze dieses Berichts.",
+      "NotKept": "ProteoFM führt die Datensätze für diesen Bericht noch nicht."
+    },
+    "ownPages": "Berichte mit eigener Seite",
+    "ownPageHelp": {
+      "workOrders": "Arbeit nach Team, Person, Art und Status, als Liste oder Datei.",
+      "criticalAssets": "Ausfälle und Laufzeit der kritischen Anlagen.",
+      "cleaning": "Geplante und erledigte Reinigungsrunden nach Zone und Schicht.",
+      "inspections": "Was in jeder Woche geprüft wurde und was zu spät kam.",
+      "patrols": "Geplante und erledigte Kontrollgänge mit ihren Kontrollpunkten.",
+      "incidents": "Sicherheitsvorfälle nach Schwere, mit der Zeit bis zur Antwort."
+    }
   }
 }
