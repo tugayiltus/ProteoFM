@@ -217,6 +217,22 @@ public sealed class LiveBoardTests(DatabaseFixture database) : LocationSharingTe
         }
     }
 
+    [Fact]
+    public async Task ARefusedDevicePermissionDoesNotStopAnAssignmentByHand()
+    {
+        await PublishAsync();
+        var ada = await SignInAsync("ada", Role.Technician);
+        await AddRunningShiftAsync(ada.Member);
+
+        // The phone has refused, so the person never starts. Nothing else knows about it or needs a position.
+        var work = await CreateWorkAsync(ada.Member);
+
+        Assert.Equal(
+            ada.Member,
+            await Organization.ExecuteAsync("SELECT assignee_id FROM org.work_orders WHERE id = $1", work));
+        Assert.Empty(await PeopleAsync());
+    }
+
     private async Task<List<JsonElement>> PeopleAsync() =>
         [.. (await Admin.ReadAsync(Board)).GetProperty("people").EnumerateArray()];
 }
