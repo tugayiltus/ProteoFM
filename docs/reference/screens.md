@@ -184,8 +184,10 @@ Side effects: a new password ends all other sessions. Removing a connection asks
 - **While it runs:** pause, resume, stop, and a new consent after a new decision. A notice stands above every page of the app
   while this browser sends. After a new start of the app nothing is sent until the person says so again.
 - **Other sign-ins:** only the one that started can send. Every other one can stop (ADR-0074).
-- **API:** `GET /profile/location-sharing`, `POST` of `/start`, `/pause`, `/resume`, `/consent` and `/stop` below it.
-- **Tests:** `locationSharing.test.tsx`, `sender.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
+- **History:** the own sessions with the reason of the end, the positions that are still kept with time, accuracy and the end of
+  the keeping, and who looked. There is no map and no link to one, because a position never leaves the installation.
+- **API:** `GET` of `/profile/location-sharing` and of `/sessions`, `/sessions/{id}/points` and `/looks` below it, `POST` of `/start`, `/pause`, `/resume`, `/consent` and `/stop` below it.
+- **Tests:** `locationSharing.test.tsx`, `sender.test.tsx`, `history.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
 
 ## `/profile/notifications` Notification settings
 

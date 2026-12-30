@@ -6971,6 +6971,41 @@
       "unsupported": "Dieser Browser kann keine Position angeben.",
       "timeout": "Das Gerät hat die Position nicht rechtzeitig gefunden.",
       "unavailable": "Das Gerät konnte die Position nicht finden."
-    }
+    },
+    "sessions": "Ihr bisheriges Teilen",
+    "sessionsHelp": "Ein Eintrag verschwindet 90 Tage nach seinem Ende aus dieser Liste. Die Positionen verschwinden nach der Zeit, die die Regeln nennen. Nur Sie können alle Ihre Positionen sehen.",
+    "noSessions": "Sie haben noch nichts geteilt",
+    "endedAt": "Beendet",
+    "running": "Läuft noch",
+    "track": "Positionen",
+    "showTrack": "Positionen anzeigen",
+    "showTrackOf": "Positionen anzeigen: {{time}}",
+    "noTrack": "Es wird keine Position aufbewahrt",
+    "measuredAt": "Gemessen",
+    "position": "Position",
+    "keepUntil": "Aufbewahrt bis",
+    "accurateTo": "Auf etwa {{accuracy}} m genau",
+    "inaccurate": "Ungenau",
+    "old": "Alte Position",
+    "arrivedLate": "Kam verspätet an",
+    "looks": "Wer Ihre Position angesehen hat",
+    "looksHelp": "Blicke innerhalb von fünf Minuten zählen einmal.",
+    "noLooks": "Niemand hat Ihre Position angesehen",
+    "viewer": "Person",
+    "firstAt": "Erster Blick",
+    "lastAt": "Letzter Blick",
+    "howOften": "Wie oft",
+    "endReason": {
+      "Stopped": "Von Ihnen beendet",
+      "ShiftOver": "Die Schicht war zu Ende",
+      "Absent": "Eine Abwesenheit wurde eingetragen",
+      "MembershipEnded": "Ihre Mitgliedschaft endete",
+      "SignedOut": "Sie wurden abgemeldet",
+      "PolicyWithdrawn": "Die Organisation hat es abgeschaltet"
+    },
+    "positions_one": "{{count}} Position",
+    "positions_other": "{{count}} Positionen",
+    "times_one": "{{count}} Mal",
+    "times_other": "{{count}} Mal"
   }
 }

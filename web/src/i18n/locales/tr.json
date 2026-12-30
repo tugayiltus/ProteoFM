@@ -6971,6 +6971,41 @@
       "unsupported": "Bu tarayıcı konum veremiyor.",
       "timeout": "Cihaz konumu zamanında bulamadı.",
       "unavailable": "Cihaz konumu bulamadı."
-    }
+    },
+    "sessions": "Önceki ve süren paylaşımlar",
+    "sessionsHelp": "Bir paylaşım, bittikten 90 gün sonra bu listeden silinir. Konumlar kuralların söylediği süre sonunda silinir. Tüm konumlarınızı yalnızca siz görürsünüz.",
+    "noSessions": "Henüz hiç paylaşmadınız",
+    "endedAt": "Bitiş",
+    "running": "Sürüyor",
+    "track": "Konumlar",
+    "showTrack": "Konumları göster",
+    "showTrackOf": "Konumları göster: {{time}}",
+    "noTrack": "Hiçbir konum saklanmıyor",
+    "measuredAt": "Ölçüm zamanı",
+    "position": "Konum",
+    "keepUntil": "Saklanma sonu",
+    "accurateTo": "Yaklaşık {{accuracy}} m doğrulukla",
+    "inaccurate": "Yetersiz doğruluk",
+    "old": "Eski konum",
+    "arrivedLate": "Geç ulaştı",
+    "looks": "Konumunuza kimler baktı",
+    "looksHelp": "Beş dakika içindeki bakışlar bir kez sayılır.",
+    "noLooks": "Konumunuza kimse bakmadı",
+    "viewer": "Kişi",
+    "firstAt": "İlk bakış",
+    "lastAt": "Son bakış",
+    "howOften": "Kaç kez",
+    "endReason": {
+      "Stopped": "Siz bitirdiniz",
+      "ShiftOver": "Vardiya sona erdi",
+      "Absent": "Devamsızlık kaydedildi",
+      "MembershipEnded": "Üyeliğiniz sona erdi",
+      "SignedOut": "Oturumunuz kapandı",
+      "PolicyWithdrawn": "Kuruluş paylaşımı kapattı"
+    },
+    "positions_one": "{{count}} konum",
+    "positions_other": "{{count}} konum",
+    "times_one": "{{count}} kez",
+    "times_other": "{{count}} kez"
   }
 }

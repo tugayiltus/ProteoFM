@@ -6971,6 +6971,41 @@
       "unsupported": "This browser cannot tell a position.",
       "timeout": "The device did not find the position in time.",
       "unavailable": "The device could not find the position."
-    }
+    },
+    "sessions": "Your sharing so far",
+    "sessionsHelp": "An entry goes from this list 90 days after its end. The positions go after the time that the rules name. Only you can see all your positions.",
+    "noSessions": "You have not shared anything yet",
+    "endedAt": "Ended",
+    "running": "Still runs",
+    "track": "Positions",
+    "showTrack": "Show positions",
+    "showTrackOf": "Show positions: {{time}}",
+    "noTrack": "No position is kept",
+    "measuredAt": "Measured",
+    "position": "Position",
+    "keepUntil": "Kept until",
+    "accurateTo": "Accurate to about {{accuracy}} m",
+    "inaccurate": "Inaccurate",
+    "old": "Old position",
+    "arrivedLate": "Arrived late",
+    "looks": "Who looked at your position",
+    "looksHelp": "Looks within five minutes count once.",
+    "noLooks": "Nobody has looked at your position",
+    "viewer": "Person",
+    "firstAt": "First look",
+    "lastAt": "Last look",
+    "howOften": "How often",
+    "endReason": {
+      "Stopped": "You stopped it",
+      "ShiftOver": "The shift was over",
+      "Absent": "An absence was recorded",
+      "MembershipEnded": "Your membership ended",
+      "SignedOut": "You were signed out",
+      "PolicyWithdrawn": "The organization turned it off"
+    },
+    "positions_one": "{{count}} position",
+    "positions_other": "{{count}} positions",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times"
   }
 }

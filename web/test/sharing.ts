@@ -23,6 +23,20 @@ export const OWN_SESSION: Schemas['OwnSharing'] = {
   startedAt: '2027-01-04T06:05:00Z', endsAt: SHARING_SHIFT.endsAt, isPaused: false, needsConsent: false, isThisDevice: true, lastPointAt: null,
 };
 
+/** An earlier session of the person, with one position that is still kept. */
+export const SHARING_SESSION: Schemas['SharingSessionItem'] = {
+  id: '5a1f0000-0000-4000-8000-000000000004', shiftName: 'Late shift', facilityName: SHARING_SHIFT.facilityName, startedAt: '2027-01-03T14:00:00Z',
+  endedAt: '2027-01-03T22:00:00Z', endReason: 'ShiftOver', policyNumber: DECIDED.number, pointCount: 1,
+};
+export const SHARING_POINT: Schemas['SharingPointItem'] = {
+  latitude: 41.0123, longitude: 29.0456, accuracyMeters: 12, measuredAt: '2027-01-03T21:59:00Z', receivedAt: '2027-01-03T21:59:01Z',
+  keepUntil: '2027-01-04T21:59:00Z', isOld: false, isInaccurate: false,
+};
+export const SHARING_LOOK: Schemas['SharingLookItem'] = {
+  sessionId: SHARING_SESSION.id, viewer: { id: '5a1f0000-0000-4000-8000-000000000005', name: 'Example Dispatcher', isActive: true },
+  firstAt: '2027-01-03T15:00:00Z', lastAt: '2027-01-03T18:30:00Z', count: 3,
+};
+
 /** The state of the person, with a shift that runs now. */
 export const sharingState = (session: Partial<Schemas['OwnSharing']> | null = null, policy = DECIDED): Schemas['SharingState'] => ({
   policy, session: session && { ...OWN_SESSION, ...session }, shifts: policy.terms ? [SHARING_SHIFT] : [],
@@ -32,5 +46,8 @@ export const sharingState = (session: Partial<Schemas['OwnSharing']> | null = nu
 export const onSharing = (api: FakeApi, more: Record<string, Handler | Reply> = {}): FakeApi => api.on({
   [`GET ${POLICY}`]: () => DECIDED,
   [`GET ${OWN}`]: () => sharingState(),
+  [`GET ${OWN}/sessions`]: () => ({ items: [SHARING_SESSION], total: 1 }),
+  [`GET ${OWN}/sessions/${SHARING_SESSION.id}/points`]: () => ({ items: [SHARING_POINT], total: 1 }),
+  [`GET ${OWN}/looks`]: () => ({ items: [SHARING_LOOK], total: 1 }),
   ...more,
 });

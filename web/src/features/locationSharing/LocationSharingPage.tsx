@@ -9,7 +9,9 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { problemText } from '../../shell/problemText';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
+import { OwnLooks } from './OwnLooks';
 import { OwnSession } from './OwnSession';
+import { OwnSessions } from './OwnSessions';
 import { StartSharing } from './StartSharing';
 import { Terms } from './Terms';
 import { useSharingHere } from './here';
@@ -46,6 +48,8 @@ export default function LocationSharingPage() {
             : <StartSharing shifts={data.shifts} isBusy={steps.isGoing} onStart={(shift) => steps.start(shift, data.policy.number)} />}
         </>
       )}
+      <OwnSessions />
+      <OwnLooks />
     </Page>
   );
 }
