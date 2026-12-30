@@ -5,7 +5,7 @@ namespace ProteoFM.Modules.Reports;
 public sealed record ReportText(string Name, string Description);
 
 /// <summary>The words of the reports in one language, for the screen, the files and the mails.</summary>
-/// <param name="Kinds">The names of the fixed kinds. What somebody wrote has no entry.</param>
+/// <param name="Kinds">The names of the fixed kinds, as in "HoldReason.parts". What somebody wrote has no entry.</param>
 /// <param name="Partial">Said beside every amount from which labour is left out.</param>
 /// <param name="MailSubject">With the name of the report as {0}.</param>
 /// <param name="MailText">With the first day as {0}, the last one as {1} and the end of the link as {2}.</param>
@@ -32,12 +32,13 @@ public sealed record ReportTexts(
 
     private string? NameOf(string key, ExportTexts words)
     {
-        if (Kinds.TryGetValue(key, out var own))
+        var parts = key.Split('.', 2);
+        var entry = parts.Length < 2 ? key : $"{parts[0]}.{JsonNamingPolicy.CamelCase.ConvertName(parts[1])}";
+        if (Kinds.TryGetValue(entry, out var own))
         {
             return own;
         }
 
-        var parts = key.Split('.', 2);
         if (parts.Length < 2)
         {
             return null;

@@ -125,7 +125,7 @@ public sealed class ReportBoardTests(DatabaseFixture database) : ReportTestBase(
     {
         object[] cards =
         [
-            CardOf("health-risk"), CardOf("R01", "Number", "Site"), CardOf("R01", "Line", "Site"), CardOf("R07", "Ring", "Site"),
+            CardOf("health_risk"), CardOf("R01", "Number", "Site"), CardOf("R01", "Line", "Site"), CardOf("R07", "Ring", "Site"),
             CardOf("R03", days: 7), CardOf("R34", filter: new { teamId = Guid.NewGuid() }),
         ];
         string[] fields =

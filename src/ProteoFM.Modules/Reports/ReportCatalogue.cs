@@ -93,7 +93,7 @@ internal sealed record ReportDefinition(
 internal static class ReportCatalogue
 {
     /// <summary>Waits for the health score of assets. It stands here so that nobody looks for it in vain.</summary>
-    public const string HealthAndRisk = "health-risk";
+    public const string HealthAndRisk = "health_risk";
 
     private static readonly Permission[] Work = [Permission.ViewWorkOrders];
     private static readonly Permission[] Planning = [Permission.ManageWorkOrders];

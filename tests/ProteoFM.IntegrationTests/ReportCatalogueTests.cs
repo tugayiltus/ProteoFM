@@ -9,7 +9,7 @@ namespace ProteoFM.IntegrationTests;
 public sealed class ReportCatalogueTests(DatabaseFixture database) : ReportTestBase(database)
 {
     private const int Reports = 44;
-    private const string HealthRisk = "health-risk";
+    private const string HealthRisk = "health_risk";
 
     private static readonly (HttpStatusCode, string?) Forbidden = (HttpStatusCode.Forbidden, "auth.forbidden");
 
