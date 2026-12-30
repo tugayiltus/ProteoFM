@@ -220,6 +220,25 @@ internal sealed class StockReservationConfiguration : IEntityTypeConfiguration<S
     }
 }
 
+internal sealed class SerialUseConfiguration : IEntityTypeConfiguration<SerialUse>
+{
+    public void Configure(EntityTypeBuilder<SerialUse> builder)
+    {
+        builder.ToTable("serial_uses", Schemas.Organization);
+        builder.Property(row => row.Serial).HasMaxLength(Lengths.Name);
+        builder.HasIndex(row => new { row.TenantId, row.PartId, row.Serial }).IsUnique().HasFilter("return_id IS NULL");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<StockMovement>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.PartId, row.IssueId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.PartId, row.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<StockMovement>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.PartId, row.ReturnId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.PartId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class StockProposalConfiguration : IEntityTypeConfiguration<StockProposal>
 {
     public void Configure(EntityTypeBuilder<StockProposal> builder)

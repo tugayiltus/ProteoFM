@@ -340,6 +340,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<StockReservation> StockReservations => Set<StockReservation>();
 
+    public DbSet<SerialUse> SerialUses => Set<SerialUse>();
+
     public DbSet<StockProposal> StockProposals => Set<StockProposal>();
 
     public DbSet<Vendor> Vendors => Set<Vendor>();
@@ -733,6 +735,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<StockMovement>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PartNeed>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StockReservation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SerialUse>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StockProposal>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Vendor>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<VendorSite>().HasQueryFilter(row => row.TenantId == TenantId);

@@ -29,6 +29,8 @@ internal static class StockEndpoints
         group.MapPost("/issue", IssueAsync).WithName("IssueStock");
         group.MapPost("/return", ReturnAsync).WithName("ReturnStock");
 
+        group.MapGet("/serials", ListSerialsAsync).WithName("ListStockSerials");
+
         var proposals = group.MapGroup("/proposals");
         proposals.MapGet("", ListProposalsAsync).WithName("ListStockProposals");
         proposals.MapGet("/{id:guid}", ReadProposalAsync).WithName("GetStockProposal");
@@ -152,6 +154,13 @@ internal static class StockEndpoints
         StockReturn body, HttpContext http, WorkPartService parts, CancellationToken cancellationToken) =>
         TypedResults.Ok(await parts.ReturnAsync(
             http.GetSession(), body, WriteKeys.Read(http.Request, "ReturnStock", body), Ledger(http), cancellationToken));
+
+    private static async Task<Ok<Page<SerialUseItem>>> ListSerialsAsync(
+        HttpContext http, WorkPartService parts, CancellationToken cancellationToken, Guid? partId = null,
+        Guid? workOrderId = null, string? serial = null, bool? isOut = null, int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await parts.ListSerialsAsync(
+            http.GetSession(), new SerialFilter(partId, workOrderId, serial, isOut), new PageRequest(page, pageSize),
+            cancellationToken));
 
     private static async Task<Ok<WorkParts>> ReadWorkAsync(
         Guid id, HttpContext http, WorkPartService parts, CancellationToken cancellationToken) =>
