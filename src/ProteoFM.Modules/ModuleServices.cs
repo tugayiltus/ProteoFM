@@ -299,7 +299,7 @@ public static class ModuleServices
             .AddScoped<StockExportService>()
             .AddScoped<CostRecorder>().AddScoped<CostReader>().AddScoped<CostService>().AddScoped<RateService>()
             .AddScoped<BudgetService>().AddScoped<AnnualBudgetService>()
-            .AddScoped<BudgetCommitments>().AddScoped<BudgetFigureService>().AddScoped<CostExportService>()
+            .AddScoped<BudgetCommitments>().AddScoped<BudgetFigureService>().AddScoped<BudgetScenarioService>().AddScoped<CostExportService>()
             .AddScoped<AssetLife>().AddScoped<AssetLifeService>().AddScoped<AssetTransferService>()
             .AddScoped<DepreciationService>()
             .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()

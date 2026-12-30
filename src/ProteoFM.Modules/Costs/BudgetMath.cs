@@ -61,4 +61,10 @@ public static class BudgetMath
 
         return unused;
     }
+
+    /// <summary>
+    /// What so many works cost when each costs the average of the finished ones. Rounded once, at the end, so ten works do not
+    /// carry ten times the error of one.
+    /// </summary>
+    public static decimal OfWorks(decimal spent, int finished, int works) => PurchaseMoney.Round(spent * works / finished);
 }

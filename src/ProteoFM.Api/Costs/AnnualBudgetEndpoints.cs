@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Api.Costs;
 
@@ -18,6 +19,7 @@ internal static class AnnualBudgetEndpoints
         budgets.MapPost("/{id:guid}/approve", ApproveAsync).WithName("ApproveAnnualBudget");
         budgets.MapGet("/{id:guid}/figures", GetFiguresAsync).WithName("GetAnnualBudgetFigures");
         budgets.MapGet("/{id:guid}/commitments", ListCommitmentsAsync).WithName("ListAnnualBudgetCommitments");
+        organization.MapGet("/budget-scenarios", ReadScenarioAsync).WithName("GetBudgetScenario");
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/annual-budgets";
@@ -65,4 +67,13 @@ internal static class AnnualBudgetEndpoints
         Guid? facilityId = null, int? month = null, int? page = null, int? pageSize = null) =>
         TypedResults.Ok(await figures.ListCommitmentsAsync(
             http.GetSession(), id, facilityId, month, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<BudgetScenario>> ReadScenarioAsync(
+        DateOnly from, DateOnly to, HttpContext http, BudgetScenarioService scenarios, CancellationToken cancellationToken,
+        Guid? facilityId = null, Guid? planId = null, int? every = null, RecurrenceUnit? unit = null)
+    {
+        QueryValues.Check(("unit", unit));
+        return TypedResults.Ok(await scenarios.ReadAsync(
+            http.GetSession(), new ScenarioFilter(from, to, facilityId, planId, every, unit), cancellationToken));
+    }
 }

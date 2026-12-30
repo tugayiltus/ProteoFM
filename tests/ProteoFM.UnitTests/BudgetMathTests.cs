@@ -59,4 +59,12 @@ public sealed class BudgetMathTests
 
         Assert.Empty(BudgetMath.Unused(3, [new GoodsArrival(line, 0, Start)]));
     }
+
+    /// <summary>Three works for 100 cost 33.33 each, and six of them still 200 and not 199.98.</summary>
+    [Theory]
+    [InlineData(1, 33.33)]
+    [InlineData(6, 200)]
+    [InlineData(0, 0)]
+    public void TheAverageOfAWorkIsRoundedOnce(int works, decimal expected) =>
+        Assert.Equal(expected, BudgetMath.OfWorks(100, 3, works));
 }
