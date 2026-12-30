@@ -90,6 +90,18 @@ public sealed class SharingPolicyService(
                 terms is null ? "sharing_policy.withdrawn" : "sharing_policy.published", Subject, active.TenantId,
                 active.UserId, new { policy.Number });
             await context.SaveChangesAsync(token);
+            if (terms is not null)
+            {
+                // A longer time counts only for new positions. Nobody agreed to it for those that exist.
+                await context.Database.ExecuteSqlAsync(
+                    $"""
+                    UPDATE org.sharing_points
+                    SET keep_until = measured_at + make_interval(hours => {terms.RetentionHours})
+                    WHERE tenant_id = {active.TenantId}
+                        AND keep_until > measured_at + make_interval(hours => {terms.RetentionHours})
+                    """, token);
+            }
+
             return new SharingPolicyItem(policy.Number, terms, policy.DecidedAt);
         }, cancellationToken);
     }

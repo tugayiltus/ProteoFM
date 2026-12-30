@@ -317,6 +317,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<SharingPolicy> SharingPolicies => Set<SharingPolicy>();
 
+    public DbSet<SharingSession> SharingSessions => Set<SharingSession>();
+
+    public DbSet<SharingPoint> SharingPoints => Set<SharingPoint>();
+
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
     public DbSet<WorkOrderDependency> WorkOrderDependencies => Set<WorkOrderDependency>();
@@ -711,6 +715,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<EnvironmentBreach>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<EnvironmentDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SharingPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SharingSession>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SharingPoint>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);

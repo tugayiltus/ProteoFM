@@ -74,7 +74,7 @@ public sealed class PlaceChecker(ProteoDbContext context, TimeProvider clock)
         return await centers.AsNoTracking().SingleOrDefaultAsync(cancellationToken) ?? throw FieldRuleRefusals.NoCenter();
     }
 
-    private static Dictionary<string, string[]> ErrorsOf(Position position)
+    internal static Dictionary<string, string[]> ErrorsOf(Position position)
     {
         var errors = new Dictionary<string, string[]>();
         errors.CheckCoordinate("latitude", position.Latitude, PlaceMath.LargestLatitude);

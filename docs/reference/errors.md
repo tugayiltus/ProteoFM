@@ -358,6 +358,15 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |
 | `service_call.wrong_point` | 400 | This place is not on the map. Check the two numbers. | `errors.point` holds it. Latitude is from -90 to 90 and longitude from -180 to 180. |
+| `sharing.already_sharing` | 409 | You already share your position. Stop it on the other device first. | A person has one open session. `POST /profile/location-sharing/stop` ends it from every device. |
+| `sharing.consent_needed` | 409 | The rules for live positions have changed. Read them and agree before you go on. | The organization has published a new decision during the session. No position is stored until the person agrees. |
+| `sharing.no_policy` | 409 | Your organization does not collect live positions. | Nobody has published a decision, or it was withdrawn. |
+| `sharing.not_on_shift` | 409 | You can share your position only during your own shift. | The shift does not run now, the person is no member of it or no technician of the site, or is absent. |
+| `sharing.not_sharing` | 409 | You do not share your position on this device. | There is no open session, it has ended by itself, or another sign-in has started it. |
+| `sharing.outside_session` | 409 | This position does not belong to the time in which you share. It was not stored. | The position was measured before the start, before the end of the last break or of the last consent, or after the shift. |
+| `sharing.paused` | 409 | You have a break. No position is stored. | The person has paused the session. `POST /profile/location-sharing/resume` ends the break. |
+| `sharing.policy_changed` | 409 | The rules for live positions have changed. Read them again before you agree. | The number in the request is not the present decision of the organization. |
+| `sharing.position_time` | 409 | The clock of this device is wrong. The position was not stored. | The position was measured more than one minute in the future. |
 | `visit.already_planned` | 409 | This time already belongs to a visit. | A booking has one visit. |
 | `visit.has_arrived` | 409 | This visit has already begun. It has to end first. | Nobody arrives twice at one visit. While somebody is there, the work is not moved, handed over, given to somebody else or postponed. The person finishes the visit, or a planner ends it with a reason. |
 | `visit.has_finished` | 409 | This visit is already finished. | A finished visit does not change. More work needs another visit. |
