@@ -237,7 +237,8 @@
     "incidentReport": "Incident report",
     "workPermits": "Work permits",
     "environmentObligations": "Environmental obligations",
-    "workPermitTypes": "Types of work permits"
+    "workPermitTypes": "Types of work permits",
+    "sharingPolicy": "Rules for live positions"
   },
   "home": {
     "title": "Overview",
@@ -6901,5 +6902,39 @@
     "from": "From",
     "to": "To",
     "download": "Download the evidence"
+  },
+  "sharing": {
+    "purpose": "Purpose",
+    "purposeHelp": "People read this text before they start. The positions must not be used for anything else.",
+    "audience": "Who can look",
+    "audienceHelp": "Looking needs the right “{{right}}”. Every look is recorded, and the person sees it.",
+    "sampling": "Time between two positions",
+    "retention": "Kept for",
+    "amount": "How much is collected",
+    "amountHelp": "Choose the least that is enough for the purpose.",
+    "samplingSeconds": "Seconds between two positions",
+    "samplingRange": "From 15 to 900",
+    "retentionHours": "Hours to keep a position",
+    "retentionRange": "From 1 to 720",
+    "on": "Live positions are on",
+    "off": "Live positions are off",
+    "offHelp": "Nothing is collected.",
+    "decidedAt": "Decided on {{time}}",
+    "policyHelp": "A position is shared only during a shift, and only when the person starts it. Work can also be assigned to people who do not share.",
+    "publishHelp": "Everybody who shares now has to agree to the new rules. Until then no position of theirs is taken.",
+    "publish": "Publish",
+    "published": "The new rules count now.",
+    "withdraw": "Withdraw",
+    "withdrawHelp": "The collection ends at once for everybody.",
+    "withdrawQuestion": "Sharing ends for everybody who shares now. Stored positions are deleted when their time is over.",
+    "withdrawn": "The rules are withdrawn. No positions are collected any more.",
+    "audienceOf": {
+      "Site": "People with the right at the site of the shift",
+      "Organization": "Only people with the right in the whole organization"
+    },
+    "every_one": "At most every {{count}} second",
+    "every_other": "At most every {{count}} seconds",
+    "keptFor_one": "{{count}} hour",
+    "keptFor_other": "{{count}} hours"
   }
 }

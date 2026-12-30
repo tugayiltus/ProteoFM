@@ -237,7 +237,8 @@
     "incidentReport": "Informe de incidentes",
     "workPermits": "Permisos de trabajo",
     "environmentObligations": "Obligaciones ambientales",
-    "workPermitTypes": "Tipos de permisos de trabajo"
+    "workPermitTypes": "Tipos de permisos de trabajo",
+    "sharingPolicy": "Reglas de las posiciones en directo"
   },
   "home": {
     "title": "Resumen",
@@ -6997,5 +6998,41 @@
     "from": "Desde",
     "to": "Hasta",
     "download": "Descargar el justificante"
+  },
+  "sharing": {
+    "purpose": "Finalidad",
+    "purposeHelp": "Las personas leen este texto antes de empezar. Las posiciones no deben usarse para nada más.",
+    "audience": "Quién puede mirar",
+    "audienceHelp": "Para mirar hace falta el permiso «{{right}}». Cada consulta queda registrada y la persona la ve.",
+    "sampling": "Tiempo entre dos posiciones",
+    "retention": "Conservación",
+    "amount": "Cuánto se recoge",
+    "amountHelp": "Elija lo mínimo que baste para la finalidad.",
+    "samplingSeconds": "Segundos entre dos posiciones",
+    "samplingRange": "De 15 a 900",
+    "retentionHours": "Horas que se guarda una posición",
+    "retentionRange": "De 1 a 720",
+    "on": "Las posiciones en directo están activadas",
+    "off": "Las posiciones en directo están desactivadas",
+    "offHelp": "No se recoge nada.",
+    "decidedAt": "Decidido el {{time}}",
+    "policyHelp": "Una posición solo se comparte durante un turno, y solo si la persona lo inicia. También se puede asignar trabajo a quien no comparte.",
+    "publishHelp": "Quien comparte ahora tiene que aceptar las nuevas reglas. Hasta entonces no se toma ninguna posición suya.",
+    "publish": "Publicar",
+    "published": "Las nuevas reglas ya se aplican.",
+    "withdraw": "Retirar",
+    "withdrawHelp": "La recogida termina enseguida para todos.",
+    "withdrawQuestion": "Se deja de compartir para todos los que comparten ahora. Las posiciones guardadas se borran cuando termina su plazo.",
+    "withdrawn": "Las reglas están retiradas. Ya no se recogen posiciones.",
+    "audienceOf": {
+      "Site": "Las personas con el permiso en el sitio del turno",
+      "Organization": "Solo las personas con el permiso en toda la organización"
+    },
+    "every_one": "Como mucho cada {{count}} segundo",
+    "every_many": "Como mucho cada {{count}} segundos",
+    "every_other": "Como mucho cada {{count}} segundos",
+    "keptFor_one": "{{count}} hora",
+    "keptFor_many": "{{count}} horas",
+    "keptFor_other": "{{count}} horas"
   }
 }

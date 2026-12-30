@@ -237,7 +237,8 @@
     "incidentReport": "Rapport des incidents",
     "workPermits": "Permis de travail",
     "environmentObligations": "Obligations environnementales",
-    "workPermitTypes": "Types de permis de travail"
+    "workPermitTypes": "Types de permis de travail",
+    "sharingPolicy": "Règles des positions en direct"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -6997,5 +6998,41 @@
     "from": "Du",
     "to": "Au",
     "download": "Télécharger le justificatif"
+  },
+  "sharing": {
+    "purpose": "Finalité",
+    "purposeHelp": "Les personnes lisent ce texte avant de commencer. Les positions ne doivent servir à rien d’autre.",
+    "audience": "Qui peut regarder",
+    "audienceHelp": "Pour regarder, il faut le droit « {{right}} ». Chaque consultation est enregistrée, et la personne la voit.",
+    "sampling": "Temps entre deux positions",
+    "retention": "Durée de conservation",
+    "amount": "Quantité collectée",
+    "amountHelp": "Choisissez le minimum qui suffit à la finalité.",
+    "samplingSeconds": "Secondes entre deux positions",
+    "samplingRange": "De 15 à 900",
+    "retentionHours": "Heures de conservation d’une position",
+    "retentionRange": "De 1 à 720",
+    "on": "Les positions en direct sont activées",
+    "off": "Les positions en direct sont désactivées",
+    "offHelp": "Rien n’est collecté.",
+    "decidedAt": "Décidé le {{time}}",
+    "policyHelp": "Une position n’est partagée que pendant un poste, et seulement si la personne le lance elle-même. Un travail peut aussi être attribué à une personne qui ne partage pas.",
+    "publishHelp": "Toutes les personnes qui partagent en ce moment doivent accepter les nouvelles règles. D’ici là, aucune position n’est prise.",
+    "publish": "Publier",
+    "published": "Les nouvelles règles s’appliquent.",
+    "withdraw": "Retirer",
+    "withdrawHelp": "La collecte s’arrête aussitôt pour tout le monde.",
+    "withdrawQuestion": "Le partage s’arrête pour toutes les personnes qui partagent. Les positions enregistrées sont supprimées à la fin de leur durée.",
+    "withdrawn": "Les règles sont retirées. Plus aucune position n’est collectée.",
+    "audienceOf": {
+      "Site": "Les personnes qui ont le droit sur le site du poste",
+      "Organization": "Seulement les personnes qui ont le droit dans toute l’organisation"
+    },
+    "every_one": "Au plus toutes les {{count}} seconde",
+    "every_many": "Au plus toutes les {{count}} secondes",
+    "every_other": "Au plus toutes les {{count}} secondes",
+    "keptFor_one": "{{count}} heure",
+    "keptFor_many": "{{count}} heures",
+    "keptFor_other": "{{count}} heures"
   }
 }

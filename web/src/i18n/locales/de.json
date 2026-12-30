@@ -237,7 +237,8 @@
     "incidentReport": "Bericht über Vorfälle",
     "workPermits": "Erlaubnisscheine",
     "environmentObligations": "Umweltpflichten",
-    "workPermitTypes": "Arten von Erlaubnisscheinen"
+    "workPermitTypes": "Arten von Erlaubnisscheinen",
+    "sharingPolicy": "Regeln für Live-Positionen"
   },
   "home": {
     "title": "Übersicht",
@@ -6901,5 +6902,39 @@
     "from": "Von",
     "to": "Bis",
     "download": "Nachweis herunterladen"
+  },
+  "sharing": {
+    "purpose": "Zweck",
+    "purposeHelp": "Die Personen lesen diesen Text, bevor sie beginnen. Die Positionen dürfen für nichts anderes verwendet werden.",
+    "audience": "Wer schauen darf",
+    "audienceHelp": "Zum Schauen braucht es das Recht „{{right}}“. Jeder Blick wird festgehalten, und die Person sieht das.",
+    "sampling": "Zeit zwischen zwei Positionen",
+    "retention": "Aufbewahrung",
+    "amount": "Wie viel erfasst wird",
+    "amountHelp": "Wählen Sie das Wenigste, das für den Zweck genügt.",
+    "samplingSeconds": "Sekunden zwischen zwei Positionen",
+    "samplingRange": "Von 15 bis 900",
+    "retentionHours": "Stunden, die eine Position aufbewahrt wird",
+    "retentionRange": "Von 1 bis 720",
+    "on": "Live-Positionen sind eingeschaltet",
+    "off": "Live-Positionen sind ausgeschaltet",
+    "offHelp": "Es wird nichts erfasst.",
+    "decidedAt": "Entschieden am {{time}}",
+    "policyHelp": "Eine Position wird nur während einer Schicht geteilt und nur, wenn die Person es selbst beginnt. Arbeit kann auch Personen zugewiesen werden, die nicht teilen.",
+    "publishHelp": "Alle, die gerade teilen, müssen den neuen Regeln zustimmen. Bis dahin wird keine Position von ihnen erfasst.",
+    "publish": "Veröffentlichen",
+    "published": "Die neuen Regeln gelten jetzt.",
+    "withdraw": "Zurückziehen",
+    "withdrawHelp": "Die Erfassung endet sofort für alle.",
+    "withdrawQuestion": "Das Teilen endet für alle, die gerade teilen. Gespeicherte Positionen werden nach Ablauf ihrer Zeit gelöscht.",
+    "withdrawn": "Die Regeln sind zurückgezogen. Es werden keine Positionen mehr erfasst.",
+    "audienceOf": {
+      "Site": "Personen mit dem Recht am Standort der Schicht",
+      "Organization": "Nur Personen mit dem Recht in der ganzen Organisation"
+    },
+    "every_one": "Höchstens alle {{count}} Sekunde",
+    "every_other": "Höchstens alle {{count}} Sekunden",
+    "keptFor_one": "{{count}} Stunde",
+    "keptFor_other": "{{count}} Stunden"
   }
 }

@@ -146,6 +146,7 @@ export const routePaths = [
   '/field/my-jobs/:id',
   '/profile',
   '/admin/finding-rule',
+  '/admin/location-sharing',
   '/settings/translations',
   '/admin/organization',
   '/admin/personal-data',

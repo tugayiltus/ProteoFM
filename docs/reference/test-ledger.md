@@ -639,6 +639,7 @@ has no record yet (ADR-0051).
 | G9-T: nobody without the right at the site gets the live stream, also not after the right is lost | `LiveBoardTests.OnlyTheOwnPermissionAtTheSiteOpensTheBoardAndTheStream`, `LiveBoardTests.ALostRightEndsTheStream` | Written, not run yet |
 | G9-T: a track goes after its retention | `SharingSweepTests.ATrackGoesAfterItsRetention` | Written, not run yet |
 | G9: the person sees who looked, personal data is cleared, and a vendor reads nothing | `LiveBoardTests.ThePersonSeesWhoHasLooked`, `PersonalDataTests.ClearingDeletesTheSharedPositionsOfThePerson`, `LocationSharingIsolationTests` | Written, not run yet |
+| G9: the organization decides about purpose, audience, sampling and retention in the web app, and withdraws the decision | `sharingPolicy.test.tsx`, `screens.spec.ts` | Written, not run yet |
 
 ## G10, translation of content
 

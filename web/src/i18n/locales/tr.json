@@ -237,7 +237,8 @@
     "incidentReport": "Olay raporu",
     "workPermits": "Çalışma izinleri",
     "environmentObligations": "Çevre yükümlülükleri",
-    "workPermitTypes": "Çalışma izni türleri"
+    "workPermitTypes": "Çalışma izni türleri",
+    "sharingPolicy": "Canlı konum kuralları"
   },
   "home": {
     "title": "Genel bakış",
@@ -6901,5 +6902,39 @@
     "from": "Başlangıç",
     "to": "Bitiş",
     "download": "Kanıtı indir"
+  },
+  "sharing": {
+    "purpose": "Amaç",
+    "purposeHelp": "Kişi bu metni başlatmadan önce okur. Konumlar başka bir şey için kullanılmamalıdır.",
+    "audience": "Kimler bakabilir",
+    "audienceHelp": "Bakmak için “{{right}}” yetkisi gerekir. Her bakış kaydedilir ve kişi bunu görür.",
+    "sampling": "İki konum arasındaki süre",
+    "retention": "Saklama süresi",
+    "amount": "Ne kadar toplanır",
+    "amountHelp": "Amaca yeten en az miktarı seçin.",
+    "samplingSeconds": "İki konum arasındaki saniye",
+    "samplingRange": "15 ile 900 arası",
+    "retentionHours": "Bir konumun saklandığı saat",
+    "retentionRange": "1 ile 720 arası",
+    "on": "Canlı konumlar açık",
+    "off": "Canlı konumlar kapalı",
+    "offHelp": "Hiçbir konum toplanmaz.",
+    "decidedAt": "Karar: {{time}}",
+    "policyHelp": "Konum paylaşımı yalnızca vardiyada ve yalnızca kişi kendisi başlatırsa olur. Paylaşmayan kişiye de iş atanabilir.",
+    "publishHelp": "Şu anda paylaşan herkesin yeni kuralları yeniden kabul etmesi gerekir. O zamana kadar onlardan konum alınmaz.",
+    "publish": "Yayımla",
+    "published": "Yeni kurallar geçerli.",
+    "withdraw": "Geri çek",
+    "withdrawHelp": "Toplama herkes için hemen biter.",
+    "withdrawQuestion": "Şu anda paylaşan herkes için paylaşım biter. Kayıtlı konumlar saklama süreleri dolunca silinir.",
+    "withdrawn": "Kurallar geri çekildi. Artık konum toplanmıyor.",
+    "audienceOf": {
+      "Site": "Vardiyanın yapıldığı tesiste yetkisi olanlar",
+      "Organization": "Yalnızca kuruluşun tamamında yetkisi olanlar"
+    },
+    "every_one": "En çok her {{count}} saniyede bir",
+    "every_other": "En çok her {{count}} saniyede bir",
+    "keptFor_one": "{{count}} saat",
+    "keptFor_other": "{{count}} saat"
   }
 }

@@ -43,6 +43,7 @@ import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { onResults } from '../test/results';
 import { inspectionRounds } from '../test/rounds';
 import { onSecurity } from '../test/security';
+import { onSharing } from '../test/sharing';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
 import { onTranslations } from '../test/translations';
@@ -240,9 +241,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+  return onSharing(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
     onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  ))))))));
+  )))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

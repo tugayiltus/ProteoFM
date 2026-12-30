@@ -647,6 +647,15 @@ connection shows.
   inspections that are handed in and measurements outside of their limits from now on. A change by somebody else in the meantime is not overwritten.
 - **Tests:** `findings.test.tsx`, `screens.spec.ts`, `CorrectiveWorkTests`.
 
+## `/admin/location-sharing` Rules for live positions
+
+- **Who:** `ManageOrgSettings` for the whole organization. **API:** `GET`, `PUT` and `DELETE /location-sharing-policy`.
+- **Fields:** purpose, who can look, seconds between two positions (15 to 900) and hours to keep a position (1 to 720). All are
+  required, and nothing is suggested for the first decision.
+- Without a decision the page says that nothing is collected. A new decision stops the intake until each person agrees to it.
+  Withdrawing asks first and ends every session (ADR-0074). A change by somebody else in the meantime is not overwritten.
+- **Tests:** `sharingPolicy.test.tsx`, `screens.spec.ts`, `SharingPolicyTests`.
+
 ## `/settings/translations` Translations
 
 - **Who:** `ManageOrgSettings` for the whole organization.

@@ -172,6 +172,7 @@ export const routes: RouteObject[] = [
           { path: '/field/my-jobs/:id', lazy: page(() => import('./features/field/MyJobPage')) },
           { path: '/profile', lazy: page(() => import('./features/profile/ProfilePage')) },
           { path: '/admin/finding-rule', lazy: page(() => import('./features/findings/FindingRulePage')) },
+          { path: '/admin/location-sharing', lazy: page(() => import('./features/locationSharing/SharingPolicyPage')) },
           { path: '/settings/translations', lazy: page(() => import('./features/translations/TranslationsPage')) },
           { path: '/admin/organization', lazy: page(() => import('./features/organization/OrganizationPage')) },
           { path: '/admin/authentication', lazy: page(() => import('./features/admin/AuthenticationPage')) },
