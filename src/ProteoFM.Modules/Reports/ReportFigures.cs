@@ -47,14 +47,14 @@ internal static class ReportFigures
         decimal? value = known.Count == 0 || (denominator == 0 && fold is (ReportFold.Share or ReportFold.Mean))
             ? null
             : fold switch
-        {
-            ReportFold.Sum => numerator,
-            ReportFold.Share => numerator * Percent / denominator,
-            ReportFold.Mean => numerator / denominator,
-            ReportFold.Lowest => known.Min(fact => fact.Numerator),
-            ReportFold.Highest => known.Max(fact => fact.Numerator),
-            _ => throw new ArgumentOutOfRangeException(nameof(fold)),
-        };
+            {
+                ReportFold.Sum => numerator,
+                ReportFold.Share => numerator * Percent / denominator,
+                ReportFold.Mean => numerator / denominator,
+                ReportFold.Lowest => known.Min(fact => fact.Numerator),
+                ReportFold.Highest => known.Max(fact => fact.Numerator),
+                _ => throw new ArgumentOutOfRangeException(nameof(fold)),
+            };
         return new ReportFigure(
             null, value is { } exact ? decimal.Round(exact, Places) : null, numerator, denominator, facts.Count,
             known.Count < facts.Count);
