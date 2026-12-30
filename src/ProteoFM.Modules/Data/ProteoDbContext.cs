@@ -13,6 +13,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
+using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.Phones;
@@ -514,6 +515,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
+    public DbSet<Connector> Connectors => Set<Connector>();
+
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
@@ -796,5 +799,6 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<BudgetVersion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetEvent>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetTransfer>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Connector>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

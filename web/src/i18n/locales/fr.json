@@ -1317,7 +1317,12 @@
     "work_permit_type_name_taken": "Ce nom est déjà utilisé.",
     "work_permit_type_not_published": "Ce type n’a pas de version publiée ou n’est pas utilisé.",
     "work_permit_type_required": "Des travaux nécessitent encore ce type. Retirez-le d’abord des exigences.",
-    "work_permit_type_system": "Le nom de ce type est fixe et ne peut pas changer."
+    "work_permit_type_system": "Le nom de ce type est fixe et ne peut pas changer.",
+    "integration_key_invalid": "Cette clé n’ouvre rien.",
+    "integration_limit": "Cette clé a envoyé trop de requêtes. Réessayez dans une minute.",
+    "integration_revoked": "Cette connexion a été fermée. Créez-en une nouvelle.",
+    "integration_scope_missing": "Cette clé n’a pas ce droit.",
+    "integration_source_taken": "Ce système a déjà une connexion ouverte. Fermez-la d’abord."
   },
   "assets": {
     "title": "Équipements",
@@ -6468,7 +6473,8 @@
         "ApproveWorkPermits": "Approuver, refuser et clôturer des permis de travail",
         "StartWorkPermits": "Démarrer, suspendre et restituer des permis de travail",
         "ApproveEnvironmentLimits": "Décider des limites des obligations environnementales",
-        "ViewLiveLocations": "Voir les positions en direct pendant un poste"
+        "ViewLiveLocations": "Voir les positions en direct pendant un poste",
+        "ManageIntegrations": "Connecter des systèmes externes"
       }
     },
     "states": {

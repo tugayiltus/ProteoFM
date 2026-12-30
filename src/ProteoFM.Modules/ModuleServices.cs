@@ -22,6 +22,7 @@ using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
+using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
@@ -119,6 +120,8 @@ public static class ModuleServices
         services.AddOptions<GuestOptions>().BindConfiguration(GuestOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<SecurityOptions>().BindConfiguration(SecurityOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<IntegrationOptions>().BindConfiguration(IntegrationOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
@@ -495,7 +498,10 @@ public static class ModuleServices
             .AddScoped<ProviderAdministration>()
             .AddScoped<FederatedSignIn>()
             .AddScoped<DirectorySignIn>()
-            .AddScoped<IdentityLinks>();
+            .AddScoped<IdentityLinks>()
+            .AddSingleton<IntegrationLimits>()
+            .AddScoped<IntegrationAccess>()
+            .AddScoped<ConnectorService>();
     }
 
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>

@@ -1309,7 +1309,12 @@
     "work_permit_type_name_taken": "This name is already in use.",
     "work_permit_type_not_published": "This type has no published version or is not in use.",
     "work_permit_type_required": "Work still needs this type. Take it out of the requirements first.",
-    "work_permit_type_system": "The name of this type is given and cannot change."
+    "work_permit_type_system": "The name of this type is given and cannot change.",
+    "integration_key_invalid": "This key opens nothing.",
+    "integration_limit": "This key has sent too many requests. Try again in a minute.",
+    "integration_revoked": "This connection was closed. Make a new one.",
+    "integration_scope_missing": "This key is not allowed to do that.",
+    "integration_source_taken": "This system already has an open connection. Close it first."
   },
   "assets": {
     "title": "Assets",
@@ -6380,7 +6385,8 @@
         "ApproveWorkPermits": "Approve, refuse and close work permits",
         "StartWorkPermits": "Start, suspend and hand back work permits",
         "ApproveEnvironmentLimits": "Decide on limits of environmental obligations",
-        "ViewLiveLocations": "See live positions during a shift"
+        "ViewLiveLocations": "See live positions during a shift",
+        "ManageIntegrations": "Connect outside systems"
       }
     },
     "states": {

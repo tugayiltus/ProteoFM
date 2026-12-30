@@ -1309,7 +1309,12 @@
     "work_permit_type_name_taken": "Bu ad zaten kullanılıyor.",
     "work_permit_type_not_published": "Bu türün yayımlanmış sürümü yok ya da tür kullanımda değil.",
     "work_permit_type_required": "Bazı işler hâlâ bu türü gerektiriyor. Önce onu gereklilik listesinden çıkarın.",
-    "work_permit_type_system": "Bu türün adı sabittir, değiştirilemez."
+    "work_permit_type_system": "Bu türün adı sabittir, değiştirilemez.",
+    "integration_key_invalid": "Bu anahtar hiçbir şeyi açmıyor.",
+    "integration_limit": "Bu anahtar çok fazla istek gönderdi. Bir dakika sonra tekrar deneyin.",
+    "integration_revoked": "Bu bağlantı kapatıldı. Yeni bir bağlantı oluşturun.",
+    "integration_scope_missing": "Bu anahtarın buna izni yok.",
+    "integration_source_taken": "Bu sistemin zaten açık bir bağlantısı var. Önce onu kapatın."
   },
   "assets": {
     "title": "Varlıklar",
@@ -6380,7 +6385,8 @@
         "ApproveWorkPermits": "Çalışma izinlerini onaylama, reddetme ve kapatma",
         "StartWorkPermits": "Çalışma izinlerini başlatma, durdurma ve geri teslim etme",
         "ApproveEnvironmentLimits": "Çevre yükümlülüklerinin sınırlarına karar verme",
-        "ViewLiveLocations": "Vardiya sırasında canlı konumları görme"
+        "ViewLiveLocations": "Vardiya sırasında canlı konumları görme",
+        "ManageIntegrations": "Dış sistemleri bağlama"
       }
     },
     "states": {

@@ -1309,7 +1309,12 @@
     "work_permit_type_name_taken": "Dieser Name wird bereits verwendet.",
     "work_permit_type_not_published": "Diese Art hat keine veröffentlichte Version oder ist nicht in Gebrauch.",
     "work_permit_type_required": "Arbeiten brauchen diese Art noch. Entfernen Sie sie zuerst aus den Anforderungen.",
-    "work_permit_type_system": "Der Name dieser Art ist vorgegeben und nicht änderbar."
+    "work_permit_type_system": "Der Name dieser Art ist vorgegeben und nicht änderbar.",
+    "integration_key_invalid": "Dieser Schlüssel öffnet nichts.",
+    "integration_limit": "Dieser Schlüssel hat zu viele Anfragen gesendet. Versuchen Sie es in einer Minute erneut.",
+    "integration_revoked": "Diese Verbindung wurde geschlossen. Legen Sie eine neue an.",
+    "integration_scope_missing": "Dieser Schlüssel darf das nicht.",
+    "integration_source_taken": "Dieses System hat bereits eine offene Verbindung. Schließen Sie diese zuerst."
   },
   "assets": {
     "title": "Anlagen",
@@ -6380,7 +6385,8 @@
         "ApproveWorkPermits": "Erlaubnisscheine freigeben, ablehnen und schließen",
         "StartWorkPermits": "Erlaubnisscheine starten, aussetzen und zurückgeben",
         "ApproveEnvironmentLimits": "Über Grenzwerte von Umweltpflichten entscheiden",
-        "ViewLiveLocations": "Live-Positionen während einer Schicht sehen"
+        "ViewLiveLocations": "Live-Positionen während einer Schicht sehen",
+        "ManageIntegrations": "Externe Systeme verbinden"
       }
     },
     "states": {

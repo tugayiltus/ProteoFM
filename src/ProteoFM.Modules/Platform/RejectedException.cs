@@ -11,6 +11,12 @@ public enum RejectionKind
 
     /// <summary>Something that the server needs is out of order. The same request can succeed later.</summary>
     Unavailable,
+
+    /// <summary>The caller is a program, and its key opens nothing.</summary>
+    UnknownCaller,
+
+    /// <summary>The caller asks too often.</summary>
+    TooFast,
 }
 
 /// <summary>Refuses a request and rolls its transaction back. The code is part of the API contract.</summary>
@@ -35,4 +41,7 @@ public sealed class RejectedException(RejectionKind kind, string code) : Excepti
 
     /// <summary>Where the result of the first request is.</summary>
     public string? Location { get; init; }
+
+    /// <summary>How long the caller waits before the same request makes sense again.</summary>
+    public TimeSpan? RetryAfter { get; init; }
 }

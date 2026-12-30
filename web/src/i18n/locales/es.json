@@ -1317,7 +1317,12 @@
     "work_permit_type_name_taken": "Este nombre ya está en uso.",
     "work_permit_type_not_published": "Este tipo no tiene una versión publicada o no está en uso.",
     "work_permit_type_required": "Hay trabajos que aún necesitan este tipo. Quítelo primero de los requisitos.",
-    "work_permit_type_system": "El nombre de este tipo es fijo y no se puede cambiar."
+    "work_permit_type_system": "El nombre de este tipo es fijo y no se puede cambiar.",
+    "integration_key_invalid": "Esta clave no abre nada.",
+    "integration_limit": "Esta clave ha enviado demasiadas solicitudes. Inténtelo de nuevo en un minuto.",
+    "integration_revoked": "Esta conexión se cerró. Cree una nueva.",
+    "integration_scope_missing": "Esta clave no tiene permiso para eso.",
+    "integration_source_taken": "Este sistema ya tiene una conexión abierta. Ciérrela primero."
   },
   "assets": {
     "title": "Activos",
@@ -6468,7 +6473,8 @@
         "ApproveWorkPermits": "Aprobar, rechazar y cerrar permisos de trabajo",
         "StartWorkPermits": "Iniciar, suspender y devolver permisos de trabajo",
         "ApproveEnvironmentLimits": "Decidir sobre los límites de las obligaciones ambientales",
-        "ViewLiveLocations": "Ver posiciones en directo durante un turno"
+        "ViewLiveLocations": "Ver posiciones en directo durante un turno",
+        "ManageIntegrations": "Conectar sistemas externos"
       }
     },
     "states": {

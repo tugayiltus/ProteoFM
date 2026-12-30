@@ -83,6 +83,9 @@ public enum Permission
 
     /// <summary>Sees where people are who share their position during a shift. No role below the administrator has it.</summary>
     ViewLiveLocations,
+
+    /// <summary>Connects outside systems, and sees what they send and get (ADR-0076). Only the administrator has it.</summary>
+    ManageIntegrations,
 }
 
 /// <summary>Something that gives permissions at one facility, or in the whole organization without a facility.</summary>

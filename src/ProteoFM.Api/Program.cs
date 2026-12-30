@@ -20,6 +20,7 @@ using ProteoFM.Api.Files;
 using ProteoFM.Api.Findings;
 using ProteoFM.Api.Importing;
 using ProteoFM.Api.Inspections;
+using ProteoFM.Api.Integrations;
 using ProteoFM.Api.LocationSharing;
 using ProteoFM.Api.Locations;
 using ProteoFM.Api.Maintenance;
@@ -100,6 +101,8 @@ builder.Services.AddOptions<SignInRateLimit>().BindConfiguration(SignInRateLimit
     .ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<GuestRateLimit>().BindConfiguration(GuestRateLimit.Section)
     .ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddOptions<IntegrationRateLimit>().BindConfiguration(IntegrationRateLimit.Section)
+    .ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -117,6 +120,7 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy(GuestRateLimit.Read, GuestRateLimit.LimitReads);
     options.AddPolicy(GuestRateLimit.Send, GuestRateLimit.LimitRequests);
     options.AddPolicy(GuestRateLimit.Photo, GuestRateLimit.LimitPhotos);
+    options.AddPolicy(IntegrationRateLimit.PolicyName, IntegrationRateLimit.CreatePartition);
 });
 
 var app = builder.Build();
@@ -144,6 +148,7 @@ api.MapInvitationAcceptance();
 api.MapJoining();
 api.MapGuests();
 api.MapSharedResults();
+api.MapOutsideSystems();
 api.MapOnboarding();
 api.MapProfile();
 api.MapAccountSecurity();
@@ -218,6 +223,7 @@ organization.MapComplianceDocuments();
 organization.MapReports();
 organization.MapDashboards();
 organization.MapReportSchedules();
+organization.MapIntegrations();
 organization.MapNotifications();
 organization.MapMessaging();
 organization.MapWorkOrderRecurrence();
