@@ -36,21 +36,25 @@ public sealed partial class GatewayTests(DatabaseFixture database) : IDisposable
     }
 
     /// <summary>A live answer never ends by itself. Whatever collects or cuts an answer would keep its signals back.</summary>
-    [Fact]
-    public async Task TheGatewayPassesALiveAnswerOnAsItComes()
+    [Theory]
+    [InlineData("FollowMessages", "messages/live")]
+    [InlineData("FollowLiveBoard", "dispatch/live/stream")]
+    public async Task TheGatewayPassesALiveAnswerOnAsItComes(string name, string address)
     {
         await using var api = new ApiHost(database, keys);
         var gateway = await File.ReadAllTextAsync(
             RepositoryFile.Locate("deploy/Caddyfile"), TestContext.Current.CancellationToken);
         var live = Assert.Single(api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>(),
-            endpoint => endpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName == "FollowMessages");
+            endpoint => endpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName == name);
         var start = gateway.IndexOf("handle /api/* {", StringComparison.Ordinal);
         var end = gateway.IndexOf("handle {", start, StringComparison.Ordinal);
         var block = gateway[start..end];
 
         Assert.StartsWith("api/", live.RoutePattern.RawText!.TrimStart('/'), StringComparison.Ordinal);
+        Assert.EndsWith(address, live.RoutePattern.RawText, StringComparison.Ordinal);
         Assert.Contains("reverse_proxy api:8080\n", block, StringComparison.Ordinal);
         Assert.DoesNotContain("encode", block, StringComparison.Ordinal);
+        Assert.DoesNotContain("timeout", block, StringComparison.Ordinal);
         Assert.DoesNotMatch(Encoding(), gateway[..start]);
     }
 
