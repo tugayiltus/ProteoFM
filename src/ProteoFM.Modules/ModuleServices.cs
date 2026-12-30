@@ -452,6 +452,7 @@ public static class ModuleServices
             .AddScoped<StockService>()
             .AddScoped<WorkPartService>()
             .AddScoped<WorkMaterialService>()
+            .AddScoped<WindowNeedService>()
             .AddScoped<ProposalService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())

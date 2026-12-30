@@ -19,6 +19,7 @@ internal static class StockEndpoints
         group.MapGet("/movements/export", ExportMovementsAsync).WithName("ExportStockMovements")
             .Produces<Stream>(StatusCodes.Status200OK, ReportExportService.CsvType, ReportExportService.XlsxType);
         group.MapGet("/slow", ListSlowAsync).WithName("ListSlowParts");
+        group.MapGet("/window-needs", ReadWindowAsync).WithName("ListWindowNeeds");
         group.MapPost("/receive", ReceiveAsync).WithName("ReceiveStock");
         group.MapPost("/transfer", TransferAsync).WithName("TransferStock");
         group.MapPost("/count", CountAsync).WithName("CountStock");
@@ -43,6 +44,12 @@ internal static class StockEndpoints
     private static async Task<Ok<WorkMaterialItem>> ReadMaterialsAsync(
         Guid id, HttpContext http, WorkMaterialService materials, CancellationToken cancellationToken) =>
         TypedResults.Ok(await materials.ReadAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<WindowNeed>>> ReadWindowAsync(
+        Guid facilityId, DateTimeOffset from, DateTimeOffset until, HttpContext http, WindowNeedService needs,
+        CancellationToken cancellationToken, Guid? assetId = null) =>
+        TypedResults.Ok(await needs.ReadAsync(
+            http.GetSession(), new NeedWindow(facilityId, from, until, assetId), cancellationToken));
 
     private static string Ledger(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/stock/movements";
 
