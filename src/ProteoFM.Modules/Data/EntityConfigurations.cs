@@ -1041,7 +1041,11 @@ internal sealed class WorkOrderTemplateConfiguration : IEntityTypeConfiguration<
     public void Configure(EntityTypeBuilder<WorkOrderTemplate> builder)
     {
         builder.ToTable("work_order_templates", Schemas.Organization, table =>
-            table.HasCheckConstraint("ck_work_order_templates_estimate", "estimate_minutes BETWEEN 1 AND 10080"));
+        {
+            table.HasCheckConstraint("ck_work_order_templates_estimate", "estimate_minutes BETWEEN 1 AND 10080");
+            table.HasCheckConstraint(
+                "ck_work_order_templates_cost", "expected_cost > 0 AND (expected_cost IS NULL) = (currency IS NULL)");
+        });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Title).HasMaxLength(Lengths.Name);
@@ -1055,6 +1059,52 @@ internal sealed class WorkOrderTemplateConfiguration : IEntityTypeConfiguration<
         builder.HasOne<Department>().WithMany().HasForeignKey(row => new { row.TenantId, row.DepartmentId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Procedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.Property(row => row.ExpectedCost).IsMoney();
+        builder.Property(row => row.Currency).HasMaxLength(StockRules.CurrencyLength);
+        builder.HasOne<ProcedureFile>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.ProcedureId, row.DocumentId }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Vendor>().WithMany().HasForeignKey(row => new { row.TenantId, row.VendorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class TemplatePartConfiguration : IEntityTypeConfiguration<TemplatePart>
+{
+    public void Configure(EntityTypeBuilder<TemplatePart> builder)
+    {
+        builder.ToTable("work_order_template_parts", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_work_order_template_parts_quantity", "quantity > 0 AND spare_quantity >= 0"));
+        builder.HasKey(row => new { row.TenantId, row.TemplateId, row.PartId });
+        builder.Property(row => row.Quantity).IsQuantity();
+        builder.Property(row => row.SpareQuantity).IsQuantity();
+        builder.HasOne<WorkOrderTemplate>().WithMany().HasForeignKey(row => new { row.TenantId, row.TemplateId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Part>().WithMany().HasForeignKey(row => new { row.TenantId, row.PartId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class WorkMaterialsConfiguration : IEntityTypeConfiguration<WorkMaterials>
+{
+    public void Configure(EntityTypeBuilder<WorkMaterials> builder)
+    {
+        builder.ToTable("work_materials", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint(
+                "ck_work_materials_cost", "expected_cost > 0 AND (expected_cost IS NULL) = (currency IS NULL)");
+            table.HasCheckConstraint(
+                "ck_work_materials_document", "(document_id IS NULL) = (procedure_version_id IS NULL)");
+        });
+        builder.HasKey(row => new { row.TenantId, row.WorkOrderId });
+        builder.Property(row => row.ExpectedCost).IsMoney();
+        builder.Property(row => row.Currency).HasMaxLength(StockRules.CurrencyLength);
+        builder.HasOne<WorkOrder>().WithOne().HasForeignKey<WorkMaterials>(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey<WorkOrder>(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<PublishedProcedureFile>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.ProcedureVersionId, row.DocumentId })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Vendor>().WithMany().HasForeignKey(row => new { row.TenantId, row.VendorId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

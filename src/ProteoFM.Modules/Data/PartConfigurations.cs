@@ -187,9 +187,10 @@ internal sealed class PartNeedConfiguration : IEntityTypeConfiguration<PartNeed>
     public void Configure(EntityTypeBuilder<PartNeed> builder)
     {
         builder.ToTable("part_needs", Schemas.Organization, table =>
-            table.HasCheckConstraint("ck_part_needs_quantity", "quantity >= 0"));
+            table.HasCheckConstraint("ck_part_needs_quantity", "quantity >= 0 AND spare_quantity >= 0"));
         builder.HasKey(row => new { row.TenantId, row.WorkOrderId, row.PartId });
         builder.Property(row => row.Quantity).IsQuantity();
+        builder.Property(row => row.SpareQuantity).IsQuantity();
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })

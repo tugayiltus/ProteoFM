@@ -12,10 +12,11 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <param name="DepartmentId">An active department whose queue gets the work.</param>
 /// <param name="ProcedureId">An active procedure with a published version. New work gets the newest one.</param>
 /// <param name="FollowUps">What opens after a failed field of the procedure. No template can open itself over others.</param>
+/// <param name="Materials">The parts, the document, the vendor and the expected cost that new work gets.</param>
 public sealed record NewWorkOrderTemplate(
     string Name, string Title, string Description, [property: JsonRequired] Guid WorkTypeId,
     [property: JsonRequired] WorkPriority Priority, int? EstimateMinutes, Guid? DepartmentId = null,
-    Guid? ProcedureId = null, IReadOnlyList<FollowUpChoice>? FollowUps = null);
+    Guid? ProcedureId = null, IReadOnlyList<FollowUpChoice>? FollowUps = null, TemplateMaterials? Materials = null);
 
 /// <param name="FieldId">A field of the procedure that somebody answers. Each one can stand here once.</param>
 /// <param name="TemplateId">The template that opens when the field fails.</param>
@@ -24,10 +25,12 @@ public readonly record struct FollowUpChoice(
 
 /// <summary>Replaces the template. What is left out is taken away.</summary>
 /// <param name="Version">The version the change is based on.</param>
+/// <param name="Materials">Without it the materials stay. Inside it, what is left out is taken away.</param>
 public sealed record WorkOrderTemplateChange(
     [property: JsonRequired] int Version, string Name, string Title, string Description,
     [property: JsonRequired] Guid WorkTypeId, [property: JsonRequired] WorkPriority Priority, int? EstimateMinutes,
-    Guid? DepartmentId = null, Guid? ProcedureId = null, IReadOnlyList<FollowUpChoice>? FollowUps = null);
+    Guid? DepartmentId = null, Guid? ProcedureId = null, IReadOnlyList<FollowUpChoice>? FollowUps = null,
+    TemplateMaterials? Materials = null);
 
 /// <param name="PublishedNumber">The version that new work gets.</param>
 /// <param name="IsActive">New work cannot get an archived procedure.</param>
@@ -46,18 +49,19 @@ public sealed record FollowUpItem(Guid FieldId, Guid TemplateId, string Template
 public sealed record WorkOrderTemplateItem(
     Guid Id, string Name, string Title, string Description, WorkTypeItem WorkType, WorkPriority Priority,
     int? EstimateMinutes, NamedReference? Department, TemplateProcedure? Procedure,
-    IReadOnlyList<FollowUpItem> FollowUps, bool IsActive, int Version);
+    IReadOnlyList<FollowUpItem> FollowUps, TemplateMaterialItem Materials, bool IsActive, int Version);
 
 /// <summary>Keeps the templates that fill the form of new work.</summary>
 public sealed class TemplateService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    TemplateRules rules, TimeProvider clock)
+    TemplateRules rules, TemplateMaterialRules materials, TimeProvider clock)
 {
     private const string Subject = "work_order_template";
 
     public Task<Page<WorkOrderTemplateItem>> ListAsync(
         ActiveSession active, string? search, bool? isActive, PageRequest page, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(page);
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (_, token) =>
         {
@@ -69,13 +73,13 @@ public sealed class TemplateService(
             }
 
             var found = await Describe(rows.OrderByText(row => row.Name, active.Language).ThenBy(row => row.Id)
-                .Skip(page.Offset).Take(page.Size)).ToListAsync(token);
+                .Skip(page.Offset).Take(page.Size), await context.ReadGrantsAsync(active.UserId, token)).ToListAsync(token);
             return new Page<WorkOrderTemplateItem>(found, await rows.CountAsync(token));
         }, cancellationToken);
     }
 
     public Task<WorkOrderTemplateItem> GetAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
-        access.ExecuteAsync(active, Permission.ManageWorkOrders, (_, token) => ReadAsync(id, token), cancellationToken);
+        access.ExecuteAsync(active, Permission.ManageWorkOrders, (_, token) => ReadAsync(active, id, token), cancellationToken);
 
     public Task<WorkOrderTemplateItem> CreateAsync(
         ActiveSession active, NewWorkOrderTemplate template, WriteKey? key, string collection,
@@ -104,6 +108,8 @@ public sealed class TemplateService(
             };
             context.Add(row);
             await rules.SetFollowUpsAsync(row, keepsProcedure: false, template.FollowUps ?? [], token);
+            await materials.SetAsync(
+                row, await context.ReadGrantsAsync(active.UserId, token), template.Materials, token);
             events.Audit("work_order_template.created", Subject, row.Id, active.UserId);
             return row;
         }, cancellationToken);
@@ -135,6 +141,7 @@ public sealed class TemplateService(
             row.DepartmentId = change.DepartmentId;
             row.ProcedureId = change.ProcedureId;
             await rules.SetFollowUpsAsync(row, keepsProcedure, change.FollowUps ?? [], token);
+            await materials.SetAsync(row, await context.ReadGrantsAsync(active.UserId, token), change.Materials, token);
             row.Version++;
             events.Audit("work_order_template.updated", Subject, id, active.UserId);
             return row;
@@ -169,8 +176,12 @@ public sealed class TemplateService(
         RejectedException.ThrowIfAny(errors);
     }
 
-    private IQueryable<WorkOrderTemplateItem> Describe(IQueryable<WorkOrderTemplate> rows) => rows.Select(row =>
-        new WorkOrderTemplateItem(
+    private IQueryable<WorkOrderTemplateItem> Describe(
+        IQueryable<WorkOrderTemplate> rows, IReadOnlyCollection<AccessGrant> grants)
+    {
+        var seesCosts = AccessRules.ScopeOf(grants, Permission.ViewStockCosts) is not null;
+        var vendors = TemplateMaterialRules.VendorsFor(context, grants);
+        return rows.Select(row => new WorkOrderTemplateItem(
             row.Id, row.Name, row.Title, row.Description,
             context.WorkTypes.Where(type => type.Id == row.WorkTypeId)
                 .Select(type => new WorkTypeItem(type.Id, type.Key, type.Name, type.IsActive, type.Version)).Single(),
@@ -189,10 +200,27 @@ public sealed class TemplateService(
                     (link, opened) => new { link.FieldId, opened.Id, opened.Name, opened.IsActive })
                 .OrderBy(link => link.Name).ThenBy(link => link.FieldId)
                 .Select(link => new FollowUpItem(link.FieldId, link.Id, link.Name, link.IsActive)).ToList(),
+            new TemplateMaterialItem(
+                context.TemplateParts.Where(line => line.TemplateId == row.Id)
+                    .Join(context.Parts, line => line.PartId, part => part.Id, (line, part) => new { line, part })
+                    .OrderBy(pair => pair.part.Sku)
+                    .Select(pair => new TemplatePartItem(
+                        pair.part.Id, pair.part.Sku, pair.part.Name, pair.part.Unit, pair.line.Quantity,
+                        pair.line.SpareQuantity, pair.line.NeedsSerial, pair.part.IsActive)).ToList(),
+                seesCosts ? row.ExpectedCost : null, seesCosts ? row.Currency : null,
+                context.Files.Where(file => file.Id == row.DocumentId)
+                    .Select(file => new NamedReference(file.Id, file.Name)).SingleOrDefault(),
+                vendors.Where(vendor => vendor.Id == row.VendorId)
+                    .Select(vendor => new NamedReference(vendor.Id, vendor.Name)).SingleOrDefault(),
+                row.RequiresParts),
             row.IsActive, row.Version));
+    }
 
-    private async Task<WorkOrderTemplateItem> ReadAsync(Guid id, CancellationToken cancellationToken) =>
-        await Describe(context.WorkOrderTemplates.AsNoTracking().Where(row => row.Id == id))
+    private async Task<WorkOrderTemplateItem> ReadAsync(
+        ActiveSession active, Guid id, CancellationToken cancellationToken) =>
+        await Describe(
+            context.WorkOrderTemplates.AsNoTracking().Where(row => row.Id == id),
+            await context.ReadGrantsAsync(active.UserId, cancellationToken))
             .SingleOrDefaultAsync(cancellationToken)
         ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
 
@@ -205,7 +233,7 @@ public sealed class TemplateService(
             var row = await change(token);
             idempotency.Complete(key, $"{collection}/{row.Id}");
             await context.SaveOrRejectAsync("work_order_template.name_taken", token);
-            return await ReadAsync(row.Id, token);
+            return await ReadAsync(active, row.Id, token);
         }, cancellationToken);
 
     private async Task RequireTypeAsync(Guid id, CancellationToken cancellationToken)

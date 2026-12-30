@@ -360,6 +360,7 @@ public static class ModuleServices
             .AddSingleton<LiveMessages>()
             .AddScoped<TemplateService>()
             .AddScoped<TemplateRules>()
+            .AddScoped<TemplateMaterialRules>()
             .AddScoped<TemplateFilling>()
             .AddScoped<ProcedureVersions>()
             .AddScoped<ProcedureBinding>()

@@ -18,6 +18,9 @@ internal static class PurchasingKeys
     public static void IsMoney(this PropertyBuilder<decimal> property) =>
         property.HasPrecision(MoneyDigits, PurchaseMoney.Places);
 
+    public static void IsMoney(this PropertyBuilder<decimal?> property) =>
+        property.HasPrecision(MoneyDigits, PurchaseMoney.Places);
+
     /// <summary>A price of one pack can be finer than a cent.</summary>
     public static void IsPrice(this PropertyBuilder<decimal> property) =>
         property.HasPrecision(MoneyDigits, StockRules.CostPlaces);
