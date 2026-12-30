@@ -27,7 +27,7 @@ test('the list of rates keeps the old ones and marks the one that counts today',
   const table = within(await screen.findByRole('table', { name: 'Hourly rates' }));
   expect(table.getByText('TRY 420.00')).toBeVisible();
   expect(table.getByText('TRY 300.00')).toBeVisible();
-  const earlier = within(table.getByRole('row', { name: /TRY 250\.00/ }));
+  const earlier = within(table.getByRole('row', { name: /TRY\s250\.00/ }));
   expect(earlier.queryByText('Counts today')).toBeNull();
   expect(table.getAllByText('Counts today')).toHaveLength(2);
 });
