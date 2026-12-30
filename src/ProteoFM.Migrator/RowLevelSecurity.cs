@@ -3529,4 +3529,106 @@ internal static class RowLevelSecurity
         REVOKE SELECT (created_at) ON org.work_types FROM proteofm_worker;
         REVOKE SELECT (id) ON org.inspections FROM proteofm_worker;
         """;
+
+    /// <summary>
+    /// The word of a person that they looked at a step is only added, and only while the inspection is open. A piece with a
+    /// number comes back once. The worker makes no work from a template, so it reaches none of this.
+    /// </summary>
+    public const string WorkMaterials =
+        """
+        GRANT UPDATE (expected_cost, currency, document_id, vendor_id, requires_parts) ON org.work_order_templates
+            TO proteofm_api;
+
+        ALTER TABLE org.work_order_template_parts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_template_parts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_template_parts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.work_order_template_parts AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (quantity, spare_quantity, needs_serial), DELETE ON org.work_order_template_parts
+            TO proteofm_api;
+
+        ALTER TABLE org.work_materials ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_materials FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_materials USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.work_materials AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT,
+            UPDATE (expected_cost, currency, procedure_version_id, document_id, vendor_id, requires_parts)
+            ON org.work_materials TO proteofm_api;
+
+        ALTER TABLE org.serial_uses ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.serial_uses FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.serial_uses USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.serial_uses AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_while_out ON org.serial_uses AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (return_id IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (return_id) ON org.serial_uses TO proteofm_api;
+
+        ALTER TABLE org.inspection_reviews ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_reviews FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_reviews USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.inspection_reviews AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_while_open ON org.inspection_reviews AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i
+                WHERE i.tenant_id = inspection_reviews.tenant_id AND i.id = inspection_reviews.inspection_id
+                    AND i.status = 'Open'));
+        GRANT SELECT, INSERT ON org.inspection_reviews TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows no serial numbers, no confirmations and no materials, and it cannot read a procedure that asks
+    /// for a confirmation. So the way back stops while there is one, before it takes anything away.
+    /// </summary>
+    public const string WorkMaterialsDown =
+        """
+        ALTER TABLE org.work_order_template_parts NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_materials NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.serial_uses NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_reviews NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_templates NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_needs NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.findings NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.time_entries NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.cost_entries NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        DECLARE
+            marked CONSTANT jsonpath := '$.sections[*].fields[*] ? (exists(@.mustReview))';
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.work_order_template_parts) OR EXISTS (SELECT 1 FROM org.work_materials)
+                OR EXISTS (SELECT 1 FROM org.work_order_templates WHERE requires_parts
+                    OR num_nonnulls(expected_cost, document_id, vendor_id) > 0)
+                OR EXISTS (SELECT 1 FROM org.part_needs WHERE spare_quantity > 0 OR needs_serial) THEN
+                RAISE EXCEPTION 'There are materials of work. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.serial_uses)
+                OR EXISTS (SELECT 1 FROM org.findings WHERE serial_number IS NOT NULL OR needs_service) THEN
+                RAISE EXCEPTION 'There are serial numbers of parts. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.time_entries WHERE activity <> 'Work')
+                OR EXISTS (SELECT 1 FROM org.cost_entries WHERE minutes IS NOT NULL AND kind <> 'Labour') THEN
+                RAISE EXCEPTION 'There are kinds of time or costs of outside hours. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.inspection_reviews) OR EXISTS (SELECT 1 FROM org.procedures WHERE draft @? marked)
+                OR EXISTS (SELECT 1 FROM org.procedure_versions WHERE definition @? marked) THEN
+                RAISE EXCEPTION 'There are steps that ask for a confirmation. The version before cannot read them.';
+            END IF;
+        END $$;
+        ALTER TABLE org.work_order_templates FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_needs FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.findings FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.time_entries FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.cost_entries FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
+        REVOKE UPDATE (expected_cost, currency, document_id, vendor_id, requires_parts) ON org.work_order_templates
+            FROM proteofm_api;
+        """;
 }
