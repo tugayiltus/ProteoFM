@@ -29,6 +29,12 @@ public abstract class CostTestBase(DatabaseFixture database) : VendorTestBase(da
     public override async ValueTask InitializeAsync()
     {
         await base.InitializeAsync();
+        if (Api.Clock.GetUtcNow().TimeOfDay < TimeSpan.FromHours(3))
+        {
+            // The hours that a test enters lie before the present time. Soon after midnight they would belong to yesterday.
+            await GoToAsync(At(Today, 180));
+        }
+
         category = (await SucceedAsync(
             Admin.PostAsync("asset-categories", new { code = "AIR", name = "Air" }), HttpStatusCode.Created)).Id;
         Department = await AddDepartmentAsync("OPS");
