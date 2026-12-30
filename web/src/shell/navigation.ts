@@ -9,6 +9,7 @@ import {
   BeakerIcon,
   BellAlertIcon,
   BellIcon,
+  BoltIcon,
   BookOpenIcon,
   BriefcaseIcon,
   BuildingOffice2Icon,
@@ -235,6 +236,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   }
 
   if (isAllowed(account, 'ManageOrgSettings')) {
+    administration.push({ href: '/admin/workflows', text: 'workflows', icon: BoltIcon });
     administration.push({ href: '/admin/finding-rule', text: 'findingRule', icon: ExclamationTriangleIcon });
     administration.push({ href: '/admin/organization', text: 'organization', icon: Cog6ToothIcon });
     administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });

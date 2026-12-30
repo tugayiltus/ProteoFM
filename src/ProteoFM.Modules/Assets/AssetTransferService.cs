@@ -377,7 +377,7 @@ public sealed class AssetTransferService(
         }, cancellationToken);
 
     /// <summary>Both sites see the transfer, and with it the name and the numbers of the asset that comes to them.</summary>
-    private IQueryable<AssetTransfer> Visible(IReadOnlyCollection<Grant> grants)
+    private IQueryable<AssetTransfer> Visible(IReadOnlyCollection<AccessGrant> grants)
     {
         var scope = AccessRules.ScopeOf(grants, Permission.ViewAssets)
             ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
@@ -389,7 +389,7 @@ public sealed class AssetTransferService(
     }
 
     private async Task<List<AssetTransferItem>> ReadAsync(
-        IQueryable<AssetTransfer> rows, IReadOnlyCollection<Grant> grants, Guid userId, int offset, int size,
+        IQueryable<AssetTransfer> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId, int offset, int size,
         CancellationToken cancellationToken)
     {
         var works = workOrders.VisibleOrNone(grants, userId)

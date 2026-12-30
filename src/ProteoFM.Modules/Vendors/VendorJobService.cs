@@ -342,14 +342,14 @@ public sealed class VendorJobService(
     }
 
     private async Task<WorkOrder> LockWorkAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid id, CancellationToken cancellationToken)
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid id, CancellationToken cancellationToken)
     {
         await context.LockWorkOrderAsync(id, cancellationToken);
         var work = await workOrders.FindAsync(grants, active.UserId, id, cancellationToken);
         return Manages(grants, work) ? work : throw VendorRefusals.Forbidden();
     }
 
-    private static bool Manages(IReadOnlyCollection<Grant> grants, WorkOrder work) =>
+    private static bool Manages(IReadOnlyCollection<AccessGrant> grants, WorkOrder work) =>
         AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId);
 
     /// <summary>The vendor is in use and works at this site and in this service, and the people belong to it.</summary>

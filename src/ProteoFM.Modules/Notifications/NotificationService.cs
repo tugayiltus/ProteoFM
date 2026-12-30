@@ -192,7 +192,7 @@ public sealed class NotificationService(
     }
 
     private async Task<IReadOnlyList<NotificationItem>> DescribeAsync(
-        List<Notification> rows, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        List<Notification> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var ids = rows.Select(row => row.WorkOrderId).ToList();
         var seesWork = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null;
@@ -286,7 +286,7 @@ public sealed class NotificationService(
 
     /// <summary>The own leaves, and those of the technicians whom the person plans.</summary>
     private async Task<Dictionary<Guid, NotifiedLeave>> ReadLeavesAsync(
-        List<Guid> ids, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        List<Guid> ids, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         if (ids.Count == 0)
         {
@@ -307,7 +307,7 @@ public sealed class NotificationService(
     }
 
     private async Task<Dictionary<Guid, string>> DescribeVendorsAsync(
-        List<Notification> rows, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+        List<Notification> rows, IReadOnlyCollection<AccessGrant> grants, CancellationToken cancellationToken)
     {
         if (AccessRules.ScopeOf(grants, Permission.ViewVendors) is not { } scope)
         {
@@ -321,7 +321,7 @@ public sealed class NotificationService(
 
     /// <summary>The names of the parts, for the proposals of the facilities whose stock the person sees.</summary>
     private async Task<Dictionary<Guid, string>> DescribeProposalsAsync(
-        List<Notification> rows, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+        List<Notification> rows, IReadOnlyCollection<AccessGrant> grants, CancellationToken cancellationToken)
     {
         if (AccessRules.ScopeOf(grants, Permission.ViewStock) is not { } scope)
         {

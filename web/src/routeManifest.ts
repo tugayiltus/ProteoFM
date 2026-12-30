@@ -150,6 +150,8 @@ export const routePaths = [
   '/admin/calendars',
   '/admin/sla',
   '/admin/escalations',
+  '/admin/workflows',
+  '/admin/workflows/:id',
   '/admin/closure-codes',
   '/admin/failure-modes',
   '/procedures',

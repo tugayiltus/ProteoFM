@@ -31,18 +31,23 @@ public sealed class LeavePlanners(ProteoDbContext context)
         Guid membershipId, Guid exceptUserId, CancellationToken cancellationToken)
     {
         var sites = await SitesOf(membershipId).Select(site => site.Id).ToListAsync(cancellationToken);
-        var roles = AccessRules.RolesWith(Permission.ManageWorkOrders);
         var holders = await (
-            from grant in context.RoleAssignments
+            from grant in context.HoldersOf(Permission.ManageWorkOrders)
             join member in context.Memberships on grant.MembershipId equals member.Id
-            where member.IsActive && member.UserId != exceptUserId && roles.Contains(grant.Role)
-            select new { member.UserId, grant.Role, grant.FacilityId }).ToListAsync(cancellationToken);
+            where member.IsActive && member.UserId != exceptUserId
+            select new
+            {
+                member.UserId,
+                grant.FacilityId,
+                IsPlanner = context.RoleAssignments.Any(row => row.MembershipId == member.Id && row.Role == Role.Planner
+                    && (row.FacilityId == null || row.FacilityId == grant.FacilityId)),
+            }).ToListAsync(cancellationToken);
         return
         [
             .. sites.SelectMany(id =>
             {
                 var here = holders.FindAll(row => row.FacilityId is null || row.FacilityId == id);
-                return here.Exists(row => row.Role == Role.Planner) ? here.FindAll(row => row.Role == Role.Planner) : here;
+                return here.Exists(row => row.IsPlanner) ? here.FindAll(row => row.IsPlanner) : here;
             }).Select(row => row.UserId).Distinct(),
         ];
     }

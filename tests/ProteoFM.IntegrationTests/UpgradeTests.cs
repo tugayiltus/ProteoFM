@@ -1132,6 +1132,49 @@ public sealed class UpgradeTests(DatabaseFixture database)
         await context.Database.MigrateAsync("Purchases", Token);
     }
 
+    [Fact]
+    public Task TheWorkflowsMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Costs", "Workflows");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Workflows", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddOwnRole =
+            """
+            INSERT INTO identity.role_profile_grants (tenant_id, id, membership_id, profile_id, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), now())
+            """;
+        const string AddRule =
+            """
+            INSERT INTO org.automation_rules (tenant_id, id, name, definition, published_number, is_active, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 'R', '{}', 1, true, now(), 1)
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("identity.role_profile_grants", AddOwnRole, "There are people with an own role"),
+            ("org.automation_rules", AddRule, "There are rules in force"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(
+                () => context.Database.MigrateAsync("Costs", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Costs", Token);
+    }
+
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {

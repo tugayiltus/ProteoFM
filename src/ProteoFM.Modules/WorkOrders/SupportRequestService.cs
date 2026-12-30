@@ -274,7 +274,7 @@ public sealed class SupportRequestService(
             work, $"support_decided:{row.Id}", userId, [new NotificationTarget(asker, NotificationKind.SupportDecided)]);
     }
 
-    private static void RequirePlanner(IReadOnlyCollection<Grant> grants, WorkOrder work)
+    private static void RequirePlanner(IReadOnlyCollection<AccessGrant> grants, WorkOrder work)
     {
         if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId))
         {

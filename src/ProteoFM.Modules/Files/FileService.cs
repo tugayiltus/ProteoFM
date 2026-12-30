@@ -798,7 +798,7 @@ public sealed class FileService(
 
     /// <summary>The person sees the own document, and so does everybody who plans the work of the person.</summary>
     private async Task<StoredFile> CheckQualificationAsync(
-        StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        StoredFile file, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var people = context.Memberships.Where(member => member.UserId == userId);
         if (AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is { } scope)
@@ -832,7 +832,7 @@ public sealed class FileService(
     /// <summary>The location of a file with this purpose. The database has exactly one of the two.</summary>
     private static Guid PlaceOf(StoredFile file) => (file.LocationId ?? file.OwnerFacilityId)!.Value;
 
-    private static void RequireWorkAccess(IReadOnlyCollection<Grant> grants)
+    private static void RequireWorkAccess(IReadOnlyCollection<AccessGrant> grants)
     {
         if (AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is null)
         {
@@ -841,7 +841,7 @@ public sealed class FileService(
     }
 
     private async Task<WorkOrder> FindForFileAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid workOrderId, CancellationToken cancellationToken)
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid workOrderId, CancellationToken cancellationToken)
     {
         RequireWorkAccess(grants);
 
@@ -871,7 +871,7 @@ public sealed class FileService(
     /// Everybody who sees the work sees its files. The person who asked sees only the photos of the request.
     /// </summary>
     private async Task<StoredFile> CheckWorkAsync(
-        StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        StoredFile file, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var request = await context.WorkOrders.AsNoTracking()
             .SingleAsync(row => row.Id == file.WorkOrderId, cancellationToken);
@@ -889,7 +889,7 @@ public sealed class FileService(
     /// everybody else the file does not exist.
     /// </summary>
     private async Task<StoredFile> CheckProcedureAsync(
-        StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        StoredFile file, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         AccessRules.ScopeOf(grants, Permission.ManageCategories) is { IsWholeOrganization: true }
             || (AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is not null
                 && await context.PublishedProcedureFiles.AnyAsync(row => row.FileId == file.Id, cancellationToken))
@@ -905,7 +905,7 @@ public sealed class FileService(
 
     /// <summary>Whoever sees an inspection sees all its evidence, also what was taken away.</summary>
     private async Task<StoredFile> CheckInspectionAsync(
-        StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        StoredFile file, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null
             && await inspections.Visible(grants, userId).AnyAsync(
                 row => context.InspectionEvidence.Any(

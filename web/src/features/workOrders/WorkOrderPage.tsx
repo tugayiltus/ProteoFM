@@ -44,6 +44,7 @@ import { WorkPdf } from './WorkPdf';
 import { WorkProcedure } from './WorkProcedure';
 import { WorkProgress } from './WorkProgress';
 import { myJobAddress } from './fulfilment';
+import { useStatusName } from './useStatusName';
 import {
   editWorkOrderAddress, STATUS_COLORS, useWorkOrder, useWorkOrderHistory, WORK_ORDERS_ADDRESS,
   workOrderAction, type WorkOrderDetails, type WorkOrderHistoryItem,
@@ -112,6 +113,7 @@ function History({ id, isGuest }: { id: string; isGuest: boolean }) {
 /** Everything that is known about one work order. The page of the technician shows it too. */
 export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { dateTime, dateTimeIn } = useDates();
   const account = useSignedIn();
   const { status, facilityId, timeZone, asset, category, dueAt, estimateMinutes, assignee, team, department, files } = workOrder;
@@ -121,7 +123,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <FieldConditions workOrder={workOrder} />
       <SettingsGroup title={t('requests.status')}>
         <HStack gap={1} wrap="wrap">
-          <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
+          <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
           {workOrder.isSample && <SampleMark />}
         </HStack>
         {workOrder.cancelReason && <Text>{workOrder.cancelReason}</Text>}

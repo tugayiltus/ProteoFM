@@ -40,7 +40,7 @@ public sealed class InspectionPdfService(
 
     /// <summary>What stands on the page, without the pictures. The caller has checked who may read it.</summary>
     internal async Task<InspectionSheet> ReadSheetAsync(
-        Inspection row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        Inspection row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var definition = await context.PublishedProcedures.Where(version => version.Id == row.ProcedureVersionId)
             .Select(version => version.Definition).SingleAsync(cancellationToken);

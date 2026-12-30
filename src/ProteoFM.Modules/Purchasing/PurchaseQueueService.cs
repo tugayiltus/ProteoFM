@@ -27,7 +27,6 @@ public sealed record PurchaseQueueItem(
 public sealed class PurchaseQueueService(ProteoDbContext context, PurchaseGate gate, EventRecorder events)
 {
     private const int MostEntries = 200;
-    private static readonly List<Role> Purchasers = AccessRules.RolesWith(Permission.ManagePurchases);
 
     public Task<Page<PurchaseQueueItem>> ListAsync(
         ActiveSession active, Guid? facilityId, PageRequest page, CancellationToken cancellationToken)
@@ -130,11 +129,12 @@ public sealed class PurchaseQueueService(ProteoDbContext context, PurchaseGate g
         }
 
         var members = memberIds.ToArray();
-        var purchasers = await context.Memberships.CountAsync(
-            member => members.Contains(member.Id) && member.IsActive && member.VendorId == null && context.RoleAssignments.Any(
-                role => role.MembershipId == member.Id && Purchasers.Contains(role.Role)
-                    && (role.FacilityId == null || role.FacilityId == row.FacilityId)), cancellationToken);
-        if (purchasers != members.Length)
+        var purchasers = context.HoldersOf(Permission.ManagePurchases);
+        var found = await context.Memberships.CountAsync(
+            member => members.Contains(member.Id) && member.IsActive && member.VendorId == null && purchasers.Any(
+                grant => grant.MembershipId == member.Id
+                    && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)), cancellationToken);
+        if (found != members.Length)
         {
             throw FieldChecks.NotSupported("memberIds");
         }

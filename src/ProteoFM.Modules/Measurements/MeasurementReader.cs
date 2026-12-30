@@ -137,7 +137,7 @@ public sealed class MeasurementReader(
             && (seenAssets.Any(asset => asset.Id == row.AssetId) || seenLocations.Any(place => place.Id == row.LocationId)));
     }
 
-    internal static AccessScope ScopeOf(IReadOnlyCollection<Grant> grants) =>
+    internal static AccessScope ScopeOf(IReadOnlyCollection<AccessGrant> grants) =>
         AccessRules.ScopeOf(grants, Permission.ViewAssets)
             ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
 
@@ -146,7 +146,7 @@ public sealed class MeasurementReader(
             ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
 
     internal async Task<MeasurementDetails> DescribeAsync(
-        Guid userId, IReadOnlyCollection<Grant> grants, Meter meter, CancellationToken cancellationToken)
+        Guid userId, IReadOnlyCollection<AccessGrant> grants, Meter meter, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var item = (await ReadItemsAsync([meter], cancellationToken))[0];
@@ -183,7 +183,7 @@ public sealed class MeasurementReader(
     }
 
     internal async Task<IReadOnlyList<MeasurementAlarmItem>> DescribeAlarmsAsync(
-        IReadOnlyCollection<MeasurementAlarm> rows, IReadOnlyCollection<Grant> grants, Guid userId,
+        IReadOnlyCollection<MeasurementAlarm> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId,
         CancellationToken cancellationToken)
     {
         var readings = rows.Select(row => row.ReadingId).ToList();
@@ -277,7 +277,7 @@ public sealed class MeasurementReader(
 
     /// <summary>Only the work that the person may open. Work can get a sensitive category later.</summary>
     private async Task<Dictionary<Guid, MeterWork>> ReadWorksAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, IEnumerable<Guid?> workOrderIds, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, IEnumerable<Guid?> workOrderIds, CancellationToken cancellationToken)
     {
         var ids = workOrderIds.OfType<Guid>().Distinct().ToList();
         return (await works.Visible(grants, userId).AsNoTracking().Where(row => ids.Contains(row.Id))

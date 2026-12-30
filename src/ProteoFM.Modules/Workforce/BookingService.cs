@@ -339,7 +339,7 @@ public sealed class BookingService(
 
     /// <summary>The work, when the person sees it and plans the work of its site.</summary>
     internal async Task<WorkOrder> FindWorkAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid id, CancellationToken cancellationToken)
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid id, CancellationToken cancellationToken)
     {
         var work = await reader.FindAsync(grants, active.UserId, id, cancellationToken);
         return AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId)

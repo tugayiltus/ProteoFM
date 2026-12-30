@@ -61,6 +61,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.asset_transfers.from_accepted_by", // History.
         "org.asset_transfers.requested_by", // History.
         "org.asset_transfers.to_accepted_by", // History.
+        "org.automation_versions.published_by", // The rule acts with the rights that this person has by then, or not at all.
         "org.bookings.created_by", // History. Empty when the assistant made the booking.
         "org.budget_versions.created_by", // History.
         "org.budgets.created_by", // History.
@@ -147,6 +148,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.request_definitions.facility_ids", // Checked when they are written, and only compared after that.
         "org.request_routes.rule_id", // A rule inside the published version. It is only looked up there.
         "org.result_links.created_by", // History. Only the name is shown.
+        "org.rule_runs.event_id", // The event is deleted earlier. It is only compared.
         "org.saved_filters.user_id", // The person. The rows open only for that person.
         "org.service_calls.created_by", // History.
         "org.shift_handovers.created_by", // History.
@@ -276,6 +278,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY worker_due ON org.assignment_policies FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND mode = 'Automatic');
+        CREATE POLICY not_for_vendors ON org.automation_rules AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.automation_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.budget_versions AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.budgets AS RESTRICTIVE TO proteofm_api
@@ -456,9 +462,13 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (revoked_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_only_locks ON org.request_categories AS RESTRICTIVE FOR UPDATE TO proteofm_worker
             USING (true) WITH CHECK (false);
+        CREATE POLICY not_for_vendors ON org.rule_runs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY own_rows ON org.saved_filters TO proteofm_api USING (tenant_id = platform.current_tenant_id()
             AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
             user_id = platform.current_user_id());
+        CREATE POLICY not_for_vendors ON org.status_names AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY own_rows ON org.user_preferences TO proteofm_api USING (tenant_id = platform.current_tenant_id()
             AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
             user_id = platform.current_user_id());

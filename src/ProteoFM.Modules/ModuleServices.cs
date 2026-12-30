@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Automation;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Costs;
@@ -253,6 +254,8 @@ public static class ModuleServices
             .AddScoped<SlaClock>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkTypeGrantService>()
+            .AddScoped<RoleProfileService>().AddScoped<StatusNameService>()
+            .AddScoped<RuleEngine>().AddScoped<AutomationService>()
             .AddScoped<UserPreferenceService>()
             .AddScoped<SavedFilterService>()
             .AddScoped<WorkOverviewService>()
@@ -502,6 +505,17 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
             .AddScoped<IOutboxConsumer, ComplianceDocumentMaker>()
             .AddScoped<IOutboxConsumer, LastControlOpening>()
+            .AddScoped<IOutboxConsumer, RuleRunner>()
+            .AddScoped<RuleEngine>()
+            .AddScoped<SlaClock>()
+            .AddScoped<CostRecorder>()
+            .AddScoped<WorkTimer>()
+            .AddScoped<PersonRulesReader>()
+            .AddScoped<WorkOrderNumbers>()
+            .AddScoped<ScheduledWork>()
+            .AddScoped<PersonTimeReader>()
+            .AddScoped<BookingRules>()
+            .AddScoped<BookingKeeper>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();
     }
 

@@ -123,6 +123,18 @@ test('the card of a department, the list and the people count the same work for 
   }
 });
 
+test('a card and its dialog show the own name of the state', async () => {
+  const { user } = await openApp('/workforce', board(undefined, {
+    'GET /me': account({
+      permissions: PLANNER.map((permission) => ({ permission, facilityIds: null })),
+      statusNames: [{ status: GIVEN.status, names: { en: 'Handed out' } }],
+    }),
+  }));
+  expect(await cardOf(GIVEN.title)).toHaveTextContent('Handed out');
+  await user.click(await screen.findByRole('button', { name: MOVE }));
+  expect(await (await mover()).findByText('Handed out')).toBeInTheDocument();
+});
+
 test('the keyboard and the mouse reach the same dialog, and it offers only the steps that the state allows', async () => {
   const { user } = await openApp('/workforce', board());
   (await screen.findByRole('button', { name: MOVE })).focus();

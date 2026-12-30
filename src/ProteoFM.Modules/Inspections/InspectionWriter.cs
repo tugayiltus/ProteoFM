@@ -19,7 +19,7 @@ public sealed class InspectionWriter(
     internal Task<InspectionDetails> FillAsync(
         ActiveSession active, Guid id, WriteKey? key, string location, Func<Inspection, CancellationToken, Task> change,
         CancellationToken cancellationToken,
-        Func<Inspection, InspectionDetails, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null)
+        Func<Inspection, InspectionDetails, IReadOnlyCollection<AccessGrant>, CancellationToken, Task>? record = null)
     {
         ArgumentNullException.ThrowIfNull(active);
         return access.ExecuteForMemberAsync(active, async (_, token) =>
@@ -43,7 +43,7 @@ public sealed class InspectionWriter(
 
     /// <summary>The work or the round first, as everywhere, so that two transactions never wait for each other.</summary>
     internal async Task<Inspection> HoldAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid id, CancellationToken cancellationToken)
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid id, CancellationToken cancellationToken)
     {
         var holder = await context.Inspections.Where(row => row.Id == id)
             .Select(row => new

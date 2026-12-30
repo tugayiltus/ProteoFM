@@ -251,7 +251,7 @@ public sealed class ExecutionService(
 
     /// <summary>Only the assigned person works on it, a planner does not. The record stays locked until the end.</summary>
     private async Task<WorkOrder> FindOwnAsync(
-        ActiveSession active, Guid id, IReadOnlyCollection<Grant> grants, WorkOrderAction action,
+        ActiveSession active, Guid id, IReadOnlyCollection<AccessGrant> grants, WorkOrderAction action,
         CancellationToken cancellationToken)
     {
         await context.LockWorkOrderAsync(id, cancellationToken);

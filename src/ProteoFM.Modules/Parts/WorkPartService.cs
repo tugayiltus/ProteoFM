@@ -262,7 +262,7 @@ public sealed class WorkPartService(
         }, cancellationToken);
     }
 
-    private static AccessScope IssuingScope(IReadOnlyCollection<Grant> grants) =>
+    private static AccessScope IssuingScope(IReadOnlyCollection<AccessGrant> grants) =>
         AccessRules.ScopeOf(grants, Permission.IssueStock) ?? throw Forbidden();
 
     private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
@@ -284,12 +284,12 @@ public sealed class WorkPartService(
     /// not exist.
     /// </summary>
     private Task<bool> MayHearOfAsync(
-        Guid workOrderId, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        Guid workOrderId, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         stock.UnhiddenWork(StockView.Of(grants, userId)).AnyAsync(row => row.Id == workOrderId, cancellationToken);
 
     /// <summary>Holds work that still goes on, for somebody who plans it or does it.</summary>
     private async Task<WorkOrder> HoldPlannedWorkAsync(
-        Guid id, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        Guid id, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         await context.LockWorkOrderAsync(id, cancellationToken);
         var work = await workOrders.FindAsync(grants, userId, id, cancellationToken);
@@ -298,7 +298,7 @@ public sealed class WorkPartService(
     }
 
     private async Task RequirePlannerAsync(
-        WorkOrder work, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        WorkOrder work, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         if (!await MayPlanAsync(work, grants, userId, cancellationToken))
         {
@@ -307,13 +307,13 @@ public sealed class WorkPartService(
     }
 
     private async Task<bool> MayPlanAsync(
-        WorkOrder work, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        WorkOrder work, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         AccessRules.IsAllowed(grants, Permission.ViewStock, work.FacilityId)
         && (AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId)
             || await workOrders.IsWorkerAsync(work, grants, userId, cancellationToken));
 
     private async Task<WorkParts> DescribeAsync(
-        WorkOrder work, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        WorkOrder work, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var id = work.Id;
         var needs = await context.PartNeeds.AsNoTracking().Where(row => row.WorkOrderId == id)
@@ -356,7 +356,7 @@ public sealed class WorkPartService(
     }
 
     private async Task<ReservationItem> ReadOneAsync(
-        Guid id, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        Guid id, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         (await ReadAsync(
             context.StockReservations.Where(row => row.Id == id), StockView.Of(grants, userId), 0, 1,
             cancellationToken))[0];

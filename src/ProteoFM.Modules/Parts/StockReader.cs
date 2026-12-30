@@ -16,12 +16,12 @@ public sealed record StockView(AccessScope Stock, AccessScope? Costs)
     public bool SeesCostsAt(Guid facilityId) => Costs?.Includes(facilityId) == true;
 
     /// <summary>The rights of the person, for the work behind the stock. Without them nobody sees any work.</summary>
-    internal IReadOnlyCollection<Grant> Grants { get; init; } = [];
+    internal IReadOnlyCollection<AccessGrant> Grants { get; init; } = [];
 
     internal Guid UserId { get; init; }
 
     /// <summary>What a person sees. Somebody without the right to look at stock sees none.</summary>
-    internal static StockView Of(IReadOnlyCollection<Grant> grants, Guid userId) => new(
+    internal static StockView Of(IReadOnlyCollection<AccessGrant> grants, Guid userId) => new(
         AccessRules.ScopeOf(grants, Permission.ViewStock) ?? new AccessScope([]),
         AccessRules.ScopeOf(grants, Permission.ViewStockCosts))
     {
@@ -33,8 +33,6 @@ public sealed record StockView(AccessScope Stock, AccessScope? Costs)
 /// <summary>Reads parts and stock. Quantities never leave the facilities that the person sees.</summary>
 public sealed class StockReader(ProteoDbContext context, OrganizationAccess access, WorkOrderReader workOrders)
 {
-    internal static readonly StockView Everything = new(new AccessScope(null), new AccessScope(null));
-
     public Task<T> ReadAsync<T>(
         ActiveSession active, Func<StockView, CancellationToken, Task<T>> read, CancellationToken cancellationToken)
     {

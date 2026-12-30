@@ -21,7 +21,7 @@ internal static class VendorQueries
     /// Whether the grants show this vendor at the site. A record that names a vendor refuses a hidden one like an unknown one.
     /// </summary>
     public static async Task<bool> SeesVendorAsync(
-        this ProteoDbContext context, IReadOnlyCollection<Grant> grants, Guid vendorId, Guid facilityId,
+        this ProteoDbContext context, IReadOnlyCollection<AccessGrant> grants, Guid vendorId, Guid facilityId,
         CancellationToken cancellationToken) =>
         AccessRules.ScopeOf(grants, Permission.ViewVendors) is { } scope && scope.Includes(facilityId)
         && await context.VendorsIn(scope.IsWholeOrganization ? scope : new AccessScope([facilityId]))

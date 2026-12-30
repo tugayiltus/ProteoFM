@@ -46,6 +46,7 @@ import { onVendors } from '../test/vendors';
 import { BUSY_DAY, DISTRIBUTION, HANDOVER_REQUEST, REFUSED_SUPPORT, WAITING_SUPPORT } from '../test/workBoard';
 import { CLEANING, CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
+import { workflowAnswers } from '../test/workflows';
 import { onWorkforce } from '../test/workforce';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
@@ -93,6 +94,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/work-type-grants`]: () => ({ items: LIMITED_MEMBERS, total: 60 }),
     [`GET /orgs/${NORTH.id}/departments`]: () => ({ items: DEPARTMENTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: 60 }),
+    ...workflowAnswers(),
     [`GET /orgs/${NORTH.id}/asset-categories`]: () => ({ items: CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/request-categories`]: () => ({ items: REQUEST_CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
@@ -335,4 +337,12 @@ export async function expectNoSidewaysScroll(page: Page) {
     return found;
   });
   expect(wide).toEqual([]);
+}
+
+/**
+ * Writes a search text at once. Typed letter by letter on a slow machine, the field also asks for the first letters, and
+ * their answer can look like the last one. The field takes no key for a choice until the answer to the whole text is there.
+ */
+export async function searchFor(page: Page, text: string) {
+  await page.keyboard.insertText(text);
 }

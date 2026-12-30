@@ -12,6 +12,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { JobActions } from '../field/JobActions';
 import { ClaimButton } from './ClaimButton';
 import { ReviewActions } from './ReviewActions';
+import { useStatusName } from './useStatusName';
 import { STATUS_COLORS, useWorkOrder, workOrderAddress, type WorkOrderItem } from './workOrders';
 
 const DIALOG_WIDTH = 560;
@@ -22,6 +23,7 @@ const DIALOG_WIDTH = 560;
  */
 export function MoveDialog({ item: { id, title, number }, onClose }: { item: WorkOrderItem; onClose: () => void }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { data, error } = useWorkOrder(id);
   const state = useRef<HTMLSpanElement>(null);
   const status = data?.status;
@@ -46,7 +48,7 @@ export function MoveDialog({ item: { id, title, number }, onClose }: { item: Wor
               {data && (
                 <HStack gap={2} vAlign="center" wrap="wrap">
                   <Text ref={state} tabIndex={-1} role="status">{t('workBoard.state')}</Text>
-                  <Badge variant={STATUS_COLORS[data.status]} label={t(`workStatus.${data.status}`)} />
+                  <Badge variant={STATUS_COLORS[data.status]} label={statusName(data.status)} />
                 </HStack>
               )}
               {data && <ClaimButton workOrder={data} isOffered={data.canClaim && !error} />}

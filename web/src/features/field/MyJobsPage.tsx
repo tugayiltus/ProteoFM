@@ -18,10 +18,12 @@ import { assetEntry, placeName } from '../assets/assets';
 import { SCAN_ADDRESS } from '../labels/labels';
 import { MESSAGES_ADDRESS } from '../messages/messages';
 import { myJobAddress, useMyJobs } from '../workOrders/fulfilment';
+import { useStatusName } from '../workOrders/useStatusName';
 import { STATUS_COLORS, type WorkOrderItem } from '../workOrders/workOrders';
 
 function Job({ job }: { job: WorkOrderItem & { isOverdue: boolean } }) {
   const { t } = useTranslation();
+  const statusName = useStatusName();
   const { dateTimeIn } = useDates();
   const { id, number, title, status, priority, place, asset, dueAt, timeZone, isOverdue, isSample } = job;
   return (
@@ -31,7 +33,7 @@ function Job({ job }: { job: WorkOrderItem & { isOverdue: boolean } }) {
       description={(
         <VStack gap={1}>
           <HStack gap={2} wrap="wrap" vAlign="center">
-            <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
+            <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
             {isSample && <SampleMark />}
             <Text color="secondary">{`${t('requestCategories.priority')}: ${t(`priority.${priority}`)}`}</Text>
             <Text color="secondary">{number}</Text>

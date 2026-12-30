@@ -51,7 +51,7 @@ public sealed class LeaveImpactReader(
     private const int MostPeriods = 2_000;
 
     internal async Task<LeaveImpact> ReadAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, LeaveItem leave, TimeSlot period,
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, LeaveItem leave, TimeSlot period,
         CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
@@ -104,7 +104,7 @@ public sealed class LeaveImpactReader(
 
     /// <param name="open">The part of the leave that is still to come.</param>
     private async Task<List<Conflict>> FindWorkAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, AccessScope scope, Guid membershipId, TimeSlot period,
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, AccessScope scope, Guid membershipId, TimeSlot period,
         TimeSlot open, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();

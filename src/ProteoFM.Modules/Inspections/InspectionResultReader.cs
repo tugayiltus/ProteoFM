@@ -35,7 +35,7 @@ public sealed class InspectionResultReader(
         row is { StartedAt: { } startedAt, HandedInAt: { } handedInAt } ? (int)(handedInAt - startedAt).TotalMinutes : null;
 
     private async Task<IReadOnlyList<ResultFinding>> ReadFindingsAsync(
-        Inspection row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        Inspection row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var rows = await findings.Visible(grants, userId).AsNoTracking().Where(finding => finding.InspectionId == row.Id)
             .OrderBy(finding => finding.Id).ToListAsync(cancellationToken);

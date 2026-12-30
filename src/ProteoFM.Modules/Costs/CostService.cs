@@ -193,13 +193,13 @@ public sealed class CostService(
     }
 
     private async Task<WorkOrder> FindWorkAsync(
-        Guid id, NewCost cost, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        Guid id, NewCost cost, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         await workOrders.VisibleOrNone(grants, userId).AsNoTracking().SingleOrDefaultAsync(
             row => row.Id == id && row.FacilityId == cost.FacilityId && row.SampleSetId == null, cancellationToken)
         ?? throw FieldChecks.NotSupported("workOrderId");
 
     private async Task CheckVendorAsync(
-        NewCost cost, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+        NewCost cost, IReadOnlyCollection<AccessGrant> grants, CancellationToken cancellationToken)
     {
         if (cost.VendorId is { } vendorId
             && !await context.SeesVendorAsync(grants, vendorId, cost.FacilityId, cancellationToken))
@@ -229,7 +229,7 @@ public sealed class CostService(
 
     private Task<CostItem> WriteAsync(
         ActiveSession active, WriteKey? key,
-        Func<AccessScope, IReadOnlyCollection<Grant>, CancellationToken, Task<CostEntry>> change, string collection,
+        Func<AccessScope, IReadOnlyCollection<AccessGrant>, CancellationToken, Task<CostEntry>> change, string collection,
         CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync(active, async (_, token) =>
         {

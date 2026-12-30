@@ -210,7 +210,7 @@ public sealed class WorkOrderService(
     internal Task<WorkOrderDetails> ChangeAsync(
         ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
         Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken,
-        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null,
+        Func<WorkOrder, IReadOnlyCollection<AccessGrant>, CancellationToken, Task>? record = null,
         bool holdsGrants = false)
     {
         ArgumentNullException.ThrowIfNull(active);

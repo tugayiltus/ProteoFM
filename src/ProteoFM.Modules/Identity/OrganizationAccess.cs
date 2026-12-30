@@ -34,7 +34,7 @@ public sealed class OrganizationAccess(ProteoDbContext context, ITenantSession s
 
     /// <summary>For actions that depend on more than one permission, or on none.</summary>
     public Task<T> ExecuteForMemberAsync<T>(
-        ActiveSession active, Func<IReadOnlyCollection<Grant>, CancellationToken, Task<T>> work,
+        ActiveSession active, Func<IReadOnlyCollection<AccessGrant>, CancellationToken, Task<T>> work,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -75,6 +75,20 @@ public sealed class OrganizationAccess(ProteoDbContext context, ITenantSession s
             ?? throw Forbidden();
     }
 
+    /// <summary>
+    /// Refuses grants that give more than the person has in that place. Comes after <see cref="LockAsync"/>, so the own
+    /// rights stay as they are until the end.
+    /// </summary>
+    internal async Task RequireHeldAsync(
+        ActiveSession active, IEnumerable<AccessGrant> wanted, CancellationToken cancellationToken)
+    {
+        var own = await context.ReadGrantsAsync(active.UserId, cancellationToken);
+        if (!wanted.All(grant => AccessRules.Holds(own, grant)))
+        {
+            throw new RejectedException(RejectionKind.Forbidden, "role.not_held");
+        }
+    }
+
     private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
 }
 
@@ -90,7 +104,7 @@ internal static class GrantQueries
     /// Reads the grants and keeps them as they are until the transaction ends. Whoever changes a member holds the
     /// organization alone, those who only depend on the grants share it. Comes before the lock of any other record.
     /// </summary>
-    public static async Task<List<Grant>> HoldGrantsAsync(
+    public static async Task<List<AccessGrant>> HoldGrantsAsync(
         this ProteoDbContext context, ActiveSession active, CancellationToken cancellationToken)
     {
         await context.ShareTenantAsync(active.TenantId, cancellationToken);
@@ -104,10 +118,49 @@ internal static class GrantQueries
             $"SELECT 1 FROM platform.tenants WHERE id = {tenantId} FOR SHARE", cancellationToken);
 
     /// <summary>Reads the grants of the active membership in the current organization.</summary>
-    public static Task<List<Grant>> ReadGrantsAsync(
-        this ProteoDbContext context, Guid userId, CancellationToken cancellationToken) =>
-        context.RoleAssignments
+    public static async Task<List<AccessGrant>> ReadGrantsAsync(
+        this ProteoDbContext context, Guid userId, CancellationToken cancellationToken)
+    {
+        var roles = await context.RoleAssignments
             .Where(row => context.Memberships.Any(member =>
                 member.Id == row.MembershipId && member.UserId == userId && member.IsActive))
             .Select(row => new Grant(row.Role, row.FacilityId)).ToListAsync(cancellationToken);
+        var profiles = await context.ReadProfileGrantsAsync(
+            context.RoleProfileGrants.Where(row => context.Memberships.Any(member =>
+                member.Id == row.MembershipId && member.UserId == userId && member.IsActive)),
+            cancellationToken);
+        return [.. roles, .. profiles];
+    }
+
+    /// <summary>What the own roles of an organization give. One out of use gives nothing.</summary>
+    public static async Task<List<ProfileGrant>> ReadProfileGrantsAsync(
+        this ProteoDbContext context, IQueryable<RoleProfileGrant> rows, CancellationToken cancellationToken) =>
+        [.. (await rows.Join(
+                context.RoleProfiles.Where(profile => profile.IsActive), row => row.ProfileId, profile => profile.Id,
+                (row, profile) => new { profile.Permissions, row.FacilityId }).ToListAsync(cancellationToken))
+            .Select(row => new ProfileGrant(RoleProfile.Read(row.Permissions), row.FacilityId))];
+
+    /// <summary>
+    /// Who has a permission and where, by a role or by an own role. A query over members keeps this in a local variable, so
+    /// that the database reads both.
+    /// </summary>
+    public static IQueryable<PermissionHolder> HoldersOf(this ProteoDbContext context, Permission permission)
+    {
+        var roles = AccessRules.RolesWith(permission);
+        var name = permission.ToString();
+        return context.RoleAssignments.Where(row => roles.Contains(row.Role))
+            .Select(row => new PermissionHolder { MembershipId = row.MembershipId, FacilityId = row.FacilityId })
+            .Concat(context.RoleProfileGrants
+                .Where(row => context.RoleProfiles.Any(
+                    profile => profile.Id == row.ProfileId && profile.IsActive && profile.Permissions.Contains(name)))
+                .Select(row => new PermissionHolder { MembershipId = row.MembershipId, FacilityId = row.FacilityId }));
+    }
+}
+
+/// <summary>One member with a permission at a site, or in the whole organization when there is no site.</summary>
+internal sealed class PermissionHolder
+{
+    public required Guid MembershipId { get; init; }
+
+    public Guid? FacilityId { get; init; }
 }

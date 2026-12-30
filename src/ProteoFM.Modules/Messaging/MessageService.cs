@@ -214,7 +214,7 @@ public sealed class MessageService(
     };
 
     private async Task<IReadOnlyList<MessageItem>> DescribeAsync(
-        List<ConversationMessage> rows, IReadOnlyCollection<Grant> grants, Guid userId,
+        List<ConversationMessage> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId,
         CancellationToken cancellationToken)
     {
         var authorIds = rows.Select(row => row.AuthorId).ToList();

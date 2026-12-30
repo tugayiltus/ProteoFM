@@ -44,7 +44,7 @@ public sealed class AffectedWorkReader(
     }
 
     private async Task<List<Affected>> FindAsync(
-        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid facilityId, CancellationToken cancellationToken)
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, Guid facilityId, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var running = context.Visits.Where(Visit.IsRunning);

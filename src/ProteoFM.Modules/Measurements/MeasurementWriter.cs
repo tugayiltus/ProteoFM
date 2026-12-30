@@ -12,7 +12,7 @@ namespace ProteoFM.Modules.Measurements;
 /// <param name="Grants">The rights of the person, held until the end.</param>
 /// <param name="Scope">The sites in which the person may do this.</param>
 internal sealed record HeldMeasurement(
-    Meter Meter, MeasurementDefinition Definition, IReadOnlyCollection<Grant> Grants, AccessScope Scope);
+    Meter Meter, MeasurementDefinition Definition, IReadOnlyCollection<AccessGrant> Grants, AccessScope Scope);
 
 /// <param name="Reading">The reading that counts from now on.</param>
 /// <param name="AskedBy">The work that asked for it.</param>

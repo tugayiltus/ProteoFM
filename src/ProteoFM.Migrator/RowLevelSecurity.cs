@@ -3052,4 +3052,87 @@ internal static class RowLevelSecurity
         DROP TRIGGER check_asset_on_insert ON org.cost_entries;
         DROP FUNCTION org.check_cost_asset();
         """;
+
+    /// <summary>
+    /// The own roles, the names of the states and the rules belong to one organization. A published version and a run are
+    /// never changed. The worker runs the rules, so it reads the rights of their publisher.
+    /// </summary>
+    public const string Workflows =
+        """
+        ALTER TABLE identity.role_profiles ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.role_profiles FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.role_profiles USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, permissions, is_active, version) ON identity.role_profiles TO proteofm_api;
+
+        ALTER TABLE identity.role_profile_grants ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.role_profile_grants FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.role_profile_grants USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON identity.role_profile_grants TO proteofm_api;
+        GRANT SELECT ON identity.role_profiles, identity.role_profile_grants TO proteofm_worker;
+
+        ALTER TABLE org.status_names ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.status_names FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.status_names USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.status_names TO proteofm_api;
+
+        ALTER TABLE org.automation_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.automation_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.automation_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, definition, published_number, is_active, version) ON org.automation_rules
+            TO proteofm_api;
+
+        ALTER TABLE org.automation_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.automation_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.automation_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.automation_versions TO proteofm_api;
+        GRANT SELECT ON org.automation_rules, org.automation_versions TO proteofm_worker;
+
+        ALTER TABLE org.rule_runs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.rule_runs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.rule_runs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT ON org.rule_runs TO proteofm_api;
+        GRANT SELECT, INSERT ON org.rule_runs TO proteofm_worker;
+
+        GRANT SELECT (is_active) ON org.work_types TO proteofm_worker;
+
+        -- A person of a vendor has the portal only: no own role, no own names and nothing of the rules. Their session
+        -- still reads the own roles, because its steps tell the planners, and some of them have an own role.
+        CREATE TRIGGER tr_role_profile_grants_not_of_vendor BEFORE INSERT OR UPDATE ON identity.role_profile_grants
+            FOR EACH ROW EXECUTE FUNCTION identity.check_not_of_vendor();
+        CREATE POLICY not_for_vendors ON org.status_names AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.automation_rules AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.automation_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.rule_runs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        """;
+
+    /// <summary>
+    /// Whoever has only an own role would lose every right without a word, so the way back stops while there is one. Rules
+    /// stop it too, because nobody would notice that their work stays undone.
+    /// </summary>
+    public const string WorkflowsDown =
+        """
+        ALTER TABLE identity.role_profile_grants NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.automation_rules NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM identity.role_profile_grants) THEN
+                RAISE EXCEPTION 'There are people with an own role. The version before cannot keep it.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.automation_rules WHERE is_active) THEN
+                RAISE EXCEPTION 'There are rules in force. The version before cannot run them.';
+            END IF;
+        END $$;
+
+        REVOKE SELECT (is_active) ON org.work_types FROM proteofm_worker;
+        """;
 }

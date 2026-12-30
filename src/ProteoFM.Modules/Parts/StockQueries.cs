@@ -175,7 +175,7 @@ public sealed class StockQueries(ProteoDbContext context, StockReader stock, Tim
 
     /// <summary>What a write answers: the bin as it is now, and the line it wrote.</summary>
     internal async Task<StockChange> DescribeAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, StockBalance balance, StockMovement? movement,
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, StockBalance balance, StockMovement? movement,
         CancellationToken cancellationToken)
     {
         var view = StockView.Of(grants, userId);

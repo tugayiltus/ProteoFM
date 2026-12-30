@@ -1124,6 +1124,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/role-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListRoleProfiles"];
+        put?: never;
+        post: operations["CreateRoleProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/role-profiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateRoleProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/members/{id}/role-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMemberRoleProfiles"];
+        put: operations["SetMemberRoleProfiles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/status-names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListStatusNames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/status-names/{status}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetStatusNames"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/user-preferences": {
         parameters: {
             query?: never;
@@ -3934,6 +4014,118 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ActivateWorkType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/automation-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAutomationRules"];
+        put?: never;
+        post: operations["CreateAutomationRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/automation-rules/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SimulateAutomationRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/automation-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAutomationRule"];
+        put: operations["UpdateAutomationRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/automation-rules/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublishAutomationRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/automation-rules/{id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DisableAutomationRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/automation-rules/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAutomationVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/automation-rules/{id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListRuleRuns"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8907,6 +9099,7 @@ export interface components {
             logoId: null | string;
             /** Format: uuid */
             vendorId?: null | string;
+            statusNames?: null | components["schemas"]["StatusNames"][];
         };
         AccountMailRequest: {
             organization: string;
@@ -9416,6 +9609,40 @@ export interface components {
         AuthProviderKind: "Ldap" | "Oidc";
         /** @enum {unknown} */
         AutomaticWork: "Never" | "CriticalOnly" | "EveryFailure";
+        AutomationRuleChange: {
+            name: string;
+            definition: components["schemas"]["RuleDefinition"];
+            /** Format: int32 */
+            version: number;
+        };
+        AutomationRuleItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            definition: components["schemas"]["RuleDefinition"];
+            /** Format: int32 */
+            publishedNumber: number;
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        AutomationVersionItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            number: number;
+            name: string;
+            definition: components["schemas"]["RuleDefinition"];
+            publishedByName: null | string;
+            /** Format: date-time */
+            publishedAt: string;
+        };
+        AutomationWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+        };
         BinChange: {
             code: string;
             isActive: boolean;
@@ -12261,6 +12488,19 @@ export interface components {
             /** Format: int32 */
             version: number;
             grants: components["schemas"]["Grant"][];
+            ownRoles?: null | components["schemas"]["OwnRoleGrant"][];
+        };
+        MemberProfiles: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            grants: components["schemas"]["ProfilePlace"][];
+        };
+        MemberProfilesChange: {
+            /** Format: int32 */
+            version: number;
+            grants: components["schemas"]["ProfilePlace"][];
         };
         MemberSelection: {
             /** Format: int32 */
@@ -12534,6 +12774,10 @@ export interface components {
             /** Format: uuid */
             toFacilityId: string;
             reason: string;
+        };
+        NewAutomationRule: {
+            name: string;
+            definition: components["schemas"]["RuleDefinition"];
         };
         NewBin: {
             code: string;
@@ -13035,6 +13279,10 @@ export interface components {
             /** Format: int32 */
             validDays: number;
         };
+        NewRoleProfile: {
+            name: string;
+            permissions: components["schemas"]["Permission"][];
+        };
         NewSavedFilter: {
             name: string;
             filter: components["schemas"]["SavedWorkFilter"];
@@ -13246,7 +13494,7 @@ export interface components {
             conversationId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided" | "VendorDocumentEnding" | "VendorContractEnding" | "VendorReplied";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided" | "VendorDocumentEnding" | "VendorContractEnding" | "VendorReplied" | "RuleNotice";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -13341,6 +13589,11 @@ export interface components {
             /** Format: date-time */
             clearedAt: null | string;
             fields: components["schemas"]["PersonalDataFieldItem"][];
+        };
+        OwnRoleGrant: {
+            name: string;
+            /** Format: uuid */
+            facilityId: null | string;
         };
         PageOfActivityItem: {
             items: components["schemas"]["ActivityItem"][];
@@ -13759,6 +14012,11 @@ export interface components {
         };
         PageOfResultLinkOpeningItem: {
             items: components["schemas"]["ResultLinkOpeningItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfRuleRunItem: {
+            items: components["schemas"]["RuleRunItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -14991,6 +15249,12 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        ProfilePlace: {
+            /** Format: uuid */
+            profileId: string;
+            /** Format: uuid */
+            facilityId: null | string;
+        };
         ProgramCheckpoint: {
             /** Format: uuid */
             locationId: null | string;
@@ -15850,6 +16114,28 @@ export interface components {
             version: number;
             grants: components["schemas"]["Grant"][];
         };
+        RoleProfileChange: {
+            name: string;
+            permissions: components["schemas"]["Permission"][];
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        RoleProfileItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            permissions: components["schemas"]["Permission"][];
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+            /** Format: int32 */
+            members: number;
+        };
+        RoleProfileList: {
+            items: components["schemas"]["RoleProfileItem"][];
+            offered: components["schemas"]["Permission"][];
+        };
         RoundCheckpointItem: {
             /** Format: uuid */
             id: string;
@@ -15932,6 +16218,70 @@ export interface components {
             departmentIds?: null | string[];
             answers?: null | components["schemas"]["RequestAnswer"][];
         };
+        RuleAction: {
+            kind: components["schemas"]["RuleActionKind"];
+            target?: null | components["schemas"]["EscalationTarget"];
+            recipients?: null | components["schemas"]["EscalationRecipient"][];
+            followUp?: null | components["schemas"]["RuleFollowUp"];
+        };
+        /** @enum {unknown} */
+        RuleActionKind: "Assign" | "Notify" | "FollowUp";
+        RuleCondition: {
+            /** Format: uuid */
+            facilityId?: null | string;
+            /** Format: uuid */
+            workTypeId?: null | string;
+            /** Format: uuid */
+            categoryId?: null | string;
+            priority?: null | components["schemas"]["WorkPriority"];
+            status?: null | components["schemas"]["WorkOrderStatus"];
+            isRequest?: null | boolean;
+        };
+        RuleDefinition: {
+            trigger: components["schemas"]["RuleTrigger"];
+            condition: components["schemas"]["RuleCondition"];
+            action: components["schemas"]["RuleAction"];
+        };
+        RuleFollowUp: {
+            title: string;
+            description: string;
+            /** Format: uuid */
+            workTypeId: string;
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: int32 */
+            dueInDays?: null | number;
+            target?: null | components["schemas"]["EscalationTarget"];
+        };
+        /** @enum {unknown} */
+        RuleOutcome: "Done" | "Refused";
+        RuleRunItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            number: number;
+            workOrder: null | components["schemas"]["AutomationWork"];
+            outcome: components["schemas"]["RuleOutcome"];
+            code: null | string;
+            made: null | components["schemas"]["AutomationWork"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RuleTrial: {
+            /** Format: int32 */
+            checked: number;
+            /** Format: int32 */
+            fitting: number;
+            items: components["schemas"]["RuleTrialItem"][];
+        };
+        RuleTrialItem: {
+            workOrder: components["schemas"]["AutomationWork"];
+            refusal: null | string;
+        };
+        RuleTrialRequest: {
+            definition: components["schemas"]["RuleDefinition"];
+        };
+        /** @enum {unknown} */
+        RuleTrigger: "WorkCreated" | "StatusChanged";
         SampleItem: {
             kind: components["schemas"]["SampleKind"];
             /** Format: uuid */
@@ -16241,6 +16591,17 @@ export interface components {
             started: number;
             /** Format: int32 */
             completed: number;
+        };
+        StatusNames: {
+            status: components["schemas"]["WorkOrderStatus"];
+            names: {
+                [key: string]: string;
+            };
+        };
+        StatusNamesChange: {
+            names: {
+                [key: string]: string;
+            };
         };
         StepApproval: {
             /** Format: int32 */
@@ -19216,6 +19577,180 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberWorkTypes"];
+                };
+            };
+        };
+    };
+    ListRoleProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleProfileList"];
+                };
+            };
+        };
+    };
+    CreateRoleProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRoleProfile"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleProfileItem"];
+                };
+            };
+        };
+    };
+    UpdateRoleProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleProfileChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleProfileItem"];
+                };
+            };
+        };
+    };
+    GetMemberRoleProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberProfiles"];
+                };
+            };
+        };
+    };
+    SetMemberRoleProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberProfilesChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberProfiles"];
+                };
+            };
+        };
+    };
+    ListStatusNames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusNames"][];
+                };
+            };
+        };
+    };
+    SetStatusNames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                status: components["schemas"]["WorkOrderStatus"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusNamesChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusNames"];
                 };
             };
         };
@@ -25005,6 +25540,233 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkTypeItem"];
+                };
+            };
+        };
+    };
+    ListAutomationRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRuleItem"][];
+                };
+            };
+        };
+    };
+    CreateAutomationRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAutomationRule"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRuleItem"];
+                };
+            };
+        };
+    };
+    SimulateAutomationRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleTrialRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleTrial"];
+                };
+            };
+        };
+    };
+    GetAutomationRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRuleItem"];
+                };
+            };
+        };
+    };
+    UpdateAutomationRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutomationRuleChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRuleItem"];
+                };
+            };
+        };
+    };
+    PublishAutomationRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRuleItem"];
+                };
+            };
+        };
+    };
+    DisableAutomationRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRuleItem"];
+                };
+            };
+        };
+    };
+    ListAutomationVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationVersionItem"][];
+                };
+            };
+        };
+    };
+    ListRuleRuns: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfRuleRunItem"];
                 };
             };
         };

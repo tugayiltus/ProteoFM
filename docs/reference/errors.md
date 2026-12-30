@@ -26,6 +26,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `auth.required` | 401 | Your session has ended. Sign in again. | There is no session, or it has ended. |
 | `auth.token_invalid` | 400 | This link has expired or was already used. | A mailed link that is old, used or changed. |
 | `auth.verification_failed` | 400 | The password or the code is not correct. | The current password was not confirmed. |
+| `automation.limit_reached` | 409 | An organization can have at most 100 rules. | Counts rules that are stopped too. |
+| `automation.name_taken` | 409 | There is already a rule with this name. | A name is unique among the rules of an organization. |
+| `automation.not_in_force` | 409 | This rule is not in force any more. | Only a rule that runs can be stopped (ADR-0065). |
 | `bulk.invalid_items` | 422 | Choose 1 to 50 different records. | The list of a bulk action is empty, too long, or names a record twice. |
 | `category.attribute_in_use` | 409 | Assets have a value for this field, so its type and unit cannot change. | Remove the field and add a new one instead. |
 | `category.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
@@ -178,6 +181,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `result_link.invalid` | 400 | This link is not valid. Ask the person who sent it for a new one. | The link never existed, ended or was withdrawn, or its place or organization is closed. The answer does not say which. |
 | `result_link.not_handed_in` | 409 | Hand in the inspection first. | Only the result of a finished inspection can be shared. |
 | `result_link.sensitive` | 409 | This work is sensitive, so its result cannot be shared. | Work of a sensitive category stays with its teams, and nobody outside reads about it. |
+| `role.not_held` | 403 | You can only give permissions that you have yourself in the same place. | Nobody makes, changes, gives or takes a role with a permission that they do not have in the same place (ADR-0065). |
+| `role_profile.limit_reached` | 409 | An organization can have at most 100 own roles. | Counts roles out of use too. |
+| `role_profile.name_taken` | 409 | There is already a role with this name. | A name is unique among the own roles of an organization. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
 | `saved_filter.name_taken` | 409 | You already have a filter with this name. | A name is unique for each person. |
 | `saved_filter.limit_reached` | 409 | You can keep 50 filters. Remove one first. | The limit counts for each person. |
@@ -206,6 +212,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
+| `status_name.taken` | 409 | Another state already has this name. Two states need different names. | A name is unique in each language (ADR-0065). |
 | `stock.below_reserved` | 409 | Work holds more than this quantity. Release a reservation first. | A count cannot go below what is held for work. Release a reservation first. |
 | `stock.not_enough` | 409 | There is not enough available in this bin. | The bin has less available than asked for. What is reserved is not available. |
 | `stock.not_reserved` | 409 | This is more than what is still reserved. | An issue takes at most what is left of its reservation. |

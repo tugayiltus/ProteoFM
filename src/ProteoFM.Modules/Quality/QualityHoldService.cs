@@ -112,7 +112,7 @@ public sealed class QualityHoldService(
 
     private Task<QualityHoldDetails> WriteAsync(
         ActiveSession active, Guid id, WriteKey? key, string location, string duplicateCode,
-        Func<QualityHold, IReadOnlyCollection<Grant>, CancellationToken, Task> write, CancellationToken cancellationToken) =>
+        Func<QualityHold, IReadOnlyCollection<AccessGrant>, CancellationToken, Task> write, CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync(active, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);

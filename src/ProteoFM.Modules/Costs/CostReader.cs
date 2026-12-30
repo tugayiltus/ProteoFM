@@ -54,7 +54,7 @@ internal sealed record CostLines(IQueryable<CostEntry> Shown, IQueryable<CostEnt
 /// </summary>
 public sealed class CostReader(ProteoDbContext context, WorkOrderReader workOrders, TimeProvider clock)
 {
-    internal CostLines Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    internal CostLines Visible(IReadOnlyCollection<AccessGrant> grants, Guid userId)
     {
         var scope = AccessRules.ScopeOf(grants, Permission.ViewStockCosts)
             ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
@@ -72,7 +72,7 @@ public sealed class CostReader(ProteoDbContext context, WorkOrderReader workOrde
         return new CostLines(shown, all.Where(row => !shown.Any(line => line.Id == row.Id)));
     }
 
-    internal CostLines Find(IReadOnlyCollection<Grant> grants, Guid userId, CostFilter filter)
+    internal CostLines Find(IReadOnlyCollection<AccessGrant> grants, Guid userId, CostFilter filter)
     {
         var lines = Visible(grants, userId);
         return new CostLines(Match(lines.Shown, filter), Match(lines.LeftOut, filter));
@@ -92,7 +92,7 @@ public sealed class CostReader(ProteoDbContext context, WorkOrderReader workOrde
     }
 
     internal async Task<List<CostItem>> ReadAsync(
-        IQueryable<CostEntry> rows, IReadOnlyCollection<Grant> grants, int offset, int size,
+        IQueryable<CostEntry> rows, IReadOnlyCollection<AccessGrant> grants, int offset, int size,
         CancellationToken cancellationToken)
     {
         var vendors = AccessRules.ScopeOf(grants, Permission.ViewVendors);
@@ -145,7 +145,7 @@ public sealed class CostReader(ProteoDbContext context, WorkOrderReader workOrde
     }
 
     internal async Task<CostSummary> SummarizeAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, CostFilter filter, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, CostFilter filter, CancellationToken cancellationToken)
     {
         var lines = Find(grants, userId, filter);
         var isWithoutLabour = await lines.LeftOut.AnyAsync(cancellationToken);

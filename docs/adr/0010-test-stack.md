@@ -68,6 +68,13 @@ A second change on the same day makes it eight machines, `integration-1` to `int
 A third change makes it twelve machines, `integration-1` to `integration-12`. On a slow machine one part of eight took 58 minutes
 and another was cancelled at 60 without a failed test, and the cards that follow bring more tests.
 
+## Amendment 2026-12-27: own roles and rules
+
+Own roles, names of states and rules (ADR-0065) are tested against the real database. One test delivers the same event twice and
+counts one run, also with the unique key alone. One test publishes two rules of which the first would start itself and
+the second, and sees one step. Another counts work, events, runs and messages before and after a trial. The pages have component
+tests for the forms, and browser tests at 320 px for each part.
+
 ## Amendment 2026-12-30
 
 The browser tests run on two machines, `pages-1` and `pages-2`, and the component tests on a third, `web`. Together on one

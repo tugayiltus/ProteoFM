@@ -7,7 +7,7 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.Purchasing;
 
 /// <summary>What a person may do with requests and orders, and at which sites. Each right stands alone (ADR-0067).</summary>
-internal sealed record PurchaseView(IReadOnlyCollection<Grant> Grants, Guid UserId)
+internal sealed record PurchaseView(IReadOnlyCollection<AccessGrant> Grants, Guid UserId)
 {
     public bool Has(Permission permission, Guid facilityId) => AccessRules.IsAllowed(Grants, permission, facilityId);
 

@@ -81,7 +81,7 @@ public sealed class FindingReader(
     /// left out, see <see cref="SensitiveFindings"/>. A limit by work type hides the findings of hidden work too, but never a
     /// duty from its person.
     /// </summary>
-    internal IQueryable<Finding> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    internal IQueryable<Finding> Visible(IReadOnlyCollection<AccessGrant> grants, Guid userId)
     {
         var seen = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) ?? throw FindingRefusals.Forbidden();
         var planned = AccessRules.ScopeOf(grants, Permission.ManageWorkOrders);
@@ -104,7 +104,7 @@ public sealed class FindingReader(
     }
 
     internal async Task<Finding> FindAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
         await Visible(grants, userId).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
         ?? throw FindingRefusals.NotFound();
 
@@ -130,7 +130,7 @@ public sealed class FindingReader(
     }
 
     internal async Task<FindingDetails> DescribeAsync(
-        Finding row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        Finding row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var item = (await ToItemsAsync([row], grants, userId, cancellationToken)).Single();
         var corrections = await context.FindingCorrections.AsNoTracking().Where(entry => entry.FindingId == row.Id)
@@ -230,7 +230,7 @@ public sealed class FindingReader(
     }
 
     internal async Task<IReadOnlyList<FindingItem>> ToItemsAsync(
-        IReadOnlyCollection<Finding> rows, IReadOnlyCollection<Grant> grants, Guid userId,
+        IReadOnlyCollection<Finding> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId,
         CancellationToken cancellationToken)
     {
         var workIds = rows.SelectMany(row => new[] { row.WorkOrderId, row.CorrectiveWorkOrderId }).OfType<Guid>().ToList();

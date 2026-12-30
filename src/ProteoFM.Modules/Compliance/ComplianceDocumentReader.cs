@@ -118,7 +118,7 @@ public sealed class ComplianceDocumentReader(
     /// a limit by work type, open it only when they see every form and every finding that it names. One that is not found
     /// counts as one that they do not see.
     /// </summary>
-    private IQueryable<ComplianceDocument> Openable(IReadOnlyCollection<Grant> grants, Guid userId, Guid facilityId)
+    private IQueryable<ComplianceDocument> Openable(IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid facilityId)
     {
         var isFree = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId);
         var limits = context.WorkTypeGrants.Where(
@@ -146,7 +146,7 @@ public sealed class ComplianceDocumentReader(
 
     /// <summary>Refuses whoever does not see the source now, whatever they saw before.</summary>
     private async Task<Guid> FindFacilityAsync(
-        ComplianceSource source, Guid id, IReadOnlyCollection<Grant> grants, Guid userId,
+        ComplianceSource source, Guid id, IReadOnlyCollection<AccessGrant> grants, Guid userId,
         CancellationToken cancellationToken) =>
         source == ComplianceSource.WorkOrder
             ? (await works.FindAsync(grants, userId, id, cancellationToken)).FacilityId

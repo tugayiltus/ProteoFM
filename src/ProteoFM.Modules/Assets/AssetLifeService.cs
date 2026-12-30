@@ -216,7 +216,7 @@ public sealed class AssetLifeService(
     }
 
     private async Task<List<AssetEventItem>> ReadAsync(
-        IQueryable<AssetEvent> rows, IReadOnlyCollection<Grant> grants, int offset, int size,
+        IQueryable<AssetEvent> rows, IReadOnlyCollection<AccessGrant> grants, int offset, int size,
         CancellationToken cancellationToken)
     {
         var costs = AccessRules.ScopeOf(grants, Permission.ViewStockCosts);

@@ -55,7 +55,7 @@ public sealed class LeaveService(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             await idempotency.EnterAsync(key, token);
-            if (!grants.Any(grant => grant.Role == Role.Technician))
+            if (!grants.OfType<Grant>().Any(grant => grant.Role == Role.Technician))
             {
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
@@ -258,7 +258,7 @@ public sealed class LeaveService(
             .SingleAsync(cancellationToken);
 
     private async Task<LeaveRequest> FindForPlannerAsync(
-        IReadOnlyCollection<Grant> grants, Guid id, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid id, CancellationToken cancellationToken)
     {
         var scope = AccessRules.ScopeOf(grants, Permission.ManageWorkOrders)
             ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");

@@ -148,7 +148,7 @@ public sealed class ResultLinkService(
 
     /// <summary>The inspection for a person who plans in its facility. Others who see it get a refusal.</summary>
     private async Task<Inspection> FindInspectionAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid id, CancellationToken cancellationToken)
     {
         var row = await inspections.FindAsync(grants, userId, id, cancellationToken);
         return AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId)
@@ -157,7 +157,7 @@ public sealed class ResultLinkService(
     }
 
     private async Task<ResultLink> FindLinkAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid id, CancellationToken cancellationToken)
     {
         var link = await context.ResultLinks.SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
             ?? throw InspectionRefusals.NotFound();

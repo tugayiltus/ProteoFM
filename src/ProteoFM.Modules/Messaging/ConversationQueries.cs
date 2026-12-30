@@ -12,13 +12,16 @@ namespace ProteoFM.Modules.Messaging;
 /// </summary>
 internal static class ConversationQueries
 {
-    // Whoever only asks for something has the portal, and reaches the staff through the request.
-    private static readonly List<Role> Writers = AccessRules.RolesWith(Permission.ViewWorkOrders);
-
-    /// <summary>The active members who may use messages.</summary>
-    public static IQueryable<Membership> MessagingMembers(this ProteoDbContext context) =>
-        context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(grant =>
-            grant.MembershipId == member.Id && Writers.Contains(grant.Role)));
+    /// <summary>
+    /// The active members who may use messages. Whoever only asks for something has the portal, and reaches the staff through
+    /// the request.
+    /// </summary>
+    public static IQueryable<Membership> MessagingMembers(this ProteoDbContext context)
+    {
+        var writers = context.HoldersOf(Permission.ViewWorkOrders);
+        return context.Memberships.Where(
+            member => member.IsActive && writers.Any(grant => grant.MembershipId == member.Id));
+    }
 
     /// <summary>The conversations in which this person takes part now.</summary>
     public static IQueryable<Conversation> ConversationsOf(this ProteoDbContext context, Guid userId)

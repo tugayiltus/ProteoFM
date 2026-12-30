@@ -10,7 +10,7 @@ public sealed class WorkTimer(ProteoDbContext context, CostRecorder costs, TimeP
 {
     /// <summary>Whoever loses the role of a technician does not go on collecting time.</summary>
     public async Task AccessChangedAsync(
-        Guid userId, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+        Guid userId, IReadOnlyCollection<AccessGrant> grants, CancellationToken cancellationToken)
     {
         var running = await context.TimeEntries.Where(entry => entry.UserId == userId && entry.EndedAt == null)
             .Join(context.WorkOrders, entry => entry.WorkOrderId, work => work.Id,

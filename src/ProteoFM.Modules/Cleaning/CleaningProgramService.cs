@@ -48,7 +48,7 @@ public sealed class CleaningProgramService(
     }
 
     private async Task<CleaningProgramDetails> DescribeAsync(
-        IReadOnlyCollection<Grant> grants, InspectionProgramDetails program, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, InspectionProgramDetails program, CancellationToken cancellationToken)
     {
         var row = await context.CleaningPrograms.AsNoTracking()
             .SingleOrDefaultAsync(entry => entry.ProgramId == program.Id, cancellationToken)

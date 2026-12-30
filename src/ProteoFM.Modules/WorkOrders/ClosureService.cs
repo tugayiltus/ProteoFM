@@ -94,7 +94,7 @@ public sealed class ClosureService(
     private Task<WorkOrderDetails> ReviewAsync(
         ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
         Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken,
-        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null) =>
+        Func<WorkOrder, IReadOnlyCollection<AccessGrant>, CancellationToken, Task>? record = null) =>
         workOrders.ChangeAsync(active, id, version, action, key, location, async (row, token) =>
         {
             if (!await reader.MayReviewAsync(row, active.UserId, token))

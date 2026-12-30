@@ -94,7 +94,7 @@ public sealed class VendorFigures(
     /// </summary>
     private Task<T> ReadAsync<T>(
         ActiveSession active, Guid vendorId,
-        Func<IQueryable<VendorJob>, IReadOnlyCollection<Grant>, IQueryable<WorkOrder>, CancellationToken, Task<T>> read,
+        Func<IQueryable<VendorJob>, IReadOnlyCollection<AccessGrant>, IQueryable<WorkOrder>, CancellationToken, Task<T>> read,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);

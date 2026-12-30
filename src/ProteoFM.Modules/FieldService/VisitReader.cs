@@ -68,7 +68,7 @@ public sealed class VisitReader(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var isOpen = view is VisitView.Open;
-            var technician = grants.Where(grant => grant.Role == Role.Technician).ToList();
+            var technician = grants.OfType<Grant>().Where(grant => grant.Role == Role.Technician).ToList();
             var isEverywhere = technician.Exists(grant => grant.FacilityId is null);
             var sites = technician.ConvertAll(grant => grant.FacilityId);
             var rows = context.Visits.AsNoTracking()
@@ -113,11 +113,11 @@ public sealed class VisitReader(
         context.Memberships.Any(member => member.Id == row.MembershipId && member.UserId == userId));
 
     internal async Task<VisitItem> DescribeAsync(
-        Visit visit, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        Visit visit, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         (await DescribeAsync([visit], grants, userId, cancellationToken))[0];
 
     internal async Task<IReadOnlyList<VisitItem>> DescribeAsync(
-        List<Visit> rows, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        List<Visit> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var bookingIds = rows.ConvertAll(row => row.BookingId);
         var bookings = await context.Bookings.AsNoTracking().Where(row => bookingIds.Contains(row.Id))

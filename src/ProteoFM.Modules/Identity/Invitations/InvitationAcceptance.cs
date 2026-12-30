@@ -163,8 +163,8 @@ public sealed class InvitationAcceptance(
                 && await context.ManagesVendorAsync(managed, vendorId, cancellationToken);
         }
 
-        var scope = AccessRules.ScopeOf(rights, Permission.AssignRoles);
-        return scope is not null && grants.All(scope.Covers);
+        return AccessRules.ScopeOf(rights, Permission.AssignRoles) is { } scope
+            && grants.All(grant => scope.Covers(grant) && AccessRules.Holds(rights, grant));
     }
 
     /// <summary>What a person of a vendor may work on. It can end before somebody accepts.</summary>

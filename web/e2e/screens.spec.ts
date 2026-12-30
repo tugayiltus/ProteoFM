@@ -35,6 +35,7 @@ import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
 import { COMPLETED, JOBS_OF_WORK, onPortal, OTHER_OFFER, PUMP_CARE, RETURNED, SENT_ORDER, SUBMITTED } from '../test/vendors';
 import { CLEANING, INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
+import { WATER_RULE } from '../test/workflows';
 import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const LOCALES = ['en', 'tr', 'de', 'fr', 'es'];
@@ -65,7 +66,9 @@ const PRIVATE = [
   ...['', '/preview', '/versions/2'].map((part) => `/admin/request-routing${part}`),
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
   `/admin/work-types/${CLEANING.id}/rules`,
-  '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2', '/admin/failure-modes', '/admin/failure-modes?state=inactive&page=2',
+  '/admin/calendars', '/admin/sla', '/admin/escalations',
+  '/admin/workflows', '/admin/workflows?tab=roles', '/admin/workflows?tab=states', `/admin/workflows/${WATER_RULE.id}`, `/admin/workflows/${WATER_RULE.id}?page=2`,
+  '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2', '/admin/failure-modes', '/admin/failure-modes?state=inactive&page=2',
   '/admin/templates', '/admin/templates?state=inactive&page=2',
   '/procedures', '/procedures?state=Archived&page=2', `/procedures/${PUMP_ROUND.id}`, `/procedures/${PUMP_ROUND.id}/edit`,
   `/procedures/${PUMP_ROUND.id}/preview`, `/procedures/${PUMP_ROUND.id}/preview?version=1`, '/forms',

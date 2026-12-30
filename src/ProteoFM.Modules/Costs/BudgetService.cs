@@ -174,7 +174,7 @@ public sealed class BudgetService(
         }, cancellationToken);
 
     private async Task<List<BudgetItem>> ReadAsync(
-        IQueryable<Budget> rows, IReadOnlyCollection<Grant> grants, Guid userId, int offset, int size,
+        IQueryable<Budget> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId, int offset, int size,
         CancellationToken cancellationToken)
     {
         var (lines, leftOut) = costs.Visible(grants, userId);

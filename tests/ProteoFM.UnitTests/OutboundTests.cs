@@ -12,6 +12,7 @@ public sealed class OutboundTests
     private static readonly string[] Inside =
     [
         "compliance-document", "file-content-removal", "last-control-opening", "notification", "profile-delivery-log",
+        "workflow-rule",
     ];
 
     /// <summary>

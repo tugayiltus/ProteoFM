@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Automation;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Costs;
@@ -413,6 +414,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
 
+    public DbSet<RoleProfile> RoleProfiles => Set<RoleProfile>();
+
+    public DbSet<RoleProfileGrant> RoleProfileGrants => Set<RoleProfileGrant>();
+
+    public DbSet<StatusName> StatusNames => Set<StatusName>();
+
+    public DbSet<AutomationRule> AutomationRules => Set<AutomationRule>();
+
+    public DbSet<AutomationVersion> AutomationVersions => Set<AutomationVersion>();
+
+    public DbSet<RuleRun> RuleRuns => Set<RuleRun>();
+
     public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
 
     public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
@@ -446,8 +459,11 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     private Guid? TenantId => tenant.Current?.TenantId;
 
-    /// <summary>Marks new records while samples are added. No other code sets the mark.</summary>
-    public override Task<int> SaveChangesAsync(
+    /// <summary>
+    /// Marks new records while samples are added. No other code sets the mark. Also notes what a rule of the organization
+    /// waits for.
+    /// </summary>
+    public override async Task<int> SaveChangesAsync(
         bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         if (tenant.SampleSetId is { } samples)
@@ -458,7 +474,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
             }
         }
 
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        if (tenant is { Current: { } scope, SampleSetId: null, IsRuleActing: false })
+        {
+            await RuleEvents.AddAsync(this, scope, cancellationToken);
+        }
+
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -491,6 +512,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<PersonalDataRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RoleProfile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RoleProfileGrant>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StatusName>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AutomationRule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AutomationVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RuleRun>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);

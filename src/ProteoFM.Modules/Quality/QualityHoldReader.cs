@@ -42,13 +42,13 @@ public sealed class QualityHoldReader(
     }
 
     internal async Task<QualityHold> FindAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
         await Visible(grants, userId).AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
         ?? throw QualityHoldRefusals.NotFound();
 
     /// <summary>Whoever plans at the site, decides there, or has the work that sets the batch apart.</summary>
     internal async Task<bool> MayConfirmAsync(
-        QualityHold row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        QualityHold row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
         AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId)
         || AccessRules.IsAllowed(grants, Permission.DecideQualityHolds, row.FacilityId)
         || await context.WorkOrders.WithinTypes(context, userId).AnyAsync(
@@ -56,7 +56,7 @@ public sealed class QualityHoldReader(
                 member => member.UserId == userId && member.Id == work.AssigneeId), cancellationToken);
 
     internal async Task<QualityHoldDetails> DescribeAsync(
-        QualityHold row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        QualityHold row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var found = await findings.Visible(grants, userId).AsNoTracking()
             .Where(finding => finding.InspectionId == row.InspectionId).OrderBy(finding => finding.Id)
@@ -66,7 +66,7 @@ public sealed class QualityHoldReader(
             await findings.ToItemsAsync(found, grants, userId, cancellationToken));
     }
 
-    private IQueryable<QualityHold> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    private IQueryable<QualityHold> Visible(IReadOnlyCollection<AccessGrant> grants, Guid userId)
     {
         var seen = findings.Visible(grants, userId);
         var works = workOrders.Visible(grants, userId);
@@ -100,7 +100,7 @@ public sealed class QualityHoldReader(
     }
 
     private async Task<IReadOnlyList<QualityHoldItem>> ToItemsAsync(
-        IReadOnlyCollection<QualityHold> rows, IReadOnlyCollection<Grant> grants, Guid userId,
+        IReadOnlyCollection<QualityHold> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId,
         CancellationToken cancellationToken)
     {
         var ids = rows.Select(row => row.Id).ToList();

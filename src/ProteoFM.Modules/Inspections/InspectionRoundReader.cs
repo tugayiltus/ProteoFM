@@ -57,7 +57,7 @@ public sealed class InspectionRoundReader(
     }
 
     internal async Task<InspectionRound> FindAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
         await Visible(grants, userId).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
         ?? throw InspectionRefusals.NotFound();
 
@@ -70,13 +70,13 @@ public sealed class InspectionRoundReader(
 
     /// <summary>Only the person whom the checkpoint names, as long as they are a technician of the facility.</summary>
     internal async Task<bool> IsResponsibleAsync(
-        InspectionRoundCheckpoint checkpoint, IReadOnlyCollection<Grant> grants, Guid userId,
+        InspectionRoundCheckpoint checkpoint, IReadOnlyCollection<AccessGrant> grants, Guid userId,
         CancellationToken cancellationToken) =>
         AssignmentRules.IsTechnician(grants, checkpoint.FacilityId)
         && await context.MembershipsOf(userId).AnyAsync(id => id == checkpoint.AssigneeId, cancellationToken);
 
     internal async Task<InspectionRoundDetails> DescribeAsync(
-        InspectionRound row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+        InspectionRound row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var item = (await ToItemsAsync([row], cancellationToken)).Single();
         var checkpoints = await context.InspectionRoundCheckpoints.AsNoTracking().Where(one => one.RoundId == row.Id)
@@ -119,7 +119,7 @@ public sealed class InspectionRoundReader(
             row.CreatedBy is { } createdBy ? names.GetValueOrDefault(createdBy) : null, row.CreatedAt);
     }
 
-    internal IQueryable<InspectionRound> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    internal IQueryable<InspectionRound> Visible(IReadOnlyCollection<AccessGrant> grants, Guid userId)
     {
         var seen = InspectionSight.Of(grants);
         var mine = context.MembershipsOf(userId);

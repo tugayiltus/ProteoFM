@@ -110,14 +110,14 @@ public sealed class DashboardService(
     }
 
     /// <summary>Where the grants give a permission, or null when they do not give it at the chosen site.</summary>
-    private static AccessScope? ScopeAt(IReadOnlyCollection<Grant> grants, Permission permission, Guid? facilityId)
+    private static AccessScope? ScopeAt(IReadOnlyCollection<AccessGrant> grants, Permission permission, Guid? facilityId)
     {
         var scope = AccessRules.ScopeOf(grants, permission);
         return facilityId is { } site && scope?.Includes(site) is false ? null : scope;
     }
 
     private async Task<WorkOrderSummary> SummarizeAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
     {
         async Task<int> CountAsync(WorkMeasure measure) =>
             await (await works.QueryAsync(grants, userId, filter with { Measure = measure }, cancellationToken))
@@ -132,7 +132,7 @@ public sealed class DashboardService(
     }
 
     private async Task<IReadOnlyList<WorkOrderItem>> ReadDueTodayAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
     {
         var rows = await works.QueryAsync(
             grants, userId, filter with { Measure = WorkMeasure.DueToday }, cancellationToken);
@@ -145,7 +145,7 @@ public sealed class DashboardService(
     }
 
     private async Task<IReadOnlyList<WorkTypeCount>> CountByTypeAsync(
-        IReadOnlyCollection<Grant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
+        IReadOnlyCollection<AccessGrant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
     {
         var rows = await works.QueryAsync(
             grants, userId, filter with { Measure = WorkMeasure.Open }, cancellationToken);

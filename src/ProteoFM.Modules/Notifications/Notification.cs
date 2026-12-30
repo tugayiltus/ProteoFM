@@ -96,6 +96,9 @@ public enum NotificationKind
 
     /// <summary>A vendor declined a job or handed it over.</summary>
     VendorReplied,
+
+    /// <summary>A rule of the organization points to the work.</summary>
+    RuleNotice,
 }
 
 /// <summary>
