@@ -641,6 +641,7 @@ has no record yet (ADR-0051).
 | G9: the person sees who looked, personal data is cleared, and a vendor reads nothing | `LiveBoardTests.ThePersonSeesWhoHasLooked`, `PersonalDataTests.ClearingDeletesTheSharedPositionsOfThePerson`, `LocationSharingIsolationTests` | Written, not run yet |
 | G9: the organization decides about purpose, audience, sampling and retention in the web app, and withdraws the decision | `sharingPolicy.test.tsx`, `screens.spec.ts` | Written, not run yet |
 | G9: a person starts, pauses and stops sharing the own position, with the rules before the button and a sign above every page | `locationSharing.test.tsx`, `screens.spec.ts` | Written, not run yet |
+| G9: this browser sends at the pace of the organization, only while the page is visible, keeps nothing and ends at once | `sender.test.tsx` | Written, not run yet |
 
 ## G10, translation of content
 

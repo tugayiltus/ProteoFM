@@ -13,6 +13,7 @@ import { useLocation } from 'react-router';
 import { hasTrialNotice, useEntitlement, useReadAtTrialEnd } from '../api/entitlement';
 import { useSession, type Account } from '../api/session';
 import { SharingSign } from '../features/locationSharing/SharingSign';
+import { useSharingSender } from '../features/locationSharing/useSharingSender';
 import { MESSAGES_ADDRESS } from '../features/messages/messages';
 import { usePresenceSync, useUnread } from '../features/messages/usePresenceSync';
 import { LanguageMenu } from './LanguageMenu';
@@ -32,6 +33,7 @@ export function AppFrame({ account, languageError, children }: { account: Accoun
   const { data: entitlement } = useEntitlement(account.organization.id);
   useReadAtTrialEnd(account.organization.id, entitlement);
   usePresenceSync(account);
+  useSharingSender(account.organization.id);
   const unread = useUnread(account);
   const leaving = useMutation({ mutationFn: () => signOut(account) });
   return (

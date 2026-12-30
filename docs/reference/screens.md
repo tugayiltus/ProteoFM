@@ -185,7 +185,7 @@ Side effects: a new password ends all other sessions. Removing a connection asks
   while this browser sends. After a new start of the app nothing is sent until the person says so again.
 - **Other sign-ins:** only the one that started can send. Every other one can stop (ADR-0074).
 - **API:** `GET /profile/location-sharing`, `POST` of `/start`, `/pause`, `/resume`, `/consent` and `/stop` below it.
-- **Tests:** `locationSharing.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
+- **Tests:** `locationSharing.test.tsx`, `sender.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
 
 ## `/profile/notifications` Notification settings
 
