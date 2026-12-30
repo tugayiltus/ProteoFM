@@ -10,6 +10,7 @@ public abstract class IntegrationTestBase(DatabaseFixture database, StorageFixtu
     : PurchaseTestBase(database, storage)
 {
     protected const string Connectors = "integrations/connectors";
+    protected const string Inbox = "integrations/events";
     private const string KeyHeader = "X-Integration-Key";
 
     protected static readonly (HttpStatusCode, string) InvalidKey = (HttpStatusCode.Unauthorized, "integration.key_invalid");
@@ -29,10 +30,12 @@ public abstract class IntegrationTestBase(DatabaseFixture database, StorageFixtu
     };
 
     /// <summary>The administrator of another organization.</summary>
-    protected async Task<OrganizationClient> StrangerAsync()
+    protected async Task<OrganizationClient> StrangerAsync() => (await StrangerWithSiteAsync()).Client;
+
+    protected async Task<(OrganizationClient Client, TestOrganization Organization)> StrangerWithSiteAsync()
     {
         var other = await TestOrganization.CreateAsync(Database);
-        return new OrganizationClient(await Api.SignInAsync(other), other);
+        return (new OrganizationClient(await Api.SignInAsync(other), other), other);
     }
 
     protected async Task<Connection> ConnectAsync(string source = "erp", string[]? scopes = null, params Guid[] sites)
@@ -81,6 +84,30 @@ public abstract class IntegrationTestBase(DatabaseFixture database, StorageFixtu
         ArgumentNullException.ThrowIfNull(connection);
         return CallAsync(HttpMethod.Post, path, connection.Key, body);
     }
+
+    /// <summary>An order of an outside system for the store, the supplier and the part of <see cref="PurchaseTestBase"/>.</summary>
+    protected object OrderEvent(
+        string key, long version = 1, decimal quantity = 4, string sku = "FLT-1", Guid? site = null) => new
+        {
+            kind = "Order",
+            key,
+            version,
+            facilityId = site ?? Organization.FacilityId,
+            order = new
+            {
+                supplierCode = "V-1",
+                warehouseCode = "MAIN",
+                currency = "EUR",
+                deliveryAddress = "Gate 2",
+                invoiceAddress = "Office 1",
+                lines = new[] { new { quantity, sku, price = PriceOf(5) } },
+            },
+        };
+
+    protected Task<Answer> SendEventAsync(Connection connection, object entry) => PushAsync(connection, Inbox, entry);
+
+    protected async Task<long> CountAsync(string table) => (long)(await Organization.ExecuteAsync(
+        $"SELECT count(*) FROM org.{table} WHERE tenant_id = $1", Organization.Id))!;
 
     protected static string[] TextsOf(JsonElement row, string name) =>
         [.. row.GetProperty(name).EnumerateArray().Select(value => value.GetString()!)];

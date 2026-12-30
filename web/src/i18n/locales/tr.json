@@ -1314,7 +1314,9 @@
     "integration_limit": "Bu anahtar çok fazla istek gönderdi. Bir dakika sonra tekrar deneyin.",
     "integration_revoked": "Bu bağlantı kapatıldı. Yeni bir bağlantı oluşturun.",
     "integration_scope_missing": "Bu anahtarın buna izni yok.",
-    "integration_source_taken": "Bu sistemin zaten açık bir bağlantısı var. Önce onu kapatın."
+    "integration_source_taken": "Bu sistemin zaten açık bir bağlantısı var. Önce onu kapatın.",
+    "integration_busy": "Bu sistemin çok fazla kaydı hatalı bekliyor. Önce onları ele alın.",
+    "integration_not_failed": "Bu kayıt artık hata kuyruğunda değil."
   },
   "assets": {
     "title": "Varlıklar",

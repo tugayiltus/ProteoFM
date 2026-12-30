@@ -1322,7 +1322,9 @@
     "integration_limit": "Esta clave ha enviado demasiadas solicitudes. Inténtelo de nuevo en un minuto.",
     "integration_revoked": "Esta conexión se cerró. Cree una nueva.",
     "integration_scope_missing": "Esta clave no tiene permiso para eso.",
-    "integration_source_taken": "Este sistema ya tiene una conexión abierta. Ciérrela primero."
+    "integration_source_taken": "Este sistema ya tiene una conexión abierta. Ciérrela primero.",
+    "integration_busy": "Demasiadas entradas de este sistema han fallado. Resuélvalas primero.",
+    "integration_not_failed": "Esta entrada ya no está en la cola de errores."
   },
   "assets": {
     "title": "Activos",

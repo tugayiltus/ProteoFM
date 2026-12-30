@@ -1314,7 +1314,9 @@
     "integration_limit": "Dieser Schlüssel hat zu viele Anfragen gesendet. Versuchen Sie es in einer Minute erneut.",
     "integration_revoked": "Diese Verbindung wurde geschlossen. Legen Sie eine neue an.",
     "integration_scope_missing": "Dieser Schlüssel darf das nicht.",
-    "integration_source_taken": "Dieses System hat bereits eine offene Verbindung. Schließen Sie diese zuerst."
+    "integration_source_taken": "Dieses System hat bereits eine offene Verbindung. Schließen Sie diese zuerst.",
+    "integration_busy": "Zu viele Einträge dieses Systems sind fehlgeschlagen. Bearbeiten Sie diese zuerst.",
+    "integration_not_failed": "Dieser Eintrag ist nicht mehr in der Fehlerliste."
   },
   "assets": {
     "title": "Anlagen",

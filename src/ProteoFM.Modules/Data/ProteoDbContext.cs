@@ -517,6 +517,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<Connector> Connectors => Set<Connector>();
 
+    public DbSet<InboxEvent> InboxEvents => Set<InboxEvent>();
+
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
@@ -800,5 +802,6 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<AssetEvent>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetTransfer>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Connector>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InboxEvent>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

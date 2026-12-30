@@ -501,7 +501,12 @@ public static class ModuleServices
             .AddScoped<IdentityLinks>()
             .AddSingleton<IntegrationLimits>()
             .AddScoped<IntegrationAccess>()
-            .AddScoped<ConnectorService>();
+            .AddScoped<ConnectorService>()
+            .AddScoped<OrderInbox>()
+            .AddScoped<InboxProcessor>()
+            .AddScoped<InboxComparer>()
+            .AddScoped<InboxService>()
+            .AddScoped<InboxAdministration>();
     }
 
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>

@@ -1314,7 +1314,9 @@
     "integration_limit": "This key has sent too many requests. Try again in a minute.",
     "integration_revoked": "This connection was closed. Make a new one.",
     "integration_scope_missing": "This key is not allowed to do that.",
-    "integration_source_taken": "This system already has an open connection. Close it first."
+    "integration_source_taken": "This system already has an open connection. Close it first.",
+    "integration_busy": "Too many entries of this system have failed. Work through them first.",
+    "integration_not_failed": "This entry is no longer in the queue of errors."
   },
   "assets": {
     "title": "Assets",

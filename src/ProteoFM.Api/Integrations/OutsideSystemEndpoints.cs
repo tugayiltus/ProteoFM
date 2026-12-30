@@ -17,6 +17,8 @@ internal static class OutsideSystemEndpoints
         var integrations = routes.MapGroup("/integrations").AllowAnonymous().DisableAntiforgery()
             .RequireRateLimiting(IntegrationRateLimit.PolicyName).AddEndpointFilter(NeverKeepAsync);
         integrations.MapGet("/connection", ReadConnectionAsync).WithName("GetIntegrationConnection");
+        integrations.MapPost("/events", ReceiveAsync).WithName("SendIntegrationEvent");
+        integrations.MapPost("/events/compare", CompareAsync).WithName("CompareIntegrationEvents");
     }
 
     private static ValueTask<object?> NeverKeepAsync(EndpointFilterInvocationContext invocation, EndpointFilterDelegate next)
@@ -28,4 +30,14 @@ internal static class OutsideSystemEndpoints
     private static async Task<Ok<OwnConnection>> ReadConnectionAsync(
         [FromHeader(Name = KeyHeader)] string? key, IntegrationAccess access, CancellationToken cancellationToken) =>
         TypedResults.Ok(await access.DescribeAsync(key, cancellationToken));
+
+    private static async Task<Ok<InboxAnswer>> ReceiveAsync(
+        [FromHeader(Name = KeyHeader)] string? key, NewInboxEvent input, InboxService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ReceiveAsync(key, input, cancellationToken));
+
+    private static async Task<Ok<InboxDifferences>> CompareAsync(
+        [FromHeader(Name = KeyHeader)] string? key, InboxComparison input, InboxService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.CompareAsync(key, input, cancellationToken));
 }

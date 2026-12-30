@@ -18,10 +18,19 @@ internal static class IntegrationEndpoints
         connectors.MapGet("/{id:guid}", ReadAsync).WithName("GetConnector");
         connectors.MapPost("/{id:guid}/key", ReplaceKeyAsync).WithName("ReplaceConnectorKey");
         connectors.MapPost("/{id:guid}/revoke", RevokeAsync).WithName("RevokeConnector").AllowAfterTrial();
+
+        var events = organization.MapGroup("/integrations/events");
+        events.MapGet("", ListEventsAsync).WithName("ListInboxEvents");
+        events.MapGet("/{id:guid}", ReadEventAsync).WithName("GetInboxEvent");
+        events.MapPost("/{id:guid}/replay", ReplayEventAsync).WithName("ReplayInboxEvent");
+        events.MapPost("/{id:guid}/dismiss", DismissEventAsync).WithName("DismissInboxEvent");
     }
 
     private static string Connectors(HttpContext http) =>
         $"/api/v1/orgs/{http.GetSession().TenantId}/integrations/connectors";
+
+    private static string EventAt(HttpContext http, Guid id) =>
+        $"/api/v1/orgs/{http.GetSession().TenantId}/integrations/events/{id}";
 
     private static async Task<Ok<Page<ConnectorItem>>> ListAsync(
         HttpContext http, ConnectorService service, CancellationToken cancellationToken, int? page = null,
@@ -57,4 +66,26 @@ internal static class IntegrationEndpoints
         TypedResults.Ok(await service.RevokeAsync(
             http.GetSession(), id, seen.Version, WriteKeys.Read(http.Request, $"RevokeConnector:{id}", seen),
             Connectors(http), cancellationToken));
+
+    private static async Task<Ok<Page<InboxItem>>> ListEventsAsync(
+        HttpContext http, InboxAdministration inbox, CancellationToken cancellationToken, InboxState? state = null,
+        Guid? connectorId = null, int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await inbox.ListAsync(
+            http.GetSession(), state, connectorId, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<InboxDetails>> ReadEventAsync(
+        Guid id, HttpContext http, InboxAdministration inbox, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await inbox.ReadAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<InboxItem>> ReplayEventAsync(
+        Guid id, RecordVersion seen, HttpContext http, InboxAdministration inbox, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await inbox.ReplayAsync(
+            http.GetSession(), id, seen.Version, WriteKeys.Read(http.Request, $"ReplayInboxEvent:{id}", seen),
+            EventAt(http, id), cancellationToken));
+
+    private static async Task<Ok<InboxItem>> DismissEventAsync(
+        Guid id, RecordVersion seen, HttpContext http, InboxAdministration inbox, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await inbox.DismissAsync(
+            http.GetSession(), id, seen.Version, WriteKeys.Read(http.Request, $"DismissInboxEvent:{id}", seen),
+            EventAt(http, id), cancellationToken));
 }

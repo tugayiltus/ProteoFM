@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Purchasing;
 
 namespace ProteoFM.Modules.Data;
 
@@ -20,10 +21,46 @@ internal sealed class ConnectorConfiguration : IEntityTypeConfiguration<Connecto
         builder.Property(row => row.SourceSystem).HasMaxLength(Lengths.Code);
         builder.Property(row => row.KeyHash).HasMaxLength(Lengths.Hash);
         builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.HasIndex(row => row.KeyHash).IsUnique();
 
         // One open connection for each system. A closed one makes room for the next.
         builder.HasIndex(row => new { row.TenantId, row.SourceSystem }).IsUnique().HasFilter("revoked_at IS NULL");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class InboxEventConfiguration : IEntityTypeConfiguration<InboxEvent>
+{
+    public void Configure(EntityTypeBuilder<InboxEvent> builder)
+    {
+        builder.ToTable("inbox_events", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_inbox_events_version", "external_version > 0");
+            table.HasCheckConstraint("ck_inbox_events_applied", "(state = 'Applied') = (applied_at IS NOT NULL)");
+            table.HasCheckConstraint(
+                "ck_inbox_events_order", "(purchase_order_id IS NULL) = (purchase_order_version IS NULL)");
+        });
+        builder.Property(row => row.SourceSystem).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.ExternalKey).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.Payload).HasColumnType("jsonb");
+        builder.Property(row => row.ContentHash).HasMaxLength(Lengths.Hash);
+        builder.Property(row => row.LastError).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+
+        // The entry is there once, whatever connection of the system brings it.
+        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.Kind, row.ExternalKey, row.ExternalVersion })
+            .IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.State, row.ReceivedAt });
+        builder.HasOne<Connector>().WithMany().HasForeignKey(row => new { row.TenantId, row.ConnectorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<PurchaseOrder>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.PurchaseOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }

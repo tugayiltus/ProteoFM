@@ -49,38 +49,7 @@ public sealed class PurchaseOrderService(
                 throw PurchaseRefusals.Forbidden();
             }
 
-            await CheckPlaceAsync(content, token);
-            var now = clock.GetUtcNow();
-            var queueId = await ChooseQueueAsync(content, view, token);
-            var (year, sequence) = await context.TakeOrderNumberAsync(active.TenantId, clock, token);
-            var order = new PurchaseOrder
-            {
-                Id = Guid.CreateVersion7(),
-                TenantId = active.TenantId,
-                FacilityId = content.FacilityId,
-                WarehouseId = content.WarehouseId,
-                QueueId = queueId,
-                VendorId = content.VendorId,
-                Year = year,
-                Sequence = sequence,
-                CreatedBy = active.UserId,
-                CreatedAt = now,
-            };
-            var version = new PurchaseOrderVersion
-            {
-                TenantId = active.TenantId,
-                OrderId = order.Id,
-                Number = order.CurrentVersion,
-                Currency = content.Currency,
-                DeliveryAddress = content.DeliveryAddress.Trim(),
-                InvoiceAddress = content.InvoiceAddress.Trim(),
-                Note = Optional(content.Note),
-                CreatedBy = active.UserId,
-                CreatedAt = now,
-            };
-            context.Add(order);
-            context.Add(version);
-            await lines.ReplaceAsync(order, version, content.Lines, view, token);
+            var order = await AddAsync(active.TenantId, content, view, token);
             events.Audit("purchase_order.added", PurchaseOrder.Subject, order.Id, active.UserId);
             return new($"{collection}/{order.Id}", token => reader.DescribeAsync(order.Id, view, token));
         }, cancellationToken);
@@ -95,14 +64,47 @@ public sealed class PurchaseOrderService(
         Check(content.Currency, content.DeliveryAddress, content.InvoiceAddress, content.Note, content.Lines);
         return StepAsync(
             active, id, content.Version, PurchaseOrderAction.Change, "purchase_order.changed", key, location,
-            async (order, version, view, token) =>
-            {
-                version.Currency = content.Currency;
-                version.DeliveryAddress = content.DeliveryAddress.Trim();
-                version.InvoiceAddress = content.InvoiceAddress.Trim();
-                version.Note = Optional(content.Note);
-                await lines.ReplaceAsync(order, version, content.Lines, view, token);
-            }, cancellationToken);
+            (order, version, view, token) => RewriteAsync(order, version, content, view, token), cancellationToken);
+    }
+
+    /// <summary>Writes the draft that an outside system asks for. Its caller has checked the site and records the change.</summary>
+    internal Task<PurchaseOrder> AddFromOutsideAsync(
+        Guid tenantId, NewPurchaseOrder content, PurchaseView view, CancellationToken cancellationToken)
+    {
+        Check(content.Currency, content.DeliveryAddress, content.InvoiceAddress, content.Note, content.Lines);
+        return AddAsync(tenantId, content, view, cancellationToken);
+    }
+
+    /// <summary>
+    /// Takes what an outside system changed into its draft. An order that somebody changed or submitted since stays as it is.
+    /// </summary>
+    internal async Task<PurchaseOrder> ChangeFromOutsideAsync(
+        Guid id, NewPurchaseOrder content, int recordVersion, PurchaseView view, CancellationToken cancellationToken)
+    {
+        Check(content.Currency, content.DeliveryAddress, content.InvoiceAddress, content.Note, content.Lines);
+        var order = await context.PurchaseOrders.FromSql($"SELECT * FROM org.purchase_orders WHERE id = {id} FOR UPDATE")
+            .SingleAsync(cancellationToken);
+        if (!PurchaseRules.Allows(order.State, PurchaseOrderAction.Change, await HasGoodsAsync(id, cancellationToken)))
+        {
+            throw PurchaseRefusals.WrongStatus();
+        }
+
+        PurchaseRefusals.RequireVersion(order.Version, recordVersion);
+
+        if ((order.FacilityId, order.WarehouseId, order.VendorId)
+            != (content.FacilityId, content.WarehouseId, content.VendorId))
+        {
+            throw FieldChecks.NotSupported("vendorId");
+        }
+
+        var version = await context.PurchaseOrderVersions.SingleAsync(
+            row => row.OrderId == id && row.Number == order.CurrentVersion, cancellationToken);
+        await RewriteAsync(
+            order, version,
+            new(content.Currency, content.DeliveryAddress, content.InvoiceAddress, content.Lines, recordVersion, content.Note),
+            view, cancellationToken);
+        order.Version++;
+        return order;
     }
 
     /// <summary>Hands the version over for a decision. From now on it stays as it is.</summary>
@@ -226,6 +228,56 @@ public sealed class PurchaseOrderService(
                     .Select(line => line.PartId).Distinct().ToListAsync(token);
                 await ledger.AskForCheckAsync(parts, order.WarehouseId, token);
             }, cancellationToken);
+    }
+
+    /// <summary>A new draft with its first version, after the place, the vendor and the queue fit.</summary>
+    private async Task<PurchaseOrder> AddAsync(
+        Guid tenantId, NewPurchaseOrder content, PurchaseView view, CancellationToken cancellationToken)
+    {
+        await CheckPlaceAsync(content, cancellationToken);
+        var now = clock.GetUtcNow();
+        var queueId = await ChooseQueueAsync(content, view, cancellationToken);
+        var (year, sequence) = await context.TakeOrderNumberAsync(tenantId, clock, cancellationToken);
+        var order = new PurchaseOrder
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = tenantId,
+            FacilityId = content.FacilityId,
+            WarehouseId = content.WarehouseId,
+            QueueId = queueId,
+            VendorId = content.VendorId,
+            Year = year,
+            Sequence = sequence,
+            CreatedBy = view.UserId,
+            CreatedAt = now,
+        };
+        var version = new PurchaseOrderVersion
+        {
+            TenantId = tenantId,
+            OrderId = order.Id,
+            Number = order.CurrentVersion,
+            Currency = content.Currency,
+            DeliveryAddress = content.DeliveryAddress.Trim(),
+            InvoiceAddress = content.InvoiceAddress.Trim(),
+            Note = Optional(content.Note),
+            CreatedBy = view.UserId,
+            CreatedAt = now,
+        };
+        context.Add(order);
+        context.Add(version);
+        await lines.ReplaceAsync(order, version, content.Lines, view, cancellationToken);
+        return order;
+    }
+
+    private Task RewriteAsync(
+        PurchaseOrder order, PurchaseOrderVersion version, PurchaseOrderChange content, PurchaseView view,
+        CancellationToken cancellationToken)
+    {
+        version.Currency = content.Currency;
+        version.DeliveryAddress = content.DeliveryAddress.Trim();
+        version.InvoiceAddress = content.InvoiceAddress.Trim();
+        version.Note = Optional(content.Note);
+        return lines.ReplaceAsync(order, version, content.Lines, view, cancellationToken);
     }
 
     private Task<PurchaseOrderDetails> DecideAsync(

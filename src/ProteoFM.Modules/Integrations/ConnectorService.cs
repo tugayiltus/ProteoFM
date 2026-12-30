@@ -106,7 +106,8 @@ public sealed partial class ConnectorService(
                 ValidUntil = now.AddDays(input.ValidDays),
             };
             context.Add(connector);
-            events.Audit("connector.created", Connector.Subject, connector.Id, active.UserId, input);
+            events.Audit("connector.created", Connector.Subject, connector.Id, active.UserId,
+                new { connector.SourceSystem, connector.Scopes, connector.FacilityIds, connector.ValidUntil });
             idempotency.Complete(key, $"{collection}/{connector.Id}");
             await context.SaveChangesAsync(token);
             return new IssuedKey(Describe(connector), secret);
