@@ -2124,7 +2124,16 @@
       "request": "Avisar de un problema con texto o foto",
       "messages": "Mensajes",
       "schedule": "Plan de trabajo"
-    }
+    },
+    "activity": "Actividad",
+    "activities": {
+      "Work": "Trabajo",
+      "Travel": "Desplazamiento",
+      "Preparation": "Preparación",
+      "Documentation": "Documentación"
+    },
+    "cost": "Coste",
+    "costRate": "{{price}} por hora, tarifa desde el {{day}}"
   },
   "workPage": {
     "comments": "Comentarios",
@@ -6106,7 +6115,17 @@
     "reverseHelp": "La línea de {{amount}} permanece en la lista. Una segunda línea anula el importe y muestra su motivo.",
     "ofWorkHelp": "Tiempo, piezas y costes adicionales de este trabajo, cada uno en su propia línea.",
     "noneOfWork": "Todavía no se ha contado nada para este trabajo.",
-    "allOfWork": "Todos los costes de este trabajo"
+    "allOfWork": "Todos los costes de este trabajo",
+    "addService": "Añadir servicio externo",
+    "serviceJob": "Trabajo del proveedor",
+    "serviceOnce": "Un trabajo se cuenta una sola vez, por sus horas o por su factura.",
+    "basis": "¿Cómo se cobra?",
+    "bases": {
+      "hours": "Por horas",
+      "invoice": "Por factura"
+    },
+    "serviceMinutes": "Tiempo de trabajo",
+    "serviceAmount": "Importe: {{amount}}"
   },
   "rates": {
     "title": "Tarifas por hora",

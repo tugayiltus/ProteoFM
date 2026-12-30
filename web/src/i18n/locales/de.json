@@ -2105,7 +2105,16 @@
       "request": "Problem mit Text oder Foto melden",
       "messages": "Nachrichten",
       "schedule": "Einsatzplan"
-    }
+    },
+    "activity": "Tätigkeit",
+    "activities": {
+      "Work": "Arbeit",
+      "Travel": "Anfahrt",
+      "Preparation": "Vorbereitung",
+      "Documentation": "Dokumentation"
+    },
+    "cost": "Kosten",
+    "costRate": "{{price}} pro Stunde, Satz ab {{day}}"
   },
   "workPage": {
     "comments": "Kommentare",
@@ -6022,7 +6031,17 @@
     "reverseHelp": "Die Zeile über {{amount}} bleibt in der Liste. Eine zweite Zeile nimmt den Betrag zurück und zeigt Ihren Grund.",
     "ofWorkHelp": "Zeit, Teile und weitere Kosten dieser Arbeit, jeweils in einer eigenen Zeile.",
     "noneOfWork": "Für diese Arbeit wurde noch nichts erfasst.",
-    "allOfWork": "Alle Kosten dieser Arbeit"
+    "allOfWork": "Alle Kosten dieser Arbeit",
+    "addService": "Fremdleistung erfassen",
+    "serviceJob": "Auftrag des Dienstleisters",
+    "serviceOnce": "Ein Auftrag wird einmal gezählt, nach Stunden oder nach Rechnung.",
+    "basis": "Wie wird abgerechnet?",
+    "bases": {
+      "hours": "Nach Stunden",
+      "invoice": "Nach Rechnung"
+    },
+    "serviceMinutes": "Arbeitszeit",
+    "serviceAmount": "Betrag: {{amount}}"
   },
   "rates": {
     "title": "Stundensätze",

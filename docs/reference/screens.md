@@ -1329,6 +1329,10 @@ connection shows.
   saved by itself. Refused ones stay chosen, with the reason beside their name. Assigning needs work of one site.
 - **Review:** who may review closes finished work, returns it or opens closed work again. Returning and reopening need a
   reason. The page shows recorded time, files, summary, service target and what the category asks for.
+- **Recorded time:** activity, person, start, end and minutes. Whoever may read the hourly rates also sees the amount, the rate and
+  the day from which it counts. Without that right there is no such column.
+- **Outside service:** with `ManageCosts` and `ViewVendors` in the site and a job of a vendor on the work, the costs offer to add its
+  hours at the agreed price, or its invoice. A job is counted once: the second time the page shows `cost.already_counted`.
 - **Former technician:** the page says so when the person can no longer do work at the site.
 - **Approval steps:** a request with approvers shows each step with its times, its reason and who passed it on. Nobody is
   offered a start before the last decision. The person who asked only sees that the request waits.
@@ -1886,6 +1890,8 @@ connection shows.
 - **Procedure:** the bound version to read. Answering its questions is not possible yet.
 - **Support and handover:** the page shows the same part as the page of the work order. A pause is another button and asks for nobody.
 - **Pausing:** needs a reason. "Other reason" also needs a note.
+- **Time by hand:** says whether it was work, travel, preparation or documentation. Time that the timer has measured already is
+  refused (`work_order.time_overlap`).
 - **Missing parts:** when the work may not start without its parts, the refusal is followed by the parts that are missing.
 - **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
   that the person added after the start, a return or a reopening. A closed dialog keeps what was written.

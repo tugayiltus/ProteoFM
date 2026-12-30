@@ -2105,7 +2105,16 @@
       "request": "Yazı veya fotoğrafla sorun bildir",
       "messages": "Mesajlar",
       "schedule": "İş planı"
-    }
+    },
+    "activity": "Yapılan iş",
+    "activities": {
+      "Work": "Çalışma",
+      "Travel": "Yol",
+      "Preparation": "Hazırlık",
+      "Documentation": "Belgeleme"
+    },
+    "cost": "Maliyet",
+    "costRate": "Saati {{price}}, ücret {{day}} tarihinden beri geçerli"
   },
   "workPage": {
     "comments": "Yorumlar",
@@ -6022,7 +6031,17 @@
     "reverseHelp": "{{amount}} tutarındaki satır listede kalır. İkinci bir satır tutarı geri alır ve gerekçenizi gösterir.",
     "ofWorkHelp": "Bu işin süresi, parçaları ve ek maliyetleri, her biri ayrı bir satırda.",
     "noneOfWork": "Bu iş için henüz bir maliyet sayılmadı.",
-    "allOfWork": "Bu işin tüm maliyetleri"
+    "allOfWork": "Bu işin tüm maliyetleri",
+    "addService": "Dış hizmet ekle",
+    "serviceJob": "Tedarikçinin işi",
+    "serviceOnce": "Bir iş bir kez sayılır: saatleriyle ya da faturasıyla.",
+    "basis": "Nasıl ücretlendiriliyor?",
+    "bases": {
+      "hours": "Saatle",
+      "invoice": "Faturayla"
+    },
+    "serviceMinutes": "Çalışma süresi",
+    "serviceAmount": "Tutar: {{amount}}"
   },
   "rates": {
     "title": "Saat ücretleri",

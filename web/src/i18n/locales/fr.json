@@ -2124,7 +2124,16 @@
       "request": "Signaler un problème par un texte ou une photo",
       "messages": "Messages",
       "schedule": "Planning du travail"
-    }
+    },
+    "activity": "Activité",
+    "activities": {
+      "Work": "Travail",
+      "Travel": "Déplacement",
+      "Preparation": "Préparation",
+      "Documentation": "Documentation"
+    },
+    "cost": "Coût",
+    "costRate": "{{price}} par heure, tarif à partir du {{day}}"
   },
   "workPage": {
     "comments": "Commentaires",
@@ -6106,7 +6115,17 @@
     "reverseHelp": "La ligne de {{amount}} reste dans la liste. Une deuxième ligne annule le montant et montre votre motif.",
     "ofWorkHelp": "Temps, pièces et frais supplémentaires de ce travail, chacun sur sa propre ligne.",
     "noneOfWork": "Rien n’a encore été compté pour ce travail.",
-    "allOfWork": "Tous les coûts de ce travail"
+    "allOfWork": "Tous les coûts de ce travail",
+    "addService": "Ajouter une prestation externe",
+    "serviceJob": "Mission du prestataire",
+    "serviceOnce": "Une mission est comptée une seule fois, selon ses heures ou selon sa facture.",
+    "basis": "Comment est-ce facturé ?",
+    "bases": {
+      "hours": "Aux heures",
+      "invoice": "Sur facture"
+    },
+    "serviceMinutes": "Temps de travail",
+    "serviceAmount": "Montant : {{amount}}"
   },
   "rates": {
     "title": "Taux horaires",

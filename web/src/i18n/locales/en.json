@@ -2105,7 +2105,16 @@
       "request": "Report a problem in words or a photo",
       "messages": "Messages",
       "schedule": "Work schedule"
-    }
+    },
+    "activity": "Activity",
+    "activities": {
+      "Work": "Work",
+      "Travel": "Travel",
+      "Preparation": "Preparation",
+      "Documentation": "Documentation"
+    },
+    "cost": "Cost",
+    "costRate": "{{price}} an hour, rate from {{day}}"
   },
   "workPage": {
     "comments": "Comments",
@@ -6022,7 +6031,17 @@
     "reverseHelp": "The line of {{amount}} stays in the list. A second line takes the amount back and shows your reason.",
     "ofWorkHelp": "Time, parts and extra costs of this work, each as a line of its own.",
     "noneOfWork": "Nothing has been counted for this work yet.",
-    "allOfWork": "Every cost of this work"
+    "allOfWork": "Every cost of this work",
+    "addService": "Add outside service",
+    "serviceJob": "Job of the vendor",
+    "serviceOnce": "A job is counted once, by its hours or by its invoice.",
+    "basis": "How is it charged?",
+    "bases": {
+      "hours": "By hours",
+      "invoice": "By invoice"
+    },
+    "serviceMinutes": "Working time",
+    "serviceAmount": "Amount: {{amount}}"
   },
   "rates": {
     "title": "Hourly rates",

@@ -1,13 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
+import { COSTS, CRANE, MANAGING_COSTS, onCosts } from '../test/costs';
 import { MANUAL } from '../test/files';
 import { SITE } from '../test/locations';
 import { SEAL_CHANGE, WORK_MATERIALS } from '../test/materials';
 import { SERIAL_OUT, SMALL_SEAL, STOCK } from '../test/parts';
-import { NORTH } from '../test/people';
+import { administrator, NORTH } from '../test/people';
 import { procedureServer } from '../test/procedures';
 import { REQUESTS, SHORTAGE } from '../test/purchasing';
-import { PUMP_CARE } from '../test/vendors';
-import { PUMP_CHECK } from '../test/workOrders';
+import { PUMP_CARE, SUBMITTED } from '../test/vendors';
+import { MEASURED, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, NARROW_SCREEN, open, server } from './app';
 
 const TEMPLATES = `/orgs/${NORTH.id}/work-order-templates`;
@@ -85,4 +86,30 @@ test('the needs of some days can be read on a phone', async ({ page }) => {
   const table = page.getByRole('table', { name: 'Needs of a window' });
   await expect(table.getByText('Main store: 2 pcs late. Do not count on it.')).toBeVisible();
   await expectUsable(page);
+});
+
+test('hours of a vendor are added on a phone, and recorded time shows what it cost', async ({ page }) => {
+  const add = `POST ${COSTS}`;
+  const cost = { hourlyRate: 300, currency: 'TRY', rateId: MEASURED.id, rateStartsOn: '2026-12-01', total: 450 };
+  const api = onCosts(server()).on({
+    'GET /me': administrator({ permissions: MANAGING_COSTS }),
+    [`GET ${WORK}/vendor-jobs`]: () => [SUBMITTED],
+    [`GET ${WORK}/time-entries`]: () => ({ items: [{ ...MEASURED, minutes: 90, cost }], total: 1 }),
+    [add]: () => CRANE,
+  });
+  await open(page, `/work-orders/${PUMP_CHECK.id}`, api);
+  await expect(page.getByRole('table', { name: 'Recorded time' }).getByRole('columnheader', { name: 'Cost' })).toBeAttached();
+  await page.getByRole('button', { name: 'Add outside service' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('spinbutton', { name: /^Working time/ }).fill('90');
+  await dialog.getByRole('spinbutton', { name: /^Price of one hour/ }).fill('300');
+  await dialog.getByRole('textbox', { name: /^Currency/ }).fill('TRY');
+  await expect(dialog.getByText('Amount: 450.00')).toBeVisible();
+  await expectUsable(page);
+  await dialog.getByLabel(/^Day/).fill('2026-12-26');
+  await dialog.getByLabel(/^Day/).press('Enter');
+  await dialog.getByRole('textbox', { name: /^What was it for/ }).fill('New seal');
+  await dialog.getByRole('button', { name: 'Add outside service' }).click();
+  await expect(dialog).toBeHidden();
+  expect(api.sent(add)).toEqual([expect.objectContaining({ vendorJobId: SUBMITTED.id, minutes: 90, hourlyRate: 300, amount: 450 })]);
 });
