@@ -12,8 +12,8 @@ import { askForPartAddress } from '../purchasing/purchasing';
 import { useMoney } from '../purchasing/useMoney';
 import { workOrderAddress, type WorkOrderDetails } from '../workOrders/workOrders';
 import { PartName } from './PartName';
-import { useAmounts } from './useAmounts';
 import { stateOf, useWorkMaterials, type WorkMaterialPart, type WorkMaterials as Materials } from './materials';
+import { useAmounts } from './useAmounts';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 180;

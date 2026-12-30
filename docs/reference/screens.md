@@ -904,6 +904,7 @@ connection shows.
 - **Contents of a step:** a note, a web address, a document, a video, a responsible role or person, and an asset. The picture is a
   field of its own that asks nothing, and its label is the text for people who cannot see it. Pictures and other files appear in
   the order of the fields.
+- **A look at the contents:** a step with a document or a video can ask that whoever hands the inspection in confirms the look at it.
 - **Web address:** it has to start with `https://`. When the person leaves the input, and before saving, it is written in its plain
   form: `xn--` for international names, percent form for other letters. A text that is no such address stays as typed.
   An address that is too long is not cut: the input says how long it is and how long it can be.
@@ -1178,6 +1179,10 @@ connection shows.
 - A signature is drawn or typed and has a role and a declaration. The page says when a name was typed, and says that this
   is not a qualified signature. When an answer changes, the signature is shown as no longer valid.
 - Before handing in, the page lists what is missing, and each entry leads to its question.
+- A step can ask that its document or video is looked at. Whoever hands in confirms it for themselves, also when somebody else
+  has done so before. The page says that the confirmation proves no qualification, and shows who confirmed it and when.
+- For a value outside the expected range the person can give the serial number of the piece and say that it needs a service.
+  Both go into the finding and the work that follows. Nothing is ordered, and a number that does not belong here is refused.
 - A finished inspection shows passed or failed, points, failed items and critical failures, and is only for reading.
 - Whoever manages work can cancel an open inspection with a reason.
 - "Download the PDF" gives the inspection as it is now, with its photos and signatures, in the chosen language.
@@ -1288,6 +1293,7 @@ connection shows.
   and the corrective work. Work that the person may not open shows only its number, its state and its team. The page links
   to the inspection when the person may see it. When open work for the place belongs to an earlier finding, the page says
   so, and this one is corrected and verified by hand.
+  When the inspection gave a serial number or the need for a service, both stand here. The page says that nothing was ordered.
 - **Measurement:** a finding that comes from a measurement outside of its limits shows the first value, the limits and the
   last value, in words and never by colour alone. A later value within the limits is noted and closes nothing (ADR-0058).
 - **Sensitive work:** its findings show only to the teams of its category, to the responsible person and to whoever has the

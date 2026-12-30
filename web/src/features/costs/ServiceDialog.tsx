@@ -22,7 +22,7 @@ export function ServiceDialog({ workOrder, jobs, onClose }: { workOrder: WorkOrd
   const { add } = useCostChanges();
   const form = useForm({
     initial: {
-      vendorJobId: jobs.length === 1 ? jobs[0]?.id ?? '' : '', basis: HOURS as string, minutes: '', hourlyRate: '', amount: '', currency: '', costOn: '',
+      vendorJobId: jobs.length === 1 ? jobs[0]?.id ?? '' : '', basis: HOURS, minutes: '', hourlyRate: '', amount: '', currency: '', costOn: '',
       description: '',
     },
     required: ({ basis }) => [

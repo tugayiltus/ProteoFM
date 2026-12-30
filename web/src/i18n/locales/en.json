@@ -3567,7 +3567,9 @@
       "critical": "Critical",
       "criticalHelp": "When this item fails, the whole inspection is nonconforming, whatever the score is.",
       "photo": "Needs a photo when it fails",
-      "photoHelp": "An answer fails with “no”, an empty checkbox, “failed” or a value outside the expected range."
+      "photoHelp": "An answer fails with “no”, an empty checkbox, “failed” or a value outside the expected range.",
+      "review": "Has to be looked at",
+      "reviewHelp": "Whoever hands the inspection in confirms first that they looked at the document and the video of this step."
     },
     "lastControl": {
       "title": "Last control of the work",
@@ -4240,7 +4242,20 @@
     "notStarted": "Nobody has started the inspection yet.",
     "printHelp": "With the answers, the photos and the signatures, as they are now.",
     "printLanguage": "Language of the print",
-    "forMyself": "You fill this inspection in yourself. It starts at once."
+    "forMyself": "You fill this inspection in yourself. It starts at once.",
+    "review": {
+      "confirm": "I have looked at it",
+      "help": "The confirmation says only that somebody looked at the document and the video. It does not prove a qualification.",
+      "by": "Looked at by {{name}}, {{time}}"
+    },
+    "followUp": {
+      "of": "What follows for “{{label}}”",
+      "outside": "The value is outside the expected range. If you know more for the work that follows, enter it here.",
+      "serial": "Serial number of the piece",
+      "serialHelp": "The number of the asset, or of a part that was taken from a store for it.",
+      "service": "Needs a service",
+      "serviceHelp": "Another company is needed for it. This is only noted, and nothing is ordered."
+    }
   },
   "inspectionRounds": {
     "title": "Inspection rounds",
@@ -4637,7 +4652,8 @@
       "Never": "Never",
       "CriticalOnly": "Only for critical findings",
       "EveryFailure": "For every finding"
-    }
+    },
+    "service": "Service"
   },
   "compliance": {
     "title": "Maintenance records",

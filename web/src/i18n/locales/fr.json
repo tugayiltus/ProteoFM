@@ -3612,7 +3612,9 @@
       "critical": "Critique",
       "criticalHelp": "Si ce point échoue, toute l’inspection est non conforme, quel que soit le score.",
       "photo": "Exige une photo en cas d’échec",
-      "photoHelp": "Une réponse échoue avec « non », une case vide, « échoué » ou une valeur hors de la plage attendue."
+      "photoHelp": "Une réponse échoue avec « non », une case vide, « échoué » ou une valeur hors de la plage attendue.",
+      "review": "À consulter obligatoirement",
+      "reviewHelp": "La personne qui remet l’inspection confirme d’abord avoir consulté le document et la vidéo de cette étape."
     },
     "lastControl": {
       "title": "Contrôle final du travail",
@@ -4306,7 +4308,20 @@
     "notStarted": "Personne n’a encore commencé l’inspection.",
     "printHelp": "Avec les réponses, les photos et les signatures, telles qu’elles sont maintenant.",
     "printLanguage": "Langue de l’impression",
-    "forMyself": "Vous remplissez vous-même cette inspection. Elle commence tout de suite."
+    "forMyself": "Vous remplissez vous-même cette inspection. Elle commence tout de suite.",
+    "review": {
+      "confirm": "Je l’ai consulté",
+      "help": "La confirmation indique seulement que quelqu’un a consulté le document et la vidéo. Elle ne prouve aucune qualification.",
+      "by": "Consulté par {{name}}, {{time}}"
+    },
+    "followUp": {
+      "of": "Suite pour « {{label}} »",
+      "outside": "La valeur est hors de la plage attendue. Si vous en savez plus pour le travail qui suit, indiquez-le ici.",
+      "serial": "Numéro de série de la pièce concernée",
+      "serialHelp": "Le numéro de l’équipement, ou d’une pièce sortie d’un magasin pour lui.",
+      "service": "Nécessite un service",
+      "serviceHelp": "Une autre entreprise est nécessaire. C’est seulement noté, rien n’est commandé."
+    }
   },
   "inspectionRounds": {
     "title": "Tournées d’inspection",
@@ -4705,7 +4720,8 @@
       "Never": "Jamais",
       "CriticalOnly": "Seulement pour les constats critiques",
       "EveryFailure": "Pour chaque constat"
-    }
+    },
+    "service": "Service"
   },
   "compliance": {
     "title": "Documents de maintenance",

@@ -3612,7 +3612,9 @@
       "critical": "Crítico",
       "criticalHelp": "Si este punto falla, toda la inspección es no conforme, sea cual sea la puntuación.",
       "photo": "Necesita una foto si falla",
-      "photoHelp": "Una respuesta falla con «no», una casilla vacía, «fallado» o un valor fuera del rango esperado."
+      "photoHelp": "Una respuesta falla con «no», una casilla vacía, «fallado» o un valor fuera del rango esperado.",
+      "review": "Hay que consultarlo",
+      "reviewHelp": "Quien entrega la inspección confirma antes que ha consultado el documento y el vídeo de este paso."
     },
     "lastControl": {
       "title": "Control final del trabajo",
@@ -4306,7 +4308,20 @@
     "notStarted": "Nadie ha iniciado la inspección todavía.",
     "printHelp": "Con las respuestas, las fotos y las firmas, tal como están ahora.",
     "printLanguage": "Idioma de la impresión",
-    "forMyself": "Usted mismo rellena esta inspección. Empieza de inmediato."
+    "forMyself": "Usted mismo rellena esta inspección. Empieza de inmediato.",
+    "review": {
+      "confirm": "Lo he consultado",
+      "help": "La confirmación solo dice que alguien ha consultado el documento y el vídeo. No demuestra ninguna cualificación.",
+      "by": "Consultado por {{name}}, {{time}}"
+    },
+    "followUp": {
+      "of": "Lo que sigue a «{{label}}»",
+      "outside": "El valor está fuera del rango esperado. Si sabe algo más para el trabajo que sigue, indíquelo aquí.",
+      "serial": "Número de serie de la unidad",
+      "serialHelp": "El número del activo o de una pieza que se sacó de un almacén para él.",
+      "service": "Necesita un servicio",
+      "serviceHelp": "Se necesita otra empresa. Solo queda anotado y no se pide nada."
+    }
   },
   "inspectionRounds": {
     "title": "Rondas de inspección",
@@ -4705,7 +4720,8 @@
       "Never": "Nunca",
       "CriticalOnly": "Solo para hallazgos críticos",
       "EveryFailure": "Para cada hallazgo"
-    }
+    },
+    "service": "Servicio"
   },
   "compliance": {
     "title": "Registros de mantenimiento",

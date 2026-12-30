@@ -3,9 +3,9 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { useWorkMaterials } from './materials';
 import { partLabel } from './parts';
 import { useAmounts } from './useAmounts';
-import { useWorkMaterials } from './materials';
 
 function Missing({ workOrderId }: { workOrderId: string }) {
   const { t } = useTranslation();

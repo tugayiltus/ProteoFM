@@ -7,8 +7,10 @@ import type { Form } from '../../shell/useForm';
 import { Camera } from '../labels/Camera';
 import { isCounted, type PartUnit } from './parts';
 
+const NONE: readonly string[] = [];
+
 /** The code of the part and the numbers of its pieces. The scan only fills in the code: nothing is moved by it. */
-export function SerialFields({ form, unit, isNeeded, out = [] }: {
+export function SerialFields({ form, unit, isNeeded, out = NONE }: {
   form: Pick<Form<'code' | 'serials'>, 'field' | 'set'>; unit: PartUnit;
   /** Whether each piece needs its number. */
   isNeeded: boolean;

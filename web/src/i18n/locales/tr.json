@@ -3567,7 +3567,9 @@
       "critical": "Kritik",
       "criticalHelp": "Bu madde kalırsa puan ne olursa olsun tüm denetim uygunsuz sayılır.",
       "photo": "Kalırsa fotoğraf ister",
-      "photoHelp": "“Hayır”, boş onay kutusu, “kaldı” veya beklenen aralığın dışındaki değer kaldı sayılır."
+      "photoHelp": "“Hayır”, boş onay kutusu, “kaldı” veya beklenen aralığın dışındaki değer kaldı sayılır.",
+      "review": "Bakılması zorunlu",
+      "reviewHelp": "Denetimi teslim eden kişi önce bu adımın belgesine ve videosuna baktığını onaylar."
     },
     "lastControl": {
       "title": "İşin son kontrolü",
@@ -4240,7 +4242,20 @@
     "notStarted": "Denetime henüz kimse başlamadı.",
     "printHelp": "Cevaplar, fotoğraflar ve imzalarla, şu anki haliyle.",
     "printLanguage": "Çıktının dili",
-    "forMyself": "Bu denetimi kendiniz doldurursunuz. Hemen başlar."
+    "forMyself": "Bu denetimi kendiniz doldurursunuz. Hemen başlar.",
+    "review": {
+      "confirm": "Baktım",
+      "help": "Onay yalnızca birinin belgeye ve videoya baktığını söyler. Bir yeterliliği kanıtlamaz.",
+      "by": "Bakan: {{name}}, {{time}}"
+    },
+    "followUp": {
+      "of": "“{{label}}” için sonraki adım",
+      "outside": "Değer beklenen aralığın dışında. Sonraki iş için bildiğiniz başka bir şey varsa buraya yazın.",
+      "serial": "Parçanın seri numarası",
+      "serialHelp": "Varlığın veya onun için depodan alınan bir parçanın numarası.",
+      "service": "Servis gerekiyor",
+      "serviceHelp": "Bunun için başka bir şirket gerekiyor. Bu yalnızca not edilir, hiçbir şey sipariş edilmez."
+    }
   },
   "inspectionRounds": {
     "title": "Denetim turları",
@@ -4637,7 +4652,8 @@
       "Never": "Hiçbir zaman",
       "CriticalOnly": "Yalnızca kritik bulgular için",
       "EveryFailure": "Her bulgu için"
-    }
+    },
+    "service": "Servis"
   },
   "compliance": {
     "title": "Bakım kayıtları",

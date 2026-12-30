@@ -3567,7 +3567,9 @@
       "critical": "Kritisch",
       "criticalHelp": "Wenn dieser Punkt nicht besteht, gilt die ganze Prüfung als nicht konform, egal wie hoch die Punktzahl ist.",
       "photo": "Braucht ein Foto, wenn der Punkt nicht besteht",
-      "photoHelp": "Nicht bestanden sind „Nein“, ein leeres Kästchen, „nicht bestanden“ und ein Wert außerhalb des erwarteten Bereichs."
+      "photoHelp": "Nicht bestanden sind „Nein“, ein leeres Kästchen, „nicht bestanden“ und ein Wert außerhalb des erwarteten Bereichs.",
+      "review": "Muss angesehen werden",
+      "reviewHelp": "Wer die Prüfung abgibt, bestätigt vorher, das Dokument und das Video dieses Schritts angesehen zu haben."
     },
     "lastControl": {
       "title": "Endkontrolle der Arbeit",
@@ -4240,7 +4242,20 @@
     "notStarted": "Noch niemand hat die Prüfung begonnen.",
     "printHelp": "Mit den Antworten, den Fotos und den Unterschriften, so wie sie jetzt sind.",
     "printLanguage": "Sprache des Ausdrucks",
-    "forMyself": "Sie füllen diese Prüfung selbst aus. Sie beginnt sofort."
+    "forMyself": "Sie füllen diese Prüfung selbst aus. Sie beginnt sofort.",
+    "review": {
+      "confirm": "Ich habe es angesehen",
+      "help": "Die Bestätigung sagt nur, dass jemand das Dokument und das Video angesehen hat. Sie ist kein Nachweis einer Qualifikation.",
+      "by": "Angesehen von {{name}}, {{time}}"
+    },
+    "followUp": {
+      "of": "Was auf „{{label}}“ folgt",
+      "outside": "Der Wert liegt außerhalb des erwarteten Bereichs. Wenn Sie mehr für die Folgearbeit wissen, tragen Sie es hier ein.",
+      "serial": "Seriennummer des Stücks",
+      "serialHelp": "Die Nummer der Anlage oder eines Teils, das dafür aus einem Lager genommen wurde.",
+      "service": "Braucht einen Service",
+      "serviceHelp": "Dafür wird eine andere Firma gebraucht. Das wird nur vermerkt, es wird nichts bestellt."
+    }
   },
   "inspectionRounds": {
     "title": "Prüfrunden",
@@ -4637,7 +4652,8 @@
       "Never": "Nie",
       "CriticalOnly": "Nur bei kritischen Feststellungen",
       "EveryFailure": "Bei jeder Feststellung"
-    }
+    },
+    "service": "Service"
   },
   "compliance": {
     "title": "Wartungsnachweise",

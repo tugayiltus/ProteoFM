@@ -47,6 +47,14 @@ export function InspectionMarks({ field, onChange }: { field: Field; onChange: (
           onChange={(isOn) => onChange({ ...field, needsPhotoOnFailure: mark(isOn) })}
         />
       )}
+      {(field.documentId || field.videoId || field.mustReview) && (
+        <CheckboxInput
+          label={t('procedures.marks.review')}
+          description={t('procedures.marks.reviewHelp')}
+          value={field.mustReview ?? false}
+          onChange={(isOn) => onChange({ ...field, mustReview: mark(isOn) })}
+        />
+      )}
     </VStack>
   );
 }

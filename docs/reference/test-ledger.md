@@ -922,8 +922,6 @@ The state changes to Passed with the first green run.
 
 ## WB5, material and labour before work
 
-The screens follow.
-
 | Scenario | Test | State |
 | --- | --- | --- |
 | WB5-T: the same serial number is not used in two open works | `ScannedPartTests.TheSameSerialIsNotUsedInTwoOpenWorks`, `ScannedPartTests.OfTwoIssuesAtTheSameMomentOneGetsTheSerial` | Written, not run yet |
@@ -945,6 +943,11 @@ The screens follow.
 | A33-T: the need for a service orders nothing | `FollowUpWorkTests.TheNeedForAServiceOrdersNothing` | Written, not run yet |
 | A33: a step is confirmed with the document and video of its version, and proves no qualification | `ProcedureReviewTests.TheConfirmationNamesTheDocumentAndTheVideoOfItsVersion`, `ProcedureReviewTests.LookingAtAVideoGivesNoQualification` | Written, not run yet |
 | A33: the work that follows tells nothing of a hidden finding or a hidden origin | `FollowUpWorkTests.WhoSeesTheWorkButNotTheFindingLearnsNothingOfIt`, `FollowUpWorkTests.TheAssigneeReadsTheFindingAndNoNumberOfAHiddenWork` | Written, not run yet |
+| WB5, screens: a template says what new work needs, and the work shows what is there and what is missing | `templateMaterials.test.tsx`, `workMaterials.test.tsx`, `materials.spec.ts` | Written, not run yet |
+| WB5, screens: a part is handed out and comes back with its code and its serial numbers, and its history names the work | `workParts.test.tsx`, `serials.test.tsx`, `materials.spec.ts` | Written, not run yet |
+| WB5, screens: the page of a window shows what works need together, and sends no request by itself | `windowNeeds.test.tsx`, `materials.spec.ts` | Written, not run yet |
+| WB5, screens: time shows its activity and its cost only with the right, and hours of a vendor are entered once | `field.test.tsx`, `workCosts.test.tsx`, `materials.spec.ts` | Written, not run yet |
+| WB5, screens: the look at a manual is confirmed for oneself, and a value outside the range takes a serial number along | `handIn.test.tsx`, `procedureFiles.test.tsx`, `findings.test.tsx`, `inspections.spec.ts` | Written, not run yet |
 
 ## Planned cards
 
@@ -981,7 +984,7 @@ The screens follow.
 | S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Written |
 | S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Written, not run yet |
 | S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Written, not run yet |
-| WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | The server side is written and not run yet, see the table of WB5. The screens are planned |
+| WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Written |
 | D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
 | S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Tests are written and not run yet, see the table of S5. A28 waits for S2 and S3 |
 | S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | Planned |
