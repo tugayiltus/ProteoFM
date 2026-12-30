@@ -512,6 +512,46 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "AND caller_name = 'Robin Reed'", second, Other));
     }
 
+    /// <summary>Where the person was goes, with the list of who looked. The look of the person at somebody else stays.</summary>
+    [Fact]
+    public async Task ClearingDeletesTheSharedPositionsOfThePerson()
+    {
+        var member = await leftAdmin.MemberAsync(email);
+        var other = await leftAdmin.MemberAsync(left.AdminEmail);
+        await left.ExecuteAsync(
+            "WITH policy AS (INSERT INTO org.sharing_policies (tenant_id, number, purpose, audience, sampling_seconds, "
+            + "retention_hours, decided_at) VALUES ($1, 1, 'P', 'Site', 60, 24, now()) "
+            + "RETURNING number), "
+            + "shift AS (INSERT INTO org.shifts (id, tenant_id, facility_id, name, start_minute, end_minute, weekdays, "
+            + "is_active, created_at, version) VALUES (gen_random_uuid(), $1, $2, 'Day', 480, 960, ARRAY[1], true, now(), 1) "
+            + "RETURNING id), "
+            + "session AS (INSERT INTO org.sharing_sessions (tenant_id, id, membership_id, facility_id, shift_id, shift_on, "
+            + "ends_at, sign_in_id, policy_number, consented_at, started_at, active_since) "
+            + "SELECT $1, gen_random_uuid(), who, $2, shift.id, current_date, now() + interval '1 hour', "
+            + "gen_random_uuid(), policy.number, now(), now(), now() FROM policy, shift, unnest(ARRAY[$3, $4]) who "
+            + "RETURNING id, membership_id), "
+            + "look AS (INSERT INTO org.sharing_looks (tenant_id, session_id, viewer_id, slot_start, first_at, last_at, count) "
+            + "SELECT $1, id, CASE WHEN membership_id = $3 THEN $4 ELSE $3 END, now(), now(), now(), 1 FROM session) "
+            + "INSERT INTO org.sharing_points (tenant_id, session_id, measured_at, latitude, longitude, accuracy_meters, "
+            + "received_at, keep_until) SELECT $1, id, now(), 52.5, 13.4, 10, now(), now() + interval '1 day' FROM session",
+            left.Id, left.FacilityId, member, other);
+        var person = await OpenAsync(left, email);
+        var request = await AskAsync(person);
+        await SendAsync(person, Leave, Proof);
+
+        var approved = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        foreach (var table in new[] { "sharing_sessions", "sharing_points", "sharing_looks" })
+        {
+            Assert.Equal(1L, await left.ExecuteAsync($"SELECT count(*) FROM org.{table} WHERE tenant_id = $1", left.Id));
+        }
+
+        Assert.Equal(1L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.sharing_looks l JOIN org.sharing_sessions s ON s.id = l.session_id "
+            + "WHERE s.membership_id = $1 AND l.viewer_id = $2", other, member));
+    }
+
     /// <summary>The ledger of stock is never rewritten. A movement stays, and says a neutral name instead of the person.</summary>
     [Fact]
     public async Task ClearingKeepsTheMovementsOfStockWithoutTheName()

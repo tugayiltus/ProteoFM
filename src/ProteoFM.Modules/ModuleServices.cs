@@ -508,7 +508,8 @@ public static class ModuleServices
             .AddScoped<PatrolMisses>().AddSingleton<PatrolSweep>()
             .AddScoped<IncidentNotices>().AddSingleton<IncidentNoticeSweep>()
             .AddSingleton<VisitorSweep>().AddScoped<PermitGate>().AddSingleton<PermitSweep>()
-            .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>();
+            .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>()
+            .AddScoped<SharingFactReader>().AddSingleton<SharingSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)
