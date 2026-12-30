@@ -130,6 +130,7 @@ test('the loss of value is marked as a calculation and hides when a number chang
 
   // The table would answer another question now.
   await app.user.type(price, '0');
+  await app.user.tab();
   expect(screen.queryByRole('table', { name: 'Calculated loss of value' })).toBeNull();
 });
 

@@ -604,7 +604,9 @@ sleep 20
 check "and it goes out once" equals 2 "$(messages)"
 
 echo "# The limit finds a missing index"
-database "drop index org.ix_time_entries_tenant_id_work_order_id" > "$work/answer"
+# The key that the costs refer to begins with the same columns, so it would serve the request as well.
+database "alter table org.time_entries drop constraint ak_time_entries_tenant_id_work_order_id_id cascade;
+  drop index org.ix_time_entries_tenant_id_work_order_id" > "$work/answer"
 check "without its index the same request reads too much" at_least "$((rows_limit + 1))" "$(rows_read)"
 
 check "the source is as it was before the first restore" equals "$baseline" "$(source_state)"

@@ -25,7 +25,7 @@ const costs = (more: Record<string, Handler | Reply> = {}, permissions = MANAGIN
 })).on(more);
 
 type App = Awaited<ReturnType<typeof openApp>>;
-const press = async ({ user }: App, name: string) => user.click(await screen.findByRole('button', { name }));
+const press = async ({ user }: App, name: string | RegExp) => user.click(await screen.findByRole('button', { name }));
 const dialogOf = async (name: string) => within(await screen.findByRole('dialog', { name }));
 const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 const lines = async () => within(await screen.findByRole('table', { name: 'Costs' }));
@@ -162,7 +162,7 @@ test('only an entered line that still counts can be taken back, and only for a r
   const app = await openApp('/costs', server);
   await lines();
   expect(screen.getAllByRole('button', { name: /^Take back/ })).toHaveLength(1);
-  await press(app, 'Take back TRY 250.00');
+  await press(app, /^Take back TRY\s250\.00$/);
   const dialog = await dialogOf('Take back a cost');
   await app.user.click(dialog.getByRole('button', { name: 'Take back a cost' }));
   await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Reason/ })).toBeInvalid());
@@ -177,7 +177,7 @@ test('only an entered line that still counts can be taken back, and only for a r
 
 test('a refusal of the server stays in the dialog', async () => {
   const app = await openApp('/costs', costs({ [`POST ${COSTS}/${CRANE.id}/reverse`]: () => problem(403, 'auth.forbidden') }));
-  await press(app, 'Take back TRY 250.00');
+  await press(app, /^Take back TRY\s250\.00$/);
   const dialog = await dialogOf('Take back a cost');
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Paid twice');
   await app.user.click(dialog.getByRole('button', { name: 'Take back a cost' }));
