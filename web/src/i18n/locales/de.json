@@ -6959,5 +6959,20 @@
     "issuedAt": "Ausgegeben",
     "returnedAt": "Zurück",
     "none": "Keine Seriennummer passt."
+  },
+  "windowNeeds": {
+    "title": "Bedarf eines Zeitfensters",
+    "help": "Alle Teile, die offene Arbeiten dieser Tage zusammen brauchen, zum Beispiel bei einem Stillstand. Eine Lieferung, die noch unterwegs oder verspätet ist, macht die fehlende Menge nicht kleiner.",
+    "chooseSite": "Wählen Sie einen Standort, um den Bedarf seiner Arbeiten zu sehen.",
+    "none": "Keine offene Arbeit dieser Tage braucht Teile.",
+    "tooLong": "Wählen Sie höchstens drei Monate.",
+    "anyAsset": "Jede Anlage",
+    "works": "Arbeitsaufträge",
+    "workNeeds": "braucht {{amount}}",
+    "onOrder": "Bestellt",
+    "expected": "Erwartete Lieferung",
+    "noDay": "Kein Tag bekannt",
+    "overdue": "Überfällig",
+    "late": "{{amount}} verspätet. Rechnen Sie nicht damit."
   }
 }

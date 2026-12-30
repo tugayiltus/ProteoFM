@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MANUAL } from '../test/files';
+import { SITE } from '../test/locations';
 import { SEAL_CHANGE, WORK_MATERIALS } from '../test/materials';
 import { SERIAL_OUT, SMALL_SEAL, STOCK } from '../test/parts';
 import { NORTH } from '../test/people';
@@ -76,5 +77,12 @@ test('the history of the serial numbers can be read on a phone', async ({ page }
   const api = server().on({ [`GET ${STOCK}/serials`]: () => ({ items: [SERIAL_OUT], total: 1 }) });
   await open(page, `/parts/${SMALL_SEAL.id}?tab=serials`, api);
   await expect(page.getByRole('table', { name: 'Serial numbers' }).getByText(SERIAL_OUT.serial)).toBeVisible();
+  await expectUsable(page);
+});
+
+test('the needs of some days can be read on a phone', async ({ page }) => {
+  await open(page, `/stock/window-needs?site=${SITE.id}&from=2027-01-04&to=2027-01-10`, server());
+  const table = page.getByRole('table', { name: 'Needs of a window' });
+  await expect(table.getByText('Main store: 2 pcs late. Do not count on it.')).toBeVisible();
   await expectUsable(page);
 });

@@ -6959,5 +6959,20 @@
     "issuedAt": "Verildi",
     "returnedAt": "Geri geldi",
     "none": "Uyan seri numarası yok."
+  },
+  "windowNeeds": {
+    "title": "Zaman aralığının ihtiyacı",
+    "help": "Bu günlerdeki açık işlerin birlikte ihtiyaç duyduğu tüm parçalar, örneğin bir duruş sırasında. Yolda olan ya da geciken teslimat eksik miktarı azaltmaz.",
+    "chooseSite": "İşlerin ihtiyacını görmek için bir tesis seçin.",
+    "none": "Bu günlerdeki hiçbir açık iş parça gerektirmiyor.",
+    "tooLong": "En fazla üç ay seçin.",
+    "anyAsset": "Herhangi bir varlık",
+    "works": "İş emirleri",
+    "workNeeds": "ihtiyaç: {{amount}}",
+    "onOrder": "Siparişte",
+    "expected": "Beklenen teslimat",
+    "noDay": "Gün bilinmiyor",
+    "overdue": "Gecikmiş",
+    "late": "{{amount}} gecikti. Buna güvenmeyin."
   }
 }

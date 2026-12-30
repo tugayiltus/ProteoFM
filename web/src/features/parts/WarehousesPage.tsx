@@ -15,7 +15,7 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
 import { WarehouseDialog } from './WarehousePlaceDialogs';
-import { PROPOSALS_ADDRESS, SLOW_ADDRESS, useWarehouses, warehouseAddress, type WarehouseItem } from './parts';
+import { PROPOSALS_ADDRESS, SLOW_ADDRESS, useWarehouses, warehouseAddress, WINDOW_NEEDS_ADDRESS, type WarehouseItem } from './parts';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
@@ -37,6 +37,7 @@ export default function WarehousesPage() {
         <HStack gap={3} vAlign="center" wrap="wrap">
           <Link href={PROPOSALS_ADDRESS}>{t('proposals.title')}</Link>
           <Link href={SLOW_ADDRESS}>{t('slow.title')}</Link>
+          <Link href={WINDOW_NEEDS_ADDRESS}>{t('windowNeeds.title')}</Link>
           {isAllowedSomewhere(account, 'ManageParts') && (
             <Button label={t('warehouses.add')} variant="primary" onClick={() => setIsAdding(true)} />
           )}

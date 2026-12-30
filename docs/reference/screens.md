@@ -648,6 +648,18 @@ connection shows.
 - **API:** `GET /stock/slow`.
 - **Tests:** `stock.test.tsx`, `screens.spec.ts`, `StockReportTests`.
 
+## `/stock/window-needs` Needs of a window
+
+- **Who:** `ViewStock` for the site. The server counts only work that the person may see.
+- **Question:** site, first and last day (at most 92 days together) and asset. They stand in the address. Without days the page
+  shows two weeks from today. The days are those of the site.
+- **List:** each part with the works that need it, and needed, reserved, used, available, on order, expected delivery, overdue and
+  missing in columns of their own. An overdue delivery is marked with a text. No delivery makes the missing quantity smaller.
+- **Missing part:** with `RequestPurchases` a link opens the purchase request with part, site and quantity. Nothing is sent by itself.
+- **Way in:** the link on `/warehouses`.
+- **API:** `GET /stock/window-needs`.
+- **Tests:** `windowNeeds.test.tsx`, `materials.spec.ts`, `screens.spec.ts`, `WindowNeedTests`.
+
 ## `/admin/finding-rule` Rule for findings
 
 - **Who:** `ManageOrgSettings` for the whole organization.

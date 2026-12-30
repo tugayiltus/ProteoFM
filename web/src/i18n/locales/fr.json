@@ -7055,5 +7055,20 @@
     "issuedAt": "Remise",
     "returnedAt": "Revenue",
     "none": "Aucun numéro de série ne correspond."
+  },
+  "windowNeeds": {
+    "title": "Besoins d’une fenêtre",
+    "help": "Toutes les pièces dont les travaux ouverts de ces jours ont besoin ensemble, par exemple pendant un arrêt. Une livraison encore en route ou en retard ne réduit pas la quantité manquante.",
+    "chooseSite": "Choisissez un site pour voir les besoins de ses travaux.",
+    "none": "Aucun travail ouvert de ces jours n’a besoin de pièces.",
+    "tooLong": "Choisissez trois mois au maximum.",
+    "anyAsset": "Tout équipement",
+    "works": "Ordres de travail",
+    "workNeeds": "besoin de {{amount}}",
+    "onOrder": "Commandé",
+    "expected": "Livraison prévue",
+    "noDay": "Aucun jour connu",
+    "overdue": "En retard",
+    "late": "{{amount}} en retard. Ne comptez pas dessus."
   }
 }

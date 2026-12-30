@@ -4,7 +4,7 @@ import type { FakeApi } from './fakeApi';
 import { FILES } from './files';
 import { SITE } from './locations';
 import { NORTH } from './people';
-import { PUMP_CHECK } from './workOrders';
+import { DRIP, PUMP_CHECK } from './workOrders';
 
 type Schemas = components['schemas'];
 
@@ -115,6 +115,7 @@ export function onParts(api: FakeApi) {
     [`GET ${STOCK}`]: () => page([ON_SHELF, LARGE_ON_SHELF]),
     [`GET ${STOCK}/movements`]: (_body, _path, query) => page(LEDGER.filter(({ kind }) => !query?.has('kind') || query.get('kind') === kind)),
     [`GET ${STOCK}/reservations`]: () => page([HELD]),
+    [`GET ${STOCK}/window-needs`]: () => [WINDOW_NEED],
     [`GET ${STOCK}/slow`]: () => page([
       { ...LARGE_ON_SHELF, lastIssuedAt: null }, { ...ON_SHELF, lastIssuedAt: '2026-03-02T09:00:00Z' },
     ]),
@@ -139,3 +140,10 @@ export function onParts(api: FakeApi) {
 
   return api;
 }
+
+/** Two works need four and six seals while seven are free. One delivery is on its way and another one is late. */
+export const WINDOW_NEED: Schemas['WindowNeed'] = {
+  partId: SMALL_SEAL.id, sku: SMALL_SEAL.sku, name: SMALL_SEAL.name, unit: SMALL_SEAL.unit, needed: 10, reserved: 0, used: 0, available: 7, missing: 3,
+  works: [{ id: PUMP_CHECK.id, number: PUMP_CHECK.number, needed: 4 }, { id: DRIP.id, number: DRIP.number, needed: 6 }],
+  stores: [{ warehouseId: MAIN_STORE.id, name: MAIN_STORE.name, reserved: 0, available: 7, onOrder: 5, expectedOn: '2027-01-08', overdue: 2 }],
+};

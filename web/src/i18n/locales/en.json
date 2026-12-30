@@ -6959,5 +6959,20 @@
     "issuedAt": "Handed out",
     "returnedAt": "Came back",
     "none": "No serial number matches."
+  },
+  "windowNeeds": {
+    "title": "Needs of a window",
+    "help": "All parts that the open work of these days needs together, for example during a standstill. A delivery that is still on its way or late does not make the missing quantity smaller.",
+    "chooseSite": "Choose a site to see what its work needs.",
+    "none": "No open work of these days needs parts.",
+    "tooLong": "Choose at most three months.",
+    "anyAsset": "Any asset",
+    "works": "Work orders",
+    "workNeeds": "needs {{amount}}",
+    "onOrder": "On order",
+    "expected": "Expected delivery",
+    "noDay": "No day is known",
+    "overdue": "Overdue",
+    "late": "{{amount}} late. Do not count on it."
   }
 }

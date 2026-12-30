@@ -7055,5 +7055,20 @@
     "issuedAt": "Entregada",
     "returnedAt": "Devuelta",
     "none": "Ningún número de serie coincide."
+  },
+  "windowNeeds": {
+    "title": "Necesidades de una ventana",
+    "help": "Todas las piezas que necesitan juntos los trabajos abiertos de estos días, por ejemplo durante una parada. Una entrega que aún está en camino o llega tarde no reduce la cantidad que falta.",
+    "chooseSite": "Elija un sitio para ver qué necesitan sus trabajos.",
+    "none": "Ningún trabajo abierto de estos días necesita piezas.",
+    "tooLong": "Elija como máximo tres meses.",
+    "anyAsset": "Cualquier activo",
+    "works": "Órdenes de trabajo",
+    "workNeeds": "necesita {{amount}}",
+    "onOrder": "Pedido",
+    "expected": "Entrega prevista",
+    "noDay": "No se conoce el día",
+    "overdue": "Atrasado",
+    "late": "{{amount}} con retraso. No cuente con ello."
   }
 }
