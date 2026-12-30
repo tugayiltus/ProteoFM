@@ -5,7 +5,7 @@ import { LEAKS, offerTwoProcedures, PUMP_ROUND } from '../test/procedures';
 import { FILTER_CHANGE, WINDOWS } from '../test/templates';
 import { PUMP_CHECK } from '../test/workOrders';
 import { BOUND, DIFFERENCE, PUMP_TEMPLATE, READING } from '../test/workProcedure';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { expectAccessible, expectNoSidewaysScroll, open, searchFor, server } from './app';
 
 const NARROW = { width: 320, height: 640 };
 const ORG = `/orgs/${NORTH.id}`;
@@ -30,7 +30,7 @@ test('on a narrow screen the bound version is read and changed with the keyboard
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Change procedure' });
   await dialog.getByRole('combobox', { name: /^Procedure/ }).focus();
-  await page.keyboard.type('PMP');
+  await searchFor(page, 'PMP');
   // The field first offers every procedure. It takes no key for a choice until the answer to the typed text is there.
   await expect(page.getByRole('option')).toHaveText([/PMP-1 Pump round/]);
   await page.keyboard.press('ArrowDown');

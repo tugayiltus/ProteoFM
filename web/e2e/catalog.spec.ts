@@ -3,7 +3,7 @@ import { OTHER_SITE, SITE } from '../test/locations';
 import { NORTH } from '../test/people';
 import { DEVICE, NO_POWER, onCatalog, POS_DRAFT, POS_ITEM, POS_REQUEST, POS_ROUTE, POS_SERVICE } from '../test/requestCatalog';
 import { WATER } from '../test/workCatalog';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { expectAccessible, expectNoSidewaysScroll, open, searchFor, server } from './app';
 
 const CREATE = `POST /orgs/${NORTH.id}/requests`;
 const PLACES = `GET /orgs/${NORTH.id}/requests/locations`;
@@ -33,7 +33,7 @@ test('a request is sent with the form of its service, with the keyboard only', a
   offerTwoPlaces(api);
   await open(page, '/portal/requests/new', api);
   await page.getByRole('combobox', { name: /^Place/ }).focus();
-  await page.keyboard.type('Main');
+  await searchFor(page, 'Main');
   // The field first offers every place. It takes no key for a choice until the answer to the typed text is there.
   await expect(page.getByRole('option')).toHaveText([new RegExp(SITE.name)]);
   await page.keyboard.press('ArrowDown');
