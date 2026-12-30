@@ -53,6 +53,11 @@ public sealed class WorkPartService(
         ArgumentNullException.ThrowIfNull(filter);
         ArgumentNullException.ThrowIfNull(page);
         var serial = string.IsNullOrWhiteSpace(filter.Serial) ? null : PartService.Normalize(filter.Serial);
+        if (!FieldChecks.CanBeStored(serial))
+        {
+            throw FieldChecks.NotSupported("serial");
+        }
+
         return stock.ReadAsync(active, async (view, token) =>
         {
             var facilities = view.Stock.FacilityIds;

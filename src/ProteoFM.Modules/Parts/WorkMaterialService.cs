@@ -20,9 +20,18 @@ namespace ProteoFM.Modules.Parts;
 /// Whether the person may ask for the missing quantity to be bought. Nothing is asked for without the person, and nothing
 /// while a request still waits for its approval.
 /// </param>
+/// <param name="FollowUp">What the work follows from. Null for work that no finding made.</param>
 public sealed record WorkMaterialItem(
     bool? IsEnough, bool RequiresParts, IReadOnlyList<WorkMaterialPart> Parts, decimal? ExpectedCost, string? Currency,
-    Guid? ProcedureId, NamedReference? Document, NamedReference? Vendor, bool CanRequestPurchase);
+    Guid? ProcedureId, NamedReference? Document, NamedReference? Vendor, bool CanRequestPurchase,
+    WorkFollowUp? FollowUp);
+
+/// <summary>What the inspection before this work said about it.</summary>
+/// <param name="Reason">The item that failed, or what was found.</param>
+/// <param name="Serial">The piece that the work is about.</param>
+/// <param name="NeedsService">Whether a company from outside is needed. Somebody has to ask for it.</param>
+/// <param name="Origin">The work before this one, by its number. Null as well when the person may not see it.</param>
+public sealed record WorkFollowUp(string Reason, string? Serial, bool NeedsService, NamedReference? Origin);
 
 /// <param name="Spare">What the person takes along as well.</param>
 /// <param name="NotReserved">What of the need and the spare parts the work neither holds nor used.</param>
@@ -63,6 +72,12 @@ public sealed class WorkMaterialService(ProteoDbContext context, OrganizationAcc
                     Vendor = vendors.Where(vendor => vendor.Id == row.VendorId)
                         .Select(vendor => new NamedReference(vendor.Id, vendor.Name)).FirstOrDefault(),
                 }).SingleOrDefaultAsync(token);
+            var finding = await context.Findings.Where(row => row.CorrectiveWorkOrderId == workOrderId)
+                .Select(row => new { row.Title, row.SerialNumber, row.NeedsService, row.WorkOrderId })
+                .SingleOrDefaultAsync(token);
+            var origin = finding?.WorkOrderId is { } originId
+                ? await workOrders.Visible(grants, active.UserId).SingleOrDefaultAsync(row => row.Id == originId, token)
+                : null;
             return new WorkMaterialItem(
                 seesStock ? supplies.Values.All(row => row.Missing == 0) : null, materials?.RequiresParts ?? false,
                 [.. parts.Select(part =>
@@ -76,7 +91,12 @@ public sealed class WorkMaterialService(ProteoDbContext context, OrganizationAcc
                 seesCosts ? materials?.ExpectedCost : null, seesCosts ? materials?.Currency : null,
                 materials?.ProcedureId, materials?.Document, materials?.Vendor,
                 AccessRules.IsAllowed(grants, Permission.RequestPurchases, work.FacilityId)
-                    && WorkOrderRules.Allows(work.Status, WorkOrderAction.AddFile));
+                    && WorkOrderRules.Allows(work.Status, WorkOrderAction.AddFile),
+                finding is null
+                    ? null
+                    : new WorkFollowUp(
+                        finding.Title, finding.SerialNumber, finding.NeedsService,
+                        origin is null ? null : new NamedReference(origin.Id, origin.Number)));
         }, cancellationToken);
     }
 }

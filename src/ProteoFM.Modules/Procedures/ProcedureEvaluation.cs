@@ -33,6 +33,11 @@ public enum AnswerFault
     /// <summary>The item failed and asks for a photo then. Only an inspection says so, because it has the photos.</summary>
     PhotoMissing,
 
+    /// <summary>
+    /// The person has not confirmed that they looked at the document and the video of the step. Only an inspection says so.
+    /// </summary>
+    NotReviewed,
+
     /// <summary>The scan of a file is not finished. Only an inspection says so.</summary>
     FileWaiting,
 

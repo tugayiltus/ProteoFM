@@ -202,6 +202,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<InspectionAnswer> InspectionAnswers => Set<InspectionAnswer>();
 
+    public DbSet<InspectionReview> InspectionReviews => Set<InspectionReview>();
+
     public DbSet<InspectionEvidence> InspectionEvidence => Set<InspectionEvidence>();
 
     public DbSet<FieldRuleSet> FieldRuleSets => Set<FieldRuleSet>();
@@ -657,6 +659,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<TimeEntry>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Inspection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionAnswer>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionReview>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionEvidence>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FieldRuleSet>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FieldRuleVersion>().HasQueryFilter(row => row.TenantId == TenantId);

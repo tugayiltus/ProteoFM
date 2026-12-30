@@ -125,7 +125,8 @@ public sealed partial class ProcedureCheck
             field,
             (field is PictureField && field.MayBeNotApplicable is not null)
                 || (field.Weight is not null && !ItemJudge.CanWeigh(field))
-                || ((field.IsCritical ?? field.NeedsPhotoOnFailure) is not null && !ItemJudge.CanFail(field)),
+                || ((field.IsCritical ?? field.NeedsPhotoOnFailure) is not null && !ItemJudge.CanFail(field))
+                || (field.MustReview is not null && (field.DocumentId ?? field.VideoId) is null),
             ProcedureFaultKind.MisplacedMark);
         Add(field, field.Weight is < 1 or > ProcedureLimits.LargestWeight, ProcedureFaultKind.WrongWeight);
         Guid?[] ids = [field.ResponsibleId, field.DocumentId, field.VideoId, field.AssetId];

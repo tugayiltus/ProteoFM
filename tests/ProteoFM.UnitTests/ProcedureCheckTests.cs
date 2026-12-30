@@ -156,6 +156,14 @@ public sealed class ProcedureCheckTests
     }
 
     [Fact]
+    public void OnlyAStepWithADocumentOrAVideoAsksToLookAtIt()
+    {
+        Assert.Equal([ProcedureFaultKind.MisplacedMark], Kinds(YesNo(1) with { MustReview = true }));
+        Assert.Empty(Kinds(YesNo(1) with { MustReview = true, DocumentId = Guid.NewGuid() }));
+        Assert.Empty(Kinds(Picture(1) with { MustReview = true, VideoId = Guid.NewGuid() }));
+    }
+
+    [Fact]
     public void OnlyItemsThatCanFailAreJudged()
     {
         Assert.Empty(Kinds(YesNo(1) with { Weight = 100, IsCritical = true, NeedsPhotoOnFailure = true }));

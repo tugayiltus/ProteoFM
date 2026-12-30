@@ -26,6 +26,7 @@ internal static class InspectionEndpoints
         group.MapPost("/{id:guid}/start", StartAsync).WithName("StartInspection");
         group.MapPut("/{id:guid}/answers/{field:guid}", AnswerAsync).WithName("AnswerInspection")
             .Accepts<InspectionAnswerChange>(MediaTypeNames.Application.Json);
+        group.MapPut("/{id:guid}/reviews/{field:guid}", ConfirmReviewAsync).WithName("ConfirmInspectionReview");
         group.MapPost("/{id:guid}/evidence", AddEvidenceAsync).WithName("AddInspectionEvidence").Accepts<Stream>("*/*");
         group.MapPut("/{id:guid}/evidence/{piece:guid}", NoteEvidenceAsync).WithName("NoteInspectionEvidence");
         group.MapDelete("/{id:guid}/evidence/{piece:guid}", RemoveEvidenceAsync).WithName("RemoveInspectionEvidence");
@@ -98,6 +99,14 @@ internal static class InspectionEndpoints
             $"{Collection(http)}/{id}", cancellationToken));
     }
 
+    private static async Task<Ok<InspectionDetails>> ConfirmReviewAsync(
+        Guid id, Guid field, InspectionReviewChange body, HttpContext http, InspectionReviewService inspections,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await inspections.ConfirmAsync(
+            http.GetSession(), id, field, body,
+            WriteKeys.Read(http.Request, $"ConfirmInspectionReview:{id}:{field}", body), $"{Collection(http)}/{id}",
+            cancellationToken));
+
     /// <summary>The body is the file. A note comes in a request of its own, because the address goes into logs.</summary>
     private static async Task<Ok<InspectionDetails>> AddEvidenceAsync(
         Guid id, Guid field, string name, HttpContext http, InspectionEvidenceService inspections,
@@ -139,9 +148,10 @@ internal static class InspectionEndpoints
     }
 
     private static async Task<Ok<InspectionDetails>> HandInAsync(
-        Guid id, VersionBody body, HttpContext http, InspectionHandIn inspections, CancellationToken cancellationToken) =>
+        Guid id, InspectionSubmission body, HttpContext http, InspectionHandIn inspections,
+        CancellationToken cancellationToken) =>
         TypedResults.Ok(await inspections.HandInAsync(
-            http.GetSession(), id, body.Version, WriteKeys.Read(http.Request, $"HandInInspection:{id}", body),
+            http.GetSession(), id, body, WriteKeys.Read(http.Request, $"HandInInspection:{id}", body),
             $"{Collection(http)}/{id}", cancellationToken));
 
     private static async Task<Ok<InspectionDetails>> CancelAsync(

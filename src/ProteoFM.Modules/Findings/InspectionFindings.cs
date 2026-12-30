@@ -14,20 +14,24 @@ public sealed class InspectionFindings(
 {
     /// <summary>
     /// One finding for each failed item. The place and the asset are those that were inspected. In a round of cleaning, one
-    /// work follows from all of them, whatever the rule of the organization says (ADR-0053).
+    /// work follows from all of them, whatever the rule of the organization says (ADR-0053). Elsewhere, the template of the
+    /// work says first what follows, and the rule only when the template says nothing (ADR-0072).
     /// </summary>
     internal async Task RecordAsync(
-        Inspection inspection, InspectionForm form, Guid userId, CancellationToken cancellationToken)
+        Inspection inspection, InspectionForm form, IReadOnlyList<FollowUpNeed> needs, Guid userId,
+        CancellationToken cancellationToken)
     {
         var result = form.Result;
         var workId = inspection.WorkOrderId ?? await context.LastControls
             .Where(control => control.Id == inspection.LastControlId).Select(control => (Guid?)control.WorkOrderId)
             .SingleOrDefaultAsync(cancellationToken);
         var cleaningProgramId = await context.CleaningProgramOfAsync(inspection.Id, cancellationToken);
+        var needed = await context.CheckNeedsAsync(inspection, workId, result.FailedFieldIds, needs, cancellationToken);
         var made = new List<Finding>();
         foreach (var fieldId in result.FailedFieldIds)
         {
             var isCritical = result.CriticalFieldIds.Contains(fieldId);
+            var need = needed.GetValueOrDefault(fieldId);
             var finding = new Finding
             {
                 Id = Guid.CreateVersion7(),
@@ -40,6 +44,8 @@ public sealed class InspectionFindings(
                 LocationId = inspection.LocationId,
                 IsCriticalQuestion = isCritical,
                 Title = form.Find(fieldId)!.Label,
+                SerialNumber = need?.Serial,
+                NeedsService = need?.NeedsService ?? false,
                 Severity = FindingRules.SeverityOf(isCritical),
                 CreatedBy = userId,
                 CreatedAt = clock.GetUtcNow(),
@@ -49,7 +55,7 @@ public sealed class InspectionFindings(
             made.Add(finding);
             if (cleaningProgramId is null)
             {
-                await correctiveWork.FollowRuleAsync(finding, cancellationToken);
+                await correctiveWork.FollowAsync(finding, userId, cancellationToken);
             }
         }
 

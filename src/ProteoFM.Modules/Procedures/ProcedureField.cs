@@ -94,6 +94,12 @@ public abstract record ProcedureField
 
     /// <summary>`true` asks for a photo as evidence when the item fails.</summary>
     public bool? NeedsPhotoOnFailure { get; init; }
+
+    /// <summary>
+    /// `true` asks the person to confirm that they looked at the document and the video of the step before they hand the
+    /// inspection in. It never proves that somebody is qualified.
+    /// </summary>
+    public bool? MustReview { get; init; }
 }
 
 /// <summary>The normal values of a number or a score, both ends included. They lie inside the limits of the field.</summary>

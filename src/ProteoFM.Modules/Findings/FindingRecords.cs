@@ -82,11 +82,13 @@ public sealed record FindingVerificationItem(
 /// </param>
 /// <param name="CanSeeInspection">The finding comes from an inspection that the person may open, with its records.</param>
 /// <param name="Measurement">Null when the finding does not come from a measurement.</param>
+/// <param name="SerialNumber">The piece that the person of the inspection named.</param>
+/// <param name="NeedsService">That person said that a company from outside is needed. Nothing is ordered by it.</param>
 public sealed record FindingDetails(
     Guid Id, int Version, FindingItem Item, string? Description, string? CreatedByName,
     IReadOnlyList<FindingCorrectionItem> Corrections, IReadOnlyList<FindingVerificationItem> Verifications,
     bool CanSeeInspection, bool CanAssign, bool CanCreateOrder, bool CanCorrect, bool CanVerify, bool CanReopen,
-    bool IsFollowedElsewhere, FindingMeasurement? Measurement);
+    bool IsFollowedElsewhere, FindingMeasurement? Measurement, string? SerialNumber, bool NeedsService);
 
 /// <summary>The measurement outside the limits that the finding comes from. Values are never converted.</summary>
 /// <param name="Least">A lower value is outside. Null without this limit.</param>

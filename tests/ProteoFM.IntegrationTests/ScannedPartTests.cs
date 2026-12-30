@@ -71,6 +71,7 @@ public sealed class ScannedPartTests(DatabaseFixture database) : MaterialTestBas
         var held = await ReserveAsync(await AddWorkAsync(template), 2);
 
         Assert.Equal(Invalid, (await TryTakeAsync(held, 2)).Refusal);
+        Assert.Equal(Invalid, (await TryTakeAsync(held, 2, serials: ["SN-1", "SN\0"])).Refusal);
         Assert.Equal(Invalid, (await TryTakeAsync(held, 2, serials: ["SN-1"])).Refusal);
         Assert.Equal(Invalid, (await TryTakeAsync(held, 2, serials: ["SN-1", "sn-1"])).Refusal);
         await TakeAsync(held, 2, serials: ["SN-1", "SN-2"]);

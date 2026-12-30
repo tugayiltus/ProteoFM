@@ -34,6 +34,9 @@ internal static class InspectionRefusals
             Errors = faults.ToDictionary(field => field.Key.ToString(), field => field.Select(fault => fault.ToString()).ToArray()),
         };
 
+    /// <summary>The same answer for a number that nobody knows and for one that something else has.</summary>
+    public static RejectedException WrongSerial() => new(RejectionKind.Mismatch, "inspection.wrong_serial");
+
     /// <summary>The scan has not let the evidence of these fields through, or not yet.</summary>
     /// <param name="fieldIds">The fields with that evidence.</param>
     /// <param name="fault">What each of them has.</param>

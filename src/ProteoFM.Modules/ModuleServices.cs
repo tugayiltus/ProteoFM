@@ -369,6 +369,7 @@ public static class ModuleServices
             .AddScoped<InspectionForms>()
             .AddScoped<InspectionWriter>()
             .AddScoped<InspectionAnswerService>()
+            .AddScoped<InspectionReviewService>()
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
             .AddScoped<FieldRuleService>()

@@ -104,7 +104,8 @@ internal static class ScannedParts
 
         var read = serials.Where(serial => !string.IsNullOrWhiteSpace(serial)).Select(PartService.Normalize)
             .Distinct(StringComparer.Ordinal).ToList();
-        return read.Count == serials.Count && read.Count == quantity && read.TrueForAll(serial => serial.Length <= Lengths.Name)
+        return read.Count == serials.Count && read.Count == quantity && read.TrueForAll(
+            serial => serial.Length <= Lengths.Name && FieldChecks.CanBeStored(serial))
             ? read
             : throw FieldChecks.NotSupported(Field);
     }

@@ -123,6 +123,26 @@ public sealed record InspectionEvidenceNote(
 /// <param name="Declaration">What the person declares.</param>
 public sealed record InspectionDeclaration([property: JsonRequired] int AnswersVersion, string Role, string Declaration);
 
+/// <param name="DocumentId">The document of the step that the person looked at. Empty only when the step has none.</param>
+/// <param name="VideoId">The video of the step that the person looked at. Empty only when the step has none.</param>
+public sealed record InspectionReviewChange(Guid? DocumentId = null, Guid? VideoId = null);
+
+/// <summary>What a person confirmed. It is their word and no proof that they are qualified.</summary>
+/// <param name="ReviewedByName">Null when the person is not a member any more.</param>
+/// <param name="IsMine">Whether the reader is that person. Only their own word counts when they hand in.</param>
+public sealed record InspectionReviewItem(
+    Guid FieldId, Guid? DocumentId, Guid? VideoId, string? ReviewedByName, DateTimeOffset ReviewedAt, bool IsMine);
+
+/// <summary>What the work that follows a failed item needs.</summary>
+/// <param name="FieldId">An item that failed. Each one can stand here once.</param>
+/// <param name="Serial">The piece that the work is about. This work has to have it, or its asset.</param>
+/// <param name="NeedsService">Whether a company from outside is needed. Nothing is ordered by it.</param>
+public sealed record FollowUpNeed([property: JsonRequired] Guid FieldId, string? Serial = null, bool NeedsService = false);
+
+/// <param name="Version">The inspection as the person has seen it.</param>
+public sealed record InspectionSubmission(
+    [property: JsonRequired] int Version, IReadOnlyList<FollowUpNeed>? FollowUps = null);
+
 /// <param name="Item">What the lists show too.</param>
 /// <param name="Answers">One for each field that was ever answered.</param>
 /// <param name="Evidence">The photos, files and signatures of the fields that are visible now.</param>
@@ -133,8 +153,10 @@ public sealed record InspectionDeclaration([property: JsonRequired] int AnswersV
 /// <param name="CanStart">The reader fills it and has not begun.</param>
 /// <param name="CanAnswer">The reader fills it now. For work, the work has to be in progress.</param>
 /// <param name="CanCancel">The reader plans in the facility, and it is open.</param>
+/// <param name="Reviews">Who looked at the document and the video of which step.</param>
 public sealed record InspectionDetails(
     Guid Id, int Version, InspectionItem Item, IReadOnlyList<InspectionAnswerItem> Answers,
     IReadOnlyList<InspectionEvidenceItem> Evidence, IReadOnlyList<FieldState> Fields, InspectionResult Result,
     int AnswersVersion, string? CreatedByName, DateTimeOffset CreatedAt, string? HandedInByName,
-    DateTimeOffset? CancelledAt, string? CancelReason, bool CanStart, bool CanAnswer, bool CanCancel);
+    DateTimeOffset? CancelledAt, string? CancelReason, bool CanStart, bool CanAnswer, bool CanCancel,
+    IReadOnlyList<InspectionReviewItem> Reviews);

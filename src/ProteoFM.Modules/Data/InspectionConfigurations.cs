@@ -106,6 +106,19 @@ internal sealed class InspectionAnswerConfiguration : IEntityTypeConfiguration<I
     }
 }
 
+internal sealed class InspectionReviewConfiguration : IEntityTypeConfiguration<InspectionReview>
+{
+    public void Configure(EntityTypeBuilder<InspectionReview> builder)
+    {
+        builder.ToTable("inspection_reviews", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_inspection_reviews_seen", "document_id IS NOT NULL OR video_id IS NOT NULL"));
+        builder.HasKey(row => new { row.TenantId, row.InspectionId, row.FieldId, row.ReviewedBy });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Inspection>().WithMany().HasForeignKey(row => new { row.TenantId, row.InspectionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class InspectionEvidenceConfiguration : IEntityTypeConfiguration<InspectionEvidence>
 {
     public void Configure(EntityTypeBuilder<InspectionEvidence> builder)
