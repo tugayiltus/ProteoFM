@@ -1215,6 +1215,7 @@
     "sharing_paused": "Vous êtes en pause. Aucune position n’est enregistrée.",
     "sharing_policy_changed": "Les règles des positions en direct ont changé. Relisez-les avant de les accepter.",
     "sharing_position_time": "L’horloge de cet appareil n’est pas à l’heure. La position n’a pas été enregistrée.",
+    "sharing_too_many_connections": "Trop de cartes en direct sont ouvertes. Fermez-en une d’abord.",
     "visit_already_planned": "Ce créneau appartient déjà à une visite.",
     "visit_has_arrived": "Cette visite a déjà commencé. Elle doit d’abord se terminer.",
     "visit_has_finished": "Cette visite est déjà terminée.",

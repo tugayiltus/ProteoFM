@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Trials;
 using ProteoFM.Modules.FieldRules;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.LocationSharing;
 using ProteoFM.Modules.Platform;
 
@@ -26,6 +27,9 @@ internal static class LocationSharingEndpoints
         own.MapPost("/points", KeepPointAsync).WithName("SharePosition");
         own.MapGet("/sessions", ListSessionsAsync).WithName("ListMySharingSessions");
         own.MapGet("/sessions/{id:guid}/points", ListPointsAsync).WithName("ListMySharedPositions");
+        own.MapGet("/looks", ListLooksAsync).WithName("ListMySharingLooks");
+        organization.MapGet("/dispatch/live", ReadBoardAsync).WithName("GetLiveBoard");
+        organization.MapGet("/dispatch/live/stream", FollowAsync).WithName("FollowLiveBoard");
     }
 
     private static async Task<Ok<SharingPolicyItem>> ReadPolicyAsync(
@@ -79,4 +83,27 @@ internal static class LocationSharingEndpoints
         int? pageSize = null) =>
         TypedResults.Ok(await history.ListPointsAsync(
             http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<Page<SharingLookItem>>> ListLooksAsync(
+        HttpContext http, SharingHistory history, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await history.ListLooksAsync(
+            http.GetSession(), new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<LiveBoard>> ReadBoardAsync(
+        Guid facilityId, HttpContext http, SharingBoard board, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await board.ReadAsync(http.GetSession(), facilityId, cancellationToken));
+
+    /// <summary>Stays open as server-sent events. The end of the server ends it too, so a restart waits for nobody.</summary>
+    private static async Task<ServerSentEventsResult<SharingSignal>> FollowAsync(
+        Guid facilityId, HttpContext http, LiveSharing live, LiveConnections connections,
+        IHostApplicationLifetime lifetime, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        await live.RequireAsync(session, facilityId, cancellationToken);
+        http.Response.RegisterForDispose(connections.Enter(session, "sharing.too_many_connections"));
+        var end = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.ApplicationStopping);
+        http.Response.RegisterForDispose(end);
+        return TypedResults.ServerSentEvents(live.FollowAsync(session, facilityId, end.Token));
+    }
 }

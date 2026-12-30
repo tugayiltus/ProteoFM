@@ -218,7 +218,8 @@ public sealed class SharingService(
         ActiveSession active, Func<Guid, CancellationToken, Task<T>> work, CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync(active, async (_, token) => await work(
             await context.Memberships.Where(member => member.UserId == active.UserId && member.IsActive)
-                .Select(member => member.Id).SingleAsync(token), token), cancellationToken);
+                .Select(member => (Guid?)member.Id).SingleOrDefaultAsync(token)
+                ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden"), token), cancellationToken);
 
     private Task<SharingState> ChangeAsync(
         ActiveSession active, Action<SharingSession, DateTimeOffset> change, CancellationToken cancellationToken) =>

@@ -1207,6 +1207,7 @@
     "sharing_paused": "Sie haben Pause. Es wird kein Standort gespeichert.",
     "sharing_policy_changed": "Die Regeln für Live-Standorte haben sich geändert. Lesen Sie sie noch einmal, bevor Sie zustimmen.",
     "sharing_position_time": "Die Uhr dieses Geräts geht falsch. Der Standort wurde nicht gespeichert.",
+    "sharing_too_many_connections": "Es sind zu viele Live-Karten geöffnet. Schließen Sie zuerst eine davon.",
     "visit_already_planned": "Diese Zeit gehört bereits zu einem Besuch.",
     "visit_has_arrived": "Dieser Besuch hat bereits begonnen. Er muss zuerst enden.",
     "visit_has_finished": "Dieser Besuch ist bereits beendet.",

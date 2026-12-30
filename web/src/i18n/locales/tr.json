@@ -1207,6 +1207,7 @@
     "sharing_paused": "Moladasınız. Konum kaydedilmiyor.",
     "sharing_policy_changed": "Canlı konum kuralları değişti. Onaylamadan önce yeniden okuyun.",
     "sharing_position_time": "Bu cihazın saati yanlış. Konum kaydedilmedi.",
+    "sharing_too_many_connections": "Çok fazla canlı harita açık. Önce birini kapatın.",
     "visit_already_planned": "Bu zaman zaten bir ziyarete ait.",
     "visit_has_arrived": "Bu ziyaret zaten başladı. Önce bitmesi gerekiyor.",
     "visit_has_finished": "Bu ziyaret zaten bitti.",

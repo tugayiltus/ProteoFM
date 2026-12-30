@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.LocationSharing;
@@ -17,8 +18,13 @@ public sealed record SharingPointItem(
     double Latitude, double Longitude, double AccuracyMeters, DateTimeOffset MeasuredAt, DateTimeOffset ReceivedAt,
     DateTimeOffset KeepUntil, bool IsOld, bool IsInaccurate);
 
+/// <param name="FirstAt">The first look within these minutes.</param>
+/// <param name="Count">How often the person has looked within these minutes.</param>
+public sealed record SharingLookItem(
+    Guid SessionId, PersonItem Viewer, DateTimeOffset FirstAt, DateTimeOffset LastAt, int Count);
+
 /// <summary>Shows a person what the organization holds about the own positions. Nobody else can read a whole track.</summary>
-public sealed class SharingHistory(ProteoDbContext context, OrganizationAccess access)
+public sealed class SharingHistory(ProteoDbContext context, OrganizationAccess access, PersonDirectory people)
 {
     public Task<Page<SharingSessionItem>> ListSessionsAsync(
         ActiveSession active, PageRequest page, CancellationToken cancellationToken)
@@ -62,6 +68,28 @@ public sealed class SharingHistory(ProteoDbContext context, OrganizationAccess a
                         row.Latitude, row.Longitude, row.AccuracyMeters, row.MeasuredAt, row.ReceivedAt, row.KeepUntil,
                         SharingRules.IsOld(row.MeasuredAt, row.ReceivedAt, policy.Sampling),
                         SharingRules.IsInaccurate(row.AccuracyMeters))),
+                ],
+                await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    /// <summary>Who has looked at the own positions, the last look first.</summary>
+    public Task<Page<SharingLookItem>> ListLooksAsync(
+        ActiveSession active, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            var own = OwnSessions(active);
+            var rows = context.SharingLooks.AsNoTracking().Where(row => own.Any(session => session.Id == row.SessionId));
+            var found = await rows.OrderByDescending(row => row.LastAt).ThenBy(row => row.SessionId)
+                .ThenBy(row => row.ViewerId).Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            var names = (await people.ReadAsync([.. found.Select(row => row.ViewerId).Distinct()], token))
+                .ToDictionary(person => person.Id);
+            return new Page<SharingLookItem>(
+                [
+                    .. found.Select(row => new SharingLookItem(
+                        row.SessionId, names[row.ViewerId], row.FirstAt, row.LastAt, row.Count)),
                 ],
                 await rows.CountAsync(token));
         }, cancellationToken);

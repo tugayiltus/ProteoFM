@@ -1215,6 +1215,7 @@
     "sharing_paused": "Está en una pausa. No se guarda ninguna posición.",
     "sharing_policy_changed": "Las reglas de las posiciones en directo han cambiado. Léalas de nuevo antes de aceptarlas.",
     "sharing_position_time": "El reloj de este dispositivo no es correcto. La posición no se ha guardado.",
+    "sharing_too_many_connections": "Hay demasiados mapas en directo abiertos. Cierre uno primero.",
     "visit_already_planned": "Este tiempo ya pertenece a una visita.",
     "visit_has_arrived": "Esta visita ya ha empezado. Primero tiene que terminar.",
     "visit_has_finished": "Esta visita ya ha terminado.",

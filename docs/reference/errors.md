@@ -367,6 +367,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `sharing.paused` | 409 | You have a break. No position is stored. | The person has paused the session. `POST /profile/location-sharing/resume` ends the break. |
 | `sharing.policy_changed` | 409 | The rules for live positions have changed. Read them again before you agree. | The number in the request is not the present decision of the organization. |
 | `sharing.position_time` | 409 | The clock of this device is wrong. The position was not stored. | The position was measured more than one minute in the future. |
+| `sharing.too_many_connections` | 409 | Too many live maps are open. Close one of them first. | A person has at most eight open streams in total, over messages and live positions. |
 | `visit.already_planned` | 409 | This time already belongs to a visit. | A booking has one visit. |
 | `visit.has_arrived` | 409 | This visit has already begun. It has to end first. | Nobody arrives twice at one visit. While somebody is there, the work is not moved, handed over, given to somebody else or postponed. The person finishes the visit, or a planner ends it with a reason. |
 | `visit.has_finished` | 409 | This visit is already finished. | A finished visit does not change. More work needs another visit. |

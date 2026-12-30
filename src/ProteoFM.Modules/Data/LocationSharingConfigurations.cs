@@ -70,3 +70,17 @@ internal sealed class SharingPointConfiguration : IEntityTypeConfiguration<Shari
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class SharingLookConfiguration : IEntityTypeConfiguration<SharingLook>
+{
+    public void Configure(EntityTypeBuilder<SharingLook> builder)
+    {
+        builder.ToTable("sharing_looks", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_sharing_looks_count", "count > 0"));
+        builder.HasKey(row => new { row.TenantId, row.SessionId, row.ViewerId, row.SlotStart });
+        builder.HasOne<SharingSession>().WithMany().HasForeignKey(row => new { row.TenantId, row.SessionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.ViewerId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}

@@ -87,3 +87,25 @@ public sealed class SharingPoint : ITenantOwned
 
     public required DateTimeOffset KeepUntil { get; init; }
 }
+
+/// <summary>
+/// One person has looked at the shared position of another. Looks within a few minutes count together, because an open map
+/// reads again and again.
+/// </summary>
+public sealed class SharingLook : ITenantOwned
+{
+    public required Guid TenantId { get; init; }
+
+    public required Guid SessionId { get; init; }
+
+    public required Guid ViewerId { get; init; }
+
+    /// <summary>The beginning of the minutes that count together.</summary>
+    public required DateTimeOffset SlotStart { get; init; }
+
+    public required DateTimeOffset FirstAt { get; init; }
+
+    public required DateTimeOffset LastAt { get; init; }
+
+    public required int Count { get; init; }
+}
