@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Purchasing;
 
 namespace ProteoFM.Api.Parts;
 
@@ -15,6 +16,7 @@ internal static class PartEndpoints
         group.MapGet("/lookup", LookupAsync).WithName("LookupPart");
         group.MapGet("/groups", GroupAsync).WithName("ListPartGroups");
         group.MapGet("/{id:guid}", GetAsync).WithName("GetPart");
+        group.MapGet("/{id:guid}/supply", GetSupplyAsync).WithName("GetPartSupply");
         group.MapPut("/{id:guid}", UpdateAsync).WithName("UpdatePart");
         group.MapPost("/{id:guid}/equivalents", AddEquivalentAsync).WithName("AddPartEquivalent");
         group.MapDelete("/{id:guid}/equivalents/{equivalentId:guid}", RemoveEquivalentAsync)
@@ -51,6 +53,11 @@ internal static class PartEndpoints
     private static async Task<Ok<PartDetails>> GetAsync(
         Guid id, HttpContext http, PartService parts, CancellationToken cancellationToken) =>
         TypedResults.Ok(await parts.GetAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<PartSupplyDetails>> GetSupplyAsync(
+        Guid id, HttpContext http, PartSupplyService supply, CancellationToken cancellationToken, Guid? warehouseId = null,
+        decimal? quantity = null) =>
+        TypedResults.Ok(await supply.GetAsync(http.GetSession(), id, warehouseId, quantity, cancellationToken));
 
     private static async Task<Created<PartDetails>> CreateAsync(
         PartContent body, HttpContext http, PartService parts, CancellationToken cancellationToken)

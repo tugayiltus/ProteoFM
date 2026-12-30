@@ -488,6 +488,7 @@ public static class ModuleServices
             .AddScoped<PurchaseOrderService>()
             .AddScoped<PurchaseReceiptService>()
             .AddScoped<PurchasePortalService>()
+            .AddScoped<PartSupplyService>()
             .AddScoped<SettingsService>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
