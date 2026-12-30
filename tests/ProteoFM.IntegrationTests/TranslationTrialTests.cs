@@ -67,6 +67,23 @@ public sealed class TranslationTrialTests(DatabaseFixture database, MailFixture 
     }
 
     [Fact]
+    public async Task RemovedSamplesLeaveNoTranslation()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await Admin.PostAsync("trials", new { })).Status);
+        Assert.Equal(HttpStatusCode.OK, (await Admin.PostAsync("samples", new { })).Status);
+        await TurnOnAsync();
+        var sample = (Guid)(await Organization.ExecuteAsync(
+            "SELECT id FROM org.work_orders WHERE tenant_id = $1 AND sample_set_id IS NOT NULL ORDER BY id DESC LIMIT 1",
+            Organization.Id))!;
+        await ReadAsync(Admin, "Work", sample);
+        Assert.Equal(1, await CountAsync());
+
+        Assert.Equal(HttpStatusCode.OK, (await Admin.DeleteAsync("samples")).Status);
+
+        Assert.Equal(0, await CountAsync());
+    }
+
+    [Fact]
     public async Task AWaitingRequestIsNotSentUntilTheOperatorLetsTheOrganizationGoOn()
     {
         await StartAsync();
