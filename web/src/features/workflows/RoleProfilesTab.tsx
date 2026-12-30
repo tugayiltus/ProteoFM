@@ -60,7 +60,7 @@ export function RoleProfilesTab() {
             {
               key: 'actions', header: t('members.actions'), width: proportional(1, { minWidth: ACTIONS_WIDTH }),
               renderCell: (item) => (
-                <Button label={t('workflows.roles.editTitle', { name: item.name })} variant="ghost" onClick={() => setOpen({ source: item })}>
+                <Button label={t('departments.editTitle', { name: item.name })} variant="ghost" onClick={() => setOpen({ source: item })}>
                   {t('departments.edit')}
                 </Button>
               ),
