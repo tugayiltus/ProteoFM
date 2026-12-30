@@ -46,11 +46,7 @@ public sealed class ReportFileService(ProteoDbContext context, OrganizationAcces
         ReportFormat format, string? language, CancellationToken cancellationToken)
     {
         var answer = await reports.AskAsync(active, grants, reportId, filter, language, cancellationToken);
-        var team = await context.Teams.Where(row => row.Id == filter.TeamId).Select(row => row.Name)
-            .SingleOrDefaultAsync(cancellationToken);
-        // Only a name that already stands in the rows. The filter alone does not tell what an asset is called.
-        var asset = answer.Facts.Select(answer.AssetOf).FirstOrDefault(name => name is not null);
-        var described = Describe(answer, team, asset);
+        var described = Describe(answer);
         var name = $"{answer.Report.Id}-{Day(DateOnly.FromDateTime(answer.Question.Now.UtcDateTime))}";
         switch (format)
         {
@@ -98,7 +94,7 @@ public sealed class ReportFileService(ProteoDbContext context, OrganizationAcces
             }));
     }
 
-    private static List<(string Label, string Value)> Describe(ReportAnswer answer, string? team, string? asset)
+    private static List<(string Label, string Value)> Describe(ReportAnswer answer)
     {
         var (texts, filter) = (answer.Texts, answer.Filter);
         var hasDays = answer.Report.Time is not ReportTime.Now;
@@ -109,8 +105,8 @@ public sealed class ReportFileService(ProteoDbContext context, OrganizationAcces
             (texts.From, hasDays ? Day(answer.Question.From) : texts.All),
             (texts.To, hasDays ? Day(answer.Question.To) : texts.All),
             (texts.Site, filter.FacilityId is { } site ? answer.Sites[site] : texts.All),
-            (texts.Team, filter.TeamId is { } teamId ? team ?? teamId.ToString() : texts.All),
-            (texts.Asset, filter.AssetId is { } assetId ? asset ?? assetId.ToString() : texts.All),
+            (texts.Team, filter.TeamId is { } team ? answer.Teams.GetValueOrDefault(team, team.ToString()) : texts.All),
+            (texts.Asset, filter.AssetId is { } asset ? answer.Assets.GetValueOrDefault(asset, asset.ToString()) : texts.All),
             (texts.Rows, answer.Facts.Count.ToString(CultureInfo.InvariantCulture)),
         ];
     }

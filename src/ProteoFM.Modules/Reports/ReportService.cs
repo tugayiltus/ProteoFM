@@ -52,7 +52,10 @@ public sealed record ReportResult(
     string Id, DateOnly? From, DateOnly? To, DateTimeOffset ReadAt, IReadOnlyList<ReportFigure> Totals,
     IReadOnlyList<ReportSlice> Slices, int SliceCount, bool IsPartial, Page<ReportRow> Rows);
 
-/// <summary>What was found for one question, before anybody shows it.</summary>
+/// <summary>
+/// What was found for one question, before anybody shows it. The names are those of the rows, and that of the team in the
+/// filter when it belongs to a site of the answer. An id in the filter never makes a name known that its reader may not see.
+/// </summary>
 internal sealed record ReportAnswer(
     ReportDefinition Report, ReportQuestion Question, ReportFilter Filter, List<ReportFact> Facts,
     Dictionary<Guid, string> Sites, Dictionary<Guid, string> Teams, Dictionary<Guid, string> Assets, ReportTexts Texts,
@@ -183,9 +186,11 @@ public sealed class ReportService(
         ];
         var teams = facts.Select(fact => fact.TeamId).OfType<Guid>().Distinct().ToList();
         var assets = facts.Select(fact => fact.AssetId).OfType<Guid>().Distinct().ToList();
+        var sites = open.ConvertAll(site => site.Id);
         return new ReportAnswer(
             report, question, filter, facts, open.ToDictionary(site => site.Id, site => site.Name),
-            await context.Teams.Where(row => teams.Contains(row.Id))
+            await context.Teams
+                .Where(row => teams.Contains(row.Id) || (row.Id == filter.TeamId && sites.Contains(row.FacilityId)))
                 .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken),
             await context.Assets.Where(row => assets.Contains(row.Id))
                 .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken),
