@@ -5,7 +5,7 @@ import { BORA, MEMBERS } from '../test/members';
 import { NORTH } from '../test/people';
 import { PORTAL_DASHBOARD } from '../test/reports';
 import { CAN, PUMP_CHECK } from '../test/workOrders';
-import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, searchFor, server } from './app';
 
 const DASHBOARD = `GET /orgs/${NORTH.id}/dashboard`;
 const REPORT = `GET /orgs/${NORTH.id}/reports/work-orders`;
@@ -92,7 +92,7 @@ test('on a phone the activity of a person is found with the keyboard only', asyn
   });
   await open(page, '/activity', api);
   await page.getByRole('combobox', { name: /^Person/ }).focus();
-  await page.keyboard.type('Bora');
+  await searchFor(page, 'Bora');
   // The field first offers everybody. It takes no key for a choice until the answer to the typed name is there.
   await expect(page.getByRole('option')).toHaveText([BORA.displayName]);
   await page.keyboard.press('ArrowDown');

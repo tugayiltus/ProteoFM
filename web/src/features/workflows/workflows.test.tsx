@@ -61,7 +61,7 @@ test('what is missing is told before anything is sent, then the rule is added an
   const app = await openApp(PAGE, api);
   await app.user.click(await screen.findByRole('button', { name: 'Add rule' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Add rule' }));
-  const action = dialog.getByRole('button', { name: /^Then/ });
+  const action = dialog.getByRole('combobox', { name: /^Then/ });
   await app.user.click(action);
   await app.user.click(await listOf(action).findByRole('option', { name: 'Tell people', hidden: true }));
   await app.user.click(dialog.getByRole('button', { name: 'Save' }));
@@ -215,7 +215,7 @@ test('a role keeps a permission that the person does not have, and the refusal o
   const api = server({ [change]: () => problem(403, 'role.not_held') });
   const app = await openApp(`${PAGE}?tab=roles`, api);
   expect((await rowOf(OLD_ROLE.name)).getByText('Out of use')).toBeInTheDocument();
-  await app.user.click((await rowOf(OLD_ROLE.name)).getByRole('button', { name: `Change the role ${OLD_ROLE.name}` }));
+  await app.user.click((await rowOf(OLD_ROLE.name)).getByRole('button', { name: `Edit ${OLD_ROLE.name}` }));
   const dialog = within(await screen.findByRole('dialog'));
   expect(dialog.getByRole('checkbox', { name: 'Manage labels' })).toBeChecked();
   await app.user.click(dialog.getByRole('checkbox', { name: /^In use/ }));
