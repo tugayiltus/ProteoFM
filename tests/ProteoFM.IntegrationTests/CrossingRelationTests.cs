@@ -399,7 +399,11 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             SELECT $1, gen_random_uuid(), $2, receipt_id, order_id, 1, order_line_id, part_id, $3, 1, NULL
             FROM org.purchase_receipt_lines WHERE facility_id = $2
             """,
-            "fk_purchase_receipt_lines_stock_movements_tenant_id_facility_i"),
+            "fk_purchase_receipt_lines_stock_movements_tenant_id_facility_i")
+        {
+            // A movement belongs to one line at most.
+            Target = "id NOT IN (SELECT movement_id FROM org.purchase_receipt_lines)",
+        },
         ["line of a returned line"] = new(
             "org.purchase_receipt_lines",
             """
@@ -504,7 +508,11 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         """;
 
     private sealed record Relation(
-        string Table, string Statement, string SiteGuard, string? OrganizationGuard = null, bool IsOfWorker = false);
+        string Table, string Statement, string SiteGuard, string? OrganizationGuard = null, bool IsOfWorker = false)
+    {
+        /// <summary>Which records of the table the statement can name, when not every one fits.</summary>
+        public string Target { get; init; } = "true";
+    }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -520,13 +528,13 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         await FillAsync(own);
         await FillAsync(other);
 
-        Assert.Null(await TryAsync(own, statement, await TargetAsync(own, table, own.FacilityId), isOfWorker));
+        Assert.Null(await TryAsync(own, statement, await TargetAsync(own, table, own.FacilityId, Relations[name].Target), isOfWorker));
         Assert.Equal(
             (PostgresErrorCodes.ForeignKeyViolation, siteGuard),
-            await TryAsync(own, statement, await TargetAsync(own, table, await SecondSiteAsync(own)), isOfWorker));
+            await TryAsync(own, statement, await TargetAsync(own, table, await SecondSiteAsync(own), Relations[name].Target), isOfWorker));
         Assert.Equal(
             (PostgresErrorCodes.ForeignKeyViolation, organizationGuard ?? siteGuard),
-            await TryAsync(own, statement, await TargetAsync(other, table, other.FacilityId), isOfWorker));
+            await TryAsync(own, statement, await TargetAsync(other, table, other.FacilityId, Relations[name].Target), isOfWorker));
     }
 
     /// <summary>A policy without a site is for the whole organization.</summary>
@@ -860,11 +868,12 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         (Guid)(await organization.ExecuteAsync(
             "SELECT id FROM org.facilities WHERE tenant_id = $1 AND code = 'SECOND'", organization.Id))!;
 
-    private static async Task<Guid> TargetAsync(TestOrganization organization, string table, Guid? site)
+    private static async Task<Guid> TargetAsync(
+        TestOrganization organization, string table, Guid? site, string condition = "true")
     {
         var place = site is { } id ? $"facility_id = '{id}'" : "facility_id IS NULL";
         return (Guid)(await organization.ExecuteAsync(
-            $"SELECT id FROM {table} WHERE tenant_id = $1 AND {place}", organization.Id))!;
+            $"SELECT id FROM {table} WHERE tenant_id = $1 AND {place} AND {condition}", organization.Id))!;
     }
 
     /// <summary>

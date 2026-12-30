@@ -35,7 +35,11 @@ export async function chooseAction(user: UserEvent, name: string, action: string
 /** Chooses an entry in a field that searches. A moment later the focus moves to the choice, and keys typed before that would be lost. */
 export async function chooseEntry(user: UserEvent, field: HTMLElement, option: string) {
   await user.click(field);
-  await user.click(await screen.findByRole('option', { name: option, hidden: true }));
+  // A field of the page behind the dialog can offer the same entry.
+  await user.click(await waitFor(() => {
+    const list = document.getElementById(field.getAttribute('aria-controls') ?? '');
+    return (list ? within(list) : screen).getByRole('option', { name: option, hidden: true });
+  }));
   // The menu of a row can name the same entry, so the choice is the one of these buttons that has the focus.
   await waitFor(() => expect(screen.getAllByRole('button', { name: (name) => name.includes(option) })).toContain(document.activeElement));
 }
