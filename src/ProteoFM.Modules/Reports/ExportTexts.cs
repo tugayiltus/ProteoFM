@@ -64,13 +64,14 @@ public enum StockFilterLine
 /// <param name="WorkTypes">The names of the kinds of the system.</param>
 /// <param name="CallColumns">The columns of the call centre, in the order of the cells.</param>
 /// <param name="Stock">The words of the files about the stock.</param>
+/// <param name="Operations">The words of the files with the operation views.</param>
 public sealed record ExportTexts(
     string Sheet, string FilterSheet, string Filter, string Value, string All, string Today,
     IReadOnlyList<string> Columns, IReadOnlyDictionary<ExportFilter, string> Filters,
     IReadOnlyDictionary<WorkMeasure, string> Measures, IReadOnlyDictionary<WorkOrderStatus, string> Statuses,
     IReadOnlyDictionary<WorkPriority, string> Priorities, IReadOnlyDictionary<string, string> WorkTypes,
     string CallSheet, IReadOnlyList<string> CallColumns, IReadOnlyDictionary<CallSource, string> Sources,
-    StockExportTexts Stock, CostExportTexts Costs)
+    StockExportTexts Stock, CostExportTexts Costs, OperationExportTexts Operations)
 {
     private const string ResourceName = "ProteoFM.Modules.Reports.export-texts.json";
 
