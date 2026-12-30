@@ -140,6 +140,19 @@ internal static class IsolationSeed
         saved_filter AS (
             INSERT INTO org.saved_filters (tenant_id, id, user_id, name, filter, created_at, version)
             VALUES ($1, gen_random_uuid(), {{Person}}, 'F', '{}', now(), 1)),
+        dashboard AS (
+            INSERT INTO org.dashboards (tenant_id, id, user_id, name, cards, created_at, version)
+            VALUES ($1, gen_random_uuid(), {{Person}}, 'D', '[]', now(), 1)),
+        report_schedule AS (
+            INSERT INTO org.report_schedules (tenant_id, id, user_id, facility_id, name, report_id, filter, format, frequency,
+                minute, recipient_ids, valid_until, state, next_run_at, created_at, version)
+            VALUES ($1, gen_random_uuid(), {{Person}}, {{Site}}, 'R', 'R01', '{}', 'Csv', 'Daily', 0, ARRAY[{{Member}}],
+                '2099-01-01', 'Active', '2099-01-01Z', now(), 1) RETURNING id),
+        report_run AS (
+            INSERT INTO org.report_runs (tenant_id, id, schedule_id, owner_id, recipient_id, name, report_id, filter, format,
+                period_from, period_to, state, attempts, next_try_at, created_at, version)
+            SELECT $1, gen_random_uuid(), id, {{Person}}, {{Person}}, 'R', 'R01', '{}', 'Csv', current_date, current_date,
+                'Failed', 1, '2099-01-01Z', now(), 1 FROM report_schedule),
         rules AS (
             INSERT INTO org.escalation_rule_sets (tenant_id, id, levels, created_at, version)
             VALUES ($1, gen_random_uuid(), '[]', now(), 1)),

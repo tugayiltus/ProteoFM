@@ -920,6 +920,25 @@ The state changes to Passed with the first green run.
 | S4: a sum tells nothing of hidden work | `CostAccessTests.NoSumTellsOfHiddenWork` | Written, not run yet |
 | S4: the vendor of an event needs its own right | `AssetLifeTests.TheVendorNeedsTheRightToSeeVendors`, `AssetLifeTests.AHiddenVendorIsRefusedLikeAnUnknownOne` | Written, not run yet |
 
+## S6, reports and own dashboards
+
+The state changes to Passed with the first green run. The screens follow after the generated client types.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| U32 to U35: 44 reports have the known result | `ReportOperationsTests`, `ReportScheduleFigureTests`, `ReportMaintenanceTests`, `ReportReliabilityTests`, `ReportMeterTests`, `ReportRoundTests`, `ReportFindingTests`, `ReportVendorTests`, `ReportStockTests`, `ReportPurchaseTests`, `ReportCostTests` | Written, not run yet |
+| S6-T: an own dashboard widens no access | `ReportBoardTests.ASharedDashboardDoesNotWidenWhatItsReaderSees`, `ReportBoardTests.ACardOfASharedDashboardDoesNotNameATeamThatItsReaderMayNotSee` | Written, not run yet |
+| S6-T: the right is asked again at the sending and at the download | `ReportScheduleTests.TheRightOfARecipientIsCheckedAgainAtTheSending`, `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |
+| S6-T: a share of nothing says that there is no data | `ReportCatalogueTests.EveryReportWithoutDataSaysSoAndNeverGivesAShareOfZero` | Written, not run yet |
+| S6-T: one delivery for each recipient and period | `ReportScheduleTests.OnePeriodGivesOneDeliveryToEachRecipient` | Written, not run yet |
+| S6-E: a lost right closes the cards and the link | `ReportBoardTests.ALostRightClosesTheCardsOfAnOwnDashboardAtOnce`, `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |
+| S6-E: PDF, CSV, XLSX, card and detail agree | `ReportConsistencyTests.TheSameFilterGivesTheSameRowsAndTotalInTheDetailTheCardAndEveryFile` | Written, not run yet |
+| S6-E: a dashboard can be read on a phone | Comes with the screens | Open |
+| E14-T: two people with different rights get different rows | `ReportScheduleTests.TwoRecipientsWithDifferentRightsGetDifferentRows` | Written, not run yet |
+| E14-T: a change of the clock gives one delivery | `ReportScheduleTests.AChangeOfTheClockGivesOneDeliveryForThePeriod`, `ReportCalendarTests.AChangeOfTheClockGivesOneRunForEachDay` | Written, not run yet |
+| E14-T: an old link is closed for a recipient without the right | `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |
+| A file names no team that its reader may not see | `ReportFilterNameTests.AFileDoesNotNameATeamOfASiteThatItsReaderMayNotSee`, `ReportScheduleTests.NoAnswerNamesTheTeamOfTheFilter` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -958,7 +977,7 @@ The state changes to Passed with the first green run.
 | WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Planned |
 | D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
 | S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Tests are written and not run yet, see the table of S5. A28 waits for S2 and S3 |
-| S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | Planned |
+| S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | The server part is written and not run yet, the screens are open |
 | WB6 (F3) | Operation reports | WB6-T, A23-T | Planned |
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
 | S7 (F3) | Own roles, states and rules | S7-T | Written |
