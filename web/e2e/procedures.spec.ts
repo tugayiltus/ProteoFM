@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { CLIP, PHOTO } from '../test/files';
 import { NORTH } from '../test/people';
 import { FORM, NEW_ROUND, PROCEDURES, procedureServer, PUMP_ROUND } from '../test/procedures';
+import { READ } from '../test/translations';
 import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, picture, server } from './app';
 
 const ONE = `${PROCEDURES}/${NEW_ROUND.id}`;
@@ -77,7 +78,8 @@ test('on a phone the form is filled in, and nothing but the preview is sent', as
   await expect(page.getByText('Outside the expected range.').first()).toBeVisible();
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
-  const writes = api.calls.map(({ route }) => route).filter((route) => !route.startsWith('GET'));
+  // Asking for translations only reads.
+  const writes = api.calls.map(({ route }) => route).filter((route) => !route.startsWith('GET') && route !== READ);
   expect(new Set(writes)).toEqual(new Set([`POST ${PROCEDURES}/${PUMP_ROUND.id}/versions/2/preview`]));
 });
 
