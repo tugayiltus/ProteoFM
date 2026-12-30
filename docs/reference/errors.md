@@ -152,6 +152,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `cost.not_reversible` | 409 | Only a cost that somebody entered can be taken back here. | Time and parts are corrected where they were recorded. A line that takes back another one stays. |
 | `registration.invalid` | 400 | This link is not valid any more. Ask for a new email. | The answer is the same for an unknown, used or expired code. |
 | `report.export_too_large` | 422 | This report has more than 10,000 records. Choose a shorter period or more filters, then try again. | A file is never cut. |
+| `report.range` | 422 | This period is too long for the report. Choose fewer days. | The catalogue names the longest period of each report as `longestRange`. |
+| `report.unavailable` | 409 | This report cannot be opened yet, because its records are not kept. | The report stands in the catalogue with its reason, so that nobody looks for it in vain. |
 | `request.invalid` | 400 | The request is not valid. | The request cannot be read. |
 | `request.rejected` | 4xx | The server has refused the request. | Any other refusal, for example 405 or 415. |
 | `request.too_many_photos` | 409 | This request already has ten photos. | A request takes at most ten photos. |
