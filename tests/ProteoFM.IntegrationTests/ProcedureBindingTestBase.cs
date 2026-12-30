@@ -120,6 +120,16 @@ public abstract class ProcedureBindingTestBase(DatabaseFixture database) : WorkO
         return created.Id;
     }
 
+    protected async Task<Answer> BindAsync(OrganizationClient person, Guid work, object? procedure)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return await person.PutAsync($"work-orders/{work}/procedure", new
+        {
+            version = await Organization.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", work),
+            procedure,
+        });
+    }
+
     protected static async Task<(int Number, string? Question)> QuestionAsync(OrganizationClient person, Guid work)
     {
         ArgumentNullException.ThrowIfNull(person);

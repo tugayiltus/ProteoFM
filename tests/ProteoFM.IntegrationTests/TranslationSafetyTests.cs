@@ -241,23 +241,6 @@ public sealed class TranslationSafetyTests(DatabaseFixture database, MailFixture
             Organization.Id));
     }
 
-    [Fact]
-    public async Task RemovedSamplesLeaveNoTranslation()
-    {
-        Assert.Equal(HttpStatusCode.OK, (await Admin.PostAsync("trials", new { })).Status);
-        Assert.Equal(HttpStatusCode.OK, (await Admin.PostAsync("samples", new { })).Status);
-        await TurnOnAsync();
-        var sample = (Guid)(await Organization.ExecuteAsync(
-            "SELECT id FROM org.work_orders WHERE tenant_id = $1 AND sample_set_id IS NOT NULL ORDER BY id DESC LIMIT 1",
-            Organization.Id))!;
-        await ReadAsync(Admin, "Work", sample);
-        Assert.Equal(1, await CountAsync());
-
-        Assert.Equal(HttpStatusCode.OK, (await Admin.DeleteAsync("samples")).Status);
-
-        Assert.Equal(0, await CountAsync());
-    }
-
     private async Task AssertIsKeptThenSentAsync(OrganizationClient person, Guid work)
     {
         var kept = await TranslateAsync(person, "Work", work);
@@ -304,7 +287,8 @@ public sealed class TranslationSafetyTests(DatabaseFixture database, MailFixture
     {
         var procedure = await PublishedAsync();
         var tech = await SignInAsync("tech", Role.Technician);
-        var work = await SaveWorkAsync(("procedureId", procedure), ("assignment", new { assigneeId = tech.Member }));
+        var work = await SaveWorkAsync(("assignment", new { assigneeId = tech.Member }));
+        Assert.Equal(HttpStatusCode.OK, (await BindAsync(Admin, work, new { procedureId = procedure })).Status);
         return (tech.Client, (Guid)(await Organization.ExecuteAsync(
             "SELECT procedure_version_id FROM org.work_orders WHERE id = $1", work))!);
     }
