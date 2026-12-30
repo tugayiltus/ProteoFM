@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Splits the classes of the integration tests into parts, so that GitHub can run each part on its own machine.
+// Splits the classes of the integration tests into parts, so that GitHub can run each part on its own machine. Playwright
+// splits the browser tests by itself; only the number of their parts stands here.
 // The classes come from the built assembly, so a new class lands in one part by itself. Starts no test.
 // Usage: node tools/test-parts.mjs arguments <part>   The options that make `dotnet test` run one part, one on each line.
+//        node tools/test-parts.mjs shard <part>       The option that makes Playwright run one part of the browser tests.
 //        node tools/test-parts.mjs check              Fails when the parts do not hold every class exactly once, or when
 //                                                     the workflow leaves out a part of tools/verify.sh or its browsers.
 import { execFileSync } from 'node:child_process';
@@ -11,6 +13,9 @@ import { pathToFileURL } from 'node:url';
 
 /** The matrix in the workflow names the same parts. `check` compares both. */
 export const PARTS = 12;
+
+/** The parts of the browser tests, `pages-1` and so on. */
+export const PAGE_PARTS = 2;
 
 const ROOT = join(import.meta.dirname, '..');
 const PROJECT = 'tests/ProteoFM.IntegrationTests';
@@ -42,12 +47,21 @@ export function split(classes, count = PARTS) {
 const startedParts = (workflow) =>
   /^\s*part: \[([^\]]*)\]/m.exec(workflow)?.[1].split(',').map((entry) => entry.trim()) ?? [];
 
+const withoutNumber = (part) => part.replace(/-\d+$/, '');
+
 /** The workflow has to start every part that tools/verify.sh runs without arguments. */
 export function gateFaults(gate, workflow) {
   const wanted = /\bthen parts=\(([^)]*)\)/.exec(gate)?.[1].split(' ') ?? [];
   if (wanted.length === 0) return ['tools/verify.sh names no parts'];
-  const started = new Set(startedParts(workflow).map((part) => part.replace(/^integration-\d+$/, 'integration')));
+  const started = new Set(startedParts(workflow).map(withoutNumber));
   return wanted.filter((part) => !started.has(part)).map((part) => `the workflow does not start ${part}`);
+}
+
+/** Every numbered part of the browser tests has to run exactly once, or some of these tests never run. */
+export function pageFaults(workflow, count = PAGE_PARTS) {
+  const started = startedParts(workflow).filter((part) => withoutNumber(part) === 'pages').sort(compare).join(', ');
+  const wanted = Array.from({ length: count }, (_, index) => `pages-${index + 1}`).sort(compare).join(', ');
+  return started === wanted ? [] : [`the workflow starts [${started}] and not [${wanted}]`];
 }
 
 /** Whether a line of tools/verify.sh runs Playwright, by itself or through a script that it names. */
@@ -59,9 +73,14 @@ function opensBrowser(line, scripts) {
 /** The workflow installs the browsers in the parts that open one, and only there. `scripts` holds each text by name. */
 export function browserFaults(gate, workflow, scripts) {
   const blocks = [...gate.matchAll(/^if wants ([\w-]+); then\n([\s\S]*?)^fi$/gm)];
-  const needed = blocks.filter(([, , lines]) => opensBrowser(lines, scripts)).map(([, part]) => part).sort(compare);
+  const opening = new Set(blocks.filter(([, , lines]) => opensBrowser(lines, scripts)).map(([, part]) => part));
+  const started = startedParts(workflow);
+  const needed = started.filter((part) => opening.has(withoutNumber(part))).sort(compare);
   const condition = /- name: Install the browsers\n\s*if: (.*)\n/.exec(workflow)?.[1] ?? '';
-  const installed = [...condition.matchAll(/matrix\.part == '([\w-]+)'/g)].map(([, part]) => part).sort(compare);
+  const names = [...condition.matchAll(/matrix\.part == '([\w-]+)'/g)].map(([, part]) => part);
+  const prefixes = [...condition.matchAll(/startsWith\(matrix\.part, '([\w-]+)'\)/g)].map(([, prefix]) => prefix);
+  const installed = started
+    .filter((part) => names.includes(part) || prefixes.some((prefix) => part.startsWith(prefix))).sort(compare);
   if (needed.length > 0 && needed.join() === installed.join()) return [];
   return [`the workflow installs browsers for [${installed.join(', ')}] and not for [${needed.join(', ')}]`];
 }
@@ -130,7 +149,8 @@ function check() {
   const scripts = Object.fromEntries(globSync('tools/*.sh', { cwd: ROOT }).map((file) => [basename(file), read(file)]));
   const gate = read(GATE);
   const found = [
-    ...faults(names, parts, workflow), ...gateFaults(gate, workflow), ...browserFaults(gate, workflow, scripts),
+    ...faults(names, parts, workflow), ...gateFaults(gate, workflow), ...pageFaults(workflow),
+    ...browserFaults(gate, workflow, scripts),
   ];
   for (const fault of found) console.error(fault);
   console.log(`Test parts: ${names.length} classes, ${parts.length} parts, ${found.length} faults.`);
@@ -139,9 +159,10 @@ function check() {
 
 function main([command, part]) {
   if (command === 'check' && part === undefined) return check();
-  const known = Array.from({ length: PARTS }, (_, index) => `${index + 1}`);
-  if (command === 'arguments' && known.includes(part)) return printArguments(Number(part));
-  console.error(`Usage: node tools/test-parts.mjs check | arguments <1-${PARTS}>`);
+  const known = (count) => Array.from({ length: count }, (_, index) => `${index + 1}`).includes(part);
+  if (command === 'arguments' && known(PARTS)) return printArguments(Number(part));
+  if (command === 'shard' && known(PAGE_PARTS)) return console.log(`--shard=${part}/${PAGE_PARTS}`);
+  console.error(`Usage: node tools/test-parts.mjs check | arguments <1-${PARTS}> | shard <1-${PAGE_PARTS}>`);
   process.exitCode = USAGE_ERROR;
 }
 

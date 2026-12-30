@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # The merge gate: one build, then every independent check at the same time, then the tests of the pages, and
 # a complete installation in containers, the rehearsal of backup and restore, and two installations from nothing last.
-# Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment|recovery|clean-install]...
+# Usage: tools/verify.sh [code|integration|integration-<number>|web|pages|pages-<number>|deployment|recovery|clean-install]...
 # Without a part it runs everything. GitHub runs each part on its own machine at the same time, and there the integration
-# tests are split into the numbered parts of tools/test-parts.mjs.
+# tests and the browser tests are split into the numbered parts of tools/test-parts.mjs.
 # Logs and exit codes stay in artifacts/checks. tools/dashboard.sh shows them.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 parts=("$@")
-if ((${#parts[@]} == 0)); then parts=(code integration pages deployment recovery clean-install); fi
+if ((${#parts[@]} == 0)); then parts=(code integration web pages deployment recovery clean-install); fi
 for part in "${parts[@]}"; do
   case "$part" in
-    code | integration | integration-[1-9] | integration-1[0-2] | pages | deployment | recovery | clean-install) ;;
+    code | integration | integration-[1-9] | integration-1[0-2] | web | pages | pages-[1-9] | deployment | recovery | clean-install) ;;
     *)
-      echo "Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment|recovery|clean-install]..." >&2
+      echo "Usage: tools/verify.sh [code|integration|integration-<number>|web|pages|pages-<number>|deployment|recovery|clean-install]..." >&2
       exit 2
       ;;
   esac
@@ -87,10 +87,15 @@ for part in "${parts[@]}"; do
 done
 if ((${#checks[@]} > 0)); then run_together "${checks[@]}"; fi
 # These wait for pages to appear. Next to the containers of the other checks they run into their time limits.
-if wants pages; then
+if wants web; then
   run_together web "tools/test.sh web"
+fi
+if wants pages; then
   run_together browser "tools/test.sh browser"
 fi
+for part in "${parts[@]}"; do
+  if [[ "$part" == pages-* ]]; then run_together "$part" "tools/test.sh browser ${part#pages-}"; fi
+done
 if wants deployment; then
   run_together deployment "env SKIP_BUILD=0 tools/test-deployment.sh"
 fi
