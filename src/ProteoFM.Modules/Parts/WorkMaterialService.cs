@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Vendors;
@@ -15,12 +16,17 @@ namespace ProteoFM.Modules.Parts;
 /// <param name="RequiresParts">Whether the work cannot start while something is missing.</param>
 /// <param name="ExpectedCost">What somebody expected, never a cost. Null as well when the person may not see costs.</param>
 /// <param name="ProcedureId">The procedure that has the document.</param>
+/// <param name="Document">
+/// Null as well after the work got another procedure, because its people cannot open the file then.
+/// </param>
 /// <param name="Vendor">Null as well when the person may not see the vendor.</param>
 /// <param name="CanRequestPurchase">
 /// Whether the person may ask for the missing quantity to be bought. Nothing is asked for without the person, and nothing
 /// while a request still waits for its approval.
 /// </param>
-/// <param name="FollowUp">What the work follows from. Null for work that no finding made.</param>
+/// <param name="FollowUp">
+/// What the work follows from. Null for work that no finding made, and when the person may not see that finding.
+/// </param>
 public sealed record WorkMaterialItem(
     bool? IsEnough, bool RequiresParts, IReadOnlyList<WorkMaterialPart> Parts, decimal? ExpectedCost, string? Currency,
     Guid? ProcedureId, NamedReference? Document, NamedReference? Vendor, bool CanRequestPurchase,
@@ -42,7 +48,8 @@ public sealed record WorkMaterialPart(
     decimal Reserved, decimal Used, decimal NotReserved, decimal? Available, decimal? Missing);
 
 /// <summary>Reads what work needs to begin. It holds nothing and orders nothing.</summary>
-public sealed class WorkMaterialService(ProteoDbContext context, OrganizationAccess access, WorkOrderReader workOrders)
+public sealed class WorkMaterialService(
+    ProteoDbContext context, OrganizationAccess access, WorkOrderReader workOrders, FindingReader findings)
 {
     public Task<WorkMaterialItem> ReadAsync(ActiveSession active, Guid workOrderId, CancellationToken cancellationToken)
     {
@@ -65,14 +72,17 @@ public sealed class WorkMaterialService(ProteoDbContext context, OrganizationAcc
                     row.RequiresParts,
                     row.ExpectedCost,
                     row.Currency,
-                    ProcedureId = context.PublishedProcedures.Where(version => version.Id == row.ProcedureVersionId)
+                    ProcedureId = context.PublishedProcedures
+                        .Where(version => version.Id == row.ProcedureVersionId && version.Id == work.ProcedureVersionId)
                         .Select(version => (Guid?)version.ProcedureId).FirstOrDefault(),
-                    Document = context.Files.Where(file => file.Id == row.DocumentId)
+                    Document = context.Files
+                        .Where(file => file.Id == row.DocumentId && row.ProcedureVersionId == work.ProcedureVersionId)
                         .Select(file => new NamedReference(file.Id, file.Name)).FirstOrDefault(),
                     Vendor = vendors.Where(vendor => vendor.Id == row.VendorId)
                         .Select(vendor => new NamedReference(vendor.Id, vendor.Name)).FirstOrDefault(),
                 }).SingleOrDefaultAsync(token);
-            var finding = await context.Findings.Where(row => row.CorrectiveWorkOrderId == workOrderId)
+            var finding = await findings.Visible(grants, active.UserId)
+                .Where(row => row.CorrectiveWorkOrderId == workOrderId)
                 .Select(row => new { row.Title, row.SerialNumber, row.NeedsService, row.WorkOrderId })
                 .SingleOrDefaultAsync(token);
             var origin = finding?.WorkOrderId is { } originId

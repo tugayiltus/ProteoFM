@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -104,6 +105,72 @@ public sealed class FollowUpWorkTests(DatabaseFixture database) : MaterialTestBa
         await FollowingAsync();
         Assert.Equal((0, 0), (await CountAsync("purchase_requests"), await CountAsync("purchase_orders")));
         Assert.Equal(0, await CountAsync("vendor_jobs"));
+    }
+
+    /// <summary>The work waits in the queue of a team, and its finding belongs to nobody there.</summary>
+    [Fact]
+    public async Task WhoSeesTheWorkButNotTheFindingLearnsNothingOfIt()
+    {
+        var other = await SignInAsync("other", Role.Technician);
+        var followUp = await FollowingNeedAsync();
+        await SucceedAsync(AssignAsync(followUp, null, await CreateTeamAsync(other.Member)));
+
+        var answer = await SucceedAsync(other.Client.GetAsync($"work-orders/{followUp}/materials"));
+
+        Assert.Equal(JsonValueKind.Null, answer.Body.GetProperty("followUp").ValueKind);
+        Assert.DoesNotContain("SN-1", answer.Body.GetRawText(), StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(ItemsOf(await other.Client.ReadAsync("findings")));
+    }
+
+    /// <summary>The person who does the work sees its finding, as in the list of findings, but not the work before it.</summary>
+    [Fact]
+    public async Task TheAssigneeReadsTheFindingAndNoNumberOfAHiddenWork()
+    {
+        var other = await SignInAsync("other", Role.Technician);
+        var followUp = await FollowingNeedAsync();
+        await SucceedAsync(AssignAsync(followUp, other.Member));
+
+        var read = (await ReadMaterialsAsync(followUp, other.Client)).GetProperty("followUp");
+
+        var finding = Assert.Single(ItemsOf(await other.Client.ReadAsync("findings")));
+        Assert.Equal(TextOf(finding, "title"), TextOf(read, "reason"));
+        Assert.Equal("SN-1", TextOf(read, "serial"));
+        Assert.True(read.GetProperty("needsService").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, read.GetProperty("origin").ValueKind);
+        var planned = (await ReadMaterialsAsync(followUp)).GetProperty("followUp").GetProperty("origin");
+        Assert.Equal(JsonValueKind.String, planned.GetProperty("name").ValueKind);
+    }
+
+    /// <summary>A piece that hidden work about the same asset took gets the answer of an unknown one.</summary>
+    [Fact]
+    public async Task APieceOfHiddenWorkIsUnknown()
+    {
+        await PutOnShelfAsync(5);
+        var asset = await AddAssetAsync("P-9");
+        var other = await SignInAsync("other", Role.Technician);
+        var hidden = await AddWorkAsync(asset: asset);
+        await SucceedAsync(AssignAsync(hidden, other.Member));
+        await TakeAsync(hidden, "SN-5");
+        var category = (await SucceedAsync(
+            Admin.PostAsync("request-categories", new { name = "Private", priority = "High" }), HttpStatusCode.Created)).Id;
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = $2 WHERE id = $1", hidden, category);
+        await Organization.ExecuteAsync("UPDATE org.request_categories SET is_sensitive = true WHERE id = $1", category);
+        var inspection = await AnsweredAsync(await StartedAsync(asset), false);
+
+        Assert.Equal(WrongSerial, (await HandInAsync(inspection, "SN-5")).Refusal);
+
+        await Organization.ExecuteAsync("UPDATE org.request_categories SET is_sensitive = false WHERE id = $1", category);
+        await SucceedAsync(HandInAsync(inspection, "SN-5"));
+    }
+
+    /// <summary>The work that follows after an item failed at a numbered piece and a company is needed.</summary>
+    private async Task<Guid> FollowingNeedAsync()
+    {
+        await PutOnShelfAsync(5);
+        var work = await StartedAsync();
+        await TakeAsync(work, "SN-1");
+        await SucceedAsync(FailAsync(work, "SN-1", needsService: true));
+        return await FollowingAsync();
     }
 
     /// <summary>Started work of a template that names what follows when its only question fails.</summary>

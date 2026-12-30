@@ -157,6 +157,42 @@ public sealed class WorkMaterialTests(DatabaseFixture database, StorageFixture s
         Assert.Equal(NotFound, (await stranger.Client.GetAsync($"work-orders/{work}/materials")).Refusal);
     }
 
+    /// <summary>The parts of a template belong to the stock. Whoever may not see it neither reads nor replaces them.</summary>
+    [Fact]
+    public async Task WhoSeesNoStockSeesAndChangesNoPartsOfATemplate()
+    {
+        var template = await AddTemplateAsync("Filter", new { parts = new[] { PartOf(Part, 2) } });
+        var clerk = await SignInAsync("clerk", Role.Requester);
+        await GiveOwnRoleAsync(
+            clerk, "Templates", facility: null, nameof(Permission.ViewWorkOrders), nameof(Permission.ManageWorkOrders),
+            nameof(Permission.ManageCategories));
+        var change = TemplateOf("Filter", new { parts = new[] { PartOf(Part, 5) } });
+        change["version"] = 1;
+
+        Assert.Equal(["parts"], (await clerk.Client.PutAsync($"{Templates}/{template}", change)).Fields);
+        change["materials"] = new { requiresParts = true };
+        var saved = await SucceedAsync(clerk.Client.PutAsync($"{Templates}/{template}", change));
+
+        Assert.Empty(RowsOf(saved.Body.GetProperty("materials"), "parts"));
+        var kept = (await Admin.ReadAsync($"{Templates}/{template}")).GetProperty("materials");
+        Assert.Equal(2, NumberOf(Assert.Single(RowsOf(kept, "parts")), "quantity"));
+    }
+
+    /// <summary>The people of the work can open only the files of the procedure that it follows.</summary>
+    [Fact]
+    public async Task ADocumentOfAnEarlierProcedureIsNotNamed()
+    {
+        var (procedure, document) = await PublishWithDocumentAsync();
+        var work = await AddWorkAsync(await AddTemplateAsync("Filter", new { documentId = document }, procedure));
+
+        await SucceedAsync(Admin.PutAsync(
+            $"work-orders/{work}/procedure", new { version = await VersionOfAsync("work_orders", work) }));
+
+        var read = await ReadMaterialsAsync(work);
+        Assert.Equal(JsonValueKind.Null, read.GetProperty("document").ValueKind);
+        Assert.Equal(JsonValueKind.Null, read.GetProperty("procedureId").ValueKind);
+    }
+
     /// <summary>WB5: without a reservation the missing quantity is shown, and the person can ask for it to be bought.</summary>
     [Fact]
     public async Task TheMissingQuantityIsShownAndOnlyOfferedForPurchase()

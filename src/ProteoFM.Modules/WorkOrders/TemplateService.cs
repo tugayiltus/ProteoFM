@@ -179,6 +179,7 @@ public sealed class TemplateService(
     private IQueryable<WorkOrderTemplateItem> Describe(
         IQueryable<WorkOrderTemplate> rows, IReadOnlyCollection<AccessGrant> grants)
     {
+        var seesParts = AccessRules.ScopeOf(grants, Permission.ViewStock) is not null;
         var seesCosts = AccessRules.ScopeOf(grants, Permission.ViewStockCosts) is not null;
         var vendors = TemplateMaterialRules.VendorsFor(context, grants);
         return rows.Select(row => new WorkOrderTemplateItem(
@@ -201,7 +202,7 @@ public sealed class TemplateService(
                 .OrderBy(link => link.Name).ThenBy(link => link.FieldId)
                 .Select(link => new FollowUpItem(link.FieldId, link.Id, link.Name, link.IsActive)).ToList(),
             new TemplateMaterialItem(
-                context.TemplateParts.Where(line => line.TemplateId == row.Id)
+                context.TemplateParts.Where(line => seesParts && line.TemplateId == row.Id)
                     .Join(context.Parts, line => line.PartId, part => part.Id, (line, part) => new { line, part })
                     .OrderBy(pair => pair.part.Sku)
                     .Select(pair => new TemplatePartItem(

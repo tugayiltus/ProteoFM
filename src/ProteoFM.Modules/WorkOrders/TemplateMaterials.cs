@@ -32,6 +32,7 @@ public sealed record TemplatePartItem(
     Guid PartId, string Sku, string Name, PartUnit Unit, decimal Quantity, decimal SpareQuantity, bool NeedsSerial,
     bool IsActive);
 
+/// <param name="Parts">Empty as well when the person may not see stock.</param>
 /// <param name="ExpectedCost">Null as well when the person may not see costs.</param>
 /// <param name="Vendor">Null as well when the person may not see the vendor.</param>
 public sealed record TemplateMaterialItem(
@@ -70,7 +71,7 @@ public sealed class TemplateMaterialRules(ProteoDbContext context)
         SetCost(template, grants, materials);
         await SetVendorAsync(template, grants, materials.VendorId, cancellationToken);
         template.RequiresParts = materials.RequiresParts;
-        await SetPartsAsync(template, materials.Parts ?? [], cancellationToken);
+        await SetPartsAsync(template, grants, materials.Parts ?? [], cancellationToken);
     }
 
     /// <summary>The vendors that the grants show at any site.</summary>
@@ -138,8 +139,19 @@ public sealed class TemplateMaterialRules(ProteoDbContext context)
     }
 
     private async Task SetPartsAsync(
-        WorkOrderTemplate template, IReadOnlyList<TemplatePartChoice> wanted, CancellationToken cancellationToken)
+        WorkOrderTemplate template, IReadOnlyCollection<AccessGrant> grants, IReadOnlyList<TemplatePartChoice> wanted,
+        CancellationToken cancellationToken)
     {
+        if (AccessRules.ScopeOf(grants, Permission.ViewStock) is null)
+        {
+            if (wanted.Count > 0)
+            {
+                throw WorkOrderRefusals.WrongTarget("parts");
+            }
+
+            return;
+        }
+
         var stored = await context.TemplateParts.Where(row => row.TemplateId == template.Id)
             .ToDictionaryAsync(row => row.PartId, cancellationToken);
         var ids = wanted.Select(choice => choice.PartId).Distinct().ToList();

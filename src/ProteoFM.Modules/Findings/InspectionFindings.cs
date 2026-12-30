@@ -26,7 +26,8 @@ public sealed class InspectionFindings(
             .Where(control => control.Id == inspection.LastControlId).Select(control => (Guid?)control.WorkOrderId)
             .SingleOrDefaultAsync(cancellationToken);
         var cleaningProgramId = await context.CleaningProgramOfAsync(inspection.Id, cancellationToken);
-        var needed = await context.CheckNeedsAsync(inspection, workId, result.FailedFieldIds, needs, cancellationToken);
+        var needed = await context.CheckNeedsAsync(
+            inspection, workId, result.FailedFieldIds, needs, userId, cancellationToken);
         var made = new List<Finding>();
         foreach (var fieldId in result.FailedFieldIds)
         {
