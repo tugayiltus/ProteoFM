@@ -6924,5 +6924,47 @@
       "patrols": "Planlanan ve yapılan devriyeler, kontrol noktalarıyla.",
       "incidents": "Önem derecesine göre güvenlik olayları ve yanıt süresi."
     }
+  },
+  "reportResult": {
+    "report": "Rapor",
+    "unknown": "Bu adreste bir rapor yok.",
+    "noData": "Veri yok",
+    "nothing": "Belirtilmemiş",
+    "partial": "İşçilik maliyetlerini görme yetkiniz olmadığı için bu tutarlar işçilik içermez.",
+    "withoutLabour": "İşçilik hariç",
+    "gaps": "Bazı kayıtların değeri yok. Bu kayıtlar sayılara dahil değildir.",
+    "basis": "{{numerator}} / {{denominator}}",
+    "basisHeader": "Dayanağı",
+    "rowCount_one": "{{count}} kayıt",
+    "rowCount_other": "{{count}} kayıt",
+    "value": "Değer",
+    "records": "Kayıtlar",
+    "record": "Kayıt",
+    "noRecords": "Bu filtrelere uyan kayıt yok.",
+    "by": "Dağılım: {{dimension}}",
+    "dimension": {
+      "Site": "Tesis",
+      "Team": "Ekip",
+      "Asset": "Varlık",
+      "Kind": "Tür",
+      "Day": "Gün",
+      "Month": "Ay"
+    },
+    "chart_one": "{{name}}: {{count}} değerin çizimi. Aşağıdaki tabloda aynı sayılar var.",
+    "chart_other": "{{name}}: {{count}} değerin çizimi. Aşağıdaki tabloda aynı sayılar var.",
+    "firstSlices": "{{count}} gruptan ilk {{shown}} tanesi gösteriliyor. Toplam hepsini sayar.",
+    "groupBy": "Gruplama",
+    "noGroups": "Gruplama yok",
+    "anyAsset": "Tüm varlıklar",
+    "siteFirst": "Bir varlık seçmek için önce tesisi seçin.",
+    "now": "Bu rapor şu anki durumu gösterir, bu yüzden gün seçilmez.",
+    "longest_one": "En fazla {{count}} gün.",
+    "longest_other": "En fazla {{count}} gün.",
+    "ahead": "Gün seçilmezse önümüzdeki 30 güne bakar.",
+    "export": {
+      "Csv": "CSV olarak dışa aktar",
+      "Xlsx": "Excel dosyası olarak dışa aktar",
+      "Pdf": "PDF olarak dışa aktar"
+    }
   }
 }

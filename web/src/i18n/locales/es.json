@@ -7020,5 +7020,50 @@
       "patrols": "Rondas previstas y hechas con sus puntos de control.",
       "incidents": "Incidentes de seguridad por gravedad, con el tiempo de respuesta."
     }
+  },
+  "reportResult": {
+    "report": "Informe",
+    "unknown": "No hay ningún informe en esta dirección.",
+    "noData": "Sin datos",
+    "nothing": "Sin especificar",
+    "partial": "Estos importes no incluyen la mano de obra, porque usted no puede ver sus costes.",
+    "withoutLabour": "Sin mano de obra",
+    "gaps": "Algunos registros no tienen valor. No están incluidos en las cifras.",
+    "basis": "{{numerator}} de {{denominator}}",
+    "basisHeader": "Calculado a partir de",
+    "rowCount_one": "{{count}} registro",
+    "rowCount_many": "{{count}} de registros",
+    "rowCount_other": "{{count}} registros",
+    "value": "Valor",
+    "records": "Registros",
+    "record": "Registro",
+    "noRecords": "Ningún registro coincide con estos filtros.",
+    "by": "Por {{dimension}}",
+    "dimension": {
+      "Site": "Sede",
+      "Team": "Equipo",
+      "Asset": "Activo",
+      "Kind": "Tipo",
+      "Day": "Día",
+      "Month": "Mes"
+    },
+    "chart_one": "{{name}}: gráfico de {{count}} valor. La tabla siguiente contiene los mismos números.",
+    "chart_many": "{{name}}: gráfico de {{count}} de valores. La tabla siguiente contiene los mismos números.",
+    "chart_other": "{{name}}: gráfico de {{count}} valores. La tabla siguiente contiene los mismos números.",
+    "firstSlices": "Se muestran los primeros {{shown}} de {{count}} grupos. El total los cuenta todos.",
+    "groupBy": "Agrupar por",
+    "noGroups": "Sin agrupar",
+    "anyAsset": "Todos los activos",
+    "siteFirst": "Elija una sede para elegir uno de sus activos.",
+    "now": "Este informe muestra la situación actual, por eso no hay días que elegir.",
+    "longest_one": "Como máximo {{count}} día.",
+    "longest_many": "Como máximo {{count}} de días.",
+    "longest_other": "Como máximo {{count}} días.",
+    "ahead": "Si no se eligen días, abarca los próximos 30 días.",
+    "export": {
+      "Csv": "Exportar como CSV",
+      "Xlsx": "Exportar como archivo de Excel",
+      "Pdf": "Exportar como PDF"
+    }
   }
 }

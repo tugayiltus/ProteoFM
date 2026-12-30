@@ -6924,5 +6924,47 @@
       "patrols": "Planned and walked patrols with their checkpoints.",
       "incidents": "Security incidents by severity, with the time to an answer."
     }
+  },
+  "reportResult": {
+    "report": "Report",
+    "unknown": "There is no report with this address.",
+    "noData": "No data",
+    "nothing": "Not named",
+    "partial": "These amounts are without labour, because you may not see its costs.",
+    "withoutLabour": "Without labour",
+    "gaps": "Some records have no value. They are not part of the figures.",
+    "basis": "{{numerator}} against {{denominator}}",
+    "basisHeader": "Made of",
+    "rowCount_one": "{{count}} record",
+    "rowCount_other": "{{count}} records",
+    "value": "Value",
+    "records": "Records",
+    "record": "Record",
+    "noRecords": "No records match these filters.",
+    "by": "By {{dimension}}",
+    "dimension": {
+      "Site": "Site",
+      "Team": "Team",
+      "Asset": "Asset",
+      "Kind": "Kind",
+      "Day": "Day",
+      "Month": "Month"
+    },
+    "chart_one": "{{name}}: a drawing of {{count}} value. The table below holds the same numbers.",
+    "chart_other": "{{name}}: a drawing of {{count}} values. The table below holds the same numbers.",
+    "firstSlices": "The first {{shown}} of {{count}} groups are shown. The total counts all of them.",
+    "groupBy": "Group by",
+    "noGroups": "No groups",
+    "anyAsset": "Any asset",
+    "siteFirst": "Choose a site to choose one of its assets.",
+    "now": "This report shows how things are now, so it has no days to choose.",
+    "longest_one": "At most {{count}} day.",
+    "longest_other": "At most {{count}} days.",
+    "ahead": "Without days it looks at the next 30 days.",
+    "export": {
+      "Csv": "Export as CSV",
+      "Xlsx": "Export as Excel file",
+      "Pdf": "Export as PDF"
+    }
   }
 }

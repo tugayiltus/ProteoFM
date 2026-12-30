@@ -934,6 +934,7 @@ The state changes to Passed with the first green run. The screens follow after t
 | S6-E: a lost right closes the cards and the link | `ReportBoardTests.ALostRightClosesTheCardsOfAnOwnDashboardAtOnce`, `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |
 | S6-E: PDF, CSV, XLSX, card and detail agree | `ReportConsistencyTests.TheSameFilterGivesTheSameRowsAndTotalInTheDetailTheCardAndEveryFile` | Written, not run yet |
 | S6: the catalogue shows every report and says why one cannot be opened | `catalogue.test.tsx` | Written, not run yet |
+| S6: a report opens from its address, offers only its own filters and never shows no data as zero | `result.test.tsx`, `catalogue-reports.spec.ts` | Written, not run yet |
 | S6-E: a dashboard can be read on a phone | Comes with the screens | Open |
 | E14-T: two people with different rights get different rows | `ReportScheduleTests.TwoRecipientsWithDifferentRightsGetDifferentRows` | Written, not run yet |
 | E14-T: a change of the clock gives one delivery | `ReportScheduleTests.AChangeOfTheClockGivesOneDeliveryForThePeriod`, `ReportCalendarTests.AChangeOfTheClockGivesOneRunForEachDay` | Written, not run yet |

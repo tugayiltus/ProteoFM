@@ -6924,5 +6924,47 @@
       "patrols": "Geplante und erledigte Kontrollgänge mit ihren Kontrollpunkten.",
       "incidents": "Sicherheitsvorfälle nach Schwere, mit der Zeit bis zur Antwort."
     }
+  },
+  "reportResult": {
+    "report": "Bericht",
+    "unknown": "Unter dieser Adresse gibt es keinen Bericht.",
+    "noData": "Keine Daten",
+    "nothing": "Ohne Angabe",
+    "partial": "Diese Beträge enthalten keine Arbeitskosten, weil Sie diese nicht sehen dürfen.",
+    "withoutLabour": "Ohne Arbeitskosten",
+    "gaps": "Einige Datensätze haben keinen Wert. Sie sind in den Zahlen nicht enthalten.",
+    "basis": "{{numerator}} von {{denominator}}",
+    "basisHeader": "Grundlage",
+    "rowCount_one": "{{count}} Datensatz",
+    "rowCount_other": "{{count}} Datensätze",
+    "value": "Wert",
+    "records": "Datensätze",
+    "record": "Datensatz",
+    "noRecords": "Kein Datensatz passt zu diesen Filtern.",
+    "by": "Nach {{dimension}}",
+    "dimension": {
+      "Site": "Standort",
+      "Team": "Team",
+      "Asset": "Anlage",
+      "Kind": "Art",
+      "Day": "Tag",
+      "Month": "Monat"
+    },
+    "chart_one": "{{name}}: Zeichnung mit {{count}} Wert. Die Tabelle darunter enthält dieselben Zahlen.",
+    "chart_other": "{{name}}: Zeichnung mit {{count}} Werten. Die Tabelle darunter enthält dieselben Zahlen.",
+    "firstSlices": "Gezeigt werden die ersten {{shown}} von {{count}} Gruppen. Die Summe zählt alle.",
+    "groupBy": "Gruppieren nach",
+    "noGroups": "Keine Gruppen",
+    "anyAsset": "Alle Anlagen",
+    "siteFirst": "Wählen Sie einen Standort, um eine seiner Anlagen zu wählen.",
+    "now": "Dieser Bericht zeigt den jetzigen Stand, deshalb gibt es keine Tage zu wählen.",
+    "longest_one": "Höchstens {{count}} Tag.",
+    "longest_other": "Höchstens {{count}} Tage.",
+    "ahead": "Ohne Angabe von Tagen gelten die nächsten 30 Tage.",
+    "export": {
+      "Csv": "Als CSV exportieren",
+      "Xlsx": "Als Excel-Datei exportieren",
+      "Pdf": "Als PDF exportieren"
+    }
   }
 }

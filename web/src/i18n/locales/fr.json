@@ -7020,5 +7020,50 @@
       "patrols": "Rondes prévues et faites avec leurs points de contrôle.",
       "incidents": "Incidents de sécurité par gravité, avec le délai de réponse."
     }
+  },
+  "reportResult": {
+    "report": "Rapport",
+    "unknown": "Aucun rapport n’existe à cette adresse.",
+    "noData": "Aucune donnée",
+    "nothing": "Non précisé",
+    "partial": "Ces montants ne comprennent pas la main-d’œuvre, car vous n’êtes pas autorisé à en voir les coûts.",
+    "withoutLabour": "Sans main-d’œuvre",
+    "gaps": "Certains enregistrements n’ont pas de valeur. Ils ne sont pas compris dans les chiffres.",
+    "basis": "{{numerator}} sur {{denominator}}",
+    "basisHeader": "Calculé à partir de",
+    "rowCount_one": "{{count}} enregistrement",
+    "rowCount_many": "{{count}} d’enregistrements",
+    "rowCount_other": "{{count}} enregistrements",
+    "value": "Valeur",
+    "records": "Enregistrements",
+    "record": "Enregistrement",
+    "noRecords": "Aucun enregistrement ne correspond à ces filtres.",
+    "by": "Par {{dimension}}",
+    "dimension": {
+      "Site": "Site",
+      "Team": "Équipe",
+      "Asset": "Équipement",
+      "Kind": "Type",
+      "Day": "Jour",
+      "Month": "Mois"
+    },
+    "chart_one": "{{name}} : graphique de {{count}} valeur. Le tableau ci-dessous contient les mêmes chiffres.",
+    "chart_many": "{{name}} : graphique de {{count}} de valeurs. Le tableau ci-dessous contient les mêmes chiffres.",
+    "chart_other": "{{name}} : graphique de {{count}} valeurs. Le tableau ci-dessous contient les mêmes chiffres.",
+    "firstSlices": "Les {{shown}} premiers groupes sur {{count}} sont affichés. Le total les compte tous.",
+    "groupBy": "Regrouper par",
+    "noGroups": "Sans regroupement",
+    "anyAsset": "Tous les équipements",
+    "siteFirst": "Choisissez un site pour choisir l’un de ses équipements.",
+    "now": "Ce rapport montre la situation actuelle, il n’y a donc pas de jours à choisir.",
+    "longest_one": "{{count}} jour au maximum.",
+    "longest_many": "{{count}} de jours au maximum.",
+    "longest_other": "{{count}} jours au maximum.",
+    "ahead": "Sans jours choisis, il porte sur les 30 prochains jours.",
+    "export": {
+      "Csv": "Exporter en CSV",
+      "Xlsx": "Exporter en fichier Excel",
+      "Pdf": "Exporter en PDF"
+    }
   }
 }

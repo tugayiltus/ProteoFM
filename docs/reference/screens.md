@@ -1447,6 +1447,17 @@ connection shows.
 - **Reports with their own page:** the older report pages, each for those who may open it.
 - **Tests:** `catalogue.test.tsx`, `screens.spec.ts`.
 
+## `/reports/:reportId` One report of the catalogue
+
+- **Who:** `ViewReports`. A report that is closed for the person shows the reason and asks nothing.
+- **Address:** `from`, `to`, `site`, `team`, `asset`, `dimension` and `page`. Only filters that the report offers are shown and sent.
+- **Content:** the totals, one for each unit, with what they were made of. Groups as a drawing and as a table with the same
+  numbers. The records behind them in pages, each with a link where it has a page.
+- **No data:** a share or an average without anything to hold it against reads "No data", never 0. Missing labour costs and
+  records without a value are said above the figures.
+- **Files:** CSV, Excel and PDF with the same filter, in the language of the person.
+- **Tests:** `result.test.tsx`, `catalogue-reports.spec.ts`, `screens.spec.ts`.
+
 ## `/reports/work-orders` Work order report
 
 - **Who:** the navigation shows it with `ViewReports`. The report covers the sites in which the person has this right.
