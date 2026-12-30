@@ -131,6 +131,63 @@ public sealed class AnnualBudgetTests(DatabaseFixture database) : AnnualBudgetTe
             (await head.PostAsync($"{AnnualBudgets}/{single.Id}/approve", new { version = 1 })).Status);
     }
 
+    /// <summary>The first version plans two sites, the second only one. The head of the other site learns nothing of it.</summary>
+    [Fact]
+    public async Task AVersionWithoutAnOwnLineIsNotThere()
+    {
+        const string First = "The first plan of both sites";
+        const string Second = "Only the main site is left";
+        var other = await Admin.AddFacilityAsync("NORTH");
+        var head = (await SignInAtAsync("head", other, Role.FacilityAdmin)).Client;
+        var near = (await SignInAtAsync("near", Organization.FacilityId, Role.FacilityAdmin)).Client;
+        var budget = await DraftAsync(LineOf(1));
+        var path = $"{AnnualBudgets}/{budget}";
+        await SucceedAsync(Admin.PutAsync(
+            $"{path}/draft", new { lines = new[] { LineOf(1000), LineOf(200, facility: other) }, reason = First, version = 1 }));
+        await SucceedAsync(Admin.PostAsync($"{path}/approve", new { version = 2 }));
+        await SucceedAsync(Admin.PutAsync($"{path}/draft", new { lines = new[] { LineOf(900) }, reason = Second, version = 3 }));
+
+        // The draft of the other site is not there, and the approved version still is.
+        var before = Assert.Single(ItemsOf(await head.ReadAsync(AnnualBudgets)));
+        Assert.Equal(1, Assert.Single(RowsOf(before, "versions")).GetProperty("number").GetInt32());
+        Assert.Equal(200, NumberOf(before, "planned"));
+        Assert.Equal(1, (await FiguresAsync(head, budget)).GetProperty("versionNumber").GetInt32());
+        await SucceedAsync(Admin.PostAsync($"{path}/approve", new { version = 4 }));
+
+        var seen = await head.ReadAsync(AnnualBudgets);
+        var item = Assert.Single(ItemsOf(seen));
+        Assert.Equal(1, Assert.Single(RowsOf(item, "versions")).GetProperty("number").GetInt32());
+        Assert.Equal(-1, KnownOf(item, "planned"));
+        var old = await head.ReadAsync($"{path}/versions/1");
+        Assert.Equal(200, NumberOf(old.GetProperty("version"), "planned"));
+        Assert.All(new[] { seen, old }, answer =>
+        {
+            Assert.DoesNotContain(First, answer.GetRawText(), StringComparison.Ordinal);
+            Assert.DoesNotContain(Second, answer.GetRawText(), StringComparison.Ordinal);
+        });
+        foreach (var hidden in new[] { "versions/2", "figures", "commitments", $"figures?facilityId={Organization.FacilityId}" })
+        {
+            Assert.Equal((hidden, HttpStatusCode.NotFound), (hidden, (await head.GetAsync($"{path}/{hidden}")).Status));
+        }
+
+        // An old number would be a conflict, and so would an approval without a draft. Neither is said.
+        var change = new { lines = new[] { LineOf(1, facility: other) }, reason = "Mine", version = 1 };
+        Assert.Equal(HttpStatusCode.NotFound, (await head.PutAsync($"{path}/draft", change)).Status);
+        Assert.Equal(HttpStatusCode.NotFound, (await head.PostAsync($"{path}/approve", new { version = 5 })).Status);
+
+        // The head of the main site sees the whole second version and a part of the first.
+        Assert.Equal(
+            [Second, null],
+            RowsOf(Assert.Single(ItemsOf(await near.ReadAsync(AnnualBudgets))), "versions")
+                .Select(row => row.GetProperty("reason").GetString()));
+        Assert.Equal(
+            [Second, First],
+            RowsOf(Assert.Single(ItemsOf(await Admin.ReadAsync(AnnualBudgets))), "versions")
+                .Select(row => row.GetProperty("reason").GetString()));
+        Assert.Equal(
+            HttpStatusCode.NotFound, (await Admin.GetAsync($"{path}/figures?facilityId={other}")).Status);
+    }
+
     [Fact]
     public async Task WithoutTheRightNothingIsReadOrPlanned()
     {

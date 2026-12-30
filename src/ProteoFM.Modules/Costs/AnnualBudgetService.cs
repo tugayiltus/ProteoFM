@@ -26,13 +26,18 @@ public sealed record AnnualBudgetApproval([property: JsonRequired] int Version);
 
 public sealed record AnnualBudgetMonth(Guid FacilityId, CostKind Kind, int Month, decimal Amount);
 
+/// <param name="Reason">
+/// Why the plan changed. Null also when the version has lines at a site where the person does not see costs, because the text
+/// can tell about these.
+/// </param>
 /// <param name="Planned">The sum of the lines at the sites of the person.</param>
 public sealed record AnnualBudgetVersionItem(
     int Number, AnnualBudgetState State, string? Reason, decimal Planned, DateTimeOffset CreatedAt,
     DateTimeOffset? ApprovedAt, DateTimeOffset? ReplacedAt);
 
-/// <param name="Planned">What the approved version plans at the sites of the person. Null while nothing is approved.</param>
-/// <param name="Versions">The latest first.</param>
+/// <param name="Planned">What the approved version plans at the sites of the person. Null while no version with a line at
+/// one of them is approved.</param>
+/// <param name="Versions">The latest first. Only those with a line at a site of the person.</param>
 public sealed record AnnualBudgetItem(
     Guid Id, int Year, string Currency, decimal? Planned, IReadOnlyList<Guid> FacilityIds,
     IReadOnlyList<AnnualBudgetVersionItem> Versions, int Version);
@@ -75,13 +80,14 @@ public sealed class AnnualBudgetService(
         {
             var lines = SeenLines(grants);
             var budget = await FindAsync(lines, id, token);
-            var version = await context.AnnualBudgetVersions.AsNoTracking()
-                .SingleOrDefaultAsync(row => row.BudgetId == id && row.Number == number, token) ?? throw CostRefusals.NotFound();
+            var version = await SeenVersions(lines).SingleOrDefaultAsync(
+                row => row.BudgetId == id && row.Number == number, token) ?? throw CostRefusals.NotFound();
             var months = await lines.Where(row => row.BudgetId == id && row.VersionNumber == number)
                 .OrderBy(row => row.FacilityId).ThenBy(row => row.Kind).ThenBy(row => row.Month)
                 .Select(row => new AnnualBudgetMonth(row.FacilityId, row.Kind, row.Month, row.Amount)).ToListAsync(token);
             return new AnnualBudgetPlan(
-                id, budget.Year, budget.Currency, Describe(version, months.Sum(row => row.Amount)), months);
+                id, budget.Year, budget.Currency,
+                Describe(version, months.Sum(row => row.Amount), await ReadPartlySeenAsync(lines, [id], token)), months);
         }, cancellationToken);
     }
 
@@ -199,6 +205,11 @@ public sealed class AnnualBudgetService(
         var sites = (scope.FacilityIds ?? []).ToArray();
         return context.AnnualBudgetLines.Where(row => everywhere || sites.Contains(row.FacilityId));
     }
+
+    /// <summary>The versions with one of these lines. Of any other, a person learns nothing, also not that it exists.</summary>
+    internal IQueryable<AnnualBudgetVersion> SeenVersions(IQueryable<AnnualBudgetLine> lines) =>
+        context.AnnualBudgetVersions.AsNoTracking().Where(
+            row => lines.Any(line => line.BudgetId == row.BudgetId && line.VersionNumber == row.Number));
 
     internal async Task<AnnualBudget> FindAsync(
         IQueryable<AnnualBudgetLine> lines, Guid id, CancellationToken cancellationToken) =>
@@ -339,16 +350,18 @@ public sealed class AnnualBudgetService(
         var budgets = await rows.AsNoTracking().OrderByDescending(row => row.Year).ThenBy(row => row.Currency)
             .ThenBy(row => row.Id).Skip(offset).Take(size).ToListAsync(cancellationToken);
         var ids = budgets.Select(row => row.Id).ToArray();
-        var versions = (await context.AnnualBudgetVersions.AsNoTracking().Where(row => ids.Contains(row.BudgetId))
+        var versions = (await SeenVersions(lines).Where(row => ids.Contains(row.BudgetId))
             .OrderByDescending(row => row.Number).ToListAsync(cancellationToken)).ToLookup(row => row.BudgetId);
         var sums = await lines.Where(row => ids.Contains(row.BudgetId))
             .GroupBy(row => new { row.BudgetId, row.VersionNumber, row.FacilityId })
             .Select(group => new { group.Key, Sum = group.Sum(row => row.Amount) }).ToListAsync(cancellationToken);
+        var partlySeen = await ReadPartlySeenAsync(lines, ids, cancellationToken);
         return budgets.ConvertAll(budget =>
         {
             var own = sums.FindAll(row => row.Key.BudgetId == budget.Id);
             var plans = versions[budget.Id]
-                .Select(row => Describe(row, own.Where(sum => sum.Key.VersionNumber == row.Number).Sum(sum => sum.Sum)))
+                .Select(row => Describe(
+                    row, own.Where(sum => sum.Key.VersionNumber == row.Number).Sum(sum => sum.Sum), partlySeen))
                 .ToList();
             var approved = plans.Find(plan => plan.State == AnnualBudgetState.Approved);
             var shown = approved ?? plans[0];
@@ -359,6 +372,18 @@ public sealed class AnnualBudgetService(
         });
     }
 
-    internal static AnnualBudgetVersionItem Describe(AnnualBudgetVersion row, decimal planned) =>
-        new(row.Number, row.State, row.Reason, planned, row.CreatedAt, row.ApprovedAt, row.ReplacedAt);
+    /// <summary>The versions with a line that is not among the ones the person sees.</summary>
+    private async Task<HashSet<(Guid BudgetId, int Number)>> ReadPartlySeenAsync(
+        IQueryable<AnnualBudgetLine> lines, Guid[] ids, CancellationToken cancellationToken) =>
+    [
+        .. (await context.AnnualBudgetLines.Where(row => ids.Contains(row.BudgetId)
+                && !lines.Any(line => line.BudgetId == row.BudgetId && line.FacilityId == row.FacilityId))
+            .Select(row => new { row.BudgetId, row.VersionNumber }).Distinct().ToListAsync(cancellationToken))
+            .Select(row => (row.BudgetId, row.VersionNumber)),
+    ];
+
+    private static AnnualBudgetVersionItem Describe(
+        AnnualBudgetVersion row, decimal planned, HashSet<(Guid BudgetId, int Number)> partlySeen) =>
+        new(row.Number, row.State, partlySeen.Contains((row.BudgetId, row.Number)) ? null : row.Reason, planned,
+            row.CreatedAt, row.ApprovedAt, row.ReplacedAt);
 }

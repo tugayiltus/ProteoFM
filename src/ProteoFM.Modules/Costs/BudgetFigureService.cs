@@ -32,7 +32,9 @@ public sealed record BudgetOtherCurrency(string Currency, decimal Actual, decima
 /// The plan of a year against what happened, at the planned sites where the person sees costs. The lines behind an actual
 /// amount are the lines of cost with the same site, kind, currency and days.
 /// </summary>
-/// <param name="VersionNumber">The approved version, or the draft while nothing is approved.</param>
+/// <param name="VersionNumber">
+/// The approved version, or the draft while nothing is approved. Only a version with a line at a site of the person counts.
+/// </param>
 /// <param name="Cells">Only what is not zero everywhere.</param>
 /// <param name="IsWithoutLabour">Labour was left out, because the person may not read its rate.</param>
 /// <param name="IsWithoutOrders">There are orders at these sites that the person may not see.</param>
@@ -138,15 +140,20 @@ public sealed class BudgetFigureService(
     private async Task<(AnnualBudget Budget, AnnualBudgetVersion Version, List<AnnualBudgetLine> Plan, Guid[] Sites)> FindAsync(
         IReadOnlyCollection<AccessGrant> grants, Guid id, Guid? facilityId, CancellationToken cancellationToken)
     {
-        var seen = budgets.SeenLines(grants).Where(line => facilityId == null || line.FacilityId == facilityId);
+        var seen = budgets.SeenLines(grants);
         var budget = await budgets.FindAsync(seen, id, cancellationToken);
 
-        // With its first approval a budget always has an approved version. Before it, there is only the draft.
-        var version = await context.AnnualBudgetVersions.AsNoTracking()
+        // The version is chosen before the site, so a site that the approved plan left out does not show its draft instead.
+        var version = await budgets.SeenVersions(seen)
             .Where(row => row.BudgetId == id && row.State != AnnualBudgetState.Replaced)
-            .OrderBy(row => row.Number).FirstAsync(cancellationToken);
-        var plan = await seen.AsNoTracking().Where(line => line.BudgetId == id && line.VersionNumber == version.Number)
-            .ToListAsync(cancellationToken);
+            .OrderBy(row => row.Number).FirstOrDefaultAsync(cancellationToken) ?? throw CostRefusals.NotFound();
+        var plan = await seen.AsNoTracking().Where(line => line.BudgetId == id && line.VersionNumber == version.Number
+            && (facilityId == null || line.FacilityId == facilityId)).ToListAsync(cancellationToken);
+        if (plan.Count == 0)
+        {
+            throw CostRefusals.NotFound();
+        }
+
         return (budget, version, plan, [.. plan.Select(line => line.FacilityId).Distinct()]);
     }
 
