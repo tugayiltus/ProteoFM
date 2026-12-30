@@ -5,7 +5,7 @@ import {
   ACTIVE_PLAN, CONFLICT, DRAFT_PLAN, MOVED_PERIOD, PERIODS, PLANS, REVISION, STALE_PLAN, TERMS,
 } from '../test/maintenance';
 import { offerTwoProcedures, OLD_ROUND, PUMP_ROUND } from '../test/procedures';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { expectAccessible, expectNoSidewaysScroll, open, searchFor, server } from './app';
 
 const CALENDAR = '/maintenance/calendar?day=2027-01-20';
 /** The narrowest screen that every page must fit. */
@@ -104,7 +104,7 @@ test('an archived procedure is told at its field and replaced with the keyboard 
   await old.focus();
   await page.keyboard.press('Delete');
   await expect(page.getByRole('combobox', { name: /^Procedure/ })).toBeFocused();
-  await page.keyboard.type('PMP');
+  await searchFor(page, 'PMP');
   // The field first offers every procedure. It takes no key for a choice until the answer to the typed text is there.
   await expect(page.getByRole('option')).toHaveText([/PMP-1 Pump round/]);
   await page.keyboard.press('ArrowDown');

@@ -4,13 +4,14 @@ import { problem } from '../test/fakeApi';
 import { SITE } from '../test/locations';
 import { NORTH } from '../test/people';
 import { INSPECTION } from '../test/workCatalog';
-import { DRIP, ECE, JOB, PUMP_CHECK, workItem } from '../test/workOrders';
-import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { CAN, DRIP, ECE, JOB, PUMP_CHECK, workItem } from '../test/workOrders';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, searchFor, server } from './app';
 
 const LIST = `GET /orgs/${NORTH.id}/work-orders`;
 const CREATE = `POST /orgs/${NORTH.id}/work-orders`;
 const CANCEL = `POST /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/cancel`;
 const ASSIGN = `PUT /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/assignment`;
+const ASSIGNEES = `GET /orgs/${NORTH.id}/work-orders/assignees`;
 const CLAIM = `POST /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/claim`;
 
 test('on a phone an asset gets new work', async ({ page }) => {
@@ -54,7 +55,13 @@ test('on a phone work is cancelled with the keyboard only', async ({ page }) => 
 
 test('on a phone work is given to a technician with the keyboard only', async ({ page }) => {
   await page.setViewportSize(NARROW_SCREEN);
-  const api = server().on({ [ASSIGN]: () => ({ ...PUMP_CHECK, assignee: ECE, status: 'Assigned', version: 5 }) });
+  const api = server().on({
+    [ASSIGN]: () => ({ ...PUMP_CHECK, assignee: ECE, status: 'Assigned', version: 5 }),
+    [ASSIGNEES]: (_body, _path, query) => {
+      const items = [CAN, ECE].filter((person) => person.name.includes(query?.get('search') ?? ''));
+      return { items, total: items.length };
+    },
+  });
   await open(page, `/work-orders/${PUMP_CHECK.id}`, api);
   await page.getByRole('button', { name: 'Assign the work' }).focus();
   await page.keyboard.press('Enter');
@@ -63,8 +70,8 @@ test('on a phone work is given to a technician with the keyboard only', async ({
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
   await dialog.getByRole('combobox', { name: /^Person/ }).focus();
-  await page.keyboard.type('Ece');
-  await expect(page.getByRole('option', { name: ECE.name })).toBeVisible();
+  await searchFor(page, 'Ece');
+  await expect(page.getByRole('option')).toHaveText([new RegExp(ECE.name)]);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await dialog.getByRole('button', { name: 'Save' }).focus();
