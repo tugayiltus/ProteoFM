@@ -30,7 +30,7 @@ test('a wrong cost is taken back on a phone with the keyboard only', async ({ pa
   const api = costs().on({ [route]: () => CRANE });
   await open(page, '/costs', api);
   await expectUsable(page);
-  await press(page, page.getByRole('button', { name: 'Take back TRY 250.00' }));
+  await press(page, page.getByRole('button', { name: /^Take back TRY\s250\.00$/ }));
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: /^Reason/ }).fill('Paid twice');
   await expectUsable(page);
