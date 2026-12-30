@@ -345,6 +345,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<StockBalance> StockBalances => Set<StockBalance>();
 
+    public DbSet<StockSource> StockSources => Set<StockSource>();
+
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
 
     public DbSet<PartNeed> PartNeeds => Set<PartNeed>();
@@ -754,6 +756,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Warehouse>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Bin>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StockBalance>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StockSource>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StockMovement>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PartNeed>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StockReservation>().HasQueryFilter(row => row.TenantId == TenantId);

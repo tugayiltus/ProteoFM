@@ -11,8 +11,11 @@ namespace ProteoFM.Modules.Purchasing;
 /// <summary>What one store has of a part.</summary>
 /// <param name="Reserved">What open reservations hold. It still lies in the store.</param>
 /// <param name="Available">On hand less reserved.</param>
+/// <param name="Source">The other system that keeps these quantities. Null when ProteoFM keeps them itself.</param>
+/// <param name="LastReconciledAt">When the last list of that system came. Null without a source or before the first one.</param>
 public sealed record PartStore(
-    Guid WarehouseId, string Name, Guid FacilityId, bool IsActive, decimal OnHand, decimal Reserved, decimal Available);
+    Guid WarehouseId, string Name, Guid FacilityId, bool IsActive, decimal OnHand, decimal Reserved, decimal Available,
+    string? Source, DateTimeOffset? LastReconciledAt);
 
 /// <param name="Quantity">What came with this receipt and did not go back.</param>
 /// <param name="UnitPrice">With discount and carriage and without tax. Null when the person may not see prices.</param>
@@ -31,7 +34,9 @@ public enum SupplyWay
 
 /// <summary>A way to get what is missing. It is an offer: nothing is moved or ordered by it.</summary>
 /// <param name="WarehouseId">The store that gives the part. Null for a purchase.</param>
-/// <param name="IsAllowed">Whether the person may take this way.</param>
+/// <param name="IsAllowed">
+/// Whether the person may take this way. A transfer never, while another system keeps the quantities of one of the stores.
+/// </param>
 public sealed record SupplyOption(
     SupplyWay Way, Guid? WarehouseId, string? WarehouseName, Guid? FacilityId, decimal Quantity, bool IsAllowed);
 
@@ -101,9 +106,11 @@ public sealed class PartSupplyService(ProteoDbContext context, StockReader stock
         var ids = sums.Keys.ToArray();
         var stores = await context.Warehouses.Where(row => ids.Contains(row.Id)).OrderBy(row => row.Name)
             .ThenBy(row => row.Id).AsNoTracking().ToListAsync(cancellationToken);
+        var sources = await context.SourcesOfAsync(partId, ids, cancellationToken);
         return stores.ConvertAll(row => new PartStore(
             row.Id, row.Name, row.FacilityId, row.IsActive, sums[row.Id].OnHand, sums[row.Id].Reserved,
-            sums[row.Id].OnHand - sums[row.Id].Reserved));
+            sums[row.Id].OnHand - sums[row.Id].Reserved, sources.GetValueOrDefault(row.Id)?.Name,
+            sources.GetValueOrDefault(row.Id)?.LastReconciledAt));
     }
 
     private async Task<SupplyNeed> DescribeNeedAsync(
@@ -118,6 +125,7 @@ public sealed class PartSupplyService(ProteoDbContext context, StockReader stock
         var missing = decimal.Max(quantity - available, 0);
         var rest = missing;
         var options = new List<SupplyOption>();
+        var isOurs = (await context.SourcesOfAsync(part.Id, [warehouseId], cancellationToken)).Count == 0;
         foreach (var store in stores.Where(store => store.WarehouseId != warehouseId && store.Available > 0)
             .OrderByDescending(store => store.FacilityId == target.FacilityId).ThenByDescending(store => store.Available))
         {
@@ -130,7 +138,7 @@ public sealed class PartSupplyService(ProteoDbContext context, StockReader stock
             rest -= given;
             options.Add(new SupplyOption(
                 SupplyWay.Transfer, store.WarehouseId, store.Name, store.FacilityId, given,
-                target.IsActive && MayAt(Permission.TransferStock, store.FacilityId)
+                target.IsActive && isOurs && store.Source is null && MayAt(Permission.TransferStock, store.FacilityId)
                     && MayAt(Permission.TransferStock, target.FacilityId)));
         }
 

@@ -83,11 +83,13 @@ public abstract class AnnualBudgetTestBase(DatabaseFixture database) : CostTestB
         return order;
     }
 
-    protected async Task ReceiveAsync(Guid order, decimal quantity)
+    protected Task ReceiveAsync(Guid order, decimal quantity) => SucceedAsync(TryReceiveAsync(order, quantity));
+
+    protected async Task<Answer> TryReceiveAsync(Guid order, decimal quantity)
     {
         var read = await Admin.ReadAsync($"purchase-orders/{order}");
         var current = RowsOf(read, "versions")[0];
-        await SucceedAsync(Admin.PostAsync($"purchase-orders/{order}/receive", new
+        return await Admin.PostAsync($"purchase-orders/{order}/receive", new
         {
             orderVersion = current.GetProperty("number").GetInt32(),
             version = read.GetProperty("order").GetProperty("version").GetInt32(),
@@ -95,7 +97,7 @@ public abstract class AnnualBudgetTestBase(DatabaseFixture database) : CostTestB
             {
                 new { orderLineId = RowsOf(current, "lines")[0].GetProperty("id").GetGuid(), binId = Shelf, quantity },
             },
-        }));
+        });
     }
 
     protected async Task StepAsync(OrganizationClient person, Guid order, string step, string? reason = null)

@@ -461,6 +461,7 @@ public static class ModuleServices
             .AddScoped<StockLedger>()
             .AddScoped<StockQueries>()
             .AddScoped<StockService>()
+            .AddScoped<StockSourceService>()
             .AddScoped<WorkPartService>()
             .AddScoped<WorkMaterialService>()
             .AddScoped<WindowNeedService>()

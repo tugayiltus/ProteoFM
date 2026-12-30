@@ -204,6 +204,7 @@ organization.MapLastControls();
 organization.MapParts();
 organization.MapWarehouses();
 organization.MapStock();
+organization.MapStockSources();
 organization.MapVendors();
 organization.MapVendorJobs();
 organization.MapVendorPortal();
