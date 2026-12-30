@@ -317,6 +317,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<ReportBoard> ReportBoards => Set<ReportBoard>();
 
+    public DbSet<ReportSchedule> ReportSchedules => Set<ReportSchedule>();
+
+    public DbSet<ReportRun> ReportRuns => Set<ReportRun>();
+
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
     public DbSet<WorkOrderDependency> WorkOrderDependencies => Set<WorkOrderDependency>();
@@ -711,6 +715,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<EnvironmentBreach>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<EnvironmentDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ReportBoard>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ReportSchedule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ReportRun>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);

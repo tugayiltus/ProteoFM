@@ -175,7 +175,7 @@ public sealed class ReportBoardService(
         To = first.AddDays(-1),
     };
 
-    private static void RequireReports(IReadOnlyCollection<AccessGrant> grants)
+    internal static void RequireReports(IReadOnlyCollection<AccessGrant> grants)
     {
         if (AccessRules.ScopeOf(grants, Permission.ViewReports) is null)
         {

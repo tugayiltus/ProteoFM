@@ -297,7 +297,7 @@ public static class ModuleServices
             .AddScoped<ReportExportService>()
             .AddScoped<OperationsReports>().AddScoped<MaintenanceReports>().AddScoped<InspectionReports>()
             .AddScoped<MaterialReports>().AddScoped<ReportSources>().AddScoped<ReportService>().AddScoped<ReportFileService>()
-            .AddScoped<ReportBoardService>()
+            .AddScoped<ReportBoardService>().AddScoped<ReportScheduleService>().AddScoped<ReportRunService>()
             .AddScoped<StockExportService>()
             .AddScoped<CostRecorder>().AddScoped<CostReader>().AddScoped<CostService>().AddScoped<RateService>()
             .AddScoped<BudgetService>().AddScoped<CostExportService>()
@@ -502,7 +502,8 @@ public static class ModuleServices
             .AddScoped<PatrolMisses>().AddSingleton<PatrolSweep>()
             .AddScoped<IncidentNotices>().AddSingleton<IncidentNoticeSweep>()
             .AddSingleton<VisitorSweep>().AddScoped<PermitGate>().AddSingleton<PermitSweep>()
-            .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>();
+            .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>()
+            .AddSingleton<ReportSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)
@@ -552,6 +553,7 @@ public static class ModuleServices
             .AddScoped<ProcedureVersions>()
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
+            .AddScoped<IOutboxConsumer, ReportDelivery>()
             .AddScoped<IOutboxConsumer, ComplianceDocumentMaker>()
             .AddScoped<IOutboxConsumer, LastControlOpening>()
             .AddScoped<IOutboxConsumer, RuleRunner>()
