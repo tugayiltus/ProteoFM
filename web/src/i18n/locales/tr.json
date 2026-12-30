@@ -6171,7 +6171,7 @@
       "trial": "Denemenin sonucu",
       "checked_one": "En yeni {{count}} işe bakıldı, {{fitting}} tanesi uyuyor.",
       "checked_other": "En yeni {{count}} işe bakıldı, {{fitting}} tanesi uyuyor.",
-      "shown_one": "Yalnız en yeni {{count}} iş gösteriliyor.",
+      "shown_one": "Yalnız en yeni iş gösteriliyor.",
       "shown_other": "Yalnız en yeni {{count}} iş gösteriliyor.",
       "fitsNone": "Şu anki işlerden hiçbiri taslağa uymuyor.",
       "result": "Sonuç",
