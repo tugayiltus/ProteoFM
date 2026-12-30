@@ -27,6 +27,7 @@ using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
+using ProteoFM.Modules.LocationSharing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
@@ -347,6 +348,7 @@ public static class ModuleServices
             .AddScoped<CallList>()
             .AddScoped<CallExportService>()
             .AddScoped<VisitReader>()
+            .AddScoped<SharingPolicyService>()
             .AddScoped<VisitService>()
             .AddScoped<VisitCloser>()
             .AddScoped<FieldDayReader>()

@@ -6303,7 +6303,8 @@
         "RequestWorkPermits": "Erlaubnisscheine schreiben und einreichen",
         "ApproveWorkPermits": "Erlaubnisscheine freigeben, ablehnen und schließen",
         "StartWorkPermits": "Erlaubnisscheine starten, aussetzen und zurückgeben",
-        "ApproveEnvironmentLimits": "Über Grenzwerte von Umweltpflichten entscheiden"
+        "ApproveEnvironmentLimits": "Über Grenzwerte von Umweltpflichten entscheiden",
+        "ViewLiveLocations": "Live-Positionen während einer Schicht sehen"
       }
     },
     "states": {

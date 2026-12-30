@@ -6303,7 +6303,8 @@
         "RequestWorkPermits": "Write and submit work permits",
         "ApproveWorkPermits": "Approve, refuse and close work permits",
         "StartWorkPermits": "Start, suspend and hand back work permits",
-        "ApproveEnvironmentLimits": "Decide on limits of environmental obligations"
+        "ApproveEnvironmentLimits": "Decide on limits of environmental obligations",
+        "ViewLiveLocations": "See live positions during a shift"
       }
     },
     "states": {

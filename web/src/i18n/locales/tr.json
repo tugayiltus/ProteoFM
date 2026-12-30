@@ -6303,7 +6303,8 @@
         "RequestWorkPermits": "Çalışma izni yazma ve gönderme",
         "ApproveWorkPermits": "Çalışma izinlerini onaylama, reddetme ve kapatma",
         "StartWorkPermits": "Çalışma izinlerini başlatma, durdurma ve geri teslim etme",
-        "ApproveEnvironmentLimits": "Çevre yükümlülüklerinin sınırlarına karar verme"
+        "ApproveEnvironmentLimits": "Çevre yükümlülüklerinin sınırlarına karar verme",
+        "ViewLiveLocations": "Vardiya sırasında canlı konumları görme"
       }
     },
     "states": {

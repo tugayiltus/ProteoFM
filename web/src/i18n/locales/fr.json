@@ -6391,7 +6391,8 @@
         "RequestWorkPermits": "Rédiger et soumettre des permis de travail",
         "ApproveWorkPermits": "Approuver, refuser et clôturer des permis de travail",
         "StartWorkPermits": "Démarrer, suspendre et restituer des permis de travail",
-        "ApproveEnvironmentLimits": "Décider des limites des obligations environnementales"
+        "ApproveEnvironmentLimits": "Décider des limites des obligations environnementales",
+        "ViewLiveLocations": "Voir les positions en direct pendant un poste"
       }
     },
     "states": {

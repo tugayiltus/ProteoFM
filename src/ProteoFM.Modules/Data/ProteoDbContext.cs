@@ -18,6 +18,7 @@ using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
+using ProteoFM.Modules.LocationSharing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Measurements;
@@ -313,6 +314,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<EnvironmentBreach> EnvironmentBreaches => Set<EnvironmentBreach>();
 
     public DbSet<EnvironmentDocument> EnvironmentDocuments => Set<EnvironmentDocument>();
+
+    public DbSet<SharingPolicy> SharingPolicies => Set<SharingPolicy>();
 
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
@@ -707,6 +710,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<EnvironmentPeriod>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<EnvironmentBreach>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<EnvironmentDocument>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SharingPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);

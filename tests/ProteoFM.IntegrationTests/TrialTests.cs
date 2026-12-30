@@ -141,7 +141,8 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
         "RemoveSamples", "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "RevokeResultLink",
         "SetMemberRoleProfiles", "SetMemberRoles", "SetWorkTypeGrants", "StartTrial", "StopSharingWithVendor",
         "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateMailPreferences", "UpdateMessagePreference",
-        "UpdateNotificationPreferences", "UpdateSavedFilter", "UpdateUserPreferences", "WithdrawVendorDocument",
+        "UpdateNotificationPreferences", "UpdateSavedFilter", "UpdateUserPreferences", "WithdrawSharingPolicy",
+        "WithdrawVendorDocument",
     ];
 
     protected override IReadOnlyDictionary<string, string?> Settings =>
