@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: tools/test.sh unit|names|parts|integration [<part>]|ldap|web|browser|only <TestClass>...
+# Usage: tools/test.sh unit|names|parts|integration [<part>]|ldap|web|browser [<part>]|only <TestClass>...
 # `integration` runs every class. With a number it runs one of the parts that tools/test-parts.mjs makes, on Linux only.
 # SKIP_BUILD=1 tests the output of an earlier build. tools/verify.sh uses it to build only once.
 set -euo pipefail
@@ -90,7 +90,10 @@ case "${1:-}" in
     ;;
   browser)
     # Chromium and WebKit against a build with the trial pages. Needs: npx --prefix web playwright install chromium webkit
-    npm --prefix web run e2e
+    # With a number it runs only that part of tools/test-parts.mjs.
+    shard=""
+    if (($# > 1)); then shard="$(node tools/test-parts.mjs shard "$2")"; fi
+    npm --prefix web run e2e -- ${shard:+"$shard"}
     ;;
   only)
     use_docker
@@ -104,7 +107,7 @@ case "${1:-}" in
     run_ldap_in_container "${@:2}"
     ;;
   *)
-    echo "Usage: tools/test.sh unit|names|parts|integration [<part>]|ldap|web|browser|only <TestClass>..." >&2
+    echo "Usage: tools/test.sh unit|names|parts|integration [<part>]|ldap|web|browser [<part>]|only <TestClass>..." >&2
     exit 2
     ;;
 esac
