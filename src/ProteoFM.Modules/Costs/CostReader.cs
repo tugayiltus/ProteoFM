@@ -11,7 +11,7 @@ namespace ProteoFM.Modules.Costs;
 /// <param name="Period">Days in the time zone of each site. Null: all.</param>
 public sealed record CostFilter(
     Guid? FacilityId = null, Guid? AssetId = null, Guid? WorkOrderId = null, Guid? DepartmentId = null,
-    CostKind? Kind = null, WorkPeriod? Period = null);
+    CostKind? Kind = null, WorkPeriod? Period = null, string? Currency = null);
 
 /// <param name="CostOn">The day in the time zone of the site.</param>
 /// <param name="Amount">Below zero for a return and for a line that takes another back.</param>
@@ -88,6 +88,7 @@ public sealed class CostReader(ProteoDbContext context, WorkOrderReader workOrde
             && (filter.WorkOrderId == null || row.WorkOrderId == filter.WorkOrderId)
             && (filter.DepartmentId == null || row.DepartmentId == filter.DepartmentId)
             && (filter.Kind == null || row.Kind == filter.Kind)
+            && (filter.Currency == null || row.Currency == filter.Currency)
             && (from == null || row.CostOn >= from) && (to == null || row.CostOn <= to));
     }
 

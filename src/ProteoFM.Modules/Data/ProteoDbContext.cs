@@ -417,6 +417,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<BudgetVersion> BudgetVersions => Set<BudgetVersion>();
 
+    public DbSet<AnnualBudget> AnnualBudgets => Set<AnnualBudget>();
+
+    public DbSet<AnnualBudgetVersion> AnnualBudgetVersions => Set<AnnualBudgetVersion>();
+
+    public DbSet<AnnualBudgetLine> AnnualBudgetLines => Set<AnnualBudgetLine>();
+
     public DbSet<AssetEvent> AssetEvents => Set<AssetEvent>();
 
     public DbSet<AssetTransfer> AssetTransfers => Set<AssetTransfer>();
@@ -784,6 +790,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<CostEntry>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Budget>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<BudgetVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AnnualBudget>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AnnualBudgetVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AnnualBudgetLine>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetEvent>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetTransfer>().HasQueryFilter(row => row.TenantId == TenantId);
     }

@@ -40,24 +40,24 @@ internal static class CostEndpoints
     private static async Task<Ok<CostPage>> ListAsync(
         HttpContext http, CostService costs, CancellationToken cancellationToken, Guid? facilityId = null,
         Guid? assetId = null, Guid? workOrderId = null, Guid? departmentId = null, CostKind? kind = null,
-        DateOnly? from = null, DateOnly? to = null, int? page = null, int? pageSize = null)
+        DateOnly? from = null, DateOnly? to = null, int? page = null, int? pageSize = null, string? currency = null)
     {
         QueryValues.Check(("kind", kind));
         return TypedResults.Ok(await costs.ListAsync(
             http.GetSession(),
-            new CostFilter(facilityId, assetId, workOrderId, departmentId, kind, WorkPeriod.Read(null, from, to)),
+            new CostFilter(facilityId, assetId, workOrderId, departmentId, kind, WorkPeriod.Read(null, from, to), currency),
             new PageRequest(page, pageSize), cancellationToken));
     }
 
     private static async Task<Ok<CostSummary>> SummarizeAsync(
         HttpContext http, CostService costs, CancellationToken cancellationToken, Guid? facilityId = null,
         Guid? assetId = null, Guid? workOrderId = null, Guid? departmentId = null, CostKind? kind = null,
-        DateOnly? from = null, DateOnly? to = null)
+        DateOnly? from = null, DateOnly? to = null, string? currency = null)
     {
         QueryValues.Check(("kind", kind));
         return TypedResults.Ok(await costs.SummarizeAsync(
             http.GetSession(),
-            new CostFilter(facilityId, assetId, workOrderId, departmentId, kind, WorkPeriod.Read(null, from, to)),
+            new CostFilter(facilityId, assetId, workOrderId, departmentId, kind, WorkPeriod.Read(null, from, to), currency),
             cancellationToken));
     }
 

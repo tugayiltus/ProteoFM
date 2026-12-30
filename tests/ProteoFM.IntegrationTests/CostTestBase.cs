@@ -24,6 +24,8 @@ public abstract class CostTestBase(DatabaseFixture database) : VendorTestBase(da
 
     protected Guid Filter { get; private set; }
 
+    protected Guid Store { get; private set; }
+
     protected Guid Shelf { get; private set; }
 
     public override async ValueTask InitializeAsync()
@@ -42,11 +44,11 @@ public abstract class CostTestBase(DatabaseFixture database) : VendorTestBase(da
         Filter = (await SucceedAsync(
             Admin.PostAsync("parts", new { sku = "FLT", name = "Filter", unit = "Piece", unitCost = 500, currency = Lira }),
             HttpStatusCode.Created)).Body.GetProperty("part").GetProperty("id").GetGuid();
-        var store = (await SucceedAsync(
+        Store = (await SucceedAsync(
             Admin.PostAsync("warehouses", new { facilityId = Organization.FacilityId, code = "MAIN", name = "Main store" }),
             HttpStatusCode.Created)).Id;
         Shelf = (await SucceedAsync(
-            Admin.PostAsync($"warehouses/{store}/bins", new { code = "A-1" }), HttpStatusCode.Created)).Id;
+            Admin.PostAsync($"warehouses/{Store}/bins", new { code = "A-1" }), HttpStatusCode.Created)).Id;
         await SucceedAsync(Admin.PostAsync("stock/receive", new { partId = Filter, binId = Shelf, quantity = 10 }));
     }
 

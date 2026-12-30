@@ -212,6 +212,7 @@ organization.MapSupplierOffers();
 organization.MapPurchaseOrders();
 organization.MapVendorOrders();
 organization.MapCosts();
+organization.MapAnnualBudgets();
 organization.MapAssetLife();
 organization.MapAssetTransfers();
 organization.MapComplianceDocuments();
