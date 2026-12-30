@@ -86,7 +86,7 @@ export function server(locale = 'en') {
   const person = administrator({ organizations: [NORTH, SOUTH], permissions: [
     ...WHOLE_ORGANIZATION, ...STOCK_RIGHTS, ...([
       'ViewReports', 'HandleIncidents', 'ManageVisitors', 'RequestWorkPermits', 'ApproveWorkPermits', 'StartWorkPermits',
-      'ApproveEnvironmentLimits',
+      'ApproveEnvironmentLimits', 'ViewLiveLocations',
     ] as const).map((permission) => ({ permission, facilityIds: null })),
   ] });
   const api = new FakeApi({
