@@ -6,7 +6,11 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.IntegrationTests;
 
-/// <summary>Takes the tables from the catalog of the database, so that a new table is covered by itself.</summary>
+/// <summary>
+/// Takes the tables from the catalog of the database, so that a new table is covered by itself. Runs alone, because a worker of
+/// another class would take the due rows that these tests look for.
+/// </summary>
+[Collection(nameof(RunsAlone))]
 public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLifetime
 {
     private const string Api = "proteofm_api";
