@@ -339,3 +339,11 @@ export async function expectNoSidewaysScroll(page: Page) {
   });
   expect(wide).toEqual([]);
 }
+
+/**
+ * Writes a search text at once. Typed letter by letter on a slow machine, the field also asks for the first letters, and
+ * their answer can look like the last one. The field takes no key for a choice until the answer to the whole text is there.
+ */
+export async function searchFor(page: Page, text: string) {
+  await page.keyboard.insertText(text);
+}
