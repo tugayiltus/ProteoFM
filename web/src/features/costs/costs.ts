@@ -31,6 +31,16 @@ export const given = <T extends object>(filter: T) => (
   Object.fromEntries(Object.entries(filter).filter(([, value]) => value !== null)) as { [K in keyof T]?: NonNullable<T[K]> }
 );
 
+const RATE_UNITS = 10_000;
+/** So many units of a rate for so many minutes are one hundredth of the currency. */
+const UNITS_OF_CENT = 60 * RATE_UNITS / 100;
+const CENTS = 100;
+
+/** The time at the price of one hour, rounded like on the server. Whole units, because 0.1 has no exact number. */
+export const priceOfHours = (minutes: number, hourlyRate: number) => (
+  Math.floor((Math.round(hourlyRate * RATE_UNITS) * minutes + UNITS_OF_CENT / 2) / UNITS_OF_CENT) / CENTS
+);
+
 export const costsRoot = (orgId: string) => ['orgs', orgId, 'costs'] as const;
 
 /** Whether a person entered this line and nobody has taken it back yet. The server has the last word. */

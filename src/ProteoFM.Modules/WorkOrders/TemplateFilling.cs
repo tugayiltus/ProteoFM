@@ -38,7 +38,7 @@ public sealed record TemplateApplication(
 /// <summary>Fills existing work from a template, and never replaces a value without being told to.</summary>
 public sealed class TemplateFilling(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, WorkOrderService workOrders,
-    ProcedureVersions versions, AssignmentRules assignments, EventRecorder events)
+    ProcedureVersions versions, AssignmentRules assignments, EventRecorder events, TimeProvider clock)
 {
     public Task<TemplateDifference> CompareAsync(
         ActiveSession active, Guid id, Guid templateId, CancellationToken cancellationToken)
@@ -102,6 +102,8 @@ public sealed class TemplateFilling(
                 // The links to follow-up templates hang on the template that brought the procedure.
                 row.TemplateId = template.Id;
             }
+
+            await context.CopyMaterialsAsync(row, template.Id, active.UserId, clock.GetUtcNow(), token);
 
             events.Audit("work_order.template_applied", WorkOrder.Subject, id, active.UserId);
         }, cancellationToken);

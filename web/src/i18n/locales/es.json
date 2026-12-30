@@ -154,7 +154,9 @@
     "work_permit_period_long": "Este período es más largo de lo que permite el tipo.",
     "work_permit_period_order": "El final es anterior al inicio.",
     "work_permit_period_past": "El final ya ha pasado.",
-    "work_permit_type_hours_range": "Introduzca de 1 a 168 horas."
+    "work_permit_type_hours_range": "Introduzca de 1 a 168 horas.",
+    "part_twice": "Esta pieza ya está en la lista.",
+    "serial_count": "Escriba un número de serie por línea, tantos como piezas y cada uno una sola vez."
   },
   "nav": {
     "main": "Navegación principal",
@@ -238,6 +240,9 @@
     "workPermits": "Permisos de trabajo",
     "environmentObligations": "Obligaciones ambientales",
     "workPermitTypes": "Tipos de permisos de trabajo",
+    "sharingPolicy": "Reglas de las posiciones en directo",
+    "locationSharing": "Compartir mi posición",
+    "liveBoard": "Posiciones en directo",
     "reportCatalogue": "Todos los informes",
     "dashboards": "Paneles",
     "reportSchedules": "Informes programados"
@@ -1027,6 +1032,8 @@
     "work_order_time_required": "Hay menos tiempo registrado del que exige esta categoría. Añada el tiempo que falta.",
     "work_order_too_many_files": "Este trabajo ya tiene 100 archivos.",
     "work_order_timer_running": "Su cronómetro ya está en marcha para otro trabajo. Páuselo primero.",
+    "work_order_parts_missing": "Faltan piezas para este trabajo. Resérvelas primero o cambie lo que el trabajo necesita.",
+    "work_order_time_overlap": "El cronómetro ya midió parte de este tiempo. Introduzca solo el tiempo que no se midió.",
     "work_order_inspection_open": "La inspección de este trabajo sigue abierta. Entréguela primero.",
     "asset_code_taken": "Este código ya está en uso.",
     "asset_has_children": "Este activo tiene partes activas. Desactívelas primero.",
@@ -1169,6 +1176,7 @@
     "inspection_no_procedure": "Este trabajo no tiene un procedimiento que rellenar.",
     "inspection_too_many_files": "Esta inspección no admite más archivos.",
     "inspection_wrong_answer": "Esta respuesta no encaja con la pregunta.",
+    "inspection_wrong_serial": "Este número de serie no pertenece a este trabajo. Compruebe el número en la pieza.",
     "inspection_original_in_use": "Una copia editada de esta foto sigue en la inspección. Quite primero la copia.",
     "inspection_round_missed": "Nadie comenzó esta ronda a tiempo. Inicie una nueva a mano.",
     "inspection_round_not_next": "Resuelva los puntos de control en su orden. Vuelva a cargar la ronda.",
@@ -1217,6 +1225,16 @@
     "support_request_decided": "Ya se decidió sobre esta petición, o el trabajo está ahora con otra persona.",
     "support_request_waiting": "Ya hay una petición para este trabajo que espera una decisión.",
     "service_call_wrong_point": "Este lugar no está en el mapa. Revise los dos números.",
+    "sharing_already_sharing": "Ya comparte su posición. Deténgalo primero en el otro dispositivo.",
+    "sharing_consent_needed": "Las reglas de las posiciones en directo han cambiado. Léalas y acéptelas antes de continuar.",
+    "sharing_no_policy": "Su organización no recoge posiciones en directo.",
+    "sharing_not_on_shift": "Solo puede compartir su posición durante su propio turno.",
+    "sharing_not_sharing": "No comparte su posición en este dispositivo.",
+    "sharing_outside_session": "Esta posición no pertenece al tiempo en que comparte. No se ha guardado.",
+    "sharing_paused": "Está en una pausa. No se guarda ninguna posición.",
+    "sharing_policy_changed": "Las reglas de las posiciones en directo han cambiado. Léalas de nuevo antes de aceptarlas.",
+    "sharing_position_time": "El reloj de este dispositivo no es correcto. La posición no se ha guardado.",
+    "sharing_too_many_connections": "Hay demasiados mapas en directo abiertos. Cierre uno primero.",
     "visit_already_planned": "Este tiempo ya pertenece a una visita.",
     "visit_has_arrived": "Esta visita ya ha empezado. Primero tiene que terminar.",
     "visit_has_finished": "Esta visita ya ha terminado.",
@@ -1269,6 +1287,9 @@
     "cost_not_reversible": "Aquí solo se puede anular un coste introducido a mano.",
     "stock_below_reserved": "Hay trabajos que reservan más que esta cantidad. Libere primero una reserva.",
     "stock_not_enough": "No hay suficiente disponible en esta ubicación.",
+    "stock_wrong_code": "Este código es de otra pieza. Escanee la pieza reservada.",
+    "stock_serial_in_use": "Este número de serie ya está en uso. Compruebe el número en la pieza.",
+    "stock_serial_not_issued": "Este número de serie no se entregó aquí o ya se ha devuelto.",
     "stock_not_reserved": "Es más de lo que aún está reservado.",
     "stock_proposal_decided": "Ya se ha decidido sobre esta propuesta. Vuelva a cargarla.",
     "stock_reservation_closed": "Esta reserva ha terminado.",
@@ -2127,7 +2148,16 @@
       "request": "Avisar de un problema con texto o foto",
       "messages": "Mensajes",
       "schedule": "Plan de trabajo"
-    }
+    },
+    "activity": "Actividad",
+    "activities": {
+      "Work": "Trabajo",
+      "Travel": "Desplazamiento",
+      "Preparation": "Preparación",
+      "Documentation": "Documentación"
+    },
+    "cost": "Coste",
+    "costRate": "{{price}} por hora, tarifa desde el {{day}}"
   },
   "workPage": {
     "comments": "Comentarios",
@@ -3543,6 +3573,7 @@
       "WrongContentType": "No se permite un archivo de este tipo.",
       "WrongFileSize": "El archivo está vacío o es demasiado grande.",
       "PhotoMissing": "Este punto ha fallado y por eso necesita una foto.",
+      "NotReviewed": "Consulte primero el documento y el vídeo de este paso y confírmelo después.",
       "FileWaiting": "La comprobación de este archivo aún no ha terminado.",
       "FileRefused": "Este archivo se rechazó. Quítelo."
     },
@@ -3605,7 +3636,9 @@
       "critical": "Crítico",
       "criticalHelp": "Si este punto falla, toda la inspección es no conforme, sea cual sea la puntuación.",
       "photo": "Necesita una foto si falla",
-      "photoHelp": "Una respuesta falla con «no», una casilla vacía, «fallado» o un valor fuera del rango esperado."
+      "photoHelp": "Una respuesta falla con «no», una casilla vacía, «fallado» o un valor fuera del rango esperado.",
+      "review": "Hay que consultarlo",
+      "reviewHelp": "Quien entrega la inspección confirma antes que ha consultado el documento y el vídeo de este paso."
     },
     "lastControl": {
       "title": "Control final del trabajo",
@@ -3816,6 +3849,7 @@
       "WrongContentType": "No se permite un archivo de este tipo.",
       "WrongFileSize": "El archivo está vacío o es demasiado grande.",
       "PhotoMissing": "Este punto ha fallado y por eso necesita una foto.",
+      "NotReviewed": "Consulte primero el documento y el vídeo de este paso y confírmelo después.",
       "FileWaiting": "La comprobación de este archivo aún no ha terminado.",
       "FileRefused": "Este archivo se rechazó. Quítelo."
     },
@@ -4298,7 +4332,20 @@
     "notStarted": "Nadie ha iniciado la inspección todavía.",
     "printHelp": "Con las respuestas, las fotos y las firmas, tal como están ahora.",
     "printLanguage": "Idioma de la impresión",
-    "forMyself": "Usted mismo rellena esta inspección. Empieza de inmediato."
+    "forMyself": "Usted mismo rellena esta inspección. Empieza de inmediato.",
+    "review": {
+      "confirm": "Lo he consultado",
+      "help": "La confirmación solo dice que alguien ha consultado el documento y el vídeo. No demuestra ninguna cualificación.",
+      "by": "Consultado por {{name}}, {{time}}"
+    },
+    "followUp": {
+      "of": "Lo que sigue a «{{label}}»",
+      "outside": "El valor está fuera del rango esperado. Si sabe algo más para el trabajo que sigue, indíquelo aquí.",
+      "serial": "Número de serie de la unidad",
+      "serialHelp": "El número del activo o de una pieza que se sacó de un almacén para él.",
+      "service": "Necesita un servicio",
+      "serviceHelp": "Se necesita otra empresa. Solo queda anotado y no se pide nada."
+    }
   },
   "inspectionRounds": {
     "title": "Rondas de inspección",
@@ -4697,7 +4744,8 @@
       "Never": "Nunca",
       "CriticalOnly": "Solo para hallazgos críticos",
       "EveryFailure": "Para cada hallazgo"
-    }
+    },
+    "service": "Servicio"
   },
   "compliance": {
     "title": "Registros de mantenimiento",
@@ -5256,7 +5304,8 @@
       "details": "Detalles",
       "stock": "Existencias",
       "movements": "Movimientos",
-      "files": "Archivos"
+      "files": "Archivos",
+      "serials": "Números de serie"
     },
     "equivalents": "Piezas equivalentes",
     "equivalentsHelp": "Estas piezas pueden sustituirse entre sí.",
@@ -5339,7 +5388,12 @@
       "SupplierReturn": "Devuelto al proveedor",
       "Reversal": "Recepción anulada"
     },
-    "export": "Guardar como {{format}}"
+    "export": "Guardar como {{format}}",
+    "partCode": "Código de la pieza",
+    "partCodeHelp": "Escanee o escriba el código de barras o el SKU. Otra pieza se rechaza. Sin código no se compara nada.",
+    "serials": "Números de serie",
+    "serialsHelp": "Uno por línea, tantos como piezas.",
+    "serialsOut": "Todavía fuera: {{serials}}"
   },
   "proposals": {
     "title": "Propuestas de pedido",
@@ -6052,7 +6106,8 @@
     "returnGoods": "Devolver mercancía",
     "returnHelp": "La mercancía sale del almacén. Un pedido abierto vuelve a esperarla.",
     "reverse": "Anular la entrega",
-    "reverseHelp": "Úselo cuando la entrega se registró por error. Toda la entrega sale de nuevo del almacén."
+    "reverseHelp": "Úselo cuando la entrega se registró por error. Toda la entrega sale de nuevo del almacén.",
+    "nothingToAsk": "No hay nada que solicitar: esta pieza ya no falta en el trabajo o alguien ya la ha solicitado."
   },
   "costs": {
     "title": "Costes",
@@ -6100,7 +6155,17 @@
     "reverseHelp": "La línea de {{amount}} permanece en la lista. Una segunda línea anula el importe y muestra su motivo.",
     "ofWorkHelp": "Tiempo, piezas y costes adicionales de este trabajo, cada uno en su propia línea.",
     "noneOfWork": "Todavía no se ha contado nada para este trabajo.",
-    "allOfWork": "Todos los costes de este trabajo"
+    "allOfWork": "Todos los costes de este trabajo",
+    "addService": "Añadir servicio externo",
+    "serviceJob": "Trabajo del proveedor",
+    "serviceOnce": "Un trabajo se cuenta una sola vez, por sus horas o por su factura.",
+    "basis": "¿Cómo se cobra?",
+    "bases": {
+      "hours": "Por horas",
+      "invoice": "Por factura"
+    },
+    "serviceMinutes": "Tiempo de trabajo",
+    "serviceAmount": "Importe: {{amount}}"
   },
   "rates": {
     "title": "Tarifas por hora",
@@ -6402,7 +6467,8 @@
         "RequestWorkPermits": "Redactar y enviar permisos de trabajo",
         "ApproveWorkPermits": "Aprobar, rechazar y cerrar permisos de trabajo",
         "StartWorkPermits": "Iniciar, suspender y devolver permisos de trabajo",
-        "ApproveEnvironmentLimits": "Decidir sobre los límites de las obligaciones ambientales"
+        "ApproveEnvironmentLimits": "Decidir sobre los límites de las obligaciones ambientales",
+        "ViewLiveLocations": "Ver posiciones en directo durante un turno"
       }
     },
     "states": {
@@ -6997,6 +7063,192 @@
     "from": "Desde",
     "to": "Hasta",
     "download": "Descargar el justificante"
+  },
+  "sharing": {
+    "purpose": "Finalidad",
+    "purposeHelp": "Las personas leen este texto antes de empezar. Las posiciones no deben usarse para nada más.",
+    "audience": "Quién puede mirar",
+    "audienceHelp": "Para mirar hace falta el permiso «{{right}}». Cada consulta queda registrada y la persona la ve.",
+    "sampling": "Tiempo entre dos posiciones",
+    "retention": "Conservación",
+    "amount": "Cuánto se recoge",
+    "amountHelp": "Elija lo mínimo que baste para la finalidad.",
+    "samplingSeconds": "Segundos entre dos posiciones",
+    "samplingRange": "De 15 a 900",
+    "retentionHours": "Horas que se guarda una posición",
+    "retentionRange": "De 1 a 720",
+    "on": "Las posiciones en directo están activadas",
+    "off": "Las posiciones en directo están desactivadas",
+    "offHelp": "No se recoge nada.",
+    "decidedAt": "Decidido el {{time}}",
+    "policyHelp": "Una posición solo se comparte durante un turno, y solo si la persona lo inicia. También se puede asignar trabajo a quien no comparte.",
+    "publishHelp": "Quien comparte ahora tiene que aceptar las nuevas reglas. Hasta entonces no se toma ninguna posición suya.",
+    "publish": "Publicar",
+    "published": "Las nuevas reglas ya se aplican.",
+    "withdraw": "Retirar",
+    "withdrawHelp": "La recogida termina enseguida para todos.",
+    "withdrawQuestion": "Se deja de compartir para todos los que comparten ahora. Las posiciones guardadas se borran cuando termina su plazo.",
+    "withdrawn": "Las reglas están retiradas. Ya no se recogen posiciones.",
+    "audienceOf": {
+      "Site": "Las personas con el permiso en el sitio del turno",
+      "Organization": "Solo las personas con el permiso en toda la organización"
+    },
+    "every_one": "Como mucho cada {{count}} segundo",
+    "every_many": "Como mucho cada {{count}} segundos",
+    "every_other": "Como mucho cada {{count}} segundos",
+    "keptFor_one": "{{count}} hora",
+    "keptFor_many": "{{count}} horas",
+    "keptFor_other": "{{count}} horas",
+    "ownHelp": "Usted mismo lo inicia y lo detiene. Termina a más tardar con su turno.",
+    "what": "Qué ocurre con su posición",
+    "onlyVisible": "Un navegador solo envía posiciones mientras esta aplicación está abierta y visible. Si cambia de pestaña o bloquea la pantalla, deja de enviar.",
+    "byHand": "Se le puede seguir asignando trabajo a mano, sin posición.",
+    "shift": "Turno",
+    "shiftUntil": "{{shift}}, {{site}}, hasta {{end}}",
+    "noShift": "Ninguno de sus turnos está en curso",
+    "noShiftHelp": "Solo puede compartir su posición mientras dura su turno.",
+    "start": "Aceptar e iniciar",
+    "startHelp": "Al iniciar, el navegador pide permiso para usar su posición.",
+    "agree": "Aceptar las nuevas reglas",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "goOn": "Seguir enviando desde esta página",
+    "stop": "Dejar de compartir",
+    "startedAt": "Inicio",
+    "endsAt": "Termina a más tardar",
+    "lastPoint": "Última posición",
+    "noPoint": "Ninguna por ahora",
+    "late": "La última posición no llegó. No se envía más tarde; la siguiente será un nuevo intento.",
+    "sign": "Este navegador envía su posición",
+    "show": "Mostrar el uso compartido",
+    "state": {
+      "sending": "Su posición se envía desde esta página",
+      "idle": "El uso compartido está activo, pero esta página no envía ninguna posición",
+      "paused": "En pausa. No se envía ninguna posición.",
+      "changed": "Las reglas han cambiado. No se envía ninguna posición hasta que acepte.",
+      "elsewhere": "El uso compartido se inició en otra sesión. Puede detenerlo aquí."
+    },
+    "device": {
+      "denied": "El navegador denegó el permiso para su posición. Puede concederlo en los ajustes del sitio en el navegador.",
+      "unsupported": "Este navegador no puede indicar una posición.",
+      "timeout": "El dispositivo no encontró la posición a tiempo.",
+      "unavailable": "El dispositivo no pudo encontrar la posición."
+    },
+    "sessions": "Sus usos compartidos hasta ahora",
+    "sessionsHelp": "Una entrada desaparece de esta lista 90 días después de su fin. Las posiciones desaparecen tras el tiempo que indican las reglas. Solo usted puede ver todas sus posiciones.",
+    "noSessions": "Todavía no ha compartido nada",
+    "endedAt": "Fin",
+    "running": "En curso",
+    "track": "Posiciones",
+    "showTrack": "Mostrar posiciones",
+    "showTrackOf": "Mostrar posiciones: {{time}}",
+    "noTrack": "No se conserva ninguna posición",
+    "measuredAt": "Medida",
+    "position": "Posición",
+    "keepUntil": "Se conserva hasta",
+    "accurateTo": "Precisión de unos {{accuracy}} m",
+    "inaccurate": "Imprecisa",
+    "old": "Posición antigua",
+    "arrivedLate": "Llegó tarde",
+    "looks": "Quién ha mirado su posición",
+    "looksHelp": "Las consultas en cinco minutos cuentan una vez.",
+    "noLooks": "Nadie ha mirado su posición",
+    "viewer": "Persona",
+    "firstAt": "Primera consulta",
+    "lastAt": "Última consulta",
+    "howOften": "Frecuencia",
+    "endReason": {
+      "Stopped": "Lo detuvo usted",
+      "ShiftOver": "El turno había terminado",
+      "Absent": "Se registró una ausencia",
+      "MembershipEnded": "Su pertenencia terminó",
+      "SignedOut": "Se cerró su sesión",
+      "PolicyWithdrawn": "La organización lo desactivó"
+    },
+    "positions_one": "{{count}} posición",
+    "positions_many": "{{count}} posiciones",
+    "positions_other": "{{count}} posiciones",
+    "times_one": "{{count}} vez",
+    "times_many": "{{count}} veces",
+    "times_other": "{{count}} veces",
+    "boardHelp": "Las personas que comparten su posición ahora mismo. Su consulta queda registrada y esas personas la ven.",
+    "chooseSite": "Elija un sitio",
+    "nobody": "Nadie comparte su posición en este sitio ahora mismo",
+    "nobodyHelp": "Una nueva aparece aquí por sí sola.",
+    "hasBreak": "En pausa",
+    "shiftEnd": "Fin del turno",
+    "lossHelp": "Las posiciones se han retirado de la pantalla.",
+    "loss": {
+      "Away": "Se ha perdido la conexión en directo. Se vuelve a intentar automáticamente.",
+      "Ended": "Ya no puede ver las posiciones en directo de este sitio"
+    }
+  },
+  "templateMaterials": {
+    "title": "Materiales y coste",
+    "help": "El trabajo nuevo recibe una copia de estos valores. Un cambio posterior de la plantilla no cambia ningún trabajo.",
+    "part": "Pieza {{number}}",
+    "add": "Añadir una pieza",
+    "remove": "Quitar pieza {{number}}",
+    "spare": "Cantidad de reserva",
+    "spareHelp": "Lo que la persona lleva además.",
+    "needsSerial": "Cada pieza necesita su número de serie",
+    "needsSerialRefused": "Solo las piezas que se cuentan enteras pueden tener números de serie.",
+    "archivedPart": "Esta pieza está archivada. El trabajo nuevo no la recibe.",
+    "hiddenParts": "No puede ver piezas, por eso las piezas de una plantilla están ocultas aquí. Al guardar quedan como están.",
+    "hiddenCost": "No puede ver costes, por eso el coste previsto está oculto aquí. Al guardar queda como está.",
+    "hiddenVendor": "No puede ver proveedores, por eso el proveedor está oculto aquí. Al guardar queda como está.",
+    "otherVendor": "Solo ve los proveedores de sus propios centros. Si esta plantilla tiene otro, está oculto y queda como está hasta que elija uno.",
+    "expectedCost": "Coste previsto",
+    "expectedCostHelp": "Una estimación. Nunca cuenta como coste real.",
+    "document": "Documento para el trabajo",
+    "documentHelp": "Un documento de la versión más reciente del procedimiento.",
+    "noDocument": "El trabajo puede recibir un documento cuando se haya elegido un procedimiento.",
+    "vendorHelp": "La empresa que suele hacer este trabajo. Con esto no se pide nada.",
+    "requiresParts": "El trabajo empieza solo cuando están sus piezas"
+  },
+  "workMaterials": {
+    "title": "Materiales",
+    "help": "Lo que este trabajo necesita, lo que hay y lo que falta. Las piezas necesarias vienen de la plantilla o de quienes planifican el trabajo.",
+    "enough": "Todas las piezas para este trabajo están disponibles.",
+    "missingParts": "Faltan piezas. El trabajo puede empezar de todos modos.",
+    "missingStops": "Faltan piezas. El trabajo no puede empezar hasta que estén.",
+    "hiddenStock": "No puede ver las existencias, por eso esta página no dice si las piezas están.",
+    "missing": "Falta",
+    "needsSerial": "Necesita números de serie",
+    "expectedCost": "Coste previsto (estimación)",
+    "notACost": "{{amount}}. No es un coste real y no cuenta en ningún total.",
+    "document": "Documento",
+    "vendor": "Proveedor habitual",
+    "followUp": "Motivo de este trabajo posterior",
+    "origin": "Viene de",
+    "service": "Se necesita otra empresa. No se ha pedido nada.",
+    "stopsStart": "Falta para empezar"
+  },
+  "serials": {
+    "help": "Cada pieza numerada que un trabajo tomó, la más reciente primero. Una pieza gastada sigue fuera.",
+    "search": "Buscar un número de serie",
+    "state": "Dónde está",
+    "any": "En cualquier lugar",
+    "out": "En el trabajo",
+    "back": "Devuelta",
+    "issuedAt": "Entregada",
+    "returnedAt": "Devuelta",
+    "none": "Ningún número de serie coincide."
+  },
+  "windowNeeds": {
+    "title": "Necesidades de una ventana",
+    "help": "Todas las piezas que necesitan juntos los trabajos abiertos de estos días, por ejemplo durante una parada. Una entrega que aún está en camino o llega tarde no reduce la cantidad que falta.",
+    "chooseSite": "Elija un sitio para ver qué necesitan sus trabajos.",
+    "none": "Ningún trabajo abierto de estos días necesita piezas.",
+    "tooLong": "Elija como máximo tres meses.",
+    "anyAsset": "Cualquier activo",
+    "works": "Órdenes de trabajo",
+    "workNeeds": "necesita {{amount}}",
+    "onOrder": "Pedido",
+    "expected": "Entrega prevista",
+    "noDay": "No se conoce el día",
+    "overdue": "Atrasado",
+    "late": "{{amount}} con retraso. No cuente con ello."
   },
   "reportCatalogue": {
     "title": "Todos los informes",

@@ -46,3 +46,4 @@ A role is given for one facility or for the whole organization. Everything that 
 | `ApproveWorkPermits` | yes | yes | – | – | – | – | – | – |
 | `StartWorkPermits` | yes | yes | yes | yes | – | – | – | – |
 | `ApproveEnvironmentLimits` | yes | yes | – | – | – | – | – | – |
+| `ViewLiveLocations` | yes | – | – | – | – | – | – | – |

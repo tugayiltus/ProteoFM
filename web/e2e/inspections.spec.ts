@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { evidence, FAILED, INSPECTIONS, inspectionServer, OPEN, SIGNED } from '../test/inspections';
+import { answered, DRY, evidence, FAILED, FULL_FORM, INSPECTIONS, inspectionServer, OPEN, signature, SIGNED, TOO_HIGH, withManual } from '../test/inspections';
 import { NORTH } from '../test/people';
-import { CAUSE, LEAKS } from '../test/procedures';
+import { CAUSE, LEAKS, PRESSURE } from '../test/procedures';
 import { FIRST_STOP, ROUNDS, roundServer, SECOND_STOP, WAITING_ROUND } from '../test/rounds';
 import { PUMP_CHECK } from '../test/workOrders';
 import { BOUND } from '../test/workProcedure';
@@ -151,5 +151,30 @@ test('a finished inspection shows its result on a phone', async ({ page }) => {
   await open(page, `/inspections/${FAILED.id}`, server());
   await expect(page.getByText('20 of 30')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Pump round' })).toBeVisible();
+  await expectUsable(page);
+});
+
+test('on a phone the manual is confirmed, and a value outside the range takes the serial number along', async ({ page }) => {
+  const { routes } = inspectionServer({
+    definition: withManual(FULL_FORM), answers: [answered(DRY), answered(TOO_HIGH)],
+    pieces: [evidence(0, { fieldId: SIGNED, signature: signature(true) })],
+  });
+  const api = server().on({ ...routes, [`GET /orgs/${NORTH.id}/files/${evidence(0).id}/thumbnail`]: picture });
+  await open(page, PAGE, api);
+  await press(page, 'button', 'I have looked at it');
+  await expect(page.getByText(/^Looked at by Can Demir, /)).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Pressure', exact: true })).toBeFocused();
+  await page.getByRole('textbox', { name: /^Serial number of the piece/ }).focus();
+  await page.keyboard.insertText('SN-7');
+  await page.getByRole('checkbox', { name: /^Needs a service/ }).focus();
+  await page.keyboard.press('Space');
+  await expectUsable(page);
+
+  await press(page, 'button', 'Hand in the inspection');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Hand in the inspection' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Handed in', { exact: true })).toBeVisible();
+  expect(api.sent(`POST ${ONE}/submit`)).toEqual([{ version: 2, followUps: [{ fieldId: PRESSURE, serial: 'SN-7', needsService: true }] }]);
+  await expect(page.getByText(/^Looked at by Can Demir, /)).toBeVisible();
   await expectUsable(page);
 });

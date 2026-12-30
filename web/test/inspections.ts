@@ -1,9 +1,9 @@
 import type { components } from '../src/api/schema';
 import { problem, type Handler, type Reply } from './fakeApi';
-import { PHOTO } from './files';
+import { MANUAL, PHOTO } from './files';
 import { SITE } from './locations';
 import { NORTH } from './people';
-import { evaluate, FORM, LEAKS, PUMP_ROUND } from './procedures';
+import { evaluate, FORM, LEAKS, PRESSURE, PUMP_ROUND } from './procedures';
 import { CAN, PUMP_CHECK } from './workOrders';
 
 type Schemas = components['schemas'];
@@ -24,6 +24,15 @@ export const EVIDENCE_IDS = [id('e1'), id('e2'), id('e3'), id('e4')];
 const NOW = '2027-01-04T09:30:00Z';
 const PICTURE_TYPES = ['image/jpeg', 'image/png'];
 const LARGEST_BYTES = 26_214_400;
+
+/** The same form, whose pressure is read only after a look at the manual. */
+export const withManual = (form: Schemas['ProcedureDefinition']): Schemas['ProcedureDefinition'] => ({
+  sections: form.sections.map((section) => ({
+    ...section, fields: section.fields.map((field) => (field.id === PRESSURE ? { ...field, documentId: MANUAL.id, mustReview: true } : field)),
+  })),
+});
+/** Above the range that the form expects. */
+export const TOO_HIGH: Schemas['ProcedureAnswer'] = { type: 'number', fieldId: PRESSURE, value: 8 };
 
 /** The pump form with a position, photos and a signature. */
 export const FULL_FORM: Schemas['ProcedureDefinition'] = {
@@ -69,7 +78,7 @@ export const answered = (answer: Schemas['ProcedureAnswer'], version = 1, name =
 
 /** One inspection that keeps what was answered, with the version checks of the server. */
 export function inspectionServer({ item = OPEN, answers = [], pieces = [], definition = FULL_FORM, more = {} }: Start = {}) {
-  const state = { item, answers, pieces, answersVersion: 1, more: { canStart: false, canAnswer: item.status === 'Open', canCancel: false, ...more } as Partial<Details> };
+  const state = { item, answers, pieces, reviews: [] as Schemas['InspectionReviewItem'][], answersVersion: 1, more: { canStart: false, canAnswer: item.status === 'Open', canCancel: false, ...more } as Partial<Details> };
   const one = `${INSPECTIONS}/${item.id}`;
   const details = (): Details => {
     const given = state.answers.flatMap(({ answer }) => (answer ? [answer] : []));
@@ -78,7 +87,7 @@ export function inspectionServer({ item = OPEN, answers = [], pieces = [], defin
       field.fieldId === SIGNED ? { ...field, isRequired: true, fault: isSigned ? null : 'Missing' as const } : field
     ));
     return {
-      id: item.id, version: state.item.version, item: state.item, answers: state.answers, evidence: state.pieces, fields,
+      id: item.id, version: state.item.version, item: state.item, answers: state.answers, evidence: state.pieces, reviews: state.reviews, fields,
       result: { score: null, points: 0, highestPoints: 0, failedFieldIds: [], criticalFieldIds: [], isNonconforming: false },
       answersVersion: state.answersVersion, createdByName: CAN.name, createdAt: NOW, handedInByName: null, cancelledAt: null, cancelReason: null,
       canStart: false, canAnswer: false, canCancel: false, ...state.more,
@@ -136,6 +145,10 @@ export function inspectionServer({ item = OPEN, answers = [], pieces = [], defin
     }),
   };
   for (const { id: field } of definition.sections.flatMap(({ fields }) => fields)) {
+    routes[`PUT ${one}/reviews/${field}`] = (body) => change(() => {
+      const { documentId = null, videoId = null } = body as Schemas['InspectionReviewChange'];
+      state.reviews = [...state.reviews, { fieldId: field, documentId, videoId, reviewedByName: CAN.name, reviewedAt: NOW, isMine: true }];
+    });
     routes[`PUT ${one}/answers/${field}`] = (body) => {
       const { version, answer: given } = body as Schemas['InspectionAnswerChange'];
       return version === versionOf(field) ? answer(field, version, given ?? null) : problem(409, 'version.conflict');

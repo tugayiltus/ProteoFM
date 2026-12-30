@@ -99,7 +99,10 @@ const WRONG_CONTENT = 'validation.failed';
 export const isSettled = (error: unknown) => error instanceof ApiError && error.code !== IN_PROGRESS
   && (error.code === WRONG_CONTENT || REFUSED_STATUSES.includes(error.status));
 
-interface UnconfirmedTime { values: { startedAt: string; endedAt: string; note: string } }
+/** What somebody did in the time. Work comes first, because most time is that. */
+export const ACTIVITIES = ['Work', 'Travel', 'Preparation', 'Documentation'] as const satisfies readonly TimeEntryItem['activity'][];
+
+interface UnconfirmedTime { values: { activity: string; startedAt: string; endedAt: string; note: string } }
 
 /** Time that was sent and whose answer is missing. It outlives its dialog, so that the same time is never entered again by mistake. */
 export const useUnconfirmedTime = (id: string) => useKept<UnconfirmedTime>(useOrgId(), 'time', id);

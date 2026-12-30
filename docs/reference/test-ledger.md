@@ -633,6 +633,17 @@ has no record yet (ADR-0051).
 | A trial writes nothing, a published version never changes, and a stopped rule does nothing | `AutomationTests.ATrialAnswersAndWritesNothing`, `AutomationTests.APublishedVersionNeverChanges`, `AutomationTests.AStoppedRuleDoesNothingAndAnOldVersionEnds` | Written |
 | Rules, trial, versions, history, own roles and names of states in the web app | `workflows.test.tsx`, `ownRoles.test.tsx`, `workflows.spec.ts`, `screens.spec.ts` | Written |
 | Isolation, and a trial that is over is read-only | `IsolationCatalogTests`, `TrialReadOnlyTests` | Written |
+| G9-T: a refused permission of the device does not stop an assignment by hand | `LiveBoardTests.ARefusedDevicePermissionDoesNotStopAnAssignmentByHand` | Written, not run yet |
+| G9-T: no sample is taken in a break, after the membership or after the shift | `SharingSessionTests.NoSampleIsTakenInABreak`, `SharingSessionTests.NoSampleIsTakenAfterTheMembershipEnded`, `SharingSessionTests.NoSampleIsTakenAfterThePersonLeftTheSite`, `SharingSessionTests.NoSampleIsTakenAfterTheShift`, `SharingRulesTests` | Written, not run yet |
+| G9-T: a late point from outside the session is refused | `SharingSessionTests.ALatePointFromOutsideTheSessionIsRefused` | Written, not run yet |
+| G9-T: nobody without the right at the site gets the live stream, also not after the right is lost | `LiveBoardTests.OnlyTheOwnPermissionAtTheSiteOpensTheBoardAndTheStream`, `LiveBoardTests.ALostRightEndsTheStream` | Written, not run yet |
+| G9-T: a track goes after its retention | `SharingSweepTests.ATrackGoesAfterItsRetention` | Written, not run yet |
+| G9: the person sees who looked, personal data is cleared, and a vendor reads nothing | `LiveBoardTests.ThePersonSeesWhoHasLooked`, `PersonalDataTests.ClearingDeletesTheSharedPositionsOfThePerson`, `LocationSharingIsolationTests` | Written, not run yet |
+| G9: the organization decides about purpose, audience, sampling and retention in the web app, and withdraws the decision | `sharingPolicy.test.tsx`, `screens.spec.ts` | Written, not run yet |
+| G9: a person starts, pauses and stops sharing the own position, with the rules before the button and a sign above every page | `locationSharing.test.tsx`, `screens.spec.ts` | Written, not run yet |
+| G9: this browser sends at the pace of the organization, only while the page is visible, keeps nothing and ends at once | `sender.test.tsx` | Written, not run yet |
+| G9: a person sees the own sessions, the own track and who looked at it | `history.test.tsx` | Written, not run yet |
+| G9: the live board of one site takes the positions off the screen with the connection, the right or the page | `liveBoard.test.tsx`, `liveLocation.spec.ts`, `screens.spec.ts` | Written, not run yet |
 
 ## G10, translation of content
 
@@ -920,6 +931,35 @@ The state changes to Passed with the first green run.
 | S4: a sum tells nothing of hidden work | `CostAccessTests.NoSumTellsOfHiddenWork` | Written, not run yet |
 | S4: the vendor of an event needs its own right | `AssetLifeTests.TheVendorNeedsTheRightToSeeVendors`, `AssetLifeTests.AHiddenVendorIsRefusedLikeAnUnknownOne` | Written, not run yet |
 
+## WB5, material and labour before work
+
+| Scenario | Test | State |
+| --- | --- | --- |
+| WB5-T: the same serial number is not used in two open works | `ScannedPartTests.TheSameSerialIsNotUsedInTwoOpenWorks`, `ScannedPartTests.OfTwoIssuesAtTheSameMomentOneGetsTheSerial` | Written, not run yet |
+| WB5-T: an hour and a half at 300 for an hour is 450 | `TimeEntryTests.AnHourAndAHalfAtThreeHundredIsFourHundredFifty` | Written, not run yet |
+| WB5-T: time by hand that the timer measured is not written twice | `TimeEntryTests.TimeThatTheTimerMeasuresIsNotWrittenTwice` | Written, not run yet |
+| WB5-T: nothing is bought while new work waits for its approval | `WorkMaterialTests.NothingIsBoughtWhileTheApprovalIsPending` | Written, not run yet |
+| WB5: a template carries parts, cost, document and vendor into the work | `WorkMaterialTests.ATemplateCarriesPartsCostDocumentAndVendorIntoTheWork`, `WorkMaterialTests.ALaterChangeOfTheTemplateChangesNoWork` | Written, not run yet |
+| WB5: the missing quantity is shown, and the start can wait for the parts | `WorkMaterialTests.TheMissingQuantityIsShownAndOnlyOfferedForPurchase`, `WorkMaterialTests.WorkThatAsksForItsPartsStartsOnlyWhenTheyAreThere` | Written, not run yet |
+| WB5: an expected cost is never counted | `WorkMaterialTests.AnExpectedCostIsNeverCountedAsACost` | Written, not run yet |
+| WB5: a rate is shown only to whoever may read it | `TimeEntryTests.WhoMayNotReadTheRateSeesOnlyTheTime`, `WorkMaterialTests.WhoSeesNoCostsSeesNoExpectedOnes` | Written, not run yet |
+| WB5: a scanned code belongs to the reserved part, and a piece comes back once | `ScannedPartTests.OnlyTheCodeOfTheReservedPartTakesIt`, `ScannedPartTests.OnlyAPieceOfTheIssueComesBackAndOnlyOnce` | Written, not run yet |
+| WB5: a refusal of a serial number tells nothing of the other use | `ScannedPartTests.WithoutTheRightAUsedSerialAnswersLikeAFreeOne`, `ScannedPartTests.ASerialInUseAtAnUnseenSiteIsRefusedWithoutDetails` | Written, not run yet |
+| A07-T: a later rate changes no closed amount | `CostTests.ANewRateNeverChangesCountedTime` | Written, not run yet |
+| A07-T: outside hours and their invoice are counted once | `CostTests.OutsideHoursAndTheirInvoiceAreCountedOnce` | Written, not run yet |
+| A18-T: two works that need 4 and 6 of 7 miss 3 | `WindowNeedTests.TwoWorksInOneWindowMissTogetherWhatNeitherMissesAlone` | Written, not run yet |
+| A18-T: a late delivery is not stock | `WindowNeedTests.ALateDeliveryIsNotStock` | Written, not run yet |
+| A33-T: outside the limit only one work follows | `FollowUpWorkTests.OutsideTheLimitOneWorkFollows` | Written, not run yet |
+| A33-T: a wrong serial number is refused | `FollowUpWorkTests.AWrongSerialIsRefused` | Written, not run yet |
+| A33-T: the need for a service orders nothing | `FollowUpWorkTests.TheNeedForAServiceOrdersNothing` | Written, not run yet |
+| A33: a step is confirmed with the document and video of its version, and proves no qualification | `ProcedureReviewTests.TheConfirmationNamesTheDocumentAndTheVideoOfItsVersion`, `ProcedureReviewTests.LookingAtAVideoGivesNoQualification` | Written, not run yet |
+| A33: the work that follows tells nothing of a hidden finding or a hidden origin | `FollowUpWorkTests.WhoSeesTheWorkButNotTheFindingLearnsNothingOfIt`, `FollowUpWorkTests.TheAssigneeReadsTheFindingAndNoNumberOfAHiddenWork` | Written, not run yet |
+| WB5, screens: a template says what new work needs, and the work shows what is there and what is missing | `templateMaterials.test.tsx`, `workMaterials.test.tsx`, `materials.spec.ts` | Written, not run yet |
+| WB5, screens: a part is handed out and comes back with its code and its serial numbers, and its history names the work | `workParts.test.tsx`, `serials.test.tsx`, `materials.spec.ts` | Written, not run yet |
+| WB5, screens: the page of a window shows what works need together, and sends no request by itself | `windowNeeds.test.tsx`, `materials.spec.ts` | Written, not run yet |
+| WB5, screens: time shows its activity and its cost only with the right, and hours of a vendor are entered once | `field.test.tsx`, `workCosts.test.tsx`, `materials.spec.ts` | Written, not run yet |
+| WB5, screens: the look at a manual is confirmed for oneself, and a value outside the range takes a serial number along | `handIn.test.tsx`, `procedureFiles.test.tsx`, `findings.test.tsx`, `inspections.spec.ts` | Written, not run yet |
+
 ## S6, reports and own dashboards
 
 The state changes to Passed with the first green run.
@@ -975,12 +1015,12 @@ The state changes to Passed with the first green run.
 | G7: the time up to the end of a permit is a cost of labour, and an own role that approves permits is asked | `WorkPermitExpiryTests.TheTimeUpToTheEndOfThePeriodIsACost`, `WorkPermitExpiryTests.AnOwnRoleThatApprovesPermitsIsAsked` | Written, not run yet |
 | G8 (F2) | Environmental duties | G8-T: `EnvironmentPeriodTests`, `EnvironmentThresholdTests`, `EnvironmentBreachTests`, `EnvironmentEvidenceTests`; web: `environment.test.tsx`, `obligationSteps.test.tsx`, `evidence.test.tsx`, `notifications.test.tsx`, `environment.spec.ts` | Server part and pages written, not run yet |
 | G8: a vendor reads nothing of the environment, own roles decide on limits and hear of a breach, and the worker opens corrective work by the rule | `EnvironmentBreachTests.TheDatabaseHidesTheEnvironmentFromAVendor`, `EnvironmentBreachTests.AnOwnRoleThatPlansHearsOfABreach`, `EnvironmentBreachTests.TheWorkerOpensCorrectiveWorkByTheRule`, `EnvironmentThresholdTests.AnOwnRoleDecidesOnLimitsOnlyWithThePermission` | Written, not run yet |
-| G9 (F2) | Continuous location during a shift | G9-T | Planned |
+| G9 (F2) | Continuous location during a shift | G9-T | Server part written, not run yet, see the rows of G9. The pages are open |
 | S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Written |
 | S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Written |
 | S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Written, not run yet |
 | S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Written, not run yet |
-| WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Planned |
+| WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Written |
 | D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
 | S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Tests are written and not run yet, see the table of S5. A28 waits for S2 and S3 |
 | S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | The server part and the screens are written, not run yet |

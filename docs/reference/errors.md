@@ -227,6 +227,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `stock.proposal_decided` | 409 | Somebody has already decided about this proposal. Load it again. | A proposed order is accepted or dismissed once. |
 | `stock.reservation_closed` | 409 | This reservation has ended. | The reservation was used up or released. |
 | `stock.return_too_large` | 409 | This is more than what was issued and has not come back yet. | All returns of one issue together are never more than what was issued. |
+| `stock.serial_in_use` | 409 | This serial number is already in use. Check the number on the part. | A piece that was issued is in use until it comes back. The answer names no work, person, store or site (ADR-0072). |
+| `stock.serial_not_issued` | 409 | This serial number was not issued here, or it is already back. | Only the pieces of an issue come back with it, and each of them once. |
+| `stock.wrong_code` | 409 | This code belongs to another part. Scan the part that is reserved. | The scanned code is neither the barcode nor the SKU of the reserved part. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
 | `support_request.decided` | 409 | This request was already decided, or the work is with somebody else now. | Somebody decided first, or the work went to somebody else on another way. |
 | `support_request.waiting` | 409 | A request for this work already waits for a decision. | One request of each piece of work waits at a time. |
@@ -274,6 +277,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.time_required` | 422 | Less time is recorded than this category needs. Add the missing time. | The recorded time is below the least time of the category. |
 | `work_order.too_many_files` | 409 | This work already has 100 files. | A piece of work has at most 100 files of its own. |
 | `work_order.timer_running` | 409 | Your timer is already running for other work. Pause that first. | One person has at most one running timer, also with two devices. |
+| `work_order.parts_missing` | 409 | Parts are missing for this work. Reserve them or change what the work needs first. | The work asks for its parts before it starts, and the site has too few of them. |
+| `work_order.time_overlap` | 409 | The timer already measured part of this time. Enter only time that was not measured. | Time by hand covers a moment that the timer of the same person measured or still measures. |
 | `work_order.wrong_status` | 409 | This has already been decided or changed. Load it again. | The state of the record does not allow the action. |
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
@@ -304,11 +309,12 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `inspection.already_open` | 409 | This work already has an open inspection. | Work has at most one open inspection. Another one can begin after the cancellation, or when the work is returned or opened again. |
 | `inspection.evidence_not_clean` | 409 | The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file. | `errors` names each field by its id. `FileWaiting`: the hand-in waits until the scan of the evidence and of the present signature is finished. `FileRefused`: nobody can sign while refused evidence stands there. |
 | `inspection.hidden_field` | 422 | This question does not apply with the present answers. Load the inspection again. | An answer or evidence was sent for a field that the present answers hide. |
-| `inspection.incomplete` | 422 | Something is still missing. Complete the marked questions first. | The hand-in was refused. `errors` names each field by its id, with names of `AnswerFault`: a missing or wrong answer, a missing signature, or a failed item without its photo. |
+| `inspection.incomplete` | 422 | Something is still missing. Complete the marked questions first. | The hand-in was refused. `errors` names each field by its id, with names of `AnswerFault`: a missing or wrong answer, a missing signature, a failed item without its photo, or a step whose document and video the person has not confirmed. |
 | `inspection.no_procedure` | 422 | This work has no procedure to fill in. | An inspection of work needs work that is bound to a version of a procedure. |
 | `inspection.original_in_use` | 409 | An edited copy of this photo is still in the inspection. Remove the copy first. | The original of a marked photo stays as long as a copy of it counts. |
 | `inspection.too_many_files` | 409 | This inspection takes no more files. | An inspection has at most 200 pieces of evidence, without those that were taken away and signatures that no longer count, and at most 1,000 with them. |
 | `inspection.wrong_answer` | 400 | This answer does not fit the question. | `errors.answer` holds the name of the `AnswerFault`. |
+| `inspection.wrong_serial` | 422 | This serial number does not belong to this work. Check the number on the part. | The hand-in names a piece that this work did not take and that its asset is not known to have. A piece of work that the person may not see counts as unknown. |
 | `inspection.wrong_status` | 409 | This inspection does not take changes now. Load it again. | It is handed in or cancelled, was not begun, its work is not in progress, or the piece of evidence is already signed. |
 | `field_rule.conflicts` | 409 | The rules contradict a category. Change the marked conditions or the category first. | A type that takes only live pictures at the hand-in meets a category that asks for any photo. `errors.conditions` holds the conditions, `errors.categories` the names of the categories. |
 | `field_rule.document_required` | 422 | Read the document and confirm it first. | The rules of the type of work ask for the confirmation. `errors` names the conditions. |
@@ -366,6 +372,16 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |
 | `service_call.wrong_point` | 400 | This place is not on the map. Check the two numbers. | `errors.point` holds it. Latitude is from -90 to 90 and longitude from -180 to 180. |
+| `sharing.already_sharing` | 409 | You already share your position. Stop it on the other device first. | A person has one open session. `POST /profile/location-sharing/stop` ends it from every device. |
+| `sharing.consent_needed` | 409 | The rules for live positions have changed. Read them and agree before you go on. | The organization has published a new decision during the session. No position is stored until the person agrees. |
+| `sharing.no_policy` | 409 | Your organization does not collect live positions. | Nobody has published a decision, or it was withdrawn. |
+| `sharing.not_on_shift` | 409 | You can share your position only during your own shift. | The shift does not run now, the person is no member of it or no technician of the site, or is absent. |
+| `sharing.not_sharing` | 409 | You do not share your position on this device. | There is no open session, it has ended by itself, or another sign-in has started it. |
+| `sharing.outside_session` | 409 | This position does not belong to the time in which you share. It was not stored. | The position was measured before the start, before the end of the last break or of the last consent, or after the shift. |
+| `sharing.paused` | 409 | You have a break. No position is stored. | The person has paused the session. `POST /profile/location-sharing/resume` ends the break. |
+| `sharing.policy_changed` | 409 | The rules for live positions have changed. Read them again before you agree. | The number in the request is not the present decision of the organization. |
+| `sharing.position_time` | 409 | The clock of this device is wrong. The position was not stored. | The position was measured more than one minute in the future. |
+| `sharing.too_many_connections` | 409 | Too many live maps are open. Close one of them first. | A person has at most eight open streams in total, over messages and live positions. |
 | `visit.already_planned` | 409 | This time already belongs to a visit. | A booking has one visit. |
 | `visit.has_arrived` | 409 | This visit has already begun. It has to end first. | Nobody arrives twice at one visit. While somebody is there, the work is not moved, handed over, given to somebody else or postponed. The person finishes the visit, or a planner ends it with a reason. |
 | `visit.has_finished` | 409 | This visit is already finished. | A finished visit does not change. More work needs another visit. |

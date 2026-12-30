@@ -16,20 +16,23 @@ public sealed class InspectionHandIn(
     InspectionFindings findings, InspectionRoundClosing closing, EnvironmentRecorder duties, ComplianceRecorder records, EventRecorder events,
     TimeProvider clock)
 {
-    /// <param name="version">The inspection as the person has seen it.</param>
     public Task<InspectionDetails> HandInAsync(
-        ActiveSession active, Guid id, int version, WriteKey? key, string location, CancellationToken cancellationToken)
+        ActiveSession active, Guid id, InspectionSubmission submission, WriteKey? key, string location,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(submission);
         return writer.FillAsync(active, id, key, location, async (row, token) =>
         {
-            if (row.Version != version)
+            if (row.Version != submission.Version)
             {
                 throw InspectionRefusals.Outdated();
             }
 
             var form = await forms.ReadAsync(row, token);
-            var faults = FaultsOf(form).ToLookup(entry => entry.FieldId, entry => entry.Fault);
+            var unseen = await InspectionReviewService.FindOpenAsync(context, row, form, active.UserId, token);
+            var faults = FaultsOf(form).Concat(unseen.Select(fieldId => (FieldId: fieldId, Fault: AnswerFault.NotReviewed)))
+                .ToLookup(entry => entry.FieldId, entry => entry.Fault);
             if (faults.Count > 0)
             {
                 throw InspectionRefusals.Incomplete(faults);
@@ -56,7 +59,7 @@ public sealed class InspectionHandIn(
             row.IsNonconforming = result.IsNonconforming;
             row.Heading = await reader.ReadHeadingAsync(row, token);
             events.Audit("inspection.handed_in", Inspection.Subject, id, active.UserId);
-            await findings.RecordAsync(row, form, active.UserId, token);
+            await findings.RecordAsync(row, form, submission.FollowUps ?? [], active.UserId, token);
             await duties.RecordAsync(row, form, active.UserId, token);
             if (row.RoundCheckpointId is { } checkpointId)
             {

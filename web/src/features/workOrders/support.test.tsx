@@ -6,6 +6,7 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry } from '../../../test/queries';
+import { READ } from '../../../test/translations';
 import { HANDOVER_REQUEST, REFUSED_SUPPORT } from '../../../test/workBoard';
 import { CAN, ECE, JOB, sideRoutes } from '../../../test/workOrders';
 import type { Permission } from '../../api/session';
@@ -55,7 +56,8 @@ test('a request says what was tried and what is needed, and changes nothing abou
   expect(list.getByText('What was tried: Changed the fuse.')).toBeInTheDocument();
   expect(server.sent(`POST ${REQUESTS}`)).toEqual([{ kind: 'Support', attempted: 'Changed the fuse.', need: 'Medium voltage' }]);
   // Nothing else was sent: the work was neither paused nor given away. A second request waits for the answer to the first.
-  expect(server.calls.filter(({ route }) => !route.startsWith('GET ')).map(({ route }) => route)).toEqual([`POST ${REQUESTS}`]);
+  // The page also asks for translations, which only reads.
+  expect(server.calls.filter(({ route }) => !route.startsWith('GET ') && route !== READ).map(({ route }) => route)).toEqual([`POST ${REQUESTS}`]);
   expect(screen.queryByRole('button', { name: 'Ask for support' })).not.toBeInTheDocument();
 });
 

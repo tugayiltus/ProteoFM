@@ -15,6 +15,13 @@ internal static class TestImages
     /// <summary>One page of an Ogg file with the first words of an Opus stream.</summary>
     public static byte[] Sound => [.. "OggS"u8, 0, 2, .. new byte[20], 1, 8, .. "OpusHead"u8];
 
+    /// <summary>The smallest container with one track. Nobody could play it.</summary>
+    public static byte[] Film(string track = "vide") =>
+    [
+        .. Box("ftyp", "isom"u8),
+        .. Box("moov", Box("trak", Box("mdia", Box("hdlr", [.. new byte[8], .. Encoding.ASCII.GetBytes(track), .. new byte[12]])))),
+    ];
+
     public static byte[] Create(int width, int height, SKEncodedImageFormat format)
     {
         using var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Gray8, SKAlphaType.Opaque));
@@ -66,4 +73,7 @@ internal static class TestImages
         using var bitmap = SKBitmap.Decode(image);
         return new SKSizeI(bitmap.Width, bitmap.Height);
     }
+
+    private static byte[] Box(string name, ReadOnlySpan<byte> content) =>
+        [0, 0, 0, (byte)(content.Length + 8), .. Encoding.ASCII.GetBytes(name), .. content];
 }

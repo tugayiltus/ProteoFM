@@ -1148,6 +1148,152 @@ public sealed class UpgradeTests(DatabaseFixture database)
     public Task TheEnvironmentMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("WorkPermits", "EnvironmentDuties");
 
     [Fact]
+    public Task TheLiveLocationMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("EnvironmentDuties", "LiveLocation");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileSomebodyHasSharedPositions()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("LiveLocation", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection,
+            """
+            INSERT INTO org.sharing_sessions (tenant_id, id, membership_id, facility_id, shift_id, shift_on, ends_at,
+                sign_in_id, policy_number, consented_at, started_at, active_since, ended_at, end_reason, keep_until)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(),
+                '2099-01-01', '2099-01-01 16:00Z', gen_random_uuid(), 1, '2099-01-01 08:00Z', '2099-01-01 08:00Z',
+                '2099-01-01 08:00Z', '2099-01-01 09:00Z', 'Stopped', '2199-01-01Z')
+            """);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("EnvironmentDuties", Token));
+
+        Assert.StartsWith("There are shared positions", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        await ExecuteAsync(connection, "TRUNCATE org.sharing_sessions CASCADE");
+        await context.Database.MigrateAsync("EnvironmentDuties", Token);
+    }
+
+    [Fact]
+    public Task TheWorkMaterialsMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("LiveLocation", "WorkMaterials");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreMaterialsSerialsOrConfirmations()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("WorkMaterials", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddTemplatePart =
+            """
+            INSERT INTO org.work_order_template_parts (tenant_id, template_id, part_id, quantity, spare_quantity, needs_serial)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 0, false)
+            """;
+        const string AddMaterial =
+            """
+            INSERT INTO org.work_materials (tenant_id, work_order_id, requires_parts)
+            VALUES (gen_random_uuid(), gen_random_uuid(), true)
+            """;
+        const string AddNeed =
+            """
+            INSERT INTO org.part_needs (tenant_id, work_order_id, part_id, quantity, spare_quantity, changed_by, changed_at,
+                version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 1, gen_random_uuid(), now(), 1)
+            """;
+        const string AddSerial =
+            """
+            INSERT INTO org.serial_uses (tenant_id, id, facility_id, part_id, serial, issue_id)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'S', gen_random_uuid())
+            """;
+        const string AddFinding =
+            """
+            INSERT INTO org.findings (tenant_id, id, facility_id, is_critical_question, title, severity, state, notices_sent,
+                needs_service, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), false, 'F', 'Low', 'Open', 0, true,
+                gen_random_uuid(), now(), 1)
+            """;
+        const string AddHours =
+            """
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, work_order_id, kind, cost_on, amount, currency, minutes,
+                unit_price, vendor_id, vendor_job_id, description, entered_by, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'OutsideService', '2026-01-01',
+                1, 'EUR', 60, 1, gen_random_uuid(), gen_random_uuid(), 'D', gen_random_uuid(), now())
+            """;
+        const string AddReview =
+            """
+            INSERT INTO org.inspection_reviews (tenant_id, inspection_id, field_id, reviewed_by, video_id, reviewed_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), now())
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.work_order_template_parts", AddTemplatePart, "There are materials of work"),
+            ("org.work_materials", AddMaterial, "There are materials of work"),
+            ("org.part_needs", AddNeed, "There are materials of work"),
+            ("org.serial_uses", AddSerial, "There are serial numbers"),
+            ("org.findings", AddFinding, "There are serial numbers"),
+            ("org.cost_entries", AddHours, "costs of outside hours"),
+            ("org.inspection_reviews", AddReview, "There are steps that ask for a confirmation"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(
+                () => context.Database.MigrateAsync("LiveLocation", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("LiveLocation", Token);
+    }
+
+    [Fact]
+    public Task TheDashboardMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("WorkMaterials", "Dashboards");
+
+    [Theory]
+    [InlineData("org.dashboards",
+        """
+        INSERT INTO org.dashboards (tenant_id, id, user_id, name, cards, created_at, version)
+        VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'D', '[]', now(), 1)
+        """)]
+    [InlineData("org.report_schedules",
+        """
+        INSERT INTO org.report_schedules (tenant_id, id, user_id, facility_id, name, report_id, filter, format, frequency,
+            minute, recipient_ids, valid_until, state, next_run_at, created_at, version)
+        VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'R', 'R01', '{}', 'Csv', 'Daily',
+            480, ARRAY[gen_random_uuid()], '2099-01-01', 'Active', now(), now(), 1)
+        """)]
+    public async Task TheWayBackStopsWhileThereAreDashboardsOrPlannedReports(string table, string add)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Dashboards", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, add);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("WorkMaterials", Token));
+
+        Assert.StartsWith("There are dashboards or planned reports", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+        await ExecuteAsync(connection, $"DELETE FROM {table}");
+        await context.Database.MigrateAsync("WorkMaterials", Token);
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

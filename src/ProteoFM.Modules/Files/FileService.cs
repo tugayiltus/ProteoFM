@@ -434,6 +434,7 @@ public sealed class FileService(
                 || await context.PublishedProcedureFiles.AnyAsync(
                     row => row.ProcedureId == procedureId && row.FileId == fileId, token))
             {
+                // A template names only files of a published version, so this covers its document too.
                 throw new RejectedException(RejectionKind.Conflict, "procedure.file_in_use");
             }
 

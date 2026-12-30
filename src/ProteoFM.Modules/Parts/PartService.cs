@@ -294,7 +294,8 @@ public sealed class PartService(
 
     private async Task<bool> HasQuantitiesAsync(Guid id, CancellationToken cancellationToken) =>
         await context.StockBalances.AnyAsync(row => row.PartId == id, cancellationToken)
-        || await context.PartNeeds.AnyAsync(row => row.PartId == id, cancellationToken);
+        || await context.PartNeeds.AnyAsync(row => row.PartId == id, cancellationToken)
+        || await context.TemplateParts.AnyAsync(row => row.PartId == id, cancellationToken);
 
     private IQueryable<Part> Narrow(StockView view, PartFilter filter)
     {

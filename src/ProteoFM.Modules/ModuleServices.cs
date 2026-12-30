@@ -27,6 +27,7 @@ using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
+using ProteoFM.Modules.LocationSharing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
@@ -350,6 +351,12 @@ public static class ModuleServices
             .AddScoped<CallList>()
             .AddScoped<CallExportService>()
             .AddScoped<VisitReader>()
+            .AddScoped<SharingPolicyService>()
+            .AddScoped<SharingFactReader>()
+            .AddScoped<SharingShiftReader>()
+            .AddScoped<SharingService>()
+            .AddScoped<SharingHistory>()
+            .AddScoped<SharingBoard>()
             .AddScoped<VisitService>()
             .AddScoped<VisitCloser>()
             .AddScoped<FieldDayReader>()
@@ -360,9 +367,12 @@ public static class ModuleServices
             .AddScoped<ConversationService>()
             .AddScoped<MessageService>()
             .AddScoped<PresenceReader>()
+            .AddSingleton<LiveConnections>()
             .AddSingleton<LiveMessages>()
+            .AddSingleton<LiveSharing>()
             .AddScoped<TemplateService>()
             .AddScoped<TemplateRules>()
+            .AddScoped<TemplateMaterialRules>()
             .AddScoped<TemplateFilling>()
             .AddScoped<ProcedureVersions>()
             .AddScoped<ProcedureBinding>()
@@ -371,6 +381,7 @@ public static class ModuleServices
             .AddScoped<InspectionForms>()
             .AddScoped<InspectionWriter>()
             .AddScoped<InspectionAnswerService>()
+            .AddScoped<InspectionReviewService>()
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
             .AddScoped<FieldRuleService>()
@@ -453,6 +464,8 @@ public static class ModuleServices
             .AddScoped<StockQueries>()
             .AddScoped<StockService>()
             .AddScoped<WorkPartService>()
+            .AddScoped<WorkMaterialService>()
+            .AddScoped<WindowNeedService>()
             .AddScoped<ProposalService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
@@ -503,6 +516,7 @@ public static class ModuleServices
             .AddScoped<IncidentNotices>().AddSingleton<IncidentNoticeSweep>()
             .AddSingleton<VisitorSweep>().AddScoped<PermitGate>().AddSingleton<PermitSweep>()
             .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>()
+            .AddScoped<SharingFactReader>().AddSingleton<SharingSweep>()
             .AddSingleton<ReportSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>

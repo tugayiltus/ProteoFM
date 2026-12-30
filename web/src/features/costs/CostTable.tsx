@@ -22,10 +22,10 @@ const TEXT_WIDTH = 180;
 const AMOUNT_WIDTH = 140;
 
 /** How the amount came about: time by its rate, or a quantity by its price. */
-function Origin({ cost: { kind, minutes, quantity, unitPrice, currency } }: { cost: CostItem }) {
+function Origin({ cost: { minutes, quantity, unitPrice, currency } }: { cost: CostItem }) {
   const { t, i18n } = useTranslation();
   const { unitPrice: price } = useMoney();
-  if (kind === 'Labour' && minutes !== null) {
+  if (minutes !== null) {
     return <Text>{unitPrice === null ? t('costs.minutes', { minutes }) : t('costs.time', { minutes, price: price(unitPrice, currency) })}</Text>;
   }
 

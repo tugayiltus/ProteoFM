@@ -10,6 +10,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
+import { useMoney } from '../purchasing/useMoney';
 import { TimeDialog } from './TimeDialog';
 import { canAddTime, minutesOf, useTimeEntries, useUnconfirmedTime, type TimeEntryItem } from './fulfilment';
 import type { WorkOrderDetails } from './workOrders';
@@ -19,12 +20,15 @@ const CELL_WIDTH = 140;
 /** The recorded time of the work, for the technician and for the reviewer. */
 export function Times({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { t } = useTranslation();
-  const { dateTimeIn } = useDates();
+  const { dateTimeIn, day } = useDates();
+  const { money } = useMoney();
   const [isAdding, setIsAdding] = useState(false);
   const { data, error } = useTimeEntries(workOrder.id);
   const [unconfirmed] = useUnconfirmedTime(workOrder.id);
   useFocusAfter(isAdding);
   const { timeZone } = workOrder;
+  // The server gives a cost only to who may read the rate, so without any there is no column that would hint at one.
+  const hasCosts = data?.some(({ cost }) => cost !== null) ?? false;
   const canAdd = canAddTime(workOrder);
   return (
     <SettingsGroup title={t('fieldWork.times')} help={t('workOrders.dueHelp', { zone: timeZone })}>
@@ -39,6 +43,10 @@ export function Times({ workOrder }: { workOrder: WorkOrderDetails }) {
             idKey="id"
             data={data}
             columns={[
+              {
+                key: 'activity', header: t('fieldWork.activity'), width: proportional(1, { minWidth: CELL_WIDTH }),
+                renderCell: ({ activity }) => <Text>{t(`fieldWork.activities.${activity}`)}</Text>,
+              },
               {
                 key: 'startedAt', header: t('fieldWork.startedAt'), width: proportional(1, { minWidth: CELL_WIDTH }),
                 renderCell: ({ startedAt }) => <Text>{dateTimeIn(timeZone, startedAt)}</Text>,
@@ -61,6 +69,17 @@ export function Times({ workOrder }: { workOrder: WorkOrderDetails }) {
                   </VStack>
                 ),
               },
+              ...(hasCosts ? [{
+                key: 'cost', header: t('fieldWork.cost'), width: proportional(1, { minWidth: CELL_WIDTH }),
+                renderCell: ({ cost }: TimeEntryItem) => (cost ? (
+                  <VStack>
+                    <Text>{money(cost.total, cost.currency)}</Text>
+                    <Text color="secondary">
+                      {t('fieldWork.costRate', { price: money(cost.hourlyRate, cost.currency), day: day(cost.rateStartsOn) })}
+                    </Text>
+                  </VStack>
+                ) : <Text>–</Text>),
+              }] : []),
             ]}
           />
         </>

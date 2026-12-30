@@ -172,6 +172,50 @@ public sealed class CostTests(DatabaseFixture database) : CostTestBase(database)
         Assert.Equal((0m, 0m, 750m, 0m, 750m), await SumAsync(Admin, $"?workOrderId={hired.Work}"));
     }
 
+    /// <summary>
+    /// The hours of outside people and the invoice for them are one expense, whichever comes first. Nobody gets an account.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OutsideHoursAndTheirInvoiceAreCountedOnce(bool isInvoiceNamed)
+    {
+        var hired = await HireAsync("Alpha");
+        var people = await PeopleAsync();
+        var hours = new
+        {
+            kind = "OutsideService",
+            workOrderId = hired.Work,
+            vendorId = hired.Vendor,
+            vendorJobId = hired.Job,
+            minutes = 90,
+            hourlyRate = 300,
+        };
+        var bill = new
+        {
+            kind = "OutsideService",
+            workOrderId = hired.Work,
+            vendorId = hired.Vendor,
+            vendorJobId = isInvoiceNamed ? hired.Job : (Guid?)null,
+        };
+
+        Assert.Equal(["amount"], (await TryCostAsync(500, hours)).Fields);
+        Assert.Equal(
+            ["minutes"], (await TryCostAsync(450, new { kind = "OutsideService", minutes = 90, hourlyRate = 300 })).Fields);
+        var line = await AddCostAsync(450, hours);
+        Assert.Equal(Refused("cost.already_counted"), (await TryCostAsync(450, bill)).Refusal);
+
+        await SucceedAsync(Admin.PostAsync($"{Costs}/{line}/reverse", new { reason = "Invoice" }), HttpStatusCode.Created);
+        await AddCostAsync(460, bill);
+        Assert.Equal(Refused("cost.already_counted"), (await TryCostAsync(450, hours)).Refusal);
+
+        Assert.Equal((0m, 0m, 460m, 0m, 460m), await SumAsync(Admin, $"?workOrderId={hired.Work}"));
+        Assert.Equal(people, await PeopleAsync());
+    }
+
+    private async Task<long> PeopleAsync() => (long)(await Organization.ExecuteAsync(
+        "SELECT count(*) FROM org.memberships WHERE tenant_id = $1", Organization.Id))!;
+
     /// <summary>A wrong line is taken back by a second one. Counted lines follow only their own source.</summary>
     [Fact]
     public async Task ALineIsTakenBackOnceAndNeverChanged()

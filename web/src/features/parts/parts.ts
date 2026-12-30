@@ -22,12 +22,16 @@ export type StockItem = Schemas['StockItem'];
 export type MovementItem = Schemas['StockMovementItem'];
 export type ReservationItem = Schemas['ReservationItem'];
 export type ProposalItem = Schemas['ProposalItem'];
+export type WindowNeed = Schemas['WindowNeed'];
+export type SerialUse = Schemas['SerialUseItem'];
 export type WorkPartItem = Schemas['WorkPartItem'];
 export type ExportFormat = Schemas['ExportFormat'];
 
 export const PART_UNITS = [
   'Piece', 'Pair', 'Set', 'Box', 'Roll', 'Meter', 'SquareMeter', 'Liter', 'Kilogram',
 ] as const satisfies readonly PartUnit[];
+/** Whether the unit has single pieces, which can have a number. */
+export const isCounted = (unit: PartUnit) => !['Meter', 'SquareMeter', 'Liter', 'Kilogram'].includes(unit);
 export const GROUPINGS = ['Category', 'Supplier', 'Warehouse', 'Bin'] as const satisfies readonly Schemas['PartGrouping'][];
 export const MOVEMENT_KINDS = [
   'Receipt', 'Issue', 'Return', 'TransferOut', 'TransferIn', 'Count', 'SupplierReturn', 'Reversal',
@@ -45,6 +49,7 @@ export const warehouseAddress = (id: string) => `${WAREHOUSES_ADDRESS}/${id}`;
 export const PROPOSALS_ADDRESS = '/stock/proposals';
 export const proposalAddress = (id: string) => `${PROPOSALS_ADDRESS}/${id}`;
 export const SLOW_ADDRESS = '/stock/slow';
+export const WINDOW_NEEDS_ADDRESS = '/stock/window-needs';
 
 /** Two parts can have the same name. The SKU is there once only, so it always stands with the name. */
 export const partLabel = ({ sku, name }: { sku: string; name: string }) => `${sku} · ${name}`;
@@ -67,7 +72,7 @@ const given = <T extends object>(filter: T) => (
 );
 
 const root = (orgId: string) => ['orgs', orgId, 'stock'] as const;
-const workPartsKey = (orgId: string) => [...workOrderRoot(orgId), 'parts'] as const;
+export const workPartsKey = (orgId: string) => [...workOrderRoot(orgId), 'parts'] as const;
 
 /** Reads the parts, the stores and the stock again, also those on the page of a work order, and the costs that follow them. */
 export function useRefreshStock() {
@@ -197,6 +202,45 @@ export function useMovements(filter: MovementFilter, page: number, isShown = tru
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/stock/movements', { params: { path: { orgId }, query }, signal })),
     placeholderData: (previous) => previous,
     enabled: isShown,
+  });
+}
+
+/** What the open work of a window needs together. The window is given as two instants, and the second one is outside of it. */
+export function useWindowNeeds(window: { facilityId: string; from: string; until: string; assetId: string | null } | null) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...root(orgId), 'window needs', window],
+    enabled: window !== null,
+    queryFn: ({ signal }) => {
+      const { facilityId = '', from = '', until = '', assetId = null } = window ?? {};
+      const query = { facilityId, from, until, ...(assetId && { assetId }) };
+      return unwrap(api.GET('/api/v1/orgs/{orgId}/stock/window-needs', { params: { path: { orgId }, query }, signal }));
+    },
+  });
+}
+
+/** The numbered pieces that work took. A number is found only as a whole. */
+export function useSerials(filter: { partId: string; serial?: string; isOut: boolean | null }, page: number) {
+  const orgId = useOrgId();
+  const query = { ...given(filter), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'serials', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/stock/serials', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** Every numbered piece of this issue that has not come back. */
+export function useSerialsOut({ id, partId, workOrderId }: MovementItem) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...root(orgId), 'serials out', id],
+    queryFn: async ({ signal }) => {
+      const found = await readAll((page) => unwrap(api.GET('/api/v1/orgs/{orgId}/stock/serials', {
+        params: { path: { orgId }, query: { partId, ...(workOrderId && { workOrderId }), isOut: true, ...page } }, signal,
+      })));
+      return found.filter(({ issueId }) => issueId === id).map(({ serial }) => serial);
+    },
   });
 }
 

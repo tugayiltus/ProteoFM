@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,25 +36,7 @@ public sealed class LiveMessages(IServiceScopeFactory scopes, IOptions<SessionOp
     /// <summary>The longest time between a change and its signal.</summary>
     internal static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
 
-    /// <summary>Several windows and devices of one person, but no endless number of open connections.</summary>
-    internal const int MostConnections = 8;
-
     private const int LooksPerSign = 10;
-    private readonly ConcurrentDictionary<(Guid Tenant, Guid User), int> _open = new();
-
-    /// <summary>Takes a place for one connection. The caller gives it back by disposing it.</summary>
-    public IDisposable Enter(ActiveSession active)
-    {
-        ArgumentNullException.ThrowIfNull(active);
-        var person = (active.TenantId, active.UserId);
-        if (_open.AddOrUpdate(person, 1, (_, count) => count + 1) > MostConnections)
-        {
-            Leave(person);
-            throw new RejectedException(RejectionKind.Conflict, "message.too_many_connections");
-        }
-
-        return new Place(() => Leave(person));
-    }
 
     /// <summary>
     /// Refuses somebody who may not use messages, before the answer starts. Afterwards there is no status code to tell it.
@@ -147,11 +128,7 @@ public sealed class LiveMessages(IServiceScopeFactory scopes, IOptions<SessionOp
         ProteoDbContext context, ActiveSession active, bool isSign, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
-        var idleSince = now - limits.Value.Idle;
-
-        // An open connection is no activity. Otherwise a window that nobody looks at would never sign out.
-        if (!await context.Sessions.AnyAsync(
-                row => row.Id == active.Id && row.ExpiresAt > now && row.LastSeenAt > idleSince, cancellationToken)
+        if (!await context.IsSignedInAsync(active, now - limits.Value.Idle, now, cancellationToken)
             || !await context.MessagingMembers().AnyAsync(member => member.UserId == active.UserId, cancellationToken))
         {
             return null;
@@ -176,30 +153,5 @@ public sealed class LiveMessages(IServiceScopeFactory scopes, IOptions<SessionOp
             .ToListAsync(cancellationToken);
     }
 
-    private void Leave((Guid Tenant, Guid User) person)
-    {
-        // Removes the entry only while the count is still the one that was seen.
-        while (_open.TryGetValue(person, out var count))
-        {
-            if (count > 1 ? _open.TryUpdate(person, count - 1, count) : _open.TryRemove(new(person, count)))
-            {
-                return;
-            }
-        }
-    }
-
     private sealed record Position(Guid Id, long LastSequence, long ReadSequence);
-
-    private sealed class Place(Action leave) : IDisposable
-    {
-        private int _isLeft;
-
-        public void Dispose()
-        {
-            if (Interlocked.Exchange(ref _isLeft, 1) == 0)
-            {
-                leave();
-            }
-        }
-    }
 }

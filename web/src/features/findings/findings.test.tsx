@@ -311,3 +311,14 @@ test('the work of a finding shows the own name of its state', async () => {
   }));
   expect(await screen.findByText('On the way')).toBeInTheDocument();
 });
+
+test('a finding names the piece and says that another company is needed, only when both are known', async () => {
+  const { unmount } = await openApp(`/findings/${LEAKING.id}`, serverOf({ ...LEAKING, serialNumber: 'SN-7', needsService: true }));
+  expect(await screen.findByText('SN-7')).toBeInTheDocument();
+  expect(screen.getByText('Another company is needed for it. Nothing has been ordered.')).toBeInTheDocument();
+  unmount();
+  await openApp(`/findings/${LEAKING.id}`, serverOf(LEAKING));
+  expect(await screen.findByText('Severity')).toBeInTheDocument();
+  expect(screen.queryByText('Serial number')).not.toBeInTheDocument();
+  expect(screen.queryByText('Another company is needed for it. Nothing has been ordered.')).not.toBeInTheDocument();
+});

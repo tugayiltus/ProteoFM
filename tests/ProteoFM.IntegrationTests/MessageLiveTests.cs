@@ -8,7 +8,6 @@ namespace ProteoFM.IntegrationTests;
 public sealed class MessageLiveTests(DatabaseFixture database) : MessagingTestBase(database)
 {
     private const int MostConnections = 8;
-    private static readonly int[] EveryDay = [1, 2, 3, 4, 5, 6, 7];
 
     [Fact]
     public async Task ANewMessageArrivesAsAPosition()
@@ -150,27 +149,4 @@ public sealed class MessageLiveTests(DatabaseFixture database) : MessagingTestBa
     private async Task<JsonElement> RowAsync(Guid conversation, Person person) => Assert.Single(
         ItemsOf(await Ada.Client.ReadAsync($"conversations/{conversation}/people")),
         item => item.GetProperty("id").GetGuid() == person.Member);
-
-    /// <summary>A shift of every day from an hour ago to an hour from now, at the time of the site.</summary>
-    private async Task AddRunningShiftAsync(Guid member)
-    {
-        const int Hour = 60;
-        const int Day = 24 * Hour;
-        var minute = (int)(await Organization.ExecuteAsync(
-            "SELECT (extract(hour FROM local) * 60 + extract(minute FROM local))::int "
-            + "FROM (SELECT $2 AT TIME ZONE time_zone AS local FROM org.facilities WHERE id = $1) AS site",
-            Organization.FacilityId, Api.Clock.GetUtcNow()))!;
-        var shift = await Admin.PostAsync("shifts", new
-        {
-            facilityId = Organization.FacilityId,
-            name = "Now",
-            startMinute = (minute + Day - Hour) % Day,
-            endMinute = (minute + Hour) % Day,
-            weekdays = EveryDay,
-        });
-        Assert.True(shift.Status == HttpStatusCode.Created, $"shift: {shift.Status} {shift.Body}");
-        var saved = await Admin.PutAsync(
-            $"shifts/{shift.Id}/members", new { version = shift.Version, memberIds = new[] { member } });
-        Assert.True(saved.Status == HttpStatusCode.OK, $"members: {saved.Status} {saved.Body}");
-    }
 }

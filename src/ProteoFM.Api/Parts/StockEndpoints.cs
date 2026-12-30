@@ -19,6 +19,7 @@ internal static class StockEndpoints
         group.MapGet("/movements/export", ExportMovementsAsync).WithName("ExportStockMovements")
             .Produces<Stream>(StatusCodes.Status200OK, ReportExportService.CsvType, ReportExportService.XlsxType);
         group.MapGet("/slow", ListSlowAsync).WithName("ListSlowParts");
+        group.MapGet("/window-needs", ReadWindowAsync).WithName("ListWindowNeeds");
         group.MapPost("/receive", ReceiveAsync).WithName("ReceiveStock");
         group.MapPost("/transfer", TransferAsync).WithName("TransferStock");
         group.MapPost("/count", CountAsync).WithName("CountStock");
@@ -27,6 +28,8 @@ internal static class StockEndpoints
         group.MapPost("/reservations/{id:guid}/release", ReleaseAsync).WithName("ReleaseStock");
         group.MapPost("/issue", IssueAsync).WithName("IssueStock");
         group.MapPost("/return", ReturnAsync).WithName("ReturnStock");
+
+        group.MapGet("/serials", ListSerialsAsync).WithName("ListStockSerials");
 
         var proposals = group.MapGroup("/proposals");
         proposals.MapGet("", ListProposalsAsync).WithName("ListStockProposals");
@@ -37,7 +40,18 @@ internal static class StockEndpoints
         var work = organization.MapGroup("/work-orders/{id:guid}/parts");
         work.MapGet("", ReadWorkAsync).WithName("GetWorkOrderParts");
         work.MapPut("/{partId:guid}", SetNeedAsync).WithName("SetWorkOrderPart");
+        organization.MapGet("/work-orders/{id:guid}/materials", ReadMaterialsAsync).WithName("GetWorkOrderMaterials");
     }
+
+    private static async Task<Ok<WorkMaterialItem>> ReadMaterialsAsync(
+        Guid id, HttpContext http, WorkMaterialService materials, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await materials.ReadAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<WindowNeed>>> ReadWindowAsync(
+        Guid facilityId, DateTimeOffset from, DateTimeOffset until, HttpContext http, WindowNeedService needs,
+        CancellationToken cancellationToken, Guid? assetId = null) =>
+        TypedResults.Ok(await needs.ReadAsync(
+            http.GetSession(), new NeedWindow(facilityId, from, until, assetId), cancellationToken));
 
     private static string Ledger(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/stock/movements";
 
@@ -140,6 +154,13 @@ internal static class StockEndpoints
         StockReturn body, HttpContext http, WorkPartService parts, CancellationToken cancellationToken) =>
         TypedResults.Ok(await parts.ReturnAsync(
             http.GetSession(), body, WriteKeys.Read(http.Request, "ReturnStock", body), Ledger(http), cancellationToken));
+
+    private static async Task<Ok<Page<SerialUseItem>>> ListSerialsAsync(
+        HttpContext http, WorkPartService parts, CancellationToken cancellationToken, Guid? partId = null,
+        Guid? workOrderId = null, string? serial = null, bool? isOut = null, int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await parts.ListSerialsAsync(
+            http.GetSession(), new SerialFilter(partId, workOrderId, serial, isOut), new PageRequest(page, pageSize),
+            cancellationToken));
 
     private static async Task<Ok<WorkParts>> ReadWorkAsync(
         Guid id, HttpContext http, WorkPartService parts, CancellationToken cancellationToken) =>

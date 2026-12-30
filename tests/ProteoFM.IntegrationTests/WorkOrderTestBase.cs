@@ -11,6 +11,8 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
 {
     protected static readonly (HttpStatusCode, string) NotFound = (HttpStatusCode.NotFound, "not_found");
 
+    private static readonly int[] EveryDay = [1, 2, 3, 4, 5, 6, 7];
+
     private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
 
     protected static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -185,6 +187,36 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
             workTypeIds = keys.Length == 0 ? null : types,
         });
         Assert.True(saved.Status == HttpStatusCode.OK, $"limit: {saved.Status} {saved.Body}");
+    }
+
+    /// <summary>
+    /// A shift of every day from an hour ago to an hour from now, at the time of the first facility.
+    /// </summary>
+    protected async Task<Guid> AddRunningShiftAsync(params Guid[] members)
+    {
+        const int Hour = 60;
+        const int Day = 24 * Hour;
+        var minute = (int)(await Organization.ExecuteAsync(
+            "SELECT (extract(hour FROM local) * 60 + extract(minute FROM local))::int "
+            + "FROM (SELECT $2 AT TIME ZONE time_zone AS local FROM org.facilities WHERE id = $1) AS site",
+            Organization.FacilityId, Api.Clock.GetUtcNow()))!;
+        var shift = await Admin.PostAsync("shifts", new
+        {
+            facilityId = Organization.FacilityId,
+            name = "Now",
+            startMinute = (minute + Day - Hour) % Day,
+            endMinute = (minute + Hour) % Day,
+            weekdays = EveryDay,
+        });
+        Assert.True(shift.Status == HttpStatusCode.Created, $"shift: {shift.Status} {shift.Body}");
+        await SetShiftAsync(shift.Id, shift.Version, members);
+        return shift.Id;
+    }
+
+    protected async Task SetShiftAsync(Guid shift, int version, params Guid[] members)
+    {
+        var saved = await Admin.PutAsync($"shifts/{shift}/members", new { version, memberIds = members });
+        Assert.True(saved.Status == HttpStatusCode.OK, $"members: {saved.Status} {saved.Body}");
     }
 
     private async Task<int> VersionAsync(Guid id) =>

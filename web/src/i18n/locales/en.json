@@ -154,7 +154,9 @@
     "work_permit_period_long": "This period is longer than the type allows.",
     "work_permit_period_order": "The end is before the start.",
     "work_permit_period_past": "The end is already over.",
-    "work_permit_type_hours_range": "Enter 1 to 168 hours."
+    "work_permit_type_hours_range": "Enter 1 to 168 hours.",
+    "part_twice": "This part is already in the list.",
+    "serial_count": "Enter one serial number in each line, as many as pieces, and each only once."
   },
   "nav": {
     "main": "Main navigation",
@@ -238,6 +240,9 @@
     "workPermits": "Work permits",
     "environmentObligations": "Environmental obligations",
     "workPermitTypes": "Types of work permits",
+    "sharingPolicy": "Rules for live positions",
+    "locationSharing": "Share my position",
+    "liveBoard": "Live positions",
     "reportCatalogue": "All reports",
     "dashboards": "Dashboards",
     "reportSchedules": "Planned reports"
@@ -1019,6 +1024,8 @@
     "work_order_time_required": "Less time is recorded than this category needs. Add the missing time.",
     "work_order_too_many_files": "This work already has 100 files.",
     "work_order_timer_running": "Your timer is already running for other work. Pause that first.",
+    "work_order_parts_missing": "Parts are missing for this work. Reserve them or change what the work needs first.",
+    "work_order_time_overlap": "The timer already measured part of this time. Enter only time that was not measured.",
     "work_order_inspection_open": "The inspection of this work is still open. Hand it in first.",
     "asset_code_taken": "This code is already in use.",
     "asset_has_children": "This asset has active parts. Take them out of use first.",
@@ -1161,6 +1168,7 @@
     "inspection_no_procedure": "This work has no procedure to fill in.",
     "inspection_too_many_files": "This inspection takes no more files.",
     "inspection_wrong_answer": "This answer does not fit the question.",
+    "inspection_wrong_serial": "This serial number does not belong to this work. Check the number on the part.",
     "inspection_original_in_use": "An edited copy of this photo is still in the inspection. Remove the copy first.",
     "inspection_round_missed": "Nobody began this round in time. Start a new one by hand.",
     "inspection_round_not_next": "Settle the checkpoints in their order. Load the round again.",
@@ -1209,6 +1217,16 @@
     "support_request_decided": "This request was already decided, or the work is with somebody else now.",
     "support_request_waiting": "A request for this work already waits for a decision.",
     "service_call_wrong_point": "This place is not on the map. Check the two numbers.",
+    "sharing_already_sharing": "You already share your position. Stop it on the other device first.",
+    "sharing_consent_needed": "The rules for live positions have changed. Read them and agree before you go on.",
+    "sharing_no_policy": "Your organization does not collect live positions.",
+    "sharing_not_on_shift": "You can share your position only during your own shift.",
+    "sharing_not_sharing": "You do not share your position on this device.",
+    "sharing_outside_session": "This position does not belong to the time in which you share. It was not stored.",
+    "sharing_paused": "You have a break. No position is stored.",
+    "sharing_policy_changed": "The rules for live positions have changed. Read them again before you agree.",
+    "sharing_position_time": "The clock of this device is wrong. The position was not stored.",
+    "sharing_too_many_connections": "Too many live maps are open. Close one of them first.",
     "visit_already_planned": "This time already belongs to a visit.",
     "visit_has_arrived": "This visit has already begun. It has to end first.",
     "visit_has_finished": "This visit is already finished.",
@@ -1261,6 +1279,9 @@
     "cost_not_reversible": "Only a cost that somebody entered can be taken back here.",
     "stock_below_reserved": "Work holds more than this quantity. Release a reservation first.",
     "stock_not_enough": "There is not enough available in this bin.",
+    "stock_wrong_code": "This code belongs to another part. Scan the part that is reserved.",
+    "stock_serial_in_use": "This serial number is already in use. Check the number on the part.",
+    "stock_serial_not_issued": "This serial number was not issued here, or it is already back.",
     "stock_not_reserved": "This is more than what is still reserved.",
     "stock_proposal_decided": "Somebody has already decided about this proposal. Load it again.",
     "stock_reservation_closed": "This reservation has ended.",
@@ -2108,7 +2129,16 @@
       "request": "Report a problem in words or a photo",
       "messages": "Messages",
       "schedule": "Work schedule"
-    }
+    },
+    "activity": "Activity",
+    "activities": {
+      "Work": "Work",
+      "Travel": "Travel",
+      "Preparation": "Preparation",
+      "Documentation": "Documentation"
+    },
+    "cost": "Cost",
+    "costRate": "{{price}} an hour, rate from {{day}}"
   },
   "workPage": {
     "comments": "Comments",
@@ -3499,6 +3529,7 @@
       "WrongContentType": "A file of this type is not allowed.",
       "WrongFileSize": "The file is empty or too large.",
       "PhotoMissing": "This item failed, so it needs a photo.",
+      "NotReviewed": "Look at the document and the video of this step first, then confirm it.",
       "FileWaiting": "The check of this file is not finished yet.",
       "FileRefused": "This file was refused. Remove it."
     },
@@ -3560,7 +3591,9 @@
       "critical": "Critical",
       "criticalHelp": "When this item fails, the whole inspection is nonconforming, whatever the score is.",
       "photo": "Needs a photo when it fails",
-      "photoHelp": "An answer fails with “no”, an empty checkbox, “failed” or a value outside the expected range."
+      "photoHelp": "An answer fails with “no”, an empty checkbox, “failed” or a value outside the expected range.",
+      "review": "Has to be looked at",
+      "reviewHelp": "Whoever hands the inspection in confirms first that they looked at the document and the video of this step."
     },
     "lastControl": {
       "title": "Last control of the work",
@@ -3767,6 +3800,7 @@
       "WrongContentType": "A file of this type is not allowed.",
       "WrongFileSize": "The file is empty or too large.",
       "PhotoMissing": "This item failed, so it needs a photo.",
+      "NotReviewed": "Look at the document and the video of this step first, then confirm it.",
       "FileWaiting": "The check of this file is not finished yet.",
       "FileRefused": "This file was refused. Remove it."
     },
@@ -4232,7 +4266,20 @@
     "notStarted": "Nobody has started the inspection yet.",
     "printHelp": "With the answers, the photos and the signatures, as they are now.",
     "printLanguage": "Language of the print",
-    "forMyself": "You fill this inspection in yourself. It starts at once."
+    "forMyself": "You fill this inspection in yourself. It starts at once.",
+    "review": {
+      "confirm": "I have looked at it",
+      "help": "The confirmation says only that somebody looked at the document and the video. It does not prove a qualification.",
+      "by": "Looked at by {{name}}, {{time}}"
+    },
+    "followUp": {
+      "of": "What follows for “{{label}}”",
+      "outside": "The value is outside the expected range. If you know more for the work that follows, enter it here.",
+      "serial": "Serial number of the piece",
+      "serialHelp": "The number of the asset, or of a part that was taken from a store for it.",
+      "service": "Needs a service",
+      "serviceHelp": "Another company is needed for it. This is only noted, and nothing is ordered."
+    }
   },
   "inspectionRounds": {
     "title": "Inspection rounds",
@@ -4629,7 +4676,8 @@
       "Never": "Never",
       "CriticalOnly": "Only for critical findings",
       "EveryFailure": "For every finding"
-    }
+    },
+    "service": "Service"
   },
   "compliance": {
     "title": "Maintenance records",
@@ -5185,7 +5233,8 @@
       "details": "Details",
       "stock": "Stock",
       "movements": "Ledger",
-      "files": "Files"
+      "files": "Files",
+      "serials": "Serial numbers"
     },
     "equivalents": "Equivalent parts",
     "equivalentsHelp": "These parts can stand in for each other.",
@@ -5267,7 +5316,12 @@
       "SupplierReturn": "Sent back to the vendor",
       "Reversal": "Receipt reversed"
     },
-    "export": "Save as {{format}}"
+    "export": "Save as {{format}}",
+    "partCode": "Code on the part",
+    "partCodeHelp": "Scan or type the barcode or the SKU. Another part is then refused. Without a code nothing is compared.",
+    "serials": "Serial numbers",
+    "serialsHelp": "One in each line, as many as pieces.",
+    "serialsOut": "Still out: {{serials}}"
   },
   "proposals": {
     "title": "Order proposals",
@@ -5970,7 +6024,8 @@
     "returnGoods": "Send goods back",
     "returnHelp": "The goods leave the store. An open order expects them again.",
     "reverse": "Reverse delivery",
-    "reverseHelp": "Use this when the delivery was booked by mistake. The whole delivery leaves the stock again."
+    "reverseHelp": "Use this when the delivery was booked by mistake. The whole delivery leaves the stock again.",
+    "nothingToAsk": "There is nothing to ask for: this part is no longer missing for the work, or somebody already asked for it."
   },
   "costs": {
     "title": "Costs",
@@ -6016,7 +6071,17 @@
     "reverseHelp": "The line of {{amount}} stays in the list. A second line takes the amount back and shows your reason.",
     "ofWorkHelp": "Time, parts and extra costs of this work, each as a line of its own.",
     "noneOfWork": "Nothing has been counted for this work yet.",
-    "allOfWork": "Every cost of this work"
+    "allOfWork": "Every cost of this work",
+    "addService": "Add outside service",
+    "serviceJob": "Job of the vendor",
+    "serviceOnce": "A job is counted once, by its hours or by its invoice.",
+    "basis": "How is it charged?",
+    "bases": {
+      "hours": "By hours",
+      "invoice": "By invoice"
+    },
+    "serviceMinutes": "Working time",
+    "serviceAmount": "Amount: {{amount}}"
   },
   "rates": {
     "title": "Hourly rates",
@@ -6314,7 +6379,8 @@
         "RequestWorkPermits": "Write and submit work permits",
         "ApproveWorkPermits": "Approve, refuse and close work permits",
         "StartWorkPermits": "Start, suspend and hand back work permits",
-        "ApproveEnvironmentLimits": "Decide on limits of environmental obligations"
+        "ApproveEnvironmentLimits": "Decide on limits of environmental obligations",
+        "ViewLiveLocations": "See live positions during a shift"
       }
     },
     "states": {
@@ -6901,6 +6967,188 @@
     "from": "From",
     "to": "To",
     "download": "Download the evidence"
+  },
+  "sharing": {
+    "purpose": "Purpose",
+    "purposeHelp": "People read this text before they start. The positions must not be used for anything else.",
+    "audience": "Who can look",
+    "audienceHelp": "Looking needs the right “{{right}}”. Every look is recorded, and the person sees it.",
+    "sampling": "Time between two positions",
+    "retention": "Kept for",
+    "amount": "How much is collected",
+    "amountHelp": "Choose the least that is enough for the purpose.",
+    "samplingSeconds": "Seconds between two positions",
+    "samplingRange": "From 15 to 900",
+    "retentionHours": "Hours to keep a position",
+    "retentionRange": "From 1 to 720",
+    "on": "Live positions are on",
+    "off": "Live positions are off",
+    "offHelp": "Nothing is collected.",
+    "decidedAt": "Decided on {{time}}",
+    "policyHelp": "A position is shared only during a shift, and only when the person starts it. Work can also be assigned to people who do not share.",
+    "publishHelp": "Everybody who shares now has to agree to the new rules. Until then no position of theirs is taken.",
+    "publish": "Publish",
+    "published": "The new rules count now.",
+    "withdraw": "Withdraw",
+    "withdrawHelp": "The collection ends at once for everybody.",
+    "withdrawQuestion": "Sharing ends for everybody who shares now. Stored positions are deleted when their time is over.",
+    "withdrawn": "The rules are withdrawn. No positions are collected any more.",
+    "audienceOf": {
+      "Site": "People with the right at the site of the shift",
+      "Organization": "Only people with the right in the whole organization"
+    },
+    "every_one": "At most every {{count}} second",
+    "every_other": "At most every {{count}} seconds",
+    "keptFor_one": "{{count}} hour",
+    "keptFor_other": "{{count}} hours",
+    "ownHelp": "You start and stop this yourself. It ends with your shift at the latest.",
+    "what": "What happens with your position",
+    "onlyVisible": "A browser sends positions only while this app is open and visible. If you change to another tab or lock the screen, it stops sending.",
+    "byHand": "Work can still be assigned to you by hand, without a position.",
+    "shift": "Shift",
+    "shiftUntil": "{{shift}}, {{site}}, until {{end}}",
+    "noShift": "No shift of yours runs now",
+    "noShiftHelp": "You can share your position only while your shift runs.",
+    "start": "Agree and start",
+    "startHelp": "When you start, the browser asks for the permission to use your position.",
+    "agree": "Agree to the new rules",
+    "pause": "Pause",
+    "resume": "Resume",
+    "goOn": "Go on sending from this page",
+    "stop": "Stop sharing",
+    "startedAt": "Started",
+    "endsAt": "Ends at the latest",
+    "lastPoint": "Last position",
+    "noPoint": "None so far",
+    "late": "The last position did not arrive. It is not sent later; the next one is a new try.",
+    "sign": "This browser sends your position",
+    "show": "Show sharing",
+    "state": {
+      "sending": "Your position is sent from this page",
+      "idle": "Sharing is on, but this page sends no position",
+      "paused": "Paused. No position is sent.",
+      "changed": "The rules have changed. No position is sent until you agree.",
+      "elsewhere": "Sharing was started in another sign-in. You can stop it here."
+    },
+    "device": {
+      "denied": "The browser refused the permission for your position. You can give it in the site settings of the browser.",
+      "unsupported": "This browser cannot tell a position.",
+      "timeout": "The device did not find the position in time.",
+      "unavailable": "The device could not find the position."
+    },
+    "sessions": "Your sharing so far",
+    "sessionsHelp": "An entry goes from this list 90 days after its end. The positions go after the time that the rules name. Only you can see all your positions.",
+    "noSessions": "You have not shared anything yet",
+    "endedAt": "Ended",
+    "running": "Still runs",
+    "track": "Positions",
+    "showTrack": "Show positions",
+    "showTrackOf": "Show positions: {{time}}",
+    "noTrack": "No position is kept",
+    "measuredAt": "Measured",
+    "position": "Position",
+    "keepUntil": "Kept until",
+    "accurateTo": "Accurate to about {{accuracy}} m",
+    "inaccurate": "Inaccurate",
+    "old": "Old position",
+    "arrivedLate": "Arrived late",
+    "looks": "Who looked at your position",
+    "looksHelp": "Looks within five minutes count once.",
+    "noLooks": "Nobody has looked at your position",
+    "viewer": "Person",
+    "firstAt": "First look",
+    "lastAt": "Last look",
+    "howOften": "How often",
+    "endReason": {
+      "Stopped": "You stopped it",
+      "ShiftOver": "The shift was over",
+      "Absent": "An absence was recorded",
+      "MembershipEnded": "Your membership ended",
+      "SignedOut": "You were signed out",
+      "PolicyWithdrawn": "The organization turned it off"
+    },
+    "positions_one": "{{count}} position",
+    "positions_other": "{{count}} positions",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times",
+    "boardHelp": "The people who share their position right now. Your look is recorded, and these people see it.",
+    "chooseSite": "Choose a site",
+    "nobody": "Nobody shares a position in this site right now",
+    "nobodyHelp": "A new one appears here by itself.",
+    "hasBreak": "Paused",
+    "shiftEnd": "End of the shift",
+    "lossHelp": "The positions were taken off the screen.",
+    "loss": {
+      "Away": "The live connection is gone. It is tried again by itself.",
+      "Ended": "You can no longer see the live positions of this site"
+    }
+  },
+  "templateMaterials": {
+    "title": "Materials and cost",
+    "help": "New work gets a copy of these values. A later change of the template changes no work.",
+    "part": "Part {{number}}",
+    "add": "Add a part",
+    "remove": "Remove part {{number}}",
+    "spare": "Spare quantity",
+    "spareHelp": "What the person takes along as well.",
+    "needsSerial": "Each piece needs its serial number",
+    "needsSerialRefused": "Only parts that are counted whole can have serial numbers.",
+    "archivedPart": "This part is archived. New work does not get it.",
+    "hiddenParts": "You may not see parts, so the parts of a template are hidden here. Saving leaves them as they are.",
+    "hiddenCost": "You may not see costs, so the expected cost is hidden here. Saving leaves it as it is.",
+    "hiddenVendor": "You may not see vendors, so the vendor is hidden here. Saving leaves it as it is.",
+    "otherVendor": "You see the vendors of your own sites only. If this template has another one, it is hidden and stays as it is until you choose one.",
+    "expectedCost": "Expected cost",
+    "expectedCostHelp": "An estimate. It is never counted as a real cost.",
+    "document": "Document for the work",
+    "documentHelp": "A document of the newest version of the procedure.",
+    "noDocument": "The work can get a document once a procedure is chosen.",
+    "vendorHelp": "The company that usually does this work. Nothing is ordered by it.",
+    "requiresParts": "The work starts only when its parts are there"
+  },
+  "workMaterials": {
+    "title": "Materials",
+    "help": "What this work needs, what is there and what is missing. Needed parts come from the template or from the people who plan the work.",
+    "enough": "All parts for this work are there.",
+    "missingParts": "Parts are missing. The work can start all the same.",
+    "missingStops": "Parts are missing. The work cannot start until they are there.",
+    "hiddenStock": "You may not see the stock, so this page does not say whether the parts are there.",
+    "missing": "Missing",
+    "needsSerial": "Needs serial numbers",
+    "expectedCost": "Expected cost (estimate)",
+    "notACost": "{{amount}}. This is no real cost and counts in no total.",
+    "document": "Document",
+    "vendor": "Usual vendor",
+    "followUp": "Reason of this follow-up work",
+    "origin": "Follows from",
+    "service": "Another company is needed for it. Nothing has been ordered.",
+    "stopsStart": "Missing for the start"
+  },
+  "serials": {
+    "help": "Every numbered piece that work took, the newest first. A piece that was used up stays out.",
+    "search": "Find a serial number",
+    "state": "Where it is",
+    "any": "Everywhere",
+    "out": "With the work",
+    "back": "Came back",
+    "issuedAt": "Handed out",
+    "returnedAt": "Came back",
+    "none": "No serial number matches."
+  },
+  "windowNeeds": {
+    "title": "Needs of a window",
+    "help": "All parts that the open work of these days needs together, for example during a standstill. A delivery that is still on its way or late does not make the missing quantity smaller.",
+    "chooseSite": "Choose a site to see what its work needs.",
+    "none": "No open work of these days needs parts.",
+    "tooLong": "Choose at most three months.",
+    "anyAsset": "Any asset",
+    "works": "Work orders",
+    "workNeeds": "needs {{amount}}",
+    "onOrder": "On order",
+    "expected": "Expected delivery",
+    "noDay": "No day is known",
+    "overdue": "Overdue",
+    "late": "{{amount}} late. Do not count on it."
   },
   "reportCatalogue": {
     "title": "All reports",

@@ -135,7 +135,8 @@ public sealed class InspectionReader(
             fills && row is { Status: InspectionStatus.Open, StartedAt: null },
             fills && await TakesAnswersAsync(row, cancellationToken),
             row.Status == InspectionStatus.Open
-                && AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId));
+                && AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId),
+            await DescribeReviewsAsync(row.Id, userId, cancellationToken));
     }
 
     internal async Task<IReadOnlyList<InspectionItem>> ToItemsAsync(
@@ -264,6 +265,20 @@ public sealed class InspectionReader(
             .. form.Answers.Select(answer => new InspectionAnswerItem(
                 answer.Row.FieldId, answer.Row.Version, form.IsVisible(answer.Row.FieldId) ? answer.Content : null,
                 names.GetValueOrDefault(answer.Row.AnsweredBy), answer.Row.AnsweredAt)),
+        ];
+    }
+
+    private async Task<IReadOnlyList<InspectionReviewItem>> DescribeReviewsAsync(
+        Guid id, Guid userId, CancellationToken cancellationToken)
+    {
+        var reviews = await context.InspectionReviews.AsNoTracking().Where(review => review.InspectionId == id)
+            .OrderBy(review => review.ReviewedAt).ThenBy(review => review.FieldId).ToListAsync(cancellationToken);
+        var names = await NamesOfAsync([.. reviews.Select(review => review.ReviewedBy)], cancellationToken);
+        return
+        [
+            .. reviews.Select(review => new InspectionReviewItem(
+                review.FieldId, review.DocumentId, review.VideoId, names.GetValueOrDefault(review.ReviewedBy),
+                review.ReviewedAt, review.ReviewedBy == userId)),
         ];
     }
 

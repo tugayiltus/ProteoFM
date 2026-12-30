@@ -94,7 +94,7 @@ function Measurement({ measurement, unit, timeZone }: {
   );
 }
 
-function Details({ finding: { item, description, createdByName, canSeeInspection, measurement } }: { finding: FindingDetails }) {
+function Details({ finding: { item, description, createdByName, canSeeInspection, measurement, serialNumber, needsService } }: { finding: FindingDetails }) {
   const { t } = useTranslation();
   const { dateTime, dateTimeIn } = useDates();
   const account = useSignedIn();
@@ -125,6 +125,8 @@ function Details({ finding: { item, description, createdByName, canSeeInspection
             <Measurement measurement={measurement} unit={measurement.unit} timeZone={timeZone} />
           </MetadataListItem>
         )}
+        {serialNumber && <MetadataListItem label={t('assets.serialNumber')}>{serialNumber}</MetadataListItem>}
+        {needsService && <MetadataListItem label={t('findings.service')}>{t('workMaterials.service')}</MetadataListItem>}
         {work && (
           <MetadataListItem label={t('findings.foundDuring')}>
             <RelatedWork work={work} />

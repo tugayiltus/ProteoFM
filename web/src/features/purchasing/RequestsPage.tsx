@@ -18,6 +18,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
 import { PartName, WorkName } from '../parts/PartName';
 import { useAmounts } from '../parts/useAmounts';
+import { PreparedRequest } from './PreparedRequest';
 import { PurchasingLinks } from './PurchasingLinks';
 import { ReasonDialog } from './ReasonDialog';
 import { RequestDialog } from './RequestDialog';
@@ -61,14 +62,28 @@ export default function RequestsPage() {
   const { data, error } = usePurchaseRequests({ state, queueId, partId, workOrderId }, address.page);
   const { cancelRequest } = usePurchaseChanges();
   const [open, setOpen] = useState<PurchaseRequest | 'ask' | null>(null);
+  // Another page can lead here with a part that is missing. The person still decides whether to send the request.
+  const askedPart = address.id('ask');
+  const askedSite = address.id('site');
+  const askedQuantity = Number(address.text('quantity'));
+  const isPrepared = askedPart !== null && askedSite !== null && isAllowedIn(account, 'RequestPurchases', askedSite);
   const close = () => setOpen(null);
-  useFocusAfter(open !== null);
+  useFocusAfter(open !== null || isPrepared);
   return (
     <Page title={t('purchases.requests')} actions={<PurchasingLinks />}>
       <Text color="secondary">{t('purchases.requestsHelp')}</Text>
       {!error && <ProblemBanner error={queues.error} />}
       {isAllowedSomewhere(account, 'RequestPurchases') && (
         <HStack><Button label={t('purchases.ask')} variant="primary" onClick={() => setOpen('ask')} /></HStack>
+      )}
+      {isPrepared && (
+        <PreparedRequest
+          workOrderId={workOrderId}
+          partId={askedPart}
+          facilityId={askedSite}
+          quantity={askedQuantity > 0 ? askedQuantity : null}
+          onClose={() => address.changeAll({ ask: null, site: null, quantity: null })}
+        />
       )}
       {(partId ?? workOrderId) && (
         <HStack gap={2} wrap="wrap">

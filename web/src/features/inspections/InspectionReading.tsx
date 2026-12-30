@@ -10,6 +10,7 @@ import { isOfType, type Field } from '../procedures/definition';
 import { readLabel, readOptions, type ReadPart } from '../procedures/readPart';
 import { EvidenceFile } from './EvidenceFile';
 import { SignatureEvidence } from './SignatureEvidence';
+import { StepReviewers } from './StepReview';
 import type { InspectionDetails, QuestionForm } from './inspections';
 import { questionId } from './questionId';
 import { useAnswerText } from './useAnswerText';
@@ -40,6 +41,7 @@ function Reading({ field, inspection, read }: { field: Field; inspection: Inspec
           </>
         )
         : !(isOwnKind && pieces.length > 0) && !isOfType(field, 'picture') && <Text color="secondary">{t('inspections.noAnswer')}</Text>}
+      <StepReviewers field={field} inspection={inspection} />
       <HStack gap={1} wrap="wrap">
         {result.failedFieldIds.includes(field.id) && <Badge variant="error" label={t('inspections.failed')} />}
         {result.criticalFieldIds.includes(field.id) && <Badge variant="error" label={t('inspections.critical')} />}

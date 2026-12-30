@@ -10,10 +10,12 @@ interface Props {
   address: ReturnType<typeof useAddressFilter>;
   /** One of these rights in a site is enough to choose it. */
   rights: readonly Permission[];
+  /** What stands there without a choice. Without this it means every site. */
+  placeholder?: string;
 }
 
 /** The sites in which the person has a right. The choice stands in the address. */
-export function SiteFilter({ address, rights }: Props) {
+export function SiteFilter({ address, rights, placeholder }: Props) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const { data: tree } = useLocationTree();
@@ -22,7 +24,7 @@ export function SiteFilter({ address, rights }: Props) {
     <Selector
       label={t('members.site')}
       value={address.id('site')}
-      placeholder={t('members.anySite')}
+      placeholder={placeholder ?? t('members.anySite')}
       options={sites.map((item) => namedOption(t, item))}
       onChange={(value) => address.change('site', value)}
       hasClear

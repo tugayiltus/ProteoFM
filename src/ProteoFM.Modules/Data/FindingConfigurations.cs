@@ -33,6 +33,8 @@ internal sealed class FindingConfiguration : IEntityTypeConfiguration<Finding>
         builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
         builder.Property(row => row.Title).HasMaxLength(ProcedureLimits.LongestLabel);
         builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.SerialNumber).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.NeedsService).HasDefaultValue(false);
         builder.Property(row => row.Severity).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Version).IsConcurrencyToken();

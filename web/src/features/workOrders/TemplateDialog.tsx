@@ -9,13 +9,17 @@ import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
 import { EditDialog } from '../../shell/EditDialog';
 import { useForm } from '../../shell/useForm';
+import { useSignedIn } from '../../shell/useSignedIn';
 import { DepartmentPicker } from '../assets/RecordPicker';
 import { oneOf, useOrgId, type Entry } from '../assets/assets';
+import { useNumbers } from '../parts/useNumbers';
 import { ProcedurePicker } from '../procedures/ProcedurePicker';
 import { procedureEntry, type ProcedureEntry } from '../procedures/procedures';
 import { WorkTypePicker } from '../workCatalog/CatalogPickers';
 import { PRIORITIES, typeName } from '../workCatalog/workCatalog';
 import { FollowUpFields, type FollowUp } from './FollowUpFields';
+import { TemplateMaterials } from './TemplateMaterials';
+import { checkTemplateParts, choicesOf, numberName, PART_NUMBERS, seenMaterials, templatePartsOf, type TemplatePart } from './templateParts';
 import { useRefreshTemplates, type WorkOrderTemplateItem } from './templates';
 
 const BAD_REQUEST = 400;
@@ -29,6 +33,7 @@ const linksOf = (followUps: readonly FollowUp[]) => followUps.map(({ fieldId, te
 export function TemplateDialog({ template, onClose }: { template: WorkOrderTemplateItem | null; onClose: () => void }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
+  const sees = seenMaterials(useSignedIn());
   const refresh = useRefreshTemplates();
   const formId = useId();
   // What the person saw stays the base, also when the list behind it is read again.
@@ -38,6 +43,9 @@ export function TemplateDialog({ template, onClose }: { template: WorkOrderTempl
   const [procedure, setProcedure] = useState<ProcedureEntry | null>(start?.procedure ? procedureEntry(start.procedure, start.procedure.publishedNumber) : null);
   // Follow-ups belong to the questions of one procedure. They wait here while another one is tried, so that none is lost.
   const [followUps, setFollowUps] = useState<Readonly<Record<string, FollowUp[]>>>(start?.procedure ? { [start.procedure.id]: followUpsOf(start) } : {});
+  const [parts, setParts] = useState(() => templatePartsOf(start));
+  const [vendor, setVendor] = useState<Entry | null>(start?.materials.vendor ? { id: start.materials.vendor.id, label: start.materials.vendor.name } : null);
+  const numbers = useNumbers();
   // The field keeps a text that is no number to itself, so the form would send the number before it.
   const isEstimateWrong = useRef(false);
   const shown = procedure ? followUps[procedure.id] ?? [] : [];
@@ -52,6 +60,16 @@ export function TemplateDialog({ template, onClose }: { template: WorkOrderTempl
       departmentId: start?.department?.id ?? '',
       procedureId: start?.procedure?.id ?? '',
       followUps: JSON.stringify(linksOf(followUpsOf(start))),
+      parts: JSON.stringify(choicesOf(templatePartsOf(start))),
+      // The server names these fields for any line of the parts. The values stand in the lines.
+      quantity: '',
+      spareQuantity: '',
+      needsSerial: '',
+      expectedCost: start?.materials.expectedCost?.toString() ?? '',
+      currency: start?.materials.currency ?? '',
+      documentId: start?.materials.document?.id ?? '',
+      vendorId: start?.materials.vendor?.id ?? '',
+      requiresParts: start?.materials.requiresParts ? 'yes' : '',
     },
     required: ['name', 'title', 'description', 'workTypeId'],
     submit: async (values) => {
@@ -64,6 +82,15 @@ export function TemplateDialog({ template, onClose }: { template: WorkOrderTempl
         throw new ApiError(BAD_REQUEST, 'validation.failed', { followUps: ['required'] });
       }
 
+      if (sees.parts) {
+        numbers.check(parts.flatMap(({ key }) => PART_NUMBERS.map((name) => numberName(key, name))));
+        checkTemplateParts(parts);
+      }
+
+      if (sees.cost) {
+        numbers.check(['expectedCost']);
+      }
+
       const body = {
         name: values.name.trim(),
         title: values.title.trim(),
@@ -74,13 +101,24 @@ export function TemplateDialog({ template, onClose }: { template: WorkOrderTempl
         departmentId: values.departmentId || null,
         procedureId: values.procedureId || null,
         followUps: links,
+        // What is hidden from the person is left out, so the server keeps it.
+        materials: {
+          ...(sees.parts && { parts: choicesOf(parts) }),
+          ...(sees.cost && {
+            expectedCost: values.expectedCost === '' ? null : Number(values.expectedCost),
+            currency: values.currency.trim() || null,
+          }),
+          ...(sees.vendor && { vendorId: values.vendorId || null }),
+          documentId: values.documentId || null,
+          requiresParts: values.requiresParts !== '',
+        },
       };
-      await (start
+      await numbers.explain(PART_NUMBERS, () => (start
         ? unwrap(api.PUT('/api/v1/orgs/{orgId}/work-order-templates/{id}', {
           params: { path: { orgId, id: start.id } },
           body: { version: start.version, ...body },
         }))
-        : unwrap(api.POST('/api/v1/orgs/{orgId}/work-order-templates', { params: { path: { orgId } }, body })));
+        : unwrap(api.POST('/api/v1/orgs/{orgId}/work-order-templates', { params: { path: { orgId } }, body }))));
       await refresh();
       onClose();
     },
@@ -90,6 +128,15 @@ export function TemplateDialog({ template, onClose }: { template: WorkOrderTempl
     setProcedure(next);
     form.set('procedureId', next?.id ?? '');
     show(next ? followUps[next.id] ?? [] : []);
+    // A document belongs to its procedure.
+    form.set('documentId', next && next.id === start?.procedure?.id ? start.materials.document?.id ?? '' : '');
+  };
+  const changeParts = (next: TemplatePart[]) => {
+    setParts(next);
+    form.set('parts', JSON.stringify(choicesOf(next)));
+    for (const name of [...PART_NUMBERS, 'needsSerial'] as const) {
+      form.set(name, '');
+    }
   };
   const isArchived = start?.procedure?.isActive === false && start.procedure.id === procedure?.id;
   const { value: estimate, ...estimateField } = form.field('estimateMinutes');
@@ -158,6 +205,19 @@ export function TemplateDialog({ template, onClose }: { template: WorkOrderTempl
               />
             )
             : <Text type="supporting" color="secondary">{t('templates.noQuestions')}</Text>}
+          <TemplateMaterials
+            form={form}
+            numbers={numbers}
+            parts={parts}
+            onParts={changeParts}
+            vendor={vendor}
+            onVendor={(next) => {
+              setVendor(next);
+              form.set('vendorId', next?.id ?? '');
+            }}
+            procedure={procedure}
+            document={start?.materials.document ?? null}
+          />
         </VStack>
       </form>
     </EditDialog>

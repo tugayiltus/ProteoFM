@@ -4668,6 +4668,46 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/materials": {
+      "get": {
+        "tags": [
+          "StockEndpoints"
+        ],
+        "operationId": "GetWorkOrderMaterials",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkMaterialItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/{id}/purchase-needs": {
       "get": {
         "tags": [
@@ -7486,6 +7526,194 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FieldDay"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/location-sharing-policy": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "GetSharingPolicy",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingPolicyItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "PublishSharingPolicy",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharingPolicyChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingPolicyItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "WithdrawSharingPolicy",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "number",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingPolicyItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/dispatch/live": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "GetLiveBoard",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveBoard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/dispatch/live/stream": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "FollowLiveBoard",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/SseItemOfSharingSignal"
                 }
               }
             }
@@ -19265,6 +19493,65 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/inspections/{id}/reviews/{field}": {
+      "put": {
+        "tags": [
+          "InspectionEndpoints"
+        ],
+        "operationId": "ConfirmInspectionReview",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "field",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectionReviewChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectionDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/inspections/{id}/evidence": {
       "post": {
         "tags": [
@@ -19535,7 +19822,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/VersionBody"
+                "$ref": "#/components/schemas/InspectionSubmission"
               }
             }
           },
@@ -26892,6 +27179,75 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/stock/window-needs": {
+      "get": {
+        "tags": [
+          "StockEndpoints"
+        ],
+        "operationId": "ListWindowNeeds",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WindowNeed"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/stock/receive": {
       "post": {
         "tags": [
@@ -27249,6 +27605,83 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StockChange"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/stock/serials": {
+      "get": {
+        "tags": [
+          "StockEndpoints"
+        ],
+        "operationId": "ListStockSerials",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "partId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workOrderId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "serial",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isOut",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSerialUseItem"
                 }
               }
             }
@@ -36704,6 +37137,403 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/profile/location-sharing": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "GetMySharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/start": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "StartSharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharingStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/pause": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "PauseSharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/resume": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "ResumeSharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/consent": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "ConsentToSharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharingConsent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/stop": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "StopSharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/points": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "SharePosition",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Position"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingReceipt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/sessions": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "ListMySharingSessions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSharingSessionItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/sessions/{id}/points": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "ListMySharedPositions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSharingPointItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/looks": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "ListMySharingLooks",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSharingLookItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/measurements": {
       "get": {
         "tags": [
@@ -39122,6 +39952,7 @@
           "WrongContentType",
           "WrongFileSize",
           "PhotoMissing",
+          "NotReviewed",
           "FileWaiting",
           "FileRefused",
           null
@@ -47136,7 +47967,9 @@
           "canVerify",
           "canReopen",
           "isFollowedElsewhere",
-          "measurement"
+          "measurement",
+          "serialNumber",
+          "needsService"
         ],
         "type": "object",
         "properties": {
@@ -47205,6 +48038,15 @@
                 "$ref": "#/components/schemas/FindingMeasurement"
               }
             ]
+          },
+          "serialNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "needsService": {
+            "type": "boolean"
           }
         }
       },
@@ -47660,6 +48502,28 @@
           },
           "isActive": {
             "type": "boolean"
+          }
+        }
+      },
+      "FollowUpNeed": {
+        "required": [
+          "fieldId"
+        ],
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serial": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "needsService": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -49096,7 +49960,8 @@
           "cancelReason",
           "canStart",
           "canAnswer",
-          "canCancel"
+          "canCancel",
+          "reviews"
         ],
         "type": "object",
         "properties": {
@@ -49173,6 +50038,12 @@
           },
           "canCancel": {
             "type": "boolean"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InspectionReviewItem"
+            }
           }
         }
       },
@@ -49974,6 +50845,69 @@
           }
         }
       },
+      "InspectionReviewChange": {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "videoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "InspectionReviewItem": {
+        "required": [
+          "fieldId",
+          "documentId",
+          "videoId",
+          "reviewedByName",
+          "reviewedAt",
+          "isMine"
+        ],
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "documentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "videoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reviewedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isMine": {
+            "type": "boolean"
+          }
+        }
+      },
       "InspectionRoundDetails": {
         "required": [
           "id",
@@ -50174,6 +51108,27 @@
           "HandedIn",
           "Cancelled"
         ]
+      },
+      "InspectionSubmission": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "followUps": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FollowUpNeed"
+            }
+          }
+        }
       },
       "InspectionSummary": {
         "required": [
@@ -51381,6 +52336,108 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "LiveBoard": {
+        "required": [
+          "isCollecting",
+          "samplingSeconds",
+          "at",
+          "people"
+        ],
+        "type": "object",
+        "properties": {
+          "isCollecting": {
+            "type": "boolean"
+          },
+          "samplingSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LivePerson"
+            }
+          }
+        }
+      },
+      "LivePerson": {
+        "required": [
+          "sessionId",
+          "person",
+          "isPaused",
+          "endsAt",
+          "point"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonItem"
+          },
+          "isPaused": {
+            "type": "boolean"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "point": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LivePoint"
+              }
+            ]
+          }
+        }
+      },
+      "LivePoint": {
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracyMeters",
+          "measuredAt",
+          "isOld",
+          "isInaccurate"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "type": "number",
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isOld": {
+            "type": "boolean"
+          },
+          "isInaccurate": {
+            "type": "boolean"
           }
         }
       },
@@ -54660,6 +55717,20 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "hourlyRate": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -56672,6 +57743,16 @@
               "null",
               "string"
             ]
+          },
+          "activity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TimeActivity"
+              }
+            ]
           }
         }
       },
@@ -57081,6 +58162,16 @@
             "items": {
               "$ref": "#/components/schemas/FollowUpChoice"
             }
+          },
+          "materials": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TemplateMaterials"
+              }
+            ]
           }
         }
       },
@@ -57759,6 +58850,56 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "OwnSharing": {
+        "required": [
+          "id",
+          "shiftName",
+          "facilityName",
+          "startedAt",
+          "endsAt",
+          "isPaused",
+          "needsConsent",
+          "isThisDevice",
+          "lastPointAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftName": {
+            "type": "string"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isPaused": {
+            "type": "boolean"
+          },
+          "needsConsent": {
+            "type": "boolean"
+          },
+          "isThisDevice": {
+            "type": "boolean"
+          },
+          "lastPointAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -59586,6 +60727,25 @@
           }
         }
       },
+      "PageOfSerialUseItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SerialUseItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfServiceCallItem": {
         "required": [
           "items",
@@ -59616,6 +60776,63 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ServiceZoneItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfSharingLookItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharingLookItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfSharingPointItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharingPointItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfSharingSessionItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharingSessionItem"
             }
           },
           "total": {
@@ -60912,7 +62129,8 @@
           "RequestWorkPermits",
           "ApproveWorkPermits",
           "StartWorkPermits",
-          "ApproveEnvironmentLimits"
+          "ApproveEnvironmentLimits",
+          "ViewLiveLocations"
         ]
       },
       "PermissionScope": {
@@ -63300,6 +64518,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -63435,6 +64659,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -63566,6 +64796,12 @@
             ]
           },
           "needsPhotoOnFailure": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mustReview": {
             "type": [
               "null",
               "boolean"
@@ -63717,6 +64953,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -63855,6 +65097,12 @@
             ]
           },
           "needsPhotoOnFailure": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mustReview": {
             "type": [
               "null",
               "boolean"
@@ -64023,6 +65271,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -64170,6 +65424,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -64310,6 +65570,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -64441,6 +65707,12 @@
             ]
           },
           "needsPhotoOnFailure": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mustReview": {
             "type": [
               "null",
               "boolean"
@@ -64600,6 +65872,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -64747,6 +66025,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -64885,6 +66169,12 @@
             ]
           },
           "needsPhotoOnFailure": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mustReview": {
             "type": [
               "null",
               "boolean"
@@ -65036,6 +66326,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -65171,6 +66467,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -65302,6 +66604,12 @@
             ]
           },
           "needsPhotoOnFailure": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mustReview": {
             "type": [
               "null",
               "boolean"
@@ -70651,6 +71959,68 @@
           null
         ]
       },
+      "SerialUseItem": {
+        "required": [
+          "id",
+          "partId",
+          "sku",
+          "partName",
+          "serial",
+          "workOrderId",
+          "workOrderNumber",
+          "issueId",
+          "issuedAt",
+          "returnedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "partName": {
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          },
+          "workOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "workOrderNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "issueId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "returnedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ServiceCallDetails": {
         "required": [
           "work",
@@ -71016,6 +72386,361 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "SharingAudience": {
+        "enum": [
+          "Site",
+          "Organization"
+        ]
+      },
+      "SharingConsent": {
+        "required": [
+          "policyNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "policyNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SharingEndReason": {
+        "enum": [
+          "Stopped",
+          "ShiftOver",
+          "Absent",
+          "MembershipEnded",
+          "SignedOut",
+          "PolicyWithdrawn",
+          null
+        ]
+      },
+      "SharingLookItem": {
+        "required": [
+          "sessionId",
+          "viewer",
+          "firstAt",
+          "lastAt",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "viewer": {
+            "$ref": "#/components/schemas/PersonItem"
+          },
+          "firstAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SharingPointItem": {
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracyMeters",
+          "measuredAt",
+          "receivedAt",
+          "keepUntil",
+          "isOld",
+          "isInaccurate"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "type": "number",
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "keepUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isOld": {
+            "type": "boolean"
+          },
+          "isInaccurate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SharingPolicyChange": {
+        "required": [
+          "number",
+          "purpose",
+          "audience",
+          "samplingSeconds",
+          "retentionHours"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SharingAudience"
+          },
+          "samplingSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "retentionHours": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SharingPolicyItem": {
+        "required": [
+          "number",
+          "terms",
+          "decidedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terms": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SharingTerms"
+              }
+            ]
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "SharingReceipt": {
+        "required": [
+          "isStored"
+        ],
+        "type": "object",
+        "properties": {
+          "isStored": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SharingSessionItem": {
+        "required": [
+          "id",
+          "shiftName",
+          "facilityName",
+          "startedAt",
+          "endedAt",
+          "endReason",
+          "policyNumber",
+          "pointCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftName": {
+            "type": "string"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "endReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SharingEndReason"
+              }
+            ]
+          },
+          "policyNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pointCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SharingShift": {
+        "required": [
+          "shiftId",
+          "shiftName",
+          "facilityId",
+          "facilityName",
+          "startsAt",
+          "endsAt"
+        ],
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftName": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SharingSignal": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SharingSignalKind"
+          }
+        }
+      },
+      "SharingSignalKind": {
+        "enum": [
+          "Changed",
+          "Alive",
+          "Ended"
+        ]
+      },
+      "SharingStart": {
+        "required": [
+          "shiftId",
+          "policyNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SharingState": {
+        "required": [
+          "policy",
+          "session",
+          "shifts"
+        ],
+        "type": "object",
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/SharingPolicyItem"
+          },
+          "session": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OwnSharing"
+              }
+            ]
+          },
+          "shifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharingShift"
+            }
+          }
+        }
+      },
+      "SharingTerms": {
+        "required": [
+          "purpose",
+          "audience",
+          "samplingSeconds",
+          "retentionHours"
+        ],
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SharingAudience"
+          },
+          "samplingSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "retentionHours": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -71516,6 +73241,33 @@
           }
         }
       },
+      "SseItemOfSharingSignal": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SharingSignal"
+          },
+          "eventType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reconnectionInterval": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "StageCounts": {
         "required": [
           "new",
@@ -71685,6 +73437,21 @@
               "null",
               "string"
             ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "serials": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -71961,6 +73728,21 @@
               "null",
               "string"
             ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "serials": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -72341,6 +74123,174 @@
           }
         }
       },
+      "TemplateMaterialItem": {
+        "required": [
+          "parts",
+          "expectedCost",
+          "currency",
+          "document",
+          "vendor",
+          "requiresParts"
+        ],
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplatePartItem"
+            }
+          },
+          "expectedCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "document": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "vendor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "requiresParts": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TemplateMaterials": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TemplatePartChoice"
+            }
+          },
+          "expectedCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "documentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "vendorId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "requiresParts": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "TemplatePartChoice": {
+        "required": [
+          "partId",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "spareQuantity": {
+            "type": "number",
+            "format": "double",
+            "default": 0
+          },
+          "needsSerial": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "TemplatePartItem": {
+        "required": [
+          "partId",
+          "sku",
+          "name",
+          "unit",
+          "quantity",
+          "spareQuantity",
+          "needsSerial",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PartUnit"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "spareQuantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "needsSerial": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
       "TemplateProcedure": {
         "required": [
           "id",
@@ -72436,15 +74386,56 @@
           }
         }
       },
+      "TimeActivity": {
+        "enum": [
+          "Work",
+          "Travel",
+          "Preparation",
+          "Documentation"
+        ]
+      },
+      "TimeEntryCost": {
+        "required": [
+          "hourlyRate",
+          "currency",
+          "rateId",
+          "rateStartsOn",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "hourlyRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "rateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rateStartsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "TimeEntryItem": {
         "required": [
           "id",
           "kind",
+          "activity",
           "personName",
           "startedAt",
           "endedAt",
           "minutes",
-          "note"
+          "note",
+          "cost"
         ],
         "type": "object",
         "properties": {
@@ -72454,6 +74445,9 @@
           },
           "kind": {
             "$ref": "#/components/schemas/TimeEntryKind"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/TimeActivity"
           },
           "personName": {
             "type": [
@@ -72483,6 +74477,16 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "cost": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TimeEntryCost"
+              }
             ]
           }
         }
@@ -74730,6 +76734,134 @@
           "Sunday"
         ]
       },
+      "WindowNeed": {
+        "required": [
+          "partId",
+          "sku",
+          "name",
+          "unit",
+          "needed",
+          "reserved",
+          "used",
+          "available",
+          "missing",
+          "works",
+          "stores"
+        ],
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PartUnit"
+          },
+          "needed": {
+            "type": "number",
+            "format": "double"
+          },
+          "reserved": {
+            "type": "number",
+            "format": "double"
+          },
+          "used": {
+            "type": "number",
+            "format": "double"
+          },
+          "available": {
+            "type": "number",
+            "format": "double"
+          },
+          "missing": {
+            "type": "number",
+            "format": "double"
+          },
+          "works": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WindowNeedWork"
+            }
+          },
+          "stores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WindowNeedStore"
+            }
+          }
+        }
+      },
+      "WindowNeedStore": {
+        "required": [
+          "warehouseId",
+          "name",
+          "reserved",
+          "available",
+          "onOrder",
+          "expectedOn",
+          "overdue"
+        ],
+        "type": "object",
+        "properties": {
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reserved": {
+            "type": "number",
+            "format": "double"
+          },
+          "available": {
+            "type": "number",
+            "format": "double"
+          },
+          "onOrder": {
+            "type": "number",
+            "format": "double"
+          },
+          "expectedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "overdue": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "WindowNeedWork": {
+        "required": [
+          "id",
+          "number",
+          "needed"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "needed": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "WorkColumn": {
         "enum": [
           "New",
@@ -74840,6 +76972,39 @@
               },
               {
                 "$ref": "#/components/schemas/CapacityWork"
+              }
+            ]
+          }
+        }
+      },
+      "WorkFollowUp": {
+        "required": [
+          "reason",
+          "serial",
+          "needsService",
+          "origin"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "serial": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "needsService": {
+            "type": "boolean"
+          },
+          "origin": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
               }
             ]
           }
@@ -74994,6 +77159,160 @@
           },
           "canLink": {
             "type": "boolean"
+          }
+        }
+      },
+      "WorkMaterialItem": {
+        "required": [
+          "isEnough",
+          "requiresParts",
+          "parts",
+          "expectedCost",
+          "currency",
+          "procedureId",
+          "document",
+          "vendor",
+          "canRequestPurchase",
+          "followUp"
+        ],
+        "type": "object",
+        "properties": {
+          "isEnough": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "requiresParts": {
+            "type": "boolean"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkMaterialPart"
+            }
+          },
+          "expectedCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "procedureId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "document": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "vendor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "canRequestPurchase": {
+            "type": "boolean"
+          },
+          "followUp": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkFollowUp"
+              }
+            ]
+          }
+        }
+      },
+      "WorkMaterialPart": {
+        "required": [
+          "partId",
+          "sku",
+          "name",
+          "unit",
+          "needed",
+          "spare",
+          "needsSerial",
+          "reserved",
+          "used",
+          "notReserved",
+          "available",
+          "missing"
+        ],
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PartUnit"
+          },
+          "needed": {
+            "type": "number",
+            "format": "double"
+          },
+          "spare": {
+            "type": "number",
+            "format": "double"
+          },
+          "needsSerial": {
+            "type": "boolean"
+          },
+          "reserved": {
+            "type": "number",
+            "format": "double"
+          },
+          "used": {
+            "type": "number",
+            "format": "double"
+          },
+          "notReserved": {
+            "type": "number",
+            "format": "double"
+          },
+          "available": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "missing": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -76204,6 +78523,16 @@
             "items": {
               "$ref": "#/components/schemas/FollowUpChoice"
             }
+          },
+          "materials": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TemplateMaterials"
+              }
+            ]
           }
         }
       },
@@ -76219,6 +78548,7 @@
           "department",
           "procedure",
           "followUps",
+          "materials",
           "isActive",
           "version"
         ],
@@ -76275,6 +78605,9 @@
             "items": {
               "$ref": "#/components/schemas/FollowUpItem"
             }
+          },
+          "materials": {
+            "$ref": "#/components/schemas/TemplateMaterialItem"
           },
           "isActive": {
             "type": "boolean"
@@ -77119,6 +79452,9 @@
       "name": "LastControlEndpoints"
     },
     {
+      "name": "StockEndpoints"
+    },
+    {
       "name": "PurchaseRequestEndpoints"
     },
     {
@@ -77147,6 +79483,9 @@
     },
     {
       "name": "FieldServiceEndpoints"
+    },
+    {
+      "name": "LocationSharingEndpoints"
     },
     {
       "name": "FileEndpoints"
@@ -77240,9 +79579,6 @@
     },
     {
       "name": "WarehouseEndpoints"
-    },
-    {
-      "name": "StockEndpoints"
     },
     {
       "name": "VendorEndpoints"

@@ -17,6 +17,7 @@ import { NotApplicable } from './NotApplicable';
 import { PositionInput } from './PositionInput';
 import { SaveState } from './SaveState';
 import { SignatureAnswer } from './SignatureAnswer';
+import { StepReview } from './StepReview';
 import { TYPING_PAUSE_MS, type AnswerQueue, type Draft } from './answerQueue';
 import type { InspectionDetails } from './inspections';
 import { questionId } from './questionId';
@@ -99,6 +100,7 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
         />
       )}
       {hasContents(field) && <StepContents field={field} files={files} read={read} />}
+      {field.mustReview && <StepReview field={field} inspection={inspection} isChecked={isChecked} />}
       {!isNotApplicable && isPlace && <PositionInput field={field} answer={answer} onAnswer={give} />}
       {!isNotApplicable && isSignature && (
         <SignatureAnswer fieldId={field.id} inspection={inspection} isSaved={isSaved} changes={changes} onPending={onPending} />

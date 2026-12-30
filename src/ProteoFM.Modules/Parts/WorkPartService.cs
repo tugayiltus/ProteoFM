@@ -46,6 +46,58 @@ public sealed class WorkPartService(
         }, cancellationToken);
     }
 
+    /// <summary>The numbered pieces that work took, the newest first. It is the history of a piece as well.</summary>
+    public Task<Page<SerialUseItem>> ListSerialsAsync(
+        ActiveSession active, SerialFilter filter, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        ArgumentNullException.ThrowIfNull(page);
+        var serial = string.IsNullOrWhiteSpace(filter.Serial) ? null : PartService.Normalize(filter.Serial);
+        if (!FieldChecks.CanBeStored(serial))
+        {
+            throw FieldChecks.NotSupported("serial");
+        }
+
+        return stock.ReadAsync(active, async (view, token) =>
+        {
+            var facilities = view.Stock.FacilityIds;
+            var known = stock.KnownWork(view);
+            var unhidden = stock.UnhiddenWork(view);
+            var rows =
+                from use in context.SerialUses
+                join issue in context.StockMovements on use.IssueId equals issue.Id
+                where (facilities == null || facilities.Contains(use.FacilityId))
+                    && unhidden.Any(work => work.Id == issue.WorkOrderId)
+                    && (filter.WorkOrderId == null
+                        || (issue.WorkOrderId == filter.WorkOrderId && known.Any(work => work.Id == issue.WorkOrderId)))
+                    && (filter.PartId == null || use.PartId == filter.PartId)
+                    && (serial == null || use.Serial == serial)
+                    && (filter.IsOut == null || (use.ReturnId == null) == filter.IsOut)
+                select new { Use = use, Issue = issue };
+            var found = await (
+                from row in rows
+                join part in context.Parts on row.Use.PartId equals part.Id
+                orderby row.Issue.MovedAt descending, row.Use.Serial, row.Use.Id
+                select new
+                {
+                    row.Use,
+                    row.Issue.MovedAt,
+                    part.Sku,
+                    part.Name,
+                    Work = known.Where(work => work.Id == row.Issue.WorkOrderId)
+                        .Select(work => new { work.Id, work.Year, work.Sequence }).FirstOrDefault(),
+                    ReturnedAt = context.StockMovements.Where(line => line.Id == row.Use.ReturnId)
+                        .Select(line => (DateTimeOffset?)line.MovedAt).FirstOrDefault(),
+                }).AsNoTracking().Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            return new Page<SerialUseItem>(
+                [.. found.Select(row => new SerialUseItem(
+                    row.Use.Id, row.Use.PartId, row.Sku, row.Name, row.Use.Serial, row.Work?.Id,
+                    row.Work is { } work ? NumberOf(work.Year, work.Sequence) : null, row.Use.IssueId, row.MovedAt,
+                    row.ReturnedAt))],
+                await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
     /// <summary>Says how much of a part the work needs. It holds nothing yet.</summary>
     public Task<WorkParts> SetNeedAsync(
         ActiveSession active, Guid workOrderId, Guid partId, PartNeedChange change, WriteKey? key, string location,
@@ -189,6 +241,7 @@ public sealed class WorkPartService(
 
             RequireOpen(row);
             var part = await ledger.HoldPartAsync(row.PartId, token);
+            part.RequireCode(issue.Code);
             StockRules.RequireQuantity("quantity", issue.Quantity, part.Unit);
             if (issue.Quantity > row.Remaining)
             {
@@ -203,9 +256,11 @@ public sealed class WorkPartService(
                 part, balance, StockMovementKind.Issue, -issue.Quantity,
                 new MovementNote(active.UserId, issue.Reason, WorkOrderId: row.WorkOrderId));
             row.ClosedAt = row.Remaining == 0 ? movement.MovedAt : null;
+            await context.TakeSerialsAsync(movement, issue.Serials, await context.PartNeeds.AnyAsync(
+                need => need.WorkOrderId == workOrderId && need.PartId == part.Id && need.NeedsSerial, token), token);
             await costs.CountIssueAsync(movement, token);
             idempotency.Complete(key, location);
-            await context.SaveChangesAsync(token);
+            await context.SaveOrRejectAsync(ScannedParts.SerialInUse, token);
             return await queries.DescribeAsync(grants, active.UserId, balance, movement, token);
         }, cancellationToken);
     }
@@ -240,6 +295,7 @@ public sealed class WorkPartService(
             }
 
             var part = await ledger.HoldPartAsync(issue.PartId, token);
+            part.RequireCode(request.Code);
             StockRules.RequireQuantity("quantity", request.Quantity, part.Unit);
             var returned = await context.StockMovements.Where(row => row.ReturnsId == issue.Id)
                 .SumAsync(row => row.Quantity, token);
@@ -255,12 +311,16 @@ public sealed class WorkPartService(
             var movement = ledger.Move(
                 part, balance, StockMovementKind.Return, request.Quantity,
                 new MovementNote(active.UserId, request.Reason, ReturnsId: issue.Id, WorkOrderId: workOrderId));
+            await context.ReturnSerialsAsync(issue, movement, request.Serials, token);
             await costs.CountReturnAsync(issue, movement, returned, token);
             idempotency.Complete(key, location);
             await context.SaveChangesAsync(token);
             return await queries.DescribeAsync(grants, active.UserId, balance, movement, token);
         }, cancellationToken);
     }
+
+    private static string NumberOf(int year, int sequence) =>
+        string.Create(CultureInfo.InvariantCulture, $"{year}-{sequence:D5}");
 
     private static AccessScope IssuingScope(IReadOnlyCollection<AccessGrant> grants) =>
         AccessRules.ScopeOf(grants, Permission.IssueStock) ?? throw Forbidden();
@@ -389,9 +449,7 @@ public sealed class WorkPartService(
             var row = line.Reservation;
             return new ReservationItem(
                 row.Id, line.Work is null ? null : row.WorkOrderId,
-                line.Work is { } work
-                    ? string.Create(CultureInfo.InvariantCulture, $"{work.Year}-{work.Sequence:D5}")
-                    : null,
+                line.Work is { } work ? NumberOf(work.Year, work.Sequence) : null,
                 row.PartId, line.Sku, line.PartName, line.Unit, row.BinId, line.Bin, row.WarehouseId, line.Store,
                 row.FacilityId, row.Quantity, row.Remaining, line.Person, row.CreatedAt, row.ClosedAt);
         })];

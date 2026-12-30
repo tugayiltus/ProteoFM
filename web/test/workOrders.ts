@@ -62,13 +62,13 @@ export const JOB: WorkOrderDetails = {
   canEdit: false, canCancel: false, canAssign: false, canWork: true, version: 7,
 };
 export const MEASURED: TimeEntryItem = {
-  id: id('e2b1'), kind: 'Timer', personName: 'Ada Yılmaz', startedAt: '2026-12-24T10:30:00Z', endedAt: '2026-12-24T10:55:00Z', minutes: 25, note: null,
+  id: id('e2b1'), kind: 'Timer', activity: 'Work', cost: null, personName: 'Ada Yılmaz', startedAt: '2026-12-24T10:30:00Z', endedAt: '2026-12-24T10:55:00Z', minutes: 25, note: null,
 };
 export const RUNNING: TimeEntryItem = {
-  id: id('e2b2'), kind: 'Timer', personName: 'Ada Yılmaz', startedAt: '2026-12-24T11:00:00Z', endedAt: null, minutes: null, note: null,
+  id: id('e2b2'), kind: 'Timer', activity: 'Work', cost: null, personName: 'Ada Yılmaz', startedAt: '2026-12-24T11:00:00Z', endedAt: null, minutes: null, note: null,
 };
 export const BY_HAND: TimeEntryItem = {
-  id: id('e2b3'), kind: 'Manual', personName: 'Ada Yılmaz', startedAt: '2026-12-24T08:00:00Z', endedAt: '2026-12-24T08:20:00Z', minutes: 20,
+  id: id('e2b3'), kind: 'Manual', activity: 'Preparation', cost: null, personName: 'Ada Yılmaz', startedAt: '2026-12-24T08:00:00Z', endedAt: '2026-12-24T08:20:00Z', minutes: 20,
   note: 'Fetched the filter',
 };
 

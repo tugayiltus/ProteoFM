@@ -3531,6 +3531,178 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// A decision about live positions never changes, a session that is over never opens again, and a position is never
+    /// rewritten. The worker finds what is due before it knows the organization. It cannot read where somebody was.
+    /// </summary>
+    public const string LiveLocation =
+        """
+        ALTER TABLE org.sharing_policies ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sharing_policies FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sharing_policies USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.sharing_policies TO proteofm_api;
+        GRANT SELECT ON org.sharing_policies TO proteofm_worker;
+
+        ALTER TABLE org.sharing_sessions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sharing_sessions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sharing_sessions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.sharing_sessions FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        CREATE POLICY only_open_ones_change ON org.sharing_sessions AS RESTRICTIVE FOR UPDATE
+            USING (ended_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (policy_number, consented_at, active_since, paused_at, ended_at, end_reason, keep_until),
+            DELETE ON org.sharing_sessions TO proteofm_api;
+        GRANT SELECT, UPDATE (ended_at, end_reason, keep_until), DELETE ON org.sharing_sessions TO proteofm_worker;
+
+        ALTER TABLE org.sharing_points ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sharing_points FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sharing_points USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.sharing_points FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        GRANT SELECT, INSERT, UPDATE (keep_until), DELETE ON org.sharing_points TO proteofm_api;
+        GRANT SELECT (tenant_id, session_id, measured_at, keep_until), DELETE ON org.sharing_points TO proteofm_worker;
+
+        ALTER TABLE org.sharing_looks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sharing_looks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sharing_looks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (last_at, count), DELETE ON org.sharing_looks TO proteofm_api;
+        GRANT SELECT (tenant_id, session_id), DELETE ON org.sharing_looks TO proteofm_worker;
+
+        -- Sharing ends with the sign-in that started it. The key and the person of a sign-in stay closed to the worker.
+        GRANT SELECT (tenant_id, id, last_seen_at, expires_at) ON identity.sessions TO proteofm_worker;
+
+        -- Where the people of an organization are is not for its vendors.
+        CREATE POLICY not_for_vendors ON org.sharing_policies AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.sharing_sessions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.sharing_points AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.sharing_looks AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        """;
+
+    /// <summary>
+    /// Without the application nobody deletes positions when their time is over. So the way back stops while there is one.
+    /// </summary>
+    public const string LiveLocationDown =
+        """
+        ALTER TABLE org.sharing_sessions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.sharing_sessions) THEN
+                RAISE EXCEPTION 'There are shared positions. The version before cannot keep or delete them.';
+            END IF;
+        END $$;
+        REVOKE SELECT (tenant_id, id, last_seen_at, expires_at) ON identity.sessions FROM proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The word of a person that they looked at a step is only added, and only while the inspection is open. A piece with a
+    /// number comes back once. The worker makes no work from a template, so it reaches none of this.
+    /// </summary>
+    public const string WorkMaterials =
+        """
+        GRANT UPDATE (expected_cost, currency, document_id, vendor_id, requires_parts) ON org.work_order_templates
+            TO proteofm_api;
+
+        ALTER TABLE org.work_order_template_parts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_template_parts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_template_parts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.work_order_template_parts AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (quantity, spare_quantity, needs_serial), DELETE ON org.work_order_template_parts
+            TO proteofm_api;
+
+        ALTER TABLE org.work_materials ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_materials FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_materials USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.work_materials AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT,
+            UPDATE (expected_cost, currency, procedure_version_id, document_id, vendor_id, requires_parts)
+            ON org.work_materials TO proteofm_api;
+
+        ALTER TABLE org.serial_uses ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.serial_uses FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.serial_uses USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.serial_uses AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_while_out ON org.serial_uses AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (return_id IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (return_id) ON org.serial_uses TO proteofm_api;
+
+        ALTER TABLE org.inspection_reviews ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_reviews FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_reviews USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.inspection_reviews AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_while_open ON org.inspection_reviews AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i
+                WHERE i.tenant_id = inspection_reviews.tenant_id AND i.id = inspection_reviews.inspection_id
+                    AND i.status = 'Open'));
+        GRANT SELECT, INSERT ON org.inspection_reviews TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows no serial numbers, no confirmations and no materials, and it cannot read a procedure that asks
+    /// for a confirmation. So the way back stops while there is one, before it takes anything away.
+    /// </summary>
+    public const string WorkMaterialsDown =
+        """
+        ALTER TABLE org.work_order_template_parts NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_materials NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.serial_uses NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_reviews NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_templates NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_needs NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.findings NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.time_entries NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.cost_entries NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        DECLARE
+            marked CONSTANT jsonpath := '$.sections[*].fields[*] ? (exists(@.mustReview))';
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.work_order_template_parts) OR EXISTS (SELECT 1 FROM org.work_materials)
+                OR EXISTS (SELECT 1 FROM org.work_order_templates WHERE requires_parts
+                    OR num_nonnulls(expected_cost, document_id, vendor_id) > 0)
+                OR EXISTS (SELECT 1 FROM org.part_needs WHERE spare_quantity > 0 OR needs_serial) THEN
+                RAISE EXCEPTION 'There are materials of work. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.serial_uses)
+                OR EXISTS (SELECT 1 FROM org.findings WHERE serial_number IS NOT NULL OR needs_service) THEN
+                RAISE EXCEPTION 'There are serial numbers of parts. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.time_entries WHERE activity <> 'Work')
+                OR EXISTS (SELECT 1 FROM org.cost_entries WHERE minutes IS NOT NULL AND kind <> 'Labour') THEN
+                RAISE EXCEPTION 'There are kinds of time or costs of outside hours. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.inspection_reviews) OR EXISTS (SELECT 1 FROM org.procedures WHERE draft @? marked)
+                OR EXISTS (SELECT 1 FROM org.procedure_versions WHERE definition @? marked) THEN
+                RAISE EXCEPTION 'There are steps that ask for a confirmation. The version before cannot read them.';
+            END IF;
+        END $$;
+        ALTER TABLE org.work_order_templates FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_needs FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.findings FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.time_entries FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.cost_entries FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
+        REVOKE UPDATE (expected_cost, currency, document_id, vendor_id, requires_parts) ON org.work_order_templates
+            FROM proteofm_api;
+        """;
+
+    /// <summary>
     /// A dashboard and a planned report belong to one person. Others read a dashboard that its owner shares, and the service
     /// checks which right it is shared by. A delivery is seen by the person who planned it and by its recipient. Only the
     /// worker makes deliveries, and it finds what is due before it knows the organization.

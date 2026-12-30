@@ -86,7 +86,7 @@ public abstract class TranslationTestBase(DatabaseFixture database, MailFixture 
     protected async Task DeliverAsync(bool isFake = true)
     {
         await Organization.ExecuteAsync(
-            "UPDATE platform.outbox SET available_at = created_at WHERE tenant_id = $1 AND processed_at IS NULL",
+            "UPDATE platform.outbox SET available_at = occurred_at WHERE tenant_id = $1 AND processed_at IS NULL",
             Organization.Id);
         var services = new ServiceCollection()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder()

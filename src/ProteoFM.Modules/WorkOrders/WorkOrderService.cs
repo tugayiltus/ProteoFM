@@ -119,6 +119,7 @@ public sealed class WorkOrderService(
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(created);
+            await context.CopyMaterialsAsync(created, created.TemplateId, active.UserId, created.CreatedAt, token);
             await slaClock.StartAsync(created, isReopened: false, token);
             events.Audit("work_order.created", WorkOrder.Subject, created.Id, active.UserId, assignment);
             await notifier.NotifyFirstAssigneeAsync(created, active.UserId, token);

@@ -1,5 +1,6 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
+import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -11,7 +12,7 @@ import { EditDialog } from '../../shell/EditDialog';
 import { useForm } from '../../shell/useForm';
 import { clockTime, latestClearTime, onlyInstantOf } from '../../shell/zonedTime';
 import { useOrgId } from '../assets/assets';
-import { isSettled, useSendWork, useUnconfirmedTime } from './fulfilment';
+import { ACTIVITIES, isSettled, useSendWork, useUnconfirmedTime } from './fulfilment';
 import { useRefreshWorkOrders, type WorkOrderDetails } from './workOrders';
 
 const BAD_REQUEST = 400;
@@ -36,7 +37,7 @@ export function TimeDialog({ workOrder: { id, title, timeZone }, onClose }: { wo
   // An input keeps a text that is no time to itself, so the form would send the time before it.
   const wrongEntries = useRef({ startedAt: false, endedAt: false });
   const form = useForm({
-    initial: sent?.values ?? { startedAt: now, endedAt: now, note: '' },
+    initial: sent?.values ?? { activity: ACTIVITIES[0], startedAt: now, endedAt: now, note: '' },
     required: ENDS,
     submit: async (values) => {
       const wrong = ENDS.filter((name) => wrongEntries.current[name]);
@@ -53,7 +54,8 @@ export function TimeDialog({ workOrder: { id, title, timeZone }, onClose }: { wo
       // The entry counts as unconfirmed from the first moment, because the dialog can be closed before the answer.
       keepSent({ values });
       try {
-        const body = { startedAt, endedAt, note: values.note.trim() || null };
+        const activity = ACTIVITIES.find((name) => name === values.activity) ?? ACTIVITIES[0];
+        const body = { activity, startedAt, endedAt, note: values.note.trim() || null };
         await send([orgId, id, 'time', body], (headers) => (
           unwrap(api.POST('/api/v1/orgs/{orgId}/work-orders/{id}/time-entries', { params: { path: { orgId, id } }, body, headers }))
         ));
@@ -106,6 +108,12 @@ export function TimeDialog({ workOrder: { id, title, timeZone }, onClose }: { wo
       )}
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
+          <Selector
+            {...form.field('activity')}
+            label={t('fieldWork.activity')}
+            options={ACTIVITIES.map((value) => ({ value, label: t(`fieldWork.activities.${value}`) }))}
+            isDisabled={sent !== null}
+          />
           {ENDS.map((name) => {
             const { value, htmlName: _name, onChange, isRequired, ...status } = form.field(name);
             return (

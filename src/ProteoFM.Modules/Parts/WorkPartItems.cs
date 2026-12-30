@@ -36,14 +36,30 @@ public sealed record NewReservation(
     [property: JsonRequired] Guid WorkOrderId, [property: JsonRequired] Guid PartId, [property: JsonRequired] Guid BinId,
     [property: JsonRequired] decimal Quantity);
 
+/// <param name="Code">What the person scanned. The code of another part is refused.</param>
+/// <param name="Serials">The number of each piece. Needed when the work asks for them.</param>
 public sealed record StockIssue(
-    [property: JsonRequired] Guid ReservationId, [property: JsonRequired] decimal Quantity, string? Reason = null);
+    [property: JsonRequired] Guid ReservationId, [property: JsonRequired] decimal Quantity, string? Reason = null,
+    string? Code = null, IReadOnlyList<string>? Serials = null);
 
 /// <param name="IssueId">The line of the ledger that took the parts out.</param>
 /// <param name="BinId">Where they lie now. It can be another bin of the same facility.</param>
+/// <param name="Code">What the person scanned. The code of another part is refused.</param>
+/// <param name="Serials">The number of each piece. Needed when the issue named them.</param>
 public sealed record StockReturn(
     [property: JsonRequired] Guid IssueId, [property: JsonRequired] Guid BinId, [property: JsonRequired] decimal Quantity,
-    string? Reason = null);
+    string? Reason = null, string? Code = null, IReadOnlyList<string>? Serials = null);
+
+/// <summary>One numbered piece and the work that took it.</summary>
+/// <param name="WorkOrderId">Null as well when the person may not see the work.</param>
+/// <param name="ReturnedAt">Null while the work has it.</param>
+public sealed record SerialUseItem(
+    Guid Id, Guid PartId, string Sku, string PartName, string Serial, Guid? WorkOrderId, string? WorkOrderNumber,
+    Guid IssueId, DateTimeOffset IssuedAt, DateTimeOffset? ReturnedAt);
+
+/// <param name="IsOut">True for pieces that work still has.</param>
+public sealed record SerialFilter(
+    Guid? PartId = null, Guid? WorkOrderId = null, string? Serial = null, bool? IsOut = null);
 
 public sealed record ReservationFilter(
     Guid? WorkOrderId = null, Guid? PartId = null, Guid? WarehouseId = null, bool? IsOpen = null);

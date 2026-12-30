@@ -83,6 +83,7 @@ public sealed class SharedResultService(
                         WebAddress = null,
                         DocumentId = null,
                         VideoId = null,
+                        MustReview = null,
                         AssetId = null,
                     }),
                 ],
