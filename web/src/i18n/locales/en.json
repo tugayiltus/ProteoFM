@@ -940,6 +940,8 @@
     "report_export_too_large": "This report has more than 10,000 records. Choose a shorter period or more filters, then try again.",
     "report_range": "This period is too long for the report. Choose fewer days.",
     "report_unavailable": "This report cannot be opened yet, because its records are not kept.",
+    "dashboard_limit_reached": "You can keep 20 dashboards. Remove one first.",
+    "dashboard_name_taken": "You already have a dashboard with this name.",
     "request_invalid": "The request is not valid.",
     "request_rejected": "The server has refused the request.",
     "server_error": "The server has a problem. Try again later.",

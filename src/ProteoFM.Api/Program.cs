@@ -215,6 +215,7 @@ organization.MapAssetLife();
 organization.MapAssetTransfers();
 organization.MapComplianceDocuments();
 organization.MapReports();
+organization.MapDashboards();
 organization.MapNotifications();
 organization.MapMessaging();
 organization.MapWorkOrderRecurrence();

@@ -117,28 +117,34 @@ public sealed class ReportService(
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(filter);
         ArgumentNullException.ThrowIfNull(page);
-        return access.ExecuteForMemberAsync(active, async (grants, token) =>
-        {
-            var answer = await AskAsync(active, grants, reportId, filter, null, token);
-            if (dimension is { } by && !answer.Report.Dimensions.Contains(by))
-            {
-                throw FieldChecks.NotSupported("dimension");
-            }
+        return access.ExecuteForMemberAsync(
+            active,
+            async (grants, token) => Show(await AskAsync(active, grants, reportId, filter, null, token), dimension, page),
+            cancellationToken);
+    }
 
-            var slices = dimension is { } split ? SlicesOf(answer, split) : [];
-            var hasDays = answer.Report.Time is not ReportTime.Now;
-            return new ReportResult(
-                answer.Report.Id, hasDays ? answer.Question.From : null, hasDays ? answer.Question.To : null,
-                answer.Question.Now, answer.Totals, [.. slices.Take(MostSlices)], slices.Count, answer.IsPartial,
-                new Page<ReportRow>(
-                    [.. answer.Facts.Skip(page.Offset).Take(page.Size).Select(answer.RowOf)], answer.Facts.Count));
-        }, cancellationToken);
+    /// <summary>The part of an answer that a screen shows.</summary>
+    internal static ReportResult Show(ReportAnswer answer, ReportDimension? dimension, PageRequest page)
+    {
+        if (dimension is { } by && !answer.Report.Dimensions.Contains(by))
+        {
+            throw FieldChecks.NotSupported("dimension");
+        }
+
+        var slices = dimension is { } split ? SlicesOf(answer, split) : [];
+        var hasDays = answer.Report.Time is not ReportTime.Now;
+        return new ReportResult(
+            answer.Report.Id, hasDays ? answer.Question.From : null, hasDays ? answer.Question.To : null,
+            answer.Question.Now, answer.Totals, [.. slices.Take(MostSlices)], slices.Count, answer.IsPartial,
+            new Page<ReportRow>(
+                [.. answer.Facts.Skip(page.Offset).Take(page.Size).Select(answer.RowOf)], answer.Facts.Count));
     }
 
     /// <summary>Runs inside the work of somebody else, with the grants that were read there.</summary>
+    /// <param name="days">How many days the question is about when its filter names none.</param>
     internal async Task<ReportAnswer> AskAsync(
         ActiveSession active, IReadOnlyCollection<AccessGrant> grants, string reportId, ReportFilter filter, string? language,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, int days = UsualRange)
     {
         var report = Find(reportId);
         CheckFilter(report, filter);
@@ -168,7 +174,9 @@ public sealed class ReportService(
         };
         question = report.Time is ReportTime.Now
             ? question
-            : WithDays(report, question, filter, zones.Count > 0 ? question.DayOfLatestSite() : DateOnly.FromDateTime(now.UtcDateTime));
+            : WithDays(
+                report, question, filter, days,
+                zones.Count > 0 ? question.DayOfLatestSite() : DateOnly.FromDateTime(now.UtcDateTime));
 
         var texts = ReportTexts.Languages[active.LanguageFor(language)];
         var words = ExportTexts.Languages[active.LanguageFor(language)];
@@ -223,23 +231,23 @@ public sealed class ReportService(
     }
 
     private static ReportQuestion WithDays(
-        ReportDefinition report, ReportQuestion question, ReportFilter filter, DateOnly today)
+        ReportDefinition report, ReportQuestion question, ReportFilter filter, int days, DateOnly today)
     {
         var asked = WorkOrders.WorkPeriod.Read(false, filter.From, filter.To);
-        const int Rest = UsualRange - 1;
+        var rest = days - 1;
         var (from, to) = (asked?.From, asked?.To) switch
         {
             ({ } first, { } last) => (first, last),
-            ({ } first, null) => (first, first.AddDays(Rest)),
-            (null, { } last) => (last.AddDays(-Rest), last),
-            _ => report.LooksAhead ? (today, today.AddDays(Rest)) : (today.AddDays(-Rest), today),
+            ({ } first, null) => (first, first.AddDays(rest)),
+            (null, { } last) => (last.AddDays(-rest), last),
+            _ => report.LooksAhead ? (today, today.AddDays(rest)) : (today.AddDays(-rest), today),
         };
         return to.DayNumber - from.DayNumber >= report.LongestRange
             ? throw new RejectedException(RejectionKind.Mismatch, "report.range")
             : question with { From = from, To = to };
     }
 
-    private static ReportObstacle? ObstacleOf(
+    internal static ReportObstacle? ObstacleOf(
         ReportDefinition report, IReadOnlyCollection<AccessGrant> grants, List<Guid> sites) =>
         report.Read is null ? ReportObstacle.NotKept
         : sites.Exists(site => report.IsOpenAt(grants, site)) ? null

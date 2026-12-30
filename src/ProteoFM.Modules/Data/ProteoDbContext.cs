@@ -32,6 +32,7 @@ using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Purchasing;
 using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Reliability;
+using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Translations;
@@ -313,6 +314,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<EnvironmentBreach> EnvironmentBreaches => Set<EnvironmentBreach>();
 
     public DbSet<EnvironmentDocument> EnvironmentDocuments => Set<EnvironmentDocument>();
+
+    public DbSet<ReportBoard> ReportBoards => Set<ReportBoard>();
 
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
@@ -707,6 +710,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<EnvironmentPeriod>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<EnvironmentBreach>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<EnvironmentDocument>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ReportBoard>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);

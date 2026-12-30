@@ -940,6 +940,8 @@
     "report_export_too_large": "Bu raporda 10.000'den fazla kayıt var. Daha kısa bir dönem veya daha çok filtre seçip yeniden deneyin.",
     "report_range": "Bu dönem rapor için çok uzun. Daha az gün seçin.",
     "report_unavailable": "Bu rapor henüz açılamaz, çünkü gerektirdiği kayıtlar tutulmuyor.",
+    "dashboard_limit_reached": "En fazla 20 pano tutabilirsiniz. Önce birini kaldırın.",
+    "dashboard_name_taken": "Bu adda bir panonuz zaten var.",
     "request_invalid": "İstek geçerli değil.",
     "request_rejected": "Sunucu isteği reddetti.",
     "server_error": "Sunucuda bir sorun var. Sonra yeniden deneyin.",

@@ -948,6 +948,8 @@
     "report_export_too_large": "Ce rapport contient plus de 10 000 enregistrements. Choisissez une période plus courte ou plus de filtres, puis réessayez.",
     "report_range": "Cette période est trop longue pour le rapport. Choisissez moins de jours.",
     "report_unavailable": "Ce rapport ne peut pas encore être ouvert, car ses données ne sont pas enregistrées.",
+    "dashboard_limit_reached": "Vous pouvez garder 20 tableaux de bord. Supprimez-en un d'abord.",
+    "dashboard_name_taken": "Vous avez déjà un tableau de bord avec ce nom.",
     "request_invalid": "La demande n’est pas valide.",
     "request_rejected": "Le serveur a refusé la demande.",
     "server_error": "Le serveur a un problème. Réessayez plus tard.",
