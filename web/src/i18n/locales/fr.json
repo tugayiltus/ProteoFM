@@ -239,7 +239,8 @@
     "environmentObligations": "Obligations environnementales",
     "workPermitTypes": "Types de permis de travail",
     "sharingPolicy": "Règles des positions en direct",
-    "locationSharing": "Partager ma position"
+    "locationSharing": "Partager ma position",
+    "liveBoard": "Positions en direct"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -7106,6 +7107,17 @@
     "positions_other": "{{count}} positions",
     "times_one": "{{count}} fois",
     "times_many": "{{count}} fois",
-    "times_other": "{{count}} fois"
+    "times_other": "{{count}} fois",
+    "boardHelp": "Les personnes qui partagent leur position en ce moment. Votre consultation est enregistrée, et ces personnes la voient.",
+    "chooseSite": "Choisissez un site",
+    "nobody": "Personne ne partage de position sur ce site en ce moment",
+    "nobodyHelp": "Une nouvelle apparaît ici d’elle-même.",
+    "hasBreak": "En pause",
+    "shiftEnd": "Fin du poste",
+    "lossHelp": "Les positions ont été retirées de l’écran.",
+    "loss": {
+      "Away": "La connexion en direct est coupée. Un nouvel essai se fait tout seul.",
+      "Ended": "Vous ne pouvez plus voir les positions en direct de ce site"
+    }
   }
 }

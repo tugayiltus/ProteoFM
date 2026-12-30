@@ -239,7 +239,8 @@
     "environmentObligations": "Environmental obligations",
     "workPermitTypes": "Types of work permits",
     "sharingPolicy": "Rules for live positions",
-    "locationSharing": "Share my position"
+    "locationSharing": "Share my position",
+    "liveBoard": "Live positions"
   },
   "home": {
     "title": "Overview",
@@ -7006,6 +7007,17 @@
     "positions_one": "{{count}} position",
     "positions_other": "{{count}} positions",
     "times_one": "{{count}} time",
-    "times_other": "{{count}} times"
+    "times_other": "{{count}} times",
+    "boardHelp": "The people who share their position right now. Your look is recorded, and these people see it.",
+    "chooseSite": "Choose a site",
+    "nobody": "Nobody shares a position in this site right now",
+    "nobodyHelp": "A new one appears here by itself.",
+    "hasBreak": "Paused",
+    "shiftEnd": "End of the shift",
+    "lossHelp": "The positions were taken off the screen.",
+    "loss": {
+      "Away": "The live connection is gone. It is tried again by itself.",
+      "Ended": "You can no longer see the live positions of this site"
+    }
   }
 }

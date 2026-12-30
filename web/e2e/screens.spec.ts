@@ -135,6 +135,7 @@ const PRIVATE = [
   `/security/routes/${NIGHT_ROUTE.id}/edit`, '/security/incidents', `/security/incidents?status=Open&severity=High&site=${SITE.id}&page=2`,
   ...[OPEN_INCIDENT, RESOLVED_INCIDENT].map(({ id }) => `/security/incidents/${id}`),
   '/security/handovers', ...[WAITING_HANDOVER, ACCEPTED_HANDOVER].map(({ id }) => `/security/handovers/${id}`),
+  '/dispatch/live', `/dispatch/live?site=${SITE.id}`,
   '/security/visitors', `/security/visitors?presence=present&site=${SITE.id}`,
   '/reports/patrols', `/reports/patrols?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/incidents', '/reports/incidents?from=2027-01-17&to=2027-01-04',
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,

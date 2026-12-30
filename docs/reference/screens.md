@@ -660,6 +660,18 @@ connection shows.
   inspections that are handed in and measurements outside of their limits from now on. A change by somebody else in the meantime is not overwritten.
 - **Tests:** `findings.test.tsx`, `screens.spec.ts`, `CorrectiveWorkTests`.
 
+## `/dispatch/live` Live positions
+
+- **Who:** `ViewLiveLocations` in the chosen site. The list of sites also needs `ViewLocations`.
+- **Shows:** the people who share right now, with coordinates, accuracy, time, break and end of the shift. An old or inaccurate
+  position says so in words. There is no map and no link to one, because a position never leaves the installation.
+- **Looks:** each one is recorded for the people on the board (ADR-0074), so nothing is read before a site is chosen, and
+  nothing while the page is not visible.
+- **Live:** the stream says only that something has changed, and the board is read again. When the connection, the right or the
+  session is gone, the positions disappear at once. They are never in the cache of the queries.
+- **API:** `GET /dispatch/live`, `GET /dispatch/live/stream`.
+- **Tests:** `liveBoard.test.tsx`, `liveLocation.spec.ts`, `screens.spec.ts`, `problems.test.tsx`.
+
 ## `/admin/location-sharing` Rules for live positions
 
 - **Who:** `ManageOrgSettings` for the whole organization. **API:** `GET`, `PUT` and `DELETE /location-sharing-policy`.

@@ -145,6 +145,7 @@ export const routes: RouteObject[] = [
           { path: '/cleaning/programs/:id/edit', lazy: page(() => import('./features/cleaning/EditProgramPage')) },
           { path: '/reports/patrols', lazy: page(() => import('./features/security/PatrolReportPage')) },
           { path: '/reports/incidents', lazy: page(() => import('./features/security/IncidentReportPage')) },
+          { path: '/dispatch/live', lazy: page(() => import('./features/locationSharing/LiveBoardPage')) },
           { path: '/security/patrols', lazy: page(() => import('./features/security/PatrolsPage')) },
           { path: '/security/patrols/:id', lazy: page(() => import('./features/security/PatrolPage')) },
           { path: '/security/routes', lazy: page(() => import('./features/security/RoutesPage')) },

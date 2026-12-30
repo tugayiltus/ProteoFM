@@ -266,9 +266,11 @@ export async function open(page: Page, path: string, api: FakeApi) {
     window.EventSource = class extends EventTarget {
       static readonly CLOSED = 2;
       onmessage: ((event: { data: string }) => void) | null = null;
-      constructor() {
+      constructor(url: string) {
         super();
-        setTimeout(() => this.onmessage?.({ data: '{"kind":"Alive"}' }));
+        // The live board waits for its first change before it reads anything.
+        const kind = url.includes('/dispatch/live/') ? 'Changed' : 'Alive';
+        setTimeout(() => this.onmessage?.({ data: JSON.stringify({ kind }) }));
       }
 
       close = () => undefined;

@@ -239,7 +239,8 @@
     "environmentObligations": "Umweltpflichten",
     "workPermitTypes": "Arten von Erlaubnisscheinen",
     "sharingPolicy": "Regeln für Live-Positionen",
-    "locationSharing": "Meine Position teilen"
+    "locationSharing": "Meine Position teilen",
+    "liveBoard": "Live-Positionen"
   },
   "home": {
     "title": "Übersicht",
@@ -7006,6 +7007,17 @@
     "positions_one": "{{count}} Position",
     "positions_other": "{{count}} Positionen",
     "times_one": "{{count}} Mal",
-    "times_other": "{{count}} Mal"
+    "times_other": "{{count}} Mal",
+    "boardHelp": "Die Personen, die ihre Position gerade teilen. Ihr Blick wird festgehalten, und diese Personen sehen das.",
+    "chooseSite": "Wählen Sie einen Standort",
+    "nobody": "An diesem Standort teilt gerade niemand eine Position",
+    "nobodyHelp": "Eine neue erscheint hier von selbst.",
+    "hasBreak": "Pausiert",
+    "shiftEnd": "Ende der Schicht",
+    "lossHelp": "Die Positionen wurden vom Bildschirm genommen.",
+    "loss": {
+      "Away": "Die Live-Verbindung ist weg. Es wird von selbst erneut versucht.",
+      "Ended": "Sie können die Live-Positionen dieses Standorts nicht mehr sehen"
+    }
   }
 }

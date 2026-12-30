@@ -42,6 +42,21 @@ export const sharingState = (session: Partial<Schemas['OwnSharing']> | null = nu
   policy, session: session && { ...OWN_SESSION, ...session }, shifts: policy.terms ? [SHARING_SHIFT] : [],
 });
 
+export const BOARD = `/orgs/${NORTH.id}/dispatch/live`;
+
+const measured = (secondsAgo: number) => new Date(Date.now() - secondsAgo * 1000).toISOString();
+
+/** Somebody with a new position. */
+export const livePerson = (more: Partial<Schemas['LivePerson']> = {}): Schemas['LivePerson'] => ({
+  sessionId: OWN_SESSION.id, person: { id: '5a1f0000-0000-4000-8000-000000000006', name: 'Example Technician', isActive: true }, isPaused: false,
+  endsAt: SHARING_SHIFT.endsAt,
+  point: { latitude: 41.0123, longitude: 29.0456, accuracyMeters: 12, measuredAt: measured(20), isOld: false, isInaccurate: false }, ...more,
+});
+
+export const liveBoard = (...people: Schemas['LivePerson'][]): Schemas['LiveBoard'] => ({
+  isCollecting: true, samplingSeconds: TERMS.samplingSeconds, at: measured(0), people,
+});
+
 /** The organization has decided about live positions, and the person shares nothing. */
 export const onSharing = (api: FakeApi, more: Record<string, Handler | Reply> = {}): FakeApi => api.on({
   [`GET ${POLICY}`]: () => DECIDED,
@@ -49,5 +64,6 @@ export const onSharing = (api: FakeApi, more: Record<string, Handler | Reply> = 
   [`GET ${OWN}/sessions`]: () => ({ items: [SHARING_SESSION], total: 1 }),
   [`GET ${OWN}/sessions/${SHARING_SESSION.id}/points`]: () => ({ items: [SHARING_POINT], total: 1 }),
   [`GET ${OWN}/looks`]: () => ({ items: [SHARING_LOOK], total: 1 }),
+  [`GET ${BOARD}`]: () => liveBoard(livePerson()),
   ...more,
 });

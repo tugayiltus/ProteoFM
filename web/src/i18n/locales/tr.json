@@ -239,7 +239,8 @@
     "environmentObligations": "Çevre yükümlülükleri",
     "workPermitTypes": "Çalışma izni türleri",
     "sharingPolicy": "Canlı konum kuralları",
-    "locationSharing": "Konumumu paylaş"
+    "locationSharing": "Konumumu paylaş",
+    "liveBoard": "Canlı konumlar"
   },
   "home": {
     "title": "Genel bakış",
@@ -7006,6 +7007,17 @@
     "positions_one": "{{count}} konum",
     "positions_other": "{{count}} konum",
     "times_one": "{{count}} kez",
-    "times_other": "{{count}} kez"
+    "times_other": "{{count}} kez",
+    "boardHelp": "Şu anda konumunu paylaşan kişiler. Baktığınız kaydedilir ve bu kişiler bunu görür.",
+    "chooseSite": "Bir tesis seçin",
+    "nobody": "Bu tesiste şu anda kimse konum paylaşmıyor",
+    "nobodyHelp": "Yeni bir paylaşım burada kendiliğinden görünür.",
+    "hasBreak": "Ara verdi",
+    "shiftEnd": "Vardiya sonu",
+    "lossHelp": "Konumlar ekrandan kaldırıldı.",
+    "loss": {
+      "Away": "Canlı bağlantı koptu. Kendiliğinden yeniden denenir.",
+      "Ended": "Bu tesisin canlı konumlarını artık göremezsiniz"
+    }
   }
 }

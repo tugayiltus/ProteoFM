@@ -119,6 +119,7 @@ export const routePaths = [
   '/cleaning/programs/new',
   '/cleaning/programs/:id',
   '/cleaning/programs/:id/edit',
+  '/dispatch/live',
   '/security/patrols',
   '/security/patrols/:id',
   '/security/routes',

@@ -30,7 +30,7 @@ const PAGES = [
   `/inspections/${FAILED.id}/result`, '/quality-holds', `/quality-holds/${HELD.id}`, `/procedures/${PUMP_ROUND.id}/hold-rule`,
   `/admin/work-types/${INSPECTION.id}/rules`,
   '/dashboard', '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
-  '/notifications', '/profile/notifications', '/messages', '/admin/location-sharing', '/profile/location-sharing',
+  '/notifications', '/profile/notifications', '/messages', '/admin/location-sharing', '/profile/location-sharing', '/dispatch/live',
   '/settings/translations', '/settings/translations?tab=glossary', '/settings/translations?tab=review',
   '/checks', '/checks?view=certificates', '/checks?view=measurements', '/checks?view=lastControls', `/checks/controls/${YEARLY.id}`,
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
@@ -50,7 +50,7 @@ function refusing(refuse: () => Response): FakeApi {
   const api = new FakeApi({ 'GET /me': administrator({
     permissions: [
       ...WHOLE_ORGANIZATION,
-      ...(['ViewReports', 'RequestPurchases', 'ViewStockCosts', 'HandleIncidents', 'ManageVisitors'] as const)
+      ...(['ViewReports', 'RequestPurchases', 'ViewStockCosts', 'HandleIncidents', 'ManageVisitors', 'ViewLiveLocations'] as const)
         .map((permission) => ({ permission, facilityIds: null })),
     ],
   }) });

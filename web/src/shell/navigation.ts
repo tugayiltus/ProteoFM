@@ -55,6 +55,7 @@ import {
   ShieldCheckIcon,
   ShieldExclamationIcon,
   ShoppingCartIcon,
+  SignalIcon,
   SparklesIcon,
   TableCellsIcon,
   TagIcon,
@@ -138,6 +139,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   if (isAllowedSomewhere(account, 'HandleIncidents')) {
     groups[0]?.items.push({ href: INCIDENTS_ADDRESS, text: 'incidents', icon: ShieldExclamationIcon });
     groups[0]?.items.push({ href: HANDOVERS_ADDRESS, text: 'handovers', icon: HandRaisedIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewLiveLocations')) {
+    groups[0]?.items.push({ href: '/dispatch/live', text: 'liveBoard', icon: SignalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageVisitors')) {

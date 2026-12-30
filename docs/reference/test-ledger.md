@@ -643,6 +643,7 @@ has no record yet (ADR-0051).
 | G9: a person starts, pauses and stops sharing the own position, with the rules before the button and a sign above every page | `locationSharing.test.tsx`, `screens.spec.ts` | Written, not run yet |
 | G9: this browser sends at the pace of the organization, only while the page is visible, keeps nothing and ends at once | `sender.test.tsx` | Written, not run yet |
 | G9: a person sees the own sessions, the own track and who looked at it | `history.test.tsx` | Written, not run yet |
+| G9: the live board of one site takes the positions off the screen with the connection, the right or the page | `liveBoard.test.tsx`, `liveLocation.spec.ts`, `screens.spec.ts` | Written, not run yet |
 
 ## G10, translation of content
 
