@@ -15,6 +15,8 @@ interface Props {
   subtitle?: string;
   error: Error | null;
   isUnsaved: boolean;
+  /** Whether the page behind the dialog has unsaved changes of its own. Only one of the two can ask before the person leaves. */
+  isPageUnsaved?: boolean;
   isSaving: boolean;
   /** What the save button says when it does more than save. */
   saveLabel?: string;
@@ -31,7 +33,7 @@ interface Props {
 }
 
 /** A dialog that changes one record and never throws a change away without a question. */
-export function EditDialog({ title, subtitle, error, isUnsaved, isSaving, saveLabel, onSave, form, onReload, isKept = false, onClose, children }: Props) {
+export function EditDialog({ title, subtitle, error, isUnsaved, isPageUnsaved = false, isSaving, saveLabel, onSave, form, onReload, isKept = false, onClose, children }: Props) {
   const { t } = useTranslation();
   const reload = () => {
     onReload();
@@ -42,7 +44,7 @@ export function EditDialog({ title, subtitle, error, isUnsaved, isSaving, saveLa
   return (
     // Escape must not throw a choice away. The purpose "required" would do that too, but it turns the form into an alert.
     <Dialog isOpen onOpenChange={() => !isUnsaved && !isSaving && onClose()} width={DIALOG_WIDTH} purpose="form">
-      <UnsavedChanges isUnsaved={isUnsaved} />
+      <UnsavedChanges isUnsaved={isUnsaved || isPageUnsaved} />
       <Layout
         header={<DialogHeader title={title} subtitle={subtitle} />}
         content={(

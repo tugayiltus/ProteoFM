@@ -3703,6 +3703,70 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// A dashboard and a planned report belong to one person. Others read a dashboard that its owner shares, and the service
+    /// checks which right it is shared by. A delivery is seen by the person who planned it and by its recipient. Only the
+    /// worker makes deliveries, and it finds what is due before it knows the organization.
+    /// </summary>
+    public const string Dashboards =
+        """
+        ALTER TABLE org.dashboards ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.dashboards FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.dashboards TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY shared_rows ON org.dashboards FOR SELECT TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND shared_with IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.dashboards AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (name, shared_with, cards, version), DELETE ON org.dashboards TO proteofm_api;
+
+        ALTER TABLE org.report_schedules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.report_schedules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.report_schedules TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.report_schedules TO proteofm_worker
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.report_schedules FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_run_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.report_schedules AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (facility_id, name, report_id, filter, format, frequency, day, minute, recipient_ids,
+            valid_until, state, next_run_at, version) ON org.report_schedules TO proteofm_api;
+        GRANT SELECT, UPDATE (state, next_run_at) ON org.report_schedules TO proteofm_worker;
+
+        ALTER TABLE org.report_runs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.report_runs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.report_runs TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id()
+                AND (owner_id = platform.current_user_id() OR recipient_id = platform.current_user_id()))
+            WITH CHECK (tenant_id = platform.current_tenant_id()
+                AND (owner_id = platform.current_user_id() OR recipient_id = platform.current_user_id()));
+        CREATE POLICY tenant_rows ON org.report_runs TO proteofm_worker
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.report_runs FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_try_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.report_runs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, UPDATE (state, next_try_at, downloaded_at, version) ON org.report_runs TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (state, attempts, last_error, next_try_at, sent_at, expires_at, version)
+            ON org.report_runs TO proteofm_worker;
+        """;
+
+    /// <summary>People would lose what they put together, so the way back stops while there is something.</summary>
+    public const string DashboardsDown =
+        """
+        ALTER TABLE org.dashboards NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.report_schedules NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.dashboards) OR EXISTS (SELECT 1 FROM org.report_schedules) THEN
+                RAISE EXCEPTION 'There are dashboards or planned reports. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
+
+    /// <summary>
     /// The plans of a year and the systems that keep stock outside. The numbers of a version change only while it is a draft,
     /// so what somebody approved stays what it was (ADR-0075).
     /// </summary>

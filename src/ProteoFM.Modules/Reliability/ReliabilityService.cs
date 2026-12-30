@@ -85,7 +85,8 @@ public sealed class ReliabilityService(
         }, cancellationToken);
     }
 
-    private async Task<List<AssetReliabilityDetails>> ReadFiguresAsync(
+    /// <summary>The figures of assets that the caller has already limited to what the person sees, in their order.</summary>
+    internal async Task<List<AssetReliabilityDetails>> ReadFiguresAsync(
         List<Asset> rows, WorkPeriod? period, Guid userId, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();

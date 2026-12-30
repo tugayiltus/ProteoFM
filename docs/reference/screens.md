@@ -1512,6 +1512,87 @@ connection shows.
 - **Period changed:** old figures are not shown under a new period.
 - **Tests:** `dashboard.test.tsx`, `period.test.ts`, `reports.spec.ts`, `screens.spec.ts`.
 
+## `/dashboards` List of the dashboards
+
+- **Who:** the navigation shows it with `ViewReports`. It holds the own dashboards and those that others share by a right.
+- **Content:** name, who may read it and the number of cards.
+- **Tests:** `dashboards.test.tsx`, `screens.spec.ts`.
+
+## `/dashboards/:id` One dashboard
+
+- **Who:** its owner, and everyone with the right that it is shared by. Each reader gets the figures of their own rights.
+- **Address:** `from`, `to` and `site`. They replace the same filters of the cards. Days reach only the cards that take days.
+- **Cards:** a number, a table, a ring, columns or a line, with the target and the period before. Columns of places, teams,
+  assets and kinds lie on their side, so that their names have room. Below each drawing the same numbers open as a table.
+- **Link:** the name of a card opens its report with the filter that the card used.
+- **Again:** a card with an interval reads again only while the page is visible.
+- **Lost right:** the figures leave the card and the memory of the browser, and a sentence takes their place.
+- **Tests:** `dashboards.test.tsx`, `screens.spec.ts`.
+
+## `/dashboards/new` New dashboard
+
+- **Who:** everyone with `ViewReports`. It belongs to the person who makes it, and one person keeps at most 20.
+- **Content:** the name, the right that shares it, and up to 24 cards. The editor is the same as for a change.
+- **Tests:** `editor.test.tsx`, `dashboard-editor.spec.ts`, `screens.spec.ts`.
+
+## `/dashboards/:id/edit` Changing a dashboard
+
+- **Who:** only its owner. Others read a sentence instead of the editor.
+- **Cards:** a dialog offers only the shapes, groups, days and filters that the chosen report has. The cards show their
+  figures at once. The comparison with the period before appears after saving, because only a saved card has it.
+- **Order and width:** by pulling a card or its edge, and with the buttons "Move earlier", "Move later", "Narrower" and
+  "Wider". A screen reader hears the new place or width, and the focus stays on the button.
+- **Conflict:** when another tab saved first, every entry stays. The person decides to go on, and saving then replaces the
+  newer version.
+- **Tests:** `editor.test.tsx`, `draft.test.ts`, `dashboard-editor.spec.ts`, `screens.spec.ts`.
+
+## `/reports` Catalogue of the reports
+
+- **Who:** the navigation shows it with `ViewReports`.
+- **Content:** every report in its group, with the name and the description in the language of the person. A report without
+  the rights for its records, or without kept records, has no link and says why.
+- **Search:** looks at names and descriptions and stands in the address.
+- **Reports with their own page:** the older report pages, each for those who may open it.
+- **Tests:** `catalogue.test.tsx`, `screens.spec.ts`.
+
+## `/reports/:reportId` One report of the catalogue
+
+- **Who:** `ViewReports`. A report that is closed for the person shows the reason and asks nothing.
+- **Address:** `from`, `to`, `site`, `team`, `asset`, `dimension` and `page`. Only filters that the report offers are shown and sent.
+- **Content:** the totals, one for each unit, with what they were made of. Groups as a drawing and as a table with the same
+  numbers. The records behind them in pages, each with a link where it has a page.
+- **No data:** a share or an average without anything to hold it against reads "No data", never 0. Missing labour costs and
+  records without a value are said above the figures.
+- **Files:** CSV, Excel and PDF with the same filter, in the language of the person.
+- **Tests:** `result.test.tsx`, `catalogue-reports.spec.ts`, `screens.spec.ts`.
+
+## `/reports/schedules` Planned reports
+
+- **Who:** the navigation shows it with `ViewReports`. Each person sees the own plans, and the deliveries that they planned
+  or get.
+- **Address:** `tab=deliveries`, `schedule` for the deliveries of one plan, and `page`.
+- **Plan:** report, site, team, asset, how often, day, time, format, recipients and the last day. The clock is the one of a
+  chosen site, and its time zone stands beside it. The recipients are the people who can open the report at that site. Who
+  lost the right stays named as such and can be taken out.
+- **Language:** a plan has none. The mail comes in the language of each recipient, and the file in the language in use at
+  the download.
+- **States:** active, stopped, ended, and stopped because the person who planned it lost the right. That one tells what to
+  do. Changing a plan that does not run starts it again, and the button says so.
+- **Conflict:** the entries stay. The person decides to save them over the newer version.
+- **Deliveries:** the days of the report, the recipient and the result in words, with the reason, the attempts and the end
+  of the link. Who planned it can try a failed or refused one again and cancel one, also after the mail was sent.
+- **Tests:** `schedules.test.tsx`, `screens.spec.ts`.
+
+## `/reports/runs/:runId` The link in the mail of a planned report
+
+- **Who:** everybody who is signed in. The server gives the file only to the recipient, with the rights of that moment.
+- **Content:** what the link is for, and one button. The server is asked for nothing before the button is pressed, so
+  the page says nothing about the report.
+- **File:** in the language of the reader, with the name that the server gives.
+- **Closed links:** an expired and a cancelled link read the same. A link of another person or organization, an unknown one
+  and a lost right have a sentence each, without what the link held.
+- **Tests:** `reportRun.test.tsx`, `report-run.spec.ts`, `screens.spec.ts`.
+
 ## `/reports/work-orders` Work order report
 
 - **Who:** the navigation shows it with `ViewReports`. The report covers the sites in which the person has this right.

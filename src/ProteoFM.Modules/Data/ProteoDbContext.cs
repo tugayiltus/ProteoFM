@@ -33,6 +33,7 @@ using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Purchasing;
 using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Reliability;
+using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Translations;
@@ -320,6 +321,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<EnvironmentBreach> EnvironmentBreaches => Set<EnvironmentBreach>();
 
     public DbSet<EnvironmentDocument> EnvironmentDocuments => Set<EnvironmentDocument>();
+
+    public DbSet<ReportBoard> ReportBoards => Set<ReportBoard>();
+
+    public DbSet<ReportSchedule> ReportSchedules => Set<ReportSchedule>();
+
+    public DbSet<ReportRun> ReportRuns => Set<ReportRun>();
 
     public DbSet<SharingPolicy> SharingPolicies => Set<SharingPolicy>();
 
@@ -735,6 +742,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<EnvironmentPeriod>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<EnvironmentBreach>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<EnvironmentDocument>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ReportBoard>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ReportSchedule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ReportRun>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SharingPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SharingSession>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SharingPoint>().HasQueryFilter(row => row.TenantId == TenantId);

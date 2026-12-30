@@ -14,6 +14,11 @@ internal sealed record ComingMaintenance(
     Guid? AssigneeId, Guid FacilityId, Guid? LocationId, Guid? CategoryId, Guid WorkTypeId, Guid? TeamId,
     Guid? DepartmentId, bool IsVisible) : IAssignableWork;
 
+/// <summary>One period of a plan, as a report counts it.</summary>
+internal sealed record PlannedPeriod(
+    Guid PlanId, string Title, Guid AssetId, Guid FacilityId, Guid? TeamId, DateOnly DueOn, DateTimeOffset FirstDueAt,
+    MaintenanceStatus Status, bool IsFirstDueBroken);
+
 /// <param name="Rows">In the order of their targets.</param>
 /// <param name="IsComplete">False when there are more than were asked for.</param>
 internal sealed record ComingPeriods(IReadOnlyList<ComingMaintenance> Rows, bool IsComplete);
@@ -136,6 +141,24 @@ public sealed class MaintenanceCalendar(
             });
             return new AssetMaintenance(shown.Max(row => row.LastDoneAt), shown.Min(row => row.NextDueAt), shown);
         }, cancellationToken);
+
+    /// <summary>
+    /// The periods of the calendar for the reports. A period whose work this person may not know is left out: as open or
+    /// done it would tell about the work.
+    /// </summary>
+    internal async Task<List<PlannedPeriod>> ReadPeriodsAsync(
+        AccessScope scope, Guid userId, MaintenanceOccurrenceFilter filter, CancellationToken cancellationToken)
+    {
+        Check(filter);
+        var rows = await ReadAsync(scope, userId, filter, cancellationToken);
+        var places = await names.ReadAssetsAsync([.. rows.Select(row => row.Plan.AssetId).Distinct()], cancellationToken);
+        return
+        [
+            .. rows.Where(row => !row.IsHidden).Select(row => new PlannedPeriod(
+                row.Plan.Id, row.Revision.Title, row.Plan.AssetId, places[row.Plan.AssetId].FacilityId, row.Revision.TeamId,
+                row.DueOn, row.FirstDueAt, row.Status, row.IsFirstDueBroken)),
+        ];
+    }
 
     /// <summary>
     /// The coming periods without a work order that somebody has by a plan, and those that nobody has in the sites of
@@ -372,7 +395,8 @@ public sealed class MaintenanceCalendar(
 
     private sealed record Row(
         MaintenancePlan Plan, MaintenancePlanRevision Revision, DateOnly PeriodOn, DateTimeOffset FirstDueAt,
-        DateTimeOffset DueAt, DateOnly DueOn, MaintenanceStatus Status, bool IsFirstDueBroken, WorkOrder? Work)
+        DateTimeOffset DueAt, DateOnly DueOn, MaintenanceStatus Status, bool IsFirstDueBroken, WorkOrder? Work,
+        bool IsHidden)
     {
         /// <summary>The type of the work, or the one that the plan promises. Planners see only the types of their limit.</summary>
         public bool IsWithin(IReadOnlySet<Guid>? workTypeIds) =>
@@ -388,7 +412,7 @@ public sealed class MaintenanceCalendar(
                 plan, revision, row.PeriodOn, row.FirstDueAt, due, revision.ToSchedule().DayOf(due), status,
                 status is not (MaintenanceStatus.Suspended or MaintenanceStatus.Cancelled)
                     && row.FirstDueAt < (work?.ClosedAt ?? now),
-                work);
+                work, isHidden);
         }
 
         private static MaintenanceStatus StatusOf(

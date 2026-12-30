@@ -22,6 +22,11 @@ internal static class ReportEndpoints
         organization.MapGet("/reports/work-orders/export", ExportAsync).WithName("ExportWorkOrderReport")
             .Produces<Stream>(StatusCodes.Status200OK, ReportExportService.CsvType, ReportExportService.XlsxType);
         organization.MapGet("/reports/inspections/weekly", ReadInspectionHistoryAsync).WithName("GetInspectionHistory");
+        organization.MapGet("/report-catalogue", ListReportsAsync).WithName("ListReports");
+        organization.MapGet("/report-catalogue/{reportId}", AskReportAsync).WithName("GetReport");
+        organization.MapGet("/report-catalogue/{reportId}/export", ExportReportAsync).WithName("ExportReport")
+            .Produces<Stream>(
+                StatusCodes.Status200OK, ReportExportService.CsvType, ReportExportService.XlsxType, WorkOrderPdf.ContentType);
     }
 
     private static async Task<Ok<WorkOrderSummary>> ReadSummaryAsync(
@@ -114,6 +119,32 @@ internal static class ReportEndpoints
             http.GetSession(),
             new InspectionHistoryFilter(
                 WorkPeriod.Read(false, from, to) ?? new WorkPeriod(null, null), by, facilityId, teamId, programId),
+            cancellationToken));
+    }
+
+    private static async Task<Ok<IReadOnlyList<ReportItem>>> ListReportsAsync(
+        HttpContext http, ReportService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ListAsync(http.GetSession(), cancellationToken));
+
+    private static async Task<Ok<ReportResult>> AskReportAsync(
+        string reportId, HttpContext http, ReportService service, CancellationToken cancellationToken, DateOnly? from = null,
+        DateOnly? to = null, Guid? facilityId = null, Guid? teamId = null, Guid? assetId = null,
+        ReportDimension? dimension = null, int? page = null, int? pageSize = null)
+    {
+        QueryValues.Check(("dimension", dimension));
+        return TypedResults.Ok(await service.ReadAsync(
+            http.GetSession(), reportId, new ReportFilter(from, to, facilityId, teamId, assetId), dimension,
+            new PageRequest(page, pageSize), cancellationToken));
+    }
+
+    private static async Task<FileContentHttpResult> ExportReportAsync(
+        string reportId, ReportFormat format, HttpContext http, ReportFileService service,
+        CancellationToken cancellationToken, string? language = null, DateOnly? from = null, DateOnly? to = null,
+        Guid? facilityId = null, Guid? teamId = null, Guid? assetId = null)
+    {
+        QueryValues.Check(("format", format));
+        return http.Download(await service.ExportAsync(
+            http.GetSession(), reportId, new ReportFilter(from, to, facilityId, teamId, assetId), format, language,
             cancellationToken));
     }
 

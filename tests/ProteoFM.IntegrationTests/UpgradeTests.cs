@@ -1258,7 +1258,43 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
-    public Task TheBudgetsMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("WorkMaterials", "Budgets");
+    public Task TheDashboardMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("WorkMaterials", "Dashboards");
+
+    [Theory]
+    [InlineData("org.dashboards",
+        """
+        INSERT INTO org.dashboards (tenant_id, id, user_id, name, cards, created_at, version)
+        VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'D', '[]', now(), 1)
+        """)]
+    [InlineData("org.report_schedules",
+        """
+        INSERT INTO org.report_schedules (tenant_id, id, user_id, facility_id, name, report_id, filter, format, frequency,
+            minute, recipient_ids, valid_until, state, next_run_at, created_at, version)
+        VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'R', 'R01', '{}', 'Csv', 'Daily',
+            480, ARRAY[gen_random_uuid()], '2099-01-01', 'Active', now(), now(), 1)
+        """)]
+    public async Task TheWayBackStopsWhileThereAreDashboardsOrPlannedReports(string table, string add)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Dashboards", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, add);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("WorkMaterials", Token));
+
+        Assert.StartsWith("There are dashboards or planned reports", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+        await ExecuteAsync(connection, $"DELETE FROM {table}");
+        await context.Database.MigrateAsync("WorkMaterials", Token);
+    }
+
+    [Fact]
+    public Task TheBudgetsMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Dashboards", "Budgets");
 
     [Fact]
     public async Task TheWayBackStopsWhileThereAreBudgetsOrSourcesOfStock()
@@ -1301,7 +1337,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
             await ExecuteAsync(connection, add);
 
             var refused = await Assert.ThrowsAsync<PostgresException>(
-                () => context.Database.MigrateAsync("WorkMaterials", Token));
+                () => context.Database.MigrateAsync("Dashboards", Token));
 
             Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
             Assert.Equal(before, await DescribeAsync(connection));
@@ -1309,7 +1345,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
             await ExecuteAsync(connection, $"DELETE FROM {table}");
         }
 
-        await context.Database.MigrateAsync("WorkMaterials", Token);
+        await context.Database.MigrateAsync("Dashboards", Token);
     }
 
     [Fact]

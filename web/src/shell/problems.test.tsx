@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../test/alerts';
 import { BOOSTER } from '../../test/assets';
 import { VESSEL, YEARLY } from '../../test/controls';
+import { MORNING_VIEW } from '../../test/dashboards';
 import { FakeApi, problem } from '../../test/fakeApi';
 import { FAILED } from '../../test/inspections';
 import { LABEL_CODE } from '../../test/labels';
@@ -15,6 +16,7 @@ import { openApp } from '../../test/openApp';
 import { administrator, WHOLE_ORGANIZATION } from '../../test/people';
 import { PUMP_ROUND } from '../../test/procedures';
 import { HELD } from '../../test/quality';
+import { COMPLETED_WORK } from '../../test/reportCatalogue';
 import { LEAK } from '../../test/requests';
 import { MORNING, WAITING_ROUND } from '../../test/rounds';
 import { NIGHT_ROUTE, OPEN_INCIDENT, WAITING_HANDOVER, WAITING_PATROL } from '../../test/security';
@@ -29,7 +31,7 @@ const PAGES = [
   `/inspection-programs/${MORNING.id}/edit`, '/reports/inspections',
   `/inspections/${FAILED.id}/result`, '/quality-holds', `/quality-holds/${HELD.id}`, `/procedures/${PUMP_ROUND.id}/hold-rule`,
   `/admin/work-types/${INSPECTION.id}/rules`,
-  '/dashboard', '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
+  '/dashboard', '/reports', '/reports/schedules', '/reports/schedules?tab=deliveries', `/reports/${COMPLETED_WORK.id}`, '/dashboards', '/dashboards/new', `/dashboards/${MORNING_VIEW.id}`, `/dashboards/${MORNING_VIEW.id}/edit`, '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
   '/notifications', '/profile/notifications', '/messages', '/admin/location-sharing', '/profile/location-sharing', '/dispatch/live',
   '/settings/translations', '/settings/translations?tab=glossary', '/settings/translations?tab=review',
   '/checks', '/checks?view=certificates', '/checks?view=measurements', '/checks?view=lastControls', `/checks/controls/${YEARLY.id}`,
