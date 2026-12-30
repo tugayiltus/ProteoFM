@@ -21,12 +21,13 @@ import { fileBody } from '../files/files';
 import { MovementList } from './MovementList';
 import { PartLinks } from './PartLinks';
 import { PartPhoto } from './PartName';
+import { SerialList } from './SerialList';
 import { EntryDialog } from './StockDialogs';
 import { StockList } from './StockList';
 import { editPartAddress, freeOf, partEntry, usePart, usePartFiles, useRefreshStock, type PartDetails } from './parts';
 import { useAmounts } from './useAmounts';
 
-const TABS = ['details', 'stock', 'movements', 'files'] as const;
+const TABS = ['details', 'stock', 'movements', 'serials', 'files'] as const;
 const PHOTO = 160;
 
 function Details({ details, canManage }: { details: PartDetails; canManage: boolean }) {
@@ -114,7 +115,7 @@ export default function PartPage() {
             role="tablist"
             aria-label={t('parts.sections')}
             value={tab}
-            onChange={(value) => address.changeAll({ tab: value, kind: null })}
+            onChange={(value) => address.changeAll({ tab: value, kind: null, serials: null, search: null })}
             hasDivider
           >
             {TABS.map((value) => <Tab key={value} value={value} label={t(`parts.tabs.${value}`)} panelId={panelId} />)}
@@ -123,6 +124,7 @@ export default function PartPage() {
             {tab === 'details' && <Details details={data} canManage={canManage} />}
             {tab === 'stock' && <StockList about="part" id={id} />}
             {tab === 'movements' && <MovementList about="part" id={id} />}
+            {tab === 'serials' && <SerialList partId={id} />}
             {tab === 'files' && <PartFiles id={id} canManage={canManage} />}
           </VStack>
           {isReceiving && <EntryDialog what="receive" part={partEntry(data.part)} onClose={() => setIsReceiving(false)} />}

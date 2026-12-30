@@ -5184,7 +5184,8 @@
       "details": "Angaben",
       "stock": "Bestand",
       "movements": "Bewegungen",
-      "files": "Dateien"
+      "files": "Dateien",
+      "serials": "Seriennummern"
     },
     "equivalents": "Gleichwertige Teile",
     "equivalentsHelp": "Diese Teile können einander ersetzen.",
@@ -6947,5 +6948,16 @@
     "origin": "Folgt aus",
     "service": "Dafür wird eine andere Firma gebraucht. Es wurde nichts bestellt.",
     "stopsStart": "Fehlt für den Beginn"
+  },
+  "serials": {
+    "help": "Jedes nummerierte Stück, das eine Arbeit genommen hat, das neueste zuerst. Ein verbrauchtes Stück bleibt draußen.",
+    "search": "Seriennummer suchen",
+    "state": "Wo es ist",
+    "any": "Überall",
+    "out": "Bei der Arbeit",
+    "back": "Zurückgekommen",
+    "issuedAt": "Ausgegeben",
+    "returnedAt": "Zurück",
+    "none": "Keine Seriennummer passt."
   }
 }

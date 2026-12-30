@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MANUAL } from '../test/files';
 import { SEAL_CHANGE, WORK_MATERIALS } from '../test/materials';
-import { SMALL_SEAL, STOCK } from '../test/parts';
+import { SERIAL_OUT, SMALL_SEAL, STOCK } from '../test/parts';
 import { NORTH } from '../test/people';
 import { procedureServer } from '../test/procedures';
 import { REQUESTS, SHORTAGE } from '../test/purchasing';
@@ -70,4 +70,11 @@ test('a numbered part is handed out on a phone with its code and its numbers', a
   await dialog.getByRole('button', { name: 'Hand out' }).click();
   await expect(dialog).toBeHidden();
   expect(api.sent(issue)).toEqual([expect.objectContaining({ quantity: 3, code: 'SEAL-25', serials: ['SN-1', 'SN-2', 'SN-3'] })]);
+});
+
+test('the history of the serial numbers can be read on a phone', async ({ page }) => {
+  const api = server().on({ [`GET ${STOCK}/serials`]: () => ({ items: [SERIAL_OUT], total: 1 }) });
+  await open(page, `/parts/${SMALL_SEAL.id}?tab=serials`, api);
+  await expect(page.getByRole('table', { name: 'Serial numbers' }).getByText(SERIAL_OUT.serial)).toBeVisible();
+  await expectUsable(page);
 });

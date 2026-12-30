@@ -5184,7 +5184,8 @@
       "details": "Details",
       "stock": "Stock",
       "movements": "Ledger",
-      "files": "Files"
+      "files": "Files",
+      "serials": "Serial numbers"
     },
     "equivalents": "Equivalent parts",
     "equivalentsHelp": "These parts can stand in for each other.",
@@ -6947,5 +6948,16 @@
     "origin": "Follows from",
     "service": "Another company is needed for it. Nothing has been ordered.",
     "stopsStart": "Missing for the start"
+  },
+  "serials": {
+    "help": "Every numbered piece that work took, the newest first. A piece that was used up stays out.",
+    "search": "Find a serial number",
+    "state": "Where it is",
+    "any": "Everywhere",
+    "out": "With the work",
+    "back": "Came back",
+    "issuedAt": "Handed out",
+    "returnedAt": "Came back",
+    "none": "No serial number matches."
   }
 }

@@ -5184,7 +5184,8 @@
       "details": "Ayrıntılar",
       "stock": "Stok",
       "movements": "Hareketler",
-      "files": "Dosyalar"
+      "files": "Dosyalar",
+      "serials": "Seri numaraları"
     },
     "equivalents": "Eşdeğer parçalar",
     "equivalentsHelp": "Bu parçalar birbirinin yerine kullanılabilir.",
@@ -6947,5 +6948,16 @@
     "origin": "Kaynağı",
     "service": "Bunun için başka bir şirket gerekiyor. Hiçbir şey sipariş edilmedi.",
     "stopsStart": "Başlamak için eksik olanlar"
+  },
+  "serials": {
+    "help": "İşlerin aldığı her numaralı parça, en yenisi önce. Kullanılan parça dışarıda kalır.",
+    "search": "Seri numarası bul",
+    "state": "Nerede",
+    "any": "Her yerde",
+    "out": "İşte",
+    "back": "Geri geldi",
+    "issuedAt": "Verildi",
+    "returnedAt": "Geri geldi",
+    "none": "Uyan seri numarası yok."
   }
 }

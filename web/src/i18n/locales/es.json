@@ -5255,7 +5255,8 @@
       "details": "Detalles",
       "stock": "Existencias",
       "movements": "Movimientos",
-      "files": "Archivos"
+      "files": "Archivos",
+      "serials": "Números de serie"
     },
     "equivalents": "Piezas equivalentes",
     "equivalentsHelp": "Estas piezas pueden sustituirse entre sí.",
@@ -7043,5 +7044,16 @@
     "origin": "Viene de",
     "service": "Se necesita otra empresa. No se ha pedido nada.",
     "stopsStart": "Falta para empezar"
+  },
+  "serials": {
+    "help": "Cada pieza numerada que un trabajo tomó, la más reciente primero. Una pieza gastada sigue fuera.",
+    "search": "Buscar un número de serie",
+    "state": "Dónde está",
+    "any": "En cualquier lugar",
+    "out": "En el trabajo",
+    "back": "Devuelta",
+    "issuedAt": "Entregada",
+    "returnedAt": "Devuelta",
+    "none": "Ningún número de serie coincide."
   }
 }

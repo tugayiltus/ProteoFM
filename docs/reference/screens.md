@@ -459,13 +459,16 @@ connection shows.
 
 - **Details:** properties, levels, costs, equivalent parts with the reason, and the assets that take the part.
 - **Stock, ledger, files:** the stock in each bin, each movement, and pictures. The server chooses the picture of the cards.
+- **Serial numbers:** which work took which numbered piece, when it was handed out and when it came back. A number is found only
+  as a whole. Search, place and page stand in the address. Work that the person may not see has no number here.
 - **Buttons:** each one shows only with its own right: receive, count, transfer, and take back what was issued.
 - **Hand out and take back:** the form reads the QR code of the part with the camera, or takes what a scanner types. A code of
   another part is refused. A part that needs its number asks for one serial number in each line. A return names the numbers
   that are still out. A number that is in use is refused without naming the other work. The same forms open from a work order.
 - **API:** `GET /parts/{id}`, `/parts/{id}/equivalents`, `/parts/{id}/assets`, `/parts/{id}/files`, `GET /stock`,
-  `GET /stock/movements`.
-- **Tests:** `parts.test.tsx`, `screens.spec.ts`, `PartCatalogTests`, `PartPhotoTests`.
+  `GET /stock/movements`, `GET /stock/serials`.
+- **Tests:** `parts.test.tsx`, `serials.test.tsx`, `workParts.test.tsx`, `materials.spec.ts`, `screens.spec.ts`,
+  `PartCatalogTests`, `PartPhotoTests`, `ScannedPartTests`.
 
 ## `/purchasing` Purchase requests
 
