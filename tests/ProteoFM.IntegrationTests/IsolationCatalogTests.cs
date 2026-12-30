@@ -110,6 +110,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.inspection_evidence.created_by", // History.
         "org.inspection_evidence.removed_by", // History.
         "org.inspection_programs.created_by", // History.
+        "org.inspection_reviews.document_id", // Stands inside the version that the inspection asks.
+        "org.inspection_reviews.field_id", // The same.
+        "org.inspection_reviews.reviewed_by", // History.
+        "org.inspection_reviews.video_id", // Stands inside the version that the inspection asks.
         "org.inspection_round_checkpoints.outcome_by", // History.
         "org.inspection_rounds.created_by", // History.
         "org.inspections.created_by", // History.
@@ -415,6 +419,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
         CREATE POLICY new_ones_are_open ON org.inspection_round_checkpoints AS RESTRICTIVE FOR INSERT
             TO proteofm_api, proteofm_worker WITH CHECK (outcome IS NULL);
+        CREATE POLICY not_for_vendors ON org.inspection_reviews AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_while_open ON org.inspection_reviews AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
+            inspection_reviews.tenant_id AND i.id = inspection_reviews.inspection_id AND i.status =
+            'Open'));
         CREATE POLICY not_for_vendors ON org.inspection_round_checkpoints AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY only_open_ones_change ON org.inspection_round_checkpoints AS RESTRICTIVE FOR UPDATE
@@ -556,6 +566,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY worker_due ON org.security_visitors FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL);
+        CREATE POLICY not_for_vendors ON org.serial_uses AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_while_out ON org.serial_uses AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (return_id IS NULL) WITH CHECK (true);
         CREATE POLICY not_for_vendors ON org.status_names AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY own_rows ON org.user_preferences TO proteofm_api USING (tenant_id = platform.current_tenant_id()
@@ -638,6 +652,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY only_drafts_change ON org.work_calendars AS RESTRICTIVE FOR UPDATE USING (published_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY only_drafts_go ON org.work_calendars AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_materials AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_order_template_parts AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY only_rules_in_force_change ON org.work_order_recurrences AS RESTRICTIVE FOR UPDATE USING
             (ended_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_due ON org.work_order_recurrences FOR SELECT TO proteofm_worker USING

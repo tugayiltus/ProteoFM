@@ -450,6 +450,14 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             FROM org.work_orders WHERE facility_id = $2 LIMIT 1
             """,
             "fk_cost_entries_stock_movements_tenant_id_facility_id_part_id_"),
+        ["issue of a serial number"] = new(
+            "org.stock_movements",
+            """
+            INSERT INTO org.serial_uses (tenant_id, id, facility_id, part_id, serial, issue_id)
+            VALUES ($1, gen_random_uuid(), $2, COALESCE((SELECT part_id FROM org.stock_movements WHERE id = $3),
+                (SELECT part_id FROM org.stock_movements WHERE facility_id = $2 LIMIT 1)), 'CROSSING', $3)
+            """,
+            "fk_serial_uses_stock_movements_tenant_id_facility_id_part_id_i"),
         ["rate of a cost"] = new(
             "org.cost_rates",
             """

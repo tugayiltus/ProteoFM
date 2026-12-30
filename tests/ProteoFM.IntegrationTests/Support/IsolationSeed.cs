@@ -959,6 +959,26 @@ internal static class IsolationSeed
         INSERT INTO org.environment_documents (tenant_id, id, facility_id, obligation_id, name, created_by, created_at)
         SELECT $1, gen_random_uuid(), facility_id, id, 'E', {{Person}}, now() FROM obligation
         """,
+        $$"""
+        WITH need AS (
+            INSERT INTO org.work_order_template_parts (tenant_id, template_id, part_id, quantity, spare_quantity, needs_serial)
+            SELECT $1, template.id, part.id, 1, 0, false FROM org.work_order_templates template, org.parts part
+            WHERE template.tenant_id = $1 AND template.name = 'T' AND part.tenant_id = $1 AND part.normalized_sku = 'OTHER'),
+        material AS (
+            INSERT INTO org.work_materials (tenant_id, work_order_id, expected_cost, currency, procedure_version_id,
+                document_id, vendor_id, requires_parts)
+            SELECT $1, work.id, 1, 'EUR', document.version_id, document.file_id, vendor.id, false
+            FROM (SELECT id FROM org.work_orders WHERE tenant_id = $1 AND facility_id = {{Site}} ORDER BY id LIMIT 1) work,
+                (SELECT version_id, file_id FROM org.procedure_version_files WHERE tenant_id = $1 LIMIT 1) document,
+                (SELECT id FROM org.vendors WHERE tenant_id = $1 LIMIT 1) vendor),
+        review AS (
+            INSERT INTO org.inspection_reviews (tenant_id, inspection_id, field_id, reviewed_by, document_id, reviewed_at)
+            SELECT $1, id, gen_random_uuid(), {{Person}}, gen_random_uuid(), now()
+            FROM (SELECT id FROM org.inspections WHERE tenant_id = $1 LIMIT 1) inspection)
+        INSERT INTO org.serial_uses (tenant_id, id, facility_id, part_id, serial, issue_id)
+        SELECT $1, gen_random_uuid(), facility_id, part_id, 'S', id
+        FROM org.stock_movements WHERE tenant_id = $1 LIMIT 1
+        """,
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

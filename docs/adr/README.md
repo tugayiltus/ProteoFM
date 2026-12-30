@@ -75,3 +75,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0069](0069-dangerous-work-begins-only-under-a-started-permit.md) | Dangerous work begins only under a started permit | accepted | 2026-12-27 |
 | [0070](0070-translations-are-a-cache-beside-the-source.md) | Translations are a cache beside the source, and critical texts need a person | accepted | 2026-12-27 |
 | [0071](0071-environment-limits-belong-to-the-organization.md) | The limits of the environment belong to the organization, and a missing value is never within | accepted | 2026-12-27 |
+| [0072](0072-work-knows-its-material-before-it-starts.md) | Work knows its material before it starts, and a serial number is in use once | accepted | 2026-12-30 |
