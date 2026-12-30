@@ -883,5 +883,12 @@
   "org.sharing_points": "The positions of a session. The worker deletes them without a right to read them.",
   "org.sharing_points.accuracy_meters": "What the device says. Above 100 meters the application marks the position as inaccurate.",
   "org.sharing_points.keep_until": "The measurement plus the retention. A shorter retention changes it at once, a longer one never does.",
-  "org.sharing_looks": "Who saw the position of a person. The person reads this list. Looks of one viewer within five minutes are one row."
+  "org.sharing_looks": "Who saw the position of a person. The person reads this list. Looks of one viewer within five minutes are one row.",
+  "org.annual_budgets": "What the organization plans to spend on maintenance in a year and a currency. A site stands in one plan for each year and currency.",
+  "org.annual_budget_versions": "The versions of such a plan. One is approved and at most one more is a draft. An approved version is only replaced by a later one.",
+  "org.annual_budget_versions.reason": "Why the plan changed. Required from the second version on.",
+  "org.annual_budget_lines": "The amounts of a version for a site, a kind of cost and a month. A trigger refuses every change once the version is approved.",
+  "org.stock_sources": "The one system outside that keeps the quantities of a store or a part. Without a row ProteoFM keeps them.",
+  "org.stock_sources.warehouse_id": "The store. Exactly one of store and part is set, and the source of a part goes before the one of a store.",
+  "org.stock_sources.last_reconciled_at": "When the last list of that system was taken over. Null before the first one."
 }

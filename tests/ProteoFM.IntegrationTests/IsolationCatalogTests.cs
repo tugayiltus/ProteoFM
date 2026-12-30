@@ -56,6 +56,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.phone_codes.subject_id", // A person, or a hash of the address of a guest. It is only compared.
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
+        "org.annual_budget_versions.approved_by", // History.
+        "org.annual_budget_versions.created_by", // History.
+        "org.annual_budgets.created_by", // History.
         "org.asset_events.recorded_by", // History.
         "org.asset_transfers.closed_by", // History.
         "org.asset_transfers.from_accepted_by", // History.
@@ -300,6 +303,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY worker_member_users ON identity.users FOR SELECT TO proteofm_worker USING (EXISTS (SELECT 1
             FROM identity.memberships m WHERE m.user_id = users.id AND m.tenant_id =
             platform.current_tenant_id()));
+        CREATE POLICY not_for_vendors ON org.annual_budget_lines AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.annual_budget_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.annual_budgets AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY only_samples_go ON org.asset_categories AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY not_for_vendors ON org.asset_events AS RESTRICTIVE TO proteofm_api
@@ -604,6 +613,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND check_due_at IS NOT NULL);
         CREATE POLICY only_open_ones_change ON org.stock_proposals AS RESTRICTIVE FOR UPDATE TO proteofm_api USING
             (state = 'Open') WITH CHECK (true);
+        CREATE POLICY not_for_vendors ON org.stock_sources AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.supplier_catalog_versions AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.supplier_offers AS RESTRICTIVE TO proteofm_api

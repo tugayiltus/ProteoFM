@@ -960,6 +960,22 @@ The state changes to Passed with the first green run.
 | WB5, screens: time shows its activity and its cost only with the right, and hours of a vendor are entered once | `field.test.tsx`, `workCosts.test.tsx`, `materials.spec.ts` | Written, not run yet |
 | WB5, screens: the look at a manual is confirmed for oneself, and a value outside the range takes a serial number along | `handIn.test.tsx`, `procedureFiles.test.tsx`, `findings.test.tsx`, `inspections.spec.ts` | Written, not run yet |
 
+## D5, budget of a year and supply of parts
+
+The screens follow.
+
+| Scenario | Test | State |
+| --- | --- | --- |
+| D5-T: of 100,000 planned, 30,000 spent and 20,000 ordered leave 50,000 | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce` | Written, not run yet |
+| D5-T: as 5,000 of the order are used, what is left stays the same | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce` | Written, not run yet |
+| D5-T: an order, its use and its invoice are one expense | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce`, `BudgetFigureTests.TheInvoiceOfAnOrderIsNoSecondExpense` | Written, not run yet |
+| D5-T: every three and every four months are compared over the same days | `BudgetScenarioTests.ThreeAndFourMonthsAreComparedOverTheSameDays` | Written, not run yet |
+| D5: an approved version never changes | `AnnualBudgetTests.AChangeOfAnApprovedPlanIsANewVersion`, `AnnualBudgetTests.TheDatabaseKeepsAnApprovedVersion` | Written, not run yet |
+| D5: a year is spread over its months without losing a cent | `BudgetMathTests.AYearIsSpreadWithoutLosingACent` | Written, not run yet |
+| D5: a version tells nothing of sites that the person does not see | `AnnualBudgetTests.AVersionWithoutAnOwnLineIsNotThere`, `AnnualBudgetTests.APersonSeesThePlanOfTheirSites` | Written, not run yet |
+| D5: a transfer is offered before a purchase | `PartSupplyTests.ATransferIsOfferedBeforeAPurchase`, `PartSupplyTests.WhatAnotherStoreHasIsNotBought` | Written, not run yet |
+| D5: imported stock has one source and the time of its last list | `StockSourceTests.OnlyTheNamedSystemChangesTheQuantities`, `StockSourceTests.AListSetsTheBinsAndTheTimeOfTheReconciliation`, `StockSourceTests.AListOfAnotherSystemIsRefused` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |

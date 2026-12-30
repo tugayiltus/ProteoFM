@@ -77,3 +77,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0071](0071-environment-limits-belong-to-the-organization.md) | The limits of the environment belong to the organization, and a missing value is never within | accepted | 2026-12-27 |
 | [0072](0072-work-knows-its-material-before-it-starts.md) | Work knows its material before it starts, and a serial number is in use once | accepted | 2026-12-30 |
 | [0074](0074-live-positions-only-by-the-person-and-only-in-the-shift.md) | A person shares the own position, only during a shift and only under a decision of the organization | accepted | 2026-12-30 |
+| [0075](0075-a-budget-counts-each-expense-once.md) | A budget counts each expense once, and stock has one source | accepted | 2026-12-31 |
