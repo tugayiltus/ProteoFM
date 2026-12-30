@@ -37,7 +37,12 @@ internal static class StockEndpoints
         var work = organization.MapGroup("/work-orders/{id:guid}/parts");
         work.MapGet("", ReadWorkAsync).WithName("GetWorkOrderParts");
         work.MapPut("/{partId:guid}", SetNeedAsync).WithName("SetWorkOrderPart");
+        organization.MapGet("/work-orders/{id:guid}/materials", ReadMaterialsAsync).WithName("GetWorkOrderMaterials");
     }
+
+    private static async Task<Ok<WorkMaterialItem>> ReadMaterialsAsync(
+        Guid id, HttpContext http, WorkMaterialService materials, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await materials.ReadAsync(http.GetSession(), id, cancellationToken));
 
     private static string Ledger(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/stock/movements";
 

@@ -6,6 +6,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkPermits;
@@ -71,6 +72,7 @@ public sealed class ExecutionService(
         {
             await permits.RequireAsync(row, active.UserId, token);
             await fieldRules.RequireAsync(row, FieldStage.Start, active.UserId, solution: null, token);
+            await context.RequirePartsAsync(row, token);
             row.Status = WorkOrderStatus.InProgress;
             var entry = timer.Start(row, active.UserId);
             // The same moment, so that the round shows who has begun it.

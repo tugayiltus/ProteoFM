@@ -9,7 +9,8 @@ namespace ProteoFM.IntegrationTests;
 /// A supplier, a part, a store with one bin and a purchaser. The administrator approves what the purchaser submits, and
 /// receives it.
 /// </summary>
-public abstract class PurchaseTestBase(DatabaseFixture database) : VendorTestBase(database)
+public abstract class PurchaseTestBase(DatabaseFixture database, StorageFixture? storage = null)
+    : VendorTestBase(database, storage)
 {
     protected const string Orders = "purchase-orders";
     protected const string Requests = "purchase-requests";

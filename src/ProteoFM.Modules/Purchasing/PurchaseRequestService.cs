@@ -33,6 +33,7 @@ public sealed record PurchaseRequestFilter(
     Guid? WorkOrderId = null);
 
 /// <summary>What work needs of a part and what is still to be bought for it.</summary>
+/// <param name="Needed">With the spare quantity.</param>
 /// <param name="Covered">What the work holds or used, and what is free in the stores of the site.</param>
 /// <param name="Requested">What requests and orders for this work are still to bring.</param>
 /// <param name="Missing">What nobody has asked for yet.</param>
@@ -239,6 +240,7 @@ public sealed class PurchaseRequestService(
                 row.part.Name,
                 row.part.Unit,
                 row.need.Quantity,
+                row.need.SpareQuantity,
                 Held = context.StockReservations
                     .Where(line => line.WorkOrderId == work.Id && line.PartId == row.part.Id && line.ClosedAt == null)
                     .Sum(line => line.Remaining),
@@ -257,9 +259,10 @@ public sealed class PurchaseRequestService(
         {
             var requested = row.Open + await OrderedAsync(work.Id, row.Id, cancellationToken);
             var covered = row.Held + row.Used + row.Free;
+            var wanted = PartSupply.Wanted(row.Quantity, row.SpareQuantity);
             needs.Add(new PurchaseNeed(
-                row.Id, row.Sku, row.Name, row.Unit, row.Quantity, covered, requested,
-                Math.Max(0, row.Quantity - covered - requested), ProposedVendor: null));
+                row.Id, row.Sku, row.Name, row.Unit, wanted, covered, requested,
+                Math.Max(0, wanted - covered - requested), ProposedVendor: null));
         }
 
         return needs;
