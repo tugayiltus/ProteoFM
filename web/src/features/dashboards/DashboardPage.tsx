@@ -20,7 +20,7 @@ import { usePeriodText } from '../reports/usePeriodText';
 import { CardFigures } from './CardFigures';
 import { CardFrame, CardGrid } from './CardFrame';
 import {
-  DASHBOARDS_ADDRESS, isClosed, useCard, useDashboard, useForgetCards, useRefreshDashboards, useRemoveDashboard, type DashboardCardItem, type DashboardItem,
+  DASHBOARDS_ADDRESS, editDashboardAddress, isClosed, useCard, useDashboard, useForgetCards, useRefreshDashboards, useRemoveDashboard, type DashboardCardItem, type DashboardItem,
 } from './dashboards';
 
 const REPORT_RIGHTS = ['ViewReports'] as const;
@@ -136,6 +136,7 @@ export default function DashboardPage() {
       title={dashboard?.name ?? t('dashboards.one')}
       actions={(
         <>
+          {dashboard?.isOwn && <Button label={t('dashboards.edit')} href={editDashboardAddress(dashboard.id)} />}
           {dashboard?.isOwn && <OwnActions dashboard={dashboard} />}
           <Button label={t('dashboards.all')} href={DASHBOARDS_ADDRESS} />
         </>

@@ -1,3 +1,4 @@
+import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
@@ -5,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { useAddressFilter } from '../../shell/useAddressFilter';
-import { dashboardAddress, useDashboards, type DashboardSummary } from './dashboards';
+import { dashboardAddress, NEW_DASHBOARD_ADDRESS, useDashboards, type DashboardSummary } from './dashboards';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 180;
@@ -25,9 +26,9 @@ export default function DashboardsPage() {
     return sharedWith ? t('dashboards.sharedWith', { right: t(`workflows.roles.permission.${sharedWith}`) }) : t('dashboards.private');
   };
   return (
-    <Page title={t('dashboards.all')}>
+    <Page title={t('dashboards.all')} actions={<Button label={t('dashboards.new')} href={NEW_DASHBOARD_ADDRESS} />}>
       <Text>{t('dashboards.help')}</Text>
-      <ListFrame address={address} none={t('dashboards.none')} error={error} data={data}>
+      <ListFrame address={address} none={t('dashboards.none')} noneActions={<Button label={t('dashboards.new')} href={NEW_DASHBOARD_ADDRESS} />} error={error} data={data}>
         <Table<DashboardSummary & Record<string, unknown>>
           aria-label={t('dashboards.all')}
           idKey="id"

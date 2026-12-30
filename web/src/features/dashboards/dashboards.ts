@@ -14,10 +14,12 @@ export type DashboardItem = Schemas['DashboardItem'];
 export type DashboardSummary = Schemas['DashboardSummary'];
 
 export const DASHBOARDS_ADDRESS = '/dashboards';
+export const NEW_DASHBOARD_ADDRESS = `${DASHBOARDS_ADDRESS}/new`;
 export const dashboardAddress = (id: string) => `${DASHBOARDS_ADDRESS}/${id}`;
+export const editDashboardAddress = (id: string) => `${dashboardAddress(id)}/edit`;
 
 /** Only the first records of a card are shown. Its link leads to all of them. */
-const CARD_ROWS = 5;
+export const CARD_ROWS = 5;
 const MINUTE_MS = 60_000;
 const CLOSED: readonly number[] = [403, 404];
 

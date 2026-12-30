@@ -1455,6 +1455,23 @@ connection shows.
 - **Lost right:** the figures leave the card and the memory of the browser, and a sentence takes their place.
 - **Tests:** `dashboards.test.tsx`, `screens.spec.ts`.
 
+## `/dashboards/new` New dashboard
+
+- **Who:** everyone with `ViewReports`. It belongs to the person who makes it, and one person keeps at most 20.
+- **Content:** the name, the right that shares it, and up to 24 cards. The editor is the same as for a change.
+- **Tests:** `editor.test.tsx`, `dashboard-editor.spec.ts`, `screens.spec.ts`.
+
+## `/dashboards/:id/edit` Changing a dashboard
+
+- **Who:** only its owner. Others read a sentence instead of the editor.
+- **Cards:** a dialog offers only the shapes, groups, days and filters that the chosen report has. The cards show their
+  figures at once. The comparison with the period before appears after saving, because only a saved card has it.
+- **Order and width:** by pulling a card or its edge, and with the buttons "Move earlier", "Move later", "Narrower" and
+  "Wider". A screen reader hears the new place or width, and the focus stays on the button.
+- **Conflict:** when another tab saved first, every entry stays. The person decides to go on, and saving then replaces the
+  newer version.
+- **Tests:** `editor.test.tsx`, `draft.test.ts`, `dashboard-editor.spec.ts`, `screens.spec.ts`.
+
 ## `/reports` Catalogue of the reports
 
 - **Who:** the navigation shows it with `ViewReports`.
