@@ -1208,6 +1208,8 @@ internal sealed class TimeEntryConfiguration : IEntityTypeConfiguration<TimeEntr
                 "kind <> 'Manual' OR (minutes IS NOT NULL AND minutes BETWEEN 1 AND 1440)");
         });
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Activity).HasConversion<string>().HasMaxLength(Lengths.Code)
+            .HasDefaultValue(TimeActivity.Work);
         builder.Property(row => row.Note).HasMaxLength(Lengths.Reason);
         builder.HasIndex(row => new { row.TenantId, row.UserId }).IsUnique().HasFilter("ended_at IS NULL");
         builder.HasIndex(row => new { row.TenantId, row.WorkOrderId });
