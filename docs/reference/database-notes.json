@@ -844,5 +844,21 @@
   "org.environment_documents.renews_id": "The document that this one takes the place of. Each has at most one renewal.",
   "org.environment_documents.file_id": "The scan. Empty until somebody adds it, and again when it was harmful and is deleted.",
   "org.environment_documents.reminded_at": "When people were told that it ends soon.",
-  "org.inspections.environment_period_id": "The period that this form records. A period has at most one live form."
+  "org.inspections.environment_period_id": "The period that this form records. A period has at most one live form.",
+  "org.sharing_policies": "What the organization decided about live positions. A decision never changes; the newest one counts. Without one nothing is collected.",
+  "org.sharing_policies.purpose": "Why the positions are collected. Each person reads it before they start. Empty when the decision ends the collection.",
+  "org.sharing_policies.audience": "`Site`: people with the permission at the site. `Organization`: only people who have it for the whole organization.",
+  "org.sharing_policies.sampling_seconds": "The least time between two positions of a person.",
+  "org.sharing_policies.retention_hours": "How long a position is kept after its measurement.",
+  "org.sharing_sessions": "One time in which a person shared their position. Only the person starts it, for one of their own shifts.",
+  "org.sharing_sessions.ends_at": "The planned end of the shift at the start of the session. It never goes on after this moment.",
+  "org.sharing_sessions.sign_in_id": "The sign-in that started it. Only this one sends positions, and its end ends the session.",
+  "org.sharing_sessions.policy_number": "The decision that the person agreed to last. After a newer one no position is taken until they agree again.",
+  "org.sharing_sessions.active_since": "The start, or the end of the last break. A position from before is refused.",
+  "org.sharing_sessions.ended_at": "The rules decide the end from the present facts. The worker only writes it down, so an empty value does not mean that it goes on.",
+  "org.sharing_sessions.keep_until": "90 days after the end. The row then goes, with the list of who looked.",
+  "org.sharing_points": "The positions of a session. The worker deletes them without a right to read them.",
+  "org.sharing_points.accuracy_meters": "What the device says. Above 100 meters the application marks the position as inaccurate.",
+  "org.sharing_points.keep_until": "The measurement plus the retention. A shorter retention changes it at once, a longer one never does.",
+  "org.sharing_looks": "Who saw the position of a person. The person reads this list. Looks of one viewer within five minutes are one row."
 }
