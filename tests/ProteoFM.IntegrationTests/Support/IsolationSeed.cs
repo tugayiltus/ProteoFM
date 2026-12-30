@@ -959,6 +959,32 @@ internal static class IsolationSeed
         INSERT INTO org.environment_documents (tenant_id, id, facility_id, obligation_id, name, created_by, created_at)
         SELECT $1, gen_random_uuid(), facility_id, id, 'E', {{Person}}, now() FROM obligation
         """,
+
+        // Over, and kept for long, so that no sweep of another test changes it.
+        $"""
+        WITH policy AS (
+            INSERT INTO org.sharing_policies (tenant_id, number, purpose, audience, sampling_seconds, retention_hours,
+                decided_at)
+            VALUES ($1, 1, 'P', 'Site', 60, 24, now()) RETURNING number),
+        shift AS (
+            INSERT INTO org.shifts (tenant_id, id, facility_id, name, start_minute, end_minute, weekdays, is_active,
+                created_at, version)
+            VALUES ($1, gen_random_uuid(), {Site}, 'L', 480, 960, ARRAY[1], true, now(), 1) RETURNING id, facility_id),
+        shared AS (
+            INSERT INTO org.sharing_sessions (tenant_id, id, membership_id, facility_id, shift_id, shift_on, ends_at,
+                sign_in_id, policy_number, consented_at, started_at, active_since, ended_at, end_reason, keep_until)
+            SELECT $1, gen_random_uuid(), {Member}, shift.facility_id, shift.id, '2099-01-01', '2099-01-01 16:00Z',
+                gen_random_uuid(), policy.number, '2099-01-01 08:00Z', '2099-01-01 08:00Z', '2099-01-01 08:00Z',
+                '2099-01-01 09:00Z', 'Stopped', '2199-01-01Z'
+            FROM policy, shift RETURNING id),
+        look AS (
+            INSERT INTO org.sharing_looks (tenant_id, session_id, viewer_id, slot_start, first_at, last_at, count)
+            SELECT $1, id, {Member}, '2099-01-01 08:30Z', '2099-01-01 08:30Z', '2099-01-01 08:30Z', 1 FROM shared)
+        INSERT INTO org.sharing_points (tenant_id, session_id, measured_at, latitude, longitude, accuracy_meters,
+            received_at, keep_until)
+        SELECT $1, id, '2099-01-01 08:30Z', 52.5, 13.4, 10, '2099-01-01 08:30Z', '2199-01-01Z' FROM shared
+        """,
+
         $$"""
         WITH need AS (
             INSERT INTO org.work_order_template_parts (tenant_id, template_id, part_id, quantity, spare_quantity, needs_serial)
@@ -979,6 +1005,7 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), facility_id, part_id, 'S', id
         FROM org.stock_movements WHERE tenant_id = $1 LIMIT 1
         """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

@@ -5801,6 +5801,245 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("result_link_openings", "org");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.LocationSharing.SharingLook", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<Guid>("ViewerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("viewer_id");
+
+                    b.Property<DateTimeOffset>("SlotStart")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("slot_start");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer")
+                        .HasColumnName("count");
+
+                    b.Property<DateTimeOffset>("FirstAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_at");
+
+                    b.Property<DateTimeOffset>("LastAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_at");
+
+                    b.HasKey("TenantId", "SessionId", "ViewerId", "SlotStart")
+                        .HasName("pk_sharing_looks");
+
+                    b.HasIndex("TenantId", "ViewerId")
+                        .HasDatabaseName("ix_sharing_looks_tenant_id_viewer_id");
+
+                    b.ToTable("sharing_looks", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_sharing_looks_count", "count > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.LocationSharing.SharingPoint", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<DateTimeOffset>("MeasuredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("measured_at");
+
+                    b.Property<double>("AccuracyMeters")
+                        .HasColumnType("double precision")
+                        .HasColumnName("accuracy_meters");
+
+                    b.Property<DateTimeOffset>("KeepUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("keep_until");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.HasKey("TenantId", "SessionId", "MeasuredAt")
+                        .HasName("pk_sharing_points");
+
+                    b.HasIndex("KeepUntil")
+                        .HasDatabaseName("ix_sharing_points_keep_until");
+
+                    b.ToTable("sharing_points", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_sharing_points_position", "latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180 AND accuracy_meters > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.LocationSharing.SharingPolicy", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<string>("Audience")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("audience");
+
+                    b.Property<DateTimeOffset>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Purpose")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("purpose");
+
+                    b.Property<int?>("RetentionHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("retention_hours");
+
+                    b.Property<int?>("SamplingSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("sampling_seconds");
+
+                    b.HasKey("TenantId", "Number")
+                        .HasName("pk_sharing_policies");
+
+                    b.ToTable("sharing_policies", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_sharing_policies_number", "number > 0");
+
+                            t.HasCheckConstraint("ck_sharing_policies_retention", "retention_hours BETWEEN 1 AND 720");
+
+                            t.HasCheckConstraint("ck_sharing_policies_sampling", "sampling_seconds BETWEEN 15 AND 900");
+
+                            t.HasCheckConstraint("ck_sharing_policies_terms", "num_nonnulls(purpose, audience, sampling_seconds, retention_hours) IN (0, 4)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.LocationSharing.SharingSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ActiveSince")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("active_since");
+
+                    b.Property<DateTimeOffset>("ConsentedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("consented_at");
+
+                    b.Property<string>("EndReason")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("end_reason");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<DateTimeOffset?>("KeepUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("keep_until");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("membership_id");
+
+                    b.Property<DateTimeOffset?>("PausedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paused_at");
+
+                    b.Property<int>("PolicyNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("policy_number");
+
+                    b.Property<Guid>("ShiftId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shift_id");
+
+                    b.Property<DateOnly>("ShiftOn")
+                        .HasColumnType("date")
+                        .HasColumnName("shift_on");
+
+                    b.Property<Guid>("SignInId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sign_in_id");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sharing_sessions");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_sharing_sessions_tenant_id_id");
+
+                    b.HasIndex("KeepUntil")
+                        .HasDatabaseName("ix_sharing_sessions_keep_until")
+                        .HasFilter("keep_until IS NOT NULL");
+
+                    b.HasIndex("TenantId", "FacilityId")
+                        .HasDatabaseName("ix_sharing_sessions_tenant_id_facility_id")
+                        .HasFilter("ended_at IS NULL");
+
+                    b.HasIndex("TenantId", "PolicyNumber")
+                        .HasDatabaseName("ix_sharing_sessions_tenant_id_policy_number");
+
+                    b.HasIndex("TenantId", "FacilityId", "ShiftId")
+                        .HasDatabaseName("ix_sharing_sessions_tenant_id_facility_id_shift_id");
+
+                    b.HasIndex("TenantId", "MembershipId", "StartedAt")
+                        .HasDatabaseName("ix_sharing_sessions_tenant_id_membership_id_started_at");
+
+                    b.HasIndex(new[] { "MembershipId" }, "ux_sharing_sessions_open")
+                        .IsUnique()
+                        .HasDatabaseName("ix_sharing_sessions_membership_id")
+                        .HasFilter("ended_at IS NULL");
+
+                    b.ToTable("sharing_sessions", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_sharing_sessions_end", "num_nonnulls(ended_at, end_reason, keep_until) IN (0, 3)");
+
+                            t.HasCheckConstraint("ck_sharing_sessions_shift", "started_at < ends_at");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Locations.Location", b =>
                 {
                     b.Property<Guid>("Id")
@@ -14881,6 +15120,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("ak_shifts_tenant_id_id");
 
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_shifts_tenant_id_facility_id_id");
+
                     b.HasIndex("TenantId", "FacilityId", "Name")
                         .IsUnique()
                         .HasDatabaseName("ix_shifts_tenant_id_facility_id_name");
@@ -17033,6 +17275,87 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_result_link_openings_result_links_tenant_id_link_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.LocationSharing.SharingLook", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.LocationSharing.SharingSession", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SessionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sharing_looks_sharing_sessions_tenant_id_session_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ViewerId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sharing_looks_memberships_tenant_id_viewer_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.LocationSharing.SharingPoint", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.LocationSharing.SharingSession", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SessionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sharing_points_sharing_sessions_tenant_id_session_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.LocationSharing.SharingPolicy", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sharing_policies_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.LocationSharing.SharingSession", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sharing_sessions_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sharing_sessions_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sharing_sessions_memberships_tenant_id_membership_id");
+
+                    b.HasOne("ProteoFM.Modules.LocationSharing.SharingPolicy", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PolicyNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sharing_sessions_sharing_policies_tenant_id_policy_number");
+
+                    b.HasOne("ProteoFM.Modules.Workforce.Shift", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ShiftId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sharing_sessions_shifts_tenant_id_facility_id_shift_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Locations.Location", b =>

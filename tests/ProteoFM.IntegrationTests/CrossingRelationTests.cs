@@ -98,6 +98,17 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             SELECT $1, gen_random_uuid(), work_order_id, condition_id, id, $3, $2, now() FROM proof
             """,
             "fk_threshold_follow_ups_findings_tenant_id_facility_id_finding"),
+        ["shift of a shared position"] = new(
+            "org.shifts",
+            """
+            INSERT INTO org.sharing_sessions (tenant_id, id, membership_id, facility_id, shift_id, shift_on, ends_at,
+                sign_in_id, policy_number, consented_at, started_at, active_since)
+            SELECT $1, gen_random_uuid(), member.id, $2, $3, '2099-01-01', '2099-01-01 16:00Z', gen_random_uuid(),
+                policy.number, '2099-01-01 08:00Z', '2099-01-01 08:00Z', '2099-01-01 08:00Z'
+            FROM org.sharing_policies policy, identity.memberships member
+            WHERE policy.tenant_id = $1 AND member.tenant_id = $1 LIMIT 1
+            """,
+            "fk_sharing_sessions_shifts_tenant_id_facility_id_shift_id"),
         ["main work of dependent work"] = new(
             "org.work_orders",
             """
@@ -713,6 +724,10 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             WITH site AS (
                 INSERT INTO org.facilities (tenant_id, id, code, name, time_zone, created_at, version)
                 VALUES ($1, gen_random_uuid(), 'SECOND', 'Second', 'UTC', now(), 1) RETURNING id),
+            shift AS (
+                INSERT INTO org.shifts (tenant_id, id, facility_id, name, start_minute, end_minute, weekdays, is_active,
+                    created_at, version)
+                SELECT $1, gen_random_uuid(), id, 'S', 480, 960, ARRAY[1], true, now(), 1 FROM site),
             team AS (
                 INSERT INTO org.teams (tenant_id, id, facility_id, name, is_active, created_at, version)
                 SELECT $1, gen_random_uuid(), id, 'S', true, now(), 1 FROM site),

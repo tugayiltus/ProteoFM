@@ -53,7 +53,7 @@ const PUBLIC = [
   '/guest/results', `/guest/results#code=${RESULT_CODE}`,
 ];
 const PRIVATE = [
-  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/profile/data', '/notifications', '/profile/notifications', '/messages', `/messages/${DIRECT.id}`, '/admin/authentication',
+  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/profile/data', '/profile/location-sharing', '/notifications', '/profile/notifications', '/messages', `/messages/${DIRECT.id}`, '/admin/authentication',
   `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
   ...['below', 'assets', 'openWork', 'pastWork', 'files', 'history'].map((tab) => `/locations/${BUILDING.id}?tab=${tab}`),
@@ -99,7 +99,7 @@ const PRIVATE = [
   '/work-permits', `/work-permits?search=pump&status=Suspended&type=${HOT_WORK.id}&site=${SITE.id}&page=2`,
   ...[REVIEWED_PERMIT, DRAFT_PERMIT, OWN_PERMIT, SUSPENDED_PERMIT].map(({ item }) => `/work-permits/${item.id}`),
   '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,
-  '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule',
+  '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule', '/admin/location-sharing',
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,
   ...[ACTIVE_PLAN, SUSPENDED_PLAN, DRAFT_PLAN].map(({ id }) => `/maintenance/plans/${id}`), `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/${MOVED_PERIOD.periodOn}`,
@@ -136,6 +136,7 @@ const PRIVATE = [
   `/security/routes/${NIGHT_ROUTE.id}/edit`, '/security/incidents', `/security/incidents?status=Open&severity=High&site=${SITE.id}&page=2`,
   ...[OPEN_INCIDENT, RESOLVED_INCIDENT].map(({ id }) => `/security/incidents/${id}`),
   '/security/handovers', ...[WAITING_HANDOVER, ACCEPTED_HANDOVER].map(({ id }) => `/security/handovers/${id}`),
+  '/dispatch/live', `/dispatch/live?site=${SITE.id}`,
   '/security/visitors', `/security/visitors?presence=present&site=${SITE.id}`,
   '/reports/patrols', `/reports/patrols?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/incidents', '/reports/incidents?from=2027-01-17&to=2027-01-04',
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
@@ -173,7 +174,7 @@ async function expectGoodScreen(page: Page) {
 /** The pages of a person of a vendor: the own jobs and orders, one with everything on it, one that is closed, and the own account. */
 const FROM_OUTSIDE = [
   '/vendor/jobs', `/vendor/jobs/${RETURNED.id}`, `/vendor/jobs/${OTHER_OFFER.id}`, '/vendor/orders', `/vendor/orders/${SENT_ORDER.id}`,
-  '/profile', '/profile/security', '/profile/data',
+  '/profile', '/profile/security', '/profile/data', '/profile/location-sharing',
 ];
 
 const visitor = () => server().on({ 'GET /me': problem(401, 'auth.required') });

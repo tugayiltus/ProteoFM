@@ -2148,6 +2148,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/location-sharing-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetSharingPolicy"];
+        put: operations["PublishSharingPolicy"];
+        post?: never;
+        delete: operations["WithdrawSharingPolicy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/dispatch/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetLiveBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/dispatch/live/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FollowLiveBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/labels": {
         parameters: {
             query?: never;
@@ -9653,6 +9701,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/profile/location-sharing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMySharing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/profile/location-sharing/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartSharing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/profile/location-sharing/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PauseSharing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/profile/location-sharing/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ResumeSharing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/profile/location-sharing/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConsentToSharing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/profile/location-sharing/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StopSharing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/profile/location-sharing/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SharePosition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/profile/location-sharing/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMySharingSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/profile/location-sharing/sessions/{id}/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMySharedPositions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/profile/location-sharing/looks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMySharingLooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/measurements": {
         parameters: {
             query?: never;
@@ -13383,6 +13591,35 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        LiveBoard: {
+            isCollecting: boolean;
+            /** Format: int32 */
+            samplingSeconds: null | number;
+            /** Format: date-time */
+            at: string;
+            people: components["schemas"]["LivePerson"][];
+        };
+        LivePerson: {
+            /** Format: uuid */
+            sessionId: string;
+            person: components["schemas"]["PersonItem"];
+            isPaused: boolean;
+            /** Format: date-time */
+            endsAt: string;
+            point: null | components["schemas"]["LivePoint"];
+        };
+        LivePoint: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** Format: double */
+            accuracyMeters: number;
+            /** Format: date-time */
+            measuredAt: string;
+            isOld: boolean;
+            isInaccurate: boolean;
+        };
         LiveSignal: {
             kind: components["schemas"]["LiveSignalKind"];
             /** Format: uuid */
@@ -15057,6 +15294,21 @@ export interface components {
             /** Format: uuid */
             facilityId: null | string;
         };
+        OwnSharing: {
+            /** Format: uuid */
+            id: string;
+            shiftName: string;
+            facilityName: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            isPaused: boolean;
+            needsConsent: boolean;
+            isThisDevice: boolean;
+            /** Format: date-time */
+            lastPointAt: null | string;
+        };
         PageOfActivityItem: {
             items: components["schemas"]["ActivityItem"][];
             /** Format: int32 */
@@ -15532,6 +15784,21 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfSharingLookItem: {
+            items: components["schemas"]["SharingLookItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfSharingPointItem: {
+            items: components["schemas"]["SharingPointItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfSharingSessionItem: {
+            items: components["schemas"]["SharingSessionItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfShiftItem: {
             items: components["schemas"]["ShiftItem"][];
             /** Format: int32 */
@@ -15858,7 +16125,7 @@ export interface components {
             recipientIds: string[];
         };
         /** @enum {unknown} */
-        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts" | "HandleIncidents" | "ManageVisitors" | "RequestWorkPermits" | "ApproveWorkPermits" | "StartWorkPermits" | "ApproveEnvironmentLimits";
+        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts" | "HandleIncidents" | "ManageVisitors" | "RequestWorkPermits" | "ApproveWorkPermits" | "StartWorkPermits" | "ApproveEnvironmentLimits" | "ViewLiveLocations";
         PermissionScope: {
             permission: components["schemas"]["Permission"];
             facilityIds: null | string[];
@@ -18169,6 +18436,112 @@ export interface components {
             expiresAt: string;
             notice?: null | string;
         };
+        /** @enum {unknown} */
+        SharingAudience: "Site" | "Organization";
+        SharingConsent: {
+            /** Format: int32 */
+            policyNumber: number;
+        };
+        /** @enum {unknown} */
+        SharingEndReason: "Stopped" | "ShiftOver" | "Absent" | "MembershipEnded" | "SignedOut" | "PolicyWithdrawn" | null;
+        SharingLookItem: {
+            /** Format: uuid */
+            sessionId: string;
+            viewer: components["schemas"]["PersonItem"];
+            /** Format: date-time */
+            firstAt: string;
+            /** Format: date-time */
+            lastAt: string;
+            /** Format: int32 */
+            count: number;
+        };
+        SharingPointItem: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** Format: double */
+            accuracyMeters: number;
+            /** Format: date-time */
+            measuredAt: string;
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: date-time */
+            keepUntil: string;
+            isOld: boolean;
+            isInaccurate: boolean;
+        };
+        SharingPolicyChange: {
+            /** Format: int32 */
+            number: number;
+            purpose: string;
+            audience: components["schemas"]["SharingAudience"];
+            /** Format: int32 */
+            samplingSeconds: number;
+            /** Format: int32 */
+            retentionHours: number;
+        };
+        SharingPolicyItem: {
+            /** Format: int32 */
+            number: number;
+            terms: null | components["schemas"]["SharingTerms"];
+            /** Format: date-time */
+            decidedAt: null | string;
+        };
+        SharingReceipt: {
+            isStored: boolean;
+        };
+        SharingSessionItem: {
+            /** Format: uuid */
+            id: string;
+            shiftName: string;
+            facilityName: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
+            endReason: null | components["schemas"]["SharingEndReason"];
+            /** Format: int32 */
+            policyNumber: number;
+            /** Format: int32 */
+            pointCount: number;
+        };
+        SharingShift: {
+            /** Format: uuid */
+            shiftId: string;
+            shiftName: string;
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        SharingSignal: {
+            kind: components["schemas"]["SharingSignalKind"];
+        };
+        /** @enum {unknown} */
+        SharingSignalKind: "Changed" | "Alive" | "Ended";
+        SharingStart: {
+            /** Format: uuid */
+            shiftId: string;
+            /** Format: int32 */
+            policyNumber: number;
+        };
+        SharingState: {
+            policy: components["schemas"]["SharingPolicyItem"];
+            session: null | components["schemas"]["OwnSharing"];
+            shifts: components["schemas"]["SharingShift"][];
+        };
+        SharingTerms: {
+            purpose: string;
+            audience: components["schemas"]["SharingAudience"];
+            /** Format: int32 */
+            samplingSeconds: number;
+            /** Format: int32 */
+            retentionHours: number;
+        };
         ShiftChange: {
             /** Format: int32 */
             version: number;
@@ -18307,6 +18680,12 @@ export interface components {
         };
         SseItemOfLiveSignal: {
             data?: components["schemas"]["LiveSignal"];
+            eventType?: null | string;
+            eventId?: null | string;
+            reconnectionInterval?: null | string;
+        };
+        SseItemOfSharingSignal: {
+            data?: components["schemas"]["SharingSignal"];
             eventType?: null | string;
             eventId?: null | string;
             reconnectionInterval?: null | string;
@@ -23686,6 +24065,126 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FieldDay"];
+                };
+            };
+        };
+    };
+    GetSharingPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingPolicyItem"];
+                };
+            };
+        };
+    };
+    PublishSharingPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharingPolicyChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingPolicyItem"];
+                };
+            };
+        };
+    };
+    WithdrawSharingPolicy: {
+        parameters: {
+            query: {
+                number: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingPolicyItem"];
+                };
+            };
+        };
+    };
+    GetLiveBoard: {
+        parameters: {
+            query: {
+                facilityId: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveBoard"];
+                };
+            };
+        };
+    };
+    FollowLiveBoard: {
+        parameters: {
+            query: {
+                facilityId: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseItemOfSharingSignal"];
                 };
             };
         };
@@ -38701,6 +39200,248 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VisitItem"];
+                };
+            };
+        };
+    };
+    GetMySharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingState"];
+                };
+            };
+        };
+    };
+    StartSharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharingStart"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingState"];
+                };
+            };
+        };
+    };
+    PauseSharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingState"];
+                };
+            };
+        };
+    };
+    ResumeSharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingState"];
+                };
+            };
+        };
+    };
+    ConsentToSharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharingConsent"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingState"];
+                };
+            };
+        };
+    };
+    StopSharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingState"];
+                };
+            };
+        };
+    };
+    SharePosition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Position"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingReceipt"];
+                };
+            };
+        };
+    };
+    ListMySharingSessions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfSharingSessionItem"];
+                };
+            };
+        };
+    };
+    ListMySharedPositions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfSharingPointItem"];
+                };
+            };
+        };
+    };
+    ListMySharingLooks: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfSharingLookItem"];
                 };
             };
         };

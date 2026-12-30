@@ -467,6 +467,15 @@ erDiagram
   org_locations ||--o{ org_service_zone_places : ""
   org_service_zones ||--o{ org_service_zone_places : ""
   platform_tenants ||--o{ org_service_zones : ""
+  identity_memberships ||--o{ org_sharing_looks : ""
+  org_sharing_sessions ||--o{ org_sharing_looks : ""
+  org_sharing_sessions ||--o{ org_sharing_points : ""
+  platform_tenants ||--o{ org_sharing_policies : ""
+  org_facilities ||--o{ org_sharing_sessions : ""
+  identity_memberships ||--o{ org_sharing_sessions : ""
+  org_sharing_policies ||--o{ org_sharing_sessions : ""
+  org_shifts ||--o{ org_sharing_sessions : ""
+  platform_tenants ||--o{ org_sharing_sessions : ""
   org_bookings ||--o{ org_shift_handovers : ""
   identity_memberships ||--o{ org_shift_handovers : ""
   org_work_orders ||--o{ org_shift_handovers : ""
@@ -1022,7 +1031,7 @@ API: read, add, delete. Worker: nothing.
 
 Signed-in browsers.
 
-API: read, add, change, delete. Worker: nothing.
+API: read, add, change, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -4748,6 +4757,98 @@ API: read, add, change. Worker: read.
 | `is_active` | boolean | no | A zone out of use limits nobody. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.sharing_looks
+
+Who saw the position of a person. The person reads this list. Looks of one viewer within five minutes are one row.
+
+API: read, add, change, delete. Worker: read, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `session_id` (key) | uuid | no |  |
+| `viewer_id` (key) | uuid | no |  |
+| `slot_start` (key) | timestamp with time zone | no |  |
+| `first_at` | timestamp with time zone | no |  |
+| `last_at` | timestamp with time zone | no |  |
+| `count` | integer | no |  |
+
+`tenant_id, viewer_id` refers to `identity.memberships`.
+
+`tenant_id, session_id` refers to `org.sharing_sessions`.
+
+## org.sharing_points
+
+The positions of a session. The worker deletes them without a right to read them.
+
+API: read, add, change, delete. Worker: read, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `session_id` (key) | uuid | no |  |
+| `measured_at` (key) | timestamp with time zone | no |  |
+| `latitude` | double precision | no |  |
+| `longitude` | double precision | no |  |
+| `accuracy_meters` | double precision | no | What the device says. Above 100 meters the application marks the position as inaccurate. |
+| `received_at` | timestamp with time zone | no |  |
+| `keep_until` | timestamp with time zone | no | The measurement plus the retention. A shorter retention changes it at once, a longer one never does. |
+
+`tenant_id, session_id` refers to `org.sharing_sessions`.
+
+## org.sharing_policies
+
+What the organization decided about live positions. A decision never changes; the newest one counts. Without one nothing is collected.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `number` (key) | integer | no |  |
+| `purpose` | character varying(1000) | yes | Why the positions are collected. Each person reads it before they start. Empty when the decision ends the collection. |
+| `audience` | character varying(50) | yes | `Site`: people with the permission at the site. `Organization`: only people who have it for the whole organization. |
+| `sampling_seconds` | integer | yes | The least time between two positions of a person. |
+| `retention_hours` | integer | yes | How long a position is kept after its measurement. |
+| `decided_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.sharing_sessions
+
+One time in which a person shared their position. Only the person starts it, for one of their own shifts.
+
+API: read, add, change, delete. Worker: read, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `shift_id` | uuid | no |  |
+| `shift_on` | date | no |  |
+| `ends_at` | timestamp with time zone | no | The planned end of the shift at the start of the session. It never goes on after this moment. |
+| `sign_in_id` | uuid | no | The sign-in that started it. Only this one sends positions, and its end ends the session. |
+| `policy_number` | integer | no | The decision that the person agreed to last. After a newer one no position is taken until they agree again. |
+| `consented_at` | timestamp with time zone | no |  |
+| `started_at` | timestamp with time zone | no |  |
+| `active_since` | timestamp with time zone | no | The start, or the end of the last break. A position from before is refused. |
+| `paused_at` | timestamp with time zone | yes |  |
+| `ended_at` | timestamp with time zone | yes | The rules decide the end from the present facts. The worker only writes it down, so an empty value does not mean that it goes on. |
+| `end_reason` | character varying(50) | yes |  |
+| `keep_until` | timestamp with time zone | yes | 90 days after the end. The row then goes, with the list of who looked. |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, policy_number` refers to `org.sharing_policies`.
+
+`tenant_id, facility_id, shift_id` refers to `org.shifts`.
 
 `tenant_id` refers to `platform.tenants`.
 

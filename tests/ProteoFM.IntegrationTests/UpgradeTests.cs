@@ -1148,8 +1148,39 @@ public sealed class UpgradeTests(DatabaseFixture database)
     public Task TheEnvironmentMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("WorkPermits", "EnvironmentDuties");
 
     [Fact]
+    public Task TheLiveLocationMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("EnvironmentDuties", "LiveLocation");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileSomebodyHasSharedPositions()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("LiveLocation", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection,
+            """
+            INSERT INTO org.sharing_sessions (tenant_id, id, membership_id, facility_id, shift_id, shift_on, ends_at,
+                sign_in_id, policy_number, consented_at, started_at, active_since, ended_at, end_reason, keep_until)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(),
+                '2099-01-01', '2099-01-01 16:00Z', gen_random_uuid(), 1, '2099-01-01 08:00Z', '2099-01-01 08:00Z',
+                '2099-01-01 08:00Z', '2099-01-01 09:00Z', 'Stopped', '2199-01-01Z')
+            """);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("EnvironmentDuties", Token));
+
+        Assert.StartsWith("There are shared positions", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        await ExecuteAsync(connection, "TRUNCATE org.sharing_sessions CASCADE");
+        await context.Database.MigrateAsync("EnvironmentDuties", Token);
+    }
+
+    [Fact]
     public Task TheWorkMaterialsMigrationLeavesNothingBehindAndRunsAgain() =>
-        GoForthAndBackAsync("EnvironmentDuties", "WorkMaterials");
+        GoForthAndBackAsync("LiveLocation", "WorkMaterials");
 
     [Fact]
     public async Task TheWayBackStopsWhileThereAreMaterialsSerialsOrConfirmations()
@@ -1215,7 +1246,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
             await ExecuteAsync(connection, add);
 
             var refused = await Assert.ThrowsAsync<PostgresException>(
-                () => context.Database.MigrateAsync("EnvironmentDuties", Token));
+                () => context.Database.MigrateAsync("LiveLocation", Token));
 
             Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
             Assert.Equal(before, await DescribeAsync(connection));
@@ -1223,7 +1254,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
             await ExecuteAsync(connection, $"DELETE FROM {table}");
         }
 
-        await context.Database.MigrateAsync("EnvironmentDuties", Token);
+        await context.Database.MigrateAsync("LiveLocation", Token);
     }
 
     [Fact]

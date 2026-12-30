@@ -136,12 +136,15 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
         "DeactivateVendor", "DeleteFile", "DeleteSavedFilter", "DeleteVisitor", "DisableAuthProvider",
         "EndAuthProviderSessions",
         "EndVendorAccess", "EndVendorContract", "HandOverAdministration", "MarkAllNotificationsRead",
-        "MarkConversationRead", "MarkNotificationRead", "MuteConversation", "ReadTranslations", "RejectJoinRequest",
-        "RejectLinkRequest", "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity",
-        "RemoveSamples", "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "RevokeResultLink",
-        "SetMemberRoleProfiles", "SetMemberRoles", "SetWorkTypeGrants", "StartTrial", "StopSharingWithVendor",
-        "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateMailPreferences", "UpdateMessagePreference",
-        "UpdateNotificationPreferences", "UpdateSavedFilter", "UpdateUserPreferences", "WithdrawVendorDocument",
+        "MarkConversationRead", "MarkNotificationRead", "MuteConversation", "PauseSharing", "ReadTranslations",
+        "RejectJoinRequest", "RejectLinkRequest", "RejectPersonalDataRequest", "RemoveAuthProviderDomain",
+        "RemoveAuthProviderIdentity", "RemoveSamples", "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink",
+        "RevokeLabel", "RevokeResultLink",
+        "SetMemberRoleProfiles", "SetMemberRoles", "SetWorkTypeGrants", "StartTrial", "StopSharing",
+        "StopSharingWithVendor", "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateMailPreferences",
+        "UpdateMessagePreference",
+        "UpdateNotificationPreferences", "UpdateSavedFilter", "UpdateUserPreferences", "WithdrawSharingPolicy",
+        "WithdrawVendorDocument",
     ];
 
     protected override IReadOnlyDictionary<string, string?> Settings =>

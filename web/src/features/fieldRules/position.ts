@@ -19,6 +19,9 @@ const LONGEST_WAIT_MS = 30_000;
 
 const REASONS: Partial<Record<number, PositionProblem>> = { [PERMISSION_DENIED]: 'denied', [TIMEOUT]: 'timeout' };
 
+/** What the number means that a browser gives with a refusal. */
+export const problemOf = (code: number): PositionProblem => REASONS[code] ?? 'unavailable';
+
 /**
  * Measures once, at the moment when the person presses a button. The browser asks for its permission then, and never before.
  * A position that the device still remembers is not taken.
@@ -34,7 +37,7 @@ export function measurePosition(): Promise<Position> {
       ({ coords: { latitude, longitude, accuracy }, timestamp }) => resolve({
         latitude, longitude, accuracyMeters: accuracy, measuredAt: new Date(timestamp).toISOString(),
       }),
-      ({ code }) => reject(new PositionError(REASONS[code] ?? 'unavailable')),
+      ({ code }) => reject(new PositionError(problemOf(code))),
       { enableHighAccuracy: true, timeout: LONGEST_WAIT_MS, maximumAge: 0 },
     );
   });
