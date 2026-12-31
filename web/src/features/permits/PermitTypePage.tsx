@@ -17,6 +17,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
+import { useTitleAfter } from '../../shell/useTitleAfter';
 import { typeName } from '../workCatalog/workCatalog';
 import { PermitTermsDialog } from './PermitTermsDialog';
 import { PermitTermsView } from './PermitTermsView';
@@ -84,7 +85,7 @@ function PermitType({ id }: { id: string }) {
   };
   const isPublished = data?.published !== null && JSON.stringify(data?.draft) === JSON.stringify(data?.published);
   // The button that published the version is gone with it.
-  useFocusAfter(!isPublished);
+  const thenTitle = useTitleAfter(isPublished);
   return (
     <Page
       title={data ? permitTypeName(t, data.item) : t('permits.type')}
@@ -111,11 +112,11 @@ function PermitType({ id }: { id: string }) {
                   label={t('permitTypes.publish')}
                   question={t('permitTypes.publishHelp')}
                   isRepeatable
-                  onConfirm={async () => {
+                  onConfirm={() => thenTitle(async () => {
                     setHasSaved(false);
                     await publish(id, { version: data.item.version });
                     setHasSaved(true);
-                  }}
+                  })}
                 />
               )}
             </HStack>

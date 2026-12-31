@@ -22,17 +22,20 @@ public sealed class OperationsReports(
     private const int PageSize = 100;
     internal const string Postponed = PostponedWork.Action;
     internal const string Held = "work_order.held";
+    internal const string Assigned = "work_order.assigned";
+    internal const string PermitStopped = "work_order.permit_stopped";
+    internal const string PermitReturned = "work_permit.handed_back";
 
     internal static readonly string[] Assignments =
     [
-        "work_order.assigned", "work_order.assigned_automatically", "work_order.claimed", "work_order.call_taken",
+        Assigned, "work_order.assigned_automatically", "work_order.claimed", "work_order.call_taken",
     ];
 
     /// <summary>Everything that ends a stop. A second hold ends the first one, because it names another reason.</summary>
     internal static readonly string[] Stops =
     [
         Held, Postponed, "work_order.resumed", "work_order.postponement_ended", "work_order.started", "work_order.submitted",
-        "work_order.closed", "work_order.cancelled", "work_order.reopened",
+        "work_order.closed", "work_order.cancelled", "work_order.reopened", Assigned, PermitStopped,
     ];
 
     private const string Preventive = "preventive";
@@ -130,28 +133,67 @@ public sealed class OperationsReports(
         var (start, until) = (question.Earliest, question.Latest);
         var seen = Seen(question);
         var begun = context.AuditEvents.Where(one => one.SubjectType == WorkOrder.Subject
-            && (one.Action == Held || one.Action == Postponed) && one.OccurredAt >= start && one.OccurredAt < until);
+            && (one.Action == Held || one.Action == Postponed || one.Action == PermitStopped)
+            && one.OccurredAt >= start && one.OccurredAt < until);
         var rows = await ReadAsync(seen.Where(row => begun.Any(one => one.SubjectId == row.Id)), cancellationToken);
         var ids = rows.Select(row => row.Id).ToArray();
-        var events = (await context.AuditEvents
+        var steps = await context.AuditEvents
             .Where(one => one.SubjectType == WorkOrder.Subject && Stops.Contains(one.Action) && ids.Contains(one.SubjectId)
                 && one.OccurredAt >= start)
             .OrderBy(one => one.OccurredAt).ThenBy(one => one.Id)
-            .Select(one => new { one.SubjectId, one.Action, one.Details, one.OccurredAt })
-            .ToListAsync(cancellationToken)).ToLookup(one => one.SubjectId);
+            .Select(one => new StopStep(one.SubjectId, one.Action, one.Details, one.OccurredAt))
+            .ToListAsync(cancellationToken);
+        steps.AddRange(await context.WorkPermits
+            .Where(permit => ids.Contains(permit.WorkOrderId) && permit.HandedBackAt >= start)
+            .Select(permit => new StopStep(permit.WorkOrderId, PermitReturned, "{}", permit.HandedBackAt!.Value))
+            .ToListAsync(cancellationToken));
+        var events = steps.ToLookup(one => one.WorkId);
         return
         [
             .. rows.SelectMany(row =>
             {
-                var steps = events[row.Id].ToList();
-                return steps.Select((step, index) => (Step: step, End: steps.ElementAtOrDefault(index + 1)?.OccurredAt))
-                    .Where(one => one.Step.Action is Held or Postponed)
+                var turns = TurnsOf(events[row.Id].OrderBy(step => step.At));
+                return turns.Select((step, index) => (Step: step, End: turns.ElementAtOrDefault(index + 1)?.At))
+                    .Where(one => one.Step.Action is Held or Postponed or PermitStopped)
                     .Select(one => FactOf(
-                        question, row, one.Step.OccurredAt, Hours((one.End ?? question.Now) - one.Step.OccurredAt),
-                        one.Step.Action is Held ? ReportKind.Of(ReasonOf(one.Step.Details)) : ReportKind.Of(WorkOrderStatus.Postponed)));
+                        question, row, one.Step.At, Hours((one.End ?? question.Now) - one.Step.At), KindOf(one.Step)));
             }),
         ];
     }
+
+    /// <summary>
+    /// The steps at which a stop begins or ends. Another team alone does not end one, and a site that is handed back ends only
+    /// the stop that waited for a permit.
+    /// </summary>
+    private static List<StopStep> TurnsOf(IEnumerable<StopStep> steps)
+    {
+        var turns = new List<StopStep>();
+        foreach (var step in steps)
+        {
+            var counts = step.Action switch
+            {
+                Assigned => AssignmentRecord.Read(step.Details) is not { FromId: null, ToId: null },
+                PermitReturned => turns.LastOrDefault() is { } last && WaitsForPermit(last),
+                _ => true,
+            };
+            if (counts)
+            {
+                turns.Add(step);
+            }
+        }
+
+        return turns;
+    }
+
+    private static bool WaitsForPermit(StopStep step) =>
+        step.Action is Held or PermitStopped && KindOf(step) == ReportKind.Of(HoldReason.Approval);
+
+    private static ReportKind KindOf(StopStep step) => step.Action switch
+    {
+        Held => ReportKind.Of(ReasonOf(step.Details)),
+        PermitStopped => ReportKind.Of(HoldReason.Approval),
+        _ => ReportKind.Of(WorkOrderStatus.Postponed),
+    };
 
     /// <summary>One row for each shift of a person: the reserved minutes against those of the shift.</summary>
     internal async Task<List<ReportFact>> CapacityAsync(ReportQuestion question, CancellationToken cancellationToken)
@@ -346,4 +388,6 @@ public sealed class OperationsReports(
 
         public string? TypeName { get; init; }
     }
+
+    private sealed record StopStep(Guid WorkId, string Action, string Details, DateTimeOffset At);
 }

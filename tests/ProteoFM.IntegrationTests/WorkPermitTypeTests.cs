@@ -41,6 +41,23 @@ public sealed class WorkPermitTypeTests(DatabaseFixture database, StorageFixture
     }
 
     [Fact]
+    public async Task ANewNameIsComparedWithoutCapitalLettersButNotWithItself()
+    {
+        await Admin.PostAsync(PermitOffice.Types, new { name = "Digging" });
+        var type = PermitOffice.IdOf((await Admin.PostAsync(PermitOffice.Types, new { name = "Lifting" })).Body);
+
+        var taken = await RenameAsync("DIGGING");
+        var own = await RenameAsync("LIFTING");
+
+        Assert.Equal(Taken, taken.Refusal);
+        Assert.Equal(HttpStatusCode.OK, own.Status);
+
+        async Task<Answer> RenameAsync(string name) => await Admin.PutAsync(
+            $"{PermitOffice.Types}/{type}",
+            new { version = await Office.TypeVersionAsync(type), name, isActive = true });
+    }
+
+    [Fact]
     public async Task ATypeOfTheSystemKeepsItsName()
     {
         var type = await Office.TypeAsync();

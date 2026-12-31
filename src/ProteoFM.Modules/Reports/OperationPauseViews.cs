@@ -9,11 +9,9 @@ namespace ProteoFM.Modules.Reports;
 public sealed class OperationPauseViews(ProteoDbContext context, OperationWorks works, PersonDirectory people)
 {
     private const string Viewed = "work_order.viewed";
-    private const string PermitStopped = "work_order.permit_stopped";
-    private const string PermitReturned = "work_permit.handed_back";
     private const string OfVendor = "work_order.vendor_";
 
-    private static readonly string[] Steps = [.. OperationsReports.Stops, .. OperationsReports.Assignments, PermitStopped];
+    private static readonly string[] Steps = [.. OperationsReports.Stops, .. OperationsReports.Assignments];
 
     /// <summary>
     /// Every work on hold, the longest pause first. The clock of the service level can stand still, this one never does. A work
@@ -85,7 +83,7 @@ public sealed class OperationPauseViews(ProteoDbContext context, OperationWorks 
 
     /// <summary>
     /// Follows the steps of each work. A pause ends with the next step that moves the work, also when somebody else gets it.
-    /// A pause for a permit ends when the permit comes back too.
+    /// Another team alone does not end it. A pause for a permit ends when the permit comes back too.
     /// </summary>
     private async Task<Dictionary<Guid, Pause>> ReadPausesAsync(
         List<Guid> ids, DateTimeOffset now, CancellationToken cancellationToken)
@@ -96,7 +94,7 @@ public sealed class OperationPauseViews(ProteoDbContext context, OperationWorks 
             .Select(one => new Step(one.SubjectId, one.Action, one.OccurredAt, one.Details)).ToListAsync(cancellationToken);
         steps.AddRange(await context.WorkPermits
             .Where(row => ids.Contains(row.WorkOrderId) && row.HandedBackAt != null)
-            .Select(row => new Step(row.WorkOrderId, PermitReturned, row.HandedBackAt!.Value, "{}"))
+            .Select(row => new Step(row.WorkOrderId, OperationsReports.PermitReturned, row.HandedBackAt!.Value, "{}"))
             .ToListAsync(cancellationToken));
         var all = steps.ToLookup(step => step.WorkId);
         return ids.ToDictionary(id => id, id => PauseOf(all[id].OrderBy(step => step.At), now));
@@ -108,19 +106,23 @@ public sealed class OperationPauseViews(ProteoDbContext context, OperationWorks 
         var total = TimeSpan.Zero;
         foreach (var step in steps)
         {
-            if (step.Action is PermitReturned && (open is null || !WaitsForPermit(open)))
+            if ((step.Action is OperationsReports.PermitReturned && (open is null || !WaitsForPermit(open)))
+                || (step.Action is OperationsReports.Assigned
+                    && AssignmentRecord.Read(step.Details) is { FromId: null, ToId: null }))
             {
                 continue;
             }
 
             total += open is null ? TimeSpan.Zero : step.At - open.At;
-            open = step.Action is OperationsReports.Held or OperationsReports.Postponed or PermitStopped ? step : null;
+            open = step.Action is OperationsReports.Held or OperationsReports.Postponed or OperationsReports.PermitStopped
+                ? step
+                : null;
         }
 
         return new Pause(open?.At, total + (open is null ? TimeSpan.Zero : now - open.At));
     }
 
-    private static bool WaitsForPermit(Step step) => step.Action is PermitStopped
+    private static bool WaitsForPermit(Step step) => step.Action is OperationsReports.PermitStopped
         || (step.Action is OperationsReports.Held && OperationsReports.ReasonOf(step.Details) is HoldReason.Approval);
 
     /// <summary>What was done last. Opening the work is no action.</summary>
@@ -143,7 +145,7 @@ public sealed class OperationPauseViews(ProteoDbContext context, OperationWorks 
 
     private static OperationTerm ActionOf(string action, bool showsVendors) => action switch
     {
-        OperationsReports.Held or PermitStopped => OperationTerm.ActionPaused,
+        OperationsReports.Held or OperationsReports.PermitStopped => OperationTerm.ActionPaused,
         "work_order.commented" => OperationTerm.ActionCommented,
         "work_order.file_added" => OperationTerm.ActionFileAdded,
         "work_order.time_added" => OperationTerm.ActionTimeAdded,

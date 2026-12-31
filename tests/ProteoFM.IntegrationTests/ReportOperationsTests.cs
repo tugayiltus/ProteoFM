@@ -1,5 +1,6 @@
 using System.Net;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -91,6 +92,25 @@ public sealed class ReportOperationsTests(DatabaseFixture database) : ReportTest
         Assert.Equal(2, Math.Round((await Admin.ReportAsync("R09")).Value!.Value, 2));
     }
 
+    /// <summary>Another team alone changes nothing for whoever waits. A new person begins the work again.</summary>
+    [Fact]
+    public async Task R09EndsAStopWithAnotherPersonAndNotWithAnotherTeam()
+    {
+        await AddPersonAsync("second", Role.Technician);
+        var second = await Admin.MemberAsync($"second@{Organization.Slug}.test");
+        var teamId = (await Admin.PostAsync("teams", new { facilityId = Organization.FacilityId, name = "Pumps" })).Id;
+        var id = await CreateAsync(Member);
+        await MoveAsync(Technician, id, "start", version => new { version });
+        await StepAsync(id, "hold", version => new { version, reason = "Parts", note = "Seal is missing." });
+        Api.Clock.Advance(TimeSpan.FromHours(1));
+        await AssignAsync(id, version => new { version, assigneeId = Member, teamId });
+        Api.Clock.Advance(TimeSpan.FromHours(1));
+        await AssignAsync(id, version => new { version, assigneeId = second, teamId });
+        Api.Clock.Advance(TimeSpan.FromHours(1));
+
+        Assert.Equal(2, Math.Round((await Admin.ReportAsync("R09")).Value!.Value, 2));
+    }
+
     [Fact]
     public async Task R15IsTheShareOfPreventiveWork()
     {
@@ -122,6 +142,9 @@ public sealed class ReportOperationsTests(DatabaseFixture database) : ReportTest
             (await MoveAsync(Admin, id, "assignment", version => new { version, assigneeId = Member })).Status);
         return id;
     }
+
+    private async Task AssignAsync(Guid id, Func<int, object> body) =>
+        Assert.Equal(HttpStatusCode.OK, (await MoveAsync(Admin, id, "assignment", body)).Status);
 
     private async Task CloseAsync(Guid id, int minutes)
     {

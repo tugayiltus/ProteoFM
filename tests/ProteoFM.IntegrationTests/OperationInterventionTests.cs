@@ -237,10 +237,16 @@ public sealed class OperationInterventionTests(DatabaseFixture database) : Opera
         var work = await AddWorkAsync(new { assignment = new { assigneeId = Member } });
         await ActAsync(Technician, work, "start");
         await HoldAsync(work, "Access", null);
-        Api.Clock.Advance(TimeSpan.FromMinutes(10));
-        await AssignAsync(work, Member);
+        Api.Clock.Advance(TimeSpan.FromMinutes(6));
+        await AssignAsync(work, Member, await CreateTeamAsync(Member));
+        Api.Clock.Advance(TimeSpan.FromMinutes(4));
+
+        // Another team alone changes nothing: the same person still waits.
+        Assert.Equal(10m, Assert.Single((await Admin.OperationAsync("A13")).Rows).Value("PausedMinutes"));
+        await AssignAsync(work, (await SignInAsync("second", Role.Technician)).Member);
         Assert.Empty((await Admin.OperationAsync("A13")).Rows);
         Api.Clock.Advance(TimeSpan.FromMinutes(10));
+        await AssignAsync(work, Member);
         await ActAsync(Technician, work, "start");
         await HoldAsync(work, "Vendor", null);
         Api.Clock.Advance(TimeSpan.FromMinutes(7));
