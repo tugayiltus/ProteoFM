@@ -8,6 +8,7 @@ import { NORTH } from './people';
 
 type Schemas = components['schemas'];
 type Channel = Schemas['ChannelDetails'];
+type Placement = Schemas['SensorPlacement'];
 
 const id = (last: string) => `0199b3a0-0000-7000-8000-000000${last}`;
 
@@ -23,6 +24,11 @@ const meterOf = ({ meter: { id: meterId, name, unit, kind, asset, facilityId } }
   { id: meterId, name, unit, kind, asset, facilityId, isMeasurement: false, location: null }
 );
 
+/** A sensor that has been at its place from the beginning and is still there. */
+const placed = (channelId: string, meter: Schemas['ChannelMeter'], more: Partial<Placement> = {}): Placement => (
+  { channelId, meter, installedAt: null, removedAt: null, removedBy: null, reason: null, ...more }
+);
+
 /** The controller of the pump counts its cycles every 15 minutes. */
 export const COUNTING: Channel = {
   channel: {
@@ -32,6 +38,7 @@ export const COUNTING: Channel = {
   },
   version: 5, needsReset: false,
   choices: [{ channelId: id('e411'), channelName: 'Pump controller', validFrom: '2026-12-01T08:00:00Z', chosenBy: null, reason: null }],
+  placements: [placed(id('e411'), meterOf(CYCLES))], hidesPlacements: false,
 };
 /** The same cycles, read by people. It is there to compare. */
 export const BY_HAND: Channel = {
@@ -39,26 +46,44 @@ export const BY_HAND: Channel = {
     ...COUNTING.channel, id: id('e412'), name: 'Cycles by hand', source: 'Manual', sourceSystem: null, key: null, expectedSeconds: null,
     counts: false, lastSampleAt: null,
   },
-  version: 2, needsReset: false, choices: COUNTING.choices,
+  version: 2, needsReset: false, choices: COUNTING.choices, placements: [], hidesPlacements: false,
+};
+const COLD_METER: Schemas['ChannelMeter'] = {
+  ...meterOf(HEAT), id: COLD_STORE.measurement.id, name: COLD_STORE.measurement.name, unit: '°C', isMeasurement: true, asset: null,
+  location: COLD_STORE.measurement.location,
 };
 /** A gateway in the cold store that has stopped sending. */
 export const SILENT: Channel = {
   channel: {
     ...COUNTING.channel, id: id('e413'), name: 'Cold store sensor', source: 'Gateway', sourceSystem: 'gateway-1', key: 'cold.temperature',
     quantity: 'Temperature', unit: '°C', expectedSeconds: 60,
-    meter: {
-      ...meterOf(HEAT), id: COLD_STORE.measurement.id, name: COLD_STORE.measurement.name, unit: '°C', isMeasurement: true, asset: null,
-      location: COLD_STORE.measurement.location,
-    },
+    meter: COLD_METER,
     lastSampleAt: '2026-12-29T08:00:00Z', isSilent: true,
   },
-  version: 1, needsReset: false, choices: [],
+  version: 1, needsReset: false, choices: [], placements: [placed(id('e413'), COLD_METER)], hidesPlacements: false,
 };
 /** A sensor that is not used any more. */
 export const REMOVED: Channel = {
   ...COUNTING, channel: { ...COUNTING.channel, id: id('e414'), name: 'Old sensor', isActive: false, counts: false, isSubmeter: true },
+  placements: [placed(id('e414'), meterOf(CYCLES))],
 };
-const ALL_CHANNELS = [COUNTING, BY_HAND, SILENT, REMOVED];
+/** A sensor that was in the cold store first, and was taken off the pump afterwards. */
+export const TAKEN_OFF: Channel = {
+  ...COUNTING,
+  channel: {
+    ...COUNTING.channel, id: id('e415'), name: 'Bearing sensor', key: 'pump.bearing', quantity: 'Temperature', unit: '°C', meter: meterOf(HEAT),
+    isActive: false, counts: false,
+  },
+  version: 7, choices: [],
+  placements: [
+    placed(id('e415'), meterOf(HEAT), {
+      installedAt: '2026-12-10T08:00:00Z', removedAt: '2026-12-28T08:00:00Z', removedBy: BORA.displayName, reason: 'The bearing is replaced',
+    }),
+    placed(id('e416'), COLD_METER, { removedAt: '2026-12-10T07:00:00Z', reason: 'Needed at the pump' }),
+  ],
+  hidesPlacements: true,
+};
+const ALL_CHANNELS = [COUNTING, BY_HAND, SILENT, REMOVED, TAKEN_OFF];
 
 /** After somebody has let the readings by hand count. */
 export const CHOSEN: Channel = {

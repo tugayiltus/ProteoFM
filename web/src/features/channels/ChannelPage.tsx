@@ -17,7 +17,8 @@ import { ChannelSamples } from './ChannelSamples';
 import { ChannelState } from './ChannelState';
 import { ConnectionTest } from './ConnectionTest';
 import { SampleCheck } from './SampleCheck';
-import { addressOfMeter, CHANNELS_ADDRESS, editChannelAddress, useChannel, type ChannelDetails } from './channels';
+import { SensorPlacements } from './SensorPlacements';
+import { addressOfMeter, CHANNELS_ADDRESS, editChannelAddress, removalOf, useChannel, type ChannelDetails } from './channels';
 import { useSpans } from './spans';
 
 function Details({ details, canManage }: { details: ChannelDetails; canManage: boolean }) {
@@ -26,8 +27,12 @@ function Details({ details, canManage }: { details: ChannelDetails; canManage: b
   const span = useSpans();
   const { channel, needsReset } = details;
   const { meter, quantity, unit, source, sourceSystem, key, expectedSeconds, isSubmeter, counts, lastSampleAt } = channel;
+  const removedAt = removalOf(details);
   return (
     <VStack gap={6}>
+      {removedAt && (
+        <Banner status="info" title={t('channels.removedOn', { time: dateTime(removedAt) })} description={t('channels.removedHelp')} />
+      )}
       {needsReset && (
         <Banner
           status="warning"
@@ -53,7 +58,8 @@ function Details({ details, canManage }: { details: ChannelDetails; canManage: b
         )}
       </MetadataList>
       <ChannelChoices details={details} canManage={canManage} />
-      {canManage && <ConnectionTest id={channel.id} />}
+      {source !== 'Manual' && <SensorPlacements details={details} canManage={canManage} />}
+      {canManage && !removedAt && <ConnectionTest id={channel.id} />}
       {canManage && channel.isActive && source !== 'Manual' && <SampleCheck channel={channel} />}
       {source !== 'Manual' && <ChannelSamples channel={channel} />}
     </VStack>

@@ -3741,7 +3741,21 @@
     "anyQuality": "Cualquier calidad",
     "noSamples": "No hay valores con esta selección.",
     "kept": "Los valores sueltos se guardan 90 días. Después quedan las sumas de cada hora.",
-    "receivedAt": "Recibido el {{time}}"
+    "receivedAt": "Recibido el {{time}}",
+    "placements": "Dónde estuvo el sensor",
+    "placementsHelp": "Cada lugar tiene su propio canal, y los valores se quedan con la máquina donde se midieron.",
+    "hiddenPlaces": "Este sensor también estuvo en lugares que usted no puede ver.",
+    "placedFrom": "Allí desde",
+    "placedUntil": "Allí hasta",
+    "fromStart": "Desde el principio",
+    "stillThere": "Sigue allí",
+    "removedBy": "Retirado por",
+    "removedOn": "El sensor ya no está aquí desde el {{time}}",
+    "removedHelp": "Los valores hasta entonces se quedan aquí. Los posteriores se rechazan.",
+    "remove": "Retirar el sensor",
+    "removeHelp": "Los valores hasta ese momento se quedan con {{place}}. Los posteriores se rechazan, y el canal queda fuera de uso para siempre.",
+    "removedAt": "Retirado el",
+    "staysOut": "El sensor se retiró, por eso este canal no se puede volver a usar."
   },
   "series": {
     "title": "Evolución de los valores",

@@ -34,6 +34,8 @@ interface Props {
   units: readonly QuantityUnits[];
   /** The channel that is being changed. It keeps its meter, its source and its unit. */
   edited?: ChannelItem;
+  /** The sensor of the edited channel has left its place, so nobody can use this channel again. */
+  isRemoved?: boolean;
   onSave: (entry: ChannelEntry) => Promise<unknown>;
   onReload?: () => void;
 }
@@ -76,7 +78,7 @@ function MeterPicker({ value, onChange, status }: { value: Entry | null; onChang
 }
 
 /** Which source gives the values of a meter, in which unit and how often. */
-export function ChannelForm({ units, edited, onSave, onReload }: Props) {
+export function ChannelForm({ units, edited, isRemoved = false, onSave, onReload }: Props) {
   const { t } = useTranslation();
   const fields = useMeterFields();
   const [meter, setMeter] = useState<Entry | null>(null);
@@ -214,7 +216,8 @@ export function ChannelForm({ units, edited, onSave, onReload }: Props) {
           </SettingsGroup>
           <SettingsGroup title={t('channels.counting')} help={t('channels.submeterHelp')}>
             <CheckboxInput label={t('channels.isSubmeter')} value={isSubmeter} onChange={setIsSubmeter} />
-            {edited && <CheckboxInput label={t('channels.inUse')} value={isActive} onChange={setIsActive} />}
+            {edited && !isRemoved && <CheckboxInput label={t('channels.inUse')} value={isActive} onChange={setIsActive} />}
+            {isRemoved && <Text>{t('channels.staysOut')}</Text>}
           </SettingsGroup>
           <HStack gap={2}>
             <Button type="submit" variant="primary" label={t('common.save')} isLoading={form.isPending} />

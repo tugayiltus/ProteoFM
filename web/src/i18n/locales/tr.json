@@ -3702,7 +3702,21 @@
     "anyQuality": "Her kalite",
     "noSamples": "Bu seçimle değer yok.",
     "kept": "Tek tek değerler 90 gün saklanır. Sonrasında her saatin toplamları kalır.",
-    "receivedAt": "Geliş: {{time}}"
+    "receivedAt": "Geliş: {{time}}",
+    "placements": "Sensörün bulunduğu yerler",
+    "placementsHelp": "Her yerin kendi kanalı vardır ve değerler ölçüldükleri makinede kalır.",
+    "hiddenPlaces": "Bu sensör, görme izniniz olmayan yerlerde de bulundu.",
+    "placedFrom": "Takıldığı zaman",
+    "placedUntil": "Söküldüğü zaman",
+    "fromStart": "Baştan beri",
+    "stillThere": "Hâlâ orada",
+    "removedBy": "Söken kişi",
+    "removedOn": "Sensör buradan {{time}} tarihinde söküldü",
+    "removedHelp": "O zamana kadarki değerler burada kalır. Sonraki değerler reddedilir.",
+    "remove": "Sensörü sök",
+    "removeHelp": "Bu ana kadarki değerler {{place}} için kalır. Sonraki değerler reddedilir ve kanal bir daha kullanılamaz.",
+    "removedAt": "Sökülme zamanı",
+    "staysOut": "Sensör söküldü, bu yüzden bu kanal yeniden kullanılamaz."
   },
   "series": {
     "title": "Değerlerin seyri",

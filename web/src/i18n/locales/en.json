@@ -3702,7 +3702,21 @@
     "anyQuality": "Any quality",
     "noSamples": "No values with this choice.",
     "kept": "Single values are kept for 90 days. After that the sums of each hour stay.",
-    "receivedAt": "Received {{time}}"
+    "receivedAt": "Received {{time}}",
+    "placements": "Where the sensor was",
+    "placementsHelp": "Each place has a channel of its own, and the values stay with the machine where they were measured.",
+    "hiddenPlaces": "This sensor was also at places that you may not see.",
+    "placedFrom": "There from",
+    "placedUntil": "There until",
+    "fromStart": "From the beginning",
+    "stillThere": "Still there",
+    "removedBy": "Removed by",
+    "removedOn": "The sensor left this place on {{time}}",
+    "removedHelp": "The values until then stay here. Later values are refused.",
+    "remove": "Remove the sensor",
+    "removeHelp": "The values until this moment stay with {{place}}. Later values are refused, and the channel is out of use for good.",
+    "removedAt": "Removed at",
+    "staysOut": "The sensor was removed, so this channel cannot be used again."
   },
   "series": {
     "title": "Course of the values",

@@ -3741,7 +3741,21 @@
     "anyQuality": "Toutes les qualités",
     "noSamples": "Aucune valeur avec ce choix.",
     "kept": "Les valeurs isolées sont conservées 90 jours. Ensuite, il reste les totaux de chaque heure.",
-    "receivedAt": "Reçue le {{time}}"
+    "receivedAt": "Reçue le {{time}}",
+    "placements": "Où était le capteur",
+    "placementsHelp": "Chaque endroit a son propre canal, et les valeurs restent avec la machine où elles ont été mesurées.",
+    "hiddenPlaces": "Ce capteur a aussi été à des endroits que vous n’avez pas le droit de voir.",
+    "placedFrom": "Présent depuis",
+    "placedUntil": "Présent jusqu’au",
+    "fromStart": "Depuis le début",
+    "stillThere": "Toujours en place",
+    "removedBy": "Retiré par",
+    "removedOn": "Le capteur n’est plus ici depuis le {{time}}",
+    "removedHelp": "Les valeurs mesurées avant restent ici. Les valeurs suivantes sont refusées.",
+    "remove": "Retirer le capteur",
+    "removeHelp": "Les valeurs mesurées jusqu’à ce moment restent avec {{place}}. Les suivantes sont refusées, et le canal est définitivement hors service.",
+    "removedAt": "Retiré le",
+    "staysOut": "Le capteur a été retiré, ce canal ne peut donc plus être remis en service."
   },
   "series": {
     "title": "Évolution des valeurs",

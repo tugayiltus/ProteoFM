@@ -2383,8 +2383,9 @@ connection shows.
   counts the same use. A machine and a gateway also have a system, a name in it and the time between two values.
 - **Wrong unit:** the server refuses it, and the reason stands at the field.
 - **Later:** meter, source and unit stay as they are after the first save. A channel can be put out of use, and its values stay.
+  A channel whose sensor was removed stays out of use, and the form says so in place of the choice.
 - **Who:** `ManageWorkOrders`.
-- **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
+- **Tests:** `channels.test.tsx`, `sensors.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
 
 ## `/channels/:id` Channel
 
@@ -2392,14 +2393,18 @@ connection shows.
   meter counts, since when, by whom and why.
 - **Choice:** another channel counts only after a question and a reason. The question says that two channels of one meter never
   count twice.
+- **Where the sensor was:** each place with its machine, from when to when, who removed the sensor and why. When a place belongs
+  to a site that the person may not see, one sentence says only that there are such places.
+- **Removing the sensor:** asks for the moment and the reason, and says before that the values until then stay with this machine
+  and that later ones are refused. After that the channel says when the sensor left, and has no test, no example and no removal.
 - **Reset:** a counter that shows less than its last reading leads to the entry of a reset at the meter.
 - **Test of the connection:** a button asks for the state. Eight states stand in words, each with the next step. The page says that
   the connection only reads and never sends a command to a machine.
 - **Example:** a person enters values as the source would send them, and reads what would happen with each. Nothing is stored.
 - **Values:** the values of the source by page, the newest first, with their quality in words. Single values are kept for 90 days.
 - **Filters:** the quality. It stands in the address.
-- **Who:** `ViewAssets` reads. The choice, the test and the example need `ManageWorkOrders`.
-- **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
+- **Who:** `ViewAssets` reads. The choice, the removal, the test and the example need `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `sensors.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
 
 ## `/security/patrols` Patrols
 
