@@ -809,8 +809,12 @@ connection shows.
   has checked it, never by color alone. Questions without an answer are listed as unanswered.
 - **States:** waiting, failed, thrown away, switched off and withheld are each said in words, and the facts stay. A waiting page looks
   again by itself. When explanations are switched off in the organization, the page says so and shows nothing else.
-- **API:** `GET /orgs/{orgId}/insights/{id}`.
-- **Tests:** `insight.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `InsightTests`.
+- **Edit, reject, accept as a note:** only while the answer is there and nobody has decided. Rejecting needs a reason. The dialog for
+  accepting says first that no work order, no task, no closure and no change in the building comes from it.
+- **In the way:** when the data has changed since, the dialog says so and leads to a new explanation. When somebody has decided
+  already, it loads that decision. A decision is final, and the page leads to a new explanation.
+- **API:** `GET` and `PUT /orgs/{orgId}/insights/{id}`, `POST .../accept`, `POST .../reject`.
+- **Tests:** `insight.test.tsx`, `insightDecision.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `InsightTests`.
 
 ## `/settings/assistance` Machine help
 

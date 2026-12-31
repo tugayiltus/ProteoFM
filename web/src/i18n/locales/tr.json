@@ -7065,7 +7065,21 @@
     "possible": "Olası açıklamalar",
     "possibleHelp": "Bunları bir makine yukarıdaki bilgilerden çıkardı. Yanlış olabilirler. Nedenin ne olduğunu yalnızca yerindeki bir kişi söyleyebilir.",
     "unchecked": "Makine yaptı, denetlenmedi",
-    "again": "Yeni bir açıklama başlat"
+    "again": "Yeni bir açıklama başlat",
+    "editText": "Metni düzenle",
+    "editTextHelp": "Nota sizin sözcükleriniz girer. Makinenin yazdığı bu sayfada kalır.",
+    "noteText": "Notun metni",
+    "reject": "Açıklamayı reddet",
+    "rejectHelp": "Not oluşturulmaz. Gerekçe bu açıklamayla birlikte kalır.",
+    "accept": "Not olarak kabul et",
+    "acceptHelp": "Metin, kaynağının yanında not olarak saklanır. Kaynağı açabilen herkes onu okuyabilir, ancak rapordaki not yalnızca size aittir.",
+    "noAction": "Bu işlem iş emri veya görev oluşturmaz, hiçbir şeyi kapatmaz ve binada hiçbir şeyi değiştirmez. İş yapılmasını isteyen onu ayrıca girer.",
+    "decide": "Kararınız",
+    "decideHelp": "İki seçenek de iş oluşturmaz, bir şeyi kapatmaz ve binada hiçbir şeyi değiştirmez.",
+    "edited": "Metni değiştirdiniz. Not böyle olacak:",
+    "finalHelp": "Bu karar değişmez. Yeni veri olduğunda yeni bir açıklama başlatın.",
+    "wasAccepted": "Metin not olarak kabul edildi. Kaynağının yanında duruyor.",
+    "wasRejected": "Açıklama reddedildi. Not yok."
   },
   "patrolRoutes": {
     "title": "Devriye rotaları",

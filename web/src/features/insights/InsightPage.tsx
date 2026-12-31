@@ -9,6 +9,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
+import { InsightDecision } from './InsightDecision';
 import { InsightFacts, Sentences } from './InsightFacts';
 import { InsightScope } from './InsightScope';
 import { newInsightAddress, subjectOfRun, useInsight, type InsightItem } from './insights';
@@ -61,6 +62,7 @@ function Details({ item }: { item: InsightItem }) {
       <InsightScope subject={subject} unit={unit} readAt={readAt} more={more} />
       <InsightFacts facts={facts} unanswered={unanswered} language={language} />
       {explanations.length > 0 && <Explanations item={item} />}
+      <InsightDecision item={item} />
       {state !== 'Waiting' && <HStack><Button label={t('insights.again')} href={newInsightAddress(subject)} /></HStack>}
     </>
   );

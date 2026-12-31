@@ -15,7 +15,7 @@ import { CAN_ON_SITE, HIDDEN_VISIT, MY_VISIT } from '../test/fieldService';
 import { FINDING_LIST, PROGRAM } from '../test/findings';
 import { HEATING_PUMP } from '../test/gallery';
 import { GUEST_CODE, TRACKING_KEY } from '../test/guests';
-import { COLD_RUN, REPORT_RUN, ROUND_RUN, WAITING_RUN } from '../test/insights';
+import { ACCEPTED_RUN, COLD_RUN, REJECTED_RUN, REPORT_RUN, ROUND_RUN, WAITING_RUN } from '../test/insights';
 import { FAILED, OPEN } from '../test/inspections';
 import { CLOSED_LINK, PURCHASING_LINK } from '../test/integrations';
 import { CODE } from '../test/invitations';
@@ -109,7 +109,7 @@ const PRIVATE = [
   '/suggestions', '/suggestions?state=Rejected', '/suggestions/new',
   `/suggestions/${LEAK_DRAFT.id}`, `/suggestions/${LEAK_DRAFT.id}/edit`, `/suggestions/${REFUSED_DRAFT.id}`,
   `/insights/new?measurement=${COLD_STORE.measurement.id}`, `/insights/new?inspection=${FAILED.id}`, `/insights/new?report=${COMPLETED_WORK.id}&site=${SITE.id}`,
-  ...[COLD_RUN, WAITING_RUN, ROUND_RUN, REPORT_RUN].map(({ id }) => `/insights/${id}`),
+  ...[COLD_RUN, WAITING_RUN, ROUND_RUN, REPORT_RUN, ACCEPTED_RUN, REJECTED_RUN].map(({ id }) => `/insights/${id}`),
   '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,
   '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule', '/admin/location-sharing',
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,

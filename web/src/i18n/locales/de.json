@@ -7065,7 +7065,21 @@
     "possible": "Mögliche Erklärungen",
     "possibleHelp": "Eine Maschine hat sie aus den Fakten oben gemacht. Sie können falsch sein. Nur eine Person vor Ort kann die Ursache nennen.",
     "unchecked": "Von einer Maschine, nicht geprüft",
-    "again": "Neue Erklärung starten"
+    "again": "Neue Erklärung starten",
+    "editText": "Text bearbeiten",
+    "editTextHelp": "Ihre Worte kommen in die Notiz. Was die Maschine schrieb, bleibt auf dieser Seite.",
+    "noteText": "Text der Notiz",
+    "reject": "Erklärung ablehnen",
+    "rejectHelp": "Es entsteht keine Notiz. Der Grund bleibt bei dieser Erklärung.",
+    "accept": "Als Notiz annehmen",
+    "acceptHelp": "Der Text bleibt als Notiz bei seiner Quelle. Wer die Quelle öffnen kann, kann ihn lesen, aber eine Notiz bei einem Bericht ist nur für Sie.",
+    "noAction": "Es entstehen kein Arbeitsauftrag und keine Aufgabe, nichts wird abgeschlossen und nichts im Gebäude geändert. Wer eine Arbeit möchte, trägt sie gesondert ein.",
+    "decide": "Ihre Entscheidung",
+    "decideHelp": "Keine der beiden Möglichkeiten erzeugt Arbeit, schließt etwas ab oder ändert etwas im Gebäude.",
+    "edited": "Sie haben den Text geändert. Das wäre die Notiz:",
+    "finalHelp": "Diese Entscheidung bleibt. Wenn es neue Daten gibt, starten Sie eine neue Erklärung.",
+    "wasAccepted": "Der Text wurde als Notiz angenommen. Er steht bei seiner Quelle.",
+    "wasRejected": "Die Erklärung wurde abgelehnt. Es gibt keine Notiz."
   },
   "patrolRoutes": {
     "title": "Routen der Kontrollgänge",

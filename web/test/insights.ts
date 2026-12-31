@@ -76,7 +76,13 @@ export const REPORT_RUN = runOf(REPORT_PREVIEW, '0199b3a0-0000-7000-8000-0000000
   explanations: ['A quiet month may explain it.'], text: 'A quiet month may explain it.',
 });
 
-const RUNS = [COLD_RUN, WAITING_RUN, ROUND_RUN, REPORT_RUN];
+const DECIDED_AT = '2026-12-31T09:00:00Z';
+export const ACCEPTED_RUN: Run = { ...ROUND_RUN, id: '0199b3a0-0000-7000-8000-0000000f7005', decision: 'Accepted', decidedAt: DECIDED_AT, version: 3 };
+export const REJECTED_RUN: Run = {
+  ...COLD_RUN, id: '0199b3a0-0000-7000-8000-0000000f7006', decision: 'Rejected', reason: 'The door is always closed.', decidedAt: DECIDED_AT, version: 3,
+};
+
+const RUNS = [COLD_RUN, WAITING_RUN, ROUND_RUN, REPORT_RUN, ACCEPTED_RUN, REJECTED_RUN];
 export const runRoute = ({ id }: Run) => `GET ${INSIGHTS}/${id}`;
 
 /** An organization that has explanations turned on. */
@@ -85,5 +91,25 @@ export function onInsights(api: FakeApi): FakeApi {
     [INSIGHT_SWITCH]: () => problem(404, 'not_found'),
     [INSIGHT_PREVIEW]: (body) => PREVIEWS[(body as Schemas['InsightOrder']).kind],
     ...Object.fromEntries(RUNS.map((run) => [runRoute(run), () => run])),
+  });
+}
+
+/** A run that remembers what a person does with it. */
+export function onChangingRun(api: FakeApi, start: Run): FakeApi {
+  let current = start;
+  const one = `${INSIGHTS}/${start.id}`;
+  const change = (body: unknown, next: Partial<Run>) => {
+    if ((body as { version: number }).version !== current.version) {
+      return problem(409, 'version.conflict');
+    }
+
+    current = { ...current, ...next, version: current.version + 1 };
+    return current;
+  };
+  return api.on({
+    [`GET ${one}`]: () => current,
+    [`PUT ${one}`]: (body) => change(body, { text: (body as Schemas['InsightChange']).text }),
+    [`POST ${one}/accept`]: (body) => change(body, { decision: 'Accepted', decidedAt: DECIDED_AT }),
+    [`POST ${one}/reject`]: (body) => change(body, { decision: 'Rejected', decidedAt: DECIDED_AT, reason: (body as Schemas['InsightRefusalReason']).reason }),
   });
 }

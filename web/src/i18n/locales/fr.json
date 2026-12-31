@@ -7156,7 +7156,21 @@
     "possible": "Explications possibles",
     "possibleHelp": "Une machine les a tirées des faits ci-dessus. Elles peuvent être fausses. Seule une personne sur place peut dire quelle est la cause.",
     "unchecked": "Fait par une machine, non vérifié",
-    "again": "Lancer une nouvelle explication"
+    "again": "Lancer une nouvelle explication",
+    "editText": "Modifier le texte",
+    "editTextHelp": "Vos mots vont dans la note. Ce que la machine a écrit reste sur cette page.",
+    "noteText": "Texte de la note",
+    "reject": "Refuser l’explication",
+    "rejectHelp": "Aucune note n’est faite. Le motif reste avec cette explication.",
+    "accept": "Accepter comme note",
+    "acceptHelp": "Le texte est gardé comme note à côté de sa source. Toute personne qui peut ouvrir la source peut le lire, mais une note sur un rapport n’est que pour vous.",
+    "noAction": "Cela ne crée ni ordre de travail ni tâche, ne clôt rien et ne change rien dans le bâtiment. Qui veut un travail le saisit à part.",
+    "decide": "Votre décision",
+    "decideHelp": "Aucun des deux choix ne crée de travail, ne clôt quoi que ce soit ni ne change rien dans le bâtiment.",
+    "edited": "Vous avez modifié le texte. Voici ce que serait la note :",
+    "finalHelp": "Cette décision est définitive. Quand il y a de nouvelles données, lancez une nouvelle explication.",
+    "wasAccepted": "Le texte a été accepté comme note. Il se trouve à côté de sa source.",
+    "wasRejected": "L’explication a été refusée. Il n’y a pas de note."
   },
   "patrolRoutes": {
     "title": "Parcours de ronde",

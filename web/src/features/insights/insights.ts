@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { api, ApiError, unwrap } from '../../api/client';
@@ -79,6 +79,13 @@ export function useInsight(id: string) {
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/insights/{id}', { params: { path: { orgId, id } }, signal })),
     refetchInterval: ({ state: { data } }) => (data?.state === 'Waiting' && data.decision === 'Open' ? WAITING_MS : false),
   });
+}
+
+/** Reads the runs and the notes again, wherever they are shown. */
+export function useRefreshInsights() {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: insightRoot(orgId) });
 }
 
 /** What a run was about. The same subject starts a new one. */

@@ -7156,7 +7156,21 @@
     "possible": "Explicaciones posibles",
     "possibleHelp": "Una máquina las sacó de los hechos de arriba. Pueden ser falsas. Solo una persona en el lugar puede decir cuál es la causa.",
     "unchecked": "Hecho por una máquina, sin comprobar",
-    "again": "Iniciar una nueva explicación"
+    "again": "Iniciar una nueva explicación",
+    "editText": "Editar el texto",
+    "editTextHelp": "Sus palabras van a la nota. Lo que escribió la máquina se queda en esta página.",
+    "noteText": "Texto de la nota",
+    "reject": "Rechazar la explicación",
+    "rejectHelp": "No se crea ninguna nota. El motivo se queda con esta explicación.",
+    "accept": "Aceptar como nota",
+    "acceptHelp": "El texto se guarda como nota junto a su fuente. Quien puede abrir la fuente puede leerlo, pero una nota en un informe es solo para usted.",
+    "noAction": "Esto no crea ninguna orden de trabajo ni tarea, no cierra nada y no cambia nada en el edificio. Quien quiera un trabajo lo introduce aparte.",
+    "decide": "Su decisión",
+    "decideHelp": "Ninguna de las dos opciones crea trabajo, cierra nada ni cambia nada en el edificio.",
+    "edited": "Usted ha cambiado el texto. Esta sería la nota:",
+    "finalHelp": "Esta decisión es definitiva. Cuando haya datos nuevos, inicie una nueva explicación.",
+    "wasAccepted": "El texto se aceptó como nota. Está junto a su fuente.",
+    "wasRejected": "La explicación se rechazó. No hay ninguna nota."
   },
   "patrolRoutes": {
     "title": "Rutas de ronda",
