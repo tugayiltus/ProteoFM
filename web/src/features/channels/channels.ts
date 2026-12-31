@@ -20,6 +20,10 @@ export type SampleResult = Schemas['SampleResult'];
 export type ConnectionState = Schemas['ChannelConnection']['state'];
 export type Quality = ChannelSample['quality'];
 
+export type Series = Schemas['Series'];
+export type SeriesPart = Schemas['SeriesPart'];
+
+export const STEPS = ['Hour', 'Day'] as const satisfies readonly Series['step'][];
 export const QUALITIES = ['Good', 'Uncertain', 'Bad'] as const satisfies readonly Quality[];
 
 export const SOURCES = ['Machine', 'Gateway', 'Manual'] as const satisfies readonly Schemas['ChannelSource'][];
@@ -46,6 +50,28 @@ export function useChannels({ site, page }: { site: string | null; page: number 
   return useQuery({
     queryKey: [...root(orgId), 'list', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/channels', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** The channels of one meter. Only their number is needed, so one row is enough. */
+export function useChannelsOf(meterId: string) {
+  const orgId = useOrgId();
+  const query = { meterId, page: 1, pageSize: 1 };
+  return useQuery({
+    queryKey: [...root(orgId), 'list', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/channels', { params: { path: { orgId }, query }, signal })),
+  });
+}
+
+/** The values of a meter for each hour or day. The days begin in the time zone of its site, and the last day counts. */
+export function useSeries(meterId: string, query: { from: string; to: string; step: Series['step'] }) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...root(orgId), 'series', meterId, query],
+    queryFn: ({ signal }) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/meters/{id}/series', { params: { path: { orgId, id: meterId }, query }, signal }))
+    ),
     placeholderData: (previous) => previous,
   });
 }

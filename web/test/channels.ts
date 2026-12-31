@@ -2,7 +2,7 @@ import type { components } from '../src/api/schema';
 import type { FakeApi } from './fakeApi';
 import { COLD_STORE } from './measurements';
 import { BORA } from './members';
-import { CYCLES, HEAT } from './meters';
+import { CYCLES, HEAT, METERS } from './meters';
 import { NORTH } from './people';
 
 type Schemas = components['schemas'];
@@ -79,11 +79,38 @@ const sample = (time: string, value: number, quality: Schemas['ChannelSample']['
 /** The newest values, the newest first. */
 export const SAMPLES = [sample('08:00', 41_000, 'Good'), sample('07:45', 40_990, 'Uncertain'), sample('07:30', 0, 'Bad')];
 
+const part = (day: string, use: number | null, more: Partial<Schemas['SeriesPart']> = {}): Schemas['SeriesPart'] => ({
+  startAt: `2026-12-${day}T21:00:00Z`, endAt: `2026-12-${Number(day) + 1}T21:00:00Z`, use, isEstimated: false, average: null, lowest: null,
+  highest: null, good: 96, uncertain: 0, bad: 0, lower: 0, gapSeconds: 0, ...more,
+});
+/** Three days in Istanbul. On the second one the source was silent, and the third one is partly estimated. */
+export const CYCLES_SERIES: Schemas['Series'] = {
+  meter: COUNTING.channel.meter, unit: 'cycles', timeZone: 'Europe/Istanbul', step: 'Day', use: 300, useInGaps: 80, gapSeconds: 100_800,
+  isComplete: false,
+  sources: [{ channelId: COUNTING.channel.id, name: 'Pump controller', startAt: '2026-12-01T21:00:00Z', endAt: '2026-12-04T21:00:00Z' }],
+  parts: [
+    part('10', 200), part('11', null, { good: 0, gapSeconds: 86_400 }), part('12', 100, { isEstimated: true, uncertain: 2, bad: 1, lower: 1, gapSeconds: 14_400 }),
+  ],
+};
+/** Two days in the cold store, without a gap. */
+export const COLD_SERIES: Schemas['Series'] = {
+  ...CYCLES_SERIES, meter: SILENT.channel.meter, unit: '°C', use: null, useInGaps: 0, gapSeconds: 0, isComplete: true, sources: [],
+  parts: [
+    part('10', null, { average: 4, lowest: 2, highest: 6 }), part('11', null, { average: 5, lowest: 3, highest: 9 }),
+  ],
+};
+
 /** Answers for the list and for every channel. */
 export function onChannels(api: FakeApi) {
   api.on({
-    [`GET ${CHANNELS}`]: () => ({ items: ALL_CHANNELS.map(({ channel }) => channel), total: ALL_CHANNELS.length }),
+    [`GET ${CHANNELS}`]: (_body, _path, query) => {
+      const meterId = query?.get('meterId');
+      const items = ALL_CHANNELS.map(({ channel }) => channel).filter(({ meter }) => !meterId || meter.id === meterId);
+      return { items, total: items.length };
+    },
     [`GET ${CHANNELS}/units`]: () => UNITS,
+    [`GET ${METERS}/${CYCLES.meter.id}/series`]: () => CYCLES_SERIES,
+    [`GET ${METERS}/${COLD_STORE.measurement.id}/series`]: () => COLD_SERIES,
   });
   for (const one of ALL_CHANNELS) {
     api.on({

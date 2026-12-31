@@ -1819,7 +1819,7 @@ connection shows.
   without a reading and one out of use are words.
 - **Filters:** a text, the site, only late readings, and one asset. The tab "Maintenance" of an asset leads to its meters.
 - **Who:** `ViewAssets`. The button for a new meter needs `ManageWorkOrders`.
-- **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
+- **Tests:** `meters.test.tsx`, `meters.spec.ts`, `series.test.tsx`, `energy.spec.ts`, `screens.spec.ts`.
 
 ## `/meters/new`, `/meters/:id/edit` Meter form
 
@@ -1837,6 +1837,10 @@ connection shows.
   the chart. A reset begins a new line in the chart.
 - **Reading:** fits a phone. The present time is filled in, and a late reading gets its own time. Read during a maintenance, it
   begins the next period of use. Sent again after a lost connection, it counts once.
+- **Course:** only when a source sends to it. The use, the average, the lowest and the highest value for each hour or day, as a
+  chart and a table of the same values. A gap is drawn as a gap and named, never as zero. The use inside gaps stands apart, and
+  an estimated part is named.
+- **Filters:** the period and the step of the course. They stand in the address, in the time zone of the site.
 - **Who:** `ViewAssets` reads and enters readings. Correction, reset and rules need `ManageWorkOrders`.
 - **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
 
@@ -2102,9 +2106,13 @@ connection shows.
 - **Reading:** fits a phone. More decimals than allowed are refused, and nothing is rounded. A reading with a device out of use
   or after the end of its calibration waits for a decision, and does not count before it.
 - **Decision and limits:** accepting and refusing need a reason. New limits are a new version, and the old ones stay.
+- **Course:** only when a source sends to it. The use, the average, the lowest and the highest value for each hour or day, as a
+  chart and a table of the same values. A gap is drawn as a gap and named, never as zero. The use inside gaps stands apart, and
+  an estimated part is named.
+- **Filters:** the period and the step of the course. They stand in the address, in the time zone of the site.
 - **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
 - **Not there yet:** the page of a work order has no link to its measurement.
-- **Tests:** `measurements.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
+- **Tests:** `measurements.test.tsx`, `series.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
 
 ## `/channels` Sensor channels
 

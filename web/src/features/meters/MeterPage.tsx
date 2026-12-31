@@ -15,6 +15,7 @@ import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress } from '../assets/assets';
+import { MeterSeries } from '../channels/MeterSeries';
 import { MeterHistory } from './MeterHistory';
 import { MeterRules, WorkLink } from './MeterRules';
 import { RecordDialog, ResetDialog } from './ReadingDialogs';
@@ -53,6 +54,7 @@ function Details({ details, canManage }: { details: MeterDetails; canManage: boo
         {readingWork && <MetadataListItem label={t('meters.readingWork')}><WorkLink work={readingWork} /></MetadataListItem>}
       </MetadataList>
       <MeterRules meter={details} canManage={canManage} />
+      <MeterSeries meterId={meter.id} />
       <MeterHistory meter={details} canManage={canManage} />
       {open === 'record' && <RecordDialog meter={details} onClose={() => setOpen(null)} />}
       {open === 'reset' && <ResetDialog meter={details} onClose={() => setOpen(null)} />}
