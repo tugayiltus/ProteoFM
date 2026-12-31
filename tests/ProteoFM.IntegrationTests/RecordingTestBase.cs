@@ -61,7 +61,8 @@ public abstract class RecordingTestBase(DatabaseFixture database, StorageFixture
     }
 
     protected async Task SetScanAsync(string state) => await Organization.ExecuteAsync(
-        "UPDATE org.files SET scan_state = $2, action_due_at = NULL WHERE tenant_id = $1 AND scan_state = 'Waiting'",
+        "UPDATE org.files SET scan_state = $2, action_due_at = CASE WHEN $2 NOT IN ('Clean', 'Uncheckable') THEN now() END "
+        + "WHERE tenant_id = $1 AND scan_state = 'Waiting'",
         Organization.Id, state);
 
     protected static Task<JsonElement> TranscriptAsync(OrganizationClient person, Guid id)
