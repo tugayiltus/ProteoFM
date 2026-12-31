@@ -1761,13 +1761,27 @@ connection shows.
 
 ## `/budgets` Budgets
 
+- **Tabs:** the budgets of the departments come first. The annual plans stand beside them, see below. The tab stands in the address.
 - **Who:** `ViewStockCosts` for the site. `ManageCosts` adds and changes, and `ViewTeams` finds the department.
 - **List:** department, site, days, planned, spent and left, all counted by the server. More than planned is said in words. Costs in
   other currencies are named, not added.
 - **Labour:** where labour is left out, the list explains why nothing is left to show. It never shows zero instead.
 - **New plan:** needs a reason. The plans before it can be opened in the row.
 - **API:** `GET` and `POST /budgets`, `PUT /budgets/{id}`.
-- **Tests:** `budgets.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `BudgetTests`.
+- **Annual plans:** year, currency, sites, state and planned total. While nothing is approved, the amount of the draft says so. The
+  filters for year and site stand in the address.
+- **API of the annual plans:** `GET /annual-budgets`.
+- **Tests:** `budgets.test.tsx`, `plans.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `BudgetTests`, `AnnualBudgetTests`.
+
+## `/budgets/annual/new` New annual plan
+
+- **Who:** `ManageCosts` in every site of the plan.
+- **Fields:** year, currency, and lines with site, kind of cost, amount and an optional month. An amount without a month is spread
+  over the twelve months, and the page says so.
+- **Refusals:** a site that already has a plan for the year and the currency, and a month that a site and a kind have twice. The
+  entries stay, and the wrong line says what is wrong.
+- **API:** `POST /annual-budgets`.
+- **Tests:** `plans.test.tsx`, `screens.spec.ts`, `AnnualBudgetTests`.
 
 ## `/field-service` Field service
 

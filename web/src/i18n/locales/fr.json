@@ -156,7 +156,9 @@
     "work_permit_period_past": "La fin est déjà passée.",
     "work_permit_type_hours_range": "Saisissez de 1 à 168 heures.",
     "part_twice": "Cette pièce est déjà dans la liste.",
-    "serial_count": "Saisissez un numéro de série par ligne, autant que de pièces et chacun une seule fois."
+    "serial_count": "Saisissez un numéro de série par ligne, autant que de pièces et chacun une seule fois.",
+    "budget_year": "Saisissez une année entre 2000 et 2999.",
+    "budget_month_twice": "Ce site a déjà un montant pour ce type de coût ce mois-ci. Un montant pour toute l’année compte dans chaque mois."
   },
   "nav": {
     "main": "Navigation principale",
@@ -7517,5 +7519,30 @@
     "notYours": "Ce lien n’est pas ouvert à ce compte dans cette organisation. Connectez-vous avec le compte qui a reçu le courriel, ou choisissez l’autre organisation.",
     "noRight": "Vous n’avez plus le droit d’ouvrir ce rapport. Adressez-vous à un administrateur.",
     "all": "Tous les envois"
+  },
+  "annualBudgets": {
+    "title": "Plans annuels",
+    "sections": "Parties des budgets",
+    "tabs": {
+      "departments": "Budgets des services",
+      "annual": "Plans annuels"
+    },
+    "help": "Un plan contient l’argent d’une année pour chaque site, chaque type de coût et chaque mois. Les devises ne sont jamais additionnées.",
+    "none": "Aucun plan annuel ne correspond.",
+    "add": "Nouveau plan annuel",
+    "plan": "Plan annuel",
+    "planHelp": "Le plan est d’abord un brouillon. Il compte dès que quelqu’un l’a approuvé. Un site a un seul plan par année et par devise.",
+    "year": "Année",
+    "month": "Mois",
+    "wholeYear": "Toute l’année",
+    "sites": "Sites",
+    "lines": "Montants",
+    "linesHelp": "Un montant sans mois est réparti également sur les douze mois.",
+    "notApproved": "Pas encore approuvé",
+    "state": {
+      "Draft": "Brouillon",
+      "Approved": "Approuvé",
+      "Replaced": "Remplacé"
+    }
   }
 }

@@ -156,7 +156,9 @@
     "work_permit_period_past": "El final ya ha pasado.",
     "work_permit_type_hours_range": "Introduzca de 1 a 168 horas.",
     "part_twice": "Esta pieza ya está en la lista.",
-    "serial_count": "Escriba un número de serie por línea, tantos como piezas y cada uno una sola vez."
+    "serial_count": "Escriba un número de serie por línea, tantos como piezas y cada uno una sola vez.",
+    "budget_year": "Introduzca un año entre 2000 y 2999.",
+    "budget_month_twice": "Este sitio ya tiene un importe para este tipo de coste en este mes. Un importe para todo el año cuenta en cada mes."
   },
   "nav": {
     "main": "Navegación principal",
@@ -7517,5 +7519,30 @@
     "notYours": "Este enlace no está abierto para esta cuenta en esta organización. Inicie sesión con la cuenta que recibió el correo o elija la otra organización.",
     "noRight": "Ya no tiene derecho a abrir este informe. Pregunte a un administrador.",
     "all": "Todos los envíos"
+  },
+  "annualBudgets": {
+    "title": "Planes anuales",
+    "sections": "Partes de los presupuestos",
+    "tabs": {
+      "departments": "Presupuestos de los departamentos",
+      "annual": "Planes anuales"
+    },
+    "help": "Un plan contiene el dinero de un año para cada sitio, cada tipo de coste y cada mes. Las monedas nunca se suman.",
+    "none": "Ningún plan anual coincide.",
+    "add": "Nuevo plan anual",
+    "plan": "Plan anual",
+    "planHelp": "El plan es primero un borrador. Cuenta cuando alguien lo ha aprobado. Un sitio tiene un solo plan por año y por moneda.",
+    "year": "Año",
+    "month": "Mes",
+    "wholeYear": "Todo el año",
+    "sites": "Sitios",
+    "lines": "Importes",
+    "linesHelp": "Un importe sin mes se reparte por igual entre los doce meses.",
+    "notApproved": "Aún no aprobado",
+    "state": {
+      "Draft": "Borrador",
+      "Approved": "Aprobado",
+      "Replaced": "Sustituido"
+    }
   }
 }

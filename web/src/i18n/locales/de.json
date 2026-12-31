@@ -156,7 +156,9 @@
     "work_permit_period_past": "Das Ende ist bereits vorbei.",
     "work_permit_type_hours_range": "Geben Sie 1 bis 168 Stunden ein.",
     "part_twice": "Dieses Teil steht schon in der Liste.",
-    "serial_count": "Geben Sie je Zeile eine Seriennummer ein, so viele wie Stücke und jede nur einmal."
+    "serial_count": "Geben Sie je Zeile eine Seriennummer ein, so viele wie Stücke und jede nur einmal.",
+    "budget_year": "Geben Sie ein Jahr von 2000 bis 2999 ein.",
+    "budget_month_twice": "Dieser Standort hat für diese Kostenart in diesem Monat schon einen Betrag. Ein Betrag für das ganze Jahr zählt in jedem Monat."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -7414,5 +7416,30 @@
     "notYours": "Dieser Link ist in dieser Organisation für dieses Konto nicht offen. Melden Sie sich mit dem Konto an, das die E-Mail erhalten hat, oder wählen Sie die andere Organisation.",
     "noRight": "Sie haben nicht mehr das Recht, diesen Bericht zu öffnen. Fragen Sie die Administration.",
     "all": "Alle Zustellungen"
+  },
+  "annualBudgets": {
+    "title": "Jahrespläne",
+    "sections": "Bereiche der Budgets",
+    "tabs": {
+      "departments": "Budgets der Abteilungen",
+      "annual": "Jahrespläne"
+    },
+    "help": "Ein Plan enthält das Geld eines Jahres für jeden Standort, jede Kostenart und jeden Monat. Währungen werden nie zusammengezählt.",
+    "none": "Kein Jahresplan passt dazu.",
+    "add": "Neuer Jahresplan",
+    "plan": "Jahresplan",
+    "planHelp": "Der Plan ist zuerst ein Entwurf. Er gilt, sobald ihn jemand genehmigt hat. Ein Standort hat für jedes Jahr und jede Währung einen Plan.",
+    "year": "Jahr",
+    "month": "Monat",
+    "wholeYear": "Das ganze Jahr",
+    "sites": "Standorte",
+    "lines": "Beträge",
+    "linesHelp": "Ein Betrag ohne Monat wird gleichmäßig auf die zwölf Monate verteilt.",
+    "notApproved": "Noch nicht genehmigt",
+    "state": {
+      "Draft": "Entwurf",
+      "Approved": "Genehmigt",
+      "Replaced": "Ersetzt"
+    }
   }
 }

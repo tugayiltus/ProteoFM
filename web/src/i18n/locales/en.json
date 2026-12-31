@@ -156,7 +156,9 @@
     "work_permit_period_past": "The end is already over.",
     "work_permit_type_hours_range": "Enter 1 to 168 hours.",
     "part_twice": "This part is already in the list.",
-    "serial_count": "Enter one serial number in each line, as many as pieces, and each only once."
+    "serial_count": "Enter one serial number in each line, as many as pieces, and each only once.",
+    "budget_year": "Enter a year from 2000 to 2999.",
+    "budget_month_twice": "This site already has an amount for this kind in this month. An amount for the whole year counts in every month."
   },
   "nav": {
     "main": "Main navigation",
@@ -7414,5 +7416,30 @@
     "notYours": "This link is not open to this account in this organization. Sign in with the account that got the mail, or choose the other organization.",
     "noRight": "You do not have the right to open this report any more. Ask an administrator.",
     "all": "All deliveries"
+  },
+  "annualBudgets": {
+    "title": "Annual plans",
+    "sections": "Parts of the budgets",
+    "tabs": {
+      "departments": "Budgets of the departments",
+      "annual": "Annual plans"
+    },
+    "help": "A plan holds the money of a year for each site, each kind of cost and each month. Currencies are never added up.",
+    "none": "No annual plan matches.",
+    "add": "New annual plan",
+    "plan": "Annual plan",
+    "planHelp": "The plan is a draft first. It counts after somebody has approved it. A site has one plan for each year and currency.",
+    "year": "Year",
+    "month": "Month",
+    "wholeYear": "The whole year",
+    "sites": "Sites",
+    "lines": "Amounts",
+    "linesHelp": "An amount without a month is spread evenly over the twelve months.",
+    "notApproved": "Not approved yet",
+    "state": {
+      "Draft": "Draft",
+      "Approved": "Approved",
+      "Replaced": "Replaced"
+    }
   }
 }

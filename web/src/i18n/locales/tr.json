@@ -156,7 +156,9 @@
     "work_permit_period_past": "Bitiş zamanı geçti.",
     "work_permit_type_hours_range": "1 ile 168 saat arasında bir değer girin.",
     "part_twice": "Bu parça zaten listede.",
-    "serial_count": "Her satıra bir seri numarası yazın: parça sayısı kadar ve her biri yalnızca bir kez."
+    "serial_count": "Her satıra bir seri numarası yazın: parça sayısı kadar ve her biri yalnızca bir kez.",
+    "budget_year": "2000 ile 2999 arasında bir yıl girin.",
+    "budget_month_twice": "Bu tesisin bu tür için bu ayda zaten bir tutarı var. Bütün yılın tutarı her ay için sayılır."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -7414,5 +7416,30 @@
     "notYours": "Bu bağlantı bu kuruluşta bu hesaba açık değil. E-postayı alan hesapla oturum açın veya diğer kuruluşu seçin.",
     "noRight": "Artık bu raporu açma yetkiniz yok. Bir yöneticiye sorun.",
     "all": "Tüm gönderimler"
+  },
+  "annualBudgets": {
+    "title": "Yıllık planlar",
+    "sections": "Bütçe bölümleri",
+    "tabs": {
+      "departments": "Departman bütçeleri",
+      "annual": "Yıllık planlar"
+    },
+    "help": "Bir plan, bir yılın parasını her tesis, her maliyet türü ve her ay için tutar. Para birimleri birbirine eklenmez.",
+    "none": "Eşleşen yıllık plan yok.",
+    "add": "Yeni yıllık plan",
+    "plan": "Yıllık plan",
+    "planHelp": "Plan önce taslaktır. Biri onayladıktan sonra geçerli olur. Bir tesisin her yıl ve para birimi için tek bir planı vardır.",
+    "year": "Yıl",
+    "month": "Ay",
+    "wholeYear": "Bütün yıl",
+    "sites": "Tesisler",
+    "lines": "Tutarlar",
+    "linesHelp": "Ay seçilmeyen tutar on iki aya eşit olarak dağıtılır.",
+    "notApproved": "Henüz onaylanmadı",
+    "state": {
+      "Draft": "Taslak",
+      "Approved": "Onaylandı",
+      "Replaced": "Yerine yenisi geldi"
+    }
   }
 }
