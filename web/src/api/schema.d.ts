@@ -1428,6 +1428,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/settings/assistance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssistanceSettings"];
+        put: operations["UpdateAssistanceSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderTranscript"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/user-preferences": {
         parameters: {
             query?: never;
@@ -4926,6 +4958,134 @@ export interface paths {
         get: operations["ListRuleRuns"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/transcripts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddTranscript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/transcripts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetTranscript"];
+        put: operations["UpdateTranscript"];
+        post?: never;
+        delete: operations["DeleteTranscript"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/transcripts/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmTranscript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListSuggestions"];
+        put?: never;
+        post: operations["CreateSuggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/suggestions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetSuggestion"];
+        put: operations["UpdateSuggestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/suggestions/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PreviewSuggestion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/suggestions/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApproveSuggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/suggestions/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RejectSuggestion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11962,6 +12122,15 @@ export interface components {
             /** Format: date-time */
             nextDueAt: null | string;
         };
+        AssetMatch: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            place: components["schemas"]["LocationStep"][];
+            /** Format: double */
+            confidence: number;
+        };
         AssetName: {
             /** Format: uuid */
             id: string;
@@ -12090,6 +12259,32 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        AssistanceServerChange: {
+            isOn: boolean;
+            address: null | string;
+            key: null | string;
+        };
+        AssistanceServerItem: {
+            isOn: boolean;
+            address: null | string;
+            hasKey: boolean;
+        };
+        AssistanceSettingsChange: {
+            transcription: components["schemas"]["AssistanceServerChange"];
+            drafting: components["schemas"]["AssistanceServerChange"];
+            sendsSensitive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        AssistanceSettingsItem: {
+            transcription: components["schemas"]["AssistanceServerItem"];
+            drafting: components["schemas"]["AssistanceServerItem"];
+            sendsSensitive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        AssistanceState: "Waiting" | "Done" | "Failed" | "Off" | "Withheld";
         /** @enum {unknown} */
         AttributeGroup: "Physical" | "Functional";
         AttributeInput: {
@@ -16977,6 +17172,19 @@ export interface components {
             partId: null | string;
             name: string;
         };
+        NewSuggestion: {
+            kind: components["schemas"]["SuggestionKind"];
+            language?: null | string;
+            /** Format: uuid */
+            facilityId?: null | string;
+            /** Format: uuid */
+            categoryId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+            text?: null | string;
+            /** Format: uuid */
+            sourceId?: null | string;
+        };
         NewSupplierOffer: {
             /** Format: uuid */
             vendorId: string;
@@ -18099,6 +18307,11 @@ export interface components {
         };
         PageOfStockSourceItem: {
             items: components["schemas"]["StockSourceItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfSuggestionListItem: {
+            items: components["schemas"]["SuggestionListItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -21597,6 +21810,151 @@ export interface components {
         };
         /** Format: binary */
         Stream: string;
+        /** @enum {unknown} */
+        SuggestedBy: "Source" | "Machine" | "Person";
+        SuggestionChange: {
+            /** Format: int32 */
+            version: number;
+            title: null | string;
+            /** Format: uuid */
+            workTypeId: null | string;
+            /** Format: uuid */
+            categoryId: null | string;
+            priority: null | components["schemas"]["WorkPriority"];
+            summary: null | string;
+            symptom: null | string;
+            steps: null | string;
+            /** Format: uuid */
+            assetId: null | string;
+            /** Format: uuid */
+            locationId: null | string;
+            /** Format: uuid */
+            departmentId: null | string;
+            /** Format: int32 */
+            estimateMinutes: null | number;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** @default false */
+            isAssetDecided: boolean;
+        };
+        SuggestionConsent: {
+            /** Format: int32 */
+            version: number;
+            assignment?: null | components["schemas"]["Assignment"];
+            start?: null | components["schemas"]["SuggestionTime"];
+            proof?: null | components["schemas"]["CreationProof"];
+        };
+        SuggestionGround: {
+            kind: components["schemas"]["SuggestionGroundKind"];
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            text: string;
+            isCited: boolean;
+        };
+        /** @enum {unknown} */
+        SuggestionGroundKind: "Work" | "Procedure";
+        SuggestionItem: {
+            /** Format: uuid */
+            id: string;
+            state: components["schemas"]["SuggestionState"];
+            draft: components["schemas"]["AssistanceState"];
+            source: components["schemas"]["SuggestionSource"];
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            fields: components["schemas"]["SuggestionValue"][];
+            isAssetDecided: boolean;
+            assets: components["schemas"]["AssetMatch"][];
+            needsChoice: boolean;
+            missing: string[];
+            grounds: components["schemas"]["SuggestionGround"][];
+            confirmedCause: null | string;
+            decision: null | components["schemas"]["SuggestionOutcome"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        SuggestionKind: "Text" | "Recording" | "Picture" | "Measurement" | "Finding";
+        SuggestionListItem: {
+            /** Format: uuid */
+            id: string;
+            state: components["schemas"]["SuggestionState"];
+            draft: components["schemas"]["AssistanceState"];
+            kind: components["schemas"]["SuggestionKind"];
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            title: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SuggestionOutcome: {
+            isApproved: boolean;
+            workOrder: null | components["schemas"]["SuggestionWork"];
+            isExistingWork: boolean;
+            reason: null | string;
+            changes: string[];
+            decidedByName: null | string;
+            /** Format: date-time */
+            decidedAt: string;
+        };
+        SuggestionPreview: {
+            asset: null | components["schemas"]["AssetMatch"];
+            needsChoice: boolean;
+            missing: string[];
+            team: null | components["schemas"]["NamedReference"];
+            department: null | components["schemas"]["NamedReference"];
+            person: null | components["schemas"]["NamedReference"];
+            /** Format: date-time */
+            startsAt: null | string;
+            /** Format: date-time */
+            endsAt: null | string;
+            refusal: null | string;
+        };
+        SuggestionRefusal: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        SuggestionSource: {
+            kind: components["schemas"]["SuggestionKind"];
+            /** Format: uuid */
+            id: null | string;
+            text: string;
+            /** Format: int32 */
+            version: number;
+            isCurrent: boolean;
+        };
+        /** @enum {unknown} */
+        SuggestionState: "Open" | "Approved" | "Rejected";
+        SuggestionTime: {
+            /** Format: uuid */
+            membershipId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int32 */
+            minutes?: null | number;
+        };
+        SuggestionValue: {
+            name: string;
+            value: null | string;
+            label: null | string;
+            proposed: null | string;
+            sourceField: string;
+            by: components["schemas"]["SuggestedBy"];
+            /** Format: double */
+            confidence: number;
+            isChanged: boolean;
+        };
+        SuggestionWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+        };
         SupplierOfferItem: {
             /** Format: uuid */
             id: string;
@@ -21829,6 +22187,31 @@ export interface components {
         TourStepItem: {
             step: components["schemas"]["TourStep"];
             isDone: boolean;
+        };
+        TranscriptChange: {
+            text: string;
+            /** Format: int32 */
+            version: number;
+        };
+        TranscriptConfirmation: {
+            /** Format: int32 */
+            version: number;
+            request: components["schemas"]["NewRequest"];
+        };
+        TranscriptItem: {
+            /** Format: uuid */
+            id: string;
+            file: null | components["schemas"]["FileItem"];
+            language: string;
+            state: components["schemas"]["AssistanceState"];
+            machineText: null | string;
+            text: null | string;
+            /** Format: uuid */
+            requestId: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            version: number;
         };
         TransferAcceptance: {
             /** Format: uuid */
@@ -25402,6 +25785,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TranslationItem"];
+                };
+            };
+        };
+    };
+    GetAssistanceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistanceSettingsItem"];
+                };
+            };
+        };
+    };
+    UpdateAssistanceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistanceSettingsChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistanceSettingsItem"];
+                };
+            };
+        };
+    };
+    GetWorkOrderTranscript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptItem"];
                 };
             };
         };
@@ -32585,6 +33039,322 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageOfRuleRunItem"];
+                };
+            };
+        };
+    };
+    AddTranscript: {
+        parameters: {
+            query: {
+                name: string;
+                language?: string;
+                categoryId?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptItem"];
+                };
+            };
+        };
+    };
+    GetTranscript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptItem"];
+                };
+            };
+        };
+    };
+    UpdateTranscript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranscriptChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptItem"];
+                };
+            };
+        };
+    };
+    DeleteTranscript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ConfirmTranscript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranscriptConfirmation"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalRequest"];
+                };
+            };
+        };
+    };
+    ListSuggestions: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["SuggestionState"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfSuggestionListItem"];
+                };
+            };
+        };
+    };
+    CreateSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSuggestion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionWork"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionItem"];
+                };
+            };
+        };
+    };
+    GetSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionItem"];
+                };
+            };
+        };
+    };
+    UpdateSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionItem"];
+                };
+            };
+        };
+    };
+    PreviewSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionPreview"];
+                };
+            };
+        };
+    };
+    ApproveSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionConsent"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionItem"];
+                };
+            };
+        };
+    };
+    RejectSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionRefusal"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionItem"];
                 };
             };
         };

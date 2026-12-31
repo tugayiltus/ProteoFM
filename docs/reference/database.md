@@ -77,6 +77,7 @@ erDiagram
   identity_sample_sets ||--o{ org_assets : ""
   org_work_orders ||--o{ org_assignment_checks : ""
   org_facilities ||--o{ org_assignment_policies : ""
+  platform_tenants ||--o{ org_assistance_settings : ""
   platform_tenants ||--o{ org_automation_rules : ""
   org_automation_rules ||--o{ org_automation_versions : ""
   platform_tenants ||--o{ org_bins : ""
@@ -550,6 +551,16 @@ erDiagram
   org_parts ||--o{ org_stock_sources : ""
   platform_tenants ||--o{ org_stock_sources : ""
   org_warehouses ||--o{ org_stock_sources : ""
+  org_suggestions ||--o{ org_suggestion_decisions : ""
+  platform_tenants ||--o{ org_suggestion_decisions : ""
+  org_work_orders ||--o{ org_suggestion_decisions : ""
+  org_facilities ||--o{ org_suggestions : ""
+  org_files ||--o{ org_suggestions : ""
+  org_findings ||--o{ org_suggestions : ""
+  org_measurement_alarms ||--o{ org_suggestions : ""
+  org_request_categories ||--o{ org_suggestions : ""
+  platform_tenants ||--o{ org_suggestions : ""
+  org_work_types ||--o{ org_suggestions : ""
   platform_tenants ||--o{ org_supplier_catalog_versions : ""
   org_vendors ||--o{ org_supplier_catalog_versions : ""
   org_supplier_catalog_versions ||--o{ org_supplier_offers : ""
@@ -565,6 +576,9 @@ erDiagram
   org_work_orders ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
+  org_files ||--o{ org_transcripts : ""
+  platform_tenants ||--o{ org_transcripts : ""
+  org_work_orders ||--o{ org_transcripts : ""
   platform_tenants ||--o{ org_translation_glossaries : ""
   platform_tenants ||--o{ org_translation_settings : ""
   platform_tenants ||--o{ org_translations : ""
@@ -1505,6 +1519,26 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, facility_id` refers to `org.facilities`.
 
+## org.assistance_settings
+
+Which servers write out recordings and draft work. Without a row nothing leaves the installation (ADR-0080).
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `transcribes` | boolean | no |  |
+| `transcription_address` | character varying(500) | yes | The base address of a server that the organization runs. The operator has to approve the host. |
+| `transcription_key` | bytea | yes | The access key, encrypted for this organization and this address. |
+| `drafts` | boolean | no |  |
+| `drafting_address` | character varying(500) | yes | The same for the server that drafts work. |
+| `drafting_key` | bytea | yes | The same for the server that drafts work. |
+| `sends_sensitive` | boolean | no | Whether the servers may see sensitive categories, incidents and hidden kinds of work. |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.automation_rules
 
 The rules of an organization with their drafts.
@@ -1800,7 +1834,7 @@ API: read, add. Worker: nothing.
 
 The one open work for whatever is reported at a place of a program. A row that has ended never changes.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -3540,7 +3574,7 @@ API: read, add, change. Worker: read, change.
 
 One time that the values were outside the limits, from the first bad reading to the first good one.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -5716,6 +5750,75 @@ API: read, add, change, delete. Worker: nothing.
 
 `tenant_id, facility_id, warehouse_id` refers to `org.warehouses`.
 
+## org.suggestion_decisions
+
+The decision of a person, one for each suggestion. The app has no right to change or delete a row.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `suggestion_id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `is_approved` | boolean | no |  |
+| `work_order_id` | uuid | yes |  |
+| `is_existing_work` | boolean | no | Whether the work was there already for the same recording, finding or measurement. |
+| `reason` | character varying(1000) | yes |  |
+| `changes` | jsonb | no | The names of the fields that a person changed. |
+| `decided_by` | uuid | no |  |
+| `decided_at` | timestamp with time zone | no |  |
+
+`tenant_id, suggestion_id` refers to `org.suggestions`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.suggestions
+
+A draft of work. It makes nothing until a person approves it.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `transcript_id` | uuid | yes | The recording, exactly for this kind. It has no foreign key, because the recording may go earlier. |
+| `file_id` | uuid | yes |  |
+| `finding_id` | uuid | yes |  |
+| `alarm_id` | uuid | yes |  |
+| `source_text` | character varying(4000) | no | The words of the source at the version that the suggestion was made from. |
+| `source_version` | integer | no | Compared again with the approval. A source that changed needs a new suggestion. |
+| `category_id` | uuid | yes | The same as in the fields. It hides the suggestion from people who may not see the category. |
+| `work_type_id` | uuid | yes | The same as in the fields. It hides the suggestion from people who may not see the kind of work. |
+| `language` | character varying(10) | no |  |
+| `state` | character varying(50) | no |  |
+| `draft` | character varying(50) | no | What became of the server that drafts. A suggestion is complete without it. |
+| `fields` | jsonb | no | Each field with its value, where it came from, how sure it is and what a person changed. There is no field for a root cause. |
+| `is_asset_decided` | boolean | no | Whether a person chose the asset, or said that none fits. |
+| `offered_grounds` | uuid[] | no | The work and procedures of the chosen asset that the person saw when they asked. Only these may go to the server. |
+| `cited_grounds` | uuid[] | no | Those of them that the server named. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id, facility_id, finding_id` refers to `org.findings`.
+
+`tenant_id, alarm_id` refers to `org.measurement_alarms`.
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
+
 ## org.supplier_catalog_versions
 
 The imports of the catalogue of a vendor. The next one ends the offers of the one before.
@@ -5842,6 +5945,32 @@ API: read, add, change, delete. Worker: read, change.
 | `minutes` | integer | yes | Whole minutes, set together with the end. |
 | `note` | character varying(1000) | yes |  |
 | `activity` | character varying(50) | no | What the time was spent on. Time from before this choice counts as work. |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.transcripts
+
+The words of a recording. They stand apart from every suggestion. One without a request goes after seven days.
+
+API: read, add, change, delete. Worker: read, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `file_id` | uuid | yes | The recording. Null after the scanner refused it and its quarantine ended. |
+| `language` | character varying(10) | no |  |
+| `state` | character varying(50) | no | What became of the server. It says nothing about the words of the person. |
+| `machine_text` | character varying(4000) | yes | What the server wrote. Set exactly when it answered, and never changed by a person. |
+| `text` | character varying(4000) | yes | The words that count. Set before the request is made. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `work_order_id` | uuid | yes | The one request or work that came of it. |
+| `version` | integer | no |  |
+
+`tenant_id, file_id` refers to `org.files`.
 
 `tenant_id` refers to `platform.tenants`.
 
