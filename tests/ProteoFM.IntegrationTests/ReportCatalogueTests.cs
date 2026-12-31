@@ -61,7 +61,7 @@ public sealed class ReportCatalogueTests(DatabaseFixture database) : ReportTestB
             all.Body.GetProperty("slices").EnumerateArray()
                 .Select(slice => Assert.Single(slice.GetProperty("figures").EnumerateArray()).GetProperty("value").GetDecimal()));
         Assert.Equal(2, (await Admin.ReportAsync("R01", $"&facilityId={far}")).Value);
-        Assert.Equal(["Near"], (await reader.ReportAsync("R01")).Names);
+        Assert.Equal(["Near"], (await reader.ReportAsync("R01")).Titles);
         Assert.Equal(1, (await reader.ReportAsync("R03")).Value);
         Assert.Equal(Forbidden, Of(await reader.GetAsync($"{PathOf("R01")}?facilityId={far}")));
     }

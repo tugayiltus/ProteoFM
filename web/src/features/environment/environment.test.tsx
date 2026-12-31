@@ -77,7 +77,7 @@ test('the periods are filtered by their result, and the choice stands in the add
   const api = server();
   const { user, address } = await openApp(pageOf(WASTE_WATER), api);
   await screen.findByRole('table', { name: 'Periods' });
-  const status = screen.getByRole('combobox', { name: /^Status/ });
+  const status = screen.getByRole('combobox', { name: /^State/ });
   await user.click(status);
   await user.click(await listOf(status).findByRole('option', { name: 'Record is missing', hidden: true }));
   await waitFor(() => expect(address()).toBe(`${pageOf(WASTE_WATER)}?status=Missing`));

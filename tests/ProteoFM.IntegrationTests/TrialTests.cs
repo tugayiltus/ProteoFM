@@ -324,7 +324,8 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
         };
         return Assert.Single(endpoint.Metadata.GetRequiredMetadata<IHttpMethodMetadata>().HttpMethods) switch
         {
-            "DELETE" => Admin.DeleteAsync($"{path}?version=1"),
+            // The decision about live positions counts its decisions with a number instead of a version.
+            "DELETE" => Admin.DeleteAsync($"{path}?version=1&number=1"),
             "PUT" => Admin.PutAsync(path, body),
             _ => Admin.PostAsync(path, body),
         };

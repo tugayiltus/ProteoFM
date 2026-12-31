@@ -6942,6 +6942,7 @@
     "record": "Kayıt",
     "openRecord": "{{day}} kaydını aç",
     "startRecord": "{{day}} kaydını gir",
+    "startRecordShort": "Kaydını gir",
     "breaches": "Aşımlar",
     "breachesHelp": "Her aşım tek bir vaka açar; bu vaka bulgularla birlikte yürütülür.",
     "noBreaches": "Aşım yok.",

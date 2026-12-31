@@ -83,6 +83,8 @@ function PermitType({ id }: { id: string }) {
     close();
   };
   const isPublished = data?.published !== null && JSON.stringify(data?.draft) === JSON.stringify(data?.published);
+  // The button that published the version is gone with it.
+  useFocusAfter(!isPublished);
   return (
     <Page
       title={data ? permitTypeName(t, data.item) : t('permits.type')}

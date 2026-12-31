@@ -72,7 +72,7 @@ public sealed class PatrolTests(DatabaseFixture database) : PatrolTestBase(datab
             Stop(Questions, Points[0]),
             new { assetId = asset.Id, procedureId = Questions, assigneeId = Technician.Member });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Status);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
         Assert.Equal(["checkpoints[1].locationId"], refused.Fields);
     }
 

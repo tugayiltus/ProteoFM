@@ -14,7 +14,7 @@ public sealed class ReportOperationsTests(DatabaseFixture database) : ReportTest
         await CreateAsync();
         await EndRequestsAsync();
 
-        Assert.Equal(["Cancelled", "Pump"], (await Admin.ReportAsync("R01")).Names.Order());
+        Assert.Equal(["Cancelled", "Pump"], (await Admin.ReportAsync("R01")).Titles.Order());
     }
 
     [Fact]
@@ -34,8 +34,8 @@ public sealed class ReportOperationsTests(DatabaseFixture database) : ReportTest
         await SetDueAsync(await AddWorkAsync(Organization.FacilityId, "In time"), Now.AddHours(1));
         await CloseAtAsync(await CreateAsync(), Now.AddDays(-1));
 
-        Assert.Equal(["In time", "Late"], (await Admin.ReportAsync("R03")).Names);
-        Assert.Equal(["Late"], (await Admin.ReportAsync("R04")).Names);
+        Assert.Equal(["Late", "In time"], (await Admin.ReportAsync("R03")).Titles);
+        Assert.Equal(["Late"], (await Admin.ReportAsync("R04")).Titles);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class ReportOperationsTests(DatabaseFixture database) : ReportTest
         var report = await Admin.ReportAsync("R08");
 
         Assert.Equal(1, report.Value);
-        Assert.Equal(Escalation, Assert.Single(report.Rows).GetProperty("kind").GetString());
+        Assert.Equal($"By hand {Escalation}", Assert.Single(report.Rows).GetProperty("kind").GetString());
     }
 
     [Fact]

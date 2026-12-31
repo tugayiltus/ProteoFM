@@ -5,7 +5,7 @@ import { FakeApi, type Handler, type Reply } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { onParts, SERIAL_OUT, SMALL_SEAL, STOCK } from '../../../test/parts';
 import { account } from '../../../test/people';
-import { chooseEntry, rowOf } from '../../../test/queries';
+import { listOf, rowOf } from '../../../test/queries';
 
 const SERIALS = `GET ${STOCK}/serials`;
 const PAGE = `/parts/${SMALL_SEAL.id}?tab=serials`;
@@ -13,7 +13,7 @@ const PAGE = `/parts/${SMALL_SEAL.id}?tab=serials`;
 const BACK = { ...SERIAL_OUT, id: SMALL_SEAL.id, serial: 'SN-0900', workOrderId: null, workOrderNumber: null, returnedAt: '2026-12-26T09:00:00Z' };
 
 const history = (more: Record<string, Handler | Reply> = {}) => onParts(new FakeApi({
-  'GET /me': account({ permissions: [{ permission: 'ViewStock', facilityIds: null }] }),
+  'GET /me': account({ permissions: (['ViewStock', 'ViewWorkOrders'] as const).map((permission) => ({ permission, facilityIds: null })) }),
 })).on({ [SERIALS]: () => ({ items: [SERIAL_OUT, BACK], total: 2 }), ...more });
 
 test('the history of a part says which work took which number and what came back', async () => {
@@ -32,7 +32,9 @@ test('the history of a part says which work took which number and what came back
 test('a number and the pieces that are still out can be found', async () => {
   const server = history();
   const { user } = await openApp(PAGE, server);
-  await chooseEntry(user, await screen.findByRole('combobox', { name: 'Where it is' }), 'With the work');
+  const state = await screen.findByRole('combobox', { name: 'Where it is' });
+  await user.click(state);
+  await user.click(await listOf(state).findByRole('option', { name: 'With the work', hidden: true }));
   await waitFor(() => expect(server.asked(SERIALS).at(-1)).toContain('isOut=true'));
   await user.type(screen.getByRole('searchbox', { name: 'Find a serial number' }), 'SN-1001');
   await waitFor(() => expect(server.asked(SERIALS).at(-1)).toContain('serial=SN-1001'));

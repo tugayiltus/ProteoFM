@@ -16,7 +16,8 @@ test('on a phone a report is found, grouped and saved, and leads to its records'
   await open(page, '/reports', api);
   await page.getByRole('searchbox', { name: 'Search by name or description' }).focus();
   await searchFor(page, COMPLETED_WORK.name);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(1);
+  // Playwright counts the level of the element, and the page tells level 2 through `aria-level`.
+  await expect(page.getByRole('main').getByRole('heading', { level: 3 })).toHaveCount(1);
   await page.getByRole('link', { name: COMPLETED_WORK.name, exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: COMPLETED_WORK.name })).toBeVisible();
