@@ -182,6 +182,7 @@ public sealed class AccountMailTests(DatabaseFixture database, MailFixture mail)
         await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
         var link = (await mail.WaitAsync(organization.AdminEmail, 1))[0].ReadLink("/reset-password");
         var code = (await mail.WaitAsync(guest, 1))[0].ReadLink("/invitations/accept")["code"];
+        await database.WaitForCodeAsync("identity.invitations", code);
 
         // The same installation after its keys were replaced, for example because one was seen by a stranger.
         var otherKeys = Directory.CreateDirectory(Path.Combine(keys, "replaced")).FullName;
