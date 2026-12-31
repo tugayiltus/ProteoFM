@@ -1060,6 +1060,10 @@ The screens stand in the same table.
 | D6: a card opens the view with its filter, the way back brings the same page, and lost filters are named | `ways.test.tsx`, `interventions.spec.ts` | Written, not run yet |
 | D6: the days of a repeated fault are set by the organization, and an unreadable number is not saved | `organization.test.tsx` | Written, not run yet |
 | A13-T: a paused work goes on from its row and leaves the list, on a phone too | `steps.test.tsx`, `interventions.spec.ts` | Written, not run yet |
+| X1-T: no page, no planned page and no menu entry of an area that is left out, and each menu entry has a page | `scope.test.ts` | Written, not run yet |
+| X1-T: no data collection: no path, field, choice, permission, role, table, column or setting of such an area | `ScopeTests` | Written, not run yet |
+| X1-T: no outside call: no event of such an area, and only known code opens a connection | `OutboundTests` | Written, not run yet |
+| X1-T: the browser calls only its own server | `GatewayTests.TheGatewayAllowsTheMicrophoneAndTheLiveConnectionOnlyForItsOwnPages` | Written, not run yet |
 
 ## Planned cards
 
@@ -1115,4 +1119,4 @@ The screens stand in the same table.
 | N1 (F5) | Android and iOS basics | N1-T, E15-T, E16-T, E17-T | Planned |
 | N2 (F5) | Offline synchronization | N2-T, E18-T | Planned |
 | G11 (F5) | Mobile feature parity | G11-T | Planned |
-| X1 | Limits and final acceptance | X1-T | Planned |
+| X1 | Limits and final acceptance | X1-T | The limits are written, not run yet. The final acceptance is planned |
