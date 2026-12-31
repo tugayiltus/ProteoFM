@@ -1705,8 +1705,8 @@ connection shows.
 - **Plan:** report, site, team, asset, how often, day, time, format, recipients and the last day. The clock is the one of a
   chosen site, and its time zone stands beside it. The recipients are the people who can open the report at that site. Who
   lost the right stays named as such and can be taken out.
-- **Language:** a plan has none. The mail comes in the language of each recipient, and the file in the language in use at
-  the download.
+- **Language:** the first choice is the language of each recipient: the mail comes in their own language, and the file in the
+  language in use at the download. A chosen language counts for the mail and the file of everybody, and the list names it.
 - **States:** active, stopped, ended, and stopped because the person who planned it lost the right. That one tells what to
   do. Changing a plan that does not run starts it again, and the button says so.
 - **Conflict:** the entries stay. The person decides to save them over the newer version.
