@@ -396,6 +396,17 @@ connection shows.
   say that the end signal of the machine ends the downtime but does not approve the work.
 - **Tests:** `reliability.test.tsx`, `stretches.test.ts`, `reliability.spec.ts`, `screens.spec.ts`.
 
+## `/assets/:id/health` Health of one asset
+
+- **Who:** everybody with `ViewAssets` in the site. The check against the past needs `ViewReports` there.
+- **Assessment:** Good, Watch it, Poor or Unknown, with the confidence in a word, the last sensor value and the method with its version. With too
+  little data no assessment is shown, and the page says that unknown does not mean well.
+- **What it rests on:** each comparison with its finding, its reason and the observations beside the usual value. A comparison without enough data
+  reads "Not known", never "Nothing stands out". A stretch without values is hatched and called unknown.
+- **Check against the past:** false alarms and missed failures first, then the other counts, for a chosen period of at most 366 days. No rate is
+  made of them. With too few failures the page says that the counts prove nothing.
+- **Tests:** `health.test.tsx`, `screens.spec.ts`.
+
 ## `/assets/:id/signals` Signals of one asset
 
 - **Open alarms:** code with its meaning, kind, machine, and since when on the clocks of the site. An alarm that opened a downtime leads to the

@@ -18,6 +18,7 @@ import { assetAddress } from '../assets/assets';
 import { newWorkOrderAddress, workOrderAddress } from '../workOrders/workOrders';
 import { ConfidenceBadge } from './ConfidenceBadge';
 import { Factors } from './Factors';
+import { healthAddress } from './health';
 import { downtimeAddress } from './reliability';
 import { RISKS_ADDRESS, useRisk, type Risk } from './risks';
 import { useMethodName } from './useMethodName';
@@ -63,6 +64,7 @@ function Details({ risk }: { risk: Risk }) {
     <VStack gap={6}>
       <MetadataList>
         <MetadataListItem label={t('assets.asset')}><Link href={assetAddress(asset.id)}>{sampleName(t, asset)}</Link></MetadataListItem>
+        <MetadataListItem label={t('health.title')}><Link href={healthAddress(asset.id)}>{t('health.of')}</Link></MetadataListItem>
         <MetadataListItem label={t('locations.state')}>
           {endedAt ? t('risks.endedOn', { time: dateTime(endedAt) }) : <Badge variant="warning" label={t('risks.open')} />}
         </MetadataListItem>

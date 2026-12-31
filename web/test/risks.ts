@@ -52,9 +52,51 @@ export const NOISY: Risk = {
 };
 export const ALL_RISKS = [WARM, TREND, NOISY];
 
+type Basis = Schemas['HealthBasis'];
+
+const UNUSUAL: Basis = { kind: 'ChannelAnomaly', isSign: true, confidence: 'Medium', reason: 'FairSample', horizonDays: 7, factors: WARM.factors };
+const STEADY: Basis = {
+  kind: 'FailureTrend', isSign: false, confidence: 'Low', reason: 'SmallSample', horizonDays: 30,
+  factors: [{ ...QUARTER, kind: 'Failures', value: 1, usual: 1 }],
+};
+
+export const HEALTH_OF_PUMP: Schemas['AssetHealth'] = {
+  asset: WARM.asset, state: 'Watch', confidence: 'Medium', assessedAt: '2026-12-30T10:00:00Z', lastValueAt: '2026-12-30T09:00:00Z',
+  method: 'comparison_with_own_past', methodVersion: 1, basis: [UNUSUAL, STEADY], risks: [WARM],
+};
+
+/** Nobody knows how the motor is: it has no sensor and too few recorded failures. */
+export const HEALTH_OF_MOTOR: Schemas['AssetHealth'] = {
+  ...HEALTH_OF_PUMP, asset: NOISY.asset, state: 'Unknown', confidence: 'Insufficient', lastValueAt: null, risks: [],
+  basis: [
+    { ...UNUSUAL, isSign: false, confidence: 'Insufficient', reason: 'NoSensor', factors: [] },
+    { ...STEADY, confidence: 'Insufficient', reason: 'FewFailures', factors: [] },
+  ],
+};
+
+export const REVIEW: Schemas['RiskReview'] = {
+  asset: WARM.asset, from: '2026-07-04', to: '2026-12-30', method: 'comparison_with_own_past', methodVersion: 1,
+  results: [
+    {
+      kind: 'ChannelAnomaly', horizonDays: 7, checks: 26, checksWithoutData: 4, undecided: 1, hits: 7, falseAlarms: 3,
+      failures: 12, foundFailures: 8, missedFailures: 2, failuresWithoutData: 5, isSampleSufficient: true,
+    },
+    {
+      kind: 'FailureTrend', horizonDays: 30, checks: 26, checksWithoutData: 20, undecided: 0, hits: 0, falseAlarms: 6,
+      failures: 9, foundFailures: 0, missedFailures: 9, failuresWithoutData: 0, isSampleSufficient: false,
+    },
+  ],
+};
+export const healthRoute = (assetId: string) => `GET ${ORG}/assets/${assetId}/health`;
+export const reviewRoute = (assetId: string) => `GET ${ORG}/assets/${assetId}/risk-review`;
+
 export function riskAnswers(): Record<string, Handler> {
   return {
     [`GET ${RISKS}`]: () => ({ items: ALL_RISKS, total: 60 }),
+    [healthRoute(BOOSTER.id)]: () => HEALTH_OF_PUMP,
+    [healthRoute(MOTOR.id)]: () => HEALTH_OF_MOTOR,
+    [reviewRoute(BOOSTER.id)]: () => REVIEW,
+    [reviewRoute(MOTOR.id)]: () => ({ ...REVIEW, asset: NOISY.asset }),
     ...Object.fromEntries(ALL_RISKS.map((risk) => [`GET ${RISKS}/${risk.id}`, () => risk])),
   };
 }
