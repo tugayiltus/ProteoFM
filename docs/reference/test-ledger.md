@@ -743,6 +743,23 @@ reserves the parts through the API.
 | Gate of F3: another organization sees nothing of it | `SupplyStoryTests.AnotherOrganizationSeesNothingOfTheStory` | Written, not run yet |
 | Gate of F3: what a trial bought and spent stays readable after its end, and nothing is added until it continues | `TrialSupplyTests.WhatATrialBoughtAndSpentIsReadableAfterItsEndAndNothingIsAdded` | Written, not run yet |
 
+## Gate of F4, machines and sensors that report by themselves
+
+The gate asks whether the cards of the phase work together. `MachineDataStoryTests` tells one story of 200 days in one
+organization through the API and the real sweeps and consumers. What a single card proves stands in the section of that card.
+The screens are shown by the browser tests of the cards, so there is no test of the gate against a running installation.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| Samples and machine codes come with their own keys. The same delivery twice, a wrong unit, an unknown channel, a late code and an end without a start change no figure; a person closes what waits | `MachineDataStoryTests` | Written, not run yet |
+| A confirmed code opens one downtime and one piece of work, and its end closes it | `MachineDataStoryTests` | Written, not run yet |
+| A sensor that moves leaves its earlier values with the first machine. A gap is told apart and is never zero, also after the samples became sums | `MachineDataStoryTests` | Written, not run yet |
+| The proposal for the plan counts exactly the stops of the machine and changes nothing by itself | `MachineDataStoryTests` | Written, not run yet |
+| A draft changes nothing until a person accepts it, a rejected one changes nothing, a broken or late server leaves the work usable and is named, a function that is off asks nobody | `MachineDataStoryTests` with a fake server | Written, not run yet |
+| Another organization reads and changes nothing of it, and its machine with the same name gets no message of the first one | `MachineDataStoryTests` | Written, not run yet |
+| Twelve channels with a value a minute for 90 days: the report of a week has the right figures well inside the time limit of a command. The log names the time and the rows read | `SampleSpeedTests` | Written, not run yet |
+| A live pilot with a real sensor, a real outside system and a real model | None | Not done, needs a customer's system |
+
 ## M10, operation screens and rights
 
 The tests are written and have not run yet.

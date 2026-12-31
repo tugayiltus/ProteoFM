@@ -30,7 +30,10 @@ wants() {
 
 logs="$PWD/artifacts/checks"
 mkdir -p "$logs"
-rm -f "$logs"/*.log "$logs"/*.exit
+rm -f "$logs"/*.log "$logs"/*.exit "$logs/measurements.txt"
+
+# Tests that measure write their figures here. They are shown also when every check passes.
+export MEASUREMENTS="$logs/measurements.txt"
 
 status=0
 tools/build.sh >"$logs/build.log" 2>&1 || status=$?
@@ -86,6 +89,7 @@ for part in "${parts[@]}"; do
   esac
 done
 if ((${#checks[@]} > 0)); then run_together "${checks[@]}"; fi
+if [[ -s "$MEASUREMENTS" ]]; then cat "$MEASUREMENTS"; fi
 # These wait for pages to appear. Next to the containers of the other checks they run into their time limits.
 if wants web; then
   run_together web "tools/test.sh web"

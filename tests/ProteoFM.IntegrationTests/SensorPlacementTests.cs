@@ -42,8 +42,7 @@ public sealed class SensorPlacementTests(DatabaseFixture database) : ChannelTest
 
         var answer = await PushAsync(key, [SampleOf(Sensor, Now.AddHours(-2), 20, Celsius)]);
 
-        Assert.Equal(HttpStatusCode.OK, answer.Status);
-        Assert.Equal("UnknownChannel", TextOf(Assert.Single(answer.Body.GetProperty("results").EnumerateArray()), "reason"));
+        Assert.Equal(["UnknownChannel"], OutcomesOf(answer));
         Assert.Equal(0, await CountSamplesAsync());
     }
 
