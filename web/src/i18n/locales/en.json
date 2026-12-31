@@ -7440,6 +7440,46 @@
       "Draft": "Draft",
       "Approved": "Approved",
       "Replaced": "Replaced"
-    }
+    },
+    "planOf": "Annual plan {{year}}, {{currency}}",
+    "planSections": "Parts of the plan",
+    "planTabs": {
+      "figures": "Figures",
+      "commitments": "Open commitments"
+    },
+    "commitments": "Open commitments",
+    "series": {
+      "planned": "Planned",
+      "actual": "Spent",
+      "openCommitment": "Open commitment",
+      "available": "Available",
+      "forecast": "Forecast"
+    },
+    "group": {
+      "month": "Month",
+      "kind": "Kind of cost",
+      "site": "Site"
+    },
+    "groupBy": "Show the numbers by",
+    "by": {
+      "month": "By month",
+      "kind": "By kind of cost",
+      "site": "By site"
+    },
+    "total": "Whole plan",
+    "ofVersion": "Version {{number}}, {{state}}.",
+    "draftFigures": "Nothing is approved yet, so these numbers show the draft.",
+    "figuresHelp": "Available is what is planned, without what is spent and what is ordered. For a past month the forecast takes what is spent and ordered, for a later month at least what is planned.",
+    "notShown": "Not shown",
+    "withoutLabour": "You may not see all labour.",
+    "withoutOrders": "You may not see all purchase orders.",
+    "others": "Other currencies",
+    "othersHelp": "These costs and orders have another currency than the plan. They are not part of the numbers above.",
+    "commitmentsHelp": "Ordered goods that have not become a cost yet. As soon as a work uses them, they count as spent.",
+    "commitmentsPart": "Some orders are not in this list, because you may not see all purchase orders.",
+    "noCommitments": "No open commitment.",
+    "countsIn": "Counts on",
+    "received": "In the store, not used yet",
+    "notReceived": "Not delivered yet"
   }
 }

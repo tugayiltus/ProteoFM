@@ -12,6 +12,10 @@ export type AnnualBudget = Schemas['AnnualBudgetItem'];
 export type AnnualVersion = Schemas['AnnualBudgetVersionItem'];
 export type AnnualAmount = Schemas['AnnualBudgetAmount'];
 export type AnnualState = Schemas['AnnualBudgetState'];
+export type AnnualFigures = Schemas['AnnualBudgetFigures'];
+export type BudgetFigure = Schemas['BudgetFigure'];
+export type BudgetCell = Schemas['BudgetCellFigure'];
+export type OpenCommitment = Schemas['OpenCommitment'];
 
 export const STATE_COLORS = { Draft: 'info', Approved: 'success', Replaced: 'neutral' } as const satisfies Record<AnnualState, string>;
 /** The months of a year, as the server counts them. */
@@ -19,6 +23,7 @@ export const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
 export const ANNUAL_PLANS_ADDRESS = `${BUDGETS_ADDRESS}?tab=annual`;
 export const NEW_ANNUAL_PLAN_ADDRESS = `${BUDGETS_ADDRESS}/annual/new`;
+export const annualPlanAddress = (id: string) => `${BUDGETS_ADDRESS}/annual/${id}`;
 
 /** The version that counts now, and the one that somebody still writes. A plan can have both. */
 export const approvedOf = ({ versions }: Pick<AnnualBudget, 'versions'>) => versions.find(({ state }) => state === 'Approved');
@@ -30,6 +35,27 @@ export function useAnnualBudgets(filter: { year: number | null; facilityId: stri
   return useQuery({
     queryKey: [...costsRoot(orgId), 'annual', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/annual-budgets', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** What the plan looks like beside the costs and the open orders. The server has counted all of it. */
+export function useAnnualFigures(id: string, facilityId: string | null) {
+  const orgId = useOrgId();
+  const query = given({ facilityId });
+  return useQuery({
+    queryKey: [...costsRoot(orgId), 'annual', id, 'figures', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/annual-budgets/{id}/figures', { params: { path: { orgId, id }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useOpenCommitments(id: string, filter: { facilityId: string | null; month: number | null }, page: number) {
+  const orgId = useOrgId();
+  const query = { ...given(filter), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...costsRoot(orgId), 'annual', id, 'commitments', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/annual-budgets/{id}/commitments', { params: { path: { orgId, id }, query }, signal })),
     placeholderData: (previous) => previous,
   });
 }

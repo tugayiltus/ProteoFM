@@ -7440,6 +7440,46 @@
       "Draft": "Entwurf",
       "Approved": "Genehmigt",
       "Replaced": "Ersetzt"
-    }
+    },
+    "planOf": "Jahresplan {{year}}, {{currency}}",
+    "planSections": "Bereiche des Plans",
+    "planTabs": {
+      "figures": "Zahlen",
+      "commitments": "Offene Verpflichtungen"
+    },
+    "commitments": "Offene Verpflichtungen",
+    "series": {
+      "planned": "Geplant",
+      "actual": "Ausgegeben",
+      "openCommitment": "Offene Verpflichtung",
+      "available": "Verfügbar",
+      "forecast": "Prognose"
+    },
+    "group": {
+      "month": "Monat",
+      "kind": "Kostenart",
+      "site": "Standort"
+    },
+    "groupBy": "Zahlen zeigen nach",
+    "by": {
+      "month": "Nach Monat",
+      "kind": "Nach Kostenart",
+      "site": "Nach Standort"
+    },
+    "total": "Ganzer Plan",
+    "ofVersion": "Version {{number}}, {{state}}.",
+    "draftFigures": "Noch ist nichts genehmigt, deshalb zeigen diese Zahlen den Entwurf.",
+    "figuresHelp": "Verfügbar ist das Geplante ohne das, was ausgegeben und bestellt ist. Für einen vergangenen Monat nimmt die Prognose das Ausgegebene und Bestellte, für einen späteren mindestens das Geplante.",
+    "notShown": "Nicht gezeigt",
+    "withoutLabour": "Sie dürfen nicht die ganze Arbeit sehen.",
+    "withoutOrders": "Sie dürfen nicht alle Bestellungen sehen.",
+    "others": "Andere Währungen",
+    "othersHelp": "Diese Kosten und Bestellungen haben eine andere Währung als der Plan. Sie sind nicht in den Zahlen oben enthalten.",
+    "commitmentsHelp": "Bestellte Waren, die noch keine Kosten geworden sind. Sobald eine Arbeit sie verbraucht, zählen sie als ausgegeben.",
+    "commitmentsPart": "Einige Bestellungen fehlen in dieser Liste, weil Sie nicht alle Bestellungen sehen dürfen.",
+    "noCommitments": "Keine offene Verpflichtung.",
+    "countsIn": "Zählt am",
+    "received": "Im Lager, noch nicht verbraucht",
+    "notReceived": "Noch nicht geliefert"
   }
 }

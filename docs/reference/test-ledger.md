@@ -987,7 +987,7 @@ The state changes to Passed with the first green run.
 
 ## D5, budget of a year and supply of parts
 
-The screens follow.
+The screens stand in the same table.
 
 | Scenario | Test | State |
 | --- | --- | --- |
@@ -1002,6 +1002,10 @@ The screens follow.
 | D5: imported stock has one source and the time of its last list | `StockSourceTests.OnlyTheNamedSystemChangesTheQuantities`, `StockSourceTests.AListSetsTheBinsAndTheTimeOfTheReconciliation`, `StockSourceTests.AListOfAnotherSystemIsRefused` | Written, not run yet |
 | D5, screens: the budgets of the departments stay, and the plans of a year stand beside them | `plans.test.tsx`, `screens.spec.ts` | Written, not run yet |
 | D5, screens: a new plan names a month only where one was chosen, and says that other amounts are spread over the year | `plans.test.tsx` | Written, not run yet |
+| D5, screens: of 100,000 planned, 30,000 are spent and 20,000 ordered, so 50,000 are available | `figures.test.tsx`, `budgets.spec.ts` | Written, not run yet |
+| D5, screens: the drawing and the table show the same numbers by month, kind and site | `figures.test.tsx` | Written, not run yet |
+| D5, screens: what the person may not see is not shown with its reason, never as zero, and other currencies are never added | `figures.test.tsx` | Written, not run yet |
+| D5, screens: each open commitment leads to its order, page by page | `figures.test.tsx`, `budgets.spec.ts` | Written, not run yet |
 
 ## Planned cards
 

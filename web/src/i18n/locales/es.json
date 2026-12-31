@@ -7543,6 +7543,46 @@
       "Draft": "Borrador",
       "Approved": "Aprobado",
       "Replaced": "Sustituido"
-    }
+    },
+    "planOf": "Plan anual {{year}}, {{currency}}",
+    "planSections": "Partes del plan",
+    "planTabs": {
+      "figures": "Cifras",
+      "commitments": "Compromisos abiertos"
+    },
+    "commitments": "Compromisos abiertos",
+    "series": {
+      "planned": "Previsto",
+      "actual": "Gastado",
+      "openCommitment": "Compromiso abierto",
+      "available": "Disponible",
+      "forecast": "Previsión"
+    },
+    "group": {
+      "month": "Mes",
+      "kind": "Tipo de coste",
+      "site": "Sitio"
+    },
+    "groupBy": "Mostrar las cifras por",
+    "by": {
+      "month": "Por mes",
+      "kind": "Por tipo de coste",
+      "site": "Por sitio"
+    },
+    "total": "Plan completo",
+    "ofVersion": "Versión {{number}}, {{state}}.",
+    "draftFigures": "Aún no hay nada aprobado, por eso estas cifras muestran el borrador.",
+    "figuresHelp": "Lo disponible es lo previsto menos lo gastado y lo pedido. Para un mes pasado, la previsión toma lo gastado y lo pedido; para un mes posterior, al menos lo previsto.",
+    "notShown": "No se muestra",
+    "withoutLabour": "No puede ver toda la mano de obra.",
+    "withoutOrders": "No puede ver todos los pedidos de compra.",
+    "others": "Otras monedas",
+    "othersHelp": "Estos costes y pedidos tienen otra moneda que el plan. No forman parte de las cifras de arriba.",
+    "commitmentsHelp": "Artículos pedidos que aún no son un coste. En cuanto un trabajo los usa, cuentan como gastados.",
+    "commitmentsPart": "Algunos pedidos no están en esta lista, porque no puede ver todos los pedidos de compra.",
+    "noCommitments": "Ningún compromiso abierto.",
+    "countsIn": "Cuenta el",
+    "received": "En el almacén, aún sin usar",
+    "notReceived": "Aún no entregado"
   }
 }

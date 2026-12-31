@@ -7543,6 +7543,46 @@
       "Draft": "Brouillon",
       "Approved": "Approuvé",
       "Replaced": "Remplacé"
-    }
+    },
+    "planOf": "Plan annuel {{year}}, {{currency}}",
+    "planSections": "Parties du plan",
+    "planTabs": {
+      "figures": "Chiffres",
+      "commitments": "Engagements ouverts"
+    },
+    "commitments": "Engagements ouverts",
+    "series": {
+      "planned": "Prévu",
+      "actual": "Dépensé",
+      "openCommitment": "Engagement ouvert",
+      "available": "Disponible",
+      "forecast": "Prévision"
+    },
+    "group": {
+      "month": "Mois",
+      "kind": "Type de coût",
+      "site": "Site"
+    },
+    "groupBy": "Afficher les chiffres par",
+    "by": {
+      "month": "Par mois",
+      "kind": "Par type de coût",
+      "site": "Par site"
+    },
+    "total": "Plan entier",
+    "ofVersion": "Version {{number}}, {{state}}.",
+    "draftFigures": "Rien n’est encore approuvé, ces chiffres montrent donc le brouillon.",
+    "figuresHelp": "Le disponible est le montant prévu, moins ce qui est dépensé et commandé. Pour un mois passé, la prévision prend ce qui est dépensé et commandé, pour un mois à venir au moins le montant prévu.",
+    "notShown": "Non affiché",
+    "withoutLabour": "Vous ne pouvez pas voir toute la main-d’œuvre.",
+    "withoutOrders": "Vous ne pouvez pas voir toutes les commandes.",
+    "others": "Autres devises",
+    "othersHelp": "Ces coûts et ces commandes ont une autre devise que le plan. Ils ne font pas partie des chiffres ci-dessus.",
+    "commitmentsHelp": "Des articles commandés qui ne sont pas encore un coût. Dès qu’un travail les utilise, ils comptent comme dépensés.",
+    "commitmentsPart": "Certaines commandes manquent dans cette liste, car vous ne pouvez pas voir toutes les commandes.",
+    "noCommitments": "Aucun engagement ouvert.",
+    "countsIn": "Compte le",
+    "received": "En magasin, pas encore utilisé",
+    "notReceived": "Pas encore livré"
   }
 }

@@ -13,7 +13,7 @@ import { useForm } from '../../shell/useForm';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
 import { useLines } from '../purchasing/useLines';
-import { ANNUAL_PLANS_ADDRESS, useAnnualChanges } from './annual';
+import { ANNUAL_PLANS_ADDRESS, annualPlanAddress, useAnnualChanges } from './annual';
 import { contentOf, requiredOf, sendPlan } from './planContent';
 import { PlanLineFields } from './PlanLineFields';
 
@@ -29,10 +29,12 @@ export default function NewPlanPage() {
     required: ['year', 'currency', ...requiredOf(lines.lines)],
     submit: async (values) => {
       const { year, currency = '' } = values;
-      await sendPlan(numbers, lines, () => addPlan({
-        year: Number(year), currency: currency.trim().toUpperCase(), lines: contentOf(values, lines.lines),
-      }));
-      await navigate(ANNUAL_PLANS_ADDRESS, { replace: true });
+      // A repeat after a lost answer only confirms the plan. The list shows it then.
+      let id: string | undefined;
+      await sendPlan(numbers, lines, async () => {
+        id = await addPlan({ year: Number(year), currency: currency.trim().toUpperCase(), lines: contentOf(values, lines.lines) });
+      });
+      await navigate(id ? annualPlanAddress(id) : ANNUAL_PLANS_ADDRESS, { replace: true });
     },
   });
   return (

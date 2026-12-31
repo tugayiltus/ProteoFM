@@ -1783,6 +1783,19 @@ connection shows.
 - **API:** `POST /annual-budgets`.
 - **Tests:** `plans.test.tsx`, `screens.spec.ts`, `AnnualBudgetTests`.
 
+## `/budgets/annual/:id` One annual plan
+
+- **Who:** `ViewStockCosts` for a site of the plan.
+- **Figures:** planned, spent, open commitment, available and forecast of the version that counts, in total and by month, kind of
+  cost or site. The drawing and the table hold the same numbers. Each color has its name beside it. While nothing is approved, the
+  page says that the numbers show the draft.
+- **Hidden numbers:** what the person may not see is "Not shown" with its reason, never zero. A sum that holds only a part says so.
+- **Other currencies:** a table of their own. They are never added.
+- **Open commitments:** each one leads to its order. It says whether the goods are still to come or lie in the store.
+- **Filters:** tab, site, month and the kind of view stand in the address.
+- **API:** `GET /annual-budgets/{id}/figures`, `GET /annual-budgets/{id}/commitments`.
+- **Tests:** `figures.test.tsx`, `budgets.spec.ts`, `screens.spec.ts`, `AnnualBudgetTests`.
+
 ## `/field-service` Field service
 
 - **Calls:** telephone calls, requests of departments and requests of the portal in one table. A column tells them apart. Each

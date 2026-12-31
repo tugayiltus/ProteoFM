@@ -93,7 +93,8 @@ test('a new plan names a month only where one was chosen', async () => {
       { facilityId: SITE.id, kind: 'Part', month: 3, amount: 500.5 },
     ],
   }]));
-  await waitFor(() => expect(app.address()).toBe('/budgets?tab=annual'));
+  await waitFor(() => expect(app.address()).toBe(`/budgets/annual/${FIRST_DRAFT.id}`));
+  expect(await screen.findByText(/^Version 1, Draft\. Nothing is approved yet/)).toBeVisible();
 });
 
 test('an empty line stops the plan', async () => {
@@ -129,6 +130,7 @@ test('whoever only reads costs sees the plans and no way to add one', async () =
   await openApp('/budgets?tab=annual', plans({}, READING_COSTS));
   expect(await screen.findByRole('table', { name: 'Annual plans' })).toBeVisible();
   expect(screen.getByRole('row', { name: new RegExp(YEAR_PLAN.year.toString()) })).toBeVisible();
+  expect(screen.getByRole('link', { name: '2027' })).toHaveAttribute('href', `/budgets/annual/${YEAR_PLAN.id}`);
   expect(screen.queryByRole('link', { name: 'New annual plan' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'New annual plan' })).toBeNull();
 });

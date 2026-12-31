@@ -1,5 +1,6 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
+import { Link } from '@astryxdesign/core/Link';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
@@ -12,7 +13,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
 import { useMoney } from '../purchasing/useMoney';
 import { SiteFilter } from '../reports/SiteFilter';
-import { approvedOf, draftOf, NEW_ANNUAL_PLAN_ADDRESS, STATE_COLORS, useAnnualBudgets, type AnnualBudget } from './annual';
+import { annualPlanAddress, approvedOf, draftOf, NEW_ANNUAL_PLAN_ADDRESS, STATE_COLORS, useAnnualBudgets, type AnnualBudget } from './annual';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const YEAR_WIDTH = 100;
@@ -90,7 +91,7 @@ export function PlanList() {
           columns={[
             {
               key: 'year', header: t('annualBudgets.year'), width: proportional(1, { minWidth: YEAR_WIDTH }),
-              renderCell: (budget) => <Text>{budget.year}</Text>,
+              renderCell: (budget) => <Link href={annualPlanAddress(budget.id)}>{budget.year}</Link>,
             },
             {
               key: 'currency', header: t('parts.currency'), width: proportional(1, { minWidth: YEAR_WIDTH }),

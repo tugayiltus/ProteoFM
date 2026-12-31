@@ -7440,6 +7440,46 @@
       "Draft": "Taslak",
       "Approved": "Onaylandı",
       "Replaced": "Yerine yenisi geldi"
-    }
+    },
+    "planOf": "{{year}} yıllık planı, {{currency}}",
+    "planSections": "Planın bölümleri",
+    "planTabs": {
+      "figures": "Rakamlar",
+      "commitments": "Açık taahhütler"
+    },
+    "commitments": "Açık taahhütler",
+    "series": {
+      "planned": "Planlanan",
+      "actual": "Harcanan",
+      "openCommitment": "Açık taahhüt",
+      "available": "Kullanılabilir",
+      "forecast": "Tahmin"
+    },
+    "group": {
+      "month": "Ay",
+      "kind": "Maliyet türü",
+      "site": "Tesis"
+    },
+    "groupBy": "Rakamları şuna göre göster",
+    "by": {
+      "month": "Aya göre",
+      "kind": "Maliyet türüne göre",
+      "site": "Tesise göre"
+    },
+    "total": "Bütün plan",
+    "ofVersion": "Sürüm {{number}}, {{state}}.",
+    "draftFigures": "Henüz hiçbir şey onaylanmadı, bu yüzden bu rakamlar taslağı gösterir.",
+    "figuresHelp": "Kullanılabilir tutar, planlanandan harcanan ve sipariş edilen düşülünce kalandır. Tahmin, geçmiş bir ayda harcananı ve sipariş edileni, sonraki bir ayda en az planlananı alır.",
+    "notShown": "Gösterilmiyor",
+    "withoutLabour": "İşçiliğin tamamını göremezsiniz.",
+    "withoutOrders": "Bütün satın alma siparişlerini göremezsiniz.",
+    "others": "Diğer para birimleri",
+    "othersHelp": "Bu maliyetlerin ve siparişlerin para birimi plandan farklı. Yukarıdaki rakamlara dahil değiller.",
+    "commitmentsHelp": "Sipariş edilmiş ama henüz maliyete dönüşmemiş mallar. Bir iş onları kullanınca harcanan sayılırlar.",
+    "commitmentsPart": "Bazı siparişler bu listede yok, çünkü bütün satın alma siparişlerini göremezsiniz.",
+    "noCommitments": "Açık taahhüt yok.",
+    "countsIn": "Sayıldığı gün",
+    "received": "Depoda, henüz kullanılmadı",
+    "notReceived": "Henüz teslim edilmedi"
   }
 }
