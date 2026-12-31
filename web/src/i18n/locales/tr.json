@@ -3058,7 +3058,41 @@
     "beside": "Diğer durumlar",
     "besideHelp": "Bu işler alttaki sütunlarda yok. Görmek için sayaca basın.",
     "morePeople_one": "{{count}} kişi daha göster",
-    "morePeople_other": "{{count}} kişi daha göster"
+    "morePeople_other": "{{count}} kişi daha göster",
+    "outside": {
+      "title": "Dış sistemlerden gelen çelişkiler",
+      "help": "Bir dış sistem bu kişiler için planınızdan farklı bir şey söylüyor. Kabul edilen kayıt iş atanırken dikkate alınır, reddedilen alınmaz. İkisi de vardiyaları, izinleri ve yeterlilikleri değiştirmez.",
+      "noneOpen": "Karar bekleyen çelişki yok.",
+      "none": "Çelişki bulunamadı.",
+      "reviews": {
+        "Open": "Açık",
+        "Accepted": "Kabul edildi",
+        "Ignored": "Reddedildi"
+      },
+      "reasons": {
+        "Shift": "Orada yok, ama burada vardiyası var",
+        "Leave": "Dış sisteme göre orada, ama burada yok görünüyor. Kabul etseniz de buradaki yokluk kalır.",
+        "LeaveRequest": "Bu sürede karar bekleyen bir izin talebi var",
+        "Qualification": "Oradaki belge, buradakinden farklı günler için geçerli"
+      },
+      "theirs": "Dış sistem",
+      "ours": "Sizin planınız",
+      "decision": "Karar",
+      "there": "{{from}} – {{to}} arasında orada",
+      "proof": "{{skill}}: {{from}} – {{to}}",
+      "proofFrom": "{{skill}}: {{from}} tarihinden itibaren, süresiz",
+      "withdrawn": "{{skill}}: belge geri alındı",
+      "received": "Geliş: {{time}}",
+      "shift": "{{shift}}: {{hours}}, {{days}}",
+      "notHere": "Bu tesiste şu anda bununla ilgili bir şey yok. Değişmiş ya da başka bir tesise ait.",
+      "toLeave": "İzin taleplerini göster",
+      "accept": "Kabul et",
+      "refuse": "Reddet",
+      "acceptOne": "Kabul et, {{name}}: {{entry}}",
+      "refuseOne": "Reddet, {{name}}: {{entry}}",
+      "accepted": "{{name}} ile ilgili kayıt artık geçerli.",
+      "refused": "{{name}} ile ilgili kayıt geçerli değil. Planınız olduğu gibi kalır."
+    }
   },
   "schedule": {
     "title": "İş planı",

@@ -131,6 +131,7 @@ export const routePaths = [
   '/meters/:id',
   '/meters/:id/edit',
   '/workforce',
+  '/outside-people/conflicts',
   '/work-schedule',
   '/cleaning/rounds',
   '/cleaning/rounds/:id',

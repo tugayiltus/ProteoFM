@@ -3058,7 +3058,41 @@
     "beside": "Weitere Status",
     "besideHelp": "Diese Arbeit steht in keiner der Spalten unten. Ein Klick auf einen Zähler zeigt sie.",
     "morePeople_one": "{{count}} weitere Person zeigen",
-    "morePeople_other": "{{count}} weitere Personen zeigen"
+    "morePeople_other": "{{count}} weitere Personen zeigen",
+    "outside": {
+      "title": "Widersprüche aus fremden Systemen",
+      "help": "Ein fremdes System sagt über diese Personen etwas anderes als Ihre Planung. Ein angenommener Eintrag zählt bei der Zuweisung von Arbeit, ein abgelehnter nicht. Schichten, Urlaub und Qualifikationen bleiben in beiden Fällen unverändert.",
+      "noneOpen": "Kein Widerspruch wartet auf eine Entscheidung.",
+      "none": "Es wurde kein Widerspruch gefunden.",
+      "reviews": {
+        "Open": "Offen",
+        "Accepted": "Angenommen",
+        "Ignored": "Abgelehnt"
+      },
+      "reasons": {
+        "Shift": "Dort abwesend, hat hier aber eine Schicht",
+        "Leave": "Laut fremdem System anwesend, hier aber abwesend. Die Abwesenheit hier bleibt auch nach dem Annehmen bestehen.",
+        "LeaveRequest": "In dieser Zeit wartet ein Urlaubsantrag auf eine Entscheidung",
+        "Qualification": "Der Nachweis dort gilt für andere Tage als der hier"
+      },
+      "theirs": "Fremdes System",
+      "ours": "Ihre Planung",
+      "decision": "Entscheidung",
+      "there": "Anwesend von {{from}} bis {{to}}",
+      "proof": "{{skill}}: {{from}} bis {{to}}",
+      "proofFrom": "{{skill}}: ab {{from}}, ohne Ende",
+      "withdrawn": "{{skill}}: Der Nachweis wurde zurückgenommen",
+      "received": "Eingegangen {{time}}",
+      "shift": "{{shift}}: {{hours}}, {{days}}",
+      "notHere": "An diesem Standort steht dazu jetzt nichts. Es wurde geändert oder gehört zu einem anderen Standort.",
+      "toLeave": "Urlaubsanträge anzeigen",
+      "accept": "Annehmen",
+      "refuse": "Ablehnen",
+      "acceptOne": "Annehmen für {{name}}: {{entry}}",
+      "refuseOne": "Ablehnen für {{name}}: {{entry}}",
+      "accepted": "Der Eintrag zu {{name}} zählt ab jetzt.",
+      "refused": "Der Eintrag zu {{name}} zählt nicht. Ihre Planung bleibt."
+    }
   },
   "schedule": {
     "title": "Einsatzplan",

@@ -3091,7 +3091,41 @@
     "besideHelp": "Ce travail ne figure dans aucune des colonnes ci-dessous. Appuyez sur un compteur pour l’afficher.",
     "morePeople_one": "Afficher {{count}} personne de plus",
     "morePeople_other": "Afficher {{count}} personnes de plus",
-    "morePeople_many": "Afficher {{count}} personnes de plus"
+    "morePeople_many": "Afficher {{count}} personnes de plus",
+    "outside": {
+      "title": "Contradictions des systèmes externes",
+      "help": "Un système externe dit autre chose que votre plan au sujet de ces personnes. Une entrée acceptée compte lors de l’attribution du travail, une entrée refusée ne compte pas. Aucune ne modifie les postes, les congés ni les qualifications.",
+      "noneOpen": "Aucune contradiction n’attend de décision.",
+      "none": "Aucune contradiction n’a été trouvée.",
+      "reviews": {
+        "Open": "Ouverte",
+        "Accepted": "Acceptée",
+        "Ignored": "Refusée"
+      },
+      "reasons": {
+        "Shift": "En absence là-bas, mais a un poste ici",
+        "Leave": "En service selon le système externe, mais en absence ici. L’absence ici reste, même après votre accord.",
+        "LeaveRequest": "Une demande de congé attend une décision pour cette période",
+        "Qualification": "Le certificat de là-bas vaut pour d’autres jours que celui d’ici"
+      },
+      "theirs": "Système externe",
+      "ours": "Votre plan",
+      "decision": "Décision",
+      "there": "En service du {{from}} au {{to}}",
+      "proof": "{{skill}} : du {{from}} au {{to}}",
+      "proofFrom": "{{skill}} : à partir du {{from}}, sans fin",
+      "withdrawn": "{{skill}} : le certificat a été retiré",
+      "received": "Reçu : {{time}}",
+      "shift": "{{shift}} : {{hours}}, {{days}}",
+      "notHere": "Rien de cela ne figure plus sur ce site. Cela a changé ou appartient à un autre site.",
+      "toLeave": "Voir les demandes de congé",
+      "accept": "Accepter",
+      "refuse": "Refuser",
+      "acceptOne": "Accepter pour {{name}} : {{entry}}",
+      "refuseOne": "Refuser pour {{name}} : {{entry}}",
+      "accepted": "L’entrée concernant {{name}} compte désormais.",
+      "refused": "L’entrée concernant {{name}} ne compte pas. Votre plan reste."
+    }
   },
   "schedule": {
     "title": "Planning du travail",

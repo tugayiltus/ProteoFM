@@ -3058,7 +3058,41 @@
     "beside": "Other states",
     "besideHelp": "This work stands in none of the columns below. Press a counter to show it.",
     "morePeople_one": "Show {{count}} more person",
-    "morePeople_other": "Show {{count}} more people"
+    "morePeople_other": "Show {{count}} more people",
+    "outside": {
+      "title": "Contradictions from outside systems",
+      "help": "An outside system says something else about these people than your plan. An accepted entry counts when work is assigned. A refused one does not. Neither changes your shifts, leave or qualifications.",
+      "noneOpen": "No contradiction waits for a decision.",
+      "none": "No contradiction was found.",
+      "reviews": {
+        "Open": "Open",
+        "Accepted": "Accepted",
+        "Ignored": "Refused"
+      },
+      "reasons": {
+        "Shift": "Away there, but has a shift here",
+        "Leave": "There by the outside system, but away here. The absence here stays, also after you accept.",
+        "LeaveRequest": "A request for leave waits for a decision in this time",
+        "Qualification": "The proof there counts for other days than the one here"
+      },
+      "theirs": "Outside system",
+      "ours": "Your plan",
+      "decision": "Decision",
+      "there": "There from {{from}} to {{to}}",
+      "proof": "{{skill}}: {{from}} to {{to}}",
+      "proofFrom": "{{skill}}: from {{from}}, without an end",
+      "withdrawn": "{{skill}}: the proof was taken back",
+      "received": "Received {{time}}",
+      "shift": "{{shift}}: {{hours}}, {{days}}",
+      "notHere": "Nothing of it stands in this site now. It has changed, or it belongs to another site.",
+      "toLeave": "Show the requests for leave",
+      "accept": "Accept",
+      "refuse": "Refuse",
+      "acceptOne": "Accept for {{name}}: {{entry}}",
+      "refuseOne": "Refuse for {{name}}: {{entry}}",
+      "accepted": "The entry about {{name}} counts from now on.",
+      "refused": "The entry about {{name}} does not count. Your plan stays."
+    }
   },
   "schedule": {
     "title": "Work schedule",

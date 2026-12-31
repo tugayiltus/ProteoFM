@@ -3091,7 +3091,41 @@
     "besideHelp": "Este trabajo no está en ninguna de las columnas de abajo. Pulse un contador para verlo.",
     "morePeople_one": "Mostrar {{count}} persona más",
     "morePeople_other": "Mostrar {{count}} personas más",
-    "morePeople_many": "Mostrar {{count}} personas más"
+    "morePeople_many": "Mostrar {{count}} personas más",
+    "outside": {
+      "title": "Contradicciones de sistemas externos",
+      "help": "Un sistema externo dice de estas personas algo distinto de su plan. Una entrada aceptada cuenta al asignar trabajo y una rechazada no. Ninguna cambia los turnos, las vacaciones ni las cualificaciones.",
+      "noneOpen": "Ninguna contradicción espera una decisión.",
+      "none": "No se encontró ninguna contradicción.",
+      "reviews": {
+        "Open": "Abierta",
+        "Accepted": "Aceptada",
+        "Ignored": "Rechazada"
+      },
+      "reasons": {
+        "Shift": "Ausente allí, pero tiene un turno aquí",
+        "Leave": "Presente según el sistema externo, pero ausente aquí. La ausencia de aquí se mantiene también si acepta.",
+        "LeaveRequest": "Una solicitud de vacaciones espera una decisión en ese tiempo",
+        "Qualification": "El certificado de allí vale para otros días que el de aquí"
+      },
+      "theirs": "Sistema externo",
+      "ours": "Su plan",
+      "decision": "Decisión",
+      "there": "Presente del {{from}} al {{to}}",
+      "proof": "{{skill}}: del {{from}} al {{to}}",
+      "proofFrom": "{{skill}}: desde el {{from}}, sin final",
+      "withdrawn": "{{skill}}: el certificado fue retirado",
+      "received": "Recibido: {{time}}",
+      "shift": "{{shift}}: {{hours}}, {{days}}",
+      "notHere": "Ahora no hay nada de ello en este sitio. Ha cambiado o pertenece a otro sitio.",
+      "toLeave": "Ver las solicitudes de vacaciones",
+      "accept": "Aceptar",
+      "refuse": "Rechazar",
+      "acceptOne": "Aceptar para {{name}}: {{entry}}",
+      "refuseOne": "Rechazar para {{name}}: {{entry}}",
+      "accepted": "La entrada sobre {{name}} cuenta desde ahora.",
+      "refused": "La entrada sobre {{name}} no cuenta. Su plan se mantiene."
+    }
   },
   "schedule": {
     "title": "Plan de trabajo",

@@ -931,7 +931,7 @@ connection shows.
 - **Removal:** asks first and says that the absences and certificates of this number go with it, and that the system can send them again
   after a new match.
 - **API:** `GET` and `POST /integrations/people`, `DELETE /integrations/people/{id}`, `GET /integrations/connectors`, `GET /members`.
-- **Tests:** `outsidePeople.test.tsx`, `screens.spec.ts`.
+- **Tests:** `outsidePeople.test.tsx`, `outside-people.spec.ts`, `screens.spec.ts`.
 
 ## `/integrations/:connectorId` Connection
 
@@ -2056,9 +2056,26 @@ connection shows.
 - **My leave and qualifications:** the person asks for days, sees the decision and cancels. The page asks for no reason. Only a
   technician can ask, and the server refuses everybody else.
 - **Own absence:** when another planner has to decide, the refusal links to the own leave.
+- **Links:** to the work schedule and to the contradictions from outside systems, for people who plan work.
 - **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`. The own part needs only `ViewWorkOrders`, and who plans
   nothing sees nothing else.
 - **Tests:** `workBoard.test.tsx`, `moves.test.ts`, `WorkDistributionTests`, `workforce.spec.ts`, `workforce.test.tsx`, `zones.test.tsx`, `qualifications.test.tsx`, `leave.test.tsx`, `leave.spec.ts`, `screens.spec.ts`.
+
+## `/outside-people/conflicts` Contradictions from outside systems
+
+- **Shows:** what an outside system sent about the people of a site and what does not fit our plan: who, why, when, and beside it what
+  our plan says: the absence, the waiting request for leave, the shift or the proof of the same skill. Times stand on the clock of the site.
+- **Filters:** the site, and open, accepted or refused. At first only what is open.
+- **Decision:** accept lets the entry count when work is assigned, refuse leaves our plan alone. Neither changes a shift, a leave or a proof.
+  A decided entry can be decided the other way.
+- **Own entry:** the server refuses the decision about oneself, and the page links to the own leave.
+- **Not shown:** the reason of an absence, the name of the outside system and its number for the person.
+- **Limit:** the server sends only the entry from outside. Our side is read with the lists of the site, so a shift of another site does not
+  appear, and the page says so.
+- **Who:** `ManageWorkOrders`. Who plans no site sees that instead.
+- **API:** `GET /outside-people/conflicts`, `POST /outside-people/conflicts/{id}/decide`, `GET /workforce`, `GET /shifts`, `GET /leave-requests`,
+  `GET /workforce/{id}/qualifications`.
+- **Tests:** `conflicts.test.tsx`, `outside-people.spec.ts`, `screens.spec.ts`.
 
 ## `/cleaning/rounds` Cleaning rounds
 
