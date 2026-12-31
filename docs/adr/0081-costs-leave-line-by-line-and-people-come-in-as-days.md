@@ -31,9 +31,10 @@ answer late or not at all. The connections, the inbox and the queue of ADR-0076 
 - **An administrator matches a number with a member.** Nothing is guessed from names. In one system a number means one member.
 - **An entry from outside never changes our own plan.** It stands beside shifts, leave, requests and qualifications. When it does not
   fit, a planner decides, and nobody decides about the own entry.
-- **Undecided, it only takes away.** Somebody who is away outside gets no work until a planner ignores the entry. A certificate
-  that is missing or over outside makes our own proof not count. A certificate that exists only outside counts after a planner
-  accepted it. Somebody who is there by the outside system stays on leave here.
+- **Undecided, it only takes away.** Somebody who is away outside gets no work until a planner ignores the entry. They are not
+  on duty in the messages either, and sharing a position ends (ADR-0074). A certificate that is missing or over outside makes
+  our own proof not count. A certificate that exists only outside counts after a planner accepted it. Somebody who is there by
+  the outside system stays on leave here.
 - **Both adapters are made up.** The ledger is a file. A real system needs a decision of its own.
 
 ## Alternatives Considered

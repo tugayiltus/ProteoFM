@@ -1080,6 +1080,7 @@ screens are not built yet.
 | A27: a conflict waits for a planner and overwrites nothing | `OutsidePeopleTests.APeriodThatDoesNotFitWaitsAndOverwritesNothing`, `OutsidePeopleTests.SomebodyWhoIsThereByTheOutsideSystemStaysAwayInOurPlan` | Written, not run yet |
 | A27: a repeated or old message changes nothing | `OutsidePeopleTests.TheSameMessageTwiceAndAnOldOneChangeNothing`, `OutsidePeopleTests.TwoMessagesAtTheSameTimeLeaveOnePeriod` | Written, not run yet |
 | A27: scope, site, organization and the match of a person hold | `OutsidePeopleAccessTests` | Written, not run yet |
+| A27: somebody away by an outside system is not on duty and shares no position | `SharingSessionTests.AnAbsenceFromAnOutsideSystemEndsIt`, `MessageLiveTests.SomebodyAwayByAnOutsideSystemIsNotOnDuty` | Written, not run yet |
 | A27: a number of an outside system is matched with a member | `outsidePeople.test.tsx`, `outside-people.spec.ts` | Written, not run yet |
 | A27: a planner sees both sides on the clock of the site and decides | `conflicts.test.tsx`, `outside-people.spec.ts` | Written, not run yet |
 | A27: an absence from outside says so where work is planned | `workforce.test.tsx`, `workSchedule.test.tsx`, `visits.test.tsx` | Written, not run yet |

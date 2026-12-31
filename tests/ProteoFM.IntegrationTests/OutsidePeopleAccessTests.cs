@@ -91,10 +91,16 @@ public sealed class OutsidePeopleAccessTests(DatabaseFixture database) : Outside
             key = "S-1",
             version = 1,
             facilityId = Organization.FacilityId,
-            stock = new { warehouseCode = "MAIN", lines = Array.Empty<object>() },
+            stock = new
+            {
+                warehouseCode = "MAIN",
+                at = Api.Clock.GetUtcNow(),
+                items = new[] { new { code = "P-1", quantity = 1 } },
+            },
             availability = new { person = Number, startsAt = At(Tomorrow, 0), endsAt = At(Tomorrow, Eight), state = "Away" },
         });
         Assert.Equal(HttpStatusCode.BadRequest, hidden.Status);
+        Assert.Equal(["kind"], hidden.Fields);
         Assert.Equal(0, await CountAsync("org.inbox_events"));
     }
 

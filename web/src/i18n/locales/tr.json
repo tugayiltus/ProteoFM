@@ -8272,8 +8272,10 @@
       "connection": "Bağlantı",
       "now": "Maliyetleri gönder",
       "noConnection": "Bu tesiste maliyet işleyebilen açık bir bağlantı yok. Dış sistemleri yönetenlere başvurun.",
+      "added_one": "{{count}} yeni satır muhasebeye gidiyor.",
       "added_other": "{{count}} yeni satır muhasebeye gidiyor.",
       "nothing": "Gönderilecek yeni bir şey yoktu.",
+      "others_one": "{{count}} diğer maliyet burada kalır, çünkü muhasebe bu türü almaz.",
       "others_other": "{{count}} diğer maliyet burada kalır, çünkü muhasebe bu türü almaz.",
       "withoutLabour": "İşçilik gönderilmedi, çünkü saat ücretini görme yetkiniz yok. Bu yetkiye sahip biri göndermeli.",
       "replayed": "Önceki bir deneme zaten ulaşmıştı. Satırların durumu listede görünür."

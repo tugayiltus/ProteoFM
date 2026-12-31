@@ -5,6 +5,7 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>A02 (ADR-0081): who sends costs out, through which connection, and who reads what became of them.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class LedgerAccessTests(DatabaseFixture database) : LedgerTestBase(database)
 {
     private static readonly string[] OtherScopes = ["ReadDatasets", "ReadCosts", "SendOrders", "SendParts"];

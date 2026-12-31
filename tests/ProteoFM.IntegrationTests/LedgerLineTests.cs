@@ -6,6 +6,7 @@ using ProteoFM.Modules.Integrations;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>A02 (ADR-0081): the cost of work goes into an outside ledger line by line, each line once.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class LedgerLineTests(DatabaseFixture database) : LedgerTestBase(database)
 {
     [Fact]
