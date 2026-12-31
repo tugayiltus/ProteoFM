@@ -654,6 +654,7 @@ public static class ModuleServices
             .AddScoped<WebhookClient>()
             .AddScoped<IOutboxConsumer, WebhookDelivery>()
             .AddScoped<IOutboxConsumer, LedgerDelivery>()
+            .AddScoped<ILedgerAdapter, FakeLedgerAdapter>()
             .AddScoped<SlaClock>()
             .AddScoped<CostRecorder>()
             .AddScoped<WorkTimer>()
