@@ -39,7 +39,7 @@ public sealed record FileContent(Stream Content, string ContentType, string Name
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
     WorkOrderReader workOrders, InspectionReader inspections, CertificateReader certificates, IncidentReader incidents,
-    EnvironmentReader obligations,
+    EnvironmentReader obligations, SuggestionAccess suggestions,
     IObjectStorage storage, ImageServiceClient images, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public const string DeletedEvent = "file.deleted";
@@ -502,6 +502,9 @@ public sealed class FileService(
                 { Purpose: FilePurpose.Answer or FilePurpose.MessageDraft } =>
                     found.CreatedBy == active.UserId ? found : throw NotFound(),
                 { Purpose: FilePurpose.Recording } => await CheckRecordingAsync(found, grants, active.UserId, token),
+                { Purpose: FilePurpose.Suggestion } => await suggestions.HasFileAsync(grants, active.UserId, id, token)
+                    ? found
+                    : throw NotFound(),
                 { Purpose: FilePurpose.Message } => await CheckMessageAsync(found, active.UserId, token),
                 { Purpose: FilePurpose.Location } => await CheckLocationAsync(
                     found, AccessRules.ScopeOf(grants, Permission.ViewLocations) ?? throw Forbidden(), token),
@@ -587,7 +590,8 @@ public sealed class FileService(
             }
             else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection
                 or FilePurpose.Certificate or FilePurpose.Vendor or FilePurpose.Qualification or FilePurpose.Message
-                or FilePurpose.Incident or FilePurpose.Environment or FilePurpose.Recording)
+                or FilePurpose.Incident or FilePurpose.Environment or FilePurpose.Recording
+                or FilePurpose.Suggestion)
             {
                 // It belongs to what the planner decides about or to a history that stays, or goes only through the
                 // procedure or the qualification that has it.

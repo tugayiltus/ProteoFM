@@ -236,6 +236,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `stock.source_is_elsewhere` | 409 | Another system keeps these quantities. Change them there. | A store or a part has one authoritative source. ProteoFM changes such quantities only by a list of that source, and a list of another one is refused too. |
 | `stock.wrong_code` | 409 | This code belongs to another part. Scan the part that is reserved. | The scanned code is neither the barcode nor the SKU of the reserved part. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
+| `suggestion.choice_needed` | 409 | Choose the asset first. More than one fits, or the match is uncertain. | Also the answer when the source names an asset that nobody has confirmed. A person can also decide that the work has none. |
+| `suggestion.decided` | 409 | Somebody has already decided about this suggestion. | A suggestion is approved or rejected once. The answer of `GET /suggestions/{id}` holds the decision. |
+| `suggestion.source_changed` | 409 | The source has changed or is gone. Make a new suggestion. | An approval is for exactly the version of the source that the suggestion was made from. |
+| `suggestion.work_exists` | 409 | There is already work for this, but you cannot see it. Ask its planner. | The finding or the alarm already has its work. Somebody who sees the work is led to it instead. |
 | `support_request.decided` | 409 | This request was already decided, or the work is with somebody else now. | Somebody decided first, or the work went to somebody else on another way. |
 | `support_request.waiting` | 409 | A request for this work already waits for a decision. | One request of each piece of work waits at a time. |
 | `team.inactive` | 409 | This team is inactive. Activate it first. | An inactive team takes no new members and no new leader. |

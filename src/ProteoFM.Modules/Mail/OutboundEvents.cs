@@ -35,6 +35,7 @@ public static class OutboundEvents
         PdfMailService.RequestedEvent,
         PhoneCodes.RequestedEvent,
         ReportDelivery.RequestedEvent,
+        SuggestionDelivery.RequestedEvent,
         TranscriptDelivery.RequestedEvent,
         TranslationDelivery.RequestedEvent,
         WebhookDelivery.RequestedEvent,

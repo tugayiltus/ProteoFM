@@ -1,0 +1,264 @@
+using System.Net;
+using System.Text.Json;
+using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Assistance;
+using ProteoFM.Modules.Identity;
+
+namespace ProteoFM.IntegrationTests;
+
+/// <summary>Which asset the words mean, what is known about it, and who could do the work (A22, A29).</summary>
+public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
+    : SuggestionTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
+{
+    private const string Words = "The hydraulic press loses oil.";
+    private const string Press = "Hydraulic press";
+    private const int Estimate = 30;
+
+    [Fact]
+    public async Task TwoPressesOfTheSameNameNeedTheChoiceOfAPerson()
+    {
+        var works = await CountAsync(Works);
+        var first = await AddAssetAsync("PR-100", Press);
+        var second = await AddAssetAsync("PR-200", Press);
+        var id = await SuggestAsync(Words);
+        var read = await CompleteAsync(id);
+
+        Assert.True(read.GetProperty("needsChoice").GetBoolean());
+        Assert.Null(ValueOf(read, SuggestionFields.Asset));
+        Assert.Equal(
+            new[] { first, second }.Order(),
+            read.GetProperty("assets").EnumerateArray().Select(asset => asset.GetProperty("id").GetGuid()).Order());
+        Assert.Equal(ChoiceNeeded, (await ApproveAsync(id)).Refusal);
+        Assert.Equal(works, await CountAsync(Works));
+
+        await ChangeAsync(id, ("assetId", second));
+        var work = WorkOf(await ApproveAsync(id));
+        Assert.Equal(second, await AssetOfAsync(work));
+    }
+
+    [Fact]
+    public async Task OneClearNameIsTheAssetAndAPersonCanSayOtherwise()
+    {
+        var asset = await AddAssetAsync("PR-100", Press);
+        var id = await SuggestAsync(Words);
+
+        var read = await ReadAsync(id);
+        Assert.False(read.GetProperty("needsChoice").GetBoolean());
+        Assert.Equal($"{asset}", ValueOf(read, SuggestionFields.Asset));
+        Assert.Equal(Press, TextOf(FieldOf(read, SuggestionFields.Asset), "label"));
+        await CompleteAsync(id);
+        await ChangeAsync(id, ("assetId", null), ("isAssetDecided", true));
+
+        Assert.Null(await AssetOfAsync(WorkOf(await ApproveAsync(id))));
+    }
+
+    [Fact]
+    public async Task ALowConfidenceNeedsAChoiceAlsoWhenThereIsOnlyOne()
+    {
+        await AddAssetAsync("PR-100", "Press for bearings");
+        var id = await SuggestAsync(Words);
+        await CompleteAsync(id);
+
+        Assert.True((await ReadAsync(id)).GetProperty("needsChoice").GetBoolean());
+        Assert.Equal(ChoiceNeeded, (await ApproveAsync(id)).Refusal);
+
+        await ChangeAsync(id, ("isAssetDecided", true));
+        Assert.Null(await AssetOfAsync(WorkOf(await ApproveAsync(id))));
+    }
+
+    [Fact]
+    public async Task OnlyTheSiteOfTheSuggestionIsSearched()
+    {
+        var site = await Admin.AddFacilityAsync("SITE-2");
+        var here = await AddAssetAsync("PR-100", Press);
+        await AddAssetAsync("PR-200", Press, site);
+
+        var read = await ReadAsync(await SuggestAsync(Words));
+
+        Assert.Equal(here, Assert.Single(read.GetProperty("assets").EnumerateArray()).GetProperty("id").GetGuid());
+        Assert.False(read.GetProperty("needsChoice").GetBoolean());
+    }
+
+    [Fact]
+    public async Task GroundsAreTheProceduresAndSolutionsOfThisAssetOnly()
+    {
+        await TurnOnAsync();
+        var site = await Admin.AddFacilityAsync("SITE-2");
+        var asset = await AddAssetAsync("PR-100", Press);
+        var elsewhere = await AddAssetAsync("PR-200", Press, site);
+        var neighbour = await AddAssetAsync("LX-100", "Lift");
+        var solved = await SolvedAsync(asset, "Replaced the seal.");
+        await SolvedAsync(elsewhere, "Secret of the other site.", site);
+        await SolvedAsync(neighbour, "Oiled the rope.");
+        var procedure = await PublishedAsync("Check the seal");
+        await SaveWorkAsync(("assetId", asset), ("procedure", new { procedureId = procedure, number = 1 }));
+        Drafter.Answer = question => Drafted((SuggestionFields.Steps, "Replace the seal.")) with
+        {
+            Grounds = [solved, elsewhere, .. question.Grounds.Select(ground => ground.Id)],
+        };
+
+        var id = await SuggestAsync(Words);
+        await DeliverAsync();
+
+        var sent = Assert.Single(Drafter.Calls).Question.Grounds;
+        Assert.Equal(2, sent.Count);
+        Assert.Contains(sent, ground => ground.Id == solved && ground.Text == "Replaced the seal.");
+        var read = await ReadAsync(id);
+        var grounds = read.GetProperty("grounds").EnumerateArray().ToList();
+        Assert.Equal(["Procedure", "Work"], grounds.Select(ground => TextOf(ground, "kind")).Order(StringComparer.Ordinal));
+        Assert.All(grounds, ground => Assert.True(ground.GetProperty("isCited").GetBoolean()));
+        Assert.DoesNotContain("Secret", read.GetRawText(), StringComparison.Ordinal);
+        Assert.DoesNotContain("rope", read.GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ASolutionOfAHiddenCategoryReachesNeitherTheServerNorThePerson()
+    {
+        await TurnOnAsync(("sendsSensitive", true));
+        var asset = await AddAssetAsync("PR-100", Press);
+        var secret = await AddCategoryAsync();
+        await SolvedAsync(asset, "Hidden solution.", category: secret);
+        var handler = await SignInAsync("handler", Role.Planner);
+        Assert.Equal(
+            HttpStatusCode.OK, (await MakeSensitiveAsync(secret, await CreateTeamAsync(handler.Member))).Status);
+
+        var id = await SuggestAsync(Words);
+        await DeliverAsync();
+
+        Assert.Empty(Assert.Single(Drafter.Calls).Question.Grounds);
+        Assert.Empty((await ReadAsync(id)).GetProperty("grounds").EnumerateArray());
+        Assert.Single((await ReadAsync(id, handler.Client)).GetProperty("grounds").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task TheSymptomTheClassTheGroundAndTheCauseStayApart()
+    {
+        await TurnOnAsync();
+        var asset = await AddAssetAsync("PR-100", Press);
+        await SolvedAsync(asset, "Replaced the seal.");
+        Drafter.Answer = _ => Drafted((SuggestionFields.WorkType, $"{WorkType}"), (SuggestionFields.Summary, "Oil below the press."));
+
+        var id = await SuggestAsync(Words);
+        await DeliverAsync();
+
+        var read = await ReadAsync(id);
+        Assert.Equal(Words, ValueOf(read, SuggestionFields.Symptom));
+        Assert.Equal($"{WorkType}", ValueOf(read, SuggestionFields.WorkType));
+        Assert.Equal("Oil below the press.", ValueOf(read, SuggestionFields.Summary));
+        Assert.Equal("Replaced the seal.", TextOf(Assert.Single(read.GetProperty("grounds").EnumerateArray()), "text"));
+        Assert.Equal(JsonValueKind.Null, read.GetProperty("confirmedCause").ValueKind);
+    }
+
+    [Fact]
+    public async Task ThePreviewNamesTeamStartAndEndAndTheApprovalLooksAtTheCalendarAgain()
+    {
+        await AddAssetAsync("PR-100", Press);
+        var technician = await SignInAsync("tech", Role.Technician);
+        await AddRunningShiftAsync(technician.Member);
+        var team = await CreateTeamAsync(Planner.Member, technician.Member);
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(Category, team)).Status);
+        var id = await SuggestAsync(Words);
+        await CompleteAsync(id);
+        await ChangeAsync(id, ("estimateMinutes", Estimate));
+
+        var preview = await Planner.Client.ReadAsync($"{Suggestions}/{id}/preview");
+
+        Assert.Equal(Press, TextOf(preview.GetProperty("asset"), "name"));
+        Assert.Equal(team, preview.GetProperty("team").GetProperty("id").GetGuid());
+        Assert.Equal(technician.Member, preview.GetProperty("person").GetProperty("id").GetGuid());
+        var startsAt = preview.GetProperty("startsAt").GetDateTimeOffset();
+        Assert.Equal(startsAt.AddMinutes(Estimate), preview.GetProperty("endsAt").GetDateTimeOffset());
+        Assert.Equal(0L, await CountAsync("org.bookings"));
+
+        // Somebody else plans the same person for the same time.
+        var other = await SaveWorkAsync(("estimateMinutes", Estimate));
+        var taken = await Planner.Client.PostAsync("bookings", new
+        {
+            workOrderId = other,
+            workOrderVersion = (await WorkAsync(other)).GetProperty("version").GetInt32(),
+            membershipId = technician.Member,
+            startsAt,
+            minutes = Estimate,
+        });
+        Assert.True(taken.Status == HttpStatusCode.Created, $"booking: {taken.Status} {taken.Body}");
+        var works = await CountAsync(Works);
+        var assignment = new { teamId = team };
+
+        var refused = await ApproveAsync(id, assignment: assignment, start: new { membershipId = technician.Member, startsAt });
+        Assert.Equal((HttpStatusCode.Conflict, "schedule.overlap"), refused.Refusal);
+        Assert.Equal(works, await CountAsync(Works));
+        Assert.Equal("Open", TextOf(await ReadAsync(id), "state"));
+
+        var later = new { membershipId = technician.Member, startsAt = startsAt.AddMinutes(Estimate - 1) };
+        Assert.Equal(
+            (HttpStatusCode.Conflict, "schedule.overlap"),
+            (await ApproveAsync(id, assignment: assignment, start: later)).Refusal);
+        var free = new { membershipId = technician.Member, startsAt = startsAt.AddMinutes(Estimate) };
+        var work = WorkOf(await ApproveAsync(id, assignment: assignment, start: free));
+        Assert.Equal(
+            1L, await Organization.ExecuteAsync("SELECT count(*) FROM org.bookings WHERE work_order_id = $1", work));
+        Assert.Equal(works + 1, await CountAsync(Works));
+    }
+
+    [Fact]
+    public async Task ABookedPersonAndAnotherAssigneeDoNotGoTogether()
+    {
+        var id = await SuggestAsync();
+        await CompleteAsync(id);
+
+        var refused = await ApproveAsync(
+            id, assignment: new { assigneeId = Planner.Member },
+            start: new { membershipId = Planner.Member, startsAt = Api.Clock.GetUtcNow() });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Status);
+        Assert.Equal(["assignment.assigneeId"], refused.Fields);
+    }
+
+    /// <summary>The voice says what happened. It is not the photo that the site wants to see after the work.</summary>
+    [Fact]
+    public async Task AVoiceDoesNotReplaceTheRequiredPhoto()
+    {
+        await RuleAsync(new { id = Guid.NewGuid(), stage = "HandIn", kind = "Evidence" });
+        var technician = await SignInAsync("tech", Role.Technician);
+        var recording = await SpokenAsync(Planner.Client);
+        await CorrectAsync(Planner.Client, recording, "The tap drips.");
+        var id = Made(await SuggestFromAsync("Recording", recording)).Id;
+        await CompleteAsync(id);
+        var work = WorkOf(await ApproveAsync(id, assignment: new { assigneeId = technician.Member }));
+        await ActAsync(technician.Client, work, "start");
+
+        var version = (await WorkAsync(work)).GetProperty("version").GetInt32();
+        var refused = await technician.Client.PostAsync($"work-orders/{work}/submit", new { version, solution = "New seal." });
+
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "field_rule.evidence_required"), refused.Refusal);
+    }
+
+    [Fact]
+    public async Task ARuleForNewWorkHoldsForTheApprovalToo()
+    {
+        var condition = Guid.NewGuid();
+        await RuleAsync(new { id = condition, stage = "Create", kind = "DocumentRead", subject = "Lockout" });
+        var works = await CountAsync(Works);
+        var id = await SuggestAsync();
+        await CompleteAsync(id);
+
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "field_rule.document_required"), (await ApproveAsync(id)).Refusal);
+        Assert.Equal(works, await CountAsync(Works));
+
+        WorkOf(await ApproveAsync(id, proof: new { declared = new[] { condition } }));
+    }
+
+    private async Task RuleAsync(object condition)
+    {
+        var rules = $"work-types/{WorkType}/field-rules";
+        var saved = await Admin.PutAsync($"{rules}/draft", new { version = 0, conditions = new[] { condition } });
+        Assert.True(saved.Status == HttpStatusCode.OK, $"draft: {saved.Status} {saved.Body}");
+        var published = await Admin.PostAsync(
+            $"{rules}/publish", new { version = (await Admin.ReadAsync(rules)).GetProperty("version").GetInt32() });
+        Assert.True(published.Status == HttpStatusCode.OK, $"publish: {published.Status} {published.Body}");
+    }
+
+    private async Task<Guid?> AssetOfAsync(Guid work) =>
+        await Organization.ExecuteAsync("SELECT asset_id FROM org.work_orders WHERE id = $1", work) as Guid?;
+}

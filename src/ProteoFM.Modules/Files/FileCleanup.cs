@@ -185,6 +185,8 @@ public sealed partial class FileCleanup(
             // The words of the recording stay, and the person goes on with them.
             await context.Transcripts.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(words => words.FileId, (Guid?)null), token);
+            await context.Suggestions.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(suggestion => suggestion.FileId, (Guid?)null), token);
             if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;
