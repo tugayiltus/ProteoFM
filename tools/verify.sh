@@ -12,7 +12,7 @@ parts=("$@")
 if ((${#parts[@]} == 0)); then parts=(code integration web pages deployment recovery clean-install); fi
 for part in "${parts[@]}"; do
   case "$part" in
-    code | integration | integration-[1-9] | integration-1[0-2] | web | pages | pages-[1-9] | deployment | recovery | clean-install) ;;
+    code | integration | integration-[1-9] | integration-[1-9][0-9] | web | pages | pages-[1-9] | deployment | recovery | clean-install) ;;
     *)
       echo "Usage: tools/verify.sh [code|integration|integration-<number>|web|pages|pages-<number>|deployment|recovery|clean-install]..." >&2
       exit 2
