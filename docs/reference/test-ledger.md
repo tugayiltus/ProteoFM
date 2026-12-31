@@ -1029,7 +1029,7 @@ The state changes to Passed with the first green run.
 | S7 (F3) | Own roles, states and rules | S7-T | Written |
 | G10 (F3) | Automatic translation of content | G10-T | Written |
 | N3 (F3) | Free trial | N3-T | Passed |
-| I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | Planned |
+| I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | The server part is written, not run yet. The screens are planned |
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |
 | I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | Planned |
 | WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | Planned |
