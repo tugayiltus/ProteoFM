@@ -1,6 +1,10 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
 using ProteoFM.Modules.Workforce;
 
@@ -9,9 +13,10 @@ namespace ProteoFM.Modules.Reports;
 /// <summary>The views from which a manager steps in: where the load is, what comes back and what stands still (ADR-0078).</summary>
 public sealed class OperationInterventionViews(
     ProteoDbContext context, OperationWorks works, OperationPlaceReader places, PersonTimeReader times,
-    AssignmentRules assignments)
+    AssignmentRules assignments, PersonDirectory people)
 {
     private const int HoursInDay = 24;
+    private const int Hundred = 100;
 
     private static readonly Dictionary<string, OperationTerm> Groups = new(StringComparer.Ordinal)
     {
@@ -138,6 +143,214 @@ public sealed class OperationInterventionViews(
             ],
             new OperationLine(string.Empty, OperationWorkViews.StatesOf(lives, question)));
     }
+
+    /// <summary>
+    /// Open works whose target has passed or that nobody has, with the time that is left. A target that stands still keeps the
+    /// time that was left when it stopped.
+    /// </summary>
+    internal async Task<OperationSheet> AgeingAsync(OperationQuestion question, CancellationToken cancellationToken)
+    {
+        var lives = (await works.ReadLivesAsync(question, cancellationToken)).FindAll(
+            life => WorkMeasures.IsOpen(life.Work.Status) && (life.IsLateAt(question.Now) || life.Work.AssigneeId is null));
+        List<WorkOrder> found = lives.ConvertAll(life => life.Work);
+        var names = await works.ReadNamesAsync(question, found, cancellationToken);
+        var first = await ReadFirstTargetsAsync(found.ConvertAll(row => row.Id), cancellationToken);
+        var persons = await ReadPersonsAsync(question, found, cancellationToken);
+
+        Dictionary<OperationColumnId, OperationFigure> CountsOf(IReadOnlyCollection<OperationLife> part) => new()
+        {
+            [OperationColumnId.Works] = OperationFigure.Count(part.Select(life => life.Work.Id)),
+            [OperationColumnId.Late] = OperationFigure.Count(
+                part.Where(life => life.IsLateAt(question.Now)).Select(life => life.Work.Id)),
+            [OperationColumnId.Unassigned] = OperationFigure.Count(
+                part.Where(life => life.Work.AssigneeId is null).Select(life => life.Work.Id)),
+        };
+
+        return new OperationSheet(
+            [
+                .. lives.OrderBy(life => life.DueAt ?? DateTimeOffset.MaxValue).ThenBy(life => life.Work.CreatedAt)
+                    .ThenBy(life => life.Work.Id).Select(life => OperationWorkViews.LineOf(question, life.Work, new(CountsOf([life]))
+                    {
+                        [OperationColumnId.Number] = OperationFigure.Of(life.Work.Number),
+                        [OperationColumnId.Title] = OperationFigure.Of(life.Work.Title),
+                        [OperationColumnId.Site] = OperationFigure.Of(question.Sites[life.Work.FacilityId].Name),
+                        [OperationColumnId.WorkType] = OperationFigure.Of(names.Types[life.Work.WorkTypeId]),
+                        [OperationColumnId.Priority] = OperationFigure.Of(life.Work.Priority),
+                        [OperationColumnId.Status] = OperationFigure.Of(life.Work.Status),
+                        [OperationColumnId.FirstDueAt] = TargetOf(
+                            first.TryGetValue(life.Work.Id, out var at) ? at : life.DueAt),
+                        [OperationColumnId.DueAt] = TargetOf(life.DueAt),
+                        [OperationColumnId.LeftMinutes] = life.DueAt is { } due
+                            ? OperationFigure.Number(MinutesBetween(
+                                life.StoppedAt < question.Now ? life.StoppedAt.Value : question.Now, due))
+                            : OperationFigure.Missing(OperationGap.NoTarget),
+                        [OperationColumnId.Person] = PersonOf(question, life.Work, persons),
+                    })),
+            ],
+            new OperationLine(string.Empty, CountsOf(lives)));
+    }
+
+    /// <summary>
+    /// How many works missed their target at a building and in a department, beside as many days before. A share says little
+    /// without its number of works, so both numbers stand beside the shares.
+    /// </summary>
+    internal async Task<OperationSheet> TrendAsync(OperationQuestion question, CancellationToken cancellationToken)
+    {
+        var before = Before(question);
+        var now = await ReadPartAsync(question, cancellationToken);
+        var then = await ReadPartAsync(before, cancellationToken);
+        List<WorkOrder> found = [.. now.Concat(then).Select(life => life.Work).DistinctBy(work => work.Id)];
+        var located = await places.ReadAsync(question, found, cancellationToken);
+        var names = await works.ReadNamesAsync(question, found, cancellationToken);
+
+        (Guid SiteId, string? Building, Guid? Department) PlaceOf(OperationLife life) => (
+            life.Work.FacilityId, located.BuildingOf(located.PlaceOf(life.Work)), life.Work.DepartmentId);
+        var (thereNow, thereThen) = (now.ToLookup(PlaceOf), then.ToLookup(PlaceOf));
+        return new OperationSheet(
+            [
+                .. thereNow.Select(group => group.Key).Union(thereThen.Select(group => group.Key))
+                    .OrderBy(place => question.Sites[place.SiteId].Name, question.Names).ThenBy(place => place.SiteId)
+                    .ThenBy(place => place.Building, question.Names)
+                    .ThenBy(place => names.DepartmentOf(place.Department), question.Names).ThenBy(place => place.Department)
+                    .Select(place => new OperationLine(
+                        $"{place.SiteId}|{place.Department}|{place.Building}",
+                        new Dictionary<OperationColumnId, OperationFigure>(
+                            TrendOf([.. thereNow[place]], [.. thereThen[place]], question, before))
+                        {
+                            [OperationColumnId.Site] = OperationFigure.Of(question.Sites[place.SiteId].Name),
+                            [OperationColumnId.Building] = question.Sites[place.SiteId].ShowsLocations
+                                ? OperationFigure.Of(place.Building)
+                                : OperationFigure.Missing(OperationGap.NoRight),
+                            [OperationColumnId.Department] = OperationFigure.Of(names.DepartmentOf(place.Department)),
+                        })),
+            ],
+            new OperationLine(string.Empty, TrendOf(now, then, question, before)));
+    }
+
+    private static Dictionary<OperationColumnId, OperationFigure> TrendOf(
+        List<OperationLife> now, List<OperationLife> then, OperationQuestion question, OperationQuestion before)
+    {
+        var (targets, late) = LateIn(now, question);
+        var (earlierTargets, earlierLate) = LateIn(then, before);
+        var (rate, earlierRate) = (RateOf(late, targets), RateOf(earlierLate, earlierTargets));
+        return new Dictionary<OperationColumnId, OperationFigure>
+        {
+            [OperationColumnId.Works] = OperationFigure.Count(now.Select(life => life.Work.Id)),
+            [OperationColumnId.WithTarget] = OperationFigure.Count(targets),
+            [OperationColumnId.Late] = OperationFigure.Count(late),
+            [OperationColumnId.LateRate] = Share(rate),
+            [OperationColumnId.PreviousWorks] = OperationFigure.Count(earlierTargets),
+            [OperationColumnId.PreviousLateRate] = Share(earlierRate),
+            [OperationColumnId.RateDifference] = Share(rate - earlierRate),
+        };
+
+        static OperationFigure Share(decimal? value) => OperationFigure.Number(
+            value is { } known ? decimal.Round(known, 1) : null, OperationGap.NoSamples);
+
+        static decimal? RateOf(List<Guid> part, List<Guid> all) =>
+            all.Count == 0 ? null : (decimal)Hundred * part.Count / all.Count;
+
+        static (List<Guid> Targets, List<Guid> Late) LateIn(List<OperationLife> lives, OperationQuestion question)
+        {
+            var known = lives.FindAll(life => life.DueAt is not null);
+            var late = known.FindAll(life => life.IsLateAt(
+                OperationWorkViews.Earlier(question.Sites[life.Work.FacilityId].End, question.Now)));
+            return (known.ConvertAll(life => life.Work.Id), late.ConvertAll(life => life.Work.Id));
+        }
+    }
+
+    /// <summary>The works that were there between the first and the last moment of the period at their site.</summary>
+    private async Task<List<OperationLife>> ReadPartAsync(OperationQuestion question, CancellationToken cancellationToken) =>
+        (await works.ReadLivesAsync(question, cancellationToken)).FindAll(life => life.IsThere(
+            question.Sites[life.Work.FacilityId].Start, question.Sites[life.Work.FacilityId].End));
+
+    /// <summary>
+    /// The same question about as many days directly before. When the period is not over, the other one stops at the same
+    /// time of the day, so that both are equally long.
+    /// </summary>
+    private static OperationQuestion Before(OperationQuestion question)
+    {
+        var (from, to) = (question.Period.From!.Value, question.Period.To!.Value);
+        var days = to.DayNumber - from.DayNumber + 1;
+        var period = new WorkPeriod(from.AddDays(-days), to.AddDays(-days), question.Period.FromTime, question.Period.ToTime);
+        return question with
+        {
+            Period = period,
+            Sites = question.Sites.Values.ToDictionary(site => site.Id, site =>
+            {
+                var (start, end) = period.In(site.Zone.Id, question.Now);
+                var time = TimeZoneInfo.ConvertTime(question.Now, site.Zone);
+                return site with
+                {
+                    Start = start,
+                    End = question.Now < site.End
+                        ? WorkingTime.ToUtc(
+                            DateOnly.FromDateTime(time.DateTime).AddDays(-days), (int)time.TimeOfDay.TotalMinutes, site.Zone)
+                        : end,
+                };
+            }),
+        };
+    }
+
+    /// <summary>
+    /// The first target that is still known: the one of the maintenance plan, the one before the first postponement or the
+    /// first promise. A date that somebody typed over is not kept.
+    /// </summary>
+    private async Task<Dictionary<Guid, DateTimeOffset>> ReadFirstTargetsAsync(
+        List<Guid> ids, CancellationToken cancellationToken)
+    {
+        var promises = await context.SlaPeriods.Where(row => ids.Contains(row.WorkOrderId) && row.ResolutionDueAt != null)
+            .OrderByDescending(row => row.StartedAt)
+            .Select(row => new { row.WorkOrderId, DueAt = row.ResolutionDueAt!.Value })
+            .ToListAsync(cancellationToken);
+        var stops = await context.AuditEvents
+            .Where(row => row.SubjectType == WorkOrder.Subject && row.Action == PostponedWork.Action
+                && ids.Contains(row.SubjectId))
+            .OrderByDescending(row => row.OccurredAt).Select(row => new { row.SubjectId, row.Details })
+            .ToListAsync(cancellationToken);
+        var planned = await context.MaintenanceOccurrences
+            .Where(row => row.WorkOrderId != null && ids.Contains(row.WorkOrderId.Value))
+            .Select(row => new { WorkOrderId = row.WorkOrderId!.Value, row.FirstDueAt }).ToListAsync(cancellationToken);
+        Dictionary<Guid, DateTimeOffset> first = [];
+        foreach (var promise in promises)
+        {
+            first[promise.WorkOrderId] = promise.DueAt;
+        }
+
+        foreach (var stop in stops)
+        {
+            if (JsonSerializer.Deserialize<PostponedWork>(stop.Details, JsonSerializerOptions.Web)?.DueAt is { } due)
+            {
+                first[stop.SubjectId] = due;
+            }
+        }
+
+        foreach (var occurrence in planned)
+        {
+            first[occurrence.WorkOrderId] = occurrence.FirstDueAt;
+        }
+
+        return first;
+    }
+
+    private async Task<Dictionary<Guid, string>> ReadPersonsAsync(
+        OperationQuestion question, List<WorkOrder> found, CancellationToken cancellationToken)
+    {
+        List<Guid> shown = [.. found.Where(row => question.Sites[row.FacilityId].ShowsPersons)
+            .Select(row => row.AssigneeId).OfType<Guid>().Distinct()];
+        return (await people.ReadAsync(shown, cancellationToken)).ToDictionary(person => person.Id, person => person.Name);
+    }
+
+    private static OperationFigure PersonOf(OperationQuestion question, WorkOrder row, Dictionary<Guid, string> persons) =>
+        question.Sites[row.FacilityId].ShowsPersons
+            ? OperationFigure.Of(row.AssigneeId is { } id ? persons.GetValueOrDefault(id) : null)
+            : OperationFigure.Missing(OperationGap.NoRight);
+
+    private static OperationFigure TargetOf(DateTimeOffset? at) =>
+        at is null ? OperationFigure.Missing(OperationGap.NoTarget) : OperationFigure.Of(at);
+
+    private static decimal MinutesBetween(DateTimeOffset from, DateTimeOffset until) =>
+        decimal.Floor((decimal)(until - from).TotalMinutes);
 
     private static OperationTerm GroupOf(WorkTypeReference type) =>
         type.Key is { } key && Groups.TryGetValue(key, out var group) ? group : OperationTerm.OtherWork;

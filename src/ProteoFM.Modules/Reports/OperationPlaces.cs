@@ -17,6 +17,13 @@ internal sealed class OperationPlaces(
     /// <summary>The names from the site down, for the order of the rows.</summary>
     public string PathOf(Guid place) => string.Join('\n', paths[place].Select(step => step.Name));
 
+    public string? BuildingOf(Guid place)
+    {
+        var name = string.Join(
+            " / ", paths[place].Where(step => step.Kind is LocationKind.Building).Select(step => step.Name));
+        return name.Length > 0 ? name : null;
+    }
+
     /// <summary>The cells from the site down to the area.</summary>
     public IReadOnlyDictionary<OperationColumnId, OperationFigure> StepsOf(Guid place, Guid siteId)
     {

@@ -121,7 +121,7 @@ public sealed class OperationAccessTests(DatabaseFixture database) : OperationTe
         Assert.Empty((await reader.OperationAsync("OP02")).Rows);
         Assert.All((await reader.OperationAsync("OP08")).Rows, row => Assert.Equal("NoRight", row.Gap("Building")));
         Assert.Equal(Forbidden, (await reader.TryOperationAsync("OP05")).Refusal);
-        Assert.Equal(["OP05", "OP06"], (await reader.ReadAsync("reports/operations")).EnumerateArray()
+        Assert.Equal(["OP05", "OP06", "V05"], (await reader.ReadAsync("reports/operations")).EnumerateArray()
             .Where(view => TextOf(view, "obstacle") == "NoRight").Select(view => TextOf(view, "id")));
     }
 

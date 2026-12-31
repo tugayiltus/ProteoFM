@@ -48,6 +48,8 @@ internal sealed record OperationFigure(OperationCell Cell, IReadOnlyCollection<G
 
     public static OperationFigure Of(DateTimeOffset? at) => new(new OperationCell(At: at?.ToUniversalTime()));
 
+    public static OperationFigure Number(decimal value) => new(new OperationCell(Value: value));
+
     public static OperationFigure Number(int count) => new(new OperationCell(Value: count));
 
     /// <param name="gap">Stands for the value when there is none.</param>
@@ -80,7 +82,8 @@ internal sealed record OperationLine(string Key, IReadOnlyDictionary<OperationCo
 internal sealed record OperationSheet(IReadOnlyList<OperationLine> Lines, OperationLine Totals);
 
 internal sealed record OperationSources(
-    OperationWorkViews Works, OperationTimeViews Times, OperationPlanViews Plans, OperationInterventionViews Interventions);
+    OperationWorkViews Works, OperationTimeViews Times, OperationPlanViews Plans, OperationInterventionViews Interventions,
+    OperationAssetViews Assets);
 
 internal delegate Task<OperationSheet> BuildOperation(
     OperationSources sources, OperationQuestion question, CancellationToken cancellationToken);

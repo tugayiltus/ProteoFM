@@ -10,6 +10,7 @@ namespace ProteoFM.Modules.Reports;
 internal static class OperationCatalogue
 {
     private static readonly Permission[] Work = [Permission.ViewWorkOrders];
+    private static readonly Permission[] Assets = [Permission.ViewAssets];
     private static readonly Permission[] Planning = [Permission.ViewWorkOrders, Permission.ManageWorkOrders];
 
     /// <summary>What a period of a plan can be asked by. It may have no work yet, so nobody entered it at some hour.</summary>
@@ -79,6 +80,22 @@ internal static class OperationCatalogue
         {
             Pivot = new OperationPivot([Site, Building], WorkGroup, [Works, Open, Completed]),
         },
+        new("V04", ["R03", "R05", "R42"], Work,
+            Columns(
+                Number, Title, Site, WorkType, Priority, Status, FirstDueAt, DueAt, LeftMinutes, Person, Late, Unassigned, Works),
+            (all, question, token) => all.Interventions.AgeingAsync(question, token)),
+        new("V05", ["R19"], Assets,
+            Columns(
+                Asset, Site, Condition, FromAt, UntilAt, RunningMinutes, PlannedStopMinutes, UnplannedStopMinutes,
+                UnknownMinutes),
+            (all, question, token) => all.Assets.ConditionsAsync(question, token))
+        {
+            Filters = [],
+        },
+        new("V06", ["R03", "R05"], Work,
+            Columns(
+                Site, Building, Department, Works, WithTarget, Late, LateRate, PreviousWorks, PreviousLateRate, RateDifference),
+            (all, question, token) => all.Interventions.TrendAsync(question, token)),
     ];
 
     public static OperationDefinition? Find(string id) =>
@@ -95,19 +112,19 @@ internal static class OperationCatalogue
         MaintenanceStatus => OperationColumnKind.MaintenanceStatus,
         Day or Week => OperationColumnKind.Day,
         Works or Opened or Completed or Cancelled or Open or OpenAtEnd or Late or Unassigned or WithoutTime or Samples
-            or EstimateSamples or TargetSamples or DeviationSamples => OperationColumnKind.Works,
+            or EstimateSamples or TargetSamples or DeviationSamples or Requests or Worked or WithTarget
+            or PreviousWorks => OperationColumnKind.Works,
         Periods or Evidence => OperationColumnKind.Number,
         NetMinutes or EstimateMinutes or ElapsedMinutes or WaitingMinutes or DeviationMinutes or TargetMinutes
-            or MovedMinutes => OperationColumnKind.Minutes,
+            or MovedMinutes or CapacityMinutes or LeftMinutes or RunningMinutes or PlannedStopMinutes
+            or UnplannedStopMinutes or UnknownMinutes => OperationColumnKind.Minutes,
         WorksPerHour => OperationColumnKind.Rate,
         CreatedAt or CalledAt or PlannedArrivalAt or ArrivedAt or StartedAt or DeliveredAt or ClosedAt or FirstDueAt
-            or PreviousDueAt or DueAt or ChangedAt => OperationColumnKind.Time,
+            or PreviousDueAt or DueAt or ChangedAt or FromAt or UntilAt => OperationColumnKind.Time,
         Cost => OperationColumnKind.Money,
         Hour => OperationColumnKind.Hour,
-        Requests => OperationColumnKind.Works,
-        Worked => OperationColumnKind.Works,
-        CapacityMinutes => OperationColumnKind.Minutes,
-        WorkGroup => OperationColumnKind.Term,
+        WorkGroup or Condition => OperationColumnKind.Term,
+        LateRate or PreviousLateRate or RateDifference => OperationColumnKind.Percent,
         _ => OperationColumnKind.Text,
     };
 }

@@ -223,7 +223,10 @@
         "OP10": "Work by department",
         "OP11": "All tasks",
         "V01": "Requests and capacity by hour",
-        "V02": "Kinds of work by place"
+        "V02": "Kinds of work by place",
+        "V04": "Late and unassigned works",
+        "V05": "Condition of assets",
+        "V06": "Late works against before"
       },
       "columns": {
         "Site": "Site",
@@ -288,7 +291,20 @@
         "Requests": "Requests entered",
         "Worked": "Worked on",
         "CapacityMinutes": "Shift capacity (min)",
-        "WorkGroup": "Group of work"
+        "WorkGroup": "Group of work",
+        "WithTarget": "With target",
+        "LeftMinutes": "Time left (min)",
+        "Condition": "Condition",
+        "FromAt": "From",
+        "UntilAt": "Until",
+        "RunningMinutes": "Running (min)",
+        "PlannedStopMinutes": "Planned stop (min)",
+        "UnplannedStopMinutes": "Unplanned stop (min)",
+        "UnknownMinutes": "Unknown (min)",
+        "LateRate": "Late (%)",
+        "PreviousWorks": "Previous period: with target",
+        "PreviousLateRate": "Previous period: late (%)",
+        "RateDifference": "Difference (points)"
       },
       "timeZone": "Time zone",
       "gaps": {
@@ -300,7 +316,8 @@
         "NoRight": "No permission",
         "FewPersons": "Too few people",
         "WithoutLabour": "Without labour",
-        "NotComparable": "Not comparable"
+        "NotComparable": "Not comparable",
+        "NoSamples": "No samples"
       },
       "maintenanceStatuses": {
         "Coming": "Coming",
@@ -327,7 +344,11 @@
         "WorkOfMeasurement": "Measurement",
         "WorkOfInspection": "Inspection",
         "WorkOnFault": "Fault",
-        "OtherWork": "Other work"
+        "OtherWork": "Other work",
+        "AssetRunning": "Running",
+        "AssetPlannedStop": "Planned stop",
+        "AssetUnplannedStop": "Unplanned stop",
+        "AssetUnknown": "Unknown"
       }
     }
   },
@@ -555,7 +576,10 @@
         "OP10": "Arbeit nach Abteilung",
         "OP11": "Alle Aufgaben",
         "V01": "Anfragen und Kapazität je Std.",
-        "V02": "Arbeitsarten nach Ort"
+        "V02": "Arbeitsarten nach Ort",
+        "V04": "Überfällig oder unzugewiesen",
+        "V05": "Zustand der Anlagen",
+        "V06": "Überfällig im Vergleich"
       },
       "columns": {
         "Site": "Standort",
@@ -620,7 +644,20 @@
         "Requests": "Eingegangene Anfragen",
         "Worked": "In Bearbeitung gewesen",
         "CapacityMinutes": "Schichtkapazität (Min.)",
-        "WorkGroup": "Arbeitsgruppe"
+        "WorkGroup": "Arbeitsgruppe",
+        "WithTarget": "Mit Termin",
+        "LeftMinutes": "Restzeit (Min.)",
+        "Condition": "Zustand",
+        "FromAt": "Von",
+        "UntilAt": "Bis",
+        "RunningMinutes": "In Betrieb (Min.)",
+        "PlannedStopMinutes": "Geplanter Stillstand (Min.)",
+        "UnplannedStopMinutes": "Ungeplanter Stillstand (Min.)",
+        "UnknownMinutes": "Unbekannt (Min.)",
+        "LateRate": "Überfällig (%)",
+        "PreviousWorks": "Vorperiode: mit Termin",
+        "PreviousLateRate": "Vorperiode: überfällig (%)",
+        "RateDifference": "Differenz (Punkte)"
       },
       "timeZone": "Zeitzone",
       "gaps": {
@@ -632,7 +669,8 @@
         "NoRight": "Keine Berechtigung",
         "FewPersons": "Zu wenige Personen",
         "WithoutLabour": "Ohne Arbeitszeit",
-        "NotComparable": "Nicht vergleichbar"
+        "NotComparable": "Nicht vergleichbar",
+        "NoSamples": "Keine Stichproben"
       },
       "maintenanceStatuses": {
         "Coming": "Bevorstehend",
@@ -659,7 +697,11 @@
         "WorkOfMeasurement": "Messung",
         "WorkOfInspection": "Inspektion",
         "WorkOnFault": "Störung",
-        "OtherWork": "Andere Arbeit"
+        "OtherWork": "Andere Arbeit",
+        "AssetRunning": "In Betrieb",
+        "AssetPlannedStop": "Geplanter Stillstand",
+        "AssetUnplannedStop": "Ungeplanter Stillstand",
+        "AssetUnknown": "Unbekannt"
       }
     }
   },
@@ -887,7 +929,10 @@
         "OP10": "Trabajo por departamento",
         "OP11": "Todas las tareas",
         "V01": "Solicitudes y capacidad/hora",
-        "V02": "Tipos de trabajo por lugar"
+        "V02": "Tipos de trabajo por lugar",
+        "V04": "Atrasadas y sin asignar",
+        "V05": "Estado de los equipos",
+        "V06": "Atrasadas frente a antes"
       },
       "columns": {
         "Site": "Sede",
@@ -952,7 +997,20 @@
         "Requests": "Solicitudes registradas",
         "Worked": "Trabajadas",
         "CapacityMinutes": "Capacidad del turno (min)",
-        "WorkGroup": "Grupo de trabajo"
+        "WorkGroup": "Grupo de trabajo",
+        "WithTarget": "Con plazo",
+        "LeftMinutes": "Tiempo restante (min)",
+        "Condition": "Estado del equipo",
+        "FromAt": "Desde",
+        "UntilAt": "Hasta",
+        "RunningMinutes": "En marcha (min)",
+        "PlannedStopMinutes": "Parada planificada (min)",
+        "UnplannedStopMinutes": "Parada no planificada (min)",
+        "UnknownMinutes": "Desconocido (min)",
+        "LateRate": "Atrasadas (%)",
+        "PreviousWorks": "Período anterior: con plazo",
+        "PreviousLateRate": "Período anterior: atrasadas (%)",
+        "RateDifference": "Diferencia (puntos)"
       },
       "timeZone": "Zona horaria",
       "gaps": {
@@ -964,7 +1022,8 @@
         "NoRight": "Sin permiso",
         "FewPersons": "Muy pocas personas",
         "WithoutLabour": "Sin mano de obra",
-        "NotComparable": "No comparable"
+        "NotComparable": "No comparable",
+        "NoSamples": "Sin muestras"
       },
       "maintenanceStatuses": {
         "Coming": "Próximo",
@@ -991,7 +1050,11 @@
         "WorkOfMeasurement": "Medición",
         "WorkOfInspection": "Inspección",
         "WorkOnFault": "Avería",
-        "OtherWork": "Otro trabajo"
+        "OtherWork": "Otro trabajo",
+        "AssetRunning": "En marcha",
+        "AssetPlannedStop": "Parada planificada",
+        "AssetUnplannedStop": "Parada no planificada",
+        "AssetUnknown": "Desconocido"
       }
     }
   },
@@ -1219,7 +1282,10 @@
         "OP10": "Travaux par service",
         "OP11": "Toutes les tâches",
         "V01": "Demandes et capacité/heure",
-        "V02": "Types de travaux par lieu"
+        "V02": "Types de travaux par lieu",
+        "V04": "En retard ou non attribués",
+        "V05": "État des équipements",
+        "V06": "Retards et période passée"
       },
       "columns": {
         "Site": "Site",
@@ -1284,7 +1350,20 @@
         "Requests": "Demandes saisies",
         "Worked": "Travaillés",
         "CapacityMinutes": "Capacité du poste (min)",
-        "WorkGroup": "Groupe de travaux"
+        "WorkGroup": "Groupe de travaux",
+        "WithTarget": "Avec échéance",
+        "LeftMinutes": "Temps restant (min)",
+        "Condition": "État de l’équipement",
+        "FromAt": "De",
+        "UntilAt": "À",
+        "RunningMinutes": "En marche (min)",
+        "PlannedStopMinutes": "Arrêt planifié (min)",
+        "UnplannedStopMinutes": "Arrêt non planifié (min)",
+        "UnknownMinutes": "Inconnu (min)",
+        "LateRate": "En retard (%)",
+        "PreviousWorks": "Période précédente : avec échéance",
+        "PreviousLateRate": "Période précédente : en retard (%)",
+        "RateDifference": "Écart (points)"
       },
       "timeZone": "Fuseau horaire",
       "gaps": {
@@ -1296,7 +1375,8 @@
         "NoRight": "Non autorisé",
         "FewPersons": "Trop peu de personnes",
         "WithoutLabour": "Hors main-d’œuvre",
-        "NotComparable": "Non comparable"
+        "NotComparable": "Non comparable",
+        "NoSamples": "Aucun échantillon"
       },
       "maintenanceStatuses": {
         "Coming": "À venir",
@@ -1323,7 +1403,11 @@
         "WorkOfMeasurement": "Mesure",
         "WorkOfInspection": "Inspection",
         "WorkOnFault": "Panne",
-        "OtherWork": "Autre travail"
+        "OtherWork": "Autre travail",
+        "AssetRunning": "En marche",
+        "AssetPlannedStop": "Arrêt planifié",
+        "AssetUnplannedStop": "Arrêt non planifié",
+        "AssetUnknown": "Inconnu"
       }
     }
   },
@@ -1551,7 +1635,10 @@
         "OP10": "Bölüme göre işler",
         "OP11": "Tüm işler",
         "V01": "Saatlik talep ve kapasite",
-        "V02": "Yere göre iş türleri"
+        "V02": "Yere göre iş türleri",
+        "V04": "Geciken ve atanmamış işler",
+        "V05": "Varlıkların durumu",
+        "V06": "Gecikme ve önceki dönem"
       },
       "columns": {
         "Site": "Tesis",
@@ -1616,7 +1703,20 @@
         "Requests": "Açılan talep",
         "Worked": "Üzerinde çalışılan",
         "CapacityMinutes": "Vardiya kapasitesi (dk)",
-        "WorkGroup": "İş grubu"
+        "WorkGroup": "İş grubu",
+        "WithTarget": "Hedefi olan",
+        "LeftMinutes": "Kalan süre (dk)",
+        "Condition": "Varlık durumu",
+        "FromAt": "Başlangıç",
+        "UntilAt": "Bitiş",
+        "RunningMinutes": "Çalışan süre (dk)",
+        "PlannedStopMinutes": "Planlı duruş (dk)",
+        "UnplannedStopMinutes": "Plansız duruş (dk)",
+        "UnknownMinutes": "Bilinmeyen süre (dk)",
+        "LateRate": "Geciken (%)",
+        "PreviousWorks": "Önceki dönem: hedefi olan",
+        "PreviousLateRate": "Önceki dönem: geciken (%)",
+        "RateDifference": "Fark (puan)"
       },
       "timeZone": "Saat dilimi",
       "gaps": {
@@ -1628,7 +1728,8 @@
         "NoRight": "Yetki yok",
         "FewPersons": "Çok az kişi",
         "WithoutLabour": "İşçilik hariç",
-        "NotComparable": "Karşılaştırılamaz"
+        "NotComparable": "Karşılaştırılamaz",
+        "NoSamples": "Örnek yok"
       },
       "maintenanceStatuses": {
         "Coming": "Yaklaşan",
@@ -1655,7 +1756,11 @@
         "WorkOfMeasurement": "Ölçüm",
         "WorkOfInspection": "Denetim",
         "WorkOnFault": "Arıza",
-        "OtherWork": "Diğer iş"
+        "OtherWork": "Diğer iş",
+        "AssetRunning": "Çalışıyor",
+        "AssetPlannedStop": "Planlı duruş",
+        "AssetUnplannedStop": "Plansız duruş",
+        "AssetUnknown": "Bilinmiyor"
       }
     }
   }

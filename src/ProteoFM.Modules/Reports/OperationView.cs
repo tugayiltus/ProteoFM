@@ -114,6 +114,33 @@ public enum OperationColumnId
 
     /// <summary>Maintenance, measurement, inspection or fault.</summary>
     WorkGroup,
+
+    /// <summary>Works that have a target. The share of the late ones is about them alone.</summary>
+    WithTarget,
+
+    /// <summary>From now to the target. Below zero when it has passed.</summary>
+    LeftMinutes,
+
+    /// <summary>What an asset did.</summary>
+    Condition,
+    FromAt,
+    UntilAt,
+    RunningMinutes,
+    PlannedStopMinutes,
+    UnplannedStopMinutes,
+
+    /// <summary>Time of which nobody knows what the asset did. It is never counted as running.</summary>
+    UnknownMinutes,
+
+    /// <summary>The late works for each hundred with a target.</summary>
+    LateRate,
+
+    /// <summary>The works with a target in as many days before the period.</summary>
+    PreviousWorks,
+    PreviousLateRate,
+
+    /// <summary>In points of a hundred. Above zero when more is late than before.</summary>
+    RateDifference,
 }
 
 public enum OperationColumnKind
@@ -140,6 +167,9 @@ public enum OperationColumnKind
 
     /// <summary>One word of a fixed list.</summary>
     Term,
+
+    /// <summary>A share of a hundred, or the difference between two of them.</summary>
+    Percent,
 }
 
 /// <summary>Why a cell has no value, or not all of it. A missing value is never shown as zero.</summary>
@@ -167,6 +197,9 @@ public enum OperationGap
 
     /// <summary>The rows are about unlike work, so there is no value for all of them.</summary>
     NotComparable,
+
+    /// <summary>There is nothing in the period that the value could be about.</summary>
+    NoSamples,
 }
 
 /// <summary>The words that a cell can hold. A screen and a file have a text for each of them.</summary>
@@ -184,6 +217,12 @@ public enum OperationTerm
 
     /// <summary>Every other kind of work.</summary>
     OtherWork,
+    AssetRunning,
+    AssetPlannedStop,
+    AssetUnplannedStop,
+
+    /// <summary>Nobody recorded what the asset did.</summary>
+    AssetUnknown,
 }
 
 public sealed record OperationColumn(OperationColumnId Id, OperationColumnKind Kind)
