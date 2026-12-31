@@ -216,7 +216,8 @@ for (const path of PURCHASES) {
 /** The pages of the costs, for a person who may do everything there. */
 const COST_PAGES = [
   '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`, '/costs?currency=EUR',
-  `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
+  `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/ledger-lines', `/ledger-lines?state=Refused&site=${SITE.id}&work=${PUMP_CHECK.id}&page=2`,
+  '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
   '/budgets?tab=annual', `/budgets?tab=annual&site=${SITE.id}&year=2027&page=2`, '/budgets/annual/new',
   `/budgets/annual/${YEAR_PLAN.id}`, `/budgets/annual/${YEAR_PLAN.id}?by=site&site=${SITE.id}`, `/budgets/annual/${YEAR_PLAN.id}?tab=commitments&month=3`,
   `/budgets/annual/${YEAR_PLAN.id}?tab=versions&version=1`, `/budgets/annual/${YEAR_PLAN.id}/edit`,

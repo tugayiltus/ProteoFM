@@ -8169,5 +8169,47 @@
     "Unknown": "Bilinmiyor: dış sistem hiç bildirmedi.",
     "order": "{{sku}} için sipariş aç",
     "actions": "Satın alma"
+  },
+  "ledger": {
+    "title": "Muhasebe satırları",
+    "help": "Dış sistemin muhasebesine gönderilen maliyetler ve gelen yanıtlar. Yeniden gönderilen bir satır asla iki kez işlenmez.",
+    "none": "Eşleşen muhasebe satırı yok.",
+    "oneWork": "Yalnızca bir iş emrinin muhasebe satırları gösteriliyor.",
+    "work": "İş emri",
+    "quantity": "Miktar",
+    "costCentre": "Masraf merkezi",
+    "noCostCentre": "Yok",
+    "answer": "Muhasebenin yanıtı",
+    "states": {
+      "Waiting": "Yolda",
+      "Accepted": "Kabul edildi",
+      "Refused": "Reddedildi",
+      "Failed": "Başarısız"
+    },
+    "kinds": {
+      "Issue": "Verilen malzeme",
+      "Return": "İade edilen malzeme",
+      "Labour": "İşçilik",
+      "OutsideService": "Dış hizmet",
+      "Correction": "Düzeltme"
+    },
+    "units": {
+      "Minute": "dk",
+      "Service": "hizmet"
+    },
+    "acceptance": "Kabul numarası: {{number}}",
+    "corrects": "{{number}} numaralı satırı geri alır",
+    "correctsWaiting": "Muhasebenin henüz kabul etmediği bir satırı geri alır. O satırdan sonra gönderilir.",
+    "problems": {
+      "PeriodClosed": "Bu günün dönemi muhasebede kapalı. Dönemi orada açtırın, sonra satırı yeniden gönderin.",
+      "CostCentreUnknown": "Muhasebe bu masraf merkezini tanımıyor. Departmanın kodunu burada düzeltin ya da muhasebeye ekleyin, sonra satırı yeniden gönderin.",
+      "Rejected": "Muhasebe bu satırı kendi nedeniyle reddetti. Muhasebeyi yürütenlere sorun, sonra satırı yeniden gönderin.",
+      "NoAnswer": "Muhasebe yanıt vermedi.",
+      "ConnectionEnded": "Satır gönderilmeden bağlantı sona erdi. Maliyet işleyebilen bir bağlantı açın, sonra satırı yeniden gönderin."
+    },
+    "next": "Kendiliğinden yeniden denenecek: {{time}}.",
+    "ended": "Artık kendiliğinden denenmiyor. Muhasebeye ulaşılabildiğinde satırı yeniden gönderin.",
+    "again": "{{number}} için {{amount}} tutarını yeniden gönder",
+    "repeated": "Satır yeniden yolda. Diğer satırlar olduğu gibi kalır."
   }
 }

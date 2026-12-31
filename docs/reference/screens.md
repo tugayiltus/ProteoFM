@@ -1893,6 +1893,19 @@ connection shows.
 - **API:** `GET` and `POST /cost-rates`.
 - **Tests:** `budgets.test.tsx`, `screens.spec.ts`, `CostTests`, `CostAccessTests`.
 
+## `/ledger-lines` Ledger lines
+
+- **Who:** `ViewStockCosts` for the site. A line of a work also needs the right to open that work, and a line of labour the right to
+  its rate. Only `ManageCosts` in the site shows the button that sends a line again.
+- **List:** kind, part, day, work, quantity with its unit, amount, cost centre and the answer of the ledger with its acceptance
+  number. A correction names the number of the first line, or says that it waits for it.
+- **Filter:** site and state stand in the address, `work` comes from a work order.
+- **Problems:** closed period, unknown cost centre, refusal, no answer and a connection that ended. Each one says what to do next. After no
+  answer the page says when the server tries again by itself, or that a person has to do it.
+- **Send again:** only for a refused or a failed line. The other lines stay as they are, and the ledger never books a line twice.
+- **API:** `GET /ledger-lines`, `POST /ledger-lines/{id}/repeat`.
+- **Tests:** `ledger.test.tsx`, `screens.spec.ts`, `LedgerLineTests`, `LedgerAccessTests`.
+
 ## `/budgets` Budgets
 
 - **Tabs:** the budgets of the departments come first. The annual plans stand beside them, see below. The tab stands in the address.

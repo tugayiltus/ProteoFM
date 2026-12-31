@@ -8169,5 +8169,47 @@
     "Unknown": "Not known: the outside system never said.",
     "order": "Order {{sku}}",
     "actions": "Purchase"
+  },
+  "ledger": {
+    "title": "Ledger lines",
+    "help": "Costs that were sent to the ledger of an outside system, and what it answered. A line that is sent again is never booked twice.",
+    "none": "No ledger line matches.",
+    "oneWork": "Only the ledger lines of one work order are shown.",
+    "work": "Work order",
+    "quantity": "Quantity",
+    "costCentre": "Cost centre",
+    "noCostCentre": "None",
+    "answer": "Answer of the ledger",
+    "states": {
+      "Waiting": "On its way",
+      "Accepted": "Accepted",
+      "Refused": "Refused",
+      "Failed": "Failed"
+    },
+    "kinds": {
+      "Issue": "Material issued",
+      "Return": "Material returned",
+      "Labour": "Labour",
+      "OutsideService": "Outside service",
+      "Correction": "Correction"
+    },
+    "units": {
+      "Minute": "min",
+      "Service": "service"
+    },
+    "acceptance": "Acceptance number: {{number}}",
+    "corrects": "Takes back the line {{number}}",
+    "correctsWaiting": "Takes back a line that the ledger has not accepted yet. It goes out after that line.",
+    "problems": {
+      "PeriodClosed": "The period of this day is closed in the ledger. Have it opened there, then send the line again.",
+      "CostCentreUnknown": "The ledger does not know this cost centre. Correct the code of the department here or add it in the ledger, then send the line again.",
+      "Rejected": "The ledger refused this line for a reason of its own. Ask the people who keep it, then send the line again.",
+      "NoAnswer": "The ledger did not answer.",
+      "ConnectionEnded": "The connection ended before the line went out. Open a connection that may book costs, then send the line again."
+    },
+    "next": "It is tried again by itself at {{time}}.",
+    "ended": "It is not tried by itself any more. Send the line again when the ledger can be reached.",
+    "again": "Send {{amount}} of {{number}} again",
+    "repeated": "The line is on its way again. The other lines stay as they are."
   }
 }

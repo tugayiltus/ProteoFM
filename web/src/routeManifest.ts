@@ -63,7 +63,7 @@ export const routePaths = [
   '/warehouses',
   '/warehouses/:id',
   '/budgets', '/budgets/scenario', '/budgets/annual/new', '/budgets/annual/:id', '/budgets/annual/:id/edit',
-  '/costs', '/costs/rates',
+  '/costs', '/costs/rates', '/ledger-lines',
   '/purchasing',
   '/purchasing/orders',
   '/purchasing/orders/new',

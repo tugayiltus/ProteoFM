@@ -84,6 +84,31 @@ export const ELECTRIC_BUDGET: Schemas['BudgetItem'] = {
 /** The same budget for a person who may not read every hourly rate. */
 export const BUDGET_WITHOUT_LABOUR: Schemas['BudgetItem'] = { ...ELECTRIC_BUDGET, actual: 750, left: null, isWithoutLabour: true };
 
+export const LEDGER = `/orgs/${NORTH.id}/ledger-lines`;
+/** One seal that the ledger has taken. */
+export const ACCEPTED_LINE: Schemas['LedgerItem'] = {
+  id: id('d401'), costId: FILTER.id, workOrderId: PUMP_CHECK.id, workOrderNumber: PUMP_CHECK.number, facilityId: SITE.id, sourceSystem: 'north-erp',
+  kind: 'Issue', bookedOn: '2026-12-26', quantity: 1, unit: 'Piece', amount: 500, currency: 'TRY', partName: SMALL_SEAL.name, costCentre: 'EL-10',
+  state: 'Accepted', problem: null, acceptanceNumber: 'A-1001', correctsId: null, correctsNumber: null, attempts: 1, nextTryAt: null,
+  createdAt: '2026-12-27T08:00:00Z', answeredAt: '2026-12-27T08:01:00Z', version: 2,
+};
+/** Two hours that the ledger does not take, because their month is closed. */
+export const REFUSED_LINE: Schemas['LedgerItem'] = {
+  ...ACCEPTED_LINE, id: id('d402'), costId: LABOUR.id, kind: 'Labour', quantity: 120, unit: 'Minute', amount: 600, partName: null, state: 'Refused',
+  problem: 'PeriodClosed', acceptanceNumber: null, version: 3,
+};
+/** The ledger was silent, and the server tries again by itself. */
+export const SILENT_LINE: Schemas['LedgerItem'] = {
+  ...REFUSED_LINE, id: id('d403'), costId: CRANE.id, kind: 'OutsideService', quantity: 1, unit: 'Service', amount: 250, state: 'Failed', problem: 'NoAnswer',
+  nextTryAt: '2026-12-27T09:00:00Z', answeredAt: null, version: 4,
+};
+/** Takes the seal back. */
+export const CORRECTING_LINE: Schemas['LedgerItem'] = {
+  ...ACCEPTED_LINE, id: id('d404'), costId: id('d106'), kind: 'Correction', quantity: -1, amount: -500, state: 'Waiting', acceptanceNumber: null,
+  correctsId: ACCEPTED_LINE.id, correctsNumber: 'A-1001', attempts: 0, answeredAt: null, version: 1,
+};
+export const LEDGER_LINES = [CORRECTING_LINE, SILENT_LINE, REFUSED_LINE, ACCEPTED_LINE];
+
 /** The costs for a person who may read the hourly rates. */
 export function onCosts(api: FakeApi) {
   return api.on({
@@ -91,5 +116,6 @@ export function onCosts(api: FakeApi) {
     [`GET ${BUDGETS}`]: () => page([ELECTRIC_BUDGET]),
     [`GET ${COSTS}`]: () => ({ ...page(COST_LINES), isWithoutLabour: false }),
     [`GET ${COST_SUMMARY}`]: () => SUMMARY,
+    [`GET ${LEDGER}`]: () => page(LEDGER_LINES),
   });
 }

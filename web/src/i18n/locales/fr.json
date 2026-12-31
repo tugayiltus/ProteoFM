@@ -8279,5 +8279,47 @@
     "Unknown": "Inconnu : le système externe n’a jamais rien indiqué.",
     "order": "Commander {{sku}}",
     "actions": "Achat"
+  },
+  "ledger": {
+    "title": "Lignes du grand livre",
+    "help": "Les coûts envoyés au grand livre d’un système externe et sa réponse. Une ligne renvoyée n’est jamais comptée deux fois.",
+    "none": "Aucune ligne du grand livre ne correspond.",
+    "oneWork": "Seules les lignes d’un ordre de travail sont affichées.",
+    "work": "Ordre de travail",
+    "quantity": "Quantité",
+    "costCentre": "Centre de coûts",
+    "noCostCentre": "Aucun",
+    "answer": "Réponse du grand livre",
+    "states": {
+      "Waiting": "En route",
+      "Accepted": "Acceptée",
+      "Refused": "Refusée",
+      "Failed": "En échec"
+    },
+    "kinds": {
+      "Issue": "Matériel sorti",
+      "Return": "Matériel rendu",
+      "Labour": "Main-d’œuvre",
+      "OutsideService": "Service externe",
+      "Correction": "Rectification"
+    },
+    "units": {
+      "Minute": "min",
+      "Service": "service"
+    },
+    "acceptance": "Numéro d’acceptation : {{number}}",
+    "corrects": "Annule la ligne {{number}}",
+    "correctsWaiting": "Annule une ligne que le grand livre n’a pas encore acceptée. Elle part après cette ligne.",
+    "problems": {
+      "PeriodClosed": "La période de ce jour est close dans le grand livre. Faites-la rouvrir là-bas, puis renvoyez la ligne.",
+      "CostCentreUnknown": "Le grand livre ne connaît pas ce centre de coûts. Corrigez ici le code du service ou ajoutez-le là-bas, puis renvoyez la ligne.",
+      "Rejected": "Le grand livre a refusé cette ligne pour une raison qui lui est propre. Demandez à ceux qui le tiennent, puis renvoyez la ligne.",
+      "NoAnswer": "Le grand livre n’a pas répondu.",
+      "ConnectionEnded": "La connexion a pris fin avant le départ de la ligne. Ouvrez une connexion qui peut enregistrer des coûts, puis renvoyez la ligne."
+    },
+    "next": "Un nouvel essai part tout seul : {{time}}.",
+    "ended": "Il n’y a plus d’essai automatique. Renvoyez la ligne quand le grand livre sera joignable.",
+    "again": "Renvoyer {{amount}} de {{number}}",
+    "repeated": "La ligne est de nouveau en route. Les autres lignes restent inchangées."
   }
 }

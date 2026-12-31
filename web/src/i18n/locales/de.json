@@ -8169,5 +8169,47 @@
     "Unknown": "Nicht bekannt: Das fremde System hat nie etwas gemeldet.",
     "order": "{{sku}} bestellen",
     "actions": "Einkauf"
+  },
+  "ledger": {
+    "title": "Zeilen der Buchhaltung",
+    "help": "Kosten, die an die Buchhaltung eines fremden Systems gingen, und deren Antwort. Eine erneut gesendete Zeile wird nie doppelt gebucht.",
+    "none": "Keine Zeile der Buchhaltung passt dazu.",
+    "oneWork": "Es werden nur die Buchungszeilen eines Auftrags gezeigt.",
+    "work": "Auftrag",
+    "quantity": "Menge",
+    "costCentre": "Kostenstelle",
+    "noCostCentre": "Keine",
+    "answer": "Antwort der Buchhaltung",
+    "states": {
+      "Waiting": "Unterwegs",
+      "Accepted": "Angenommen",
+      "Refused": "Abgelehnt",
+      "Failed": "Fehlgeschlagen"
+    },
+    "kinds": {
+      "Issue": "Material ausgegeben",
+      "Return": "Material zurückgenommen",
+      "Labour": "Arbeit",
+      "OutsideService": "Fremdleistung",
+      "Correction": "Korrektur"
+    },
+    "units": {
+      "Minute": "Min.",
+      "Service": "Leistung"
+    },
+    "acceptance": "Annahmenummer: {{number}}",
+    "corrects": "Nimmt die Zeile {{number}} zurück",
+    "correctsWaiting": "Nimmt eine Zeile zurück, die noch nicht angenommen ist. Sie geht erst nach dieser Zeile hinaus.",
+    "problems": {
+      "PeriodClosed": "Der Zeitraum dieses Tages ist in der Buchhaltung geschlossen. Lassen Sie ihn dort öffnen und senden Sie die Zeile dann noch einmal.",
+      "CostCentreUnknown": "Die Buchhaltung kennt diese Kostenstelle nicht. Berichtigen Sie hier den Code der Abteilung oder legen Sie ihn dort an und senden Sie die Zeile dann noch einmal.",
+      "Rejected": "Die Buchhaltung hat diese Zeile aus einem eigenen Grund abgelehnt. Fragen Sie dort nach und senden Sie die Zeile dann noch einmal.",
+      "NoAnswer": "Die Buchhaltung hat nicht geantwortet.",
+      "ConnectionEnded": "Die Verbindung endete, bevor die Zeile hinausging. Öffnen Sie eine Verbindung, die Kosten buchen darf, und senden Sie die Zeile dann noch einmal."
+    },
+    "next": "Der nächste Versuch kommt von selbst: {{time}}.",
+    "ended": "Es gibt keinen Versuch mehr von selbst. Senden Sie die Zeile, sobald die Buchhaltung erreichbar ist.",
+    "again": "{{amount}} aus {{number}} noch einmal senden",
+    "repeated": "Die Zeile ist wieder unterwegs. Die anderen Zeilen bleiben, wie sie sind."
   }
 }

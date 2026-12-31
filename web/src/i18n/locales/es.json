@@ -8279,5 +8279,47 @@
     "Unknown": "No se conoce: el sistema externo nunca lo indicó.",
     "order": "Pedir {{sku}}",
     "actions": "Compra"
+  },
+  "ledger": {
+    "title": "Líneas contables",
+    "help": "Costes enviados al libro contable de un sistema externo y su respuesta. Una línea reenviada nunca se registra dos veces.",
+    "none": "Ninguna línea contable coincide.",
+    "oneWork": "Solo se muestran las líneas contables de una orden de trabajo.",
+    "work": "Orden de trabajo",
+    "quantity": "Cantidad",
+    "costCentre": "Centro de coste",
+    "noCostCentre": "Ninguno",
+    "answer": "Respuesta del libro contable",
+    "states": {
+      "Waiting": "En camino",
+      "Accepted": "Aceptada",
+      "Refused": "Rechazada",
+      "Failed": "Con error"
+    },
+    "kinds": {
+      "Issue": "Material entregado",
+      "Return": "Material devuelto",
+      "Labour": "Mano de obra",
+      "OutsideService": "Servicio externo",
+      "Correction": "Corrección"
+    },
+    "units": {
+      "Minute": "min",
+      "Service": "servicio"
+    },
+    "acceptance": "Número de aceptación: {{number}}",
+    "corrects": "Anula la línea {{number}}",
+    "correctsWaiting": "Anula una línea que el libro contable aún no ha aceptado. Sale después de esa línea.",
+    "problems": {
+      "PeriodClosed": "El período de este día está cerrado en el libro contable. Pida que lo abran allí y envíe la línea de nuevo.",
+      "CostCentreUnknown": "El libro contable no conoce este centro de coste. Corrija aquí el código del departamento o añádalo allí, y envíe la línea de nuevo.",
+      "Rejected": "El libro contable rechazó esta línea por un motivo propio. Pregunte a quienes lo llevan y envíe la línea de nuevo.",
+      "NoAnswer": "El libro contable no respondió.",
+      "ConnectionEnded": "La conexión terminó antes de que saliera la línea. Abra una conexión que pueda registrar costes y envíe la línea de nuevo."
+    },
+    "next": "Se reintenta solo: {{time}}.",
+    "ended": "Ya no se reintenta solo. Envíe la línea cuando el libro contable esté disponible.",
+    "again": "Enviar de nuevo {{amount}} de {{number}}",
+    "repeated": "La línea está otra vez en camino. Las demás líneas quedan como están."
   }
 }
