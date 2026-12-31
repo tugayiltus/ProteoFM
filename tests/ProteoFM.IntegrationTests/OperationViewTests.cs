@@ -200,6 +200,26 @@ public sealed class OperationViewTests(DatabaseFixture database) : OperationTest
     }
 
     [Fact]
+    public async Task ManyPostponementsBeforeThePeriodDoNotMakeTheViewTooLarge()
+    {
+        const int MostRows = 10_000;
+        var work = await AddWorkAsync();
+        await ActAsync(Admin, work, "postpone", version => new { version, until = Now.AddDays(1) });
+        await Organization.ExecuteAsync(
+            "INSERT INTO platform.audit_events SELECT copy.* FROM platform.audit_events source "
+            + "CROSS JOIN generate_series(1, $2) number "
+            + "CROSS JOIN LATERAL jsonb_populate_record(source, jsonb_build_object("
+            + "'id', gen_random_uuid(), 'occurred_at', source.occurred_at - interval '60 days')) copy "
+            + "WHERE source.subject_id = $1 AND source.action = 'work_order.postponed'",
+            work, MostRows);
+
+        Assert.Single((await Admin.OperationAsync("OP06")).Rows);
+        Assert.Equal(
+            (System.Net.HttpStatusCode.UnprocessableEntity, "report.export_too_large"),
+            (await Admin.TryOperationAsync("OP06", $"&from={Text(Today.AddDays(-90))}&to={Text(Today)}")).Refusal);
+    }
+
+    [Fact]
     public async Task AServiceJobShowsItsVendor()
     {
         await AddWorkAsync();

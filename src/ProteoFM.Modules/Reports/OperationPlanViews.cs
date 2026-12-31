@@ -142,11 +142,20 @@ public sealed class OperationPlanViews(
 
     private async Task<List<Change>> ReadStopsAsync(OperationQuestion question, CancellationToken cancellationToken)
     {
+        if (question.Sites.Count == 0)
+        {
+            return [];
+        }
+
+        // The limit counts only what can belong to the period. Each site has its own midnight, so the exact check follows.
+        var start = question.Sites.Values.Min(site => site.Start);
+        var end = question.Sites.Values.Max(site => site.End);
         var seen = await works.QueryAsync(question, null, cancellationToken);
         var stops = await (
             from stop in context.AuditEvents
             join work in seen on stop.SubjectId equals work.Id
             where stop.SubjectType == WorkOrder.Subject && stop.Action == PostponedWork.Action
+                && stop.OccurredAt >= start && stop.OccurredAt < end
             orderby stop.OccurredAt descending, stop.Id
             select new { stop.Id, stop.OccurredAt, stop.Details, Work = work })
             .Take(ReportLimits.MostRows + 1).ToListAsync(cancellationToken);
