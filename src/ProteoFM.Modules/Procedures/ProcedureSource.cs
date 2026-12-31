@@ -23,4 +23,12 @@ public sealed class ProcedureSource : ITenantOwned
 
     /// <summary>Whether this installation compared the quote with the text of the file.</summary>
     public required bool IsQuoteChecked { get; init; }
+
+    /// <summary>
+    /// When a person confirmed that the step is still right although the manual ended. It is empty again when the manual is
+    /// replaced or withdrawn after that.
+    /// </summary>
+    public DateTimeOffset? ReviewedAt { get; init; }
+
+    public Guid? ReviewedBy { get; init; }
 }

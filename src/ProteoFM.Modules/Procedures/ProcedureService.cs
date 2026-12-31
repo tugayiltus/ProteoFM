@@ -6,6 +6,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Manuals;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Procedures;
@@ -184,6 +185,11 @@ public sealed class ProcedureService(
             await context.LockProcedureAsync(id, token);
             var row = await FindOpenAsync(id, version, token);
             var draft = ProcedureJson.Read(row.Draft);
+            if (await context.KeepUnreviewedAsync(id, draft, await context.TodayAsync(clock, token), token) is not [])
+            {
+                throw new RejectedException(RejectionKind.Conflict, "procedure.review_needed");
+            }
+
             var known = await context.FindReferencesAsync(id, draft, token);
             var last = await context.PublishedProcedures.Where(one => one.ProcedureId == id)
                 .MaxAsync(one => (int?)one.Number, token) ?? 0;

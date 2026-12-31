@@ -53,4 +53,10 @@ public sealed class Manual : ITenantOwned
 
     public bool IsInForce(DateOnly today) =>
         WithdrawnAt is null && StartsOn <= today && (EndsOn is not { } end || today < end);
+
+    /// <summary>
+    /// Whether steps from it have to be looked at again. A replaced one has ended as soon as the next edition is known, even
+    /// when that edition starts later.
+    /// </summary>
+    public bool HasEnded(DateOnly today) => WithdrawnAt is not null || ReplacedById is not null || EndsOn <= today;
 }

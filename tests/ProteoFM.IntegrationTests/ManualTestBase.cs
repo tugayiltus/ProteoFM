@@ -175,6 +175,19 @@ public abstract class ManualTestBase(DatabaseFixture database, StorageFixture st
 
     protected Task<JsonElement> SourcesAsync(Guid procedure) => Admin.ReadAsync($"procedures/{procedure}/manual-sources");
 
+    /// <summary>Confirms the steps of the draft from these manuals, as they are now.</summary>
+    protected async Task<Answer> TryReviewAsync(Guid procedure, OrganizationClient? person = null, params Guid[] manuals)
+    {
+        var looked = new List<object>();
+        foreach (var manual in manuals)
+        {
+            looked.Add(new { id = manual, version = await ManualVersionAsync(manual) });
+        }
+
+        return await (person ?? Admin).PostAsync(
+            $"procedures/{procedure}/manual-review", new { version = await DraftVersionAsync(procedure), manuals = looked });
+    }
+
     protected static IReadOnlyList<Guid> IdsOf(JsonElement rows) =>
         [.. rows.EnumerateArray().Select(row => row.GetProperty("id").GetGuid())];
 

@@ -77,7 +77,11 @@ internal sealed class ProcedureSourceConfiguration : IEntityTypeConfiguration<Pr
     public void Configure(EntityTypeBuilder<ProcedureSource> builder)
     {
         builder.ToTable("procedure_sources", Schemas.Organization, table =>
-            table.HasCheckConstraint("ck_procedure_sources_page", "(page > 0 AND quote <> '')"));
+        {
+            table.HasCheckConstraint("ck_procedure_sources_page", "(page > 0 AND quote <> '')");
+            table.HasCheckConstraint(
+                "ck_procedure_sources_review", "((reviewed_at IS NULL) = (reviewed_by IS NULL))");
+        });
         builder.HasKey(row => new { row.TenantId, row.ProcedureId, row.FieldId });
         builder.Property(row => row.Quote).HasMaxLength(ManualStepReading.LongestQuote);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);

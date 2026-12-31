@@ -171,6 +171,7 @@ public sealed class ManualService(
             before.ReplacedById = row.Id;
             EndOn(before, edition.StartsOn);
             before.Version++;
+            await ForgetReviewsAsync(id, token);
             events.Audit("manual.replaced", Manual.Subject, id, active.UserId, new { replacedById = row.Id });
             return row;
         }, cancellationToken);
@@ -198,6 +199,7 @@ public sealed class ManualService(
             row.WithdrawalReason = withdrawal.Reason.Trim();
             EndOn(row, await context.TodayAsync(clock, token));
             row.Version++;
+            await ForgetReviewsAsync(id, token);
             events.Audit("manual.withdrawn", Manual.Subject, id, active.UserId);
             return row;
         }, cancellationToken);
@@ -268,6 +270,13 @@ public sealed class ManualService(
             await context.SaveOrRejectAsync(EditionTaken, token);
             return await DescribeAsync(row, token);
         }, cancellationToken);
+
+    /// <summary>Whoever confirmed the steps did not know of this change, so somebody has to look at them again.</summary>
+    private Task<int> ForgetReviewsAsync(Guid id, CancellationToken cancellationToken) =>
+        context.ProcedureSources.Where(source => source.ManualId == id && source.ReviewedAt != null).ExecuteUpdateAsync(
+            source => source.SetProperty(row => row.ReviewedAt, (DateTimeOffset?)null)
+                .SetProperty(row => row.ReviewedBy, (Guid?)null),
+            cancellationToken);
 
     private Task<Manual?> FindLockedAsync(Guid id, CancellationToken cancellationToken) =>
         context.Manuals.FromSql($"SELECT * FROM org.manuals WHERE id = {id} FOR UPDATE")
