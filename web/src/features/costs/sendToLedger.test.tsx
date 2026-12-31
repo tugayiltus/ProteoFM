@@ -59,7 +59,7 @@ test('between two connections the person has to choose', async () => {
   const api = work({ [`GET ${LEDGER_CONNECTIONS}`]: () => ({ isReady: true, items: [LEDGER_LINK, second] }) });
   const { user, dialog, send } = await openDialog(api);
   await send();
-  const field = dialog.getByRole('button', { name: /^Connection/ });
+  const field = dialog.getByRole('combobox', { name: /^Connection/ });
   expect(api.sent(SEND)).toEqual([]);
   await user.click(field);
   await user.click(await screen.findByRole('option', { name: 'Second ledger · south-erp', hidden: true }));
@@ -105,6 +105,6 @@ test('whoever only reads costs sends nothing, and still finds the lines', async 
 
 test('work without costs has nothing to send', async () => {
   await openApp(`/work-orders/${JOB.id}`, work({ [`GET ${COSTS}`]: () => ({ items: [], total: 0, isWithoutLabour: false }) }));
-  expect(await screen.findByText('This work has no costs yet.')).toBeVisible();
+  expect(await screen.findByText('Nothing has been counted for this work yet.')).toBeVisible();
   expect(screen.queryByRole('button', { name: TITLE })).toBeNull();
 });

@@ -58,15 +58,25 @@ test('a correction says that it waits until the first line is accepted', async (
 
 test('of four lines only the refused one is sent again', async () => {
   let refused = REFUSED_LINE;
+  let letGo = () => {};
+  // The page moves the focus when it stops waiting, so it has to wait first.
+  const gate = new Promise<void>((resolve) => { letGo = resolve; });
   const api = costs({
     [`GET ${LEDGER}`]: () => ({ items: LEDGER_LINES.map((line) => (line.id === refused.id ? refused : line)), total: LEDGER_LINES.length }),
-    [REPEAT]: () => (refused = { ...REFUSED_LINE, state: 'Waiting', problem: null, version: 4 }),
+    [REPEAT]: async () => {
+      await gate;
+      refused = { ...REFUSED_LINE, state: 'Waiting', problem: null, version: 4 };
+      return refused;
+    },
   });
   const { user } = await openApp(PAGE, api);
   const table = await lines();
   // The line that waits and the line that was accepted have no button.
   expect(table.getAllByRole('button', { name: /again$/ })).toHaveLength(2);
-  await user.click(table.getByRole('button', { name: AGAIN }));
+  const again = table.getByRole('button', { name: AGAIN });
+  await user.click(again);
+  await waitFor(() => expect(again).toHaveAttribute('aria-busy', 'true'));
+  letGo();
   expect(await screen.findByText('The line is on its way again. The other lines stay as they are.')).toBeVisible();
   expect(api.sent(REPEAT)).toEqual([{ version: REFUSED_LINE.version }]);
   expect(api.calls.filter(({ route }) => route.startsWith('POST '))).toHaveLength(1);
