@@ -787,6 +787,20 @@ connection shows.
 - **Tests:** `suggestion.test.tsx`, `suggestionDecision.test.tsx`, `assistance.spec.ts`, `screens.spec.ts`, `problems.test.tsx`,
   `SuggestionDraftTests`, `SuggestionAssetTests`, `SuggestionSourceTests`.
 
+## `/insights/new` What would be sent for an explanation
+
+- **Who:** `ManageWorkOrders` at the site for a measurement and an inspection. A report needs only the rights that open it.
+- **Way in:** "Look for explanations" at a measurement, at an open report and at an inspection, only while the organization has
+  explanations turned on. The address carries the source and the filter that the person saw: `measurement`, `inspection` or `report`,
+  with `from`, `to`, `site`, `team` and `asset`.
+- **Preview:** the source as a link, the days, the unit, the filter, the time at which the data was read, the facts, the questions
+  without an answer, and word for word the text that would be sent. There is no field for a question.
+- **Start:** only the button at the end sends it. With too little data, or with sensitive data that stays here, there is no button and
+  the page says why. When the data has changed since, nothing is sent and the page reads the data again on request.
+- **API:** `POST /orgs/{orgId}/insights/preview`, `POST /orgs/{orgId}/insights`. Only an administrator can read the switch, so the
+  page asks `GET /orgs/{orgId}/insights/{id}` for a run that never exists and learns it from the answer (ADR-0085).
+- **Tests:** `newInsight.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
+
 ## `/settings/assistance` Machine help
 
 - **Who:** `ManageOrgSettings` for the whole organization.

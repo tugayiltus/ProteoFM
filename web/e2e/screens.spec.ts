@@ -107,6 +107,7 @@ const PRIVATE = [
   ...[REVIEWED_PERMIT, DRAFT_PERMIT, OWN_PERMIT, SUSPENDED_PERMIT].map(({ item }) => `/work-permits/${item.id}`),
   '/suggestions', '/suggestions?state=Rejected', '/suggestions/new',
   `/suggestions/${LEAK_DRAFT.id}`, `/suggestions/${LEAK_DRAFT.id}/edit`, `/suggestions/${REFUSED_DRAFT.id}`,
+  `/insights/new?measurement=${COLD_STORE.measurement.id}`, `/insights/new?inspection=${FAILED.id}`, `/insights/new?report=${COMPLETED_WORK.id}&site=${SITE.id}`,
   '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,
   '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule', '/admin/location-sharing',
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,

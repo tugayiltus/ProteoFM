@@ -7017,6 +7017,37 @@
     "openWork": "{{number}} numaralı iş emrini aç",
     "otherTime": "Başka bir saat veya kişi seç ya da kişi seçmeden onayla."
   },
+  "insights": {
+    "explain": "Açıklama ara",
+    "previewTitle": "Gönderilecek veriler",
+    "previewHelp": "Henüz hiçbir şey gönderilmedi. Önce verileri okuyun. Yalnızca sondaki düğme gönderir.",
+    "scope": "Neyle ilgili",
+    "scopeHelp": "Bağlantı, bilgilerin dayandığı verilere götürür.",
+    "period": "Günler",
+    "unit": "Birim",
+    "filter": "Filtre",
+    "noFilter": "Yok. Görebildiğiniz her şeyi kapsar.",
+    "hiddenChoice": "Seçili, ancak adını göremiyorsunuz",
+    "readAt": "Verilerin zamanı",
+    "facts": "Bilgiler",
+    "factsHelp": "Sunucu bunları verilerden okudu. Hiçbir makine bir şey eklemedi.",
+    "noFacts": "Hiç bilgi yok.",
+    "unanswered": "Yanıtsız sorular",
+    "unansweredHelp": "Bunları kimse yanıtlamadı. Yapılmış sayılmazlar ve hiçbir makine onları yanıtlamaz.",
+    "obstacles": {
+      "tooLittle": "Açıklama için çok az veri var",
+      "tooLittleHelp": "Hiçbir şey gönderilmez ve hiçbir sayı tahmin edilmez. Daha çok gün seçin veya daha çok veri olunca geri gelin.",
+      "withheld": "Bu veriler burada kalır",
+      "withheldHelp": "Hassas işlerle ilgilidir ve kuruluş böyle verileri göndermez. Bir yönetici bunu ayarlardan değiştirebilir."
+    },
+    "sent": "Bu metin gönderilecek",
+    "sentHelp": "Taslak sunucusu tam olarak bu sözcükleri alır, başka bir şey almaz.",
+    "start": "Gönder ve açıklama ara",
+    "changedBeforeStart": "Veriler, siz burada okuduktan sonra değişti. Hiçbir şey gönderilmedi.",
+    "readAgain": "Verileri yeniden oku",
+    "nothingChosen": "Hiçbir şey seçilmedi",
+    "nothingChosenHelp": "Bir ölçümden, rapordan veya denetimden başlayın."
+  },
   "patrolRoutes": {
     "title": "Devriye rotaları",
     "one": "Devriye rotası",

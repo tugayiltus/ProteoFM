@@ -7108,6 +7108,37 @@
     "openWork": "Ouvrir l’ordre de travail {{number}}",
     "otherTime": "Choisissez une autre heure ou personne, ou approuvez sans personne."
   },
+  "insights": {
+    "explain": "Chercher des explications",
+    "previewTitle": "Ce qui serait envoyé",
+    "previewHelp": "Rien n’a encore été envoyé. Lisez d’abord les données. Seul le bouton à la fin les envoie, avec votre accord.",
+    "scope": "De quoi il s’agit",
+    "scopeHelp": "Le lien mène aux données sur lesquelles reposent les faits.",
+    "period": "Jours",
+    "unit": "Unité",
+    "filter": "Filtre",
+    "noFilter": "Aucun. Tout ce que vous pouvez voir est compris.",
+    "hiddenChoice": "Choisi, mais vous ne pouvez pas voir son nom",
+    "readAt": "Données du",
+    "facts": "Faits",
+    "factsHelp": "Le serveur les a lus dans les données. Aucune machine n’a ajouté quoi que ce soit.",
+    "noFacts": "Il n’y a pas de faits.",
+    "unanswered": "Questions sans réponse",
+    "unansweredHelp": "Personne n’y a répondu. Elles ne sont pas considérées comme faites, et aucune machine n’y répond.",
+    "obstacles": {
+      "tooLittle": "Il y a trop peu de données pour une explication",
+      "tooLittleHelp": "Rien n’est envoyé et aucun nombre n’est deviné. Choisissez plus de jours, ou revenez quand il y aura plus de données.",
+      "withheld": "Ces données restent ici",
+      "withheldHelp": "Elles concernent des travaux sensibles, et l’organisation n’envoie pas ces données. Un administrateur peut changer cela dans les paramètres."
+    },
+    "sent": "Ce texte serait envoyé",
+    "sentHelp": "Le serveur des propositions reçoit exactement ces mots, et rien d’autre.",
+    "start": "Envoyer et chercher des explications",
+    "changedBeforeStart": "Les données ont changé depuis que vous les avez lues ici. Rien n’a été envoyé.",
+    "readAgain": "Relire les données",
+    "nothingChosen": "Rien n’est choisi",
+    "nothingChosenHelp": "Commencez par une mesure, un rapport ou une inspection."
+  },
   "patrolRoutes": {
     "title": "Parcours de ronde",
     "one": "Parcours",

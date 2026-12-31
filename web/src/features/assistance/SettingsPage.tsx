@@ -19,6 +19,7 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
+import { insightRoot } from '../insights/insights';
 import { limited } from '../procedures/textLimits';
 import { LONGEST, SERVERS, settingsKey, useAssistanceSettings, type AssistanceSettings, type ServerName } from './assistance';
 
@@ -75,7 +76,10 @@ function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onS
   const { t } = useTranslation();
   const orgId = useOrgId();
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: settingsKey(orgId) });
+  // The pages that offer explanations keep what they know about the switch for a while.
+  const refresh = () => Promise.all([
+    client.invalidateQueries({ queryKey: settingsKey(orgId) }), client.invalidateQueries({ queryKey: insightRoot(orgId) }),
+  ]);
   const form = useForm({
     initial: valuesOf(settings),
     required: mandatory,

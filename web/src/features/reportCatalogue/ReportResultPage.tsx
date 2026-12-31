@@ -18,6 +18,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, useAsset } from '../assets/assets';
+import { ExplainLink } from '../insights/ExplainLink';
 import { ViewLinks } from '../operationViews/ViewLinks';
 import { SiteFilter } from '../reports/SiteFilter';
 import { periodAddress, periodOf, withDay } from '../reports/period';
@@ -122,6 +123,7 @@ function Result({ report }: { report: ReportItem }) {
             isDisabled={file.isPending || !data}
           />
         ))}
+        <ExplainLink subject={{ reportId: report.id, ...filter }} isAllowed />
       </HStack>
       <ProblemBanner error={file.error} />
       {file.data && <Done text={t('reports.saved', { name: file.data })} />}

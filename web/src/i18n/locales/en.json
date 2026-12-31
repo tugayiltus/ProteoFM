@@ -7017,6 +7017,37 @@
     "openWork": "Open work order {{number}}",
     "otherTime": "Choose another time or person, or approve without a person."
   },
+  "insights": {
+    "explain": "Look for explanations",
+    "previewTitle": "What would be sent",
+    "previewHelp": "Nothing has been sent yet. Read the data first. Only the button at the end sends it.",
+    "scope": "What it is about",
+    "scopeHelp": "The link leads to the data behind the facts.",
+    "period": "Days",
+    "unit": "Unit",
+    "filter": "Filter",
+    "noFilter": "None. It covers everything that you may see.",
+    "hiddenChoice": "Chosen, but you cannot see its name",
+    "readAt": "Data from",
+    "facts": "Facts",
+    "factsHelp": "The server read these in the data. No machine has added anything.",
+    "noFacts": "There are no facts.",
+    "unanswered": "Questions without an answer",
+    "unansweredHelp": "Nobody has answered these. They do not count as done, and no machine answers them.",
+    "obstacles": {
+      "tooLittle": "There is too little data for an explanation",
+      "tooLittleHelp": "Nothing is sent, and no number is guessed. Choose more days, or come back when there is more data.",
+      "withheld": "This data stays here",
+      "withheldHelp": "It is about sensitive work, and the organization does not send such data. An administrator can change that in the settings."
+    },
+    "sent": "This text would be sent",
+    "sentHelp": "The server for drafts gets exactly these words and nothing else.",
+    "start": "Send and look for explanations",
+    "changedBeforeStart": "The data has changed since you read it here. Nothing was sent.",
+    "readAgain": "Read the data again",
+    "nothingChosen": "Nothing is chosen",
+    "nothingChosenHelp": "Start at a measurement, a report or an inspection."
+  },
   "patrolRoutes": {
     "title": "Patrol routes",
     "one": "Patrol route",

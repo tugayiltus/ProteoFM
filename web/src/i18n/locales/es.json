@@ -7108,6 +7108,37 @@
     "openWork": "Abrir la orden de trabajo {{number}}",
     "otherTime": "Elige otra hora u otra persona, o aprueba sin persona."
   },
+  "insights": {
+    "explain": "Buscar explicaciones",
+    "previewTitle": "Lo que se enviaría",
+    "previewHelp": "Todavía no se ha enviado nada. Lea primero los datos. Solo los envía el botón del final.",
+    "scope": "De qué se trata",
+    "scopeHelp": "El enlace lleva a los datos en los que se basan los hechos.",
+    "period": "Días",
+    "unit": "Unidad",
+    "filter": "Filtro",
+    "noFilter": "Ninguno. Incluye todo lo que usted puede ver.",
+    "hiddenChoice": "Elegido, pero usted no puede ver su nombre",
+    "readAt": "Datos del",
+    "facts": "Hechos",
+    "factsHelp": "El servidor los leyó en los datos. Ninguna máquina ha añadido nada.",
+    "noFacts": "No hay hechos.",
+    "unanswered": "Preguntas sin respuesta",
+    "unansweredHelp": "Nadie las ha respondido. No cuentan como hechas y ninguna máquina las responde.",
+    "obstacles": {
+      "tooLittle": "Hay muy pocos datos para una explicación",
+      "tooLittleHelp": "No se envía nada ni se adivina ningún número. Elija más días o vuelva cuando haya más datos.",
+      "withheld": "Estos datos se quedan aquí",
+      "withheldHelp": "Se refieren a trabajos sensibles y la organización no envía esos datos. Un administrador puede cambiarlo en los ajustes."
+    },
+    "sent": "Este texto se enviaría",
+    "sentHelp": "El servidor de borradores recibe exactamente estas palabras y nada más.",
+    "start": "Enviar y buscar explicaciones",
+    "changedBeforeStart": "Los datos han cambiado desde que usted los leyó aquí. No se ha enviado nada.",
+    "readAgain": "Leer los datos otra vez",
+    "nothingChosen": "No se ha elegido nada",
+    "nothingChosenHelp": "Empiece en una medición, un informe o una inspección."
+  },
   "patrolRoutes": {
     "title": "Rutas de ronda",
     "one": "Ruta",

@@ -7017,6 +7017,37 @@
     "openWork": "Arbeitsauftrag {{number}} öffnen",
     "otherTime": "Wählen Sie eine andere Zeit oder Person, oder geben Sie ohne Person frei."
   },
+  "insights": {
+    "explain": "Erklärungen suchen",
+    "previewTitle": "Was gesendet würde",
+    "previewHelp": "Noch wurde nichts gesendet. Lesen Sie zuerst die Daten. Nur die Schaltfläche am Ende sendet sie.",
+    "scope": "Worum es geht",
+    "scopeHelp": "Der Link führt zu den Daten hinter den Fakten.",
+    "period": "Tage",
+    "unit": "Einheit",
+    "filter": "Filter",
+    "noFilter": "Keiner. Es umfasst alles, was Sie sehen dürfen.",
+    "hiddenChoice": "Gewählt, aber Sie können den Namen nicht sehen",
+    "readAt": "Stand der Daten",
+    "facts": "Fakten",
+    "factsHelp": "Der Server hat sie in den Daten gelesen. Keine Maschine hat etwas hinzugefügt.",
+    "noFacts": "Es gibt keine Fakten.",
+    "unanswered": "Fragen ohne Antwort",
+    "unansweredHelp": "Niemand hat sie beantwortet. Sie gelten nicht als erledigt, und keine Maschine beantwortet sie.",
+    "obstacles": {
+      "tooLittle": "Für eine Erklärung gibt es zu wenige Daten",
+      "tooLittleHelp": "Es wird nichts gesendet und keine Zahl geraten. Wählen Sie mehr Tage, oder kommen Sie wieder, wenn es mehr Daten gibt.",
+      "withheld": "Diese Daten bleiben hier",
+      "withheldHelp": "Sie betreffen sensible Arbeiten, und die Organisation sendet solche Daten nicht. Das kann die Administration in den Einstellungen ändern."
+    },
+    "sent": "Dieser Text würde gesendet",
+    "sentHelp": "Der Server für Entwürfe bekommt genau diese Wörter und sonst nichts.",
+    "start": "Senden und Erklärungen suchen",
+    "changedBeforeStart": "Die Daten haben sich geändert, seit Sie sie hier gelesen haben. Es wurde nichts gesendet.",
+    "readAgain": "Daten neu lesen",
+    "nothingChosen": "Es ist nichts gewählt",
+    "nothingChosenHelp": "Beginnen Sie bei einer Messung, einem Bericht oder einer Inspektion."
+  },
   "patrolRoutes": {
     "title": "Routen der Kontrollgänge",
     "one": "Route",

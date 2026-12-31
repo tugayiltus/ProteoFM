@@ -42,6 +42,8 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
   [/^POST \/orgs\/[^/]+\/translations\/read$/, []],
   [/^GET \/orgs\/[^/]+\/reports\/operations$/, []],
+  // The question by which a page finds out whether explanations are on. They are off at first.
+  [/^GET \/orgs\/[^/]+\/insights\/00000000-0000-0000-0000-000000000000$/, problem(409, 'insight.off')],
 ];
 
 /** Answers like the server, for unit tests and for browser tests. A call without a handler is an error. */
