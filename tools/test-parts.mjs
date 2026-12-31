@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 export const PARTS = 18;
 
 /** The parts of the browser tests, `pages-1` and so on. */
-export const PAGE_PARTS = 2;
+export const PAGE_PARTS = 4;
 
 const ROOT = join(import.meta.dirname, '..');
 const PROJECT = 'tests/ProteoFM.IntegrationTests';
