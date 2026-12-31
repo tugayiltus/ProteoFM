@@ -1332,6 +1332,11 @@
     "integration_no_adapter": "No system is set that can be asked for records. Ask the operator of this installation.",
     "integration_source_failed": "The other system stopped answering. What already came is kept. Try again later.",
     "integration_cursor_ended": "This reading is over. Start a new one.",
+    "integration_person_matched": "This number or this person is already matched in this system. Remove the other match first.",
+    "ledger_no_adapter": "No ledger is set for this installation. Ask the operator.",
+    "ledger_no_connection": "No open connection may book costs in the ledger of this work. Open one first.",
+    "ledger_not_failed": "This line does not wait for a repetition. Load the list again.",
+    "ledger_other_ledger": "The costs of this work are already in another ledger. Send the rest there.",
     "integration_supplier_sites": "The supplier also serves sites that this connection does not cover. A connection for all its sites is needed."
   },
   "assets": {
@@ -7927,7 +7932,9 @@
       "ReadDatasets": "Read data sets",
       "ReadCosts": "Read costs",
       "SendOrders": "Send orders",
-      "SendParts": "Send catalogues and stock"
+      "SendParts": "Send catalogues and stock",
+      "BookCosts": "Book costs in a ledger",
+      "SendPeople": "Send availability and certificates"
     },
     "states": {
       "Active": "Open",
@@ -7951,7 +7958,9 @@
       "ReadDatasets": "It reads the assets, work orders and other data of its sites.",
       "ReadCosts": "This opens prices and costs as well. It can only be chosen together with reading data sets.",
       "SendOrders": "It sends purchase orders and their states.",
-      "SendParts": "It sends price lists of vendors and their stock."
+      "SendParts": "It sends price lists of vendors and their stock.",
+      "BookCosts": "Costs with their cost centre leave for this system. You choose the work each time.",
+      "SendPeople": "It sends only when people are away and which certificates are valid. Reasons and health data are refused."
     },
     "chooseSites": "Choose sites",
     "validity": "The key is valid for",
@@ -8012,7 +8021,9 @@
     "kinds": {
       "Order": "Order",
       "Catalog": "Price list",
-      "Stock": "Stock"
+      "Stock": "Stock",
+      "Availability": "Availability",
+      "Certificate": "Certificate"
     },
     "inboxStates": {
       "Applied": "Applied",

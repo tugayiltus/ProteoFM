@@ -1332,6 +1332,11 @@
     "integration_no_adapter": "Es ist kein System eingerichtet, das nach Datensätzen gefragt werden kann. Wenden Sie sich an den Betreiber dieser Installation.",
     "integration_source_failed": "Das andere System antwortet nicht mehr. Was schon ankam, bleibt erhalten. Versuchen Sie es später erneut.",
     "integration_cursor_ended": "Dieser Lesevorgang ist beendet. Beginnen Sie einen neuen.",
+    "integration_person_matched": "Diese Nummer oder diese Person ist in diesem System bereits zugeordnet. Entfernen Sie zuerst die andere Zuordnung.",
+    "ledger_no_adapter": "Für diese Installation ist keine Buchhaltung eingerichtet. Wenden Sie sich an den Betreiber.",
+    "ledger_no_connection": "Keine offene Verbindung darf Kosten in die Buchhaltung dieses Auftrags buchen. Öffnen Sie zuerst eine.",
+    "ledger_not_failed": "Diese Zeile wartet nicht auf eine Wiederholung. Laden Sie die Liste neu.",
+    "ledger_other_ledger": "Die Kosten dieses Auftrags stehen bereits in einer anderen Buchhaltung. Senden Sie den Rest dorthin.",
     "integration_supplier_sites": "Der Lieferant beliefert auch Standorte, die diese Verbindung nicht abdeckt. Nötig ist eine Verbindung für alle seine Standorte."
   },
   "assets": {
@@ -7927,7 +7932,9 @@
       "ReadDatasets": "Datensätze lesen",
       "ReadCosts": "Kosten lesen",
       "SendOrders": "Bestellungen senden",
-      "SendParts": "Kataloge und Bestände senden"
+      "SendParts": "Kataloge und Bestände senden",
+      "BookCosts": "Kosten in eine Buchhaltung buchen",
+      "SendPeople": "Verfügbarkeit und Nachweise senden"
     },
     "states": {
       "Active": "Offen",
@@ -7951,7 +7958,9 @@
       "ReadDatasets": "Sie liest Anlagen, Arbeitsaufträge und andere Daten ihrer Standorte.",
       "ReadCosts": "Das öffnet auch Preise und Kosten. Es ist nur zusammen mit dem Lesen der Datensätze wählbar.",
       "SendOrders": "Sie sendet Bestellungen und deren Stand.",
-      "SendParts": "Sie sendet Preislisten und Bestände der Lieferanten."
+      "SendParts": "Sie sendet Preislisten und Bestände der Lieferanten.",
+      "BookCosts": "Kosten gehen mit ihrer Kostenstelle an dieses System. Den Auftrag wählen Sie jedes Mal selbst.",
+      "SendPeople": "Sie sendet nur, wann Personen fehlen und welche Nachweise gültig sind. Gründe und Gesundheitsdaten werden abgelehnt."
     },
     "chooseSites": "Standorte wählen",
     "validity": "Der Schlüssel gilt",
@@ -8012,7 +8021,9 @@
     "kinds": {
       "Order": "Bestellung",
       "Catalog": "Preisliste",
-      "Stock": "Bestand"
+      "Stock": "Bestand",
+      "Availability": "Verfügbarkeit",
+      "Certificate": "Nachweis"
     },
     "inboxStates": {
       "Applied": "Übernommen",

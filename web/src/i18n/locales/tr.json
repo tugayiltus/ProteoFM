@@ -1332,6 +1332,11 @@
     "integration_no_adapter": "Kayıt istenebilecek bir sistem ayarlanmamış. Bu kurulumun işletmecisine başvurun.",
     "integration_source_failed": "Diğer sistem yanıt vermeyi kesti. Gelenler saklandı. Daha sonra tekrar deneyin.",
     "integration_cursor_ended": "Bu okuma sona erdi. Yeni bir okuma başlatın.",
+    "integration_person_matched": "Bu numara veya bu kişi bu sistemde zaten eşleştirilmiş. Önce diğer eşleştirmeyi kaldırın.",
+    "ledger_no_adapter": "Bu kurulum için bir muhasebe sistemi ayarlanmamış. İşletmeciye başvurun.",
+    "ledger_no_connection": "Açık bir bağlantı bu işin muhasebe sistemine maliyet işleyemiyor. Önce bir bağlantı açın.",
+    "ledger_not_failed": "Bu satır yeniden gönderilmeyi beklemiyor. Listeyi yeniden yükleyin.",
+    "ledger_other_ledger": "Bu işin maliyetleri zaten başka bir muhasebe sisteminde. Kalanını oraya gönderin.",
     "integration_supplier_sites": "Tedarikçi bu bağlantının kapsamadığı tesislere de hizmet veriyor. Tüm tesislerini kapsayan bir bağlantı gerekiyor."
   },
   "assets": {
@@ -7927,7 +7932,9 @@
       "ReadDatasets": "Veri kümelerini okuma",
       "ReadCosts": "Maliyetleri okuma",
       "SendOrders": "Sipariş gönderme",
-      "SendParts": "Katalog ve stok gönderme"
+      "SendParts": "Katalog ve stok gönderme",
+      "BookCosts": "Muhasebe sistemine maliyet işleme",
+      "SendPeople": "Uygunluk ve belge gönderme"
     },
     "states": {
       "Active": "Açık",
@@ -7951,7 +7958,9 @@
       "ReadDatasets": "Kendi tesislerinin varlıklarını, iş emirlerini ve diğer verilerini okur.",
       "ReadCosts": "Fiyatları ve maliyetleri de açar. Yalnızca veri kümelerini okumayla birlikte seçilebilir.",
       "SendOrders": "Satın alma siparişlerini ve durumlarını gönderir.",
-      "SendParts": "Tedarikçilerin fiyat listelerini ve stoklarını gönderir."
+      "SendParts": "Tedarikçilerin fiyat listelerini ve stoklarını gönderir.",
+      "BookCosts": "Maliyetler masraf merkeziyle birlikte bu sisteme gider. İşi her seferinde siz seçersiniz.",
+      "SendPeople": "Yalnızca kişilerin ne zaman olmadığını ve hangi belgelerin geçerli olduğunu gönderir. Nedenler ve sağlık bilgileri reddedilir."
     },
     "chooseSites": "Tesis seçin",
     "validity": "Anahtarın geçerliliği",
@@ -8012,7 +8021,9 @@
     "kinds": {
       "Order": "Sipariş",
       "Catalog": "Fiyat listesi",
-      "Stock": "Stok"
+      "Stock": "Stok",
+      "Availability": "Uygunluk",
+      "Certificate": "Belge"
     },
     "inboxStates": {
       "Applied": "İşlendi",

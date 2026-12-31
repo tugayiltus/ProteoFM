@@ -931,5 +931,18 @@
   "org.sku_reviews.confirmed_sku": "The number that stood in the review when a person named the part. Only this one passes.",
   "org.sku_reviews.vendor_id": "The supplier whose code it is. Null when a report of stock brought it.",
   "org.dataset_snapshots": "Frozen readings of datasets, so that pages fit together. The worker deletes them without a right to read the content.",
-  "org.dataset_snapshots.expires_at": "The end of the reading and of its cursors."
+  "org.dataset_snapshots.expires_at": "The end of the reading and of its cursors.",
+  "org.ledger_lines": "The costs of work orders on their way to an outside ledger. Each line of cost has at most one row (ADR-0081).",
+  "org.ledger_lines.acceptance_number": "The number that the ledger gave the line. Set exactly for an accepted one.",
+  "org.ledger_lines.corrects_id": "The first line that this one takes back. It is sent only after that line was accepted.",
+  "org.ledger_lines.cost_entry_id": "The line of cost. It is there once, so nothing is booked twice.",
+  "org.ledger_lines.next_try_at": "When a line without an answer is sent again without anybody.",
+  "org.ledger_lines.problem": "The kind of the refusal, never the words of the ledger.",
+  "org.outside_people": "Which member the number of an outside system for people means. An administrator matches them (ADR-0081).",
+  "org.outside_availabilities": "When a person is away by the word of an outside system. It holds no reason.",
+  "org.outside_availabilities.conflict": "What of our own plan the entry does not fit. Null when it fits.",
+  "org.outside_availabilities.review": "What a planner decided about an entry that does not fit. Our own plan never changes by it.",
+  "org.outside_certificates": "Which proof of a skill an outside system knows. It holds no document and no result.",
+  "org.outside_certificates.conflict": "Set when our own proofs count on other days.",
+  "org.outside_certificates.review": "An entry that nobody accepted takes a proof away and never gives one."
 }

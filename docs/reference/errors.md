@@ -409,11 +409,16 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `integration.no_adapter` | 409 | No system is set that can be asked for records. Ask the operator of this installation. | The operator has set no system that can be asked for records. |
 | `integration.no_address` | 409 | This connection has no address for messages yet. | The connection has no address for messages, so there is nothing to test. |
 | `integration.not_failed` | 409 | This entry is no longer in the queue of errors. | Only an entry or a delivery in the queue of errors is repeated or dismissed. |
+| `integration.person_matched` | 409 | This number or this person is already matched in this system. Remove the other match first. | In one outside system a number means one person, and a person has one number. |
 | `integration.revoked` | 409 | This connection was closed. Make a new one. | A closed connection does not change and gets no new key. |
 | `integration.scope_missing` | 403 | This key is not allowed to do that. | The key of an outside system does not have the scope for this address. |
 | `integration.source_failed` | 503 | The other system stopped answering. What already came is kept. Try again later. | The outside system stopped in the middle of its records. What came before stays, and a new run repeats nothing. |
 | `integration.source_taken` | 409 | This system already has an open connection. Close it first. | An outside system has one open connection. |
 | `integration.supplier_sites` | 409 | The supplier also serves sites that this connection does not cover. A connection for all its sites is needed. | A catalogue came for a supplier that also serves a site outside the connection. Its prices would count there too. Give the outside system a connection for all sites of the supplier. |
+| `ledger.no_adapter` | 409 | No ledger is set for this installation. Ask the operator. | The operator has set no ledger, so no cost leaves the product. |
+| `ledger.no_connection` | 409 | No open connection may book costs in the ledger of this work. Open one first. | The connection of the line was closed, and its system has no other one with the scope for costs at the site. |
+| `ledger.not_failed` | 409 | This line does not wait for a repetition. Load the list again. | Only a line that the ledger refused, or that got no answer, is sent again. |
+| `ledger.other_ledger` | 409 | The costs of this work are already in another ledger. Send the rest there. | The lines of one work order go to one outside system. Otherwise its cost would stand in two ledgers. |
 | `security.handover_changed` | 409 | The open incidents changed meanwhile. Load the list again and look at it once more. | The receiver has to name exactly the incidents that are open now. One was recorded or closed meanwhile. |
 | `security.handover_open` | 409 | A handover of this site already waits to be accepted. | One handover of a site waits at a time. |
 | `security.handover_over` | 409 | This handover was already accepted or withdrawn. | An accepted or withdrawn handover never changes. |

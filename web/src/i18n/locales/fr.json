@@ -1340,6 +1340,11 @@
     "integration_no_adapter": "Aucun système n’est configuré pour fournir des enregistrements. Adressez-vous à l’exploitant de cette installation.",
     "integration_source_failed": "L’autre système ne répond plus. Ce qui est déjà arrivé est conservé. Réessayez plus tard.",
     "integration_cursor_ended": "Cette lecture est terminée. Commencez-en une nouvelle.",
+    "integration_person_matched": "Ce numéro ou cette personne est déjà associé dans ce système. Retirez d’abord l’autre association.",
+    "ledger_no_adapter": "Aucun grand livre n’est configuré pour cette installation. Adressez-vous à l’exploitant.",
+    "ledger_no_connection": "Aucune connexion ouverte ne peut enregistrer des coûts dans le grand livre de ce travail. Ouvrez-en une d’abord.",
+    "ledger_not_failed": "Cette ligne n’attend pas de nouvel envoi. Rechargez la liste.",
+    "ledger_other_ledger": "Les coûts de ce travail sont déjà dans un autre grand livre. Envoyez-y le reste.",
     "integration_supplier_sites": "Le fournisseur dessert aussi des sites que cette connexion ne couvre pas. Il faut une connexion pour tous ses sites."
   },
   "assets": {
@@ -8035,7 +8040,9 @@
       "ReadDatasets": "Lire les jeux de données",
       "ReadCosts": "Lire les coûts",
       "SendOrders": "Envoyer des commandes",
-      "SendParts": "Envoyer des catalogues et des stocks"
+      "SendParts": "Envoyer des catalogues et des stocks",
+      "BookCosts": "Enregistrer des coûts dans un grand livre",
+      "SendPeople": "Envoyer la disponibilité et les certificats"
     },
     "states": {
       "Active": "Ouverte",
@@ -8059,7 +8066,9 @@
       "ReadDatasets": "Elle lit les équipements, les ordres de travail et les autres données de ses sites.",
       "ReadCosts": "Cela ouvre aussi les prix et les coûts. Ce choix n’est possible qu’avec la lecture des jeux de données.",
       "SendOrders": "Elle envoie des bons de commande et leur état.",
-      "SendParts": "Elle envoie les listes de prix et les stocks des fournisseurs."
+      "SendParts": "Elle envoie les listes de prix et les stocks des fournisseurs.",
+      "BookCosts": "Les coûts partent vers ce système avec leur centre de coûts. Vous choisissez le travail à chaque fois.",
+      "SendPeople": "Elle envoie seulement les absences des personnes et les certificats valides. Les motifs et les données de santé sont refusés."
     },
     "chooseSites": "Choisir des sites",
     "validity": "La clé est valable",
@@ -8120,7 +8129,9 @@
     "kinds": {
       "Order": "Commande",
       "Catalog": "Liste de prix",
-      "Stock": "Stock"
+      "Stock": "Stock",
+      "Availability": "Disponibilité",
+      "Certificate": "Certificat"
     },
     "inboxStates": {
       "Applied": "Appliquée",

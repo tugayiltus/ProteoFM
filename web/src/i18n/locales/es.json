@@ -1340,6 +1340,11 @@
     "integration_no_adapter": "No hay ningún sistema configurado al que pedir registros. Consulte al operador de esta instalación.",
     "integration_source_failed": "El otro sistema ha dejado de responder. Lo que ya llegó se conserva. Inténtelo de nuevo más tarde.",
     "integration_cursor_ended": "Esta lectura ha terminado. Inicie una nueva.",
+    "integration_person_matched": "Este número o esta persona ya están asignados en este sistema. Quite primero la otra asignación.",
+    "ledger_no_adapter": "Esta instalación no tiene ningún libro contable configurado. Consulte al operador.",
+    "ledger_no_connection": "Ninguna conexión abierta puede registrar costes en el libro contable de este trabajo. Abra una primero.",
+    "ledger_not_failed": "Esta línea no espera ninguna repetición. Cargue la lista de nuevo.",
+    "ledger_other_ledger": "Los costes de este trabajo ya están en otro libro contable. Envíe allí el resto.",
     "integration_supplier_sites": "El proveedor atiende también centros que esta conexión no cubre. Se necesita una conexión para todos sus centros."
   },
   "assets": {
@@ -8035,7 +8040,9 @@
       "ReadDatasets": "Leer conjuntos de datos",
       "ReadCosts": "Leer costes",
       "SendOrders": "Enviar pedidos",
-      "SendParts": "Enviar catálogos y existencias"
+      "SendParts": "Enviar catálogos y existencias",
+      "BookCosts": "Registrar costes en un libro contable",
+      "SendPeople": "Enviar disponibilidad y certificados"
     },
     "states": {
       "Active": "Abierta",
@@ -8059,7 +8066,9 @@
       "ReadDatasets": "Lee los activos, las órdenes de trabajo y los demás datos de sus sedes.",
       "ReadCosts": "Esto abre también los precios y los costes. Solo se puede elegir con la lectura de los conjuntos de datos.",
       "SendOrders": "Envía pedidos de compra y su estado.",
-      "SendParts": "Envía las listas de precios y las existencias de los proveedores."
+      "SendParts": "Envía las listas de precios y las existencias de los proveedores.",
+      "BookCosts": "Los costes salen hacia este sistema con su centro de coste. Usted elige el trabajo cada vez.",
+      "SendPeople": "Solo envía cuándo se ausentan las personas y qué certificados son válidos. Los motivos y los datos de salud se rechazan."
     },
     "chooseSites": "Elegir sedes",
     "validity": "La clave vale",
@@ -8120,7 +8129,9 @@
     "kinds": {
       "Order": "Pedido",
       "Catalog": "Lista de precios",
-      "Stock": "Existencias"
+      "Stock": "Existencias",
+      "Availability": "Disponibilidad",
+      "Certificate": "Certificado"
     },
     "inboxStates": {
       "Applied": "Aplicada",
