@@ -7079,7 +7079,13 @@
     "edited": "Metni değiştirdiniz. Not böyle olacak:",
     "finalHelp": "Bu karar değişmez. Yeni veri olduğunda yeni bir açıklama başlatın.",
     "wasAccepted": "Metin not olarak kabul edildi. Kaynağının yanında duruyor.",
-    "wasRejected": "Açıklama reddedildi. Not yok."
+    "wasRejected": "Açıklama reddedildi. Not yok.",
+    "notes": "Kabul edilen notlar",
+    "notesHelp": "Bu olası açıklamaları kişiler kabul etti. Bunlar nottur, bir nedenin kanıtı değildir ve onlardan iş doğmadı.",
+    "ownNotesHelp": "Bu rapor için bu olası açıklamaları siz kabul ettiniz, her birinin kendi günleri ve filtresi vardır. Onları burada yalnızca siz okuyabilirsiniz. Bir nedenin kanıtı değildirler.",
+    "acceptedBy": "{{name}} bunu {{time}} tarihinde kabul etti.",
+    "acceptedAt": "{{time}} tarihinde kabul edildi.",
+    "behindNote": "{{time}} tarihli notun dayandığı bilgiler"
   },
   "patrolRoutes": {
     "title": "Devriye rotaları",

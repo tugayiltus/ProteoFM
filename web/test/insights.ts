@@ -82,6 +82,32 @@ export const REJECTED_RUN: Run = {
   ...COLD_RUN, id: '0199b3a0-0000-7000-8000-0000000f7006', decision: 'Rejected', reason: 'The door is always closed.', decidedAt: DECIDED_AT, version: 3,
 };
 
+type Note = Schemas['InsightNote'];
+
+const noteOf = ({ id, kind, from, to, readAt, facts, unanswered, text }: Run, more: Partial<Note> = {}): Note => ({
+  id, kind, from, to, readAt, facts, unanswered, text: text ?? '', writtenBy: 'Bora Kaya', writtenAt: DECIDED_AT, ...more,
+});
+export const COLD_NOTE = noteOf(COLD_RUN);
+/** The person who accepted it has left the organization since. */
+export const ROUND_NOTE = noteOf(ROUND_RUN, { writtenBy: null });
+export const REPORT_NOTE = noteOf(REPORT_RUN);
+export const INSIGHT_NOTES = `GET ${INSIGHTS}/notes`;
+
+/** The server gives the notes of the one source that it is asked for. */
+export const onNotes = (api: FakeApi) => api.on({
+  [INSIGHT_NOTES]: (_body, _path, query) => {
+    if (query?.get('meterId') === COLD_RUN.meterId) {
+      return [COLD_NOTE];
+    }
+
+    if (query?.get('inspectionId') === ROUND_RUN.inspectionId) {
+      return [ROUND_NOTE];
+    }
+
+    return query?.get('reportId') === REPORT_RUN.report?.id ? [REPORT_NOTE] : [];
+  },
+});
+
 const RUNS = [COLD_RUN, WAITING_RUN, ROUND_RUN, REPORT_RUN, ACCEPTED_RUN, REJECTED_RUN];
 export const runRoute = ({ id }: Run) => `GET ${INSIGHTS}/${id}`;
 
@@ -94,7 +120,7 @@ export function onInsights(api: FakeApi): FakeApi {
   });
 }
 
-/** A run that remembers what a person does with it. */
+/** A run that remembers what a person does with it. An accepted text becomes a note at its measurement. */
 export function onChangingRun(api: FakeApi, start: Run): FakeApi {
   let current = start;
   const one = `${INSIGHTS}/${start.id}`;
@@ -108,6 +134,7 @@ export function onChangingRun(api: FakeApi, start: Run): FakeApi {
   };
   return api.on({
     [`GET ${one}`]: () => current,
+    [INSIGHT_NOTES]: (_body, _path, query) => (current.decision === 'Accepted' && query?.get('meterId') === current.meterId ? [noteOf(current)] : []),
     [`PUT ${one}`]: (body) => change(body, { text: (body as Schemas['InsightChange']).text }),
     [`POST ${one}/accept`]: (body) => change(body, { decision: 'Accepted', decidedAt: DECIDED_AT }),
     [`POST ${one}/reject`]: (body) => change(body, { decision: 'Rejected', decidedAt: DECIDED_AT, reason: (body as Schemas['InsightRefusalReason']).reason }),

@@ -7170,7 +7170,13 @@
     "edited": "Usted ha cambiado el texto. Esta sería la nota:",
     "finalHelp": "Esta decisión es definitiva. Cuando haya datos nuevos, inicie una nueva explicación.",
     "wasAccepted": "El texto se aceptó como nota. Está junto a su fuente.",
-    "wasRejected": "La explicación se rechazó. No hay ninguna nota."
+    "wasRejected": "La explicación se rechazó. No hay ninguna nota.",
+    "notes": "Notas aceptadas",
+    "notesHelp": "Unas personas aceptaron estas explicaciones posibles. Son notas y no la prueba de una causa, y de ellas no salió ningún trabajo.",
+    "ownNotesHelp": "Usted aceptó estas explicaciones posibles para este informe, cada una con sus días y su filtro. Solo usted puede leerlas aquí. No prueban ninguna causa.",
+    "acceptedBy": "{{name}} aceptó esto el {{time}}.",
+    "acceptedAt": "Aceptado el {{time}}.",
+    "behindNote": "Hechos detrás de la nota del {{time}}"
   },
   "patrolRoutes": {
     "title": "Rutas de ronda",

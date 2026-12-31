@@ -11,6 +11,7 @@ type Schemas = components['schemas'];
 
 export type InsightItem = Schemas['InsightItem'];
 export type InsightFact = Schemas['InsightFact'];
+export type InsightNote = Schemas['InsightNote'];
 export type InsightOrder = Schemas['InsightOrder'];
 type InsightKind = Schemas['InsightKind'];
 
@@ -27,6 +28,11 @@ export function newInsightAddress({ meterId, inspectionId, reportId, from, to, f
   }).filter((entry): entry is [string, string] => Boolean(entry[1]));
   return `${INSIGHTS_ADDRESS}/new?${new URLSearchParams(named)}`;
 }
+
+/** The server also names each question without an answer as a fact. The pages list those apart. */
+const UNANSWERED_KEY = 'open';
+
+export const knownFacts = (facts: readonly InsightFact[]) => facts.filter(({ key }) => key !== UNANSWERED_KEY).map(({ text }) => text);
 
 export const insightRoot = (orgId: string) => ['orgs', orgId, 'insights'] as const;
 
@@ -78,6 +84,18 @@ export function useInsight(id: string) {
     queryKey: [...insightRoot(orgId), 'run', id],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/insights/{id}', { params: { path: { orgId, id } }, signal })),
     refetchInterval: ({ state: { data } }) => (data?.state === 'Waiting' && data.decision === 'Open' ? WAITING_MS : false),
+  });
+}
+
+/** Where a note stands. */
+export interface NoteSource { meterId?: string; inspectionId?: string; reportId?: string }
+
+/** The accepted notes of one source. They are read whether or not the organization still offers explanations. */
+export function useInsightNotes(source: NoteSource) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...insightRoot(orgId), 'notes', source],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/insights/notes', { params: { path: { orgId }, query: source }, signal })),
   });
 }
 

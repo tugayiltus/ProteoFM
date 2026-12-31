@@ -7079,7 +7079,13 @@
     "edited": "Sie haben den Text geändert. Das wäre die Notiz:",
     "finalHelp": "Diese Entscheidung bleibt. Wenn es neue Daten gibt, starten Sie eine neue Erklärung.",
     "wasAccepted": "Der Text wurde als Notiz angenommen. Er steht bei seiner Quelle.",
-    "wasRejected": "Die Erklärung wurde abgelehnt. Es gibt keine Notiz."
+    "wasRejected": "Die Erklärung wurde abgelehnt. Es gibt keine Notiz.",
+    "notes": "Angenommene Notizen",
+    "notesHelp": "Personen haben diese möglichen Erklärungen angenommen. Es sind Notizen und kein Beweis für eine Ursache, und daraus entstand keine Arbeit.",
+    "ownNotesHelp": "Sie haben diese möglichen Erklärungen für diesen Bericht angenommen, jede mit eigenen Tagen und eigenem Filter. Nur Sie können sie hier lesen. Sie beweisen keine Ursache.",
+    "acceptedBy": "{{name}} hat dies am {{time}} angenommen.",
+    "acceptedAt": "Angenommen am {{time}}.",
+    "behindNote": "Fakten hinter der Notiz vom {{time}}"
   },
   "patrolRoutes": {
     "title": "Routen der Kontrollgänge",

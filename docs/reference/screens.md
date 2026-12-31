@@ -1407,8 +1407,10 @@ connection shows.
 - "Download the PDF" gives the inspection as it is now, with its photos and signatures, in the chosen language.
 - An inspection of a round has a link back to the round.
 - A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
+- Whoever manages work can look for possible explanations, when the organization has turned them on. The accepted notes stand on the
+  page for everybody who can open it, also after explanations were turned off. Without a note there is no such part.
 - **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
-  `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
+  `printInspection.test.tsx`, `newInsight.test.tsx`, `insightNotes.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
 
 ## `/inspections/:id/result` Result of an inspection
 
@@ -1753,7 +1755,9 @@ connection shows.
 - **No data:** a share or an average without anything to hold it against reads "No data", never 0. Missing labour costs and
   records without a value are said above the figures.
 - **Files:** CSV, Excel and PDF with the same filter, in the language of the person.
-- **Tests:** `result.test.tsx`, `catalogue-reports.spec.ts`, `screens.spec.ts`.
+- **Explanations:** when the organization has turned them on, a link takes the filter to the preview. The accepted notes at a report
+  are only those of the person, each with its own days.
+- **Tests:** `result.test.tsx`, `newInsight.test.tsx`, `insightNotes.test.tsx`, `catalogue-reports.spec.ts`, `screens.spec.ts`.
 
 ## `/reports/operations` Operation reports
 
@@ -2249,8 +2253,11 @@ connection shows.
   an estimated part is named.
 - **Filters:** the period and the step of the course. They stand in the address, in the time zone of the site.
 - **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
+- **Explanations:** when the organization has turned them on, whoever manages work can take the chosen days to the preview. Accepted
+  notes stand below the course with the facts behind them, also after explanations were turned off.
 - **Not there yet:** the page of a work order has no link to its measurement.
-- **Tests:** `measurements.test.tsx`, `series.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
+- **Tests:** `measurements.test.tsx`, `series.test.tsx`, `gaps.test.ts`, `newInsight.test.tsx`, `insightNotes.test.tsx`,
+  `measurements.spec.ts`, `insights.spec.ts`, `screens.spec.ts`.
 
 ## `/energy` Energy use
 

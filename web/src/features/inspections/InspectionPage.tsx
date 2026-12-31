@@ -24,6 +24,7 @@ import { roundAddress as cleaningRoundAddress } from '../cleaning/rounds';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { InspectionFindings } from '../findings/InspectionFindings';
 import { ExplainLink } from '../insights/ExplainLink';
+import { InsightNotes } from '../insights/InsightNotes';
 import { allFields } from '../procedures/definition';
 import { readLabel } from '../procedures/readPart';
 import { patrolAddress } from '../security/patrols';
@@ -180,6 +181,7 @@ function Inspection({ id }: { id: string }) {
               <ComplianceDocuments source={{ inspectionId: id }} />
             </>
           )}
+          <InsightNotes source={{ inspectionId: id }} />
           <InspectionPrint id={id} />
         </VStack>
       )}

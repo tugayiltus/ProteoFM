@@ -7079,7 +7079,13 @@
     "edited": "You have changed the text. This would be the note:",
     "finalHelp": "This decision stays. When there is new data, start a new explanation.",
     "wasAccepted": "The text was accepted as a note. It stands beside its source.",
-    "wasRejected": "The explanation was rejected. There is no note."
+    "wasRejected": "The explanation was rejected. There is no note.",
+    "notes": "Accepted notes",
+    "notesHelp": "People accepted these possible explanations. They are notes and no proof of a cause, and no work came from them.",
+    "ownNotesHelp": "You accepted these possible explanations for this report, each with its own days and filter. Only you can read them here. They are no proof of a cause.",
+    "acceptedBy": "{{name}} accepted this on {{time}}.",
+    "acceptedAt": "Accepted on {{time}}.",
+    "behindNote": "Facts behind the note of {{time}}"
   },
   "patrolRoutes": {
     "title": "Patrol routes",

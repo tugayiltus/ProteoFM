@@ -2,13 +2,10 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
-import type { InsightFact } from './insights';
+import { knownFacts, type InsightFact } from './insights';
 
-/** The server also names each question without an answer as a fact. The page lists those apart. */
-const UNANSWERED_KEY = 'open';
-
-/** Sentences below each other, in the language in which they were written. */
-export function Sentences({ label, language, texts }: { label: string; language: string; texts: readonly string[] }) {
+/** Sentences below each other, in the language in which they were written. Without it nobody knows the language. */
+export function Sentences({ label, language, texts }: { label: string; language?: string; texts: readonly string[] }) {
   return (
     <List aria-label={label} listStyle="disc" density="compact">
       {/* Two sentences can be the same, and their order never changes. */}
@@ -22,7 +19,7 @@ export function Sentences({ label, language, texts }: { label: string; language:
 /** What the server read in the data itself. A question that nobody has answered stands apart, so that nobody takes it for done. */
 export function InsightFacts({ facts, unanswered, language }: { facts: readonly InsightFact[]; unanswered: readonly string[]; language: string }) {
   const { t } = useTranslation();
-  const known = facts.filter(({ key }) => key !== UNANSWERED_KEY).map(({ text }) => text);
+  const known = knownFacts(facts);
   return (
     <>
       <SettingsGroup title={t('insights.facts')} help={t('insights.factsHelp')}>

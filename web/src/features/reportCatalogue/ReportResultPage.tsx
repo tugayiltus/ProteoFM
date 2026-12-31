@@ -19,6 +19,7 @@ import { DayInput } from '../assets/DayInput';
 import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, useAsset } from '../assets/assets';
 import { ExplainLink } from '../insights/ExplainLink';
+import { InsightNotes } from '../insights/InsightNotes';
 import { ViewLinks } from '../operationViews/ViewLinks';
 import { SiteFilter } from '../reports/SiteFilter';
 import { periodAddress, periodOf, withDay } from '../reports/period';
@@ -133,6 +134,7 @@ function Result({ report }: { report: ReportItem }) {
         </Text>
       )}
       {data && <ReportResultView report={report} dimension={dimension} result={data} />}
+      <InsightNotes source={{ reportId: report.id }} />
       {data && <Heading level={3} accessibilityLevel={2}>{t('reportResult.records')}</Heading>}
       <ListFrame address={address} none={t('reportResult.noRecords')} error={error} data={data?.rows}>
         {data && <RecordTable report={report} rows={data.rows.items} />}

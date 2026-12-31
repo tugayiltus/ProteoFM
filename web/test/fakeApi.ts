@@ -15,7 +15,7 @@ export const problem = (status: number, code: string, more: object = {}, headers
   Response.json({ status, code, ...more }, { status, headers });
 
 /** What a server answers when nobody wrote a field rule, no place has a center, no work needs a last control, support or a permit, none went to a
- * vendor, no template gave materials, no piece has a number, no source sends to a meter, nothing has cost anything, translation has nothing to say and no operation view is offered. */
+ * vendor, no template gave materials, no piece has a number, no source sends to a meter, nothing has cost anything, translation has nothing to say, no operation view is offered and nobody accepted a note. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
@@ -44,6 +44,7 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/reports\/operations$/, []],
   // The question by which a page finds out whether explanations are on. They are off at first.
   [/^GET \/orgs\/[^/]+\/insights\/00000000-0000-0000-0000-000000000000$/, problem(409, 'insight.off')],
+  [/^GET \/orgs\/[^/]+\/insights\/notes$/, []],
 ];
 
 /** Answers like the server, for unit tests and for browser tests. A call without a handler is an error. */
