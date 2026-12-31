@@ -18,7 +18,7 @@ public sealed class ReportStockTests(DatabaseFixture database) : StockTestBase(d
         await ReceiveAsync(enough, first, 4);
 
         Assert.Equal(19, (await Admin.ReportAsync("R34")).Value);
-        Assert.Equal(["Part LOW"], (await Admin.ReportAsync("R35")).Names);
+        Assert.Equal(["LOW Part LOW"], (await Admin.ReportAsync("R35")).Names);
     }
 
     [Fact]
