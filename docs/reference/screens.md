@@ -1566,6 +1566,13 @@ connection shows.
 - **Files:** CSV, Excel and PDF with the same filter, in the language of the person.
 - **Tests:** `result.test.tsx`, `catalogue-reports.spec.ts`, `screens.spec.ts`.
 
+## `/reports/operations` Operation reports
+
+- **Who:** the navigation shows it with `ViewReports`.
+- **Content:** the eleven operation views with their name, the question that each one answers, and the reports of the
+  catalogue that it stands on. A view without the rights for its records, or without kept records, has no link and says why.
+- **Tests:** `operationViews.test.tsx`, `screens.spec.ts`.
+
 ## `/reports/schedules` Planned reports
 
 - **Who:** the navigation shows it with `ViewReports`. Each person sees the own plans, and the deliveries that they planned

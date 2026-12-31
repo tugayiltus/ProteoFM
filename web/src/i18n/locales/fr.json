@@ -245,7 +245,8 @@
     "liveBoard": "Positions en direct",
     "reportCatalogue": "Tous les rapports",
     "dashboards": "Tableaux de bord",
-    "reportSchedules": "Rapports planifiés"
+    "reportSchedules": "Rapports planifiés",
+    "operationViews": "Rapports d’exploitation"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -7272,7 +7273,8 @@
       "cleaning": "Tournées de nettoyage prévues et faites, par zone et par équipe.",
       "inspections": "Ce qui a été contrôlé chaque semaine, et ce qui était en retard.",
       "patrols": "Rondes prévues et faites avec leurs points de contrôle.",
-      "incidents": "Incidents de sécurité par gravité, avec le délai de réponse."
+      "incidents": "Incidents de sécurité par gravité, avec le délai de réponse.",
+      "operations": "Des vues toutes prêtes des rapports du catalogue."
     }
   },
   "reportResult": {
@@ -7512,5 +7514,36 @@
     "notYours": "Ce lien n’est pas ouvert à ce compte dans cette organisation. Connectez-vous avec le compte qui a reçu le courriel, ou choisissez l’autre organisation.",
     "noRight": "Vous n’avez plus le droit d’ouvrir ce rapport. Adressez-vous à un administrateur.",
     "all": "Tous les envois"
+  },
+  "operationViews": {
+    "name": {
+      "OP01": "Productivité",
+      "OP02": "Interventions en détail",
+      "OP03": "Performance",
+      "OP04": "Tendance",
+      "OP05": "Maintenance en attente",
+      "OP06": "Travaux reportés",
+      "OP07": "Tendance par service",
+      "OP08": "Travaux par lieu",
+      "OP09": "Travaux par type",
+      "OP10": "Travaux par service",
+      "OP11": "Toutes les tâches"
+    },
+    "title": "Rapports d’exploitation",
+    "intro": "Des vues toutes prêtes des rapports du catalogue.",
+    "basis": "S’appuie sur ces rapports",
+    "help": {
+      "OP01": "Combien de travaux un site, un service et une équipe terminent en une heure.",
+      "OP02": "Les étapes de chaque intervention, de l’appel à la remise.",
+      "OP03": "Combien de temps prend un même type de travail, à côté du plan et de l’engagement.",
+      "OP04": "Combien de travaux ont été ouverts, terminés et annulés chaque jour.",
+      "OP05": "La maintenance planifiée qui reste à faire, et qui doit la faire.",
+      "OP06": "Les travaux déplacés à plus tard, de combien et pourquoi.",
+      "OP07": "Les travaux de chaque service, semaine après semaine.",
+      "OP08": "Où, dans les bâtiments, les travaux apparaissent.",
+      "OP09": "Quels types de travaux existent, avec leur priorité et leur statut.",
+      "OP10": "Comment les travaux se répartissent entre services et équipes, et ce que personne n’a encore pris.",
+      "OP11": "Chaque travail avec ses personnes, ses temps et ses coûts."
+    }
   }
 }

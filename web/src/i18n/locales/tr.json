@@ -245,7 +245,8 @@
     "liveBoard": "Canlı konumlar",
     "reportCatalogue": "Tüm raporlar",
     "dashboards": "Panolar",
-    "reportSchedules": "Planlı raporlar"
+    "reportSchedules": "Planlı raporlar",
+    "operationViews": "İşletme raporları"
   },
   "home": {
     "title": "Genel bakış",
@@ -7172,7 +7173,8 @@
       "cleaning": "Bölge ve vardiyaya göre planlanan ve yapılan temizlik turları.",
       "inspections": "Her hafta neyin denetlendiği ve neyin geciktiği.",
       "patrols": "Planlanan ve yapılan devriyeler, kontrol noktalarıyla.",
-      "incidents": "Önem derecesine göre güvenlik olayları ve yanıt süresi."
+      "incidents": "Önem derecesine göre güvenlik olayları ve yanıt süresi.",
+      "operations": "Katalogdaki raporların hazır görünümleri."
     }
   },
   "reportResult": {
@@ -7409,5 +7411,36 @@
     "notYours": "Bu bağlantı bu kuruluşta bu hesaba açık değil. E-postayı alan hesapla oturum açın veya diğer kuruluşu seçin.",
     "noRight": "Artık bu raporu açma yetkiniz yok. Bir yöneticiye sorun.",
     "all": "Tüm gönderimler"
+  },
+  "operationViews": {
+    "name": {
+      "OP01": "Verimlilik",
+      "OP02": "Hizmet işi ayrıntısı",
+      "OP03": "Performans",
+      "OP04": "Genel eğilim",
+      "OP05": "Bekleyen planlı bakım",
+      "OP06": "Ertelenen işler",
+      "OP07": "Bölüm eğilimi",
+      "OP08": "Konuma göre işler",
+      "OP09": "Türe göre işler",
+      "OP10": "Bölüme göre işler",
+      "OP11": "Tüm işler"
+    },
+    "title": "İşletme raporları",
+    "intro": "Katalogdaki raporların hazır görünümleri.",
+    "basis": "Dayandığı raporlar",
+    "help": {
+      "OP01": "Bir tesis, bölüm ve ekip bir saatte kaç iş bitiriyor.",
+      "OP02": "Her hizmet işinin çağrıdan teslime kadar adımları.",
+      "OP03": "Aynı tür iş ne kadar sürüyor, planı ve hedefiyle yan yana.",
+      "OP04": "Her gün kaç iş açıldı, bitti ve iptal edildi.",
+      "OP05": "Yapılması bekleyen planlı bakım ve bunu yapacak olanlar.",
+      "OP06": "Daha ileri bir güne alınan işler, ne kadar ve neden.",
+      "OP07": "Her bölümün haftadan haftaya işleri.",
+      "OP08": "İşlerin binaların neresinde çıktığı.",
+      "OP09": "Hangi tür işler var, öncelikleri ve durumlarıyla.",
+      "OP10": "İşlerin bölümlere ve ekiplere nasıl dağıldığı ve kimsenin üstlenmediği işler.",
+      "OP11": "Kişileri, süreleri ve maliyetleriyle tek tek tüm işler."
+    }
   }
 }

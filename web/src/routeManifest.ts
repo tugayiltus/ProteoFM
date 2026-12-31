@@ -28,6 +28,7 @@ export const routePaths = [
   '/reports/schedules',
   '/reports/runs/:runId',
   '/reports/work-orders',
+  '/reports/operations',
   '/reports/cleaning',
   '/reports/patrols',
   '/reports/incidents',

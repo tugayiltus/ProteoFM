@@ -245,7 +245,8 @@
     "liveBoard": "Posiciones en directo",
     "reportCatalogue": "Todos los informes",
     "dashboards": "Paneles",
-    "reportSchedules": "Informes programados"
+    "reportSchedules": "Informes programados",
+    "operationViews": "Informes de operación"
   },
   "home": {
     "title": "Resumen",
@@ -7272,7 +7273,8 @@
       "cleaning": "Rondas de limpieza previstas y hechas, por zona y turno.",
       "inspections": "Lo que se inspeccionó cada semana y lo que llegó tarde.",
       "patrols": "Rondas previstas y hechas con sus puntos de control.",
-      "incidents": "Incidentes de seguridad por gravedad, con el tiempo de respuesta."
+      "incidents": "Incidentes de seguridad por gravedad, con el tiempo de respuesta.",
+      "operations": "Vistas preparadas de los informes del catálogo."
     }
   },
   "reportResult": {
@@ -7512,5 +7514,36 @@
     "notYours": "Este enlace no está abierto para esta cuenta en esta organización. Inicie sesión con la cuenta que recibió el correo o elija la otra organización.",
     "noRight": "Ya no tiene derecho a abrir este informe. Pregunte a un administrador.",
     "all": "Todos los envíos"
+  },
+  "operationViews": {
+    "name": {
+      "OP01": "Productividad",
+      "OP02": "Órdenes de servicio en detalle",
+      "OP03": "Rendimiento",
+      "OP04": "Tendencia",
+      "OP05": "Mantenimiento pendiente",
+      "OP06": "Trabajo aplazado",
+      "OP07": "Tendencia por departamento",
+      "OP08": "Trabajo por ubicación",
+      "OP09": "Trabajo por tipo",
+      "OP10": "Trabajo por departamento",
+      "OP11": "Todas las tareas"
+    },
+    "title": "Informes de operación",
+    "intro": "Vistas preparadas de los informes del catálogo.",
+    "basis": "Se basa en estos informes",
+    "help": {
+      "OP01": "Cuántos trabajos terminan en una hora un sitio, un departamento y un equipo.",
+      "OP02": "Los pasos de cada orden de servicio, desde la llamada hasta la entrega.",
+      "OP03": "Cuánto dura un mismo tipo de trabajo, junto a su plan y su compromiso.",
+      "OP04": "Cuánto trabajo se abrió, se terminó y se canceló cada día.",
+      "OP05": "El mantenimiento planificado que falta por hacer y quién debe hacerlo.",
+      "OP06": "El trabajo que se movió a más tarde, cuánto y por qué.",
+      "OP07": "El trabajo de cada departamento, semana a semana.",
+      "OP08": "En qué parte de los edificios surge el trabajo.",
+      "OP09": "Qué tipos de trabajo hay, con su prioridad y su estado.",
+      "OP10": "Cómo se reparte el trabajo entre departamentos y equipos, y qué no tiene todavía a nadie.",
+      "OP11": "Cada trabajo con sus personas, sus tiempos y sus costes."
+    }
   }
 }

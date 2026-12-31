@@ -133,7 +133,7 @@ const PRIVATE = [
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/cleaning', `/reports/cleaning?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/cleaning?from=2027-01-17&to=2027-01-04',
   '/reports', '/reports?search=no-such-report', `/reports/${COMPLETED_WORK.id}?dimension=Site`, `/reports/${COMPLETED_WORK.id}?dimension=Day`,
-  '/reports/schedules', '/reports/schedules?tab=deliveries', `/reports/runs/${MY_RUN.id}`,
+  '/reports/operations', '/reports/schedules', '/reports/schedules?tab=deliveries', `/reports/runs/${MY_RUN.id}`,
   '/dashboards', '/dashboards/new', `/dashboards/${MORNING_VIEW.id}`, `/dashboards/${MORNING_VIEW.id}/edit`, `/dashboards/${MY_NOTES.id}`,
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
   '/security/patrols', `/security/patrols?show=mine&status=Late&site=${SITE.id}&route=${NIGHT_ROUTE.id}&page=2`,

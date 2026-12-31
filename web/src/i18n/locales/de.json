@@ -245,7 +245,8 @@
     "liveBoard": "Live-Positionen",
     "reportCatalogue": "Alle Berichte",
     "dashboards": "Dashboards",
-    "reportSchedules": "Geplante Berichte"
+    "reportSchedules": "Geplante Berichte",
+    "operationViews": "Betriebsberichte"
   },
   "home": {
     "title": "Übersicht",
@@ -7172,7 +7173,8 @@
       "cleaning": "Geplante und erledigte Reinigungsrunden nach Zone und Schicht.",
       "inspections": "Was in jeder Woche geprüft wurde und was zu spät kam.",
       "patrols": "Geplante und erledigte Kontrollgänge mit ihren Kontrollpunkten.",
-      "incidents": "Sicherheitsvorfälle nach Schwere, mit der Zeit bis zur Antwort."
+      "incidents": "Sicherheitsvorfälle nach Schwere, mit der Zeit bis zur Antwort.",
+      "operations": "Fertige Ansichten der Berichte aus dem Katalog."
     }
   },
   "reportResult": {
@@ -7409,5 +7411,36 @@
     "notYours": "Dieser Link ist in dieser Organisation für dieses Konto nicht offen. Melden Sie sich mit dem Konto an, das die E-Mail erhalten hat, oder wählen Sie die andere Organisation.",
     "noRight": "Sie haben nicht mehr das Recht, diesen Bericht zu öffnen. Fragen Sie die Administration.",
     "all": "Alle Zustellungen"
+  },
+  "operationViews": {
+    "name": {
+      "OP01": "Produktivität",
+      "OP02": "Serviceaufträge im Detail",
+      "OP03": "Leistung",
+      "OP04": "Verlauf",
+      "OP05": "Ausstehende Wartung",
+      "OP06": "Verschobene Arbeit",
+      "OP07": "Verlauf nach Abteilung",
+      "OP08": "Arbeit nach Ort",
+      "OP09": "Arbeit nach Art",
+      "OP10": "Arbeit nach Abteilung",
+      "OP11": "Alle Aufgaben"
+    },
+    "title": "Betriebsberichte",
+    "intro": "Fertige Ansichten der Berichte aus dem Katalog.",
+    "basis": "Stützt sich auf diese Berichte",
+    "help": {
+      "OP01": "Wie viele Aufträge ein Standort, eine Abteilung und ein Team in einer Stunde abschließen.",
+      "OP02": "Die Schritte jedes Serviceauftrags vom Anruf bis zur Übergabe.",
+      "OP03": "Wie lange gleichartige Arbeit dauert, neben Plan und Zusage.",
+      "OP04": "Wie viel Arbeit an jedem Tag eröffnet, abgeschlossen und abgebrochen wurde.",
+      "OP05": "Geplante Wartung, die noch aussteht, und wer sie erledigen soll.",
+      "OP06": "Arbeit, die auf später verschoben wurde, um wie viel und warum.",
+      "OP07": "Die Arbeit jeder Abteilung von Woche zu Woche.",
+      "OP08": "Wo in den Gebäuden die Arbeit entsteht.",
+      "OP09": "Welche Arten von Arbeit es gibt, mit Priorität und Status.",
+      "OP10": "Wie sich die Arbeit auf Abteilungen und Teams verteilt, und was noch niemand übernommen hat.",
+      "OP11": "Jede einzelne Arbeit mit Personen, Zeiten und Kosten."
+    }
   }
 }

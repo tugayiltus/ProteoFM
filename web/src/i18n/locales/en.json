@@ -245,7 +245,8 @@
     "liveBoard": "Live positions",
     "reportCatalogue": "All reports",
     "dashboards": "Dashboards",
-    "reportSchedules": "Planned reports"
+    "reportSchedules": "Planned reports",
+    "operationViews": "Operation reports"
   },
   "home": {
     "title": "Overview",
@@ -7172,7 +7173,8 @@
       "cleaning": "Planned and done cleaning rounds by zone and shift.",
       "inspections": "What was checked in each week, and what came late.",
       "patrols": "Planned and walked patrols with their checkpoints.",
-      "incidents": "Security incidents by severity, with the time to an answer."
+      "incidents": "Security incidents by severity, with the time to an answer.",
+      "operations": "Ready-made views of the reports in the catalogue."
     }
   },
   "reportResult": {
@@ -7409,5 +7411,36 @@
     "notYours": "This link is not open to this account in this organization. Sign in with the account that got the mail, or choose the other organization.",
     "noRight": "You do not have the right to open this report any more. Ask an administrator.",
     "all": "All deliveries"
+  },
+  "operationViews": {
+    "name": {
+      "OP01": "Productivity",
+      "OP02": "Service jobs in detail",
+      "OP03": "Performance",
+      "OP04": "Trend",
+      "OP05": "Waiting maintenance",
+      "OP06": "Postponed work",
+      "OP07": "Trend by department",
+      "OP08": "Work by location",
+      "OP09": "Work by kind",
+      "OP10": "Work by department",
+      "OP11": "All tasks"
+    },
+    "title": "Operation reports",
+    "intro": "Ready-made views of the reports in the catalogue.",
+    "basis": "Stands on these reports",
+    "help": {
+      "OP01": "How many works a site, a department and a team finish in an hour.",
+      "OP02": "The steps of each service job, from the call to the delivery.",
+      "OP03": "How long the same kind of work takes, beside its plan and its promise.",
+      "OP04": "How much work was opened, finished and cancelled on each day.",
+      "OP05": "Planned maintenance that is still to be done, and who is meant to do it.",
+      "OP06": "Work that was moved to a later day, by how much and why.",
+      "OP07": "The work of each department from week to week.",
+      "OP08": "Where in the buildings the work arises.",
+      "OP09": "Which kinds of work there are, with their priority and status.",
+      "OP10": "How the work is spread over departments and teams, and what has no person yet.",
+      "OP11": "Every single work with its people, times and costs."
+    }
   }
 }
