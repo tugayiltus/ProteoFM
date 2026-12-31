@@ -34,6 +34,7 @@ using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Machines;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Manuals;
 using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Meters;
@@ -490,6 +491,7 @@ public static class ModuleServices
             .AddScoped<WindowNeedService>()
             .AddScoped<ProposalService>()
             .AddScoped<ProcedureService>()
+            .AddScoped<ManualService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
             .AddScoped<AssetReader>()

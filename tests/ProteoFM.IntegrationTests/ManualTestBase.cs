@@ -1,0 +1,128 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using ProteoFM.IntegrationTests.Support;
+
+namespace ProteoFM.IntegrationTests;
+
+/// <summary>An organization that keeps the manuals of its machines, and a machine of one model.</summary>
+public abstract class ManualTestBase(DatabaseFixture database, StorageFixture storage, MailFixture mail)
+    : SuggestionTestBase(database, storage, mail)
+{
+    protected const string Manuals = "manuals";
+    protected const string Maker = "Pumpworks";
+    protected const string Model = "PX-200";
+
+    protected static readonly (HttpStatusCode, string) Withdrawn = (HttpStatusCode.Conflict, "manual.withdrawn");
+    protected static readonly (HttpStatusCode, string) NotInForce = (HttpStatusCode.Conflict, "manual.not_in_force");
+
+    private Guid machines;
+
+    /// <summary>A day that is not today in any time zone.</summary>
+    protected DateOnly Day(int fromToday) =>
+        DateOnly.FromDateTime(Api.Clock.GetUtcNow().UtcDateTime).AddDays(fromToday);
+
+    protected async Task<Guid> AddMachineAsync(
+        string? maker = Maker, string? model = Model, Guid? facility = null)
+    {
+        if (machines == Guid.Empty)
+        {
+            machines = (await Admin.PostAsync("asset-categories", new { code = "PUMPS", name = "Pumps" })).Id;
+        }
+
+        var created = await Admin.PostAsync("assets", new
+        {
+            code = $"M-{Guid.NewGuid():N}"[..12],
+            name = "Pump",
+            categoryId = machines,
+            facilityId = facility ?? Organization.FacilityId,
+            criticality = "Low",
+            brand = maker,
+            model,
+        });
+        Assert.True(created.Status == HttpStatusCode.Created, $"asset: {created.Status} {created.Body}");
+        return created.Id;
+    }
+
+    protected Dictionary<string, object?> Manual(params (string Field, object? Value)[] changes) => Changed(
+        new Dictionary<string, object?>
+        {
+            ["title"] = "Service manual",
+            ["manufacturer"] = Maker,
+            ["model"] = Model,
+            ["edition"] = "1.0",
+            ["startsOn"] = Day(-30),
+            ["pageCount"] = 40,
+        },
+        changes);
+
+    protected async Task<Guid> AddManualAsync(params (string Field, object? Value)[] changes)
+    {
+        var created = await Admin.PostAsync(Manuals, Manual(changes));
+        Assert.True(created.Status == HttpStatusCode.Created, $"manual: {created.Status} {created.Body}");
+        return created.Id;
+    }
+
+    protected static async Task<Answer> UploadManualAsync(
+        OrganizationClient person, Guid manual, string contentType = "application/pdf", byte[]? content = null)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        using var body = new ByteArrayContent(content ?? TestImages.Pdf)
+        {
+            Headers = { ContentType = new MediaTypeHeaderValue(contentType) },
+        };
+        return await person.PostAsync($"{Manuals}/{manual}/files?name=manual.pdf", body);
+    }
+
+    /// <summary>A manual with a file in which the scan found nothing.</summary>
+    protected async Task<Guid> AddReadyManualAsync(params (string Field, object? Value)[] changes)
+    {
+        var manual = await AddManualAsync(changes);
+        var sent = await UploadManualAsync(Admin, manual);
+        Assert.True(sent.Status == HttpStatusCode.Created, $"file: {sent.Status} {sent.Body}");
+        await SetScanAsync("Clean");
+        return manual;
+    }
+
+    protected async Task<Answer> TryReplaceAsync(
+        Guid manual, string edition, int startsIn = -1, int? version = null, OrganizationClient? person = null) =>
+        await (person ?? Admin).PostAsync($"{Manuals}/{manual}/editions", new
+        {
+            version = version ?? await ManualVersionAsync(manual),
+            edition,
+            startsOn = Day(startsIn),
+        });
+
+    protected async Task<Guid> ReplaceAsync(Guid manual, string edition, int startsIn = -1)
+    {
+        var made = await TryReplaceAsync(manual, edition, startsIn);
+        Assert.True(made.Status == HttpStatusCode.Created, $"edition: {made.Status} {made.Body}");
+        return made.Id;
+    }
+
+    protected async Task<Answer> TryWithdrawAsync(Guid manual, OrganizationClient? person = null, int? version = null) =>
+        await (person ?? Admin).PostAsync(
+            $"{Manuals}/{manual}/withdraw",
+            new { version = version ?? await ManualVersionAsync(manual), reason = "The maker recalled it." });
+
+    protected async Task WithdrawAsync(Guid manual)
+    {
+        var answer = await TryWithdrawAsync(manual);
+        Assert.True(answer.Status == HttpStatusCode.OK, $"withdrawal: {answer.Status} {answer.Body}");
+    }
+
+    protected async Task<int> ManualVersionAsync(Guid manual) =>
+        (int)(await Organization.ExecuteAsync("SELECT version FROM org.manuals WHERE id = $1", manual))!;
+
+    protected static IReadOnlyList<Guid> IdsOf(JsonElement rows) =>
+        [.. rows.EnumerateArray().Select(row => row.GetProperty("id").GetGuid())];
+
+    /// <summary>Lets a person work at another site only.</summary>
+    protected async Task MoveToOtherSiteAsync(Person person)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        await Organization.ExecuteAsync(
+            "UPDATE identity.role_assignments SET facility_id = $3 WHERE tenant_id = $1 AND membership_id = $2",
+            Organization.Id, person.Member, await Admin.AddFacilityAsync("SITE-2"));
+    }
+}
