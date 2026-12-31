@@ -5,12 +5,13 @@ import { useLocation } from 'react-router';
 import { isAllowedSomewhere, type Permission } from '../../api/session';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { COSTS_ADDRESS } from './costs';
-import { BUDGETS_ADDRESS, RATES_ADDRESS } from './rates';
+import { BUDGETS_ADDRESS, RATES_ADDRESS, SCENARIO_ADDRESS } from './rates';
 
-const PLACES: { address: string; name: 'costs' | 'budgets' | 'rates'; permission: Permission }[] = [
-  { address: COSTS_ADDRESS, name: 'costs', permission: 'ViewStockCosts' },
-  { address: BUDGETS_ADDRESS, name: 'budgets', permission: 'ViewStockCosts' },
-  { address: RATES_ADDRESS, name: 'rates', permission: 'ManageCosts' },
+const PLACES: { address: string; name: 'costs' | 'budgets' | 'budgetScenario' | 'rates'; permissions: Permission[] }[] = [
+  { address: COSTS_ADDRESS, name: 'costs', permissions: ['ViewStockCosts'] },
+  { address: BUDGETS_ADDRESS, name: 'budgets', permissions: ['ViewStockCosts'] },
+  { address: SCENARIO_ADDRESS, name: 'budgetScenario', permissions: ['ManageWorkOrders', 'ViewStockCosts'] },
+  { address: RATES_ADDRESS, name: 'rates', permissions: ['ManageCosts'] },
 ];
 
 /** The other places of the costs that the person may open. */
@@ -20,7 +21,7 @@ export function CostLinks() {
   const { pathname } = useLocation();
   return (
     <HStack gap={4} wrap="wrap">
-      {PLACES.filter(({ address, permission }) => address !== pathname && isAllowedSomewhere(account, permission))
+      {PLACES.filter(({ address, permissions }) => address !== pathname && permissions.every((permission) => isAllowedSomewhere(account, permission)))
         .map(({ address, name }) => <Link key={address} href={address}>{t(`${name}.title`)}</Link>)}
     </HStack>
   );

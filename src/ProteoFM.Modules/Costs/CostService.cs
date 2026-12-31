@@ -22,12 +22,16 @@ namespace ProteoFM.Modules.Costs;
 /// <param name="VendorJobId">The job of a vendor on this work that the amount pays. A job is counted once.</param>
 /// <param name="Minutes">The time of outside people on this job, who need no account. Only with <c>HourlyRate</c>.</param>
 /// <param name="HourlyRate">The agreed price of one hour. The amount has to be the time at this price.</param>
+/// <param name="PurchaseOrderId">
+/// The order that the amount pays. Such an amount is refused: the parts of an order become a cost when work uses them, so the
+/// invoice would count them twice (ADR-0075).
+/// </param>
 public sealed record NewCost(
     [property: JsonRequired] Guid FacilityId, [property: JsonRequired] CostKind Kind,
     [property: JsonRequired] DateOnly CostOn, [property: JsonRequired] decimal Amount,
     [property: JsonRequired] string Currency, [property: JsonRequired] string Description, Guid? WorkOrderId = null,
     Guid? AssetId = null, Guid? DepartmentId = null, Guid? VendorId = null, Guid? VendorJobId = null,
-    int? Minutes = null, decimal? HourlyRate = null);
+    int? Minutes = null, decimal? HourlyRate = null, Guid? PurchaseOrderId = null);
 
 /// <param name="Reason">Why the line was wrong.</param>
 public sealed record CostReversal([property: JsonRequired] string Reason);
@@ -121,6 +125,7 @@ public sealed class CostService(
                 throw FieldChecks.NotSupported("departmentId");
             }
 
+            await RefuseOrderAsync(cost, grants, active.UserId, token);
             await CheckVendorAsync(cost, grants, token);
             var line = new CostEntry
             {
@@ -223,6 +228,20 @@ public sealed class CostService(
         {
             errors["amount"] = ["not_supported"];
         }
+    }
+
+    private async Task RefuseOrderAsync(
+        NewCost cost, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
+    {
+        if (cost.PurchaseOrderId is not { } orderId)
+        {
+            return;
+        }
+
+        throw await context.OrdersFor(new PurchaseView(grants, userId))
+            .AnyAsync(row => row.Id == orderId && row.FacilityId == cost.FacilityId, cancellationToken)
+            ? new RejectedException(RejectionKind.Conflict, "cost.order_already_counted")
+            : FieldChecks.NotSupported("purchaseOrderId");
     }
 
     private async Task CheckVendorAsync(

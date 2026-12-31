@@ -400,6 +400,52 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
     }
 
     [Theory]
+    [InlineData(Role.OrgAdmin)]
+    [InlineData(Role.StoreKeeper)]
+    [InlineData(Role.Technician)]
+    [InlineData(Role.Requester)]
+    public async Task BudgetsAndStockOfAnotherOrganizationDoNotExist(Role role)
+    {
+        await IsolationSeed.FillAsync(owner);
+        var budget = await FirstAsync(owner, "org.annual_budgets");
+        var source = await FirstAsync(owner, "org.stock_sources");
+        var part = await FirstAsync(owner, "org.parts");
+        var before = await StateAsync();
+        using var browser = await SignInStrangerAsync(role);
+
+        foreach (var client in new[] { new OrganizationClient(browser, stranger), new OrganizationClient(browser, owner) })
+        {
+            Answer[] answers =
+            [
+                await client.GetAsync($"annual-budgets/{budget}/versions/1"),
+                await client.GetAsync($"annual-budgets/{budget}/figures"),
+                await client.GetAsync($"annual-budgets/{budget}/commitments"),
+                await client.PutAsync(
+                    $"annual-budgets/{budget}/draft",
+                    new
+                    {
+                        lines = new[] { new { facilityId = stranger.FacilityId, kind = "Part", amount = 1 } },
+                        version = 1,
+                    }),
+                await client.PostAsync($"annual-budgets/{budget}/approve", new { version = 1 }),
+                await client.GetAsync($"parts/{part}/supply"),
+                await client.DeleteAsync($"stock-sources/{source}"),
+                await client.PostAsync(
+                    $"stock-sources/{source}/reconciliations",
+                    new
+                    {
+                        source = "S",
+                        bins = new[] { new { partId = part, binId = Guid.NewGuid(), quantity = 1 } },
+                        version = 1,
+                    }),
+            ];
+            Assert.All(answers, answer => AssertRefused(role, answer));
+        }
+
+        Assert.Equal(before, await StateAsync());
+    }
+
+    [Theory]
     [InlineData("work-orders")]
     [InlineData("approvals")]
     [InlineData("requests/mine")]
@@ -411,6 +457,8 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
     [InlineData("sla/policies")]
     [InlineData("escalation-rule-sets")]
     [InlineData("findings")]
+    [InlineData("annual-budgets")]
+    [InlineData("stock-sources")]
     public async Task AListEndsAtTheOrganization(string path)
     {
         await IsolationSeed.FillAsync(owner);
@@ -729,7 +777,11 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
             UNION ALL SELECT n::text FROM org.finding_corrections n WHERE tenant_id = $1
             UNION ALL SELECT o::text FROM org.finding_verifications o WHERE tenant_id = $1
             UNION ALL SELECT x::text FROM org.work_order_dependencies x WHERE tenant_id = $1
-            UNION ALL SELECT y::text FROM org.compliance_documents y WHERE tenant_id = $1) state
+            UNION ALL SELECT y::text FROM org.compliance_documents y WHERE tenant_id = $1
+            UNION ALL SELECT b::text FROM org.annual_budgets b WHERE tenant_id = $1
+            UNION ALL SELECT i::text FROM org.annual_budget_versions i WHERE tenant_id = $1
+            UNION ALL SELECT j::text FROM org.annual_budget_lines j WHERE tenant_id = $1
+            UNION ALL SELECT k::text FROM org.stock_sources k WHERE tenant_id = $1) state
         """,
         owner.Id);
 

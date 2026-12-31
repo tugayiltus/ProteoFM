@@ -132,6 +132,61 @@ internal sealed class BudgetVersionConfiguration : IEntityTypeConfiguration<Budg
     }
 }
 
+internal sealed class AnnualBudgetConfiguration : IEntityTypeConfiguration<AnnualBudget>
+{
+    public void Configure(EntityTypeBuilder<AnnualBudget> builder)
+    {
+        builder.ToTable("annual_budgets", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Currency).HasMaxLength(StockRules.CurrencyLength);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Year, row.Currency });
+        builder.BelongsToTenant();
+    }
+}
+
+internal sealed class AnnualBudgetVersionConfiguration : IEntityTypeConfiguration<AnnualBudgetVersion>
+{
+    public void Configure(EntityTypeBuilder<AnnualBudgetVersion> builder)
+    {
+        builder.ToTable("annual_budget_versions", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_annual_budget_versions_reason", "number = 1 OR reason IS NOT NULL");
+            table.HasCheckConstraint(
+                "ck_annual_budget_versions_state",
+                "(state = 'Draft') = (approved_at IS NULL) AND (approved_at IS NULL) = (approved_by IS NULL) "
+                + "AND (state = 'Replaced') = (replaced_at IS NOT NULL)");
+        });
+        builder.HasKey(row => new { row.TenantId, row.BudgetId, row.Number });
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.HasIndex(row => new { row.TenantId, row.BudgetId, row.State }).IsUnique().HasFilter("state <> 'Replaced'");
+        builder.BelongsToTenant();
+        builder.HasOne<AnnualBudget>().WithMany().HasForeignKey(row => new { row.TenantId, row.BudgetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class AnnualBudgetLineConfiguration : IEntityTypeConfiguration<AnnualBudgetLine>
+{
+    public void Configure(EntityTypeBuilder<AnnualBudgetLine> builder)
+    {
+        builder.ToTable("annual_budget_lines", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_annual_budget_lines_month", "month BETWEEN 1 AND 12");
+            table.HasCheckConstraint("ck_annual_budget_lines_amount", "amount > 0");
+        });
+        builder.HasKey(row => new { row.TenantId, row.BudgetId, row.VersionNumber, row.FacilityId, row.Kind, row.Month });
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Amount).IsMoney();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId });
+        builder.BelongsToFacility(row => new { row.TenantId, row.FacilityId });
+        builder.HasOne<AnnualBudgetVersion>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.BudgetId, row.VersionNumber })
+            .HasPrincipalKey(row => new { row.TenantId, row.BudgetId, row.Number }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class AssetEventConfiguration : IEntityTypeConfiguration<AssetEvent>
 {
     public void Configure(EntityTypeBuilder<AssetEvent> builder)

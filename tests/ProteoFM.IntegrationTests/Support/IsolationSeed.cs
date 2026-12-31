@@ -1014,6 +1014,20 @@ internal static class IsolationSeed
         FROM org.stock_movements WHERE tenant_id = $1 LIMIT 1
         """,
 
+        $"""
+        WITH budget AS (
+            INSERT INTO org.annual_budgets (tenant_id, id, year, currency, created_by, created_at, version)
+            VALUES ($1, gen_random_uuid(), 2025, 'EUR', gen_random_uuid(), now(), 1) RETURNING id),
+        plan AS (
+            INSERT INTO org.annual_budget_versions (tenant_id, budget_id, number, state, created_by, created_at)
+            SELECT $1, id, 1, 'Draft', gen_random_uuid(), now() FROM budget),
+        line AS (
+            INSERT INTO org.annual_budget_lines (tenant_id, budget_id, version_number, facility_id, kind, month, amount)
+            SELECT $1, id, 1, {Site}, 'Part', 1, 1 FROM budget)
+        INSERT INTO org.stock_sources (tenant_id, id, part_id, name, created_at, version)
+        SELECT $1, gen_random_uuid(), id, 'S', now(), 1 FROM org.parts WHERE tenant_id = $1 AND normalized_sku = 'OTHER'
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

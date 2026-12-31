@@ -985,6 +985,37 @@ The state changes to Passed with the first green run.
 | E14-T: an old link is closed for a recipient without the right | `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |
 | A file names no team that its reader may not see | `ReportFilterNameTests.AFileDoesNotNameATeamOfASiteThatItsReaderMayNotSee`, `ReportScheduleTests.NoAnswerNamesTheTeamOfTheFilter` | Written, not run yet |
 
+## D5, budget of a year and supply of parts
+
+The screens stand in the same table.
+
+| Scenario | Test | State |
+| --- | --- | --- |
+| D5-T: of 100,000 planned, 30,000 spent and 20,000 ordered leave 50,000 | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce` | Written, not run yet |
+| D5-T: as 5,000 of the order are used, what is left stays the same | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce` | Written, not run yet |
+| D5-T: an order, its use and its invoice are one expense | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce`, `BudgetFigureTests.TheInvoiceOfAnOrderIsNoSecondExpense` | Written, not run yet |
+| D5-T: every three and every four months are compared over the same days | `BudgetScenarioTests.ThreeAndFourMonthsAreComparedOverTheSameDays` | Written, not run yet |
+| D5: an approved version never changes | `AnnualBudgetTests.AChangeOfAnApprovedPlanIsANewVersion`, `AnnualBudgetTests.TheDatabaseKeepsAnApprovedVersion` | Written, not run yet |
+| D5: a year is spread over its months without losing a cent | `BudgetMathTests.AYearIsSpreadWithoutLosingACent` | Written, not run yet |
+| D5: a version tells nothing of sites that the person does not see | `AnnualBudgetTests.AVersionWithoutAnOwnLineIsNotThere`, `AnnualBudgetTests.APersonSeesThePlanOfTheirSites` | Written, not run yet |
+| D5: goods that move to another site are bound there, and no transfer changes the total | `BudgetFigureTests.GoodsThatMoveToAnotherSiteAreBoundThere`, `BudgetFigureTests.GoodsOfAHiddenOrderOfAnotherSiteAreNotTold`, `BudgetMathTests.NoTransferChangesTheSum` | Written, not run yet |
+| D5: goods that came at the same moment have one order | `BudgetMathTests.GoodsOfTheSameMomentHaveOneOrder` | Written, not run yet |
+| D5: a transfer is offered before a purchase | `PartSupplyTests.ATransferIsOfferedBeforeAPurchase`, `PartSupplyTests.WhatAnotherStoreHasIsNotBought` | Written, not run yet |
+| D5: imported stock has one source and the time of its last list | `StockSourceTests.OnlyTheNamedSystemChangesTheQuantities`, `StockSourceTests.AListSetsTheBinsAndTheTimeOfTheReconciliation`, `StockSourceTests.AListOfAnotherSystemIsRefused` | Written, not run yet |
+| D5, screens: the budgets of the departments stay, and the plans of a year stand beside them | `plans.test.tsx`, `screens.spec.ts` | Written, not run yet |
+| D5, screens: a new plan names a month only where one was chosen, and says that other amounts are spread over the year | `plans.test.tsx` | Written, not run yet |
+| D5, screens: of 100,000 planned, 30,000 are spent and 20,000 ordered, so 50,000 are available | `figures.test.tsx`, `budgets.spec.ts` | Written, not run yet |
+| D5, screens: the drawing and the table show the same numbers by month, kind and site | `figures.test.tsx` | Written, not run yet |
+| D5, screens: what the person may not see is not shown with its reason, never as zero, and other currencies are never added | `figures.test.tsx` | Written, not run yet |
+| D5, screens: each open commitment leads to its order, page by page | `figures.test.tsx`, `budgets.spec.ts` | Written, not run yet |
+| D5, screens: each version can be read with its reason, its dates and its amounts | `versions.test.tsx` | Written, not run yet |
+| D5, screens: a draft is changed, a new version asks for its reason, and a draft counts only after a confirmation | `versions.test.tsx` | Written, not run yet |
+| D5, screens: when somebody else was faster, nothing that was typed is lost | `versions.test.tsx` | Written, not run yet |
+| D5, screens: three and four months between the works of a plan are compared over the same days, and no plan changes | `scenario.test.tsx`, `budgets.spec.ts` | Written, not run yet |
+| D5, screens: a part names its stores, vendors, last purchase and movements, and a missing quantity is offered as a transfer before a purchase | `supply.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| D5, screens: stock that another system keeps names its source and the time of its last list, and changes only with a list | `sources.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| D5, screens: an expense of an order is not entered a second time, and the costs are narrowed to one currency | `costs.test.tsx` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |

@@ -10,9 +10,11 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
+import { DRAFT, ORDERS } from '../../../test/purchasing';
 import { chooseEntry, listOf } from '../../../test/queries';
 import { DEPARTMENTS } from '../../../test/teams';
 import { PUMP_CHECK } from '../../../test/workOrders';
+import en from '../../i18n/locales/en.json';
 import { saveFile } from '../../shell/saveFile';
 
 vi.mock('../../shell/saveFile', () => ({ saveFile: vi.fn() }));
@@ -183,4 +185,43 @@ test('a refusal of the server stays in the dialog', async () => {
   await app.user.click(dialog.getByRole('button', { name: 'Take back a cost' }));
   await expectAlert('You are not allowed to do this.');
   expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveValue('Paid twice');
+});
+
+test('the currency narrows the lines and the sums, and the page says that the file holds all of them', async () => {
+  const server = costs({ [`GET ${COSTS}/export`]: () => new Response('kind', { headers: { 'Content-Type': 'text/csv' } }) });
+  const app = await openApp('/costs', server);
+  await lines();
+  const currency = screen.getByRole('combobox', { name: /^Currency/ });
+  await app.user.click(currency);
+  await app.user.click(await listOf(currency).findByRole('option', { name: 'EUR', hidden: true }));
+  await waitFor(() => expect(server.asked(`GET ${COSTS}`).at(-1)).toContain('currency=EUR'));
+  await waitFor(() => expect(server.asked(`GET ${COST_SUMMARY}`)).toContain('currency=EUR'));
+  expect(app.address()).toContain('currency=EUR');
+  expect(await screen.findByText(/^The file holds the lines in all currencies/)).toBeVisible();
+  await press(app, 'Save as CSV');
+  await waitFor(() => expect(server.asked(`GET ${COSTS}/export`)).toEqual(['format=Csv&language=en']));
+});
+
+test('an address with no currency in it narrows nothing', async () => {
+  const server = costs();
+  await openApp('/costs?currency=lira', server);
+  await lines();
+  expect(server.asked(`GET ${COST_SUMMARY}`)).toEqual(['']);
+});
+
+test('a cost of an order that is already counted is refused, and the entries stay', async () => {
+  const add = `POST ${COSTS}`;
+  const server = costs({
+    [add]: () => problem(409, 'cost.order_already_counted'), [`GET ${ORDERS}`]: () => ({ items: [DRAFT], total: 1 }),
+  }, [...MANAGING_COSTS, { permission: 'ApprovePurchases', facilityIds: null }]);
+  const app = await openApp('/costs', server);
+  await press(app, 'Add a cost');
+  const dialog = await dialogOf('Add a cost');
+  await describeCrane(app, dialog, '250');
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Order that it belongs to/ }), `${DRAFT.number} · ${DRAFT.vendor.name}`);
+  await app.user.click(dialog.getByRole('button', { name: 'Add a cost' }));
+  await expectAlert(en.problem.cost_order_already_counted);
+  expect(server.sent(add)).toEqual([expect.objectContaining({ purchaseOrderId: DRAFT.id, amount: 250 })]);
+  expect(dialog.getByRole('spinbutton', { name: /^Amount/ })).toHaveValue('250');
+  expect(new URLSearchParams(server.asked(`GET ${ORDERS}`)[0]).get('facilityId')).toBe(SITE.id);
 });

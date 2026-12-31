@@ -30,6 +30,7 @@ public sealed class ApiContractTests(DatabaseFixture database) : IDisposable
     [Theory]
     [InlineData("WorkOrderStatus")]
     [InlineData("WorkPriority")]
+    [InlineData("RecurrenceUnit")]
     public async Task EveryWorkOrderHasTheseValues(string name)
     {
         await using var api = new ApiHost(database, keys);

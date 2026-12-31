@@ -1294,6 +1294,61 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheBudgetsMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Dashboards", "Budgets");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreBudgetsOrSourcesOfStock()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Budgets", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddBudget =
+            """
+            INSERT INTO org.annual_budgets (tenant_id, id, year, currency, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 2027, 'EUR', gen_random_uuid(), now(), 1)
+            """;
+        const string AddVersion =
+            """
+            INSERT INTO org.annual_budget_versions (tenant_id, budget_id, number, state, created_by, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 1, 'Draft', gen_random_uuid(), now())
+            """;
+        const string AddLine =
+            """
+            INSERT INTO org.annual_budget_lines (tenant_id, budget_id, version_number, facility_id, kind, month, amount)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 1, gen_random_uuid(), 'Part', 1, 1)
+            """;
+        const string AddSource =
+            """
+            INSERT INTO org.stock_sources (tenant_id, id, part_id, name, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'S', now(), 1)
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.annual_budgets", AddBudget, "There are budgets of a year"),
+            ("org.annual_budget_versions", AddVersion, "There are budgets of a year"),
+            ("org.annual_budget_lines", AddLine, "There are budgets of a year"),
+            ("org.stock_sources", AddSource, "There is stock that another system keeps"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(
+                () => context.Database.MigrateAsync("Dashboards", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Dashboards", Token);
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

@@ -472,15 +472,20 @@ connection shows.
 
 - **Details:** properties, levels, costs, equivalent parts with the reason, and the assets that take the part.
 - **Stock, ledger, files:** the stock in each bin, each movement, and pictures. The server chooses the picture of the cards.
+- **Supply:** each store with on hand, reserved and available, the vendors, the last purchase and the last ten movements. With
+  a store and a quantity, both in the address, also what is missing there and the ways to get it in the order of the server: a
+  transfer before a purchase. A way that is closed says why and has no button. What the person may not see is said in words.
+  Each store names who keeps its quantities. The part itself can have another system too, as on the page of a store.
 - **Serial numbers:** which work took which numbered piece, when it was handed out and when it came back. A number is found only
   as a whole. Search, place and page stand in the address. Work that the person may not see has no number here.
 - **Buttons:** each one shows only with its own right: receive, count, transfer, and take back what was issued.
 - **Hand out and take back:** the form reads the QR code of the part with the camera, or takes what a scanner types. A code of
   another part is refused. A part that needs its number asks for one serial number in each line. A return names the numbers
   that are still out. A number that is in use is refused without naming the other work. The same forms open from a work order.
-- **API:** `GET /parts/{id}`, `/parts/{id}/equivalents`, `/parts/{id}/assets`, `/parts/{id}/files`, `GET /stock`,
+- **API:** `GET /parts/{id}`, `/parts/{id}/supply`, `/parts/{id}/equivalents`, `/parts/{id}/assets`, `/parts/{id}/files`, `GET /stock`,
   `GET /stock/movements`, `GET /stock/serials`.
-- **Tests:** `parts.test.tsx`, `serials.test.tsx`, `workParts.test.tsx`, `materials.spec.ts`, `screens.spec.ts`,
+- **Tests:** `parts.test.tsx`, `supply.test.tsx`, `serials.test.tsx`, `workParts.test.tsx`, `parts.spec.ts`, `materials.spec.ts`,
+  `screens.spec.ts`,
   `PartCatalogTests`, `PartPhotoTests`, `ScannedPartTests`.
 
 ## `/purchasing` Purchase requests
@@ -637,12 +642,16 @@ connection shows.
   wrong one gets another line.
 - **Reserved for work:** what is held can be handed out. Without `ViewWorkOrders` the number of the work is no link.
 - **Bins:** a store or a bin goes out of use only when it is empty.
+- **Kept by:** the other system that keeps the stock of the store, and the time of its last list. `ManageParts` adds and removes
+  it, `CountStock` books a list with a quantity for each bin. A bin that the list does not name keeps its quantity. A second
+  system and a list of a system with another name are refused. After a conflict the entries stay.
 - **Quantities:** they change on the screen only after the answer of the server. After a lost answer the same request is sent
   again with the same key, so it counts once.
 - **Files:** the stock and the ledger of this store as CSV or Excel.
 - **API:** `GET /stock`, `GET /stock/movements`, `GET /stock/reservations`, `POST /stock/receive`, `/count`, `/transfer`,
-  `/issue`, `/return`, `GET /stock/export`, `GET /stock/movements/export`, `/warehouses/{id}/bins`.
-- **Tests:** `stock.test.tsx`, `parts.spec.ts`, `screens.spec.ts`, `StockLedgerTests`, `StockReportTests`.
+  `/issue`, `/return`, `GET /stock/export`, `GET /stock/movements/export`, `/warehouses/{id}/bins`, `/stock-sources`,
+  `POST /stock-sources/{id}/reconciliations`.
+- **Tests:** `stock.test.tsx`, `sources.test.tsx`, `parts.spec.ts`, `screens.spec.ts`, `StockLedgerTests`, `StockReportTests`.
 
 ## `/stock/proposals` Order proposals, `/stock/proposals/:id` One proposal
 
@@ -1742,9 +1751,11 @@ connection shows.
 - **Labour:** when a line of labour is left out because the person may not read its rate, the page says so. The column shows
   "Left out" or "Only a part of it", and the sum is called "Sum without all labour".
 - **Not counted:** minutes without a rate and movements of parts without a price are named above the sums.
-- **Filter:** site, kind, department and days stand in the address, `asset` and `work` come from other pages. The filter counts for the
-  lines, the sums and the file.
+- **Filter:** site, kind, currency, department and days stand in the address, `asset` and `work` come from other pages. The filter
+  counts for the lines, the sums and the file. Only the file holds all currencies, and the page says so when one is chosen.
 - **Own cost:** only an outside service or another expense. Labour comes from the recorded time and parts from the stock.
+- **Order:** what arrives on an order is already a cost. An own cost that names an order is refused with
+  `cost.order_already_counted`. The field shows to whoever sees orders of the site.
 - **Taking back:** needs a reason and adds a second line below zero. Nothing is deleted.
 - **API:** `GET` and `POST /costs`, `GET /costs/summary`, `GET /costs/export`, `POST /costs/{id}/reverse`.
 - **Tests:** `costs.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `CostTests`, `CostAccessTests`.
@@ -1761,13 +1772,65 @@ connection shows.
 
 ## `/budgets` Budgets
 
+- **Tabs:** the budgets of the departments come first. The annual plans stand beside them, see below. The tab stands in the address.
 - **Who:** `ViewStockCosts` for the site. `ManageCosts` adds and changes, and `ViewTeams` finds the department.
 - **List:** department, site, days, planned, spent and left, all counted by the server. More than planned is said in words. Costs in
   other currencies are named, not added.
 - **Labour:** where labour is left out, the list explains why nothing is left to show. It never shows zero instead.
 - **New plan:** needs a reason. The plans before it can be opened in the row.
 - **API:** `GET` and `POST /budgets`, `PUT /budgets/{id}`.
-- **Tests:** `budgets.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `BudgetTests`.
+- **Annual plans:** year, currency, sites, state and planned total. While nothing is approved, the amount of the draft says so. The
+  filters for year and site stand in the address.
+- **API of the annual plans:** `GET /annual-budgets`.
+- **Tests:** `budgets.test.tsx`, `plans.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `BudgetTests`, `AnnualBudgetTests`.
+
+## `/budgets/scenario` Maintenance scenario
+
+- **Who:** `ManageWorkOrders` and `ViewStockCosts` for the site. The other pages of the costs show the link only to these people.
+- **Question:** first and last day, site, and one active maintenance plan with another distance. All of it stands in the address.
+  Without days it is the twelve months after this one.
+- **Answer:** number of works and expected cost of both distances over the same days, and their difference in words. Then all
+  works of the period, and what was spent on the same days a year before. Currencies are never added. A cost that nobody knows
+  yet is "Not known yet", not 0.
+- **Nothing changes:** the page says that a scenario changes no plan, and it sends no write.
+- **API:** `GET /budget-scenarios`, `GET /maintenance-plans`.
+- **Tests:** `scenario.test.tsx`, `budgets.spec.ts`, `screens.spec.ts`, `BudgetScenarioTests`.
+
+## `/budgets/annual/new` New annual plan
+
+- **Who:** `ManageCosts` in every site of the plan.
+- **Fields:** year, currency, and lines with site, kind of cost, amount and an optional month. An amount without a month is spread
+  over the twelve months, and the page says so.
+- **Refusals:** a site that already has a plan for the year and the currency, and a month that a site and a kind have twice. The
+  entries stay, and the wrong line says what is wrong.
+- **API:** `POST /annual-budgets`.
+- **Tests:** `plans.test.tsx`, `screens.spec.ts`, `AnnualBudgetTests`.
+
+## `/budgets/annual/:id` One annual plan
+
+- **Who:** `ViewStockCosts` for a site of the plan.
+- **Figures:** planned, spent, open commitment, available and forecast of the version that counts, in total and by month, kind of
+  cost or site. The drawing and the table hold the same numbers. Each color has its name beside it. While nothing is approved, the
+  page says that the numbers show the draft.
+- **Hidden numbers:** what the person may not see is "Not shown" with its reason, never zero. A sum that holds only a part says so.
+- **Other currencies:** a table of their own. They are never added.
+- **Open commitments:** each one leads to its order. It says whether the goods are still to come or lie in the store.
+- **Versions:** state, planned total, dates and reason of each version, and what it holds. An amount that is spread evenly stands in
+  one line. With `ManageCosts` in every site of the plan the draft is changed and, after a question, approved.
+- **Filters:** tab, site, month, version and the kind of view stand in the address.
+- **API:** `GET /annual-budgets/{id}/figures`, `GET /annual-budgets/{id}/commitments`, `GET /annual-budgets/{id}/versions/{number}`,
+  `POST /annual-budgets/{id}/approve`.
+- **Tests:** `figures.test.tsx`, `versions.test.tsx`, `budgets.spec.ts`, `screens.spec.ts`, `AnnualBudgetTests`.
+
+## `/budgets/annual/:id/edit` Change an annual plan
+
+- **Who:** `ManageCosts` in every site of the plan.
+- **Draft:** the lines of the draft, or of the approved version while there is no draft. Then saving starts a new version, and the
+  approved one goes on counting. From the second version on a reason is needed.
+- **Conflict:** when somebody else was faster, the entries stay. The person decides to go on, and the page says what saving
+  replaces.
+- **API:** `GET /annual-budgets`, `GET /annual-budgets/{id}/versions/{number}`, `PUT /annual-budgets/{id}/draft`.
+- **Tests:** `versions.test.tsx`, `screens.spec.ts`, `AnnualBudgetTests`.
 
 ## `/field-service` Field service
 

@@ -23,7 +23,7 @@ export const COSTS_ADDRESS = '/costs';
 /** Which lines are shown and added up. Everything is optional. */
 export interface CostFilter {
   facilityId?: string | null; assetId?: string | null; workOrderId?: string | null; departmentId?: string | null;
-  kind?: CostKind | null; from?: string | null; to?: string | null;
+  kind?: CostKind | null; currency?: string | null; from?: string | null; to?: string | null;
 }
 
 /** Leaves out what nobody has chosen. */
@@ -74,13 +74,13 @@ export function useCostSummary(filter: CostFilter) {
   });
 }
 
-/** Gets every line of the filter as a file in the language of the interface and hands it to the browser. */
+/** The server writes the file without a filter by currency. Gets every line of the rest as a file in the language of the interface and hands it to the browser. */
 export function useCostExport(filter: CostFilter) {
   const orgId = useOrgId();
   const { i18n } = useTranslation();
   return useMutation({
     mutationFn: async (format: ExportFormat) => {
-      const query = { ...given(filter), format, language: i18n.language };
+      const query = { ...given({ ...filter, currency: null }), format, language: i18n.language };
       const call = api.GET('/api/v1/orgs/{orgId}/costs/export', { params: { path: { orgId }, query }, parseAs: 'blob' });
       const file = await unwrap<Blob>(call);
       const name = fileNameOf((await call).response, `costs.${format.toLowerCase()}`);

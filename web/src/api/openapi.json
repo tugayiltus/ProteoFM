@@ -4809,6 +4809,86 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/budget-scenarios": {
+      "get": {
+        "tags": [
+          "AnnualBudgetEndpoints"
+        ],
+        "operationId": "GetBudgetScenario",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "planId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "every",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RecurrenceUnit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetScenario"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/summary": {
       "get": {
         "tags": [
@@ -26209,6 +26289,62 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/parts/{id}/supply": {
+      "get": {
+        "tags": [
+          "PartEndpoints"
+        ],
+        "operationId": "GetPartSupply",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "warehouseId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "quantity",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartSupplyDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/parts/{id}/equivalents": {
       "post": {
         "tags": [
@@ -27999,6 +28135,191 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WorkParts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/stock-sources": {
+      "get": {
+        "tags": [
+          "StockSourceEndpoints"
+        ],
+        "operationId": "ListStockSources",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "warehouseId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "partId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfStockSourceItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "StockSourceEndpoints"
+        ],
+        "operationId": "CreateStockSource",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewStockSource"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockSourceItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/stock-sources/{id}": {
+      "delete": {
+        "tags": [
+          "StockSourceEndpoints"
+        ],
+        "operationId": "DeleteStockSource",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/stock-sources/{id}/reconciliations": {
+      "post": {
+        "tags": [
+          "StockSourceEndpoints"
+        ],
+        "operationId": "ReconcileStockSource",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockReconciliation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockReconciliationResult"
                 }
               }
             }
@@ -31365,6 +31686,13 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -31489,6 +31817,13 @@
             "schema": {
               "type": "string",
               "format": "date"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -31901,6 +32236,377 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BudgetItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/annual-budgets": {
+      "get": {
+        "tags": [
+          "AnnualBudgetEndpoints"
+        ],
+        "operationId": "ListAnnualBudgets",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfAnnualBudgetItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AnnualBudgetEndpoints"
+        ],
+        "operationId": "CreateAnnualBudget",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAnnualBudget"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnualBudgetItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/annual-budgets/{id}/versions/{number}": {
+      "get": {
+        "tags": [
+          "AnnualBudgetEndpoints"
+        ],
+        "operationId": "GetAnnualBudgetVersion",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnualBudgetPlan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/annual-budgets/{id}/draft": {
+      "put": {
+        "tags": [
+          "AnnualBudgetEndpoints"
+        ],
+        "operationId": "DraftAnnualBudget",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnualBudgetDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnualBudgetItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/annual-budgets/{id}/approve": {
+      "post": {
+        "tags": [
+          "AnnualBudgetEndpoints"
+        ],
+        "operationId": "ApproveAnnualBudget",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnualBudgetApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnualBudgetItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/annual-budgets/{id}/figures": {
+      "get": {
+        "tags": [
+          "AnnualBudgetEndpoints"
+        ],
+        "operationId": "GetAnnualBudgetFigures",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnualBudgetFigures"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/annual-budgets/{id}/commitments": {
+      "get": {
+        "tags": [
+          "AnnualBudgetEndpoints"
+        ],
+        "operationId": "ListAnnualBudgetCommitments",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetCommitmentPage"
                 }
               }
             }
@@ -39844,6 +40550,311 @@
           }
         }
       },
+      "AnnualBudgetAmount": {
+        "required": [
+          "facilityId",
+          "kind",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CostKind"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "month": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "AnnualBudgetApproval": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AnnualBudgetDraft": {
+        "required": [
+          "lines",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnualBudgetAmount"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AnnualBudgetFigures": {
+        "required": [
+          "budgetId",
+          "year",
+          "currency",
+          "versionNumber",
+          "state",
+          "total",
+          "months",
+          "kinds",
+          "sites",
+          "cells",
+          "otherCurrencies",
+          "isWithoutLabour",
+          "isWithoutOrders"
+        ],
+        "type": "object",
+        "properties": {
+          "budgetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "versionNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AnnualBudgetState"
+          },
+          "total": {
+            "$ref": "#/components/schemas/BudgetFigure"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetMonthFigure"
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetKindFigure"
+            }
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetSiteFigure"
+            }
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetCellFigure"
+            }
+          },
+          "otherCurrencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetOtherCurrency"
+            }
+          },
+          "isWithoutLabour": {
+            "type": "boolean"
+          },
+          "isWithoutOrders": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AnnualBudgetItem": {
+        "required": [
+          "id",
+          "year",
+          "currency",
+          "planned",
+          "facilityIds",
+          "versions",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "planned": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "facilityIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnualBudgetVersionItem"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AnnualBudgetMonth": {
+        "required": [
+          "facilityId",
+          "kind",
+          "month",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CostKind"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "AnnualBudgetPlan": {
+        "required": [
+          "budgetId",
+          "year",
+          "currency",
+          "version",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "budgetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "version": {
+            "$ref": "#/components/schemas/AnnualBudgetVersionItem"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnualBudgetMonth"
+            }
+          }
+        }
+      },
+      "AnnualBudgetState": {
+        "enum": [
+          "Draft",
+          "Approved",
+          "Replaced"
+        ]
+      },
+      "AnnualBudgetVersionItem": {
+        "required": [
+          "number",
+          "state",
+          "reason",
+          "planned",
+          "createdAt",
+          "approvedAt",
+          "replacedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AnnualBudgetState"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "planned": {
+            "type": "number",
+            "format": "double"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approvedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "replacedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "AnsweredField": {
         "required": [
           "fieldId",
@@ -42050,6 +43061,31 @@
           }
         }
       },
+      "BudgetCellFigure": {
+        "required": [
+          "facilityId",
+          "kind",
+          "month",
+          "figure"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CostKind"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "figure": {
+            "$ref": "#/components/schemas/BudgetFigure"
+          }
+        }
+      },
       "BudgetChange": {
         "required": [
           "amount",
@@ -42068,6 +43104,73 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "BudgetCommitmentPage": {
+        "required": [
+          "items",
+          "total",
+          "isWithoutOrders"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenCommitment"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isWithoutOrders": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BudgetFigure": {
+        "required": [
+          "planned",
+          "actual",
+          "openCommitment",
+          "available",
+          "forecast"
+        ],
+        "type": "object",
+        "properties": {
+          "planned": {
+            "type": "number",
+            "format": "double"
+          },
+          "actual": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "openCommitment": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "available": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "forecast": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -42146,6 +43249,131 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "BudgetKindFigure": {
+        "required": [
+          "kind",
+          "figure"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/CostKind"
+          },
+          "figure": {
+            "$ref": "#/components/schemas/BudgetFigure"
+          }
+        }
+      },
+      "BudgetMonthFigure": {
+        "required": [
+          "month",
+          "figure"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "figure": {
+            "$ref": "#/components/schemas/BudgetFigure"
+          }
+        }
+      },
+      "BudgetOtherCurrency": {
+        "required": [
+          "currency",
+          "actual",
+          "openCommitment"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "number",
+            "format": "double"
+          },
+          "openCommitment": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "BudgetScenario": {
+        "required": [
+          "from",
+          "to",
+          "plans",
+          "earlierUse",
+          "totals",
+          "comparison",
+          "isWithoutLabour"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioPlan"
+            }
+          },
+          "earlierUse": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioUse"
+            }
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioAmount"
+            }
+          },
+          "comparison": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ScenarioComparison"
+              }
+            ]
+          },
+          "isWithoutLabour": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BudgetSiteFigure": {
+        "required": [
+          "facilityId",
+          "facilityName",
+          "figure"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "figure": {
+            "$ref": "#/components/schemas/BudgetFigure"
           }
         }
       },
@@ -55106,6 +56334,29 @@
           }
         }
       },
+      "NewAnnualBudget": {
+        "required": [
+          "year",
+          "currency",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnualBudgetAmount"
+            }
+          }
+        }
+      },
       "NewAsset": {
         "required": [
           "facilityId",
@@ -55731,6 +56982,13 @@
               "number"
             ],
             "format": "double"
+          },
+          "purchaseOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -57647,6 +58905,33 @@
           }
         }
       },
+      "NewStockSource": {
+        "required": [
+          "warehouseId",
+          "partId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "warehouseId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "partId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "NewSupplierOffer": {
         "required": [
           "vendorId",
@@ -58575,6 +59860,64 @@
           }
         }
       },
+      "OpenCommitment": {
+        "required": [
+          "orderId",
+          "orderNumber",
+          "orderLineId",
+          "facilityId",
+          "partId",
+          "partName",
+          "isReceived",
+          "quantity",
+          "amount",
+          "currency",
+          "expectedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "orderLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partName": {
+            "type": "string"
+          },
+          "isReceived": {
+            "type": "boolean"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "expectedOn": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
       "OpenedOrganization": {
         "required": [
           "id",
@@ -58933,6 +60276,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AffectedWork"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfAnnualBudgetItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnualBudgetItem"
             }
           },
           "total": {
@@ -60936,6 +62298,25 @@
           }
         }
       },
+      "PageOfStockSourceItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockSourceItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfSupplierOfferItem": {
         "required": [
           "items",
@@ -61789,6 +63170,177 @@
           },
           "value": {
             "type": "string"
+          }
+        }
+      },
+      "PartPurchase": {
+        "required": [
+          "orderId",
+          "orderNumber",
+          "vendor",
+          "facilityId",
+          "receivedAt",
+          "quantity",
+          "unitPrice",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "vendor": {
+            "$ref": "#/components/schemas/NamedReference"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unitPrice": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PartStore": {
+        "required": [
+          "warehouseId",
+          "name",
+          "facilityId",
+          "isActive",
+          "onHand",
+          "reserved",
+          "available",
+          "source",
+          "lastReconciledAt"
+        ],
+        "type": "object",
+        "properties": {
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "onHand": {
+            "type": "number",
+            "format": "double"
+          },
+          "reserved": {
+            "type": "number",
+            "format": "double"
+          },
+          "available": {
+            "type": "number",
+            "format": "double"
+          },
+          "source": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastReconciledAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "PartSupplyDetails": {
+        "required": [
+          "partId",
+          "unit",
+          "stores",
+          "vendors",
+          "lastPurchase",
+          "seesPurchases",
+          "movements",
+          "need"
+        ],
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PartUnit"
+          },
+          "stores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartStore"
+            }
+          },
+          "vendors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/NamedReference"
+            }
+          },
+          "lastPurchase": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PartPurchase"
+              }
+            ]
+          },
+          "seesPurchases": {
+            "type": "boolean"
+          },
+          "movements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockMovementItem"
+            }
+          },
+          "need": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SupplyNeed"
+              }
+            ]
           }
         }
       },
@@ -68838,6 +70390,28 @@
           }
         }
       },
+      "ReconciledBin": {
+        "required": [
+          "partId",
+          "binId",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "binId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "RecordedMeasurement": {
         "required": [
           "readingId",
@@ -71931,6 +73505,154 @@
           }
         }
       },
+      "ScenarioAmount": {
+        "required": [
+          "currency",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ScenarioComparison": {
+        "required": [
+          "planId",
+          "current",
+          "alternative",
+          "worksDifference",
+          "costDifference"
+        ],
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "current": {
+            "$ref": "#/components/schemas/ScenarioOption"
+          },
+          "alternative": {
+            "$ref": "#/components/schemas/ScenarioOption"
+          },
+          "worksDifference": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "costDifference": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioAmount"
+            }
+          }
+        }
+      },
+      "ScenarioOption": {
+        "required": [
+          "unit",
+          "every",
+          "works",
+          "costs"
+        ],
+        "type": "object",
+        "properties": {
+          "unit": {
+            "$ref": "#/components/schemas/RecurrenceUnit"
+          },
+          "every": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "works": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioAmount"
+            }
+          }
+        }
+      },
+      "ScenarioPlan": {
+        "required": [
+          "planId",
+          "title",
+          "facilityId",
+          "unit",
+          "every",
+          "works",
+          "basisWorks",
+          "costs"
+        ],
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/RecurrenceUnit"
+          },
+          "every": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "works": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "basisWorks": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioAmount"
+            }
+          }
+        }
+      },
+      "ScenarioUse": {
+        "required": [
+          "facilityId",
+          "kind",
+          "currency",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CostKind"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "SecurityPerson": {
         "required": [
           "userId",
@@ -73703,6 +75425,45 @@
           }
         }
       },
+      "StockReconciliation": {
+        "required": [
+          "source",
+          "bins",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "bins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReconciledBin"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StockReconciliationResult": {
+        "required": [
+          "source",
+          "changed"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/StockSourceItem"
+          },
+          "changed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "StockReturn": {
         "required": [
           "issueId",
@@ -73743,6 +75504,65 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "StockSourceItem": {
+        "required": [
+          "id",
+          "warehouse",
+          "part",
+          "facilityId",
+          "name",
+          "lastReconciledAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "part": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lastReconciledAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -73858,6 +75678,89 @@
             "format": "int32"
           }
         }
+      },
+      "SupplyNeed": {
+        "required": [
+          "warehouseId",
+          "quantity",
+          "available",
+          "missing",
+          "options"
+        ],
+        "type": "object",
+        "properties": {
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "available": {
+            "type": "number",
+            "format": "double"
+          },
+          "missing": {
+            "type": "number",
+            "format": "double"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplyOption"
+            }
+          }
+        }
+      },
+      "SupplyOption": {
+        "required": [
+          "way",
+          "warehouseId",
+          "warehouseName",
+          "facilityId",
+          "quantity",
+          "isAllowed"
+        ],
+        "type": "object",
+        "properties": {
+          "way": {
+            "$ref": "#/components/schemas/SupplyWay"
+          },
+          "warehouseId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "warehouseName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "isAllowed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SupplyWay": {
+        "enum": [
+          "Transfer",
+          "Purchase"
+        ]
       },
       "SupportApproval": {
         "required": [
@@ -79461,6 +81364,9 @@
       "name": "SupplierOfferEndpoints"
     },
     {
+      "name": "AnnualBudgetEndpoints"
+    },
+    {
       "name": "ReportEndpoints"
     },
     {
@@ -79579,6 +81485,9 @@
     },
     {
       "name": "WarehouseEndpoints"
+    },
+    {
+      "name": "StockSourceEndpoints"
     },
     {
       "name": "VendorEndpoints"

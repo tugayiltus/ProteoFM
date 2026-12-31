@@ -39,8 +39,31 @@ public sealed class StockLedger(ProteoDbContext context, EventRecorder events, T
             .ToDictionaryAsync(place => place.BinId, cancellationToken);
     }
 
-    /// <summary>Holds the balances of a part in these bins. A bin that never had the part gets an empty one.</summary>
+    /// <summary>
+    /// Holds the balances of a part in these bins, to change their quantities. Refused when another system keeps one of them
+    /// (ADR-0075). Whoever names a source needs the part or the store for itself, so none appears before this write ends.
+    /// </summary>
     internal async Task<Dictionary<Guid, StockBalance>> HoldBalancesAsync(
+        Part part, IReadOnlyCollection<StockPlace> places, CancellationToken cancellationToken) =>
+        (await SourcesOfAsync(part, places, cancellationToken)).Count == 0
+            ? await HoldReservableAsync(part, places, cancellationToken)
+            : throw StockSources.KeptElsewhere();
+
+    /// <summary>Holds the balances for a list of this source. Refused when one of them has no source or another one.</summary>
+    internal async Task<Dictionary<Guid, StockBalance>> HoldImportedAsync(
+        StockSource source, Part part, IReadOnlyCollection<StockPlace> places, CancellationToken cancellationToken)
+    {
+        var sources = await SourcesOfAsync(part, places, cancellationToken);
+        return places.All(place => sources.TryGetValue(place.WarehouseId, out var row) && row.Id == source.Id)
+            ? await HoldReservableAsync(part, places, cancellationToken)
+            : throw StockSources.KeptElsewhere();
+    }
+
+    /// <summary>
+    /// Holds the balances of a part in these bins without a change of what lies there. A bin that never had the part gets an
+    /// empty one.
+    /// </summary>
+    internal async Task<Dictionary<Guid, StockBalance>> HoldReservableAsync(
         Part part, IReadOnlyCollection<StockPlace> places, CancellationToken cancellationToken)
     {
         foreach (var place in places.OrderBy(place => place.BinId))
@@ -59,6 +82,10 @@ public sealed class StockLedger(ProteoDbContext context, EventRecorder events, T
             $"SELECT * FROM org.stock_balances WHERE part_id = {part.Id} AND bin_id = ANY({ids}) ORDER BY bin_id FOR UPDATE")
             .ToDictionaryAsync(row => row.BinId, cancellationToken);
     }
+
+    private Task<Dictionary<Guid, StockSource>> SourcesOfAsync(
+        Part part, IReadOnlyCollection<StockPlace> places, CancellationToken cancellationToken) =>
+        context.SourcesOfAsync(part.Id, [.. places.Select(place => place.WarehouseId)], cancellationToken);
 
     /// <summary>Adds a line to the ledger and changes the balance that this transaction holds.</summary>
     /// <param name="part">The part, for its cost at this moment.</param>

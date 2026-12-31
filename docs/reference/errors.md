@@ -146,10 +146,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `asset_transfer.second_person` | 409 | Somebody else has to accept for the other site. | The same person accepts a move for both sites. |
 | `asset_transfer.serial_clash` | 409 | Another asset of the new site has this serial number. Choose what happens with it. | The new site accepts without a choice: keep the number, replace it or clear it. |
 | `asset_transfer.still_running` | 409 | Something still runs for this asset at the old site. End it first. | A maintenance plan, a meter, a downtime or a checkpoint of an inspection is still active. |
+| `annual_budget.no_draft` | 409 | This plan has no draft. Change the plan first. | Only a draft is approved. Writing a change of the plan makes one. |
+| `annual_budget.overlaps` | 409 | One of these sites already has a plan for this year and this currency. | A site stands in one plan for each year and currency. |
 | `budget.overlaps` | 409 | This department already has a budget for part of this time. | Budgets of one site, department and currency do not share a day. |
 | `cost.already_counted` | 409 | The cost of this job of a vendor is already counted. | A job of a vendor is paid once. Take the first line back to correct it. |
 | `cost.already_reversed` | 409 | This cost was already taken back. | A line is taken back once. |
 | `cost.not_reversible` | 409 | Only a cost that somebody entered can be taken back here. | Time and parts are corrected where they were recorded. A line that takes back another one stays. |
+| `cost.order_already_counted` | 409 | This order is already counted with its goods. | The parts of an order become a cost when work uses them. An invoice for the same order is no second expense. |
 | `registration.invalid` | 400 | This link is not valid any more. Ask for a new email. | The answer is the same for an unknown, used or expired code. |
 | `report.export_too_large` | 422 | This report has more than 10,000 records. Choose a shorter period or more filters, then try again. | A file is never cut. |
 | `report.range` | 422 | This period is too long for the report. Choose fewer days. | The catalogue names the longest period of each report as `longestRange`. |
@@ -229,6 +232,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `stock.return_too_large` | 409 | This is more than what was issued and has not come back yet. | All returns of one issue together are never more than what was issued. |
 | `stock.serial_in_use` | 409 | This serial number is already in use. Check the number on the part. | A piece that was issued is in use until it comes back. The answer names no work, person, store or site (ADR-0072). |
 | `stock.serial_not_issued` | 409 | This serial number was not issued here, or it is already back. | Only the pieces of an issue come back with it, and each of them once. |
+| `stock.source_exists` | 409 | This store or this part already has a source. | A store and a part each have at most one source. Take the present one away first. |
+| `stock.source_is_elsewhere` | 409 | Another system keeps these quantities. Change them there. | A store or a part has one authoritative source. ProteoFM changes such quantities only by a list of that source, and a list of another one is refused too. |
 | `stock.wrong_code` | 409 | This code belongs to another part. Scan the part that is reserved. | The scanned code is neither the barcode nor the SKU of the reserved part. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
 | `support_request.decided` | 409 | This request was already decided, or the work is with somebody else now. | Somebody decided first, or the work went to somebody else on another way. |

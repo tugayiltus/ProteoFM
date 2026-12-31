@@ -21,13 +21,14 @@ import { fileBody } from '../files/files';
 import { MovementList } from './MovementList';
 import { PartLinks } from './PartLinks';
 import { PartPhoto } from './PartName';
+import { PartSupplyTab } from './PartSupplyTab';
 import { SerialList } from './SerialList';
 import { EntryDialog } from './StockDialogs';
 import { StockList } from './StockList';
 import { editPartAddress, freeOf, partEntry, usePart, usePartFiles, useRefreshStock, type PartDetails } from './parts';
 import { useAmounts } from './useAmounts';
 
-const TABS = ['details', 'stock', 'movements', 'serials', 'files'] as const;
+const TABS = ['details', 'supply', 'stock', 'movements', 'serials', 'files'] as const;
 const PHOTO = 160;
 
 function Details({ details, canManage }: { details: PartDetails; canManage: boolean }) {
@@ -115,13 +116,14 @@ export default function PartPage() {
             role="tablist"
             aria-label={t('parts.sections')}
             value={tab}
-            onChange={(value) => address.changeAll({ tab: value, kind: null, serials: null, search: null })}
+            onChange={(value) => address.changeAll({ tab: value, kind: null, serials: null, search: null, store: null, quantity: null })}
             hasDivider
           >
             {TABS.map((value) => <Tab key={value} value={value} label={t(`parts.tabs.${value}`)} panelId={panelId} />)}
           </TabList>
           <VStack id={panelId} role="tabpanel" aria-label={t(`parts.tabs.${tab}`)}>
             {tab === 'details' && <Details details={data} canManage={canManage} />}
+            {tab === 'supply' && <PartSupplyTab part={data.part} />}
             {tab === 'stock' && <StockList about="part" id={id} />}
             {tab === 'movements' && <MovementList about="part" id={id} />}
             {tab === 'serials' && <SerialList partId={id} />}
