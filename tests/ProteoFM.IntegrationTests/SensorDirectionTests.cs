@@ -79,7 +79,7 @@ public sealed class SensorDirectionTests(DatabaseFixture database) : ChannelTest
         Assert.DoesNotContain(typeof(HttpClient), needed);
         Assert.DoesNotContain(typeof(WebhookClient), needed);
 
-        // A connection is told about requests and work, never about a channel.
+        // A connection is told about orders, never about a channel.
         Assert.DoesNotContain(Enum.GetNames<WebhookEvent>(), name =>
             name.Contains("Channel", StringComparison.Ordinal) || name.Contains("Sample", StringComparison.Ordinal)
             || name.Contains("Meter", StringComparison.Ordinal));
