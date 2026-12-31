@@ -300,9 +300,9 @@ public sealed class WebhookTests(DatabaseFixture database) : WebhookTestBase(dat
     [Fact]
     public async Task ASlowReceiverHoldsUpNeitherOtherOrganizationsNorTheEventsInside()
     {
-        const string slow = "/slow";
+        const string Slow = "/slow";
         var connection = await ConnectAsync();
-        await SucceedAsync(ChangeWebhookAsync(connection.Id, $"https://erp.example.test{slow}", OrderSent));
+        await SucceedAsync(ChangeWebhookAsync(connection.Id, $"https://erp.example.test{Slow}", OrderSent));
         await TestAsync(connection, HttpStatusCode.Created);
         await TestAsync(connection, HttpStatusCode.Created);
         var (stranger, other) = await StrangerWithSiteAsync();
@@ -315,7 +315,7 @@ public sealed class WebhookTests(DatabaseFixture database) : WebhookTestBase(dat
             "INSERT INTO platform.outbox (id, tenant_id, type, payload, deduplication_key, occurred_at, available_at, "
             + "attempts) VALUES ($1, $2, 'webhook_test.inside', '{}', $3, $4, $4, 0)",
             inside, Organization.Id, $"{inside}", Api.Clock.GetUtcNow());
-        Receiver.SlowPath = slow;
+        Receiver.SlowPath = Slow;
         await using var worker = CreateWorker(isFake: true);
         var processor = worker.GetRequiredService<OutboxProcessor>();
 
@@ -347,12 +347,12 @@ public sealed class WebhookTests(DatabaseFixture database) : WebhookTestBase(dat
     [Fact]
     public async Task AMessageOnItsWayCanBeReadAndIsNotRepeated()
     {
-        const string slow = "/slow";
+        const string Slow = "/slow";
         var connection = await ConnectAsync();
-        await SucceedAsync(ChangeWebhookAsync(connection.Id, $"https://erp.example.test{slow}", OrderSent));
+        await SucceedAsync(ChangeWebhookAsync(connection.Id, $"https://erp.example.test{Slow}", OrderSent));
         await TestAsync(connection, HttpStatusCode.Created);
         var waiting = await OnlyDeliveryAsync();
-        Receiver.SlowPath = slow;
+        Receiver.SlowPath = Slow;
         var sending = DeliverAsync();
         await Receiver.Arrived.Task.WaitAsync(Patience, Token);
 
