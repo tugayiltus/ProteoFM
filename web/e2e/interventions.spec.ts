@@ -42,7 +42,9 @@ for (const [size, viewport] of [['a wide screen', WIDE_SCREEN], ['a phone', NARR
       },
     });
     await open(page, `/dashboard?site=${SITE.id}`, api);
-    await page.getByRole('link', { name: LATE_WORK, exact: true }).click();
+    // The whole card takes the click, so it lies over its link.
+    await expect(page.getByRole('link', { name: LATE_WORK, exact: true })).toHaveAttribute('href', new RegExp(`site=${SITE.id}`));
+    await page.getByText(LATE_WORK, { exact: true }).click();
     await expect(title(page, LATE_WORK)).toBeVisible();
     await expect.poll(() => last(api, LATE)).toMatchObject({ facilityId: SITE.id, page: '1' });
     await page.getByRole('combobox', { name: /^Priority/ }).click();

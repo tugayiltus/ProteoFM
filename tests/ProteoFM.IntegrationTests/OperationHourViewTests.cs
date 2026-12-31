@@ -54,6 +54,7 @@ public sealed class OperationHourViewTests(DatabaseFixture database) : Operation
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
         var berlin = await AddSiteAsync("Europe/Berlin");
+        await Organization.GrantAsync(Member, berlin, Role.Technician);
         var day = Yesterday;
         while (zone.GetUtcOffset(At(day, 0)) >= zone.GetUtcOffset(At(day.AddDays(1), 0)))
         {
@@ -116,6 +117,7 @@ public sealed class OperationHourViewTests(DatabaseFixture database) : Operation
         var planner = (await SignInAsync("planner", Role.Planner)).Client;
         var person = await SignInAsync("reader", Role.Requester);
         await GiveOwnRoleAsync(person, "Reader", "ViewReports", "ViewWorkOrders");
+        await GiveWorkAsync(person.Member, work);
 
         var planned = await planner.OperationAsync("V01", On(Yesterday));
         var read = await person.Client.OperationAsync("V01", On(Yesterday));
