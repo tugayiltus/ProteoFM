@@ -150,8 +150,8 @@ public sealed class WorkPermitNeedTests(DatabaseFixture database, StorageFixture
             default:
                 await Organization.ExecuteAsync(
                     """
-                    INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at, ended_at)
-                    SELECT $1, gen_random_uuid(), $2, user_id, 'Timer', now() - interval '1 hour', now()
+                    INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at, ended_at, minutes)
+                    SELECT $1, gen_random_uuid(), $2, user_id, 'Timer', now() - interval '1 hour', now(), 60
                     FROM identity.memberships WHERE id = $3
                     """,
                     Organization.Id, work, person.Member);
@@ -160,7 +160,8 @@ public sealed class WorkPermitNeedTests(DatabaseFixture database, StorageFixture
 
         Assert.False((await person.Client.ReadAsync($"work-orders/{work}/permits")).GetProperty("canLift").GetBoolean());
         Assert.Equal(OwnDecision, (await NeedAsync(person.Client, work, Reason)).Refusal);
-        Assert.Equal(["Missing"], await PermitOffice.GapsAsync(Admin, work));
+        // A draft is a permit that has not begun. The need stays either way.
+        Assert.Equal([part is "applicant" or "crew" ? "NotStarted" : "Missing"], await PermitOffice.GapsAsync(Admin, work));
     }
 
     /// <summary>The assignment is allowed. The start is refused.</summary>
