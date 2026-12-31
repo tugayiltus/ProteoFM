@@ -72,8 +72,8 @@ test('a planner connects a machine to a meter', async () => {
   const app = await openApp('/channels/new', server);
   await chooseEntry(app.user, await screen.findByRole('combobox', { name: /^Meter/ }), 'Pump cycles, cycles');
   await app.user.type(screen.getByRole('textbox', { name: /^Name(?! in)/ }), 'Pump controller');
-  await choose(app, /^What is measured/, 'Pieces');
-  await choose(app, /^Unit/, 'pcs');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^What is measured/ }), 'Pieces');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^Unit/ }), 'pcs');
   await app.user.type(screen.getByRole('textbox', { name: /^System/ }), 'plant-control');
   await app.user.type(screen.getByRole('textbox', { name: /^Name in the system/ }), 'pump.cycles');
   await app.user.click(screen.getByRole('checkbox', { name: /^Submeter/ }));
@@ -99,8 +99,8 @@ test('a wrong unit is refused at its field', async () => {
   const app = await openApp('/channels/new', server);
   await chooseEntry(app.user, await screen.findByRole('combobox', { name: /^Meter/ }), 'Pump cycles, cycles');
   await app.user.type(screen.getByRole('textbox', { name: /^Name(?! in)/ }), 'Pump controller');
-  await choose(app, /^What is measured/, 'Energy');
-  await choose(app, /^Unit/, 'kWh');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^What is measured/ }), 'Energy');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^Unit/ }), 'kWh');
   await app.user.type(screen.getByRole('textbox', { name: /^System/ }), 'plant-control');
   await app.user.type(screen.getByRole('textbox', { name: /^Name in the system/ }), 'pump.cycles');
   await app.user.click(screen.getByRole('button', { name: 'Save' }));
@@ -113,8 +113,8 @@ test('readings by hand need no system, no name in it and no time', async () => {
   const app = await openApp('/channels/new', server);
   await chooseEntry(app.user, await screen.findByRole('combobox', { name: /^Meter/ }), 'Pump cycles, cycles');
   await app.user.type(screen.getByRole('textbox', { name: /^Name(?! in)/ }), 'Cycles by hand');
-  await choose(app, /^What is measured/, 'Pieces');
-  await choose(app, /^Unit/, 'pcs');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^What is measured/ }), 'Pieces');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^Unit/ }), 'pcs');
   await choose(app, /^Source/, 'Readings by hand');
   expect(screen.queryByRole('textbox', { name: /^System/ })).not.toBeInTheDocument();
   await app.user.click(screen.getByRole('button', { name: 'Save' }));
@@ -244,7 +244,7 @@ test('an example is checked in words, a wrong unit too, and nothing is stored', 
   });
   const app = await openApp(addressOf(COUNTING), server);
   expect(await screen.findByRole('textbox', { name: /^Name in the system/ })).toHaveValue('pump.cycles');
-  await app.user.type(screen.getByRole('spinbutton', { name: /^Value/ }), '41500');
+  await app.user.type(screen.getByRole('spinbutton', { name: /^Reading/ }), '41500');
   await app.user.click(screen.getByRole('button', { name: 'Check the value' }));
   const table = await screen.findByRole('table', { name: 'What would happen' });
   expect(within(table).getByText('The value would be taken')).toBeInTheDocument();
