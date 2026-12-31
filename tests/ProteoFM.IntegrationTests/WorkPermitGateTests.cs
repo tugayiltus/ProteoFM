@@ -11,6 +11,22 @@ namespace ProteoFM.IntegrationTests;
 public sealed class WorkPermitGateTests(DatabaseFixture database, StorageFixture storage)
     : WorkPermitTestBase(database, storage)
 {
+    /// <summary>The report about waiting counts from the stop of the permit until the site is handed back.</summary>
+    [Fact]
+    public async Task TheWaitForAPermitStandsInTheReport()
+    {
+        var (_, permit, _) = await RunningAsync();
+        Assert.Equal(HttpStatusCode.OK, (await SuspendAsync(permit)).Status);
+        Api.Clock.Advance(TimeSpan.FromMinutes(12));
+        Assert.Equal(HttpStatusCode.OK, (await Office.SignedAsync(Technician.Client, permit, "hand-back")).Status);
+        Api.Clock.Advance(TimeSpan.FromMinutes(30));
+
+        var report = await Admin.ReportAsync("R09");
+
+        Assert.Equal(0.2m, Math.Round(report.Value!.Value, 2));
+        Assert.Equal("Waiting for approval", Assert.Single(report.Rows).GetProperty("kind").GetString());
+    }
+
     [Fact]
     public async Task WorkStartsOnlyUnderAStartedPermit()
     {

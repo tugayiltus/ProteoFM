@@ -18,8 +18,8 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useDates } from '../../shell/useDates';
-import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
+import { useTitleAfter } from '../../shell/useTitleAfter';
 import { oneOf, useOrgId } from '../assets/assets';
 import { refuseWrong } from '../environment/environment';
 import { numberInput, useWrongEntries } from '../maintenance/schedule';
@@ -109,21 +109,19 @@ export default function SharingPolicyPage() {
   });
   const isOn = Boolean(data?.terms);
   // The button that withdrew the decision is gone with it.
-  useFocusAfter(isOn);
+  const thenTitle = useTitleAfter(!isOn);
   const refresh = () => client.invalidateQueries({ queryKey: sharingPolicyKey(orgId) });
   const published = async () => {
     setLast('published');
     await refresh();
   };
-  const withdraw = async () => {
+  const withdraw = () => thenTitle(async () => {
     await unwrap(api.DELETE('/api/v1/orgs/{orgId}/location-sharing-policy', {
       params: { path: { orgId }, query: { number: data?.number ?? 0 } },
     }));
     setLast('withdrawn');
-    // Not awaited: the question closes first and gives the focus back to its button. If both went at once, the focus
-    // would fall to the start of the page instead of the title.
-    void refresh();
-  };
+    await refresh();
+  });
   return (
     <Page title={t('nav.sharingPolicy')}>
       <ProblemBanner error={error} />

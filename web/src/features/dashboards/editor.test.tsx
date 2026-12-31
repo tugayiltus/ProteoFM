@@ -8,7 +8,7 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { chooseEntry, drag, typeOver, typeOverAndLeave } from '../../../test/queries';
+import { chooseEntry, drag, typeOverAndLeave } from '../../../test/queries';
 import { COMPLETED_WORK, LATE_WORK, ON_TIME, onReportCatalogue } from '../../../test/reportCatalogue';
 import type { DashboardContent } from './draft';
 
@@ -137,9 +137,10 @@ test('a conflict loses nothing that was typed', async () => {
   const { user } = await openApp(EDIT, server);
   await user.click((await card(FIRST)).getByRole('button', { name: 'Remove card' }));
   const name = screen.getByRole<HTMLInputElement>('textbox', { name: /^Name/ });
-  // Another tab is faster. Enter sends the form.
+  // Another tab is faster.
   version += 1;
-  await typeOver(user, name, 'My own name');
+  await typeOverAndLeave(user, name, 'My own name');
+  await save(user);
   await user.click(await screen.findByRole('button', { name: 'Keep my entries and continue' }));
   expect(await screen.findByText('Your entries are still here. If you save now, they replace the newer version.')).toBeInTheDocument();
   expect(name).toHaveValue('My own name');
