@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DRAWER, ISSUED, LARGE_SEAL, MAIN_STORE, NEEDS, ON_SHELF, PARTS, PROPOSAL, SHELF, SMALL_SEAL, STOCK, WORK_PARTS } from '../test/parts';
+import { DRAWER, IN_VAN, ISSUED, LARGE_SEAL, MAIN_STORE, NEEDS, ON_SHELF, PARTS, PROPOSAL, SHELF, SMALL_SEAL, SOURCES, STOCK, STORE_SOURCE, WORK_PARTS } from '../test/parts';
 import { account, NORTH } from '../test/people';
 import { JOB, PUMP_CHECK } from '../test/workOrders';
-import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { expectAccessible, expectNoSidewaysScroll, NARROW_SCREEN, open, searchFor, server } from './app';
 
 /** The narrowest screen that every page must fit. */
 const NARROW = { width: 320, height: 640 };
@@ -187,3 +187,59 @@ test('a proposal becomes accepted only when a person says so', async ({ page }) 
   expect(api.sent(accept)).toEqual([{ version: 1 }]);
   await expectUsable(page);
 });
+
+for (const [size, screen] of [['a phone', NARROW_SCREEN], ['a wide screen', { width: 1280, height: 800 }]] as const) {
+  test(`a store that misses parts gets them from another store before a purchase on ${size}`, async ({ page }) => {
+    await page.setViewportSize(screen);
+    const transfer = `POST ${STOCK}/transfer`;
+    const api = server().on({ [transfer]: () => [] });
+    await open(page, `/parts/${SMALL_SEAL.id}`, api);
+    await press(page, page.getByRole('tab', { name: 'Supply' }));
+    await expect(page.getByRole('table', { name: 'Stores with this part' })).toBeVisible();
+    await choose(page, page.getByRole('combobox', { name: 'Store that needs it' }), 'MAIN · Main store');
+    const quantity = page.getByRole('spinbutton', { name: 'Quantity needed' });
+    await quantity.fill('10');
+    await quantity.press('Tab');
+
+    await expect(page.getByRole('heading', { level: 3 })).toHaveText([/^1\. Transfer 6 .* from Service van$/, /^2\. Buy 3 /]);
+    await expectUsable(page);
+    const opener = page.getByRole('button', { name: /^Transfer from Service van · BOX/ });
+    await press(page, opener);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('spinbutton', { name: /^Quantity/ })).toHaveValue('6');
+    await expectUsable(page);
+    await choose(page, dialog.getByRole('button', { name: /^Bin/ }), DRAWER.code);
+    await press(page, dialog.getByRole('button', { name: 'Transfer' }));
+    await expect(dialog).toBeHidden();
+    expect(api.sent(transfer)).toEqual([{ partId: SMALL_SEAL.id, fromBinId: IN_VAN.binId, toBinId: DRAWER.id, quantity: 6, reason: null }]);
+    await expect(opener).toBeFocused();
+  });
+
+  test(`a list of another system changes the stock of a store on ${size}`, async ({ page }) => {
+    await page.setViewportSize(screen);
+    const list = `POST ${SOURCES}/${STORE_SOURCE.id}/reconciliations`;
+    const api = server().on({
+      [`GET ${SOURCES}`]: () => ({ items: [STORE_SOURCE], total: 1 }), [list]: () => ({ source: STORE_SOURCE, changed: 1 }),
+    });
+    await open(page, `${STORE}?tab=source`, api);
+    await expect(page.getByText(/^Ledger one keeps these quantities/)).toBeVisible();
+    await expectUsable(page);
+    await press(page, page.getByRole('button', { name: 'Book a list' }));
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('textbox', { name: /^System that sent the list/ }).fill('Ledger one');
+    await dialog.getByRole('combobox', { name: /^Part/ }).focus();
+    await searchFor(page, 'SEAL');
+    await expect.poll(() => api.asked(`GET ${PARTS}`).at(-1)).toContain('search=SEAL');
+    await page.getByRole('option', { name: /^SEAL-25/ }).click();
+    // The field gives the focus to the chosen entry one frame later.
+    await expect(dialog.getByRole('button', { name: /^SEAL-25/ })).toBeFocused();
+    await choose(page, dialog.getByRole('button', { name: /^Bin/ }), SHELF.code);
+    await dialog.getByRole('spinbutton', { name: /^Quantity/ }).fill('7');
+    await expectUsable(page);
+    await press(page, dialog.getByRole('button', { name: 'Book a list' }));
+    await expect(dialog).toBeHidden();
+    expect(api.sent(list)).toEqual([{
+      source: 'Ledger one', version: STORE_SOURCE.version, bins: [{ partId: SMALL_SEAL.id, binId: SHELF.id, quantity: 7 }],
+    }]);
+  });
+}

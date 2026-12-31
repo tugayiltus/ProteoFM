@@ -84,13 +84,17 @@ export function EntryDialog({ what, part: firstPart = null, warehouseId = '', li
 }
 
 /** Moves parts to another bin, also in another store or site. The two halves are one change: when one fails, neither counts. */
-export function TransferDialog({ line, onClose }: { line: StockItem; onClose: () => void }) {
+export function TransferDialog({ line, to, onClose }: {
+  line: StockItem; onClose: () => void;
+  /** The store that misses some, and how many. */
+  to?: { warehouseId: string; quantity: number };
+}) {
   const { t } = useTranslation();
   const { amount } = useAmounts();
   const numbers = useNumbers();
   const { transfer } = useStockChanges();
   const form = useForm({
-    initial: { warehouseId: line.warehouseId, toBinId: '', quantity: '', reason: '' },
+    initial: { warehouseId: to?.warehouseId ?? line.warehouseId, toBinId: '', quantity: to ? String(to.quantity) : '', reason: '' },
     required: ['warehouseId', 'toBinId', 'quantity'],
     submit: async ({ toBinId, quantity, reason }) => {
       numbers.check(['quantity']);

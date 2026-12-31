@@ -139,6 +139,25 @@ internal sealed class StockBalanceConfiguration : IEntityTypeConfiguration<Stock
     }
 }
 
+internal sealed class StockSourceConfiguration : IEntityTypeConfiguration<StockSource>
+{
+    public void Configure(EntityTypeBuilder<StockSource> builder)
+    {
+        builder.ToTable("stock_sources", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_stock_sources_owner",
+            "num_nonnulls(warehouse_id, part_id) = 1 AND (warehouse_id IS NULL) = (facility_id IS NULL)"));
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.WarehouseId }).IsUnique().HasFilter("warehouse_id IS NOT NULL");
+        builder.HasIndex(row => new { row.TenantId, row.PartId }).IsUnique().HasFilter("part_id IS NOT NULL");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.WarehouseId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Part>().WithMany().HasForeignKey(row => new { row.TenantId, row.PartId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement>
 {
     public void Configure(EntityTypeBuilder<StockMovement> builder)

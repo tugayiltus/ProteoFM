@@ -11,12 +11,16 @@ import { AssetPicker, DepartmentPicker } from '../assets/RecordPicker';
 import type { Entry } from '../assets/assets';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
+import { OrderPicker } from '../purchasing/OrderPicker';
 import { SiteSelector } from '../purchasing/SiteSelector';
 import { VendorPicker } from '../purchasing/VendorPicker';
 import { CostDialog } from './CostDialog';
 import { ENTERED_KINDS, useCostChanges } from './costs';
 
 const OUTSIDE = 'OutsideService';
+
+/** Whoever has one of these sees orders of the site. */
+const ORDER_RIGHTS = ['ManagePurchases', 'ApprovePurchases', 'ReceiveStock'] as const;
 
 /** A cost that neither the recorded time nor the stock knows. */
 export function NewCostDialog({ onClose }: { onClose: () => void }) {
@@ -30,6 +34,7 @@ export function NewCostDialog({ onClose }: { onClose: () => void }) {
   const form = useForm({
     initial: {
       facilityId: '', kind: '', costOn: '', amount: '', currency: '', description: '', assetId: '', departmentId: '', vendorId: '',
+      purchaseOrderId: '',
     },
     required: ['facilityId', 'kind', 'costOn', 'amount', 'currency', 'description'],
     submit: async (values) => {
@@ -45,6 +50,7 @@ export function NewCostDialog({ onClose }: { onClose: () => void }) {
         assetId: values.assetId || null,
         departmentId: values.departmentId || null,
         vendorId: values.vendorId || null,
+        ...(values.purchaseOrderId && { purchaseOrderId: values.purchaseOrderId }),
       });
       onClose();
     },
@@ -63,10 +69,11 @@ export function NewCostDialog({ onClose }: { onClose: () => void }) {
         permissions={['ManageCosts']}
         field={{
           ...site,
-          // An asset belongs to one site.
+          // An asset and an order belong to one site.
           onChange: (value) => {
             site.onChange(value);
             chooseAsset(null);
+            form.set('purchaseOrderId', '');
           },
         }}
       />
@@ -99,6 +106,15 @@ export function NewCostDialog({ onClose }: { onClose: () => void }) {
           value={asset}
           onChange={chooseAsset}
           status={form.field('assetId').status}
+        />
+      )}
+      {facilityId !== '' && ORDER_RIGHTS.some((right) => isAllowedIn(account, right, facilityId)) && (
+        <OrderPicker
+          key={`order ${facilityId}`}
+          site={facilityId}
+          label={t('costs.order')}
+          description={t('costs.orderHelp')}
+          field={form.field('purchaseOrderId')}
         />
       )}
       {isAllowedSomewhere(account, 'ViewTeams') && (

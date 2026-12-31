@@ -54,6 +54,7 @@ export const WINDOW_NEEDS_ADDRESS = '/stock/window-needs';
 /** Two parts can have the same name. The SKU is there once only, so it always stands with the name. */
 export const partLabel = ({ sku, name }: { sku: string; name: string }) => `${sku} · ${name}`;
 export const binLabel = ({ warehouseName, binCode }: { warehouseName: string; binCode: string }) => `${warehouseName} · ${binCode}`;
+export const warehouseOption = ({ id, code, name, facilityName }: WarehouseItem) => ({ value: id, label: `${code} · ${name}, ${facilityName}` });
 /** What nobody has reserved. */
 export const freeOf = ({ onHand, reserved }: { onHand: number; reserved: number }) => onHand - reserved;
 
@@ -72,6 +73,7 @@ const given = <T extends object>(filter: T) => (
 );
 
 const root = (orgId: string) => ['orgs', orgId, 'stock'] as const;
+export { root as stockRoot };
 export const workPartsKey = (orgId: string) => [...workOrderRoot(orgId), 'parts'] as const;
 
 /** Reads the parts, the stores and the stock again, also those on the page of a work order, and the costs that follow them. */
@@ -330,6 +332,15 @@ export function useStockChanges() {
   };
   return {
     refresh,
+    addSource: (body: Schemas['NewStockSource']) => send('add source', body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/stock-sources', { params: { path }, headers, body }))
+    )),
+    removeSource: (id: string) => (
+      unwrap(api.DELETE('/api/v1/orgs/{orgId}/stock-sources/{id}', { params: { path: { ...path, id } } })).finally(refresh)
+    ),
+    reconcile: (id: string, body: Schemas['StockReconciliation']) => send(`reconcile ${id}`, body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/stock-sources/{id}/reconciliations', { params: { path: { ...path, id } }, headers, body }))
+    )),
     receive: (body: Schemas['StockReceipt']) => send('receive', body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/stock/receive', { params: { path }, headers, body }))
     )),

@@ -1732,6 +1732,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/budget-scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetBudgetScenario"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/summary": {
         parameters: {
             query?: never;
@@ -7252,6 +7268,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/parts/{id}/supply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPartSupply"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/parts/{id}/equivalents": {
         parameters: {
             query?: never;
@@ -7710,6 +7742,54 @@ export interface paths {
         get?: never;
         put: operations["SetWorkOrderPart"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/stock-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListStockSources"];
+        put?: never;
+        post: operations["CreateStockSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/stock-sources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DeleteStockSource"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/stock-sources/{id}/reconciliations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReconcileStockSource"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8669,6 +8749,102 @@ export interface paths {
         };
         get?: never;
         put: operations["UpdateBudget"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/annual-budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAnnualBudgets"];
+        put?: never;
+        post: operations["CreateAnnualBudget"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/annual-budgets/{id}/versions/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAnnualBudgetVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/annual-budgets/{id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["DraftAnnualBudget"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/annual-budgets/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApproveAnnualBudget"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/annual-budgets/{id}/figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAnnualBudgetFigures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/annual-budgets/{id}/commitments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAnnualBudgetCommitments"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -10699,6 +10875,90 @@ export interface components {
             /** Format: date-time */
             dueAt: null | string;
         };
+        AnnualBudgetAmount: {
+            /** Format: uuid */
+            facilityId: string;
+            kind: components["schemas"]["CostKind"];
+            /** Format: double */
+            amount: number;
+            /** Format: int32 */
+            month?: null | number;
+        };
+        AnnualBudgetApproval: {
+            /** Format: int32 */
+            version: number;
+        };
+        AnnualBudgetDraft: {
+            lines: components["schemas"]["AnnualBudgetAmount"][];
+            /** Format: int32 */
+            version: number;
+            reason?: null | string;
+        };
+        AnnualBudgetFigures: {
+            /** Format: uuid */
+            budgetId: string;
+            /** Format: int32 */
+            year: number;
+            currency: string;
+            /** Format: int32 */
+            versionNumber: number;
+            state: components["schemas"]["AnnualBudgetState"];
+            total: components["schemas"]["BudgetFigure"];
+            months: components["schemas"]["BudgetMonthFigure"][];
+            kinds: components["schemas"]["BudgetKindFigure"][];
+            sites: components["schemas"]["BudgetSiteFigure"][];
+            cells: components["schemas"]["BudgetCellFigure"][];
+            otherCurrencies: components["schemas"]["BudgetOtherCurrency"][];
+            isWithoutLabour: boolean;
+            isWithoutOrders: boolean;
+        };
+        AnnualBudgetItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            year: number;
+            currency: string;
+            /** Format: double */
+            planned: null | number;
+            facilityIds: string[];
+            versions: components["schemas"]["AnnualBudgetVersionItem"][];
+            /** Format: int32 */
+            version: number;
+        };
+        AnnualBudgetMonth: {
+            /** Format: uuid */
+            facilityId: string;
+            kind: components["schemas"]["CostKind"];
+            /** Format: int32 */
+            month: number;
+            /** Format: double */
+            amount: number;
+        };
+        AnnualBudgetPlan: {
+            /** Format: uuid */
+            budgetId: string;
+            /** Format: int32 */
+            year: number;
+            currency: string;
+            version: components["schemas"]["AnnualBudgetVersionItem"];
+            lines: components["schemas"]["AnnualBudgetMonth"][];
+        };
+        /** @enum {unknown} */
+        AnnualBudgetState: "Draft" | "Approved" | "Replaced";
+        AnnualBudgetVersionItem: {
+            /** Format: int32 */
+            number: number;
+            state: components["schemas"]["AnnualBudgetState"];
+            reason: null | string;
+            /** Format: double */
+            planned: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            approvedAt: null | string;
+            /** Format: date-time */
+            replacedAt: null | string;
+        };
         AnsweredField: {
             /** Format: uuid */
             fieldId: string;
@@ -11257,12 +11517,38 @@ export interface components {
             number: number;
             title: string;
         };
+        BudgetCellFigure: {
+            /** Format: uuid */
+            facilityId: string;
+            kind: components["schemas"]["CostKind"];
+            /** Format: int32 */
+            month: number;
+            figure: components["schemas"]["BudgetFigure"];
+        };
         BudgetChange: {
             /** Format: double */
             amount: number;
             reason: string;
             /** Format: int32 */
             version: number;
+        };
+        BudgetCommitmentPage: {
+            items: components["schemas"]["OpenCommitment"][];
+            /** Format: int32 */
+            total: number;
+            isWithoutOrders: boolean;
+        };
+        BudgetFigure: {
+            /** Format: double */
+            planned: number;
+            /** Format: double */
+            actual: null | number;
+            /** Format: double */
+            openCommitment: null | number;
+            /** Format: double */
+            available: null | number;
+            /** Format: double */
+            forecast: null | number;
         };
         BudgetItem: {
             /** Format: uuid */
@@ -11288,6 +11574,39 @@ export interface components {
             versions: components["schemas"]["BudgetVersionItem"][];
             /** Format: int32 */
             version: number;
+        };
+        BudgetKindFigure: {
+            kind: components["schemas"]["CostKind"];
+            figure: components["schemas"]["BudgetFigure"];
+        };
+        BudgetMonthFigure: {
+            /** Format: int32 */
+            month: number;
+            figure: components["schemas"]["BudgetFigure"];
+        };
+        BudgetOtherCurrency: {
+            currency: string;
+            /** Format: double */
+            actual: number;
+            /** Format: double */
+            openCommitment: number;
+        };
+        BudgetScenario: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            plans: components["schemas"]["ScenarioPlan"][];
+            earlierUse: components["schemas"]["ScenarioUse"][];
+            totals: components["schemas"]["ScenarioAmount"][];
+            comparison: null | components["schemas"]["ScenarioComparison"];
+            isWithoutLabour: boolean;
+        };
+        BudgetSiteFigure: {
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            figure: components["schemas"]["BudgetFigure"];
         };
         BudgetVersionItem: {
             /** Format: int32 */
@@ -14676,6 +14995,12 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
         };
+        NewAnnualBudget: {
+            /** Format: int32 */
+            year: number;
+            currency: string;
+            lines: components["schemas"]["AnnualBudgetAmount"][];
+        };
         NewAsset: {
             /** Format: uuid */
             facilityId: string;
@@ -14854,6 +15179,8 @@ export interface components {
             minutes?: null | number;
             /** Format: double */
             hourlyRate?: null | number;
+            /** Format: uuid */
+            purchaseOrderId?: null | string;
         };
         NewDashboard: {
             name: string;
@@ -15351,6 +15678,13 @@ export interface components {
             /** @default false */
             needsQualification: boolean;
         };
+        NewStockSource: {
+            /** Format: uuid */
+            warehouseId: null | string;
+            /** Format: uuid */
+            partId: null | string;
+            name: string;
+        };
         NewSupplierOffer: {
             /** Format: uuid */
             vendorId: string;
@@ -15587,6 +15921,26 @@ export interface components {
             invitations: components["schemas"]["OwnInvitation"][];
             opened: null | components["schemas"]["OpenedOrganization"];
         };
+        OpenCommitment: {
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            /** Format: uuid */
+            orderLineId: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            partId: string;
+            partName: string;
+            isReceived: boolean;
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            amount: number;
+            currency: string;
+            /** Format: date */
+            expectedOn: string;
+        };
         OpenedOrganization: {
             /** Format: uuid */
             id: string;
@@ -15773,6 +16127,11 @@ export interface components {
         };
         PageOfAffectedWork: {
             items: components["schemas"]["AffectedWork"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfAnnualBudgetItem: {
+            items: components["schemas"]["AnnualBudgetItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -16311,6 +16670,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfStockSourceItem: {
+            items: components["schemas"]["StockSourceItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfSupplierOfferItem: {
             items: components["schemas"]["SupplierOfferItem"][];
             /** Format: int32 */
@@ -16528,6 +16892,49 @@ export interface components {
         PartProperty: {
             name: string;
             value: string;
+        };
+        PartPurchase: {
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            vendor: components["schemas"]["NamedReference"];
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            unitPrice: null | number;
+            currency: null | string;
+        };
+        PartStore: {
+            /** Format: uuid */
+            warehouseId: string;
+            name: string;
+            /** Format: uuid */
+            facilityId: string;
+            isActive: boolean;
+            /** Format: double */
+            onHand: number;
+            /** Format: double */
+            reserved: number;
+            /** Format: double */
+            available: number;
+            source: null | string;
+            /** Format: date-time */
+            lastReconciledAt: null | string;
+        };
+        PartSupplyDetails: {
+            /** Format: uuid */
+            partId: string;
+            unit: components["schemas"]["PartUnit"];
+            stores: components["schemas"]["PartStore"][];
+            vendors: null | components["schemas"]["NamedReference"][];
+            lastPurchase: null | components["schemas"]["PartPurchase"];
+            seesPurchases: boolean;
+            movements: components["schemas"]["StockMovementItem"][];
+            need: null | components["schemas"]["SupplyNeed"];
         };
         /** @enum {unknown} */
         PartUnit: "Piece" | "Pair" | "Set" | "Box" | "Roll" | "Meter" | "SquareMeter" | "Liter" | "Kilogram";
@@ -18226,6 +18633,14 @@ export interface components {
             /** Format: int64 */
             sequence: number;
         };
+        ReconciledBin: {
+            /** Format: uuid */
+            partId: string;
+            /** Format: uuid */
+            binId: string;
+            /** Format: double */
+            quantity: number;
+        };
         RecordedMeasurement: {
             /** Format: uuid */
             readingId: string;
@@ -19016,6 +19431,51 @@ export interface components {
             to?: null | string;
             column?: null | components["schemas"]["WorkColumn"];
         };
+        ScenarioAmount: {
+            currency: string;
+            /** Format: double */
+            amount: number;
+        };
+        ScenarioComparison: {
+            /** Format: uuid */
+            planId: string;
+            current: components["schemas"]["ScenarioOption"];
+            alternative: components["schemas"]["ScenarioOption"];
+            /** Format: int32 */
+            worksDifference: number;
+            costDifference: components["schemas"]["ScenarioAmount"][];
+        };
+        ScenarioOption: {
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: int32 */
+            works: number;
+            costs: components["schemas"]["ScenarioAmount"][];
+        };
+        ScenarioPlan: {
+            /** Format: uuid */
+            planId: string;
+            title: string;
+            /** Format: uuid */
+            facilityId: string;
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: int32 */
+            works: number;
+            /** Format: int32 */
+            basisWorks: number;
+            costs: components["schemas"]["ScenarioAmount"][];
+        };
+        ScenarioUse: {
+            /** Format: uuid */
+            facilityId: string;
+            kind: components["schemas"]["CostKind"];
+            currency: string;
+            /** Format: double */
+            amount: number;
+        };
         SecurityPerson: {
             /** Format: uuid */
             userId: string;
@@ -19508,6 +19968,17 @@ export interface components {
             quantity: number;
             reason?: null | string;
         };
+        StockReconciliation: {
+            source: string;
+            bins: components["schemas"]["ReconciledBin"][];
+            /** Format: int32 */
+            version: number;
+        };
+        StockReconciliationResult: {
+            source: components["schemas"]["StockSourceItem"];
+            /** Format: int32 */
+            changed: number;
+        };
         StockReturn: {
             /** Format: uuid */
             issueId: string;
@@ -19518,6 +19989,19 @@ export interface components {
             reason?: null | string;
             code?: null | string;
             serials?: null | string[];
+        };
+        StockSourceItem: {
+            /** Format: uuid */
+            id: string;
+            warehouse: null | components["schemas"]["NamedReference"];
+            part: null | components["schemas"]["NamedReference"];
+            /** Format: uuid */
+            facilityId: null | string;
+            name: string;
+            /** Format: date-time */
+            lastReconciledAt: null | string;
+            /** Format: int32 */
+            version: number;
         };
         StockTransfer: {
             /** Format: uuid */
@@ -19551,6 +20035,30 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        SupplyNeed: {
+            /** Format: uuid */
+            warehouseId: string;
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            available: number;
+            /** Format: double */
+            missing: number;
+            options: components["schemas"]["SupplyOption"][];
+        };
+        SupplyOption: {
+            way: components["schemas"]["SupplyWay"];
+            /** Format: uuid */
+            warehouseId: null | string;
+            warehouseName: null | string;
+            /** Format: uuid */
+            facilityId: null | string;
+            /** Format: double */
+            quantity: number;
+            isAllowed: boolean;
+        };
+        /** @enum {unknown} */
+        SupplyWay: "Transfer" | "Purchase";
         SupportApproval: {
             /** Format: int32 */
             version: number;
@@ -23973,6 +24481,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PurchaseComparison"];
+                };
+            };
+        };
+    };
+    GetBudgetScenario: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                facilityId?: string;
+                planId?: string;
+                every?: number;
+                unit?: components["schemas"]["RecurrenceUnit"];
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetScenario"];
                 };
             };
         };
@@ -35137,6 +35674,32 @@ export interface operations {
             };
         };
     };
+    GetPartSupply: {
+        parameters: {
+            query?: {
+                warehouseId?: string;
+                quantity?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartSupplyDetails"];
+                };
+            };
+        };
+    };
     AddPartEquivalent: {
         parameters: {
             query?: never;
@@ -35971,6 +36534,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkParts"];
+                };
+            };
+        };
+    };
+    ListStockSources: {
+        parameters: {
+            query?: {
+                warehouseId?: string;
+                partId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfStockSourceItem"];
+                };
+            };
+        };
+    };
+    CreateStockSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewStockSource"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSourceItem"];
+                };
+            };
+        };
+    };
+    DeleteStockSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReconcileStockSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockReconciliation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockReconciliationResult"];
                 };
             };
         };
@@ -37687,6 +38351,7 @@ export interface operations {
                 to?: string;
                 page?: number;
                 pageSize?: number;
+                currency?: string;
             };
             header?: never;
             path: {
@@ -37743,6 +38408,7 @@ export interface operations {
                 kind?: components["schemas"]["CostKind"];
                 from?: string;
                 to?: string;
+                currency?: string;
             };
             header?: never;
             path: {
@@ -37951,6 +38617,190 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BudgetItem"];
+                };
+            };
+        };
+    };
+    ListAnnualBudgets: {
+        parameters: {
+            query?: {
+                year?: number;
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfAnnualBudgetItem"];
+                };
+            };
+        };
+    };
+    CreateAnnualBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAnnualBudget"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualBudgetItem"];
+                };
+            };
+        };
+    };
+    GetAnnualBudgetVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualBudgetPlan"];
+                };
+            };
+        };
+    };
+    DraftAnnualBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnualBudgetDraft"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualBudgetItem"];
+                };
+            };
+        };
+    };
+    ApproveAnnualBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnualBudgetApproval"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualBudgetItem"];
+                };
+            };
+        };
+    };
+    GetAnnualBudgetFigures: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualBudgetFigures"];
+                };
+            };
+        };
+    };
+    ListAnnualBudgetCommitments: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                month?: number;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetCommitmentPage"];
                 };
             };
         };

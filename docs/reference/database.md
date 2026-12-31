@@ -47,6 +47,12 @@ erDiagram
   identity_users ||--o{ identity_user_logins : ""
   identity_users ||--o{ identity_user_tokens : ""
   identity_memberships ||--o{ org_absences : ""
+  org_annual_budget_versions ||--o{ org_annual_budget_lines : ""
+  org_facilities ||--o{ org_annual_budget_lines : ""
+  platform_tenants ||--o{ org_annual_budget_lines : ""
+  org_annual_budgets ||--o{ org_annual_budget_versions : ""
+  platform_tenants ||--o{ org_annual_budget_versions : ""
+  platform_tenants ||--o{ org_annual_budgets : ""
   org_asset_categories ||--o{ org_asset_attribute_definitions : ""
   org_assets ||--o{ org_asset_attribute_values : ""
   org_asset_attribute_definitions ||--o{ org_asset_attribute_values : ""
@@ -510,6 +516,9 @@ erDiagram
   org_stock_balances ||--o{ org_stock_reservations : ""
   platform_tenants ||--o{ org_stock_reservations : ""
   org_work_orders ||--o{ org_stock_reservations : ""
+  org_parts ||--o{ org_stock_sources : ""
+  platform_tenants ||--o{ org_stock_sources : ""
+  org_warehouses ||--o{ org_stock_sources : ""
   platform_tenants ||--o{ org_supplier_catalog_versions : ""
   org_vendors ||--o{ org_supplier_catalog_versions : ""
   org_supplier_catalog_versions ||--o{ org_supplier_offers : ""
@@ -1165,6 +1174,69 @@ API: read, add, delete. Worker: read.
 | `created_at` | timestamp with time zone | no |  |
 
 `tenant_id, membership_id` refers to `identity.memberships`.
+
+## org.annual_budget_lines
+
+The amounts of a version for a site, a kind of cost and a month. A trigger refuses every change once the version is approved.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `budget_id` (key) | uuid | no |  |
+| `version_number` (key) | integer | no |  |
+| `facility_id` (key) | uuid | no |  |
+| `kind` (key) | character varying(50) | no |  |
+| `month` (key) | integer | no |  |
+| `amount` | numeric(16,2) | no |  |
+
+`tenant_id, budget_id, version_number` refers to `org.annual_budget_versions`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.annual_budget_versions
+
+The versions of such a plan. One is approved and at most one more is a draft. An approved version is only replaced by a later one.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `budget_id` (key) | uuid | no |  |
+| `number` (key) | integer | no |  |
+| `state` | character varying(50) | no |  |
+| `reason` | character varying(1000) | yes | Why the plan changed. Required from the second version on. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `approved_by` | uuid | yes |  |
+| `approved_at` | timestamp with time zone | yes |  |
+| `replaced_at` | timestamp with time zone | yes |  |
+
+`tenant_id, budget_id` refers to `org.annual_budgets`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.annual_budgets
+
+What the organization plans to spend on maintenance in a year and a currency. A site stands in one plan for each year and currency.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `year` | integer | no |  |
+| `currency` | character varying(3) | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.asset_attribute_definitions
 
@@ -5217,6 +5289,30 @@ API: read, add, change. Worker: nothing.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
+
+## org.stock_sources
+
+The one system outside that keeps the quantities of a store or a part. Without a row ProteoFM keeps them.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | yes |  |
+| `warehouse_id` | uuid | yes | The store. Exactly one of store and part is set, and the source of a part goes before the one of a store. |
+| `part_id` | uuid | yes |  |
+| `name` | character varying(200) | no |  |
+| `last_reconciled_at` | timestamp with time zone | yes | When the last list of that system was taken over. Null before the first one. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, facility_id, warehouse_id` refers to `org.warehouses`.
 
 ## org.supplier_catalog_versions
 

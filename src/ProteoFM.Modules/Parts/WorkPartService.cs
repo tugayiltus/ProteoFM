@@ -167,7 +167,7 @@ public sealed class WorkPartService(
             StockRules.RequireQuantity("quantity", reservation.Quantity, part.Unit);
             var places = await ledger.HoldPlacesAsync([reservation.BinId], token);
             var place = StockService.PlaceOf(places, reservation.BinId, new AccessScope([work.FacilityId]), "binId");
-            var balance = (await ledger.HoldBalancesAsync(part, [place], token))[place.BinId];
+            var balance = (await ledger.HoldReservableAsync(part, [place], token))[place.BinId];
             StockService.RequireAvailable(balance, reservation.Quantity);
             balance.Reserved += reservation.Quantity;
             var row = new StockReservation
