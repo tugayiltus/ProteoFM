@@ -580,6 +580,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<IntervalProposal> IntervalProposals => Set<IntervalProposal>();
 
+    public DbSet<ConditionPilot> ConditionPilots => Set<ConditionPilot>();
+
     public DbSet<FailureAnalysis> FailureAnalyses => Set<FailureAnalysis>();
 
     public DbSet<FailureAnalysisChange> FailureAnalysisChanges => Set<FailureAnalysisChange>();
@@ -899,6 +901,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<AssetRisk>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetRiskCheck>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<IntervalProposal>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ConditionPilot>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FailureAnalysis>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FailureAnalysisChange>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ProductionRecord>().HasQueryFilter(row => row.TenantId == TenantId);

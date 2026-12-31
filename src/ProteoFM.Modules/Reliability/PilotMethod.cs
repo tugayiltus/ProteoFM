@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ProteoFM.Modules.Measurements;
 
 namespace ProteoFM.Modules.Reliability;
@@ -5,6 +6,7 @@ namespace ProteoFM.Modules.Reliability;
 /// <summary>What the values of a channel were in one hour, in the unit of its meter. Empty when none counts.</summary>
 public readonly record struct PilotHour(double? Mean, double? Low, double? High)
 {
+    [JsonIgnore]
     public bool HasValues => Mean is not null;
 }
 

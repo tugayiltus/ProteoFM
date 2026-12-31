@@ -178,6 +178,7 @@ organization.MapClosureCodes();
 organization.MapReliability();
 organization.MapRisks();
 organization.MapIntervalProposals();
+organization.MapConditionPilots();
 organization.MapFailureAnalyses();
 organization.MapProduction();
 organization.MapCalendars();

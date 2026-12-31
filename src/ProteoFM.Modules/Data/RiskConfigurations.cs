@@ -4,6 +4,7 @@ using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Reliability;
+using ProteoFM.Modules.Telemetry;
 
 namespace ProteoFM.Modules.Data;
 
@@ -64,6 +65,37 @@ internal sealed class IntervalProposalConfiguration : IEntityTypeConfiguration<I
         builder.HasIndex(row => new { row.TenantId, row.PlanId }).IsUnique().HasFilter("state = 'Open'");
         builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
         builder.HasOne<MaintenancePlan>().WithMany().HasForeignKey(row => new { row.TenantId, row.PlanId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ConditionPilotConfiguration : IEntityTypeConfiguration<ConditionPilot>
+{
+    public void Configure(EntityTypeBuilder<ConditionPilot> builder)
+    {
+        builder.ToTable("condition_pilots", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_condition_pilots_period", "from_day <= to_day");
+            table.HasCheckConstraint("ck_condition_pilots_input_hash", "octet_length(input_hash) = 32");
+        });
+        builder.Property(row => row.Method).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Unit).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Inputs).IsJson();
+        builder.Property(row => row.Result).IsJson();
+
+        // The same run again would only say the same. A run without repairs is not the one with them.
+        builder.HasIndex(row => new
+        {
+            row.TenantId,
+            row.ChannelId,
+            row.FromDay,
+            row.ToDay,
+            row.MethodVersion,
+            row.InputHash,
+            row.CountsWork,
+        }).IsUnique().HasDatabaseName("ix_condition_pilots_run");
+        builder.HasOne<Channel>().WithMany().HasForeignKey(row => new { row.TenantId, row.ChannelId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }

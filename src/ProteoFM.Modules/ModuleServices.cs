@@ -276,6 +276,7 @@ public static class ModuleServices
             .AddScoped<RiskReader>()
             .AddScoped<RiskReviewService>()
             .AddScoped<IntervalProposalService>()
+            .AddScoped<ConditionPilotService>()
             .AddScoped<FailureAnalysisService>()
             .AddScoped<ProductionService>()
             .AddScoped<EvidenceCheck>()
