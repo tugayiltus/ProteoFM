@@ -117,7 +117,7 @@ public sealed class WorkMaterialTests(DatabaseFixture database, StorageFixture s
     public async Task ATemplateRefusesWhatItCannotCarry()
     {
         var oil = (await SucceedAsync(
-            Admin.PostAsync("parts", new { sku = "OIL", name = "Oil", unit = "Litre" }), HttpStatusCode.Created))
+            Admin.PostAsync("parts", new { sku = "OIL", name = "Oil", unit = "Liter" }), HttpStatusCode.Created))
             .Body.GetProperty("part").GetProperty("id").GetGuid();
         var (_, foreign) = await PublishWithDocumentAsync();
         var (procedure, _) = await PublishWithDocumentAsync();

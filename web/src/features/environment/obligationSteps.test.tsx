@@ -161,6 +161,12 @@ const enter = async (user: UserEvent) => {
   await user.click(button);
 };
 
+test('the button of a period shows a short text and has the period in its name', async () => {
+  await openApp(PAGE, server());
+  const [button] = await screen.findAllByRole('button', { name: /^Enter the record of .*2027/ });
+  expect(button).toHaveTextContent(/^Enter the record$/);
+});
+
 test('the record of a period opens its form', async () => {
   const api = server({ [record('2027-01-01')]: () => ({ id: 'new-record' }) });
   const { user, address } = await openApp(PAGE, api);

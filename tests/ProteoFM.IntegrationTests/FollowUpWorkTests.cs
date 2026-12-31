@@ -88,10 +88,14 @@ public sealed class FollowUpWorkTests(DatabaseFixture database) : MaterialTestBa
     [Fact]
     public async Task ANeedNamesAnItemThatFailed()
     {
-        var passed = await AnsweredAsync(await StartedAsync(), true);
+        var work = await StartedAsync();
+        var passed = await AnsweredAsync(work, true);
+        Assert.Equal(Invalid, (await HandInAsync(passed, needsService: true)).Refusal);
+
+        // One person has one running timer, so the first work waits.
+        await ActAsync(Technician, work, "hold", version => new { version, reason = "Parts", note = "Seal is missing." });
         var failed = await AnsweredAsync(await StartedAsync(), false);
 
-        Assert.Equal(Invalid, (await HandInAsync(passed, needsService: true)).Refusal);
         Assert.Equal(Invalid, (await HandInAsync(failed, "SN\0")).Refusal);
         Assert.Equal(Invalid, (await HandInAsync(failed, " ")).Refusal);
         Assert.Equal(0, await CountAsync("findings"));

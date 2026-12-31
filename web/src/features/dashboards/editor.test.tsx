@@ -30,11 +30,11 @@ test('a new dashboard is put together, shared and saved', async () => {
   const create = `POST ${DASHBOARDS}`;
   const server = editor({ [create]: () => PAIR });
   const { address, user } = await openApp('/dashboards/new', server);
-  await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Morning view');
-  await chooseEntry(user, screen.getByRole('combobox', { name: 'Share with everyone who has this right' }), 'See work');
+  await user.type(await screen.findByRole('textbox', { name: /^Name/ }), 'Morning view');
+  await chooseEntry(user, screen.getByRole('button', { name: /^Share with everyone who has this right/ }), 'See work');
   await user.click(screen.getByRole('button', { name: 'Add a card' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Add a card' }));
-  await chooseEntry(user, dialog.getByRole('combobox', { name: 'Report' }), ON_TIME.name);
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Report/ }), ON_TIME.name);
   await user.type(dialog.getByRole('textbox', { name: 'Title of the card' }), FIRST);
   await typeOverAndLeave(user, dialog.getByRole('spinbutton', { name: 'Target' }), '90');
   await user.click(dialog.getByRole('button', { name: 'Add' }));
@@ -86,8 +86,8 @@ test('the dialog offers only what the report can show', async () => {
   const { user } = await openApp(EDIT, editor());
   await user.click(await screen.findByRole('button', { name: 'Add a card' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Add a card' }));
-  await chooseEntry(user, dialog.getByRole('combobox', { name: 'Report' }), LATE_WORK.name);
-  expect(dialog.queryByRole('combobox', { name: 'Period' })).not.toBeInTheDocument();
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Report/ }), LATE_WORK.name);
+  expect(dialog.queryByRole('combobox', { name: /^Period/ })).not.toBeInTheDocument();
   expect(dialog.queryByRole('checkbox', { name: 'Compare with the period before' })).not.toBeInTheDocument();
   await user.click(dialog.getByRole('combobox', { name: 'Shape' }));
   await waitFor(() => expect(screen.getByRole('option', { name: 'Table', hidden: true })).toBeInTheDocument());
@@ -98,11 +98,11 @@ test('a ring needs groups before the card is taken over', async () => {
   const { user } = await openApp(EDIT, editor());
   await user.click(await screen.findByRole('button', { name: 'Add a card' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Add a card' }));
-  await chooseEntry(user, dialog.getByRole('combobox', { name: 'Report' }), COMPLETED_WORK.name);
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Report/ }), COMPLETED_WORK.name);
   await user.click(dialog.getByRole('combobox', { name: 'Shape' }));
   await user.click(await screen.findByRole('option', { name: 'Ring', hidden: true }));
   await user.click(dialog.getByRole('button', { name: 'Add' }));
-  await waitFor(() => expect(dialog.getByRole('combobox', { name: 'Group by' })).toBeInvalid());
+  await waitFor(() => expect(dialog.getByRole('combobox', { name: /^Group by/ })).toBeInvalid());
   expect(cardNames()).toEqual([FIRST, SECOND]);
 });
 
@@ -111,7 +111,7 @@ test.each([
   ['dashboard.limit_reached', 'You can keep 20 dashboards. Remove one first.'],
 ])('%s is explained and nothing is lost', async (code, text) => {
   const { user } = await openApp('/dashboards/new', editor({ [`POST ${DASHBOARDS}`]: () => problem(409, code) }));
-  const name = await screen.findByRole('textbox', { name: 'Name' });
+  const name = await screen.findByRole('textbox', { name: /^Name/ });
   await user.type(name, 'Morning view');
   await save(user);
   await expectAlert(text);
@@ -136,7 +136,7 @@ test('a conflict loses nothing that was typed', async () => {
   });
   const { user } = await openApp(EDIT, server);
   await user.click((await card(FIRST)).getByRole('button', { name: 'Remove card' }));
-  const name = screen.getByRole<HTMLInputElement>('textbox', { name: 'Name' });
+  const name = screen.getByRole<HTMLInputElement>('textbox', { name: /^Name/ });
   // Another tab is faster. Enter sends the form.
   version += 1;
   await typeOver(user, name, 'My own name');

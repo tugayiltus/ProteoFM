@@ -1,4 +1,4 @@
-import { act } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
 
 interface Watch { tell: PositionCallback; refuse: PositionErrorCallback }
 
@@ -55,4 +55,8 @@ export function carryDevice(): FakeDevice {
   return device;
 }
 
-export const leaveDevice = () => Reflect.deleteProperty(navigator, 'geolocation');
+/** The page goes first, because it gives its watch back to the device. */
+export function leaveDevice() {
+  cleanup();
+  Reflect.deleteProperty(navigator, 'geolocation');
+}

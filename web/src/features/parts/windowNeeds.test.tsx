@@ -2,20 +2,25 @@
 import { screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { SITE } from '../../../test/locations';
+import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { onParts, STOCK, WINDOW_NEED } from '../../../test/parts';
-import { account } from '../../../test/people';
+import { account, NORTH } from '../../../test/people';
 import { onPurchases, REQUESTS } from '../../../test/purchasing';
 import { rowOf } from '../../../test/queries';
+import type { Permission } from '../../api/session';
 
 const NEEDS = `GET ${STOCK}/window-needs`;
 const PAGE = '/stock/window-needs';
 const WINDOW = `${PAGE}?site=${SITE.id}&from=2027-01-04&to=2027-01-10`;
 
-const store = (more: Record<string, Handler | Reply> = {}, permissions: readonly ('ViewStock' | 'RequestPurchases')[] = ['ViewStock', 'RequestPurchases']) => (
+/** The page takes the clock of the site from the tree, and the works are links for whoever may open them. */
+const VIEWER = ['ViewLocations', 'ViewWorkOrders', 'ViewStock'] as const;
+
+const store = (more: Record<string, Handler | Reply> = {}, permissions: readonly Permission[] = [...VIEWER, 'RequestPurchases']) => (
   onPurchases(onParts(new FakeApi({
     'GET /me': account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) }),
+    [`GET /orgs/${NORTH.id}/locations/tree`]: () => TREE,
   }))).on({ [NEEDS]: () => [WINDOW_NEED], ...more })
 );
 
@@ -52,7 +57,7 @@ test('a missing part leads to a request that is filled in, and nothing is sent b
 });
 
 test('whoever may not ask for a purchase sees what is missing without a link', async () => {
-  await openApp(WINDOW, store({}, ['ViewStock']));
+  await openApp(WINDOW, store({}, VIEWER));
   const row = await rowOf(WINDOW_NEED.sku);
   expect(row.getByText('3 pcs')).toBeVisible();
   expect(row.queryByRole('link', { name: 'Ask for SEAL-25' })).toBeNull();

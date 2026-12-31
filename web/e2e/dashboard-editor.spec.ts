@@ -15,9 +15,11 @@ async function addCard(page: Page, report: string, title: string) {
   await page.getByRole('button', { name: 'Add a card' }).focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Add a card' });
-  await dialog.getByRole('combobox', { name: 'Report' }).click();
+  const field = dialog.getByRole('button', { name: /^Report/ });
+  await field.click();
   await searchFor(page, report);
   await page.getByRole('option', { name: report, exact: true }).click();
+  await expect(field).toBeFocused();
   await dialog.getByRole('textbox', { name: 'Title of the card' }).fill(title);
   await expectNoSidewaysScroll(page);
   await dialog.getByRole('button', { name: 'Add', exact: true }).focus();
