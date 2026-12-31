@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { leaveFalseClock } from '../../../test/clock';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { FakeEventSource } from '../../../test/live';
 import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
@@ -56,7 +57,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.useRealTimers();
+  leaveFalseClock();
   forgetVisibility();
 });
 
