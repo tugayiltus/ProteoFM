@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Security;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Inspections;
@@ -140,6 +141,18 @@ public sealed class InspectionRoundMaker(ProteoDbContext context, ScheduledWork 
             });
         }
 
+        if (plan.Patrol is { } patrol)
+        {
+            context.Add(new PatrolRound
+            {
+                TenantId = program.TenantId,
+                RoundId = round.Id,
+                FacilityId = program.FacilityId,
+                Shift = patrol.Shift,
+                NoticeAt = round.DueAt,
+            });
+        }
+
         return round;
     }
 
@@ -174,10 +187,12 @@ public sealed class InspectionRoundMaker(ProteoDbContext context, ScheduledWork 
             .ToDictionaryAsync(version => version.ProcedureId, version => version.Id, cancellationToken);
         var cleaning = await context.CleaningPrograms.AsNoTracking()
             .SingleOrDefaultAsync(row => row.ProgramId == programId, cancellationToken);
-        return new RoundPlan(checkpoints, versionIds, cleaning);
+        var patrol = await context.PatrolPrograms.AsNoTracking()
+            .SingleOrDefaultAsync(row => row.ProgramId == programId, cancellationToken);
+        return new RoundPlan(checkpoints, versionIds, cleaning, patrol);
     }
 
     private sealed record RoundPlan(
         IReadOnlyList<InspectionProgramCheckpoint> Checkpoints, IReadOnlyDictionary<Guid, Guid> VersionIds,
-        CleaningProgram? Cleaning);
+        CleaningProgram? Cleaning, PatrolProgram? Patrol);
 }

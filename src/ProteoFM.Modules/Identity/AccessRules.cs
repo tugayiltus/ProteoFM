@@ -62,6 +62,12 @@ public enum Permission
 
     /// <summary>Sets rates and budgets, and writes cost that no work counts by itself.</summary>
     ManageCosts,
+
+    /// <summary>Opens the incidents of the security with their files, answers them and hands them over (ADR-0066).</summary>
+    HandleIncidents,
+
+    /// <summary>Writes down who visits a facility.</summary>
+    ManageVisitors,
 }
 
 /// <summary>Something that gives permissions at one facility, or in the whole organization without a facility.</summary>
@@ -100,6 +106,7 @@ public static class AccessRules
             Permission.TransferStock, Permission.CountStock, Permission.ManageParts,
             Permission.ViewVendors, Permission.ManageVendors, Permission.RequestPurchases, Permission.ManagePurchases,
             Permission.ApprovePurchases, Permission.ManageCosts,
+            Permission.ManageVisitors,
         ],
         [Role.Planner] =
         [
@@ -126,6 +133,11 @@ public static class AccessRules
             Permission.ViewLocations, Permission.ViewAssetNames, Permission.CreateRequests, Permission.ViewStock,
             Permission.ViewStockCosts, Permission.ViewVendors, Permission.ManageVendors,
             Permission.RequestPurchases, Permission.ManagePurchases,
+        ],
+        [Role.SecurityGuard] =
+        [
+            Permission.ViewLocations, Permission.ViewAssetNames, Permission.CreateRequests, Permission.HandleIncidents,
+            Permission.ManageVisitors,
         ],
     };
 

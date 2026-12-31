@@ -16,7 +16,7 @@ internal sealed record NotificationRequest(
     int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
     Guid? FileId = null, Guid? FindingId = null, Guid? LeaveRequestId = null, Guid? ControlPlanId = null,
     Guid? CertificateId = null, Guid? RoundId = null, Guid? ProposalId = null, Guid? VendorId = null,
-    Guid? ConversationId = null);
+    Guid? ConversationId = null, Guid? PatrolRoundId = null, Guid? IncidentId = null);
 
 /// <summary>
 /// The way to tell people about work, findings, their files, leaves, low stock, vendors and messages, for the API and the worker. Rights and preferences are checked when the event is
@@ -69,6 +69,18 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
         Guid conversationId, string eventKey, Guid actorUserId, IEnumerable<NotificationTarget> targets) =>
         Request(new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], ConversationId: conversationId));
+
+    /// <summary>The same for a patrol.</summary>
+    internal void NotifyAboutPatrol(
+        Guid patrolId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], PatrolRoundId: patrolId));
+
+    /// <summary>The same for a security incident. Nothing that the people get names its content.</summary>
+    internal void NotifyAboutIncident(
+        Guid incidentId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], IncidentId: incidentId));
 
     /// <summary>The same for a control plan. The worker reminds, so nobody has caused it.</summary>
     internal void NotifyAboutControl(Guid controlPlanId, string eventKey, IEnumerable<NotificationTarget> targets) =>
@@ -231,7 +243,7 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
                 .Select(row => new PermissionHolder { MembershipId = row.MembershipId, FacilityId = row.FacilityId }),
             kind, cancellationToken);
 
-    private Task<List<Guid>> HoldersOfAsync(
+    internal Task<List<Guid>> HoldersOfAsync(
         Guid facilityId, IQueryable<PermissionHolder> holders, WorkKind kind, CancellationToken cancellationToken) =>
         context.Memberships.Where(member => member.IsActive && holders.Any(grant =>
                 grant.MembershipId == member.Id && (grant.FacilityId == null || grant.FacilityId == facilityId)))

@@ -2,7 +2,7 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Why somebody is told about a piece of work, a file, a finding, a leave, a round of cleaning, a control, a low stock or a message.</summary>
+/// <summary>Why somebody is told about a piece of work, a file, a finding, a leave, a round of cleaning, a control, a low stock, a message, a patrol or an incident.</summary>
 public enum NotificationKind
 {
     Assigned,
@@ -99,6 +99,18 @@ public enum NotificationKind
 
     /// <summary>A rule of the organization points to the work.</summary>
     RuleNotice,
+
+    /// <summary>Nobody visited a point of a patrol in its time.</summary>
+    PatrolPointMissed,
+
+    /// <summary>A security incident was recorded.</summary>
+    IncidentReported,
+
+    /// <summary>Nobody has answered a security incident in time.</summary>
+    IncidentUnanswered,
+
+    /// <summary>The review of a security incident sent it back.</summary>
+    IncidentReturned,
 }
 
 /// <summary>
@@ -113,7 +125,7 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    /// <summary>Null exactly when the notification is about a file, a finding, a leave, a round of cleaning, a control, a certificate, low stock, a vendor or a message.</summary>
+    /// <summary>Null exactly when the notification is about a file, a finding, a leave, a round of cleaning, a control, a certificate, low stock, a vendor, a message, a patrol or an incident.</summary>
     public required Guid? WorkOrderId { get; init; }
 
     /// <summary>The refused file. Its record can be gone.</summary>
@@ -138,6 +150,12 @@ public sealed class Notification : ITenantOwned
 
     /// <summary>The conversation of the message. The message itself is not named.</summary>
     public Guid? ConversationId { get; init; }
+
+    /// <summary>The patrol.</summary>
+    public Guid? PatrolRoundId { get; init; }
+
+    /// <summary>The security incident.</summary>
+    public Guid? IncidentId { get; init; }
 
     public required NotificationKind Kind { get; init; }
 

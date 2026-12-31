@@ -85,7 +85,7 @@ http://{$PROTEOFM_DOMAIN} {
 		# the addresses with those of the API.
 		@upload {
 			method POST
-			path_regexp (?i)^/api/v1/(guest/requests/photos|orgs/[^/]+/((assets|locations|parts)/[^/]+/files|requests/mine/[^/]+/files|request-catalog/files|messages/files|work-orders/[^/]+/files|procedures/[^/]+/files|certificates/[^/]+/versions/[^/]+/files|inspections/[^/]+/evidence|vendors/[^/]+/documents/[^/]+/files|vendor-portal/jobs/[^/]+/files|workforce/[^/]+/qualifications/[^/]+/document|settings/logo))/*$
+			path_regexp (?i)^/api/v1/(guest/requests/photos|orgs/[^/]+/((assets|locations|parts)/[^/]+/files|requests/mine/[^/]+/files|request-catalog/files|messages/files|work-orders/[^/]+/files|procedures/[^/]+/files|certificates/[^/]+/versions/[^/]+/files|inspections/[^/]+/evidence|security/incidents/[^/]+/files|vendors/[^/]+/documents/[^/]+/files|vendor-portal/jobs/[^/]+/files|workforce/[^/]+/qualifications/[^/]+/document|settings/logo))/*$
 		}
 		# An import has at most 2 MB, and the form around the file needs a little more.
 		@table {
@@ -100,7 +100,7 @@ http://{$PROTEOFM_DOMAIN} {
 		@other {
 			not {
 				method POST
-				path_regexp (?i)^/api/v1/(guest/requests/photos|orgs/[^/]+/((assets|locations|parts)/[^/]+/files|requests/mine/[^/]+/files|request-catalog/files|messages/files|work-orders/[^/]+/files|procedures/[^/]+/files|certificates/[^/]+/versions/[^/]+/files|inspections/[^/]+/evidence|vendors/[^/]+/documents/[^/]+/files|vendor-portal/jobs/[^/]+/files|workforce/[^/]+/qualifications/[^/]+/document|settings/logo|imports/preview))/*$
+				path_regexp (?i)^/api/v1/(guest/requests/photos|orgs/[^/]+/((assets|locations|parts)/[^/]+/files|requests/mine/[^/]+/files|request-catalog/files|messages/files|work-orders/[^/]+/files|procedures/[^/]+/files|certificates/[^/]+/versions/[^/]+/files|inspections/[^/]+/evidence|security/incidents/[^/]+/files|vendors/[^/]+/documents/[^/]+/files|vendor-portal/jobs/[^/]+/files|workforce/[^/]+/qualifications/[^/]+/document|settings/logo|imports/preview))/*$
 			}
 			not {
 				method PUT

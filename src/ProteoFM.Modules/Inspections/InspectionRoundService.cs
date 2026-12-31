@@ -3,6 +3,7 @@ using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Security;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Inspections;
@@ -12,7 +13,7 @@ public sealed class InspectionRoundService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     InspectionProgramReader programs, InspectionRoundReader reader, InspectionRoundMaker maker,
     InspectionRoundClosing closing, InspectionService inspections, InspectionReader inspectionReader, PlaceRules places,
-    CleaningGate cleaning, TimeProvider clock)
+    CleaningGate cleaning, PatrolGate patrols, TimeProvider clock)
 {
     /// <summary>Also for an inactive program, so that a person can go round when it is needed.</summary>
     public Task<InspectionRoundDetails> StartAsync(
@@ -54,7 +55,7 @@ public sealed class InspectionRoundService(
         CancellationToken cancellationToken) =>
         OpenAsync(active, id, checkpointId, code: null, key, collection, cancellationToken);
 
-    /// <param name="code">What stands on the label at the place. Only rounds of cleaning ask for it.</param>
+    /// <param name="code">What stands on the label at the place. Only rounds of cleaning and patrols ask for it.</param>
     internal Task<InspectionDetails> OpenAsync(
         ActiveSession active, Guid id, Guid checkpointId, string? code, WriteKey? key, string collection,
         CancellationToken cancellationToken)
@@ -78,6 +79,7 @@ public sealed class InspectionRoundService(
             }
 
             await cleaning.AdmitAsync(round, checkpoint, code, active.UserId, now, token);
+            await patrols.AdmitAsync(round, checkpoint, code, active.UserId, now, token);
 
             round.StartedAt ??= now;
             var inspection = new Inspection
@@ -135,6 +137,7 @@ public sealed class InspectionRoundService(
             }
 
             await cleaning.RequireLeftOutAsync(round, settlement.Outcome, token);
+            await patrols.RequireLeftOutAsync(round, settlement.Outcome, token);
             round.StartedAt ??= now;
             checkpoint.Outcome = settlement.Outcome;
             checkpoint.OutcomeReason = settlement.Reason.Trim();
@@ -157,6 +160,7 @@ public sealed class InspectionRoundService(
     {
         // Before the round, because the sweep that makes up for a missed round holds this row while it refers to the round.
         await context.LockCleaningRoundAsync(id, cancellationToken);
+        await context.LockPatrolRoundAsync(id, cancellationToken);
         await context.LockRoundAsync(id, cancellationToken);
         var round = await reader.FindAsync(grants, active.UserId, id, cancellationToken);
         if (!await context.InspectionRoundCheckpoints.AnyAsync(

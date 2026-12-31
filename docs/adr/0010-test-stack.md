@@ -80,3 +80,12 @@ tests for the forms, and browser tests at 320 px for each part.
 The browser tests run on two machines, `pages-1` and `pages-2`, and the component tests on a third, `web`. Together on one
 machine they took 45 to 60 minutes, and one run was cancelled at the limit without a failed test. Playwright makes the two
 parts itself (`--shard`). `tools/test-parts.mjs check` fails when the workflow leaves out one of them or its browsers.
+
+## Amendment 2026-12-31
+
+Eighteen machines share the integration tests, as `integration-1` to `integration-18`. With the cards of phase F3 five parts of
+twelve were cancelled at 60 minutes and three more took over 50. The rules for the parts stay the same.
+
+Four machines share the browser tests, `pages-1` to `pages-4`, and each runs two browsers at a time instead of four. On a slow
+machine a test of WebKit took 32 seconds, which is over its limit of 30, and 38 tests took over 20. In the run before, the same
+test took 17 seconds. The limit stays as it is.

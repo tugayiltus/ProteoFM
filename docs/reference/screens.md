@@ -1727,6 +1727,77 @@ connection shows.
 - **Not there yet:** the page of a work order has no link to its measurement.
 - **Tests:** `measurements.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
 
+## `/security/patrols` Patrols
+
+- **Shows:** route, shift, time, state, and how many points were visited and missed. The same people see a patrol who see a round
+  of inspections at the site.
+- **Filters:** patrols with my points, state, site, and the route when its page leads here. They stay in the address.
+- **Tests:** `patrols.test.tsx`, `security.spec.ts`, `screens.spec.ts`.
+
+## `/security/patrols/:id` One patrol
+
+- **Shows:** the points in their order, who walks them, when each one was visited, and which were missed.
+- **Next point:** its label is scanned, or the ten characters are typed. The label of another place is refused, and the point stays
+  the next one.
+- **Location:** the page never asks for it. A point is confirmed while the location is off.
+- **Leave out:** needs a reason, and the point counts as missed.
+- **Missed:** a point is raised once when the time of the patrol is over. A later visit is kept, and the point stays missed.
+- **Limit:** no patrol is made up for.
+- **Tests:** `patrols.test.tsx`, `security.spec.ts`, `notifications.test.tsx`, `screens.spec.ts`.
+
+## `/security/routes` Patrol routes, `/security/routes/new` and `/security/routes/:id/edit` Form, `/security/routes/:id` One route
+
+- **Shows:** site, shift, how often the patrols come, the next one, and the points in their order.
+- **Form:** the site comes first, then its places. One place can stand in a route more than once. The site stays after the first
+  saving. A patrol that exists already keeps its points when the route changes.
+- **Start a patrol:** makes one on top of the planned ones. A repeated press after a lost answer makes no second one.
+- **Tests:** `patrolRoutes.test.tsx`, `security.spec.ts`, `screens.spec.ts`.
+
+## `/security/incidents` Security incidents
+
+- **Who:** `HandleIncidents`, for the sites where a person holds it. Everybody else gets "not allowed", and the menu does not name
+  the page. No search, export, count or notice tells them about an incident.
+- **Shows:** severity, title, state, site, holder and time.
+- **Filters:** severity, state and site stand in the address.
+- **Record:** site, place, severity, title, words and time. The time counts on the clocks of the site.
+- **Tests:** `incidents.test.tsx`, `closedPages.test.tsx`, `security.spec.ts`, `screens.spec.ts`, `IncidentAccessTests`.
+
+## `/security/incidents/:id` One security incident
+
+- **Shows:** what happened, the holder, the response, the evidence, the notices that went out and everything in its order.
+- **Answer and resolve:** need words. The first answer ends the chain of notices.
+- **Review:** a supervisor who neither recorded nor answered the incident closes it, or sends it back with a reason.
+- **Evidence:** files are added until the incident is closed. Reading one asks for the same right again.
+- **Without the right:** the page looks as if the incident did not exist.
+- **Tests:** `incidents.test.tsx`, `security.spec.ts`, `screens.spec.ts`, `IncidentTests`, `IncidentNoticeTests`.
+
+## `/security/handovers` Handover of a shift and `/security/handovers/:id` One handover
+
+- **Who:** `HandleIncidents`.
+- **Give:** names the site, the person who takes the shift, and a note. A site has one waiting handover.
+- **Accept:** only the receiver. The button stands below the list of all incidents that are not closed, and says how many they are.
+  When the list changed meanwhile, nothing is accepted and the new list is shown.
+- **Withdraw:** the giver or a supervisor, after a question.
+- **Limit:** the receiver gets no notice of a waiting handover. It stands in the list.
+- **Tests:** `handovers.test.tsx`, `security.spec.ts`, `screens.spec.ts`, `SecurityHandoverTests`.
+
+## `/security/visitors` Visitors
+
+- **Who:** `ManageVisitors`.
+- **Shows:** name, host, arrival, leaving, and when the record is deleted. Nothing else is asked for.
+- **Filters:** who is here now or has left, and the site.
+- **Delete before the time:** needs `ManagePersonalData`, and asks first.
+- **Tests:** `visitors.test.tsx`, `security.spec.ts`, `screens.spec.ts`, `VisitorTests`.
+
+## `/reports/patrols` Patrol report and `/reports/incidents` Incident report
+
+- **Who:** `ViewReports`; the report of incidents also needs `HandleIncidents` at the same site.
+- **Patrols:** patrols, points in time, late and missed, and the compliance. Points whose time is not over do not count.
+- **Incidents:** for each severity how many there were, how many were answered, and how fast.
+- **Filters:** first day, last day and site stand in the address.
+- **Limit:** neither report has an export.
+- **Tests:** `reports.test.tsx` of security, `security.spec.ts`, `problems.test.tsx`, `screens.spec.ts`.
+
 ## `/field/my-jobs` My jobs
 
 - **Who:** the navigation shows it with `ViewWorkOrders`. It lists only the unfinished work assigned to the person.

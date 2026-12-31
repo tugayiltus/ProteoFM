@@ -169,6 +169,9 @@ public sealed partial class FileCleanup(
             await context.VendorDocuments.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(paper => paper.FileId, (Guid?)null), token);
             await context.VendorFiles.Where(row => row.FileId == file.Id && due.Any()).ExecuteDeleteAsync(token);
+            // The incident goes on saying that somebody added a file.
+            await context.SecurityIncidentFiles.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(evidence => evidence.FileId, (Guid?)null), token);
             if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;

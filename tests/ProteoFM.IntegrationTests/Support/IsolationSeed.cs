@@ -460,12 +460,55 @@ internal static class IsolationSeed
             SELECT $1, id, {{Site}}, {{Person}}, now() FROM stop),
         checked AS (
             INSERT INTO org.cleaning_checks (tenant_id, round_id, facility_id, verdict, checked_by, checked_at)
-            SELECT $1, id, {{Site}}, 'Accepted', {{Person}}, now() FROM round)
+            SELECT $1, id, {{Site}}, 'Accepted', {{Person}}, now() FROM round),
+        route AS (
+            INSERT INTO org.patrol_programs (tenant_id, program_id, facility_id, shift)
+            SELECT $1, id, {{Site}}, 'S' FROM program),
+        patrol AS (
+            INSERT INTO org.patrol_rounds (tenant_id, round_id, facility_id, shift, notice_at)
+            SELECT $1, id, {{Site}}, 'S', '2099-01-02Z' FROM round),
+        visited AS (
+            INSERT INTO org.patrol_visits (tenant_id, checkpoint_id, facility_id, visited_by, visited_at)
+            SELECT $1, id, {{Site}}, {{Person}}, now() FROM stop),
+        missed AS (
+            INSERT INTO org.patrol_misses (tenant_id, checkpoint_id, facility_id, reason, raised_at)
+            SELECT $1, id, {{Site}}, 'NotVisited', now() FROM stop)
         INSERT INTO org.cleaning_follow_ups (tenant_id, id, facility_id, program_id, location_id, work_order_id, reports,
             opened_at, reported_at)
         SELECT $1, gen_random_uuid(), {{Site}}, program.id, place.id,
             (SELECT id FROM org.work_orders WHERE tenant_id = $1 ORDER BY id LIMIT 1), 1, now(), now()
         FROM program, place
+        """,
+        $$"""
+        WITH incident AS (
+            INSERT INTO org.security_incidents (tenant_id, id, facility_id, severity, state, title, description,
+                occurred_at, reported_by, reported_at, holder_id, next_notice_at, version)
+            VALUES ($1, gen_random_uuid(), {{Site}}, 'High', 'Open', 'I', 'D', now(), {{Person}}, now(), {{Person}},
+                '2099-01-01Z', 1) RETURNING id),
+        entry AS (
+            INSERT INTO org.security_incident_entries (tenant_id, id, incident_id, kind, text, created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 'Response', 'T', {{Person}}, now() FROM incident),
+        file AS (
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at,
+                action_due_at)
+            VALUES ($1, gen_random_uuid(), 'Incident', 'F', 'application/pdf', 1, gen_random_uuid(), now(),
+                '2099-01-01Z') RETURNING id),
+        evidence AS (
+            INSERT INTO org.security_incident_files (tenant_id, id, incident_id, file_id, created_by, created_at)
+            SELECT $1, gen_random_uuid(), incident.id, file.id, {{Person}}, now() FROM incident, file),
+        notice AS (
+            INSERT INTO org.security_incident_notices (tenant_id, incident_id, level, recipients, sent_at)
+            SELECT $1, id, 1, 1, now() FROM incident),
+        handover AS (
+            INSERT INTO org.security_handovers (tenant_id, id, facility_id, shift, from_user_id, to_user_id, note,
+                created_at)
+            VALUES ($1, gen_random_uuid(), {{Site}}, 'S', {{Person}}, gen_random_uuid(), 'N', now()) RETURNING id),
+        visitor AS (
+            INSERT INTO org.security_visitors (tenant_id, id, facility_id, name, host_user_id, arrived_at, recorded_by,
+                clear_at)
+            VALUES ($1, gen_random_uuid(), {{Site}}, 'V', {{Person}}, now(), {{Person}}, '2099-01-01Z'))
+        INSERT INTO org.security_handover_incidents (tenant_id, handover_id, incident_id, facility_id)
+        SELECT $1, handover.id, incident.id, {{Site}} FROM handover, incident
         """,
         $$"""
         WITH finding AS (

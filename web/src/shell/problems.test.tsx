@@ -17,6 +17,7 @@ import { PUMP_ROUND } from '../../test/procedures';
 import { HELD } from '../../test/quality';
 import { LEAK } from '../../test/requests';
 import { MORNING, WAITING_ROUND } from '../../test/rounds';
+import { NIGHT_ROUTE, OPEN_INCIDENT, WAITING_HANDOVER, WAITING_PATROL } from '../../test/security';
 import { INSPECTION } from '../../test/workCatalog';
 
 /** Every page of the organization that reads something when it opens. */
@@ -39,6 +40,9 @@ const PAGES = [
   '/purchasing/orders', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501/edit',
   '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
   '/measurements', '/measurements/new', `/measurements/${COLD_STORE.measurement.id}`, `/measurements/${COLD_STORE.measurement.id}/edit`,
+  '/security/patrols', `/security/patrols/${WAITING_PATROL.id}`, '/security/routes', '/security/routes/new', `/security/routes/${NIGHT_ROUTE.id}`,
+  `/security/routes/${NIGHT_ROUTE.id}/edit`, '/security/incidents', `/security/incidents/${OPEN_INCIDENT.id}`, '/security/handovers',
+  `/security/handovers/${WAITING_HANDOVER.id}`, '/security/visitors', '/reports/patrols', '/reports/incidents',
 ];
 
 /** The person is signed in, and every other question gets the same answer. */
@@ -46,7 +50,8 @@ function refusing(refuse: () => Response): FakeApi {
   const api = new FakeApi({ 'GET /me': administrator({
     permissions: [
       ...WHOLE_ORGANIZATION,
-      ...(['ViewReports', 'RequestPurchases', 'ViewStockCosts'] as const).map((permission) => ({ permission, facilityIds: null })),
+      ...(['ViewReports', 'RequestPurchases', 'ViewStockCosts', 'HandleIncidents', 'ManageVisitors'] as const)
+        .map((permission) => ({ permission, facilityIds: null })),
     ],
   }) });
   const answer = api.handle;

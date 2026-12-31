@@ -46,7 +46,7 @@ public sealed class NotificationDelivery(
             {
                 if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, request.LeaveRequestId,
                     request.ControlPlanId, request.CertificateId, request.RoundId, request.ProposalId, request.VendorId,
-                    request.ConversationId, kind, cancellationToken))
+                    request.ConversationId, request.PatrolRoundId, request.IncidentId, kind, cancellationToken))
                 {
                     if (!await KnowsOfMessagesAsync(user, request.ConversationId, kind, cancellationToken))
                     {
@@ -91,7 +91,15 @@ public sealed class NotificationDelivery(
             cancellationToken))
         || (request.ProposalId is { } proposalId && await context.StockProposals.AnyAsync(
             row => row.Id == proposalId && context.Facilities.Any(
-                facility => facility.Id == row.FacilityId && facility.SampleSetId != null), cancellationToken));
+                facility => facility.Id == row.FacilityId && facility.SampleSetId != null), cancellationToken))
+        || (request.PatrolRoundId is { } patrolId && await context.Facilities.AnyAsync(
+            row => row.SampleSetId != null
+                && context.PatrolRounds.Any(patrol => patrol.RoundId == patrolId && patrol.FacilityId == row.Id),
+            cancellationToken))
+        || (request.IncidentId is { } incidentId && await context.Facilities.AnyAsync(
+            row => row.SampleSetId != null
+                && context.SecurityIncidents.Any(incident => incident.Id == incidentId && incident.FacilityId == row.Id),
+            cancellationToken));
 
     private void Add(OutboxMessage message, NotificationRequest request, Guid user, NotificationKind kind, bool byMail)
     {
@@ -110,6 +118,8 @@ public sealed class NotificationDelivery(
             ProposalId = request.ProposalId,
             VendorId = request.VendorId,
             ConversationId = request.ConversationId,
+            PatrolRoundId = request.PatrolRoundId,
+            IncidentId = request.IncidentId,
             Kind = kind,
             EventKey = request.EventKey,
             ActorId = request.ActorId,

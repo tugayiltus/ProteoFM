@@ -119,6 +119,25 @@ test('a closed access can be opened again', async () => {
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: CEM.version }]));
 });
 
+test('only somebody who sees incidents is offered the role that opens them', async () => {
+  const closed = await openApp('/admin/roles', members());
+  await closed.user.click((await rowOf('Bora Kaya')).getByRole('button', { name: 'Change roles' }));
+  const without = within(await screen.findByRole('dialog'));
+  expect(without.getByRole('combobox', { name: /^Planner/ })).toBeInTheDocument();
+  expect(without.queryByRole('combobox', { name: /^Security guard/ })).not.toBeInTheDocument();
+  closed.unmount();
+
+  const guard = account({ permissions: [
+    ...ALL.map((permission) => ({ permission, facilityIds: null })), { permission: 'HandleIncidents', facilityIds: [SITE.id] },
+  ] });
+  const open = await openApp('/admin/roles', members({}, guard));
+  await open.user.click((await rowOf('Bora Kaya')).getByRole('button', { name: 'Change roles' }));
+  const field = within(await screen.findByRole('dialog')).getByRole('combobox', { name: /^Security guard/ });
+  await open.user.click(field);
+  // The other site is not offered, because the person sees no incident there.
+  expect((await listOf(field).findAllByRole('option', { hidden: true })).map(({ textContent }) => textContent)).toEqual([SITE.name]);
+});
+
 test('roles are chosen per site and saved together', async () => {
   const server = members({ [ROLES]: () => BORA });
   const app = await openApp('/admin/roles', server);

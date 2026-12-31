@@ -42,6 +42,7 @@ using ProteoFM.Modules.Purchasing;
 using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Reports;
+using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
 using ProteoFM.Modules.Translations;
@@ -113,6 +114,8 @@ public static class ModuleServices
         services.AddOptions<TrialOptions>().BindConfiguration(TrialOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<GuestOptions>().BindConfiguration(GuestOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<SecurityOptions>().BindConfiguration(SecurityOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
@@ -394,6 +397,20 @@ public static class ModuleServices
             .AddScoped<CleaningRoundReader>()
             .AddScoped<CleaningRoundService>()
             .AddScoped<CleaningReport>()
+            .AddScoped<PatrolTargets>()
+            .AddScoped<PatrolGate>()
+            .AddScoped<PatrolMisses>()
+            .AddScoped<PatrolProgramService>()
+            .AddScoped<PatrolReader>()
+            .AddScoped<PatrolService>()
+            .AddScoped<PatrolReport>()
+            .AddScoped<IncidentReader>()
+            .AddScoped<IncidentNotices>()
+            .AddScoped<IncidentService>()
+            .AddScoped<HandoverService>()
+            .AddScoped<SecurityPeople>()
+            .AddScoped<VisitorService>()
+            .AddScoped<IncidentReport>()
             .AddScoped<InspectionFindings>()
             .AddScoped<MeasurementFindings>()
             .AddScoped<FindingReader>()
@@ -467,7 +484,10 @@ public static class ModuleServices
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
             .AddSingleton<CleaningDelaySweep>()
             .AddScoped<IOpenOrders, PurchaseOpenOrders>().AddScoped<StockLedger>().AddSingleton<StockSweep>()
-            .AddSingleton<VendorDocumentSweep>().AddSingleton<VendorContractSweep>();
+            .AddSingleton<VendorDocumentSweep>().AddSingleton<VendorContractSweep>()
+            .AddScoped<PatrolMisses>().AddSingleton<PatrolSweep>()
+            .AddScoped<IncidentNotices>().AddSingleton<IncidentNoticeSweep>()
+            .AddSingleton<VisitorSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)

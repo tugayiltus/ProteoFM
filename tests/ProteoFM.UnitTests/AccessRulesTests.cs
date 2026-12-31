@@ -4,7 +4,7 @@ namespace ProteoFM.UnitTests;
 
 public sealed class AccessRulesTests
 {
-    private const string AllRoles = "OrgAdmin FacilityAdmin Planner Technician Requester StoreKeeper Purchaser";
+    private const string AllRoles = "OrgAdmin FacilityAdmin Planner Technician Requester StoreKeeper Purchaser SecurityGuard";
     private static readonly Guid SiteA = Guid.NewGuid();
     private static readonly Guid SiteB = Guid.NewGuid();
 
@@ -19,7 +19,7 @@ public sealed class AccessRulesTests
         { Permission.ManageTeams, "OrgAdmin FacilityAdmin" },
         { Permission.ManageCategories, "OrgAdmin" },
         { Permission.ImportData, "OrgAdmin" },
-        { Permission.ViewLocations, "OrgAdmin FacilityAdmin Planner Technician StoreKeeper Purchaser" },
+        { Permission.ViewLocations, "OrgAdmin FacilityAdmin Planner Technician StoreKeeper Purchaser SecurityGuard" },
         { Permission.ManageLocations, "OrgAdmin FacilityAdmin" },
         { Permission.ViewAssets, "OrgAdmin FacilityAdmin Planner Technician" },
         { Permission.ManageAssets, "OrgAdmin FacilityAdmin Planner" },
@@ -45,6 +45,8 @@ public sealed class AccessRulesTests
         { Permission.ManagePurchases, "OrgAdmin FacilityAdmin Purchaser" },
         { Permission.ApprovePurchases, "OrgAdmin FacilityAdmin" },
         { Permission.ManageCosts, "OrgAdmin FacilityAdmin" },
+        { Permission.HandleIncidents, "OrgAdmin SecurityGuard" },
+        { Permission.ManageVisitors, "OrgAdmin FacilityAdmin SecurityGuard" },
     };
 
     [Fact]

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Inspections;
+using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Cleaning;
@@ -25,7 +25,8 @@ public sealed class CleaningGate(ProteoDbContext context, InspectionForms forms,
         var isConfirmed = await context.CleaningConfirmations.AnyAsync(row => row.CheckpointId == checkpoint.Id, cancellationToken);
         if (typed is not null)
         {
-            var labelId = await RequireLabelAsync(checkpoint, typed, cancellationToken);
+            var labelId = await context.FindPlaceLabelAsync(
+                checkpoint.FacilityId, checkpoint.LocationId, typed, cancellationToken) ?? throw CleaningRefusals.WrongPlace();
             if (!isConfirmed)
             {
                 context.Add(new CleaningConfirmation
@@ -62,17 +63,5 @@ public sealed class CleaningGate(ProteoDbContext context, InspectionForms forms,
         {
             throw CleaningRefusals.OnlyLeftOut();
         }
-    }
-
-    private async Task<Guid> RequireLabelAsync(
-        InspectionRoundCheckpoint checkpoint, string typed, CancellationToken cancellationToken)
-    {
-        // A camera reads the whole address of the label, which ends with the code.
-        var code = LabelCode.Read(typed[(typed.TrimEnd('/', ' ').LastIndexOf('/') + 1)..].TrimEnd('/', ' '));
-        return await context.LocationLabels
-            .Where(row => row.Code == code && row.RevokedAt == null && row.FacilityId == checkpoint.FacilityId
-                && row.LocationId == checkpoint.LocationId)
-            .Select(row => (Guid?)row.Id).SingleOrDefaultAsync(cancellationToken)
-            ?? throw CleaningRefusals.WrongPlace();
     }
 }

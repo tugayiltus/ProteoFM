@@ -226,6 +226,11 @@ public sealed class PersonalDataClearing(
         // The note of an approved handover speaks about the person who got the work, too. The rest is about the asker.
         await context.WorkSupportRequests.Where(row => row.ToMembershipId == member.Id && row.DecisionNote != null)
             .ExecuteUpdateAsync(row => row.SetProperty(item => item.DecisionNote, neutral), cancellationToken);
+        await context.SecurityVisitors.Where(row => row.HostUserId == member.UserId).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.HostUserId, (Guid?)null), cancellationToken);
+        await context.SecurityHandovers
+            .Where(row => (row.FromUserId == member.UserId || row.ToUserId == member.UserId) && row.Note != null)
+            .ExecuteUpdateAsync(row => row.SetProperty(item => item.Note, neutral), cancellationToken);
     }
 
     /// <summary>

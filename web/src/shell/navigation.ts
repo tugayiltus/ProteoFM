@@ -31,6 +31,8 @@ import {
   DocumentTextIcon,
   EnvelopeIcon,
   ExclamationTriangleIcon,
+  FingerPrintIcon,
+  HandRaisedIcon,
   HomeIcon,
   IdentificationIcon,
   InboxStackIcon,
@@ -49,6 +51,7 @@ import {
   RectangleGroupIcon,
   ScaleIcon,
   ShieldCheckIcon,
+  ShieldExclamationIcon,
   ShoppingCartIcon,
   SparklesIcon,
   TableCellsIcon,
@@ -72,6 +75,11 @@ import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import { canSeeRequests, ORDERS_ADDRESS, PURCHASING_ADDRESS } from '../features/purchasing/purchasing';
 import { HOLDS_ADDRESS } from '../features/quality/holds';
+import { HANDOVERS_ADDRESS } from '../features/security/handovers';
+import { INCIDENTS_ADDRESS } from '../features/security/incidents';
+import { PATROLS_ADDRESS } from '../features/security/patrols';
+import { INCIDENT_REPORT_ADDRESS, PATROL_REPORT_ADDRESS } from '../features/security/reports';
+import { VISITORS_ADDRESS } from '../features/security/visitors';
 import { VENDORS_ADDRESS } from '../features/vendors/vendors';
 import type en from '../i18n/locales/en.json';
 
@@ -119,6 +127,16 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });
     groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
     groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
+    groups[0]?.items.push({ href: PATROLS_ADDRESS, text: 'patrols', icon: FingerPrintIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'HandleIncidents')) {
+    groups[0]?.items.push({ href: INCIDENTS_ADDRESS, text: 'incidents', icon: ShieldExclamationIcon });
+    groups[0]?.items.push({ href: HANDOVERS_ADDRESS, text: 'handovers', icon: HandRaisedIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ManageVisitors')) {
+    groups[0]?.items.push({ href: VISITORS_ADDRESS, text: 'visitors', icon: IdentificationIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ManageWorkOrders')) {
@@ -164,6 +182,11 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
     groups[0]?.items.push({ href: REPORT_ADDRESS, text: 'cleaningReport', icon: TableCellsIcon });
     groups[0]?.items.push({ href: HISTORY_ADDRESS, text: 'inspectionHistory', icon: PresentationChartBarIcon });
+    groups[0]?.items.push({ href: PATROL_REPORT_ADDRESS, text: 'patrolReport', icon: TableCellsIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewReports') && isAllowedSomewhere(account, 'HandleIncidents')) {
+    groups[0]?.items.push({ href: INCIDENT_REPORT_ADDRESS, text: 'incidentReport', icon: DocumentChartBarIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageWorkOrders')) {

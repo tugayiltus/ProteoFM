@@ -11,6 +11,7 @@ const EVERY_RIGHT = {
   DecideQualityHolds: true, ViewStock: true, ViewStockCosts: true, ReceiveStock: true, IssueStock: true, TransferStock: true, CountStock: true,
   ManageParts: true, ViewVendors: true, ManageVendors: true,
   RequestPurchases: true, ApprovePurchases: true, ManagePurchases: true, ManageCosts: true,
+  HandleIncidents: true, ManageVisitors: true,
 } as const satisfies Record<Permission, true>;
 
 /** The server lets these people read what stands in the menu only for those who change it. The page shows them no button. */

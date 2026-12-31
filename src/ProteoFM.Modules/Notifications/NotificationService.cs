@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
@@ -21,7 +22,7 @@ namespace ProteoFM.Modules.Notifications;
 /// Who caused it. Null for the system, for somebody who is not a member any more, and for a decision about a request.
 /// </param>
 /// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
-/// <param name="Title">The title of the work, the finding, the control or the certificate, the name of the zone of a round or of the department of a conversation, the name of the part, or the name of a refused file as long as its record exists.</param>
+/// <param name="Title">The title of the work, the finding, the control or the certificate, the name of the zone of a round or of the department of a conversation, the name of the route of a patrol, the name of the part, or the name of a refused file as long as its record exists.</param>
 /// <param name="Leave">The leave, when the notification is about one that the person may see. The title is empty then.</param>
 /// <param name="FindingId">The finding, when the notification is about one that the person may see.</param>
 /// <param name="ControlPlanId">The same for a control plan.</param>
@@ -30,11 +31,16 @@ namespace ProteoFM.Modules.Notifications;
 /// <param name="CleaningRoundId">The round of cleaning, when the notification is about one that the person may see.</param>
 /// <param name="ProposalId">The proposed order, when the notification is about low stock that the person may see.</param>
 /// <param name="VendorId">The vendor whose document or contract ends, when the person may see it.</param>
+/// <param name="PatrolRoundId">The same for a patrol.</param>
+/// <param name="IncidentId">
+/// The same for a security incident. It comes without a title and without a name, because the list is open to every eye.
+/// </param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
     DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ControlPlanId = null,
     Guid? CertificateId = null, Guid? CleaningRoundId = null, Guid? ProposalId = null,
-    NotifiedLeave? Leave = null, Guid? VendorId = null, Guid? ConversationId = null);
+    NotifiedLeave? Leave = null, Guid? VendorId = null, Guid? ConversationId = null, Guid? PatrolRoundId = null,
+    Guid? IncidentId = null);
 
 /// <param name="Name">Who asked for the leave.</param>
 /// <param name="LastDay">Belongs to the leave.</param>
@@ -203,7 +209,10 @@ public sealed class NotificationService(
         var requests = await context.RequestsOf(userId).AsNoTracking().Where(row => ids.Contains(row.Id))
             .ToDictionaryAsync(row => row.Id, cancellationToken);
         var fileIds = rows.Select(row => row.FileId).ToList();
-        var files = await context.Files.Where(file => file.CreatedBy == userId && fileIds.Contains(file.Id))
+
+        // The name of a file of an incident can say what happened, and the person may have lost the permission since.
+        var files = await context.Files.Where(file => file.CreatedBy == userId && fileIds.Contains(file.Id)
+                && file.Purpose != FilePurpose.Incident)
             .ToDictionaryAsync(file => file.Id, file => file.Name, cancellationToken);
         var findingIds = rows.Select(row => row.FindingId).ToList();
         var found = !seesWork
@@ -243,6 +252,23 @@ public sealed class NotificationService(
                     .Select(department => department.Name).SingleOrDefault(),
             })
             .ToDictionaryAsync(row => row.Id, row => row.Department, cancellationToken);
+        var patrolIds = rows.Select(row => row.PatrolRoundId).OfType<Guid>().ToList();
+        var routes = !seesWork || patrolIds.Count == 0
+            ? []
+            : await rounds.Visible(grants, userId)
+                .Where(row => patrolIds.Contains(row.Id) && context.PatrolRounds.Any(patrol => patrol.RoundId == row.Id))
+                .Join(
+                    context.InspectionPrograms, row => row.ProgramId, program => program.Id,
+                    (row, program) => new { row.Id, program.Name })
+                .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
+        var incidentIds = rows.Select(row => row.IncidentId).OfType<Guid>().ToList();
+        var incidentScope = AccessRules.ScopeOf(grants, Permission.HandleIncidents);
+        var incidents = incidentScope is null || incidentIds.Count == 0
+            ? []
+            : await context.SecurityIncidents
+                .Where(row => incidentIds.Contains(row.Id)
+                    && (incidentScope.FacilityIds == null || incidentScope.FacilityIds.Contains(row.FacilityId)))
+                .Select(row => row.Id).ToHashSetAsync(cancellationToken);
         var actorIds = rows.Select(row => row.ActorId).ToList();
         var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
@@ -256,6 +282,8 @@ public sealed class NotificationService(
                     : null;
                 var findingId = row.FindingId is { } id && found.ContainsKey(id) ? row.FindingId : null;
                 var roundId = row.RoundId is { } one && zones.ContainsKey(one) ? row.RoundId : null;
+                var patrolId = row.PatrolRoundId is { } walk && routes.ContainsKey(walk) ? row.PatrolRoundId : null;
+                var incidentId = row.IncidentId is { } incident && incidents.Contains(incident) ? row.IncidentId : null;
                 var controlPlanId = row.ControlPlanId is { } plan && controls.ContainsKey(plan) ? row.ControlPlanId : null;
                 var certificateId = row.CertificateId is { } paper && certificates.ContainsKey(paper) ? row.CertificateId : null;
                 var proposalId = row.ProposalId is { } low && proposals.ContainsKey(low) ? row.ProposalId : null;
@@ -268,18 +296,20 @@ public sealed class NotificationService(
                     : certificateId is { } certificate ? certificates[certificate]
                     : conversationId is { } talk ? conversations[talk]
                     : roundId is { } seen ? zones[seen]
+                    : patrolId is { } patrol ? routes[patrol]
                     : proposalId is { } shown ? proposals[shown]
                     : vendorId is { } vendor ? vendors[vendor] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
                 var leave = row.LeaveRequestId is { } leaveId ? leaves.GetValueOrDefault(leaveId) : null;
                 var isShown = subject is not null || findingId is not null || roundId is not null || leave is not null
-                    || conversationId is not null;
+                    || conversationId is not null || patrolId is not null;
                 var actor = isShown && !isForRequester && row.ActorId is { } actorId
                     ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
-                    findingId, controlPlanId, certificateId, roundId, proposalId, leave, vendorId, conversationId);
+                    findingId, controlPlanId, certificateId, roundId, proposalId, leave, vendorId, conversationId,
+                    patrolId, incidentId);
             }),
         ];
     }

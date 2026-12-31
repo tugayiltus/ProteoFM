@@ -65,6 +65,7 @@ export const UNSIGNED: Schemas['InspectionItem'] = {
   asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name, isSample: false }, assigneeName: CAN.name, dueAt: '2027-01-04T21:30:15Z', timeZone: 'Europe/Istanbul',
   startedAt: '2026-12-24T09:00:00Z', handedInAt: null, score: null, isNonconforming: false, isConforming: null, version: 2, roundId: null, lastControlOf: null,
   isCleaningRound: false,
+  isPatrolRound: false,
 };
 export const PROGRAM = { id: id('c701'), name: 'Fire doors', facilityId: SITE.id, facilityName: SITE.name };
 

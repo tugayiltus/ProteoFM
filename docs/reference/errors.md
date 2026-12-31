@@ -357,3 +357,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `visit.not_arrived` | 409 | Record the arrival first. | A visit ends only after the arrival. |
 | `visit.too_early` | 409 | The day of this visit has not come yet. | Nobody arrives before the day of the booking, counted in the time zone of the site. |
 | `visit.wrong_position` | 400 | This position cannot be right. Continue without it. | `errors.position` holds it. The point is not on the earth, or the accuracy is impossible. The visit goes on without a position. |
+| `patrol.not_confirmed` | 409 | Scan the label of this point first. | The address of a round opens a point of a patrol without its label. |
+| `patrol.only_left_out` | 422 | A point of a patrol can only be visited or left out. | A point of a patrol has no outcome "not applicable". Somebody visits it or leaves it out with a reason. |
+| `patrol.wrong_place` | 422 | This is not the label of this point. Go to the place and scan its label. | The code is of another place, or of no label. A label that was replaced no longer counts. |
+| `incident.own_review` | 409 | Another person has to review this incident, because you recorded or answered it. | Who recorded or answered an incident does not review it. |
+| `incident.too_many_files` | 409 | An incident has at most 50 files. | An incident has at most 50 files. |
+| `incident.wrong_state` | 409 | This step does not fit the state of the incident. Load it again. | An incident is answered and resolved while it is open, and reviewed after that. A closed one takes no more files. |
+| `security.handover_changed` | 409 | The open incidents changed meanwhile. Load the list again and look at it once more. | The receiver has to name exactly the incidents that are open now. One was recorded or closed meanwhile. |
+| `security.handover_open` | 409 | A handover of this site already waits to be accepted. | One handover of a site waits at a time. |
+| `security.handover_over` | 409 | This handover was already accepted or withdrawn. | An accepted or withdrawn handover never changes. |
+| `visitor.left` | 409 | This visitor was already signed out. | A visitor leaves once. |

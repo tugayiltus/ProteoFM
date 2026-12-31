@@ -5,7 +5,7 @@ import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
   APPROVED, ASKED_LEAVE, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, GRANTED_LEAVE, HIDDEN, LATE_CLEANING, LATE_CORRECTION,
-  LOW_STOCK, NEW_MESSAGE, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
+  LOW_STOCK, MISSED_POINT, NEW_INCIDENT, NEW_MESSAGE, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
 } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
@@ -87,6 +87,23 @@ test('a message leads to its conversation, and a direct one has no title of its 
   const mention = await row('A message names you');
   expect(mention.getByText('Bora Kaya')).toBeInTheDocument();
   expect(mention.getByRole('link', { name: 'Open the conversation' })).toHaveAttribute('href', `/messages/${NEW_MESSAGE.conversationId}`);
+});
+
+test('a patrol that missed a point leads to that patrol', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [MISSED_POINT], total: 1 } }));
+
+  const missed = await row('A patrol missed a point');
+  expect(missed.getByRole('link', { name: 'Night patrol' })).toHaveAttribute('href', `/security/patrols/${MISSED_POINT.patrolRoundId}`);
+});
+
+test('a notice about an incident leads there and names nothing of it', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [NEW_INCIDENT, { ...NEW_INCIDENT, id: HIDDEN.id, kind: 'IncidentUnanswered', incidentId: null }], total: 2 } }));
+
+  const told = await row('A security incident was recorded');
+  expect(told.getByRole('link', { name: 'Security incident' })).toHaveAttribute('href', `/security/incidents/${NEW_INCIDENT.incidentId}`);
+  // Without the right the server sends no id, and there is nowhere to go.
+  const closed = await row('A security incident still waits for an answer');
+  expect(closed.queryByRole('link')).not.toBeInTheDocument();
 });
 
 test('work that the person may not see any more has no link', async () => {

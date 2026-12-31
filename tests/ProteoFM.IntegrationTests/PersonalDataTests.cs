@@ -678,6 +678,41 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         Assert.Equal(1L, await left.ExecuteAsync($"{Count} decision_note IS NULL", receiver));
     }
 
+    /// <summary>A visitor stays in the list without the host, and the note of a shift goes with either of its people.</summary>
+    [Fact]
+    public async Task ClearingTakesTheHostOfVisitorsAndTheNotesOfTheShifts()
+    {
+        const string UserOf = "SELECT user_id FROM identity.memberships WHERE id = $1";
+        var member = await left.ExecuteAsync(UserOf, await leftAdmin.MemberAsync(email));
+        var other = await left.ExecuteAsync(UserOf, await leftAdmin.MemberAsync(left.AdminEmail));
+        foreach (var host in new[] { member, other })
+        {
+            await left.ExecuteAsync(
+                "INSERT INTO org.security_visitors (id, tenant_id, facility_id, name, host_user_id, arrived_at, recorded_by, "
+                + "clear_at) VALUES (gen_random_uuid(), $1, $2, 'A visitor', $3, now(), $4, now() + interval '30 days')",
+                left.Id, left.FacilityId, host!, other!);
+        }
+
+        foreach (var (from, to) in new[] { (member, other), (other, member), (other, Guid.NewGuid()) })
+        {
+            await left.ExecuteAsync(
+                "INSERT INTO org.security_handovers (id, tenant_id, facility_id, shift, from_user_id, to_user_id, note, "
+                + "created_at, withdrawn_at) VALUES (gen_random_uuid(), $1, $2, 'Night', $3, $4, 'Felt dizzy.', now(), now())",
+                left.Id, left.FacilityId, from!, to!);
+        }
+
+        var request = await AskAsync(await OpenAsync(left, email));
+        await SendAsync(browsers[^1], Leave, Proof);
+
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(leftAdmin, request.Id, "approve", 1)).Status);
+        const string Visitors = "SELECT count(*) FROM org.security_visitors WHERE tenant_id = $1 AND host_user_id ";
+        Assert.Equal(1L, await left.ExecuteAsync($"{Visitors} IS NULL", left.Id));
+        Assert.Equal(1L, await left.ExecuteAsync($"{Visitors} = $2", left.Id, other!));
+        const string Notes = "SELECT count(*) FROM org.security_handovers WHERE tenant_id = $1 AND note ";
+        Assert.Equal(2L, await left.ExecuteAsync($"{Notes} LIKE '#%'", left.Id));
+        Assert.Equal(1L, await left.ExecuteAsync($"{Notes} = 'Felt dizzy.'", left.Id));
+    }
+
     /// <summary>Whichever comes first, the words of the decision do not outlive the clearing.</summary>
     [Fact]
     public async Task ClearingAndDecidingAtTheSameTimeLeaveNoWords()

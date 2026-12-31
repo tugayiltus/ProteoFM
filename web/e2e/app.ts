@@ -40,6 +40,7 @@ import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { onResults } from '../test/results';
 import { inspectionRounds } from '../test/rounds';
+import { onSecurity } from '../test/security';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
 import { onTranslations } from '../test/translations';
@@ -79,7 +80,10 @@ export const picture = () => new Response(
 
 /** An organization with data on every page. */
 export function server(locale = 'en') {
-  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [...WHOLE_ORGANIZATION, ...STOCK_RIGHTS, { permission: 'ViewReports', facilityIds: null }] });
+  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [
+    ...WHOLE_ORGANIZATION, ...STOCK_RIGHTS,
+    ...(['ViewReports', 'HandleIncidents', 'ManageVisitors'] as const).map((permission) => ({ permission, facilityIds: null })),
+  ] });
   const api = new FakeApi({
     'GET /me': { ...person, user: { ...person.user, locale } },
     'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
@@ -233,8 +237,8 @@ export function server(locale = 'en') {
     });
   }
   return onTranslations(onVendors(onMessages(onQuality(onMeasurements(
-    onParts(onControls(onFindings(onFieldService(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  )))));
+    onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
+  ))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

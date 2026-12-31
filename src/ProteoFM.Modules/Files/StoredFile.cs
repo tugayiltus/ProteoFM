@@ -43,6 +43,11 @@ public enum FilePurpose
 
     /// <summary>Belongs to a message. Whoever takes part in the conversation at this moment sees it.</summary>
     Message,
+
+    /// <summary>
+    /// Evidence of a security incident. Which one it belongs to stands in <see cref="Security.SecurityIncidentFile"/>.
+    /// </summary>
+    Incident,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>

@@ -20,11 +20,13 @@ public sealed class InspectionRoundReader(
             cancellationToken);
     }
 
-    /// <summary>The latest first. Rounds of cleaning have a list of their own.</summary>
+    /// <summary>The latest first. Rounds of cleaning and patrols have lists of their own.</summary>
     public Task<Page<InspectionRoundItem>> ListAsync(
         ActiveSession active, InspectionRoundFilter filter, PageRequest page, CancellationToken cancellationToken) =>
         ListAsync(
-            active, filter, rows => rows.Where(row => !context.CleaningRounds.Any(cleaning => cleaning.RoundId == row.Id)),
+            active, filter,
+            rows => rows.Where(row => !context.CleaningRounds.Any(cleaning => cleaning.RoundId == row.Id)
+                && !context.PatrolRounds.Any(patrol => patrol.RoundId == row.Id)),
             static (items, _) => Task.FromResult(items), page, cancellationToken);
 
     /// <param name="narrow">Which kind of rounds the list has.</param>

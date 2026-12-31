@@ -13,7 +13,7 @@ export type SiteRole = Exclude<Role, 'OrgAdmin'>;
 
 /** The roles that are given for single sites. */
 export const SITE_ROLES = [
-  'FacilityAdmin', 'Planner', 'Technician', 'StoreKeeper', 'Purchaser', 'Requester',
+  'FacilityAdmin', 'Planner', 'Technician', 'SecurityGuard', 'StoreKeeper', 'Purchaser', 'Requester',
 ] as const satisfies readonly SiteRole[];
 export const ROLES: readonly Role[] = ['OrgAdmin', ...SITE_ROLES];
 /** The roles that may buy. */

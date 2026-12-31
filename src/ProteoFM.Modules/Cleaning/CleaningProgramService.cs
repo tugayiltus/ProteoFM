@@ -33,8 +33,8 @@ public sealed class CleaningProgramService(
     {
         ArgumentNullException.ThrowIfNull(request);
         return programs.CreateAsync(
-            active, new NewInspectionProgram(request.FacilityId, request.Terms), request.Cleaning, key, collection,
-            DescribeAsync, cancellationToken);
+            active, new NewInspectionProgram(request.FacilityId, request.Terms), new ProgramExtras(request.Cleaning), key,
+            collection, DescribeAsync, cancellationToken);
     }
 
     public Task<CleaningProgramDetails> ChangeAsync(
@@ -43,8 +43,8 @@ public sealed class CleaningProgramService(
     {
         ArgumentNullException.ThrowIfNull(change);
         return programs.ChangeAsync(
-            active, id, new InspectionProgramChange(change.Version, change.Terms), change.Cleaning, key, location,
-            DescribeAsync, cancellationToken);
+            active, id, new InspectionProgramChange(change.Version, change.Terms), new ProgramExtras(change.Cleaning), key,
+            location, DescribeAsync, cancellationToken);
     }
 
     private async Task<CleaningProgramDetails> DescribeAsync(

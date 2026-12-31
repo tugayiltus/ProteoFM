@@ -7,7 +7,7 @@ namespace ProteoFM.Modules.Notifications;
 /// <param name="Comments">New comments on work they have a part in.</param>
 /// <param name="Mentions">Comments that name them.</param>
 /// <param name="Overdue">Reminders, and promised times that come near or are over.</param>
-/// <param name="Status">Assignments, decisions and every other step of the work. A question for a decision always comes.</param>
+/// <param name="Status">Assignments, decisions and every other step of the work. A question for a decision and an incident always come.</param>
 /// <param name="Email">A message for each notification as well.</param>
 /// <param name="Stock">A part runs low. On as well for a client that does not know the choice yet.</param>
 public sealed record NotificationPreferences(
@@ -23,7 +23,8 @@ public sealed record NotificationPreferences(
         NotificationKind.Reminder or NotificationKind.Escalated or NotificationKind.FindingDue
             or NotificationKind.FindingOverdue or NotificationKind.FindingEscalated or NotificationKind.ControlDue
             or NotificationKind.CertificateEnding or NotificationKind.CleaningRoundLate
-            or NotificationKind.VendorDocumentEnding or NotificationKind.VendorContractEnding => Overdue,
+            or NotificationKind.VendorDocumentEnding or NotificationKind.VendorContractEnding
+            or NotificationKind.PatrolPointMissed => Overdue,
 
         // Nobody else does this work, so it is not one of the messages that can be turned off.
         NotificationKind.ApprovalRequested => true,
@@ -31,6 +32,9 @@ public sealed record NotificationPreferences(
 
         // They have a choice of their own, which also depends on the conversation.
         NotificationKind.MessageReceived or NotificationKind.MessageMentioned => true,
+
+        // The chain of an incident must reach somebody.
+        NotificationKind.IncidentReported or NotificationKind.IncidentUnanswered or NotificationKind.IncidentReturned => true,
         _ => Status,
     };
 }

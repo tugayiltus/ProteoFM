@@ -1,6 +1,7 @@
 import type { components } from '../src/api/schema';
 import { WAITING_CLEANING } from './cleaning';
 import { LEAK } from './requests';
+import { MISSED_PATROL, OPEN_INCIDENT } from './security';
 import { PUMP_CHECK } from './workOrders';
 
 type NotificationItem = components['schemas']['NotificationItem'];
@@ -43,6 +44,16 @@ export const ENDING_CERTIFICATE: NotificationItem = {
 /** About a round of cleaning, which has no work behind it. */
 export const LATE_CLEANING: NotificationItem = {
   id: id('f108'), kind: 'CleaningRoundLate', actorName: null, workOrderId: null, cleaningRoundId: WAITING_CLEANING.id, number: null, title: 'Laboratory cleaning',
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
+/** A patrol did not visit all of its points in time. */
+export const MISSED_POINT: NotificationItem = {
+  id: id('f113'), kind: 'PatrolPointMissed', actorName: null, workOrderId: null, patrolRoundId: MISSED_PATROL.id, number: null, title: 'Night patrol',
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
+/** About an incident. The server names neither the incident nor a person. */
+export const NEW_INCIDENT: NotificationItem = {
+  id: id('f114'), kind: 'IncidentReported', actorName: null, workOrderId: null, incidentId: OPEN_INCIDENT.id, number: null, title: null,
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
 /** A technician asks for free days. It leads to the leave of the site. */

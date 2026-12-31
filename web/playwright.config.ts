@@ -9,7 +9,8 @@ export default defineConfig({
   outputDir: '../artifacts/playwright',
   fullyParallel: true,
   forbidOnly: isCi,
-  workers: 4,
+  // Four browsers on the four processors of a GitHub machine made a sound test last longer than its limit.
+  workers: isCi ? 2 : 4,
   reporter: [['list']],
   // Recording costs about a fifth of the time. To look into a failure here, run its test with --trace on.
   use: { baseURL: `http://localhost:${PORT}`, trace: isCi ? 'retain-on-failure' : 'off', screenshot: 'only-on-failure' },

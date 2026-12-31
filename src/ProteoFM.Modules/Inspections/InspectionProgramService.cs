@@ -4,6 +4,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Security;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Inspections;
@@ -12,19 +13,19 @@ namespace ProteoFM.Modules.Inspections;
 public sealed class InspectionProgramService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     InspectionProgramReader reader, InspectionRoundMaker maker, PlaceRules places, AssignmentRules assignments,
-    CleaningTargets cleaningTargets, TimeProvider clock)
+    CleaningTargets cleaningTargets, PatrolTargets patrolTargets, TimeProvider clock)
 {
     public Task<InspectionProgramDetails> CreateAsync(
         ActiveSession active, NewInspectionProgram request, WriteKey? key, string collection,
         CancellationToken cancellationToken) =>
         CreateAsync(
-            active, request, cleaning: null, key, collection, static (_, details, _) => Task.FromResult(details),
+            active, request, ProgramExtras.None, key, collection, static (_, details, _) => Task.FromResult(details),
             cancellationToken);
 
-    /// <param name="cleaning">What a program of cleaning says besides. Null for a program of inspections.</param>
+    /// <param name="extras">What a program of another kind says besides.</param>
     /// <param name="describe">Makes the answer inside the same transaction.</param>
     internal Task<TDetails> CreateAsync<TDetails>(
-        ActiveSession active, NewInspectionProgram request, CleaningTerms? cleaning, WriteKey? key, string collection,
+        ActiveSession active, NewInspectionProgram request, ProgramExtras extras, WriteKey? key, string collection,
         Func<IReadOnlyCollection<AccessGrant>, InspectionProgramDetails, CancellationToken, Task<TDetails>> describe,
         CancellationToken cancellationToken)
     {
@@ -32,7 +33,7 @@ public sealed class InspectionProgramService(
         ArgumentNullException.ThrowIfNull(request);
         var now = clock.GetUtcNow();
         request.Terms.Validate(now);
-        cleaning?.Validate(request.Terms);
+        extras.Validate(request.Terms);
         return access.ExecuteForMemberAsync(active, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
@@ -53,7 +54,8 @@ public sealed class InspectionProgramService(
             };
             Write(program, request.Terms, now);
             context.Add(program);
-            await cleaningTargets.WriteAsync(program, request.Terms, cleaning, token);
+            await cleaningTargets.WriteAsync(program, request.Terms, extras.Cleaning, token);
+            await patrolTargets.WriteAsync(program, extras.Patrol, token);
             events.Audit("inspection_program.created", InspectionProgram.Subject, program.Id, active.UserId);
             idempotency.Complete(key, $"{collection}/{program.Id}");
             await context.SaveChangesAsync(token);
@@ -66,13 +68,13 @@ public sealed class InspectionProgramService(
         ActiveSession active, Guid id, InspectionProgramChange change, WriteKey? key, string location,
         CancellationToken cancellationToken) =>
         ChangeAsync(
-            active, id, change, cleaning: null, key, location, static (_, details, _) => Task.FromResult(details),
+            active, id, change, ProgramExtras.None, key, location, static (_, details, _) => Task.FromResult(details),
             cancellationToken);
 
-    /// <param name="cleaning">Null for a program of inspections. A program of the other kind is not found.</param>
+    /// <param name="extras">What a program of another kind says besides. A program that is of another kind is not found.</param>
     /// <param name="describe">Makes the answer inside the same transaction.</param>
     internal Task<TDetails> ChangeAsync<TDetails>(
-        ActiveSession active, Guid id, InspectionProgramChange change, CleaningTerms? cleaning, WriteKey? key,
+        ActiveSession active, Guid id, InspectionProgramChange change, ProgramExtras extras, WriteKey? key,
         string location, Func<IReadOnlyCollection<AccessGrant>, InspectionProgramDetails, CancellationToken, Task<TDetails>> describe,
         CancellationToken cancellationToken)
     {
@@ -80,7 +82,7 @@ public sealed class InspectionProgramService(
         ArgumentNullException.ThrowIfNull(change);
         var now = clock.GetUtcNow();
         change.Terms.Validate(now);
-        cleaning?.Validate(change.Terms);
+        extras.Validate(change.Terms);
         return access.ExecuteForMemberAsync(active, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
@@ -92,7 +94,8 @@ public sealed class InspectionProgramService(
                 throw InspectionRefusals.Forbidden();
             }
 
-            await cleaningTargets.RequireKindAsync(id, cleaning is not null, token);
+            await cleaningTargets.RequireKindAsync(id, extras.Cleaning is not null, token);
+            await patrolTargets.RequireKindAsync(id, extras.Patrol is not null, token);
             if (program.Version != change.Version)
             {
                 throw InspectionRefusals.Outdated();
@@ -109,7 +112,8 @@ public sealed class InspectionProgramService(
 
             await context.InspectionProgramCheckpoints.Where(row => row.ProgramId == id).ExecuteDeleteAsync(token);
             Write(program, change.Terms, now);
-            await cleaningTargets.WriteAsync(program, change.Terms, cleaning, token);
+            await cleaningTargets.WriteAsync(program, change.Terms, extras.Cleaning, token);
+            await patrolTargets.WriteAsync(program, extras.Patrol, token);
             program.Version++;
             events.Audit("inspection_program.changed", InspectionProgram.Subject, id, active.UserId);
             idempotency.Complete(key, location);

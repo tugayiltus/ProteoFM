@@ -159,6 +159,8 @@ public sealed class InspectionReader(
         var roundIds = rounds.Values.Distinct().ToList();
         var cleaningIds = await context.CleaningRounds.Where(row => roundIds.Contains(row.RoundId))
             .Select(row => row.RoundId).ToListAsync(cancellationToken);
+        var patrolIds = await context.PatrolRounds.Where(row => roundIds.Contains(row.RoundId))
+            .Select(row => row.RoundId).ToListAsync(cancellationToken);
         var facilityIds = rows.Select(row => row.FacilityId).ToList();
         var zones = await context.Facilities.Where(facility => facilityIds.Contains(facility.Id))
             .ToDictionaryAsync(facility => facility.Id, facility => facility.TimeZone, cancellationToken);
@@ -208,7 +210,8 @@ public sealed class InspectionReader(
                 entry.Row.LastControlId is { } controlId && controlled[controlId] is { } finished
                     ? new InspectedWork(finished.Id, finished.Number, finished.Title)
                     : null,
-                entry.Row.RoundCheckpointId is { } stopId && cleaningIds.Contains(rounds[stopId]))),
+                entry.Row.RoundCheckpointId is { } stopId && cleaningIds.Contains(rounds[stopId]),
+                entry.Row.RoundCheckpointId is { } pointId && patrolIds.Contains(rounds[pointId]))),
         ];
     }
 

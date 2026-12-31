@@ -3191,4 +3191,155 @@ internal static class RowLevelSecurity
         REVOKE SELECT (tenant_id, id, work_type_id) ON org.procedures FROM proteofm_worker;
         REVOKE SELECT (procedure_version_id, work_order_id) ON org.inspections FROM proteofm_worker;
         """;
+
+    /// <summary>
+    /// What makes a round a patrol, and the incidents, handovers and visitors of the guards. What somebody did or missed is only
+    /// added. The worker raises missed points, sends the next notice of an incident, takes the name of a refused file out of its
+    /// evidence, and deletes visitors whose time is over. It has no right on the handovers and on the history of an incident.
+    /// </summary>
+    public const string Security =
+        """
+        ALTER TABLE org.patrol_programs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.patrol_programs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.patrol_programs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.patrol_programs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (shift) ON org.patrol_programs TO proteofm_api;
+        GRANT SELECT ON org.patrol_programs TO proteofm_worker;
+
+        ALTER TABLE org.patrol_rounds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.patrol_rounds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.patrol_rounds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.patrol_rounds AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.patrol_rounds FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (notice_at) ON org.patrol_rounds TO proteofm_api, proteofm_worker;
+
+        ALTER TABLE org.patrol_visits ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.patrol_visits FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.patrol_visits USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.patrol_visits AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.patrol_visits TO proteofm_api;
+        GRANT SELECT ON org.patrol_visits TO proteofm_worker;
+
+        ALTER TABLE org.patrol_misses ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.patrol_misses FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.patrol_misses USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.patrol_misses AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.patrol_misses TO proteofm_api, proteofm_worker;
+
+        ALTER TABLE org.security_incidents ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.security_incidents FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.security_incidents USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.security_incidents AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.security_incidents FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        CREATE POLICY new_ones_are_open ON org.security_incidents AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Open' AND first_response_at IS NULL);
+        GRANT SELECT, INSERT, UPDATE (state, holder_id, first_response_at, resolved_at, closed_at, next_notice_at, version)
+            ON org.security_incidents TO proteofm_api;
+        GRANT SELECT, UPDATE (next_notice_at) ON org.security_incidents TO proteofm_worker;
+
+        ALTER TABLE org.security_incident_entries ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.security_incident_entries FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.security_incident_entries USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.security_incident_entries AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.security_incident_entries TO proteofm_api;
+
+        ALTER TABLE org.security_incident_files ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.security_incident_files FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.security_incident_files USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.security_incident_files AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.security_incident_files TO proteofm_api;
+        GRANT SELECT (tenant_id, id, file_id), UPDATE (file_id) ON org.security_incident_files TO proteofm_worker;
+
+        ALTER TABLE org.security_incident_notices ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.security_incident_notices FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.security_incident_notices USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.security_incident_notices AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.security_incident_notices TO proteofm_api, proteofm_worker;
+
+        ALTER TABLE org.security_handovers ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.security_handovers FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.security_handovers USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.security_handovers AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY new_ones_wait ON org.security_handovers AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (accepted_at IS NULL AND withdrawn_at IS NULL);
+        GRANT SELECT, INSERT, UPDATE (note, accepted_at, withdrawn_at) ON org.security_handovers TO proteofm_api;
+
+        ALTER TABLE org.security_handover_incidents ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.security_handover_incidents FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.security_handover_incidents USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.security_handover_incidents AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.security_handover_incidents TO proteofm_api;
+
+        ALTER TABLE org.security_visitors ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.security_visitors FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.security_visitors USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.security_visitors AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.security_visitors FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        GRANT SELECT, INSERT, UPDATE (left_at, host_user_id), DELETE ON org.security_visitors TO proteofm_api;
+        GRANT SELECT, DELETE ON org.security_visitors TO proteofm_worker;
+
+        -- The route, the points and the times of a patrol stand in the tables of the inspections.
+        CREATE POLICY not_for_vendors ON org.inspection_programs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.inspection_program_checkpoints AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.inspection_rounds AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.inspection_round_checkpoints AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        """;
+
+    /// <summary>
+    /// The version before would show patrols as inspections, and would open the files of incidents to everybody who sees assets.
+    /// So the way back stops while there is a route or an incident, and while somebody has the role of a guard, which that version
+    /// cannot read. Handovers and visitors go with their tables.
+    /// </summary>
+    public const string SecurityDown =
+        """
+        DROP POLICY not_for_vendors ON org.inspection_programs;
+        DROP POLICY not_for_vendors ON org.inspection_program_checkpoints;
+        DROP POLICY not_for_vendors ON org.inspection_rounds;
+        DROP POLICY not_for_vendors ON org.inspection_round_checkpoints;
+        ALTER TABLE org.patrol_programs NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.security_incidents NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.role_assignments NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.patrol_programs) OR EXISTS (SELECT 1 FROM org.security_incidents) THEN
+                RAISE EXCEPTION 'There are patrol routes or security incidents. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM identity.role_assignments WHERE role = 'SecurityGuard')
+                OR EXISTS (SELECT 1 FROM identity.invitation_grants WHERE role = 'SecurityGuard') THEN
+                RAISE EXCEPTION 'Somebody has the role of a guard. The version before does not know it.';
+            END IF;
+        END $$;
+        ALTER TABLE identity.role_assignments FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants FORCE ROW LEVEL SECURITY;
+        """;
 }

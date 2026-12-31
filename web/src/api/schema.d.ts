@@ -1540,6 +1540,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/reports/patrols": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPatrolReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListSecurityPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetIncidentReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/finding-rule": {
         parameters: {
             query?: never;
@@ -5615,6 +5663,326 @@ export interface paths {
         put?: never;
         post: operations["CheckCleaningRound"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/patrol-programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPatrolPrograms"];
+        put?: never;
+        post: operations["CreatePatrolProgram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/patrol-programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPatrolProgram"];
+        put: operations["ChangePatrolProgram"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/patrol-programs/{id}/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartPatrol"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/patrols": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPatrols"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/patrols/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPatrol"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/patrols/{id}/checkpoints/{checkpoint}/visit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VisitPatrolPoint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/patrols/{id}/checkpoints/{checkpoint}/leave-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["LeaveOutPatrolPoint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListIncidents"];
+        put?: never;
+        post: operations["CreateIncident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/incidents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetIncident"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/incidents/{id}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RespondToIncident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/incidents/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ResolveIncident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/incidents/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewIncident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/incidents/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadIncidentFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/handovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListSecurityHandovers"];
+        put?: never;
+        post: operations["OfferSecurityHandover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/handovers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetSecurityHandover"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/handovers/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AcceptSecurityHandover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/handovers/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WithdrawSecurityHandover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/visitors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListVisitors"];
+        put?: never;
+        post: operations["SignVisitorIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/visitors/{id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SignVisitorOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/security/visitors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DeleteVisitor"];
         options?: never;
         head?: never;
         patch?: never;
@@ -11388,6 +11756,38 @@ export interface components {
         GuestTrackingKey: {
             key: null | string;
         };
+        HandoverAcceptance: {
+            incidentIds: string[];
+        };
+        HandoverDetails: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["HandoverItem"];
+            note: null | string;
+            incidents: components["schemas"]["IncidentItem"][];
+            canAccept: boolean;
+            canWithdraw: boolean;
+        };
+        HandoverItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            timeZone: string;
+            shift: string;
+            fromName: null | string;
+            toName: null | string;
+            state: components["schemas"]["HandoverState"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            acceptedAt: null | string;
+            /** Format: int32 */
+            incidents: number;
+        };
+        /** @enum {unknown} */
+        HandoverState: "Waiting" | "Accepted" | "Withdrawn";
         HoldDecisionInput: {
             outcome: components["schemas"]["HoldOutcome"];
             reason: null | string;
@@ -11486,6 +11886,102 @@ export interface components {
         ImportKind: "People" | "Locations" | "Assets" | "Offers";
         /** @enum {unknown} */
         ImportStatus: "Ready" | "Blocked" | "Applied" | "Expired";
+        IncidentAnswer: {
+            text: string;
+        };
+        IncidentDetails: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["IncidentItem"];
+            description: string;
+            /** Format: date-time */
+            resolvedAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            entries: components["schemas"]["IncidentEntryItem"][];
+            files: components["schemas"]["IncidentEvidenceItem"][];
+            notices: components["schemas"]["IncidentNoticeItem"][];
+            /** Format: date-time */
+            nextNoticeAt: null | string;
+            canReview: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        IncidentEntryItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["IncidentEntryKind"];
+            text: null | string;
+            authorName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        IncidentEntryKind: "Response" | "Resolution" | "SentBack" | "Reviewed" | "HandedOver";
+        IncidentEvidenceItem: {
+            /** Format: uuid */
+            id: string;
+            file: null | components["schemas"]["FileItem"];
+            addedByName: null | string;
+            /** Format: date-time */
+            addedAt: string;
+        };
+        IncidentItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            locationId: null | string;
+            path: string[];
+            timeZone: string;
+            title: string;
+            severity: components["schemas"]["IncidentSeverity"];
+            state: components["schemas"]["IncidentState"];
+            /** Format: date-time */
+            occurredAt: string;
+            /** Format: date-time */
+            reportedAt: string;
+            reportedByName: null | string;
+            holderName: null | string;
+            /** Format: date-time */
+            firstResponseAt: null | string;
+        };
+        IncidentNoticeItem: {
+            level: components["schemas"]["IncidentNoticeLevel"];
+            /** Format: int32 */
+            recipients: number;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        /** @enum {unknown} */
+        IncidentNoticeLevel: "Guards" | "Supervisors" | "Administrators";
+        IncidentReportRow: {
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            severity: components["schemas"]["IncidentSeverity"];
+            /** Format: int32 */
+            incidents: number;
+            /** Format: int32 */
+            answered: number;
+            /** Format: int32 */
+            open: number;
+            /** Format: double */
+            averageMinutes: null | number;
+            /** Format: double */
+            longestMinutes: null | number;
+        };
+        IncidentReview: {
+            /** Format: int32 */
+            version: number;
+            isAccepted: boolean;
+            text: null | string;
+        };
+        /** @enum {unknown} */
+        IncidentSeverity: "Low" | "Medium" | "High" | "Critical";
+        /** @enum {unknown} */
+        IncidentState: "Open" | "Resolved" | "Closed";
         InspectedWork: {
             /** Format: uuid */
             id: string;
@@ -11654,6 +12150,7 @@ export interface components {
             roundId: null | string;
             lastControlOf: null | components["schemas"]["InspectedWork"];
             isCleaningRound: boolean;
+            isPatrolRound: boolean;
         };
         InspectionProcedure: {
             /** Format: uuid */
@@ -13081,6 +13578,25 @@ export interface components {
             answers?: null | components["schemas"]["RequestAnswer"][];
             photoIds?: null | string[];
         };
+        NewHandover: {
+            /** Format: uuid */
+            facilityId: string;
+            shift: string;
+            /** Format: uuid */
+            toUserId: string;
+            note: null | string;
+        };
+        NewIncident: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            locationId: null | string;
+            severity: components["schemas"]["IncidentSeverity"];
+            title: string;
+            description: string;
+            /** Format: date-time */
+            occurredAt: null | string;
+        };
         NewInspection: {
             /** Format: uuid */
             workOrderId?: null | string;
@@ -13204,6 +13720,12 @@ export interface components {
         NewPartAsset: {
             /** Format: uuid */
             assetId: string;
+        };
+        NewPatrolProgram: {
+            /** Format: uuid */
+            facilityId: string;
+            terms: components["schemas"]["InspectionProgramTerms"];
+            patrol: components["schemas"]["PatrolTerms"];
         };
         NewPolicyDraft: {
             /** Format: uuid */
@@ -13521,6 +14043,13 @@ export interface components {
             score: number;
             comment: null | string;
         };
+        NewVisitor: {
+            /** Format: uuid */
+            facilityId: string;
+            name: string;
+            /** Format: uuid */
+            hostUserId: null | string;
+        };
         NewWarehouse: {
             /** Format: uuid */
             facilityId: string;
@@ -13606,9 +14135,13 @@ export interface components {
             vendorId?: null | string;
             /** Format: uuid */
             conversationId?: null | string;
+            /** Format: uuid */
+            patrolRoundId?: null | string;
+            /** Format: uuid */
+            incidentId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided" | "VendorDocumentEnding" | "VendorContractEnding" | "VendorReplied" | "RuleNotice";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided" | "VendorDocumentEnding" | "VendorContractEnding" | "VendorReplied" | "RuleNotice" | "PatrolPointMissed" | "IncidentReported" | "IncidentUnanswered" | "IncidentReturned";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -13884,8 +14417,18 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfHandoverItem: {
+            items: components["schemas"]["HandoverItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfImportIssue: {
             items: components["schemas"]["ImportIssue"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfIncidentItem: {
+            items: components["schemas"]["IncidentItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -14016,6 +14559,16 @@ export interface components {
         };
         PageOfPartItem: {
             items: components["schemas"]["PartItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfPatrolItem: {
+            items: components["schemas"]["PatrolItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfPatrolProgramItem: {
+            items: components["schemas"]["PatrolProgramItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -14224,6 +14777,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfVisitorItem: {
+            items: components["schemas"]["VisitorItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfWaitingSupportRequest: {
             items: components["schemas"]["WaitingSupportRequest"][];
             /** Format: int32 */
@@ -14374,11 +14932,88 @@ export interface components {
         };
         /** @enum {unknown} */
         PartUnit: "Piece" | "Pair" | "Set" | "Box" | "Roll" | "Meter" | "SquareMeter" | "Liter" | "Kilogram";
+        PatrolArrival: {
+            code: string;
+        };
+        PatrolDetails: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["PatrolItem"];
+            /** Format: uuid */
+            nextCheckpointId: null | string;
+            points: components["schemas"]["PatrolPointItem"][];
+            createdByName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PatrolItem: {
+            /** Format: uuid */
+            id: string;
+            round: components["schemas"]["InspectionRoundItem"];
+            shift: string;
+            /** Format: int32 */
+            visited: number;
+            /** Format: int32 */
+            missed: number;
+        };
+        /** @enum {unknown} */
+        PatrolMissReason: "NotVisited" | "LeftOut" | null;
+        PatrolOmission: {
+            reason: string;
+        };
+        PatrolPointItem: {
+            stop: components["schemas"]["RoundCheckpointItem"];
+            /** Format: date-time */
+            visitedAt: null | string;
+            visitedByName: null | string;
+            missedReason: null | components["schemas"]["PatrolMissReason"];
+            /** Format: date-time */
+            raisedAt: null | string;
+        };
+        PatrolProgramChange: {
+            /** Format: int32 */
+            version: number;
+            terms: components["schemas"]["InspectionProgramTerms"];
+            patrol: components["schemas"]["PatrolTerms"];
+        };
+        PatrolProgramDetails: {
+            /** Format: uuid */
+            id: string;
+            program: components["schemas"]["InspectionProgramDetails"];
+            patrol: components["schemas"]["PatrolTerms"];
+        };
+        PatrolProgramItem: {
+            /** Format: uuid */
+            id: string;
+            program: components["schemas"]["InspectionProgramItem"];
+            shift: string;
+        };
+        PatrolReportRow: {
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            /** Format: uuid */
+            programId: string;
+            routeName: string;
+            /** Format: int32 */
+            patrols: number;
+            /** Format: int32 */
+            points: number;
+            /** Format: int32 */
+            inTime: number;
+            /** Format: int32 */
+            late: number;
+            /** Format: int32 */
+            missed: number;
+        };
+        PatrolTerms: {
+            shift: string;
+        };
         PdfRecipients: {
             recipientIds: string[];
         };
         /** @enum {unknown} */
-        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts";
+        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts" | "HandleIncidents" | "ManageVisitors";
         PermissionScope: {
             permission: components["schemas"]["Permission"];
             facilityIds: null | string[];
@@ -16224,7 +16859,7 @@ export interface components {
         /** @enum {unknown} */
         ReviewReason: "DeviceOutOfUse" | "CalibrationEnded" | null;
         /** @enum {unknown} */
-        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester" | "StoreKeeper" | "Purchaser";
+        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester" | "StoreKeeper" | "Purchaser" | "SecurityGuard";
         RoleChange: {
             /** Format: int32 */
             version: number;
@@ -16467,6 +17102,12 @@ export interface components {
             /** Format: date */
             to?: null | string;
             column?: null | components["schemas"]["WorkColumn"];
+        };
+        SecurityPerson: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            handlesIncidents: boolean;
         };
         /** @enum {unknown} */
         SerialChoice: "Keep" | "Replace" | "Clear" | null;
@@ -17483,6 +18124,22 @@ export interface components {
             bookingVersion: number;
             /** Format: int32 */
             version: number;
+        };
+        VisitorItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            timeZone: string;
+            name: string;
+            hostName: null | string;
+            /** Format: date-time */
+            arrivedAt: string;
+            /** Format: date-time */
+            leftAt: null | string;
+            /** Format: date-time */
+            clearAt: string;
         };
         /** @enum {unknown} */
         VisitState: "Planned" | "Arrived" | "Finished" | "Cancelled" | "Closed";
@@ -20678,6 +21335,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CleaningReportRow"][];
+                };
+            };
+        };
+    };
+    GetPatrolReport: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatrolReportRow"][];
+                };
+            };
+        };
+    };
+    ListSecurityPeople: {
+        parameters: {
+            query: {
+                facilityId: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityPerson"][];
+                };
+            };
+        };
+    };
+    GetIncidentReport: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentReportRow"][];
                 };
             };
         };
@@ -28815,6 +29550,649 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CleaningRoundDetails"];
                 };
+            };
+        };
+    };
+    ListPatrolPrograms: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPatrolProgramItem"];
+                };
+            };
+        };
+    };
+    CreatePatrolProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPatrolProgram"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatrolProgramDetails"];
+                };
+            };
+        };
+    };
+    GetPatrolProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatrolProgramDetails"];
+                };
+            };
+        };
+    };
+    ChangePatrolProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatrolProgramChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatrolProgramDetails"];
+                };
+            };
+        };
+    };
+    StartPatrol: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatrolDetails"];
+                };
+            };
+        };
+    };
+    ListPatrols: {
+        parameters: {
+            query?: {
+                mine?: boolean;
+                state?: components["schemas"]["InspectionRoundState"];
+                facilityId?: string;
+                programId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPatrolItem"];
+                };
+            };
+        };
+    };
+    GetPatrol: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatrolDetails"];
+                };
+            };
+        };
+    };
+    VisitPatrolPoint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                checkpoint: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatrolArrival"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    LeaveOutPatrolPoint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                checkpoint: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatrolOmission"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatrolDetails"];
+                };
+            };
+        };
+    };
+    ListIncidents: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                state?: components["schemas"]["IncidentState"];
+                severity?: components["schemas"]["IncidentSeverity"];
+                includesClosed?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfIncidentItem"];
+                };
+            };
+        };
+    };
+    CreateIncident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewIncident"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentDetails"];
+                };
+            };
+        };
+    };
+    GetIncident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentDetails"];
+                };
+            };
+        };
+    };
+    RespondToIncident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentAnswer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentDetails"];
+                };
+            };
+        };
+    };
+    ResolveIncident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentAnswer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentDetails"];
+                };
+            };
+        };
+    };
+    ReviewIncident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentReview"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentDetails"];
+                };
+            };
+        };
+    };
+    UploadIncidentFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentDetails"];
+                };
+            };
+        };
+    };
+    ListSecurityHandovers: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfHandoverItem"];
+                };
+            };
+        };
+    };
+    OfferSecurityHandover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewHandover"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverDetails"];
+                };
+            };
+        };
+    };
+    GetSecurityHandover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverDetails"];
+                };
+            };
+        };
+    };
+    AcceptSecurityHandover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverAcceptance"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverDetails"];
+                };
+            };
+        };
+    };
+    WithdrawSecurityHandover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverDetails"];
+                };
+            };
+        };
+    };
+    ListVisitors: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                present?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfVisitorItem"];
+                };
+            };
+        };
+    };
+    SignVisitorIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVisitor"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitorItem"];
+                };
+            };
+        };
+    };
+    SignVisitorOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitorItem"];
+                };
+            };
+        };
+    };
+    DeleteVisitor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

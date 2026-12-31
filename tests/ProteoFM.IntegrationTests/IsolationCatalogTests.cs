@@ -22,9 +22,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     [
         "org.assignment_policies", "org.certificates", "org.cleaning_rounds", "org.control_plans", "org.file_deletions",
         "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
-        "org.place_checks", "org.request_approval_steps", "org.sla_periods", "org.stock_balances",
-        "org.vendor_contracts", "org.vendor_documents", "org.work_order_recurrences",
-        "org.work_orders", "platform.outbox",
+        "org.patrol_rounds", "org.place_checks", "org.request_approval_steps", "org.security_incidents",
+        "org.security_visitors", "org.sla_periods", "org.stock_balances", "org.vendor_contracts", "org.vendor_documents",
+        "org.work_order_recurrences", "org.work_orders", "platform.outbox",
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
@@ -133,6 +133,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.notifications.user_id", // The person. The rows open only for that person.
         "org.part_equivalents.created_by", // History.
         "org.part_needs.changed_by", // History.
+        "org.patrol_visits.visited_by", // History.
         "org.place_checks.checked_by", // History.
         "org.place_checks.condition_id", // Stands inside the version of the rules. It is only compared.
         "org.place_checks.reviewed_by", // History.
@@ -154,6 +155,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.result_links.created_by", // History. Only the name is shown.
         "org.rule_runs.event_id", // The event is deleted earlier. It is only compared.
         "org.saved_filters.user_id", // The person. The rows open only for that person.
+        "org.security_handovers.from_user_id", // History.
+        "org.security_handovers.to_user_id", // Checked when the shift is offered and again when it is accepted.
+        "org.security_incident_entries.created_by", // History.
+        "org.security_incident_files.created_by", // History.
+        "org.security_incidents.holder_id", // The person who recorded it or accepted the shift. Only the name is shown.
+        "org.security_incidents.reported_by", // History.
+        "org.security_visitors.host_user_id", // Checked when the visitor arrives. Only the name is shown.
+        "org.security_visitors.recorded_by", // History.
         "org.service_calls.created_by", // History.
         "org.shift_handovers.created_by", // History.
         "org.skills.work_type_ids", // Checked when the skill is saved. A type that is gone needs nothing.
@@ -366,14 +375,22 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             proteofm_api USING (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
             inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status =
             'Open')) WITH CHECK (true);
+        CREATE POLICY not_for_vendors ON org.inspection_program_checkpoints AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.inspection_programs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY worker_due ON org.inspection_programs FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
         CREATE POLICY new_ones_are_open ON org.inspection_round_checkpoints AS RESTRICTIVE FOR INSERT
             TO proteofm_api, proteofm_worker WITH CHECK (outcome IS NULL);
+        CREATE POLICY not_for_vendors ON org.inspection_round_checkpoints AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY only_open_ones_change ON org.inspection_round_checkpoints AS RESTRICTIVE FOR UPDATE
             TO proteofm_api USING (outcome IS NULL) WITH CHECK (true);
         CREATE POLICY new_ones_are_open ON org.inspection_rounds AS RESTRICTIVE FOR INSERT
             TO proteofm_api, proteofm_worker WITH CHECK (finished_at IS NULL);
+        CREATE POLICY not_for_vendors ON org.inspection_rounds AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY only_open_ones_change ON org.inspection_rounds AS RESTRICTIVE FOR UPDATE TO proteofm_api
             USING (finished_at IS NULL) WITH CHECK (true);
         CREATE POLICY new_ones_are_open ON org.inspections AS RESTRICTIVE FOR INSERT TO proteofm_api WITH
@@ -402,6 +419,16 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
         CREATE POLICY worker_only_locks ON org.parts AS RESTRICTIVE FOR UPDATE TO proteofm_worker
             USING (true) WITH CHECK (false);
+        CREATE POLICY not_for_vendors ON org.patrol_misses AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.patrol_programs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.patrol_rounds AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.patrol_rounds FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND notice_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.patrol_visits AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY worker_measured ON org.place_checks FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND measured_at IS NOT NULL);
         CREATE POLICY not_for_vendors ON org.purchase_order_counters AS RESTRICTIVE TO proteofm_api
@@ -475,6 +502,28 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY own_rows ON org.saved_filters TO proteofm_api USING (tenant_id = platform.current_tenant_id()
             AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
             user_id = platform.current_user_id());
+        CREATE POLICY not_for_vendors ON org.security_handover_incidents AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY new_ones_wait ON org.security_handovers AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (accepted_at IS NULL AND withdrawn_at IS NULL);
+        CREATE POLICY not_for_vendors ON org.security_handovers AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.security_incident_entries AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.security_incident_files AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.security_incident_notices AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY new_ones_are_open ON org.security_incidents AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Open' AND first_response_at IS NULL);
+        CREATE POLICY not_for_vendors ON org.security_incidents AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.security_incidents FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.security_visitors AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.security_visitors FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL);
         CREATE POLICY not_for_vendors ON org.status_names AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY own_rows ON org.user_preferences TO proteofm_api USING (tenant_id = platform.current_tenant_id()

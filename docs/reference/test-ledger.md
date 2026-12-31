@@ -427,6 +427,16 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | M5-T: no record of a last control promises official conformity | `LastControlTests.EachAnswerSaysThatItIsNoGuarantee` | Passed |
 | A16-T: the failed control, what prevents it and the repeated control stand together on the page of the work | `connections.test.tsx`, `controls.spec.ts` | Passed |
 | A16: the form of the last control is chosen in the draft, and a conflict about it is shown | `procedureEditor.test.tsx`, `procedureDraft.test.ts` | Passed |
+| G6-T: a missed point is raised once, also when the sweep runs twice | `PatrolSweepTests.AMissedPointIsRaisedOnceAlsoWhenTheSweepRunsTwice`, `PatrolSweepTests.APatrolThatNobodyBeganRaisesEachPointWithOneMessage`, `PatrolSweepTests.APointThatWasLeftOutIsRaisedWhenThePatrolEndsAndNotAgainLater`, `PatrolSweepTests.AVisitAfterTheTimeKeepsTheMiss`, `SecurityIsolationTests.NothingIsRaisedTwice`, `patrols.test.tsx` | Written, not run yet |
+| G6-T: an open incident is not lost at the handover of a shift | `SecurityHandoverTests.EachOpenIncidentGoesOverAndIsAccepted`, `SecurityHandoverTests.AnIncidentThatCameMeanwhileIsNotLost`, `SecurityHandoverTests.RecordingAndAcceptingAtTheSameTimeLosesNothing`, `handovers.test.tsx`, `security.spec.ts` | Written, not run yet |
+| G6-T: somebody without the right finds no incident through search, files, exports, notices, history or counts | `IncidentAccessTests.WithoutTheRightNothingShowsTheIncident`, `IncidentAccessTests.AGuardOfAnotherSiteFindsNothing`, `IncidentAccessTests.TheLogKeepsNoWordOfTheIncident`, `IncidentAccessTests.TheRightEndsWithTheRole`, `IncidentNoticeTests.ANoticeNamesNoContent`, `incidents.test.tsx`, `reports.test.tsx`, `closedPages.test.tsx` | Written, not run yet |
+| G6-T: a point is confirmed by its label while the location is off | `PatrolTests.APointIsConfirmedByItsLabelWhileTheLocationIsOff`, `PatrolTests.TheLabelOfAnotherPlaceConfirmsNothing`, `PatrolTests.TheAddressesOfTheRoundsDoNotGetAroundTheLabel`, `patrols.test.tsx`, `security.spec.ts` | Written, not run yet |
+| G6: an incident without an answer is told level by level, and the first answer ends it | `IncidentNoticeTests.WithoutAnAnswerTheNoticeClimbsLevelByLevel`, `IncidentNoticeTests.TheFirstAnswerEndsTheChain`, `IncidentNoticeTests.ALevelWithoutAnybodyTellsTheAdministrators`, `IncidentNoticeTests.WhoLostTheRightIsNotToldAndNotLedThere`, `NotificationPreferencesTests.OnlyDecisionsAndIncidentsCannotBeTurnedOff` | Written, not run yet |
+| G6: an incident has a severity, evidence and a response, and a supervisor who had no part in it reviews it | `IncidentTests.AnIncidentIsAnsweredResolvedAndClosedByTheSupervisor`, `IncidentTests.TheReviewSendsAnIncidentBackWithItsReason`, `IncidentTests.NobodyReviewsWhatTheyRecordedOrAnswered`, `IncidentTests.EvidenceIsKeptWithTheIncident`, `incidents.test.tsx`, `security.spec.ts` | Written, not run yet |
+| G6: only somebody who sees incidents gives the role that opens them | `MemberTests.OnlySomebodyWhoSeesIncidentsMakesAGuard`, `AccessRulesTests`, `members.test.tsx` | Written, not run yet |
+| G6: a visitor has only the necessary fields, and is deleted after the retention time | `VisitorTests.OnlyTheNecessaryFieldsAreKept`, `VisitorTests.AVisitorIsDeletedAfterTheRetentionTime`, `VisitorTests.EarlierDeletionTakesTheRightToHandlePersonalData`, `PersonalDataTests.ClearingTakesTheHostOfVisitorsAndTheNotesOfTheShifts`, `visitors.test.tsx` | Written, not run yet |
+| G6: the reports show patrol compliance and the time to the first answer, with the same limits | `PatrolSweepTests.TheReportCountsWhatWasInTimeAndWhatWasMissed`, `IncidentTests.TheReportShowsHowFastIncidentsWereAnswered`, `reports.test.tsx`, `security.spec.ts` | Written, not run yet |
+| G6: the tables of security stay inside their organization, and the API cannot rewrite what happened | `SecurityIsolationTests`, `IsolationCatalogTests` | Written, not run yet |
 
 ## D1, work by location
 
@@ -925,7 +935,7 @@ The state changes to Passed with the first green run.
 | M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Tests are written and not run yet |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Tests are written and not run yet, see the table of D4 |
 | WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Written |
-| G6 (F2) | Physical security | G6-T | Planned |
+| G6 (F2) | Physical security | G6-T | Tests are written and not run yet, see the rows of G6 |
 | G7 (F2) | Work permits | G7-T | Planned |
 | G8 (F2) | Environmental duties | G8-T | Planned |
 | G9 (F2) | Continuous location during a shift | G9-T | Planned |

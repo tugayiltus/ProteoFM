@@ -18,8 +18,8 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
 
     internal async Task<bool> MayReadAsync(
         Guid userId, Guid? workOrderId, Guid? findingId, Guid? leaveRequestId, Guid? controlPlanId,
-        Guid? certificateId, Guid? roundId, Guid? proposalId, Guid? vendorId, Guid? conversationId, NotificationKind kind,
-        CancellationToken cancellationToken)
+        Guid? certificateId, Guid? roundId, Guid? proposalId, Guid? vendorId, Guid? conversationId,
+        Guid? patrolRoundId, Guid? incidentId, NotificationKind kind, CancellationToken cancellationToken)
     {
         if (conversationId is { } conversation)
         {
@@ -59,6 +59,16 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
         if (roundId is { } round)
         {
             return await MayHearOfRoundAsync(userId, round, cancellationToken);
+        }
+
+        if (patrolRoundId is { } patrol)
+        {
+            return await MayHearOfPatrolAsync(userId, patrol, cancellationToken);
+        }
+
+        if (incidentId is { } incident)
+        {
+            return await MayHearOfIncidentAsync(userId, incident, cancellationToken);
         }
 
         var membership = context.Memberships.Where(row => row.UserId == userId && row.IsActive);
@@ -210,6 +220,35 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
                                 || context.WorkOrders.Within(context, userId).Any(work => work.Id == row.WorkOrderId)))
                         || (member.Id == row.ResponsibleId && viewers.Any(grant => grant.MembershipId == member.Id
                             && (grant.FacilityId == null || grant.FacilityId == row.FacilityId))))),
+            cancellationToken);
+    }
+
+    /// <summary>A patrol is for whoever plans there or is responsible for one of its points.</summary>
+    private Task<bool> MayHearOfPatrolAsync(Guid userId, Guid patrolId, CancellationToken cancellationToken)
+    {
+        var planners = context.HoldersOf(Permission.ManageWorkOrders);
+        var viewers = context.HoldersOf(Permission.ViewWorkOrders);
+        return context.PatrolRounds.AnyAsync(
+            row => row.RoundId == patrolId
+                && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                    && (planners.Any(grant => grant.MembershipId == member.Id
+                            && (grant.FacilityId == null || grant.FacilityId == row.FacilityId))
+                        || (viewers.Any(grant => grant.MembershipId == member.Id
+                                && (grant.FacilityId == null || grant.FacilityId == row.FacilityId))
+                            && context.InspectionRoundCheckpoints.Any(
+                                stop => stop.RoundId == patrolId && stop.AssigneeId == member.Id)))),
+            cancellationToken);
+    }
+
+    /// <summary>An incident is only for people with the permission for incidents at its facility.</summary>
+    private Task<bool> MayHearOfIncidentAsync(Guid userId, Guid incidentId, CancellationToken cancellationToken)
+    {
+        var handlers = context.HoldersOf(Permission.HandleIncidents);
+        return context.SecurityIncidents.AnyAsync(
+            row => row.Id == incidentId
+                && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                    && handlers.Any(grant => grant.MembershipId == member.Id
+                        && (grant.FacilityId == null || grant.FacilityId == row.FacilityId))),
             cancellationToken);
     }
 

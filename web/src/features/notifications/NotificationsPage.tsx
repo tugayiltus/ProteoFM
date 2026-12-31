@@ -59,9 +59,10 @@ export default function NotificationsPage() {
                 const [title, below] = item.leave
                   ? [t('workforce.fromTo', { from: day(item.leave.firstDay), to: day(item.leave.lastDay) }), item.leave.name]
                   : [item.title, item.number];
+                // A message and an incident name nothing of what they are about, so the link says only what it opens.
                 return address ? (
                   <VStack gap={0}>
-                    <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{title ?? t('messages.open')}</Link>
+                    <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{title ?? t(item.incidentId ? 'incidents.one' : 'messages.open')}</Link>
                     <Text type="supporting" color="secondary">{below}</Text>
                   </VStack>
                 ) : <Text color={item.title ? 'primary' : 'secondary'}>{item.title ?? t('notifications.hidden')}</Text>;

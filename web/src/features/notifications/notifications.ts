@@ -9,6 +9,8 @@ import { findingAddress } from '../findings/findings';
 import { conversationAddress } from '../messages/messages';
 import { proposalAddress } from '../parts/parts';
 import { requestAddress } from '../requests/requests';
+import { incidentAddress } from '../security/incidents';
+import { patrolAddress } from '../security/patrols';
 import { LEAVE_ADDRESS, OWN_ADDRESS } from '../workforce/workforce';
 
 export type NotificationItem = components['schemas']['NotificationItem'];
@@ -23,7 +25,8 @@ const messageKey = (orgId: string) => [...preferencesKey(orgId), 'messages'] as 
 
 /** Where a notification leads. A person who asked for the work reads it in the portal. */
 export function notificationAddress({
-  kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId, proposalId, leave, conversationId,
+  kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId, proposalId, leave, conversationId, patrolRoundId,
+  incidentId,
 }: NotificationItem): string | null {
   if (conversationId) {
     return conversationAddress(conversationId);
@@ -35,6 +38,14 @@ export function notificationAddress({
 
   if (cleaningRoundId) {
     return roundAddress(cleaningRoundId);
+  }
+
+  if (patrolRoundId) {
+    return patrolAddress(patrolRoundId);
+  }
+
+  if (incidentId) {
+    return incidentAddress(incidentId);
   }
 
   if (findingId) {

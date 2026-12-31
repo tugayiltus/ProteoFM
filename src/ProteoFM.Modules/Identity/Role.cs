@@ -13,4 +13,7 @@ public enum Role
 
     /// <summary>Keeps the vendors of a facility, their contracts and their ratings.</summary>
     Purchaser,
+
+    /// <summary>Handles what happened at a facility and who visits it. Whoever walks patrols is a technician besides.</summary>
+    SecurityGuard,
 }
