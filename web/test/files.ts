@@ -20,7 +20,7 @@ export const CLIP: FileItem = {
 export const FILES = [PHOTO, MANUAL];
 
 export const SETTINGS: components['schemas']['OrganizationSettings'] = {
-  name: 'North Campus', slug: 'north', defaultLocale: 'en', timeZone: 'Europe/Istanbul', logoId: null, logoState: null, personalDataNote: null, version: 3,
+  name: 'North Campus', slug: 'north', defaultLocale: 'en', timeZone: 'Europe/Istanbul', logoId: null, logoState: null, personalDataNote: null, version: 3, repeatDays: 30,
 };
 
 export const STEPS: components['schemas']['SetupStepItem'][] = [

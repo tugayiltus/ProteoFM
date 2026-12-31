@@ -15,7 +15,7 @@ export const problem = (status: number, code: string, more: object = {}, headers
   Response.json({ status, code, ...more }, { status, headers });
 
 /** What a server answers when nobody wrote a field rule, no place has a center, no work needs a last control, support or a permit, none went to a
- * vendor, no template gave materials, no piece has a number, nothing has cost anything and translation has nothing to say. */
+ * vendor, no template gave materials, no piece has a number, nothing has cost anything, translation has nothing to say and no operation view is offered. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
@@ -38,6 +38,7 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   ],
   [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
   [/^POST \/orgs\/[^/]+\/translations\/read$/, []],
+  [/^GET \/orgs\/[^/]+\/reports\/operations$/, []],
 ];
 
 /** Answers like the server, for unit tests and for browser tests. A call without a handler is an error. */

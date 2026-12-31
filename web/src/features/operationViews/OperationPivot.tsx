@@ -17,7 +17,7 @@ const CELL_WIDTH = 140;
 interface Group { key: string; name: string; cells: ReadonlyMap<string, OperationRow> }
 
 /**
- * The rows of a view once more, grouped by place and spread over the kinds of work. The drawing and the table come from the same rows as the
+ * The rows of a view once more, grouped and spread over the kinds of work or over the sites. The drawing and the table come from the same rows as the
  * list below, so nothing is counted a second time. One figure is shown at a time, because works, minutes and a rate have no common scale.
  */
 export function OperationPivot({ view: { columns, rows }, pivot, address }: { view: OperationView; pivot: Pivot; address: Address }) {
@@ -45,10 +45,11 @@ export function OperationPivot({ view: { columns, rows }, pivot, address }: { vi
       ? all.map((one) => (one === group ? { ...one, cells: new Map([...one.cells, [kind, row]]) } : one))
       : [...all, { key: row.key, name, cells: new Map([[kind, row]]) }];
   }, []);
-  const name = t('operationViews.pivotTable', { figure: t(`operationViews.column.${figure.id}`) });
+  const isBySite = pivot.split === 'Site';
+  const name = t(isBySite ? 'operationViews.pivotSitesTable' : 'operationViews.pivotTable', { figure: t(`operationViews.column.${figure.id}`) });
   return (
     <VStack gap={3}>
-      <Heading level={3} accessibilityLevel={2}>{t('operationViews.pivot')}</Heading>
+      <Heading level={3} accessibilityLevel={2}>{t(isBySite ? 'operationViews.pivotSites' : 'operationViews.pivot')}</Heading>
       <Selector
         label={t('operationViews.measure')}
         value={figure.id}
@@ -77,7 +78,7 @@ export function OperationPivot({ view: { columns, rows }, pivot, address }: { vi
             key: `kind:${kind}`, header: kind, width: proportional(1, { minWidth: CELL_WIDTH }),
             renderCell: ({ cells }: Group) => {
               const row = cells.get(kind);
-              return <Text>{row ? textOf(row, figure.id) : t('operationViews.noWork')}</Text>;
+              return <Text>{row ? textOf(row, figure.id) : t(isBySite ? 'operationViews.otherPage' : 'operationViews.noWork')}</Text>;
             },
           })),
         ]}

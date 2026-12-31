@@ -10,8 +10,11 @@ public enum OperationFilterLine
     FromTime,
     ToTime,
     Department,
+    Shift,
+    Hour,
     ByPerson,
     HidesPersons,
+    RepeatDays,
 }
 
 /// <summary>The words of the files with the operation views.</summary>
@@ -20,7 +23,7 @@ public enum OperationFilterLine
 public sealed record OperationExportTexts(
     IReadOnlyDictionary<string, string> Views, IReadOnlyDictionary<OperationColumnId, string> Columns, string TimeZone,
     IReadOnlyDictionary<OperationGap, string> Gaps, IReadOnlyDictionary<MaintenanceStatus, string> MaintenanceStatuses,
-    IReadOnlyDictionary<OperationFilterLine, string> Filters, string Yes, string No);
+    IReadOnlyDictionary<OperationTerm, string> Terms, IReadOnlyDictionary<OperationFilterLine, string> Filters, string Yes, string No);
 
 /// <summary>Turns the answer of an operation view into the rows of a file. A cell without a value says why.</summary>
 internal sealed class OperationFile(ExportTexts texts)
@@ -29,8 +32,10 @@ internal sealed class OperationFile(ExportTexts texts)
     private const string TimeFormat = "HH:mm";
 
     /// <param name="department">The name of the department in the filter.</param>
+    /// <param name="shift">The name of the shift in the filter.</param>
     public ExportSheet Write(
-        OperationDefinition view, OperationQuestion question, OperationSheet sheet, string? department, bool hidesPersons)
+        OperationDefinition view, OperationQuestion question, OperationSheet sheet, string? department, string? shift,
+        bool hidesPersons)
     {
         var words = texts.Operations;
         var columns = view.ColumnsOf(question.Filter);
@@ -52,8 +57,13 @@ internal sealed class OperationFile(ExportTexts texts)
                 [words.Filters[OperationFilterLine.FromTime], TimeOf(question.Period.FromTime)],
                 [words.Filters[OperationFilterLine.ToTime], TimeOf(question.Period.ToTime)],
                 [words.Filters[OperationFilterLine.Department], department ?? texts.All],
+                [words.Filters[OperationFilterLine.Shift], shift ?? texts.All],
+                [words.Filters[OperationFilterLine.Hour], question.Filter.Hour is { } hour ? (object)hour : texts.All],
                 [words.Filters[OperationFilterLine.ByPerson], Said(question.Filter.ByPerson)],
                 [words.Filters[OperationFilterLine.HidesPersons], Said(hidesPersons)],
+                .. sheet.RepeatDays is { } days
+                    ? [[words.Filters[OperationFilterLine.RepeatDays], days]]
+                    : Array.Empty<IReadOnlyList<object?>>(),
             ]);
     }
 
@@ -66,6 +76,8 @@ internal sealed class OperationFile(ExportTexts texts)
         { Status: { } status } => texts.Statuses[status],
         { MaintenanceStatus: { } status } => texts.Operations.MaintenanceStatuses[status],
         { Priority: { } priority } => texts.Priorities[priority],
+        { Term: { } term } => texts.Operations.Terms[term],
+        { Unit: { } unit } => texts.Stock.Units[unit],
         { Value: { } value } => value,
         { Day: { } day } => day.ToString(DayFormat, CultureInfo.InvariantCulture),
         { At: { } at } => TimeZoneInfo.ConvertTime(at, TimeZoneInfo.FindSystemTimeZoneById(timeZone!)).DateTime,

@@ -66,6 +66,35 @@ public sealed class WorkPermitGateTests(DatabaseFixture database, StorageFixture
     }
 
     [Fact]
+    public async Task AWorkWithoutItsPermitIsInTheViewOfPausedWorks()
+    {
+        var (work, permit, _) = await RunningAsync();
+        await SuspendAsync(permit);
+
+        var row = Assert.Single((await Admin.OperationAsync("A13")).Rows);
+
+        Assert.Equal(
+            (work.ToString(), "HeldForApproval", "ActionPaused", 0m),
+            (row.Key, row.Term("HoldReason"), row.Term("LastAction"), row.Value("PausedMinutes")));
+
+        await Organization.GrantAsync(Technician.Member, Organization.FacilityId, Role.FacilityAdmin);
+        Assert.False(await MayResumeAsync());
+        var from = Api.Clock.GetUtcNow();
+        var renewed = PermitOffice.IdOf((await Technician.Client.PostAsync(
+            $"{PermitOffice.Permits}/{permit}/renew",
+            new { validFrom = from, validUntil = from + PermitOffice.Period })).Body);
+        await Office.StepAsync(Technician.Client, renewed, "submit");
+        await Office.ApproveAsync(Approver.Client, renewed);
+        Assert.False(await MayResumeAsync());
+        await Office.TryStartAsync(Technician.Client, renewed);
+        Assert.True(await MayResumeAsync());
+
+        async Task<bool> MayResumeAsync() => Assert.Single(
+                (await Technician.Client.OperationAsync("A13")).View.GetProperty("rows").GetProperty("items").EnumerateArray())
+            .GetProperty("actions").GetProperty("canResume").GetBoolean();
+    }
+
+    [Fact]
     public async Task RestingWorkGoesOnOnlyUnderAPermit()
     {
         var (work, permit, _) = await RunningAsync();

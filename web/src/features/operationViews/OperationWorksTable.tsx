@@ -10,15 +10,17 @@ import { useFigures } from '../reportCatalogue/useFigures';
 import { typeName } from '../workCatalog/workCatalog';
 import { useStatusName } from '../workOrders/useStatusName';
 import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
+import { StepMenu, type ChooseStep } from './WorkSteps';
 
 type OperationWork = components['schemas']['OperationWork'];
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
+const ACTIONS_WIDTH = 100;
 
 /** The works behind one count, each with a link to the work itself. The times are those of the site. */
-export function OperationWorksTable({ name, works }: { name: string; works: OperationWork[] }) {
+export function OperationWorksTable({ name, works, onStep }: { name: string; works: OperationWork[]; onStep: ChooseStep }) {
   const { t } = useTranslation();
   const statusName = useStatusName();
   const { dateTimeIn } = useDates();
@@ -57,6 +59,10 @@ export function OperationWorksTable({ name, works }: { name: string; works: Oper
               </VStack>
             ),
           },
+          ...(works.some(({ actions }) => actions !== null) ? [{
+            key: 'actions', header: t('members.actions'), width: proportional(1, { minWidth: ACTIONS_WIDTH }),
+            renderCell: ({ id, number, actions }: OperationWork) => actions && <StepMenu work={{ id, number, actions }} onStep={onStep} />,
+          }] : []),
           {
             key: 'status', header: t('requests.status'), width,
             renderCell: ({ status }) => <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />,

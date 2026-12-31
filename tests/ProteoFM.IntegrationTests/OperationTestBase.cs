@@ -33,19 +33,32 @@ public abstract class OperationTestBase(DatabaseFixture database) : CostTestBase
         return work;
     }
 
+    /// <summary>A second site, with a clock of its own.</summary>
+    protected async Task<Guid> AddSiteAsync(string timeZone, string code = "FAR") =>
+        (await SucceedAsync(
+            Admin.PostAsync("locations", new { kind = "Facility", code, name = code, timeZone }), HttpStatusCode.Created)).Id;
+
     protected Task PlaceAsync(Guid work, DateTimeOffset createdAt) =>
         Organization.ExecuteAsync("UPDATE org.work_orders SET created_at = $2 WHERE id = $1", work, createdAt);
+
+    /// <summary>Gives works to a person. Whoever only sees work, and does not plan it, sees their own.</summary>
+    protected Task GiveWorkAsync(Guid member, params Guid[] works) => Organization.ExecuteAsync(
+        "UPDATE org.work_orders SET assignee_id = $1, status = CASE status WHEN 'Open' THEN 'Assigned' ELSE status END "
+        + "WHERE id = ANY($2)", member, works);
 
     protected Task EstimateAsync(Guid work, int minutes) =>
         Organization.ExecuteAsync("UPDATE org.work_orders SET estimate_minutes = $2 WHERE id = $1", work, minutes);
 
     /// <summary>A finished entry of the work itself, without the rules for whoever enters it.</summary>
     /// <param name="ago">How many minutes before now it began.</param>
-    protected Task SpendAsync(Guid work, Guid member, int minutes, int ago = 600) => Organization.ExecuteAsync(
+    protected Task SpendAsync(Guid work, Guid member, int minutes, int ago = 600) =>
+        SpendAtAsync(work, member, Now.AddMinutes(-ago), minutes);
+
+    protected Task SpendAtAsync(Guid work, Guid member, DateTimeOffset start, int minutes) => Organization.ExecuteAsync(
         """
         INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at, ended_at, minutes)
         SELECT $1, gen_random_uuid(), $2, user_id, 'Timer', $4, $4 + make_interval(mins => $5), $5
         FROM identity.memberships WHERE id = $3
         """,
-        Organization.Id, work, member, Now.AddMinutes(-ago), minutes);
+        Organization.Id, work, member, start, minutes);
 }

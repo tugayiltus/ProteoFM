@@ -6076,6 +6076,37 @@
             }
           },
           {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkPriority"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "shiftId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "hour",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -6225,6 +6256,37 @@
             }
           },
           {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkPriority"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "shiftId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "hour",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -6371,6 +6433,37 @@
             "schema": {
               "type": "boolean",
               "default": false
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkPriority"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "shiftId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "hour",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
@@ -60450,6 +60543,42 @@
           null
         ]
       },
+      "OperationActions": {
+        "required": [
+          "version",
+          "isCall",
+          "canAssign",
+          "canResume",
+          "canContinue",
+          "canPostpone",
+          "canCancel"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isCall": {
+            "type": "boolean"
+          },
+          "canAssign": {
+            "type": "boolean"
+          },
+          "canResume": {
+            "type": "boolean"
+          },
+          "canContinue": {
+            "type": "boolean"
+          },
+          "canPostpone": {
+            "type": "boolean"
+          },
+          "canCancel": {
+            "type": "boolean"
+          }
+        }
+      },
       "OperationAmount": {
         "required": [
           "currency",
@@ -60554,6 +60683,26 @@
                 "$ref": "#/components/schemas/OperationGap"
               }
             ]
+          },
+          "term": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OperationTerm"
+              }
+            ]
+          },
+          "unit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PartUnit"
+              }
+            ]
           }
         }
       },
@@ -60633,7 +60782,63 @@
           "PreviousDueAt",
           "DueAt",
           "ChangedAt",
-          "Cost"
+          "Cost",
+          "Hour",
+          "Shift",
+          "Requests",
+          "Worked",
+          "CapacityMinutes",
+          "WorkGroup",
+          "WithTarget",
+          "LeftMinutes",
+          "Condition",
+          "FromAt",
+          "UntilAt",
+          "RunningMinutes",
+          "PlannedStopMinutes",
+          "UnplannedStopMinutes",
+          "UnknownMinutes",
+          "LateRate",
+          "PreviousWorks",
+          "PreviousLateRate",
+          "RateDifference",
+          "FaultKind",
+          "Faults",
+          "RepeatedFaults",
+          "PlannedRepeats",
+          "Reopened",
+          "Reopenings",
+          "Part",
+          "Unit",
+          "Month",
+          "Received",
+          "UnitPrice",
+          "PaidAmount",
+          "Used",
+          "SupplierLink",
+          "AssetCount",
+          "AssetsWithHours",
+          "Uses",
+          "UsePerHour",
+          "CostPerUse",
+          "Intervals",
+          "ChangeDays",
+          "HandedInAt",
+          "Score",
+          "Conformity",
+          "Answered",
+          "AnsweredRate",
+          "CriticalFailures",
+          "FindingCount",
+          "Corrected",
+          "CorrectionMinutes",
+          "Signatures",
+          "HoldReason",
+          "PausedAt",
+          "PausedMinutes",
+          "TotalWaitingMinutes",
+          "LastAction",
+          "LastActionAt"
         ]
       },
       "OperationColumnKind": {
@@ -60649,7 +60854,23 @@
           "Rate",
           "Day",
           "Time",
-          "Money"
+          "Money",
+          "Hour",
+          "Term",
+          "Percent",
+          "Unit"
+        ]
+      },
+      "OperationFilterField": {
+        "enum": [
+          "WorkType",
+          "Status",
+          "Priority",
+          "Department",
+          "Team",
+          "Assignee",
+          "Shift",
+          "Hour"
         ]
       },
       "OperationGap": {
@@ -60663,6 +60884,11 @@
           "FewPersons",
           "WithoutLabour",
           "NotComparable",
+          "NoSamples",
+          "NoFaultKind",
+          "NoPurchase",
+          "HoursUnknown",
+          "NoHours",
           null
         ]
       },
@@ -60696,7 +60922,9 @@
           "key",
           "timeZone",
           "workOrderId",
-          "cells"
+          "inspectionId",
+          "cells",
+          "actions"
         ],
         "type": "object",
         "properties": {
@@ -60716,13 +60944,61 @@
             ],
             "format": "uuid"
           },
+          "inspectionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
           "cells": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OperationCell"
             }
+          },
+          "actions": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OperationActions"
+              }
+            ]
           }
         }
+      },
+      "OperationTerm": {
+        "enum": [
+          "WorkOfMaintenance",
+          "WorkOfMeasurement",
+          "WorkOfInspection",
+          "WorkOnFault",
+          "OtherWork",
+          "AssetRunning",
+          "AssetPlannedStop",
+          "AssetUnplannedStop",
+          "AssetUnknown",
+          "LinkUncertain",
+          "InspectionConforming",
+          "InspectionNonconforming",
+          "HeldForParts",
+          "HeldForAccess",
+          "HeldForVendor",
+          "HeldForApproval",
+          "HeldForOther",
+          "ActionPaused",
+          "ActionAssigned",
+          "ActionCommented",
+          "ActionFileAdded",
+          "ActionTimeAdded",
+          "ActionRescheduled",
+          "ActionEscalated",
+          "ActionOfVendor",
+          "ActionOther",
+          null
+        ]
       },
       "OperationView": {
         "required": [
@@ -60796,6 +61072,13 @@
           },
           "rows": {
             "$ref": "#/components/schemas/PageOfOperationRow"
+          },
+          "repeatDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -60805,7 +61088,7 @@
           "reports",
           "columns",
           "pivot",
-          "hasStatus",
+          "filters",
           "canSplitByPerson",
           "obstacle"
         ],
@@ -60836,8 +61119,11 @@
               }
             ]
           },
-          "hasStatus": {
-            "type": "boolean"
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationFilterField"
+            }
           },
           "canSplitByPerson": {
             "type": "boolean"
@@ -60851,6 +61137,9 @@
                 "$ref": "#/components/schemas/ReportObstacle"
               }
             ]
+          },
+          "hasStatus": {
+            "type": "boolean"
           }
         }
       },
@@ -60872,7 +61161,8 @@
           "closedAt",
           "cancelledAt",
           "workMinutes",
-          "hidesPerson"
+          "hidesPerson",
+          "actions"
         ],
         "type": "object",
         "properties": {
@@ -60954,6 +61244,16 @@
           },
           "hidesPerson": {
             "type": "boolean"
+          },
+          "actions": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OperationActions"
+              }
+            ]
           }
         }
       },
@@ -61007,6 +61307,11 @@
               "null",
               "string"
             ]
+          },
+          "repeatDays": {
+            "type": "integer",
+            "format": "int32",
+            "default": 30
           }
         }
       },
@@ -61046,6 +61351,13 @@
               "null",
               "string"
             ]
+          },
+          "repeatDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },

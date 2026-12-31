@@ -11,6 +11,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { OperationProblem } from './OperationProblem';
 import { OperationWorksTable } from './OperationWorksTable';
+import { WorkSteps } from './WorkSteps';
 import { questionOf, type Address } from './filter';
 import {
   knownView, useOperationViews, useOperationWorks, viewAddress, type OperationColumn, type OperationViewItem,
@@ -36,9 +37,13 @@ function Works({ view, figure, name, address }: Props) {
       <OperationProblem error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <ListFrame address={address} none={t('operationViews.none')} error={null} data={data}>
-          <OperationWorksTable name={name} works={data.items} />
-        </ListFrame>
+        <WorkSteps>
+          {(choose) => (
+            <ListFrame address={address} none={t('operationViews.none')} error={null} data={data}>
+              <OperationWorksTable name={name} works={data.items} onStep={choose} />
+            </ListFrame>
+          )}
+        </WorkSteps>
       )}
     </VStack>
   );

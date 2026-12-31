@@ -2,6 +2,7 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { List, ListItem } from '@astryxdesign/core/List';
+import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -24,9 +25,11 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { useNumberEntries } from '../fieldRules/useNumberEntries';
 import { Upload } from '../files/Upload';
 import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, pauseWhileChecked, useFileSize } from '../files/files';
 import { ReopenTour } from '../onboarding/SetupTour';
+import { operationRoot } from '../operationViews/operationViews';
 
 type Settings = components['schemas']['OrganizationSettings'];
 type Step = components['schemas']['SetupStep'];
@@ -40,6 +43,8 @@ const STEP_PAGES: Record<Step, string | undefined> = {
 
 /** The longest text that the server takes. */
 const MAX_NOTE = 2000;
+/** The longest time that the server takes for a repeated fault, in days. */
+const MAX_REPEAT_DAYS = 365;
 const settingsKey = (orgId: string) => ['orgs', orgId, 'settings'] as const;
 const stepsKey = (orgId: string) => ['orgs', orgId, 'setup-steps'] as const;
 
@@ -53,6 +58,8 @@ function useRefresh() {
     client.invalidateQueries({ queryKey: settingsKey(orgId) }),
     client.invalidateQueries({ queryKey: stepsKey(orgId) }),
     client.invalidateQueries({ queryKey: accountKey }),
+    // The days of a repeated fault change what the operation views count.
+    client.invalidateQueries({ queryKey: operationRoot(orgId) }),
   ]);
 }
 
@@ -60,19 +67,25 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
   const { t } = useTranslation();
   const orgId = useOrgId();
   const refresh = useRefresh();
+  const { watch, requireReadable } = useNumberEntries();
   const form = useForm({
-    initial: { name: settings.name, defaultLocale: settings.defaultLocale, timeZone: settings.timeZone, personalDataNote: settings.personalDataNote ?? '' },
-    required: ['name'],
+    initial: {
+      name: settings.name, defaultLocale: settings.defaultLocale, timeZone: settings.timeZone, personalDataNote: settings.personalDataNote ?? '',
+      repeatDays: String(settings.repeatDays),
+    },
+    required: ['name', 'repeatDays'],
     submit: async (values) => {
+      requireReadable();
       await unwrap(api.PUT('/api/v1/orgs/{orgId}/settings', {
         params: { path: { orgId } }, body: {
-          ...values, name: values.name.trim(), personalDataNote: values.personalDataNote.trim(), version: settings.version,
+          ...values, name: values.name.trim(), personalDataNote: values.personalDataNote.trim(), repeatDays: Number(values.repeatDays), version: settings.version,
         },
       }));
       onSaved();
       await refresh();
     },
   });
+  const { status: repeatStatus } = form.field('repeatDays');
   const reload = <Button label={t('common.reload')} onClick={() => void refresh()} />;
   return (
     <form {...form.formProps}>
@@ -96,6 +109,20 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
             label={t('field.timeZone')}
             hasSearch
             options={[...new Set([settings.timeZone, ...Intl.supportedValuesOf('timeZone')])]}
+          />
+        </SettingsGroup>
+        <SettingsGroup title={t('organization.reports')} help={t('organization.reportsHelp')}>
+          <NumberInput
+            label={t('organization.repeatDays')}
+            description={t('organization.repeatDaysHelp')}
+            value={Number(form.values.repeatDays)}
+            onChange={(value) => form.set('repeatDays', String(value))}
+            onEntryErrorChange={watch('repeatDays')}
+            min={1}
+            max={MAX_REPEAT_DAYS}
+            isIntegerOnly
+            isRequired
+            {...(repeatStatus && { status: repeatStatus })}
           />
         </SettingsGroup>
         <SettingsGroup title={t('organization.dataNote')} help={t('organization.dataNoteHelp')}>

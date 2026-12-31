@@ -39,6 +39,12 @@ public sealed class OperationAccessTests(DatabaseFixture database) : OperationTe
                 {
                     foreach (var figure in view.Counts)
                     {
+                        if (row.Gap(figure) is not null)
+                        {
+                            Assert.Equal(NotFound, (await reader.TryWorksAsync(id, figure, row.Key, days)).Refusal);
+                            continue;
+                        }
+
                         var works = (await SucceedAsync(reader.TryWorksAsync(id, figure, row.Key, days))).Body;
                         Assert.True(
                             row.Value(figure) == works.GetProperty("total").GetInt32()
@@ -154,7 +160,7 @@ public sealed class OperationAccessTests(DatabaseFixture database) : OperationTe
         Assert.NotEmpty(places);
         Assert.All(places, row => Assert.Equal("NoRight", row.Gap("Building")));
         Assert.Equal(Forbidden, (await reader.TryOperationAsync("OP05")).Refusal);
-        Assert.Equal(["OP05", "OP06"], (await reader.ReadAsync("reports/operations")).EnumerateArray()
+        Assert.Equal(["OP05", "OP06", "V03", "V05", "V07", "A21"], (await reader.ReadAsync("reports/operations")).EnumerateArray()
             .Where(view => TextOf(view, "obstacle") == "NoRight").Select(view => TextOf(view, "id")));
     }
 

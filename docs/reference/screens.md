@@ -733,6 +733,7 @@ connection shows.
 - **Who:** `ManageOrgSettings`. Every member sees the name and the logo in the navigation.
 - **Settings:** name, language and time zone. The language and the time zone apply to people who have not chosen their
   own. The short name cannot change. A change by somebody else in the meantime is not overwritten.
+- **Reports:** the days in which a second fault of the same kind at the same asset counts as repeated, from 1 to 365.
 - **Logo:** JPEG, PNG or WebP up to 20 MB. A new one replaces the one before.
 - **Personal data:** a text of up to 2,000 characters about how long and why the organization keeps data. Everybody reads
   it in `/profile/data`. The product itself promises no period.
@@ -1593,15 +1594,26 @@ connection shows.
   time apart and explains the difference. It splits by person only for who may see persons, off at first and in the order
   of the names, without a ranking. A count leads to the works behind it. Amounts of several currencies stand beside each
   other. The times are those of the site, and what is left out about people is explained once.
-- **Address:** `from`, `fromTime`, `to`, `toTime`, `site`, `status`, `team`, `department`, `type`, `measure`, `byPerson`
-  and `page`, so a reload and a link open the same numbers. A time without its day is left out.
+- **Steps:** a row of a work has a menu with the steps that the server allows this reader: assign, give to somebody else
+  with a reason, go on, postpone and cancel. They use the dialogs of the work itself. After a step the rows are read
+  again with the same filter and page, and a work that no longer belongs leaves the list. When somebody else was first,
+  the page says so and offers the current version. After a lost connection the same change can be sent again safely.
+  Postponing asks only for the new date, because the server keeps no reason for it.
+- **Ways:** cards on `/dashboard`, `/workforce`, `/reports/work-orders` and `/reports/:reportId` lead here with `ViewReports`
+  and take their filter along. A button leads back to that page with its filter and page. Filters that this view does not
+  take are named.
+- **Address:** `from`, `fromTime`, `to`, `toTime`, `site`, `status`, `team`, `department`, `type`, `priority`, `person`,
+  `shift`, `hour`, `measure`, `byPerson` and `page`, so a reload and a link open the same numbers. A time without its day is
+  left out. `back` holds the page to go back to, and only pages of this list are taken. `without` holds the filters that did
+  not come along.
 - **Files:** the whole view as CSV or Excel file in a chosen language, with the filter of the page. More than 10,000
   records are refused with that reason.
 - **Refusals:** a refused filter is named, and the field shows the reason where it stands. A period that is too long says
   so.
 - **No data:** the page says that no work matches.
 - **Tests:** `filter.test.tsx`, `table.test.tsx`, `pivot.test.tsx`, `times.test.tsx`, `file.test.tsx`,
-  `operationViews.spec.ts`, `screens.spec.ts`.
+  `interventions.test.tsx`, `steps.test.tsx`, `ways.test.tsx`, `operationViews.spec.ts`, `interventions.spec.ts`,
+  `screens.spec.ts`.
 
 ## `/reports/operations/:viewId/works` The works behind a count of an operation report
 
