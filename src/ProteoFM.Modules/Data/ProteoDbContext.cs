@@ -21,6 +21,7 @@ using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.LocationSharing;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Machines;
 using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Messaging;
@@ -544,6 +545,14 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<SampleSum> SampleSums => Set<SampleSum>();
 
+    public DbSet<MachineCode> MachineCodes => Set<MachineCode>();
+
+    public DbSet<MachineDevice> MachineDevices => Set<MachineDevice>();
+
+    public DbSet<MachineAlarm> MachineAlarms => Set<MachineAlarm>();
+
+    public DbSet<MachineEvent> MachineEvents => Set<MachineEvent>();
+
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
@@ -840,5 +849,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<ChannelChoice>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Sample>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SampleSum>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MachineCode>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MachineDevice>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MachineAlarm>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MachineEvent>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

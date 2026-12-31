@@ -1345,6 +1345,10 @@
     "integration_supplier_sites": "Le fournisseur dessert aussi des sites que cette connexion ne couvre pas. Il faut une connexion pour tous ses sites.",
     "channel_unit_mismatch": "Cette unité ne correspond pas à la grandeur ni à l’unité du compteur.",
     "channel_exists": "Ce canal existe déjà. Chaque source et chaque relevé manuel en a un.",
+    "machine_alarm_ended": "Cette alarme est déjà terminée.",
+    "machine_code_exists": "Ce code est déjà dans le tableau.",
+    "machine_device_exists": "Cette machine est déjà reliée. Une clé d'un système externe désigne une seule machine.",
+    "machine_event_nothing_to_review": "Personne n'a à examiner ce message, ou quelqu'un l'a déjà fait.",
     "channel_counts_already": "Ce canal compte déjà pour son compteur.",
     "channel_out_of_use": "Ce canal est hors service. Remettez-le d’abord en service.",
     "channel_range": "Choisissez au plus 366 jours, et au plus 31 jours pour les heures ou la consommation d’énergie."
@@ -2043,6 +2047,7 @@
     "recurred": "Créé par une répétition",
     "planned": "Créé par un plan de maintenance",
     "metered": "Créé par un compteur",
+    "alarmed": "Créé par une alarme de machine",
     "rescheduled": "Échéance déplacée avec le plan de maintenance",
     "conditionRecorded": "Condition prouvée",
     "placeChecked": "Position comparée",
@@ -8043,7 +8048,8 @@
       "ReadCosts": "Lire les coûts",
       "SendOrders": "Envoyer des commandes",
       "SendParts": "Envoyer des catalogues et des stocks",
-      "SendSamples": "Envoyer des valeurs de capteurs"
+      "SendSamples": "Envoyer des valeurs de capteurs",
+      "SendMachineEvents": "Envoyer des événements de machines"
     },
     "states": {
       "Active": "Ouverte",
@@ -8068,7 +8074,8 @@
       "ReadCosts": "Cela ouvre aussi les prix et les coûts. Ce choix n’est possible qu’avec la lecture des jeux de données.",
       "SendOrders": "Elle envoie des bons de commande et leur état.",
       "SendParts": "Elle envoie les listes de prix et les stocks des fournisseurs.",
-      "SendSamples": "Elle envoie les valeurs des capteurs et des compteurs. Elle ne peut commander aucune machine."
+      "SendSamples": "Elle envoie les valeurs des capteurs et des compteurs. Elle ne peut commander aucune machine.",
+      "SendMachineEvents": "Elle envoie les pannes, les avertissements et les arrêts des machines. Elle ne peut commander aucune machine."
     },
     "chooseSites": "Choisir des sites",
     "validity": "La clé est valable",

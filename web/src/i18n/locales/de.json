@@ -1337,6 +1337,10 @@
     "integration_supplier_sites": "Der Lieferant beliefert auch Standorte, die diese Verbindung nicht abdeckt. Nötig ist eine Verbindung für alle seine Standorte.",
     "channel_unit_mismatch": "Diese Einheit passt nicht zur Messgröße und zur Einheit des Zählers.",
     "channel_exists": "Diesen Kanal gibt es schon. Jede Quelle und jede Ablesung von Hand hat einen.",
+    "machine_alarm_ended": "Dieser Alarm ist schon vorbei.",
+    "machine_code_exists": "Dieser Code steht schon in der Tabelle.",
+    "machine_device_exists": "Diese Maschine ist schon verbunden. Ein Schlüssel eines fremden Systems bezeichnet eine Maschine.",
+    "machine_event_nothing_to_review": "Diese Meldung muss niemand ansehen, oder jemand hat es schon getan.",
     "channel_counts_already": "Dieser Kanal zählt schon für seinen Zähler.",
     "channel_out_of_use": "Dieser Kanal ist außer Betrieb. Nehmen Sie ihn zuerst in Betrieb.",
     "channel_range": "Wählen Sie höchstens 366 Tage, und höchstens 31 Tage für Stunden oder für den Energieverbrauch."
@@ -2028,6 +2032,7 @@
     "recurred": "Durch eine Wiederholung entstanden",
     "planned": "Durch einen Wartungsplan entstanden",
     "metered": "Durch einen Zähler entstanden",
+    "alarmed": "Durch einen Alarm einer Maschine entstanden",
     "rescheduled": "Zieltermin mit dem Wartungsplan verschoben",
     "conditionRecorded": "Bedingung nachgewiesen",
     "placeChecked": "Standort verglichen",
@@ -7935,7 +7940,8 @@
       "ReadCosts": "Kosten lesen",
       "SendOrders": "Bestellungen senden",
       "SendParts": "Kataloge und Bestände senden",
-      "SendSamples": "Werte von Sensoren senden"
+      "SendSamples": "Werte von Sensoren senden",
+      "SendMachineEvents": "Ereignisse von Maschinen senden"
     },
     "states": {
       "Active": "Offen",
@@ -7960,7 +7966,8 @@
       "ReadCosts": "Das öffnet auch Preise und Kosten. Es ist nur zusammen mit dem Lesen der Datensätze wählbar.",
       "SendOrders": "Sie sendet Bestellungen und deren Stand.",
       "SendParts": "Sie sendet Preislisten und Bestände der Lieferanten.",
-      "SendSamples": "Sie sendet die Werte von Sensoren und Zählern. Sie kann keine Maschine steuern."
+      "SendSamples": "Sie sendet die Werte von Sensoren und Zählern. Sie kann keine Maschine steuern.",
+      "SendMachineEvents": "Sie sendet Störungen, Warnungen und Stillstände von Maschinen. Sie kann keine Maschine steuern."
     },
     "chooseSites": "Standorte wählen",
     "validity": "Der Schlüssel gilt",

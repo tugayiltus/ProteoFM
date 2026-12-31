@@ -29,17 +29,23 @@ public sealed record DowntimeValues(
     bool IsPlanned, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, FailureModeReference? FailureMode, string Reason,
     string? Effect, string? RootCause, DowntimeWork? Work);
 
+/// <param name="SourceSystem">The system that sent the alarm.</param>
+/// <param name="Device">What this system calls the machine.</param>
+/// <param name="Code">The code of the alarm.</param>
+public sealed record DowntimeMachine(string SourceSystem, string Device, string Code);
+
 /// <param name="Id">The downtime.</param>
 /// <param name="AssetId">The asset that stood still.</param>
 /// <param name="Values">What is known about it now.</param>
-/// <param name="RecordedByName">Who recorded it, or null when the person is not a member any more.</param>
+/// <param name="RecordedByName">Who recorded it, or null when a machine did or the person is not a member any more.</param>
 /// <param name="RecordedAt">When it was recorded.</param>
-/// <param name="EndedByName">Who ended it, or null when it was recorded with its end.</param>
+/// <param name="EndedByName">Who ended it, or null when a machine did or it was recorded with its end.</param>
 /// <param name="IsCorrected">True when somebody corrected it later.</param>
 /// <param name="Version">Has to come back with the next change.</param>
+/// <param name="Machine">The machine whose alarm recorded it, or null when a person did.</param>
 public sealed record DowntimeItem(
     Guid Id, Guid AssetId, DowntimeValues Values, string? RecordedByName, DateTimeOffset RecordedAt, string? EndedByName,
-    bool IsCorrected, int Version);
+    bool IsCorrected, int Version, DowntimeMachine? Machine);
 
 /// <param name="Before">The values that were there before.</param>
 /// <param name="Reason">Why they were wrong.</param>
@@ -89,8 +95,9 @@ public sealed class DowntimeReader(
                 [Known(downtime), .. corrections.Select(Known)], grants, active.UserId, token);
             var names = await ReadNamesAsync(
                 [downtime.RecordedBy, downtime.EndedBy, .. corrections.Select(row => (Guid?)row.CorrectedBy)], token);
+            var machines = await ReadMachinesAsync([downtime.Id], token);
             return new DowntimeDetails(
-                Describe(downtime, values[0], names, corrections.Count > 0),
+                Describe(downtime, values[0], names, corrections.Count > 0, machines),
                 [
                     .. corrections.Select((row, index) => new DowntimeCorrectionItem(
                         values[index + 1], row.CorrectionReason, names.GetValueOrDefault(row.CorrectedBy),
@@ -108,8 +115,23 @@ public sealed class DowntimeReader(
         var values = await ReadValuesAsync([.. rows.Select(Known)], grants, userId, cancellationToken);
         var names = await ReadNamesAsync(
             [.. rows.Select(row => (Guid?)row.RecordedBy), .. rows.Select(row => row.EndedBy)], cancellationToken);
-        return [.. rows.Select((row, index) => Describe(row, values[index], names, corrected.Contains(row.Id)))];
+        var machines = await ReadMachinesAsync(ids, cancellationToken);
+        return
+        [
+            .. rows.Select((row, index) => Describe(row, values[index], names, corrected.Contains(row.Id), machines)),
+        ];
     }
+
+    private Task<Dictionary<Guid, DowntimeMachine>> ReadMachinesAsync(
+        List<Guid> ids, CancellationToken cancellationToken) => (
+        from alarm in context.MachineAlarms
+        join device in context.MachineDevices on alarm.DeviceId equals device.Id
+        join code in context.MachineCodes on alarm.CodeId equals code.Id
+        where alarm.OpenedDowntime && ids.Contains(alarm.DowntimeId!.Value)
+        select new { alarm.DowntimeId, device.SourceSystem, device.Key, code.Code })
+        .ToDictionaryAsync(
+            row => row.DowntimeId!.Value, row => new DowntimeMachine(row.SourceSystem, row.Key, row.Code),
+            cancellationToken);
 
     private Task<T> ExecuteAsync<T>(
         ActiveSession active,
@@ -123,9 +145,14 @@ public sealed class DowntimeReader(
             cancellationToken);
 
     private static DowntimeItem Describe(
-        Downtime row, DowntimeValues values, Dictionary<Guid, string> names, bool isCorrected) => new(
-        row.Id, row.AssetId, values, names.GetValueOrDefault(row.RecordedBy), row.RecordedAt,
-        row.EndedBy is { } endedBy ? names.GetValueOrDefault(endedBy) : null, isCorrected, row.Version);
+        Downtime row, DowntimeValues values, Dictionary<Guid, string> names, bool isCorrected,
+        Dictionary<Guid, DowntimeMachine> machines)
+    {
+        var machine = machines.GetValueOrDefault(row.Id);
+        return new DowntimeItem(
+            row.Id, row.AssetId, values, machine is null ? names.GetValueOrDefault(row.RecordedBy) : null, row.RecordedAt,
+            row.EndedBy is { } endedBy ? names.GetValueOrDefault(endedBy) : null, isCorrected, row.Version, machine);
+    }
 
     private static KnownValues Known(Downtime row) => new(
         row.IsPlanned, row.StartedAt, row.EndedAt, row.FailureModeId, row.Reason, row.Effect, row.RootCause,

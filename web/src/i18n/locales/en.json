@@ -1337,6 +1337,10 @@
     "integration_supplier_sites": "The supplier also serves sites that this connection does not cover. A connection for all its sites is needed.",
     "channel_unit_mismatch": "This unit does not fit the quantity and the unit of the meter.",
     "channel_exists": "This channel is there already. Each source and each manual reading has one.",
+    "machine_alarm_ended": "This alarm is over already.",
+    "machine_code_exists": "This code is in the table already.",
+    "machine_device_exists": "This machine is connected already. A key of an outside system names one machine.",
+    "machine_event_nothing_to_review": "Nobody has to look at this message, or somebody did already.",
     "channel_counts_already": "This channel already counts for its meter.",
     "channel_out_of_use": "This channel is out of use. Put it into use first.",
     "channel_range": "Choose at most 366 days, and at most 31 days for hours or for the energy use."
@@ -2028,6 +2032,7 @@
     "recurred": "Made by a repetition",
     "planned": "Made by a maintenance plan",
     "metered": "Made by a meter",
+    "alarmed": "Made by an alarm of a machine",
     "rescheduled": "Target moved with the maintenance plan",
     "conditionRecorded": "Condition proven",
     "placeChecked": "Place compared",
@@ -7935,7 +7940,8 @@
       "ReadCosts": "Read costs",
       "SendOrders": "Send orders",
       "SendParts": "Send catalogues and stock",
-      "SendSamples": "Send values of sensors"
+      "SendSamples": "Send values of sensors",
+      "SendMachineEvents": "Send events of machines"
     },
     "states": {
       "Active": "Open",
@@ -7960,7 +7966,8 @@
       "ReadCosts": "This opens prices and costs as well. It can only be chosen together with reading data sets.",
       "SendOrders": "It sends purchase orders and their states.",
       "SendParts": "It sends price lists of vendors and their stock.",
-      "SendSamples": "It sends the values of sensors and meters. It cannot steer a machine."
+      "SendSamples": "It sends the values of sensors and meters. It cannot steer a machine.",
+      "SendMachineEvents": "It sends faults, warnings and downtimes of machines. It cannot steer a machine."
     },
     "chooseSites": "Choose sites",
     "validity": "The key is valid for",

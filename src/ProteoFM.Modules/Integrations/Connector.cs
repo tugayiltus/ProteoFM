@@ -19,6 +19,9 @@ public enum IntegrationScope
 
     /// <summary>Sends the values of sensors for the channels of its system.</summary>
     SendSamples,
+
+    /// <summary>Sends the events of the machines of its system.</summary>
+    SendMachineEvents,
 }
 
 /// <summary>

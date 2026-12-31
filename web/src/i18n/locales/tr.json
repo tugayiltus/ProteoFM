@@ -1337,6 +1337,10 @@
     "integration_supplier_sites": "Tedarikçi bu bağlantının kapsamadığı tesislere de hizmet veriyor. Tüm tesislerini kapsayan bir bağlantı gerekiyor.",
     "channel_unit_mismatch": "Bu birim, seçilen büyüklüğe ve sayacın birimine uymuyor.",
     "channel_exists": "Bu kanal zaten var. Her kaynağın ve her elle okumanın tek kanalı olur.",
+    "machine_alarm_ended": "Bu alarm zaten bitti.",
+    "machine_code_exists": "Bu kod zaten tabloda var.",
+    "machine_device_exists": "Bu makine zaten bağlı. Dış sistemdeki bir anahtar tek bir makineyi gösterir.",
+    "machine_event_nothing_to_review": "Bu mesaja kimsenin bakması gerekmiyor ya da biri zaten baktı.",
     "channel_counts_already": "Bu kanal sayacı için zaten geçerli.",
     "channel_out_of_use": "Bu kanal kullanım dışı. Önce kullanıma alın.",
     "channel_range": "En çok 366 gün seçin. Saatlik görünüm ve enerji tüketimi için en çok 31 gün seçin."
@@ -2028,6 +2032,7 @@
     "recurred": "Tekrar kuralıyla oluştu",
     "planned": "Bakım planıyla oluştu",
     "metered": "Sayaç okumasıyla oluştu",
+    "alarmed": "Bir makine alarmıyla oluştu",
     "rescheduled": "Hedef tarih bakım planıyla değişti",
     "conditionRecorded": "Koşul kanıtlandı",
     "placeChecked": "Yer karşılaştırıldı",
@@ -7935,7 +7940,8 @@
       "ReadCosts": "Maliyetleri okuma",
       "SendOrders": "Sipariş gönderme",
       "SendParts": "Katalog ve stok gönderme",
-      "SendSamples": "Sensör değerlerini gönderme"
+      "SendSamples": "Sensör değerlerini gönderme",
+      "SendMachineEvents": "Makine olaylarını gönderme"
     },
     "states": {
       "Active": "Açık",
@@ -7960,7 +7966,8 @@
       "ReadCosts": "Fiyatları ve maliyetleri de açar. Yalnızca veri kümelerini okumayla birlikte seçilebilir.",
       "SendOrders": "Satın alma siparişlerini ve durumlarını gönderir.",
       "SendParts": "Tedarikçilerin fiyat listelerini ve stoklarını gönderir.",
-      "SendSamples": "Sensörlerin ve sayaçların değerlerini gönderir. Hiçbir makineyi yönetemez."
+      "SendSamples": "Sensörlerin ve sayaçların değerlerini gönderir. Hiçbir makineyi yönetemez.",
+      "SendMachineEvents": "Makinelerin arızalarını, uyarılarını ve duruşlarını gönderir. Hiçbir makineyi yönetemez."
     },
     "chooseSites": "Tesis seçin",
     "validity": "Anahtarın geçerliliği",

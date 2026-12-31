@@ -30,6 +30,7 @@ using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.LocationSharing;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Machines;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Measurements;
@@ -528,6 +529,9 @@ public static class ModuleServices
             .AddScoped<ChannelService>().AddScoped<SampleIntake>().AddScoped<SampleService>()
             .AddScoped<SampleReader>().AddScoped<ChannelCheckService>().AddScoped<MeterFeed>()
             .AddScoped<SeriesCalculator>().AddScoped<SeriesReader>()
+            .AddScoped<MachineSettlement>().AddScoped<MachineEventService>().AddScoped<MachineCodeService>()
+            .AddScoped<MachineDeviceService>().AddScoped<MachineEventReader>().AddScoped<MachineReviewService>()
+            .AddScoped<AssetSignalReader>()
             .AddSingleton<WebhookSecrets>()
             .AddScoped<WebhookWriter>()
             .AddScoped<DeliveryService>();

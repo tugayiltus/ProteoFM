@@ -1345,6 +1345,10 @@
     "integration_supplier_sites": "El proveedor atiende también centros que esta conexión no cubre. Se necesita una conexión para todos sus centros.",
     "channel_unit_mismatch": "Esta unidad no corresponde a la magnitud ni a la unidad del medidor.",
     "channel_exists": "Este canal ya existe. Cada fuente y cada lectura manual tiene uno.",
+    "machine_alarm_ended": "Esta alarma ya terminó.",
+    "machine_code_exists": "Este código ya está en la tabla.",
+    "machine_device_exists": "Esta máquina ya está conectada. Una clave de un sistema externo designa una sola máquina.",
+    "machine_event_nothing_to_review": "Nadie tiene que revisar este mensaje, o alguien ya lo hizo.",
     "channel_counts_already": "Este canal ya cuenta para su medidor.",
     "channel_out_of_use": "Este canal está fuera de uso. Póngalo en uso primero.",
     "channel_range": "Elija como máximo 366 días, y como máximo 31 días para las horas o el consumo de energía."
@@ -2043,6 +2047,7 @@
     "recurred": "Creado por una repetición",
     "planned": "Creado por un plan de mantenimiento",
     "metered": "Creada por un medidor",
+    "alarmed": "Creada por una alarma de una máquina",
     "rescheduled": "Fecha límite cambiada con el plan de mantenimiento",
     "conditionRecorded": "Condición demostrada",
     "placeChecked": "Ubicación comparada",
@@ -8043,7 +8048,8 @@
       "ReadCosts": "Leer costes",
       "SendOrders": "Enviar pedidos",
       "SendParts": "Enviar catálogos y existencias",
-      "SendSamples": "Enviar valores de sensores"
+      "SendSamples": "Enviar valores de sensores",
+      "SendMachineEvents": "Enviar eventos de máquinas"
     },
     "states": {
       "Active": "Abierta",
@@ -8068,7 +8074,8 @@
       "ReadCosts": "Esto abre también los precios y los costes. Solo se puede elegir con la lectura de los conjuntos de datos.",
       "SendOrders": "Envía pedidos de compra y su estado.",
       "SendParts": "Envía las listas de precios y las existencias de los proveedores.",
-      "SendSamples": "Envía los valores de los sensores y los contadores. No puede controlar ninguna máquina."
+      "SendSamples": "Envía los valores de los sensores y los contadores. No puede controlar ninguna máquina.",
+      "SendMachineEvents": "Envía las averías, los avisos y las paradas de las máquinas. No puede controlar ninguna máquina."
     },
     "chooseSites": "Elegir sedes",
     "validity": "La clave vale",
