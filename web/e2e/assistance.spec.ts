@@ -68,7 +68,7 @@ test('on a phone a planner starts a suggestion, chooses the asset, corrects a fi
   await expect(page.getByText('A machine drafted this')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Approve and make the work' })).toBeDisabled();
   await expectUsable(page);
-  await page.getByRole('radio', { name: new RegExp(`^${TWIN.code} `) }).check();
+  await page.getByRole('radio', { name: new RegExp(`^${TWIN.code} `) }).press('Space');
   await page.getByRole('button', { name: 'Save this choice' }).click();
   await expect(page.getByRole('button', { name: 'Approve and make the work' })).toBeEnabled();
 
