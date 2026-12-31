@@ -20,6 +20,7 @@ import { OperationTable, OperationTotals } from './OperationTable';
 import { StateStrips } from './StateStrips';
 import { TimeHelp } from './TimeHelp';
 import { ViewHelp } from './ViewHelp';
+import { WorkSteps } from './WorkSteps';
 import { questionOf } from './filter';
 import { knownView, OPERATIONS_ADDRESS, useOperationView, useOperationViews, type OperationViewItem } from './operationViews';
 import { useSpanText } from './useSpanText';
@@ -50,9 +51,13 @@ function Result({ view }: { view: OperationViewItem }) {
       {data?.id === 'V05' && data.rows.items.length > 0 && <StateStrips view={data} />}
       {data?.pivot && data.rows.items.length > 0 && <OperationPivot view={data} pivot={data.pivot} address={address} />}
       {data && (
-        <ListFrame address={address} none={t('operationViews.none')} error={null} data={data.rows}>
-          <OperationTable name={known ? t(`operationViews.name.${known}`) : view.id} view={data} address={address} />
-        </ListFrame>
+        <WorkSteps>
+          {(choose) => (
+            <ListFrame address={address} none={t('operationViews.none')} error={null} data={data.rows}>
+              <OperationTable name={known ? t(`operationViews.name.${known}`) : view.id} view={data} address={address} onStep={choose} />
+            </ListFrame>
+          )}
+        </WorkSteps>
       )}
     </VStack>
   );

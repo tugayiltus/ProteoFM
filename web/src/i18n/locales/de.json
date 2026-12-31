@@ -2073,7 +2073,8 @@
     "permitStopped": "Arbeit gestoppt, weil der Erlaubnisschein nicht mehr gilt",
     "permitsRequired": "Erlaubnisschein verlangt",
     "permitsKept": "Erlaubnisschein nach der Änderung weiter nötig",
-    "permitsLifted": "Erlaubnisschein nicht mehr nötig"
+    "permitsLifted": "Erlaubnisschein nicht mehr nötig",
+    "postpone": "Arbeit verschieben"
   },
   "fieldWork": {
     "title": "Meine Arbeiten",
@@ -7883,6 +7884,8 @@
       "title": "Zustände im Zeitverlauf",
       "of": "{{asset}}. {{states}}",
       "mark": "{{state}}: {{from}} bis {{to}}"
-    }
+    },
+    "goOnHelp": "Die Pause endet jetzt, und die Arbeit kann weitergehen.",
+    "stepSaved": "{{number}} ist gespeichert, und die Liste wurde neu geladen."
   }
 }

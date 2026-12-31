@@ -2073,7 +2073,8 @@
     "permitStopped": "İzni artık geçerli olmadığı için iş durdu",
     "permitsRequired": "Çalışma izni gerekli kılındı",
     "permitsKept": "Değişiklikten sonra da çalışma izni gerekli",
-    "permitsLifted": "Çalışma izni artık gerekli değil"
+    "permitsLifted": "Çalışma izni artık gerekli değil",
+    "postpone": "İşi ertele"
   },
   "fieldWork": {
     "title": "İşlerim",
@@ -7883,6 +7884,8 @@
       "title": "Zaman içinde durumlar",
       "of": "{{asset}} – {{states}}",
       "mark": "{{state}}: {{from}} ile {{to}} arası"
-    }
+    },
+    "goOnHelp": "Duraklama şimdi biter ve iş devam edebilir.",
+    "stepSaved": "{{number}} kaydedildi ve liste yenilendi."
   }
 }

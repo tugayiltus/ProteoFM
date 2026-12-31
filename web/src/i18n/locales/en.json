@@ -2073,7 +2073,8 @@
     "permitStopped": "Work stopped because its permit is not valid any more",
     "permitsRequired": "Work permit required",
     "permitsKept": "Work permit still required after the change",
-    "permitsLifted": "Work permit no longer required"
+    "permitsLifted": "Work permit no longer required",
+    "postpone": "Postpone the work"
   },
   "fieldWork": {
     "title": "My jobs",
@@ -7883,6 +7884,8 @@
       "title": "States over time",
       "of": "{{asset}}: {{states}}",
       "mark": "{{state}}: {{from}} to {{to}}"
-    }
+    },
+    "goOnHelp": "The pause ends now, and the work can go on.",
+    "stepSaved": "{{number}} is saved, and the list has been read again."
   }
 }

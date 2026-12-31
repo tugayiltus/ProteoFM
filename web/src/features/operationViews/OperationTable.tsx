@@ -10,6 +10,7 @@ import { inspectionAddress } from '../inspections/inspections';
 import { PERIOD_COLORS } from '../maintenance/maintenance';
 import { FigureCard } from '../reports/FigureCard';
 import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
+import { StepMenu, type ChooseStep } from './WorkSteps';
 import type { Address } from './filter';
 import { worksAddress, type OperationCell, type OperationColumn, type OperationRow, type OperationView } from './operationViews';
 import { isEmptyCell, useCellText } from './useCellText';
@@ -17,6 +18,7 @@ import { isEmptyCell, useCellText } from './useCellText';
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
+const ACTIONS_WIDTH = 100;
 const FIGURE_WIDTH = 200;
 const FIGURES_IN_ROW = 4;
 
@@ -77,9 +79,19 @@ function Cell({ column, cell, row, href }: { column: OperationColumn; cell: Oper
 }
 
 /** The rows of a view. The server says which columns there are, and each kind of column is written in one way. */
-export function OperationTable({ name, view, address }: { name: string; view: OperationView; address: Address }) {
+export function OperationTable({ name, view, address, onStep }: { name: string; view: OperationView; address: Address; onStep: ChooseStep }) {
   const { columns, rows } = view;
   const { t } = useTranslation();
+  const numberAt = columns.findIndex(({ id }) => id === 'Number');
+  const steps = {
+    key: 'actions',
+    header: t('members.actions'),
+    width: proportional(1, { minWidth: ACTIONS_WIDTH }),
+    renderCell: ({ workOrderId, actions, cells }: OperationRow) => (
+      workOrderId && actions && <StepMenu work={{ id: workOrderId, number: cells[numberAt]?.text ?? '', actions }} onStep={onStep} />
+    ),
+  };
+  const hasSteps = rows.items.some(({ actions }) => actions !== null);
   return (
     <VStack gap={2}>
       {columns.some(({ kind }) => kind === 'Time') && <Text type="supporting" color="secondary">{t('operationViews.siteTimes')}</Text>}
@@ -87,7 +99,7 @@ export function OperationTable({ name, view, address }: { name: string; view: Op
         aria-label={name}
         idKey="key"
         data={rows.items}
-        columns={columns.map((column, position) => ({
+        columns={columns.flatMap((column, position) => [{
           key: column.id,
           header: t(`operationViews.column.${column.id}`),
           width: proportional(1, { minWidth: column.id === 'Title' ? TITLE_WIDTH : CELL_WIDTH }),
@@ -95,7 +107,8 @@ export function OperationTable({ name, view, address }: { name: string; view: Op
             const cell = row.cells[position] ?? {};
             return <Cell column={column} cell={cell} row={row} href={worksOf(view, address, column, cell, row.key)} />;
           },
-        }))}
+          // The table is wider than most screens, so the steps stand beside the name and not at the far end.
+        }, ...(hasSteps && column.id === 'Title' ? [steps] : [])])}
       />
     </VStack>
   );

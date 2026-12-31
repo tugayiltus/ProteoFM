@@ -2091,7 +2091,8 @@
     "permitStopped": "Travail arrêté parce que son permis n’est plus valable",
     "permitsRequired": "Permis de travail exigé",
     "permitsKept": "Permis de travail toujours exigé après la modification",
-    "permitsLifted": "Permis de travail plus exigé"
+    "permitsLifted": "Permis de travail plus exigé",
+    "postpone": "Reporter le travail"
   },
   "fieldWork": {
     "title": "Mes travaux",
@@ -7990,6 +7991,8 @@
       "title": "États au fil du temps",
       "of": "{{asset}} : {{states}}",
       "mark": "{{state}} : de {{from}} à {{to}}"
-    }
+    },
+    "goOnHelp": "La pause se termine maintenant et le travail peut continuer.",
+    "stepSaved": "{{number}} est enregistré et la liste a été rechargée."
   }
 }

@@ -2091,7 +2091,8 @@
     "permitStopped": "Trabajo parado porque su permiso ya no es válido",
     "permitsRequired": "Permiso de trabajo exigido",
     "permitsKept": "Permiso de trabajo aún necesario tras el cambio",
-    "permitsLifted": "Permiso de trabajo ya no necesario"
+    "permitsLifted": "Permiso de trabajo ya no necesario",
+    "postpone": "Aplazar el trabajo"
   },
   "fieldWork": {
     "title": "Mis trabajos",
@@ -7990,6 +7991,8 @@
       "title": "Estados a lo largo del tiempo",
       "of": "{{asset}} ({{states}})",
       "mark": "{{state}}: de {{from}} a {{to}}"
-    }
+    },
+    "goOnHelp": "La pausa termina ahora y el trabajo puede continuar.",
+    "stepSaved": "{{number}} está guardado y la lista se ha vuelto a cargar."
   }
 }

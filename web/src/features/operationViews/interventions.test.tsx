@@ -156,9 +156,10 @@ test('late work shows its first target, the one that counts now and the time lef
   await openApp('/reports/operations/V04', interventionServer());
   const [late, open] = cellsOf(await screen.findByRole('table', { name: 'Late work and work without a person' }));
   expect(late?.slice(0, 2)).toEqual([PUMP_CHECK.number, PUMP_CHECK.title]);
-  expect(late?.slice(6, 10)).toEqual(['Jan 3, 2027, 9:00 AM', 'Jan 4, 2027, 9:00 AM', '1,620 minutes late', CAN.name]);
-  expect(open?.slice(1, 3)).toEqual([DRIP.title, 'West site']);
-  expect(open?.slice(6, 10)).toEqual(['Jan 3, 2027, 1:00 AM', 'Jan 5, 2027, 5:00 AM', '60 minutes', 'Without a person']);
+  // The steps of the row stand beside its name.
+  expect(late?.slice(7, 11)).toEqual(['Jan 3, 2027, 9:00 AM', 'Jan 4, 2027, 9:00 AM', '1,620 minutes late', CAN.name]);
+  expect(open?.slice(1, 4)).toEqual([DRIP.title, '', 'West site']);
+  expect(open?.slice(7, 11)).toEqual(['Jan 3, 2027, 1:00 AM', 'Jan 5, 2027, 5:00 AM', '60 minutes', 'Without a person']);
   // The total stands above the row, and each opens its own list.
   const [total] = screen.getAllByRole('link', { name: 'Without a person: 1' });
   expect(total).toHaveAttribute('href', expect.stringContaining('/reports/operations/V04/works?figure=Unassigned'));
@@ -210,7 +211,7 @@ test('a paused work shows its reason, the age of the pause, all its waiting, the
   const [paused] = cellsOf(table);
   expect(within(table).getByRole('link', { name: PUMP_CHECK.number })).toBeInTheDocument();
   // The clock of the service level stands since the pause began, and the age of the pause goes on.
-  expect(paused?.slice(5, 14)).toEqual([
+  expect(paused?.slice(6, 15)).toEqual([
     'Waiting for parts', 'The seal is on its way.', 'Jan 2, 2027, 12:00 PM', '4,320 minutes', '4,500 minutes', 'Comment written',
     'Jan 4, 2027, 9:00 AM', NIGHT.name, CAN.name,
   ]);
