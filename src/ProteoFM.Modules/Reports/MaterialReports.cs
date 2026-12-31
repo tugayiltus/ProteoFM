@@ -28,12 +28,16 @@ public sealed class MaterialReports(
     internal async Task<List<ReportFact>> BalanceAsync(ReportQuestion question, CancellationToken cancellationToken)
     {
         var sites = question.Sites;
-        var rows = await (
+        // The database adds up first. A join on the groups themselves cannot be translated.
+        var sums =
             from balance in stock.Balances(ViewOf(question), new StockFilter())
             where sites.Contains(balance.FacilityId)
             group balance.OnHand by new { balance.PartId, balance.WarehouseId, balance.FacilityId } into store
-            join part in context.Parts on store.Key.PartId equals part.Id
-            join warehouse in context.Warehouses on store.Key.WarehouseId equals warehouse.Id
+            select new { store.Key.PartId, store.Key.WarehouseId, store.Key.FacilityId, OnHand = store.Sum() };
+        var rows = await (
+            from store in sums
+            join part in context.Parts on store.PartId equals part.Id
+            join warehouse in context.Warehouses on store.WarehouseId equals warehouse.Id
             orderby part.Sku, warehouse.Id
             select new
             {
@@ -42,9 +46,9 @@ public sealed class MaterialReports(
                 part.Name,
                 part.Unit,
                 Store = warehouse.Name,
-                store.Key.WarehouseId,
-                store.Key.FacilityId,
-                OnHand = store.Sum(),
+                store.WarehouseId,
+                store.FacilityId,
+                store.OnHand,
             }).Take(ReportLimits.MostRows + 1).ToListAsync(cancellationToken);
         return rows.ConvertAll(row => PartOf(row.Id, row.Sku, row.Name, row.Unit, row.FacilityId, null, row.OnHand) with
         {
@@ -58,14 +62,17 @@ public sealed class MaterialReports(
     internal async Task<List<ReportFact>> CriticalAsync(ReportQuestion question, CancellationToken cancellationToken)
     {
         var sites = question.Sites;
-        var rows = await (
+        var sums =
             from balance in stores.Balances(ViewOf(question).Stock)
             where sites.Contains(balance.FacilityId)
             group balance.OnHand by new { balance.PartId, balance.FacilityId } into site
-            join part in context.Parts on site.Key.PartId equals part.Id
-            where part.IsActive && site.Sum() < part.MinimumStock
-            orderby part.Sku, site.Key.FacilityId
-            select new { part.Id, part.Sku, part.Name, site.Key.FacilityId })
+            select new { site.Key.PartId, site.Key.FacilityId, OnHand = site.Sum() };
+        var rows = await (
+            from site in sums
+            join part in context.Parts on site.PartId equals part.Id
+            where part.IsActive && site.OnHand < part.MinimumStock
+            orderby part.Sku, site.FacilityId
+            select new { part.Id, part.Sku, part.Name, site.FacilityId })
             .Take(ReportLimits.MostRows + 1).ToListAsync(cancellationToken);
         return rows.ConvertAll(row => new ReportFact(row.Id, $"{row.Sku} {row.Name}", row.FacilityId, null, 1));
     }
@@ -288,13 +295,16 @@ public sealed class MaterialReports(
         var (sites, assetId, teamId) = (question.Sites, question.AssetId, question.TeamId);
         var lines = costs.Find(
             question.Grants, question.UserId, new CostFilter(Period: new WorkPeriod(question.From, question.To)));
-        var rows = await (
+        var sums =
             from line in lines.Shown
             where line.WorkOrderId != null && sites.Contains(line.FacilityId)
             group line.Amount by new { line.WorkOrderId, line.Currency, line.FacilityId } into sum
-            join work in context.WorkOrders on sum.Key.WorkOrderId equals work.Id
+            select new { sum.Key.WorkOrderId, sum.Key.Currency, sum.Key.FacilityId, Amount = sum.Sum() };
+        var rows = await (
+            from sum in sums
+            join work in context.WorkOrders on sum.WorkOrderId equals work.Id
             where (assetId == null || work.AssetId == assetId) && (teamId == null || work.TeamId == teamId)
-            orderby work.Id, sum.Key.Currency
+            orderby work.Id, sum.Currency
             select new
             {
                 work.Id,
@@ -303,9 +313,9 @@ public sealed class MaterialReports(
                 work.Title,
                 work.AssetId,
                 work.TeamId,
-                sum.Key.FacilityId,
-                sum.Key.Currency,
-                Amount = sum.Sum(),
+                sum.FacilityId,
+                sum.Currency,
+                sum.Amount,
                 HasMore = lines.LeftOut.Any(line => line.WorkOrderId == work.Id),
             }).Take(ReportLimits.MostRows + 1).ToListAsync(cancellationToken);
         return rows.ConvertAll(row => new ReportFact(
@@ -372,21 +382,24 @@ public sealed class MaterialReports(
             orderby one.Id
             select new { asset.Id, asset.Code, asset.Name, asset.FacilityId, Amount = one.Amount!.Value, one.Currency })
             .Take(ReportLimits.MostRows + 1).ToListAsync(cancellationToken);
-        var spent = await (
+        var sums =
             from line in lines.Shown
             where line.AssetId != null
             group line.Amount by new { line.AssetId, line.Kind, line.Currency } into sum
-            join asset in seen on sum.Key.AssetId equals asset.Id
-            orderby asset.Id, sum.Key.Kind, sum.Key.Currency
+            select new { sum.Key.AssetId, sum.Key.Kind, sum.Key.Currency, Amount = sum.Sum() };
+        var spent = await (
+            from sum in sums
+            join asset in seen on sum.AssetId equals asset.Id
+            orderby asset.Id, sum.Kind, sum.Currency
             select new
             {
                 asset.Id,
                 asset.Code,
                 asset.Name,
                 asset.FacilityId,
-                sum.Key.Kind,
-                sum.Key.Currency,
-                Amount = sum.Sum(),
+                sum.Kind,
+                sum.Currency,
+                sum.Amount,
                 HasMore = lines.LeftOut.Any(line => line.AssetId == asset.Id),
             }).Take(ReportLimits.MostRows + 1).ToListAsync(cancellationToken);
         return

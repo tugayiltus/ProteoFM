@@ -6959,6 +6959,7 @@
     "record": "Eintrag",
     "openRecord": "Eintrag vom {{day}} öffnen",
     "startRecord": "Eintrag vom {{day}} erfassen",
+    "startRecordShort": "Erfassen",
     "breaches": "Verstöße",
     "breachesHelp": "Jeder Verstoß eröffnet genau einen Fall, der bei den Feststellungen bearbeitet wird.",
     "noBreaches": "Es gibt keine Verstöße.",

@@ -163,7 +163,7 @@ test('on a phone the manual is confirmed, and a value outside the range takes th
   await open(page, PAGE, api);
   await press(page, 'button', 'I have looked at it');
   await expect(page.getByText(/^Looked at by Can Demir, /)).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Pressure', exact: true })).toBeFocused();
+  await expect(page.getByRole('spinbutton', { name: 'Pressure', exact: true })).toBeFocused();
   await page.getByRole('textbox', { name: /^Serial number of the piece/ }).focus();
   await page.keyboard.insertText('SN-7');
   await page.getByRole('checkbox', { name: /^Needs a service/ }).focus();

@@ -959,16 +959,11 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), facility_id, obligation_id, '2099-01-01', '2099-01-31', '2099-02-01Z', 2, id,
                 'Outside', now(), {{Person}}
             FROM threshold RETURNING id, facility_id, obligation_id),
-        finding AS (
-            INSERT INTO org.findings (tenant_id, id, facility_id, is_critical_question, title, severity, state, notices_sent,
-                created_by, created_at, version)
-            SELECT $1, gen_random_uuid(), facility_id, false, 'E', 'Low', 'Open', 0, {{Person}}, now(), 1 FROM period
-            RETURNING id),
         breach AS (
             INSERT INTO org.environment_breaches (tenant_id, id, facility_id, obligation_id, period_id, kind, finding_id,
                 created_at)
             SELECT $1, gen_random_uuid(), period.facility_id, period.obligation_id, period.id, 'Threshold', finding.id, now()
-            FROM period, finding)
+            FROM period, (SELECT id FROM org.findings WHERE tenant_id = $1) finding)
         INSERT INTO org.environment_documents (tenant_id, id, facility_id, obligation_id, name, created_by, created_at)
         SELECT $1, gen_random_uuid(), facility_id, id, 'E', {{Person}}, now() FROM obligation
         """,

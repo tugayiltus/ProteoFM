@@ -38,7 +38,7 @@ public sealed class ReportConsistencyTests(DatabaseFixture database) : ReportTes
         var card = await ReadCardAsync(filter);
 
         var names = detail.Names.Order().ToList();
-        Assert.Equal(["Alpha", "Bravo", "Charlie"], names);
+        Assert.Equal(["Alpha", "Bravo", "Charlie"], detail.Titles.Order());
         Assert.Equal(3, detail.Value);
         Assert.Equal(names, csv.Select(row => row[NameColumn]).Order());
         Assert.Equal(detail.Value, csv.Sum(row => decimal.Parse(row[ValueColumn], CultureInfo.InvariantCulture)));
@@ -50,7 +50,7 @@ public sealed class ReportConsistencyTests(DatabaseFixture database) : ReportTes
         var texts = ReportTexts.Languages["en"];
         var unit = texts.Units[ReportUnit.Count];
         Assert.Contains(Tight($"{texts.Total} ({unit}): 3"), pdf, StringComparison.Ordinal);
-        Assert.All(names, name => Assert.Contains(name!, pdf, StringComparison.Ordinal));
+        Assert.All(names, name => Assert.Contains(Tight(name!), pdf, StringComparison.Ordinal));
         Assert.DoesNotContain("Delta", pdf, StringComparison.Ordinal);
         Assert.DoesNotContain("Echo", pdf, StringComparison.Ordinal);
     }
