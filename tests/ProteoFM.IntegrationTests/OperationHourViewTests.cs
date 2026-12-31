@@ -79,8 +79,7 @@ public sealed class OperationHourViewTests(DatabaseFixture database) : Operation
     {
         await AddShiftAsync(Organization.FacilityId, Ten, Twelve, Member);
         await AddShiftAsync(Organization.FacilityId, Ten + 30, Twelve + 60, Member);
-        await SucceedAsync(Admin.PostAsync(
-            $"workforce/{Member}/absences", new { startsAt = At(Yesterday, Ten), endsAt = At(Yesterday, Ten + 15) }));
+        await AddAbsenceAsync(At(Yesterday, Ten), At(Yesterday, Ten + 15));
 
         var view = await Admin.OperationAsync("V01", On(Yesterday));
 
@@ -91,6 +90,20 @@ public sealed class OperationHourViewTests(DatabaseFixture database) : Operation
         Assert.Equal("Shift 600, Shift 630", HourOf(view, 11).Text("Shift"));
         Assert.Null(HourOf(view, 13).Text("Shift"));
         Assert.Equal(165m, view.Totals.Value("CapacityMinutes"));
+    }
+
+    [Fact]
+    public async Task AShiftWhoseOnlyPersonIsAwayKeepsItsNameAndHasNoCapacity()
+    {
+        await AddShiftAsync(Organization.FacilityId, Ten, Twelve, Member);
+        await AddAbsenceAsync(At(Yesterday, Ten), At(Yesterday, Twelve));
+
+        var view = await Admin.OperationAsync("V01", On(Yesterday));
+
+        Assert.All([HourOf(view, 10), HourOf(view, 11)], row => Assert.Equal(
+            ("Shift 600", 0m), (row.Text("Shift"), row.Value("CapacityMinutes"))));
+        Assert.Null(HourOf(view, 12).Text("Shift"));
+        Assert.Equal(0m, view.Totals.Value("CapacityMinutes"));
     }
 
     [Fact]
@@ -133,8 +146,13 @@ public sealed class OperationHourViewTests(DatabaseFixture database) : Operation
         OperationSheetRow row) =>
         (row.Value("Requests"), row.Value("Opened"), row.Value("Worked"), row.Value("NetMinutes"));
 
-    private Task SpendAtAsync(Guid work, Guid member, DateTimeOffset start, int minutes) =>
-        SpendAsync(work, member, minutes, (int)(Now - start).TotalMinutes);
+    /// <summary>Written into the table, because the server takes no absence that is over.</summary>
+    private async Task AddAbsenceAsync(DateTimeOffset start, DateTimeOffset end) => await Organization.ExecuteAsync(
+        """
+        INSERT INTO org.absences (tenant_id, id, membership_id, starts_at, ends_at, created_at)
+        VALUES ($1, gen_random_uuid(), $2, $3, $4, $3)
+        """,
+        Organization.Id, Member, start, end);
 
     private async Task AddShiftAsync(Guid facility, int start, int end, params Guid[] members)
     {

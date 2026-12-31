@@ -10,6 +10,7 @@ namespace ProteoFM.IntegrationTests;
 [Collection(nameof(SendsMail))]
 public sealed class InvitationTests(DatabaseFixture database, MailFixture mail) : IDisposable
 {
+    private const string Invitations = "identity.invitations";
     private const string Accept = "/api/v1/invitations/accept";
     private const string Password = "another-long-pass-phrase";
     private static readonly (HttpStatusCode, string?) Invalid = (HttpStatusCode.BadRequest, "invitation.invalid");
@@ -173,6 +174,11 @@ public sealed class InvitationTests(DatabaseFixture database, MailFixture mail) 
         }
 
         var codes = (await mail.WaitAsync(email, 2)).Select(ReadCode).ToArray();
+        foreach (var code in codes)
+        {
+            await database.WaitForCodeAsync(Invitations, code);
+        }
+
         using var first = api.CreateBrowser();
         using var second = api.CreateBrowser();
 
@@ -280,8 +286,12 @@ public sealed class InvitationTests(DatabaseFixture database, MailFixture mail) 
 
     private static string ReadCode(Mail message) => message.ReadLink("/invitations/accept")["code"];
 
-    private async Task<string> ReadCodeAsync(string email, int count = 1) =>
-        ReadCode((await mail.WaitAsync(email, count))[0]);
+    private async Task<string> ReadCodeAsync(string email, int count = 1)
+    {
+        var code = ReadCode((await mail.WaitAsync(email, count))[0]);
+        await database.WaitForCodeAsync(Invitations, code);
+        return code;
+    }
 
     private async Task<IHost> StartWorkerAsync()
     {

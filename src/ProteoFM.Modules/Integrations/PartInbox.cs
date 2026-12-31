@@ -33,14 +33,14 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
         ?? throw FieldChecks.NotSupported(field);
 
     internal async Task ApplyCatalogAsync(
-        InboxEvent entry, Guid madeBy, OutsideCatalog content, CancellationToken cancellationToken)
+        InboxEvent entry, Connector connector, OutsideCatalog content, CancellationToken cancellationToken)
     {
         Check(content);
         var warehouseId = await FindWarehouseAsync(
             context, entry.FacilityId, content.WarehouseCode, "catalog.warehouseCode", cancellationToken);
         var vendorId = await FindSupplierAsync(
             context, entry.FacilityId, content.SupplierCode, "catalog.supplierCode", cancellationToken);
-        await RequireSitesOfSupplierAsync(entry.ConnectorId, vendorId, cancellationToken);
+        await RequireSitesOfSupplierAsync(connector, vendorId, cancellationToken);
         var lines = await SortAsync(entry, vendorId, content.Items, cancellationToken);
         var earlier = await ReplaceAsync(entry.SourceSystem, warehouseId, vendorId, cancellationToken);
         if (lines.Count == 0)
@@ -48,7 +48,7 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
             return;
         }
 
-        var catalog = await AddCatalogAsync(entry.TenantId, vendorId, madeBy, cancellationToken);
+        var catalog = await AddCatalogAsync(entry.TenantId, vendorId, connector.CreatedBy, cancellationToken);
         foreach (var chunk in lines.Chunk(SupplierOfferService.MostLines))
         {
             var offer = new SupplierOffer
@@ -60,7 +60,7 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
                 Currency = content.Currency,
                 ValidFrom = content.ValidFrom,
                 ValidUntil = content.ValidUntil,
-                CreatedBy = madeBy,
+                CreatedBy = connector.CreatedBy,
                 CreatedAt = catalog.CreatedAt,
             };
             context.Add(offer);
@@ -103,7 +103,8 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
         var codes = content.Items.Select(item => item.Code.Trim()).ToList();
         var reviews = await FindReviewsAsync(entry.SourceSystem, null, codes, cancellationToken);
         var ofSuppliers = await context.SkuReviews
-            .Where(row => row.SourceSystem == entry.SourceSystem && row.VendorId != null && codes.Contains(row.OutsideCode))
+            .Where(row => row.SourceSystem == entry.SourceSystem && row.VendorId != null && codes.Contains(row.OutsideCode)
+                && (row.State == SkuReviewState.Open || row.State == SkuReviewState.Dismissed))
             .Select(row => row.OutsideCode).ToListAsync(cancellationToken);
         foreach (var item in content.Items)
         {
@@ -114,13 +115,15 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
                 continue;
             }
 
-            var isMapped = review is { State: SkuReviewState.Mapped };
-            var named = isMapped ? parts.FindAll(row => row.PartId == review!.PartId) : [.. byCode[code]];
+            // The part that a person named also counts while the code waits in the review again.
+            var named = review?.PartId is { } partId ? parts.FindAll(row => row.PartId == partId) : [.. byCode[code]];
             if (named.Count == 0 || named.DistinctBy(row => row.PartId).Skip(1).Any())
             {
-                // An unknown code that a catalogue brought to the review already waits there with a better reason.
+                // An unknown code that a catalogue brought to the review waits there with a better reason, or a person dismissed
+                // it. A code that was settled and fits no longer comes back to the person.
                 var reason = named.Count == 0 ? SkuReviewReason.UnknownCode : SkuReviewReason.AmbiguousCode;
-                if (review is null && (reason == SkuReviewReason.AmbiguousCode || !ofSuppliers.Contains(code)))
+                if (review is not { State: SkuReviewState.Open }
+                    && (reason == SkuReviewReason.AmbiguousCode || !ofSuppliers.Contains(code)))
                 {
                     Review(reviews, entry, null, code, null, null, reason);
                 }
@@ -135,7 +138,7 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
 
             if (review is { State: SkuReviewState.Open })
             {
-                review.State = SkuReviewState.Resolved;
+                review.State = review.PartId is null ? SkuReviewState.Resolved : SkuReviewState.Mapped;
                 review.Version++;
             }
         }
@@ -145,11 +148,10 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
     /// The prices of a supplier count at each of its sites. So only a connection that has them all sends its catalogue. The
     /// refusal names no site, because the connection may not know of it.
     /// </summary>
-    private async Task RequireSitesOfSupplierAsync(Guid connectorId, Guid vendorId, CancellationToken cancellationToken)
+    private async Task RequireSitesOfSupplierAsync(
+        Connector connector, Guid vendorId, CancellationToken cancellationToken)
     {
-        var sites = await context.Connectors.Where(row => row.Id == connectorId).Select(row => row.FacilityIds)
-            .SingleAsync(cancellationToken);
-        if (!await context.ManagesVendorAsync(new AccessScope(sites), vendorId, cancellationToken))
+        if (!await context.ManagesVendorAsync(new AccessScope(connector.FacilityIds), vendorId, cancellationToken))
         {
             throw new RejectedException(RejectionKind.Conflict, "integration.supplier_sites");
         }

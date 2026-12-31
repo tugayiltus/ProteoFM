@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Mail;
 
 namespace ProteoFM.Modules.Platform;
@@ -43,13 +44,27 @@ public sealed partial class OutboxProcessor(
     private static readonly TimeSpan FirstDelay = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan LongestDelay = TimeSpan.FromHours(1);
 
-    // These types stay where they are, with all their attempts.
-    private readonly string[] held = outbound.Value.Paused ? [.. OutboundEvents.Types] : [];
+    private static readonly SemaphoreSlim WebhookLease = new(1, 1);
 
+    // While the installation is paused, these types stay where they are, with all their attempts. Messages to outside
+    // systems never go with the others: their receiver can take long to answer.
+    private readonly string[] held = outbound.Value.Paused ? [.. OutboundEvents.Types] : [WebhookDelivery.RequestedEvent];
+
+    /// <summary>Handles everything except the messages to outside systems.</summary>
     /// <returns>The number of leased events. Zero means that nothing is due.</returns>
-    public async Task<int> ProcessBatchAsync(CancellationToken cancellationToken)
+    public async Task<int> ProcessBatchAsync(CancellationToken cancellationToken) =>
+        await ProcessAsync(await LeaseAsync(cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// Handles one message to an outside system. An organization whose message is on its way waits with the next one, so a
+    /// slow receiver keeps one caller busy and leaves the others to the other organizations.
+    /// </summary>
+    /// <returns>The number of leased events. Zero means that nothing is due.</returns>
+    public async Task<int> ProcessWebhookAsync(CancellationToken cancellationToken) =>
+        outbound.Value.Paused ? 0 : await ProcessAsync(await LeaseWebhookAsync(cancellationToken), cancellationToken);
+
+    private async Task<int> ProcessAsync(List<OutboxMessage> messages, CancellationToken cancellationToken)
     {
-        var messages = await LeaseAsync(cancellationToken);
         foreach (var message in messages)
         {
             // Another worker can already own an event whose lease ran out while this batch was busy.
@@ -111,6 +126,44 @@ public sealed partial class OutboxProcessor(
                     AND (leased_until IS NULL OR leased_until <= {now})
                     AND type <> ALL ({held})
                 ORDER BY available_at, id LIMIT {BatchSize} FOR UPDATE SKIP LOCKED)
+            RETURNING *
+            """).IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken);
+    }
+
+    private async Task<List<OutboxMessage>> LeaseWebhookAsync(CancellationToken cancellationToken)
+    {
+        // One lease after another, because two at the same moment would not see each other and take the same organization.
+        await WebhookLease.WaitAsync(cancellationToken);
+        try
+        {
+            return await LeaseWebhookAloneAsync(cancellationToken);
+        }
+        finally
+        {
+            WebhookLease.Release();
+        }
+    }
+
+    private async Task<List<OutboxMessage>> LeaseWebhookAloneAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        var now = clock.GetUtcNow();
+        var leaseId = Guid.CreateVersion7();
+        var leasedUntil = now + LeaseDuration;
+        return await context.Outbox.FromSql(
+            $"""
+            UPDATE platform.outbox SET lease_id = {leaseId}, leased_until = {leasedUntil}, attempts = attempts + 1
+            WHERE id IN (
+                SELECT due.id FROM platform.outbox due
+                WHERE due.processed_at IS NULL AND due.dead_lettered_at IS NULL AND due.available_at <= {now}
+                    AND (due.leased_until IS NULL OR due.leased_until <= {now})
+                    AND due.type = {WebhookDelivery.RequestedEvent}
+                    AND NOT EXISTS (
+                        SELECT 1 FROM platform.outbox busy
+                        WHERE busy.tenant_id = due.tenant_id AND busy.type = due.type AND busy.leased_until > {now}
+                            AND busy.processed_at IS NULL AND busy.dead_lettered_at IS NULL)
+                ORDER BY due.available_at, due.id LIMIT 1 FOR UPDATE OF due SKIP LOCKED)
             RETURNING *
             """).IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken);
     }

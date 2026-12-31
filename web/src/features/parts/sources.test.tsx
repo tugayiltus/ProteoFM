@@ -137,7 +137,7 @@ test('after a conflict the entries stay, and the next try uses the newer version
   await fill(app, 1, SHELF.code, '7');
   await send(app, 'Book a list');
   await waitFor(() => expect(server.asked(`GET ${SOURCES}`)).toHaveLength(2));
-  expect(line(1).getByRole('spinbutton', { name: /^Quantity/ })).toHaveValue(7);
+  expect(line(1).getByRole('spinbutton', { name: /^Quantity/ })).toHaveValue('7');
   await waitFor(() => expect(inDialog().getByRole('button', { name: 'Book a list' })).toBeEnabled());
   await send(app, 'Book a list');
   await closed();
