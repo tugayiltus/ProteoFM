@@ -34,6 +34,21 @@ public sealed class AssistanceSettingsTests(DatabaseFixture database, MailFixtur
     }
 
     [Fact]
+    public async Task ExplanationsAreASwitchOfTheirOwnAndNeedTheServerForDrafts()
+    {
+        Assert.False((await TurnOnAsync()).Body.GetProperty("explains").GetBoolean());
+        Assert.True((await TurnOnAsync(("explains", true))).Body.GetProperty("explains").GetBoolean());
+        Assert.True((await TurnOnAsync()).Body.GetProperty("explains").GetBoolean());
+
+        var version = (await Admin.ReadAsync(SettingsPath)).GetProperty("version").GetInt32();
+        var refused = await Admin.PutAsync(SettingsPath, Change(version, ("drafting", Server(isOn: false, address: null))));
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
+        Assert.Equal(
+            "required", refused.Body.GetProperty("errors").GetProperty("drafting.address")[0].GetString());
+    }
+
+    [Fact]
     public async Task AKeyIsEncryptedAndNeverComesBack()
     {
         var saved = await TurnOnAsync(("drafting", Server(key: Key)));

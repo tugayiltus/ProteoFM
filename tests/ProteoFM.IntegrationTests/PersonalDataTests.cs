@@ -552,6 +552,30 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "WHERE s.membership_id = $1 AND l.viewer_id = $2", other, member));
     }
 
+    /// <summary>What a person let be explained goes with the person. An accepted note stays, like a comment.</summary>
+    [Fact]
+    public async Task ClearingDeletesTheExplanationsThatNobodyAccepted()
+    {
+        await left.ExecuteAsync(
+            "INSERT INTO org.analysis_runs (tenant_id, id, kind, report, language, read_at, source_ids, work_ids, procedure_ids, "
+            + "is_origin_known, digest, facts, unanswered, state, prompt_version, explanations, text, decision, "
+            + "decided_by, decided_at, created_by, created_at, version) SELECT $1, gen_random_uuid(), 'Report', '{\"id\":\"R01\"}', 'en', now(), ARRAY[]::uuid[], "
+            + "ARRAY[]::uuid[], ARRAY[]::uuid[], true, '\\x00', '[]', '[]', 'Done', 1, '[]', 'The filter is old.', decision, "
+            + "CASE WHEN decision = 'Accepted' THEN users.id END, CASE WHEN decision = 'Accepted' THEN now() END, users.id, now(), 1 "
+            + "FROM identity.users, unnest(ARRAY['Open', 'Accepted']) decision WHERE users.email IN ($2, $3)",
+            left.Id, email, left.AdminEmail);
+        var person = await OpenAsync(left, email);
+        var request = await AskAsync(person);
+        await SendAsync(person, Leave, Proof);
+
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(leftAdmin, request.Id, "approve", 1)).Status);
+
+        Assert.Equal(1L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.analysis_runs WHERE tenant_id = $1 AND decision = 'Open'", left.Id));
+        Assert.Equal(2L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.analysis_runs WHERE tenant_id = $1 AND decision = 'Accepted'", left.Id));
+    }
+
     /// <summary>The ledger of stock is never rewritten. A movement stays, and says a neutral name instead of the person.</summary>
     [Fact]
     public async Task ClearingKeepsTheMovementsOfStockWithoutTheName()

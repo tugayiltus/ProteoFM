@@ -20,7 +20,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.assignment_policies", "org.certificates", "org.channels", "org.cleaning_rounds", "org.control_plans",
+        "org.analysis_runs", "org.assignment_policies", "org.certificates", "org.channels", "org.cleaning_rounds",
+        "org.control_plans",
         "org.dataset_snapshots", "org.deliveries", "org.environment_obligations", "org.file_deletions",
         "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
         "org.patrol_rounds", "org.place_checks", "org.report_runs", "org.report_schedules",
@@ -66,6 +67,11 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.phone_codes.subject_id", // A person, or a hash of the address of a guest. It is only compared.
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
+        "org.analysis_runs.created_by", // The runs of a cleared person go, except accepted notes. Those are history.
+        "org.analysis_runs.decided_by", // History.
+        "org.analysis_runs.procedure_ids", // Only for the question whether something in it is sensitive.
+        "org.analysis_runs.source_ids", // What was read. The rights of the reader are checked at each reading.
+        "org.analysis_runs.work_ids", // Work that is gone counts as sensitive.
         "org.annual_budget_versions.approved_by", // History.
         "org.annual_budget_versions.created_by", // History.
         "org.annual_budgets.created_by", // History.
@@ -333,6 +339,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY worker_member_users ON identity.users FOR SELECT TO proteofm_worker USING (EXISTS (SELECT 1
             FROM identity.memberships m WHERE m.user_id = users.id AND m.tenant_id =
             platform.current_tenant_id()));
+        CREATE POLICY new_ones_are_open ON org.analysis_runs AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (decision = 'Open' AND state = 'Waiting');
+        CREATE POLICY not_for_vendors ON org.analysis_runs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.analysis_runs FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND decision <> 'Accepted');
         CREATE POLICY not_for_vendors ON org.annual_budget_lines AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.annual_budget_versions AS RESTRICTIVE TO proteofm_api

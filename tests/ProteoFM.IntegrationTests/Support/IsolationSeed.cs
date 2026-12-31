@@ -1115,6 +1115,14 @@ internal static class IsolationSeed
         SELECT $1, id, false, false, 'R', '[]', {{Person}}, now() FROM suggestion
         """,
 
+        $$"""
+        INSERT INTO org.analysis_runs (tenant_id, id, kind, report, language, read_at, source_ids, work_ids, procedure_ids,
+            is_origin_known, digest, facts, unanswered, state, prompt_version, explanations, decision, created_by, created_at, version)
+        VALUES ($1, gen_random_uuid(), 'Report', '{"id":"R01"}', 'en', now(), ARRAY[]::uuid[], ARRAY[]::uuid[],
+            ARRAY[]::uuid[], true, '\x00', '[]',
+            '[]', 'Off', 1, '[]', 'Open', {{Person}}, now(), 1)
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

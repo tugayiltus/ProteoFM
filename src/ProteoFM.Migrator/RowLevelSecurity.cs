@@ -4168,4 +4168,39 @@ internal static class RowLevelSecurity
         CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
             USING (purpose IN ('Answer', 'MessageDraft')) WITH CHECK (purpose IN ('Request', 'Message'));
         """;
+
+    /// <summary>
+    /// The runs that explain data (ADR-0085). A run begins open and without an answer. The worker writes the answer and removes
+    /// what nobody accepted, and the application changes only the text and the decision.
+    /// </summary>
+    public const string Insights =
+        """
+        ALTER TABLE org.analysis_runs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.analysis_runs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.analysis_runs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.analysis_runs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY new_ones_are_open ON org.analysis_runs AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (decision = 'Open' AND state = 'Waiting');
+        CREATE POLICY worker_due ON org.analysis_runs FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND decision <> 'Accepted');
+        GRANT SELECT, INSERT, DELETE, UPDATE (text, decision, reason, decided_by, decided_at, version)
+            ON org.analysis_runs TO proteofm_api;
+        GRANT SELECT, DELETE, UPDATE (state, refusal, model, explanations, text, version)
+            ON org.analysis_runs TO proteofm_worker;
+        GRANT UPDATE (explains) ON org.assistance_settings TO proteofm_api;
+        """;
+
+    /// <summary>The way back. An accepted run is a note of a person, so it is never thrown away silently.</summary>
+    public const string InsightsDown =
+        """
+        ALTER TABLE org.analysis_runs NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.analysis_runs) THEN
+                RAISE EXCEPTION 'There are explanations of data. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
 }

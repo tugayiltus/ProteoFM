@@ -1515,6 +1515,9 @@ public sealed class UpgradeTests(DatabaseFixture database)
     [Fact]
     public Task TheSuggestionMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("MachineEvents", "Suggestions");
 
+    [Fact]
+    public Task TheInsightMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Suggestions", "Insights");
+
     [Theory]
     [InlineData(
         "org.transcripts",
@@ -1544,6 +1547,32 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
         await ExecuteAsync(connection, $"DELETE FROM {table}");
         await context.Database.MigrateAsync("MachineEvents", Token);
+    }
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreExplanations()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Insights", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            "INSERT INTO org.analysis_runs (tenant_id, id, kind, report, language, read_at, source_ids, work_ids, procedure_ids, "
+            + "is_origin_known, digest, facts, unanswered, state, prompt_version, explanations, decision, "
+            + "created_by, created_at, version) VALUES (gen_random_uuid(), gen_random_uuid(), 'Report', '{}', 'en', now(), ARRAY[]::uuid[], ARRAY[]::uuid[], "
+            + "ARRAY[]::uuid[], true, '\\x00', '[]', '[]', 'Off', 1, '[]', 'Open', gen_random_uuid(), now(), 1)");
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Suggestions", Token));
+
+        Assert.StartsWith("There are explanations", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.analysis_runs"));
+        await ExecuteAsync(connection, "DELETE FROM org.analysis_runs");
+        await context.Database.MigrateAsync("Suggestions", Token);
     }
 
     [Fact]
