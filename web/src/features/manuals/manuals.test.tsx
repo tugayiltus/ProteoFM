@@ -191,8 +191,8 @@ test('a withdrawal needs a reason, counts once and shows at once', async () => {
   const route = `POST ${third}/withdraw`;
   expect(api.sent(route)).toEqual([{ version: 4, reason: 'Wrong file' }, { version: 4, reason: 'Wrong file' }]);
   expect(new Set(keysOf(api, route)).size).toBe(1);
-  // The button of the dialog is gone.
-  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+  // The button of the dialog is gone, so the focus goes to what stands beside it.
+  await waitFor(() => expect(screen.getByRole('link', { name: 'All manuals' })).toHaveFocus());
 });
 
 test('the file of an edition is sent once and shows that it is being checked', async () => {

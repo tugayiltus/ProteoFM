@@ -77,9 +77,9 @@ test('the week shows each person with shift, load, absence and work', async () =
 });
 
 test('an absence that an outside system sent says so on its day', async () => {
-  const people = [{ ...CAN_LOAD, absences: [...CAN_LOAD.absences, OUTSIDE_ABSENCE] }];
+  const items = [{ ...CAN_LOAD, absences: [...CAN_LOAD.absences, OUTSIDE_ABSENCE] }];
   await openApp(WEEK, schedule({
-    [`GET ${CAPACITY}`]: () => ({ timeZone: 'Europe/Istanbul', from: '2027-01-18', to: '2027-01-24', people, total: 1 }),
+    [`GET ${CAPACITY}`]: () => ({ timeZone: 'Europe/Istanbul', from: '2027-01-18', days: 7, items, total: 1 }),
   }));
   expect(within(await cellOf(THURSDAY, CAN.name)).getByText(/^Away from Jan 21, 2027, 8:00 AM to .*, by an outside system$/)).toBeInTheDocument();
   expect(within(await cellOf(/Jan 22/, CAN.name)).getByText(/^Away from/)).not.toHaveTextContent('outside system');

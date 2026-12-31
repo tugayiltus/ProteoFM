@@ -29,7 +29,7 @@ public sealed partial class ConnectionSweep(
         var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
         return await context.Database.SqlQuery<DueRecord>(
             $"""
-            SELECT channel.tenant_id AS "TenantId", channel.id AS "Id"
+            SELECT channel.tenant_id, channel.id
             FROM org.channels AS channel
             CROSS JOIN LATERAL (
                 SELECT max(sample.observed_at) AS observed_at FROM org.samples AS sample
