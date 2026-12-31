@@ -7642,6 +7642,16 @@
     "ofTotals": "Los trabajos detrás de este total.",
     "noList": "No hay una lista de trabajos para este número.",
     "back": "Volver al informe",
-    "personHidden": "Persona omitida"
+    "personHidden": "Persona omitida",
+    "times": {
+      "title": "Cómo leer los tiempos",
+      "labour": "La mano de obra neta suma el tiempo de cada persona. Dos personas durante veinte minutos son cuarenta minutos.",
+      "elapsed": "El tiempo transcurrido es lo que marca el reloj entre el inicio y el final. Para esas dos personas son veinte minutos.",
+      "waiting": "La espera es la parte del tiempo transcurrido en la que nadie trabajó.",
+      "plan": "El tiempo previsto es una estimación de la mano de obra. El tiempo del nivel de servicio es un compromiso según el reloj. Uno no sustituye al otro.",
+      "middle": "Cada tiempo es el valor central de sus trabajos, por lo que uno solo muy largo apenas lo cambia."
+    },
+    "byPerson": "Dividir por persona",
+    "byPersonHelp": "Las personas aparecen por orden de nombre. Los números no juzgan a nadie."
   }
 }

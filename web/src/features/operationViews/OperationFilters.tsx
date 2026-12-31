@@ -1,5 +1,6 @@
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Switch } from '@astryxdesign/core/Switch';
 import { Text } from '@astryxdesign/core/Text';
 import { TimeInput, type TimeInputProps } from '@astryxdesign/core/TimeInput';
 import { useTranslation } from 'react-i18next';
@@ -71,6 +72,14 @@ export function OperationFilters({ view, address, error }: { view: OperationView
         <QueueFilters address={address} />
       </HStack>
       <Text type="supporting" color="secondary">{t('operationViews.hours', { count: LONGEST_PERIOD })}</Text>
+      {view.canSplitByPerson && (
+        <Switch
+          label={t('operationViews.byPerson')}
+          description={t('operationViews.byPersonHelp')}
+          value={question.byPerson === true}
+          onChange={(value) => address.change('byPerson', value ? 'true' : null)}
+        />
+      )}
     </VStack>
   );
 }

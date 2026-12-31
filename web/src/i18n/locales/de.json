@@ -7538,6 +7538,16 @@
     "ofTotals": "Die Arbeiten hinter dieser Summe.",
     "noList": "Zu dieser Zahl gibt es keine Liste von Arbeiten.",
     "back": "Zurück zum Bericht",
-    "personHidden": "Person ausgelassen"
+    "personHidden": "Person ausgelassen",
+    "times": {
+      "title": "So lesen Sie die Zeiten",
+      "labour": "Die Netto-Arbeitszeit zählt die Zeit jeder Person zusammen. Zwei Personen für zwanzig Minuten sind vierzig Minuten.",
+      "elapsed": "Die verstrichene Zeit zeigt die Uhr zwischen Anfang und Ende. Bei denselben zwei Personen sind es zwanzig Minuten.",
+      "waiting": "Die Wartezeit ist der Teil der verstrichenen Zeit, in dem niemand gearbeitet hat.",
+      "plan": "Die Planzeit ist eine Schätzung der Arbeitszeit. Die Service-Level-Zeit ist eine Zusage nach der Uhr. Keine ersetzt die andere.",
+      "middle": "Jede Zeit ist der mittlere Wert ihrer Arbeiten, daher verschiebt eine einzelne lange sie kaum."
+    },
+    "byPerson": "Nach Person aufteilen",
+    "byPersonHelp": "Die Personen stehen in der Reihenfolge ihrer Namen. Die Zahlen bewerten niemanden."
   }
 }

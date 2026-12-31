@@ -14,7 +14,7 @@ export type Address = ReturnType<typeof useAddressFilter>;
 export const OPERATION_STATUSES = WORK_STATUSES.filter((status) => status !== 'Rejected');
 
 /** Reads the question of an address. What the view does not take is left out, because the server would refuse it. */
-export function questionOf({ text, id }: Pick<Address, 'text' | 'id'>, view: Pick<OperationViewItem, 'hasStatus'>) {
+export function questionOf({ text, id }: Pick<Address, 'text' | 'id'>, view: Pick<OperationViewItem, 'hasStatus' | 'canSplitByPerson'>) {
   const { from, to } = periodOf(text);
   // A time says nothing without its day.
   const time = (name: string, day: string | null) => {
@@ -31,6 +31,8 @@ export function questionOf({ text, id }: Pick<Address, 'text' | 'id'>, view: Pic
     status: view.hasStatus ? oneOf<WorkOrderStatus>(OPERATION_STATUSES, text('status')) : null,
     departmentId: id('department'),
     teamId: id('team'),
+    // Nobody sees people split up without asking for it.
+    byPerson: view.canSplitByPerson && text('byPerson') === 'true' ? true : null,
   };
 }
 export type OperationQuestion = ReturnType<typeof questionOf>;

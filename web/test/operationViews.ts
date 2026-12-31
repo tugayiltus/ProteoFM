@@ -111,7 +111,7 @@ const SHARED_WORK: Cells = {
 };
 const PUMP_WORK: Cells = { ...SHARED_WORK, WorkType: kind(INSPECTION), Template: text('Pump round'), AssetGroup: text('Pumps') };
 export const performanceAnswer = (byPerson: boolean) => answerOf(PERFORMANCE, SHARED_WORK, byPerson
-  ? [CAN.name, 'Deniz Kaya'].map((name) => ({ key: name, of: { ...PUMP_WORK, Person: text(name), NetMinutes: number(20) } }))
+  ? [CAN.name, 'Deniz Kaya'].map((name) => ({ key: name, of: { ...PUMP_WORK, Person: text(name), NetMinutes: number(20), DeviationMinutes: { gap: 'NotComparable' } } }))
   : [{ key: 'pump-round', of: PUMP_WORK }], { byPerson });
 
 export const MAINTENANCE_ANSWER = answerOf(WAITING_MAINTENANCE, { Periods: number(1) }, [{

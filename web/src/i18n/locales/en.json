@@ -7538,6 +7538,16 @@
     "ofTotals": "The works behind this total.",
     "noList": "There is no list of works for this count.",
     "back": "Back to the report",
-    "personHidden": "Person left out"
+    "personHidden": "Person left out",
+    "times": {
+      "title": "How to read the times",
+      "labour": "Net labour adds up the time of every person. Two people for twenty minutes are forty minutes.",
+      "elapsed": "Elapsed time is what the clock shows between the start and the end. For the same two people it is twenty minutes.",
+      "waiting": "Waiting is the part of the elapsed time in which nobody worked.",
+      "plan": "Planned time is an estimate of the labour. The service level time is a promise about the clock. Neither stands for the other.",
+      "middle": "Each time is the middle value of its works, so a single long one does not move it much."
+    },
+    "byPerson": "Split by person",
+    "byPersonHelp": "The people stand in the order of their names. The numbers do not judge anybody."
   }
 }

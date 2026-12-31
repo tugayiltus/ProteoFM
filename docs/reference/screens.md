@@ -1580,14 +1580,17 @@ connection shows.
   those of each site, and the time at the end no longer counts. The view of the waiting maintenance has no state of work.
   The totals of the whole selection stand above the rows. The view of the productivity compares
   site, department and team by kind of work, one figure at a time, as chart and as table from the same rows. What is
-  missing is said with its reason, never as zero. A count leads to the works behind it. Amounts
+  missing is said with its reason, never as zero. The view of the performance keeps
+  labour, elapsed time, waiting, planned time and service level time apart and explains the difference. It splits by
+  person only for who may see persons, off at first and in the order of the names, without a ranking. A count leads to the
+  works behind it. Amounts
   of several currencies stand beside each other. The times are those of the site, and what is left out about people is
   explained once.
-- **Address:** `from`, `fromTime`, `to`, `toTime`, `site`, `status`, `team`, `department`, `type`, `measure` and `page`, so a
+- **Address:** `from`, `fromTime`, `to`, `toTime`, `site`, `status`, `team`, `department`, `type`, `measure`, `byPerson` and `page`, so a
   reload and a link open the same numbers. A time without its day is left out.
 - **Refusals:** a refused filter is named, and the field shows the reason where it stands. A period that is too long says so.
 - **No data:** the page says that no work matches.
-- **Tests:** `filter.test.tsx`, `table.test.tsx`, `pivot.test.tsx`, `screens.spec.ts`.
+- **Tests:** `filter.test.tsx`, `table.test.tsx`, `pivot.test.tsx`, `times.test.tsx`, `screens.spec.ts`.
 
 ## `/reports/operations/:viewId/works` The works behind a count of an operation report
 

@@ -7538,6 +7538,16 @@
     "ofTotals": "Bu toplamın arkasındaki işler.",
     "noList": "Bu sayı için iş listesi yok.",
     "back": "Rapora dön",
-    "personHidden": "Kişi gösterilmiyor"
+    "personHidden": "Kişi gösterilmiyor",
+    "times": {
+      "title": "Süreler nasıl okunur",
+      "labour": "Net işçilik herkesin süresini toplar. İki kişi yirmi dakika çalışırsa kırk dakika eder.",
+      "elapsed": "Geçen süre, başlangıç ile bitiş arasında saatin gösterdiği süredir. Aynı iki kişi için yirmi dakikadır.",
+      "waiting": "Bekleme, geçen sürenin kimsenin çalışmadığı kısmıdır.",
+      "plan": "Planlanan süre işçilik tahminidir. Hizmet seviyesi süresi saatle ilgili bir sözdür. Biri diğerinin yerine geçmez.",
+      "middle": "Her süre kendi işlerinin ortanca değeridir, bu yüzden tek bir uzun iş onu pek değiştirmez."
+    },
+    "byPerson": "Kişiye göre ayır",
+    "byPersonHelp": "Kişiler ad sırasıyla durur. Sayılar kimse hakkında yargı bildirmez."
   }
 }

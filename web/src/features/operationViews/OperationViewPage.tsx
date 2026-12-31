@@ -15,6 +15,7 @@ import { OperationFilters } from './OperationFilters';
 import { OperationPivot } from './OperationPivot';
 import { OperationProblem } from './OperationProblem';
 import { OperationTable, OperationTotals } from './OperationTable';
+import { TimeHelp } from './TimeHelp';
 import { questionOf } from './filter';
 import { knownView, OPERATIONS_ADDRESS, useOperationView, useOperationViews, type OperationViewItem } from './operationViews';
 import { useSpanText } from './useSpanText';
@@ -36,6 +37,7 @@ function Result({ view }: { view: OperationViewItem }) {
         <Text type="supporting" color="secondary">{`${spanText(data) ?? ''}. ${t('reports.asOf', { time: dateTime(data.asOf) })}`}</Text>
       )}
       {data?.hidesPersons && <Banner status="info" container="card" title={t('operationViews.hidesPersons')} />}
+      {view.columns.some(({ id }) => id === 'ElapsedMinutes') && <TimeHelp />}
       {data && <OperationTotals view={data} address={address} />}
       {data?.pivot && data.rows.items.length > 0 && <OperationPivot view={data} pivot={data.pivot} address={address} />}
       {data && (

@@ -7642,6 +7642,16 @@
     "ofTotals": "Les travaux derrière ce total.",
     "noList": "Il n’y a pas de liste de travaux pour ce nombre.",
     "back": "Retour au rapport",
-    "personHidden": "Personne omise"
+    "personHidden": "Personne omise",
+    "times": {
+      "title": "Comment lire les temps",
+      "labour": "La main-d’œuvre nette additionne le temps de chaque personne. Deux personnes pendant vingt minutes font quarante minutes.",
+      "elapsed": "Le temps écoulé est celui de l’horloge entre le début et la fin. Pour ces deux personnes, il est de vingt minutes.",
+      "waiting": "L’attente est la part du temps écoulé pendant laquelle personne n’a travaillé.",
+      "plan": "Le temps prévu est une estimation de la main-d’œuvre. Le temps du niveau de service est un engagement sur l’horloge. L’un ne remplace pas l’autre.",
+      "middle": "Chaque temps est la valeur médiane de ses travaux, si bien qu’un seul long travail le change peu."
+    },
+    "byPerson": "Répartir par personne",
+    "byPersonHelp": "Les personnes sont classées par nom. Les nombres ne jugent personne."
   }
 }
