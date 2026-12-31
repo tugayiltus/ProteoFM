@@ -244,9 +244,9 @@ public sealed class ConditionPilotService(
         var last = channel.RemovedAt < end ? channel.RemovedAt.Value : end;
         var rows = await context.Database.SqlQuery<HourValues>(
             $"""
-            SELECT date_trunc('hour', part.at, 'UTC') AS "HourAt",
-                (sum(part.total) / sum(part.amount))::double precision AS "Mean",
-                min(part.lowest) AS "Lowest", max(part.highest) AS "Highest"
+            SELECT date_trunc('hour', part.at, 'UTC') AS hour_at,
+                (sum(part.total) / sum(part.amount))::double precision AS mean,
+                min(part.lowest) AS lowest, max(part.highest) AS highest
             FROM (
                 SELECT observed_at AS at, value AS total, 1::bigint AS amount, value AS lowest, value AS highest
                 FROM org.samples
