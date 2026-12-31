@@ -407,6 +407,15 @@ connection shows.
   made of them. With too few failures the page says that the counts prove nothing.
 - **Tests:** `health.test.tsx`, `screens.spec.ts`.
 
+## `/assets/:id/production` Production and effectiveness of an asset
+
+- **Who:** `ViewAssets` for the records, `ViewReports` for the effectiveness; without it the page says why the figures are missing. Recording and
+  withdrawing need `ManageAssets`, and only an active asset takes new records.
+- **Effectiveness:** availability, performance, quality and their product for chosen days. When one part is missing no figure is shown and the part
+  is named. A performance above 100 % stays as it is, with a hint to check the ideal rate.
+- **Records:** time, planned time, amounts and ideal rate. An unknown amount is called unknown, never zero. A withdrawn record stays with its reason.
+- **Tests:** `production.test.tsx`, `screens.spec.ts`.
+
 ## `/assets/:id/signals` Signals of one asset
 
 - **Open alarms:** code with its meaning, kind, machine, and since when on the clocks of the site. An alarm that opened a downtime leads to the

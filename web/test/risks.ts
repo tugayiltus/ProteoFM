@@ -132,6 +132,24 @@ export const LEAK_CHANGE: Schemas['FailureAnalysisChangeItem'] = {
   reason: 'A monthly look was agreed', changedBy: null, changedAt: '2026-12-10T09:00:00Z',
 };
 
+type ProductionRecord = Schemas['ProductionRecordItem'];
+
+export const MORNING: ProductionRecord = {
+  id: id('f401'), assetId: BOOSTER.id, startedAt: '2026-12-29T05:00:00Z', endedAt: '2026-12-29T13:00:00Z', plannedMinutes: 480,
+  produced: 1200, good: 1140, idealPerHour: 200, unit: 'pieces', recordedBy: 'Ada Yılmaz', recordedAt: '2026-12-29T14:00:00Z',
+  withdrawnAt: null, withdrawalReason: null, version: 1,
+};
+/** Nobody counted the good pieces or knew the ideal rate, and the record was taken back. */
+export const WITHDRAWN: ProductionRecord = {
+  ...MORNING, id: id('f402'), startedAt: '2026-12-28T05:00:00Z', endedAt: '2026-12-28T13:00:00Z', produced: 900, good: null, idealPerHour: null,
+  withdrawnAt: '2026-12-28T15:00:00Z', withdrawalReason: 'Wrong machine', version: 2,
+};
+export const EFFECTIVE: Schemas['AssetEffectiveness'] = {
+  asset: WARM.asset, from: '2026-11-30T00:00:00Z', to: '2026-12-30T00:00:00Z', records: 1,
+  figures: { availability: 0.9, performance: 0.8, quality: 0.95, effectiveness: 0.684, missing: [] },
+};
+export const PRODUCTION = `${ORG}/assets/${BOOSTER.id}/production-records`;
+
 export function riskAnswers(): Record<string, Handler> {
   return {
     [`GET ${RISKS}`]: () => ({ items: ALL_RISKS, total: 60 }),
@@ -139,6 +157,8 @@ export function riskAnswers(): Record<string, Handler> {
     [healthRoute(MOTOR.id)]: () => HEALTH_OF_MOTOR,
     [reviewRoute(BOOSTER.id)]: () => REVIEW,
     [reviewRoute(MOTOR.id)]: () => ({ ...REVIEW, asset: NOISY.asset }),
+    [`GET ${PRODUCTION}`]: () => ({ items: [MORNING, WITHDRAWN], total: 60 }),
+    [`GET ${ORG}/assets/${BOOSTER.id}/effectiveness`]: () => EFFECTIVE,
     [`GET ${ANALYSES}`]: () => ({ items: [LEAK_OF_PUMP, BLOCK_OF_PUMPS], total: 60 }),
     [`GET ${ANALYSES}/${LEAK_OF_PUMP.id}/history`]: () => ({ items: [LEAK_CHANGE], total: 1 }),
     [`GET ${PROPOSALS}`]: () => ({ items: ALL_PROPOSALS, total: 60 }),
