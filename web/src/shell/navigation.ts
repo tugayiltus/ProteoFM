@@ -78,6 +78,7 @@ import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
 import { canUseMessages, MESSAGES_ADDRESS } from '../features/messages/messages';
+import { OPERATIONS_ADDRESS } from '../features/operationViews/operationViews';
 import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import { canSeeRequests, ORDERS_ADDRESS, PURCHASING_ADDRESS } from '../features/purchasing/purchasing';
@@ -198,6 +199,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: DASHBOARDS_ADDRESS, text: 'dashboards', icon: Squares2X2Icon });
     groups[0]?.items.push({ href: CATALOGUE_ADDRESS, text: 'reportCatalogue', icon: FolderOpenIcon });
     groups[0]?.items.push({ href: SCHEDULES_ADDRESS, text: 'reportSchedules', icon: PaperAirplaneIcon });
+    groups[0]?.items.push({ href: OPERATIONS_ADDRESS, text: 'operationViews', icon: ChartBarIcon });
     groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
     groups[0]?.items.push({ href: REPORT_ADDRESS, text: 'cleaningReport', icon: TableCellsIcon });
     groups[0]?.items.push({ href: HISTORY_ADDRESS, text: 'inspectionHistory', icon: PresentationChartBarIcon });

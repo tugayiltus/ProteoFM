@@ -11,6 +11,7 @@ export type BudgetItem = Schemas['BudgetItem'];
 
 export const RATES_ADDRESS = `${COSTS_ADDRESS}/rates`;
 export const BUDGETS_ADDRESS = '/budgets';
+export const SCENARIO_ADDRESS = `${BUDGETS_ADDRESS}/scenario`;
 
 /** Whose hour a rate prices. A rate of a person comes before one of a skill, and that before the one of the site. */
 export const RATE_OWNERS = ['facility', 'person', 'skill'] as const;

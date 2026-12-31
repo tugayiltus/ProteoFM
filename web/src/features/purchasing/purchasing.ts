@@ -141,6 +141,17 @@ export function useOrders(filter: OrderFilter, page: number) {
   });
 }
 
+/** Every order of the site that the person sees, for a choice. */
+export function useOrdersOf(facilityId: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...root(orgId), 'orders of', facilityId],
+    queryFn: ({ signal }) => readAll((page) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/purchase-orders', { params: { path: { orgId }, query: { facilityId, ...page } }, signal }))
+    )),
+  });
+}
+
 export function useOrder(id: string) {
   const orgId = useOrgId();
   return useQuery({

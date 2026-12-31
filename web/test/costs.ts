@@ -24,6 +24,8 @@ export const READING_COSTS: Schemas['Account']['permissions'] = rights('ViewLoca
 export const MANAGING_COSTS: Schemas['Account']['permissions'] = [
   ...READING_COSTS, ...rights('ManageCosts', 'ViewVendors', 'ViewTeams', 'ViewMembers', 'ManageAssets'),
 ];
+/** Sees the costs and plans the maintenance too. */
+export const PLANNING_COSTS = [...MANAGING_COSTS, ...rights('ManageWorkOrders')];
 
 /** Two hours at 300. */
 export const LABOUR: Schemas['CostItem'] = {

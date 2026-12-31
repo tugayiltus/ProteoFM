@@ -100,6 +100,43 @@ export const NEEDED: Schemas['WorkPartItem'] = {
 };
 export const WORK_PARTS: Schemas['WorkParts'] = { parts: [NEEDED], reservations: [HELD], canPlan: true };
 
+export const SOURCES = `/orgs/${NORTH.id}/stock-sources`;
+/** Another system keeps what lies in the main store. */
+export const STORE_SOURCE: Schemas['StockSourceItem'] = {
+  id: id('b801'), warehouse: { id: MAIN_STORE.id, name: MAIN_STORE.name }, part: null, facilityId: SITE.id, name: 'Ledger one',
+  lastReconciledAt: '2026-12-20T09:00:00Z', version: 5,
+};
+/** The six free seals of the van. */
+export const IN_VAN: Schemas['StockItem'] = {
+  ...ON_SHELF, binId: VAN_BOX.id, binCode: VAN_BOX.code, warehouseId: VAN.id, warehouseName: VAN.name, onHand: 6, reserved: 0,
+};
+export const SUPPLY: Schemas['PartSupplyDetails'] = {
+  partId: SMALL_SEAL.id, unit: SMALL_SEAL.unit, seesPurchases: true, need: null,
+  stores: [
+    {
+      warehouseId: MAIN_STORE.id, name: MAIN_STORE.name, facilityId: SITE.id, isActive: true, onHand: 4, reserved: 3, available: 1,
+      source: null, lastReconciledAt: null,
+    },
+    {
+      warehouseId: VAN.id, name: VAN.name, facilityId: SITE.id, isActive: true, onHand: 6, reserved: 0, available: 6, source: null, lastReconciledAt: null,
+    },
+  ],
+  vendors: [{ id: id('b701'), name: 'Seal trade' }],
+  lastPurchase: {
+    orderId: id('b702'), orderNumber: 'PO-000031', vendor: { id: id('b701'), name: 'Seal trade' }, facilityId: SITE.id,
+    receivedAt: '2026-12-10T09:00:00Z', quantity: 5, unitPrice: 12.5, currency: 'EUR',
+  },
+  movements: [ISSUED],
+};
+/** Ten are needed in the main store, and one is free there. The van has six of the nine that are missing. */
+export const NEED: Schemas['SupplyNeed'] = {
+  warehouseId: MAIN_STORE.id, quantity: 10, available: 1, missing: 9,
+  options: [
+    { way: 'Transfer', warehouseId: VAN.id, warehouseName: VAN.name, facilityId: SITE.id, quantity: 6, isAllowed: true },
+    { way: 'Purchase', warehouseId: null, warehouseName: null, facilityId: null, quantity: 3, isAllowed: true },
+  ],
+};
+
 const page = <T>(items: T[], total = items.length) => ({ items, total });
 
 /** Answers everything that the pages of the parts, the stores and the stock ask for. */
@@ -109,10 +146,13 @@ export function onParts(api: FakeApi) {
     [`GET ${PARTS}/groups`]: (_body, _path, query) => (query?.get('by') === 'Warehouse'
       ? page([{ id: MAIN_STORE.id, name: MAIN_STORE.name, parts: 2 }])
       : page([{ id: null, name: 'Seals', parts: 2 }, { id: null, name: null, parts: 1 }])),
+    [`GET ${SOURCES}`]: () => page([]),
     [`GET ${WAREHOUSES}`]: () => page([MAIN_STORE, VAN]),
     [`GET ${WAREHOUSES}/${MAIN_STORE.id}/bins`]: () => page([SHELF, DRAWER, OLD_SHELF]),
     [`GET ${WAREHOUSES}/${VAN.id}/bins`]: () => page([VAN_BOX]),
-    [`GET ${STOCK}`]: () => page([ON_SHELF, LARGE_ON_SHELF]),
+    [`GET ${STOCK}`]: (_body, _path, query) => page(
+      query?.get('warehouseId') === VAN.id && query.get('partId') === SMALL_SEAL.id ? [IN_VAN] : [ON_SHELF, LARGE_ON_SHELF],
+    ),
     [`GET ${STOCK}/movements`]: (_body, _path, query) => page(LEDGER.filter(({ kind }) => !query?.has('kind') || query.get('kind') === kind)),
     [`GET ${STOCK}/reservations`]: () => page([HELD]),
     [`GET ${STOCK}/window-needs`]: () => [WINDOW_NEED],
@@ -130,6 +170,9 @@ export function onParts(api: FakeApi) {
           ? [{ id: LARGE_SEAL.id, sku: LARGE_SEAL.sku, name: LARGE_SEAL.name, reason: 'With the adapter ring only.', available: 9 }]
           : [],
         assets: part === SMALL_SEAL ? [{ id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name }] : [],
+      }),
+      [`GET ${PARTS}/${part.id}/supply`]: (_body, _path, query) => ({
+        ...SUPPLY, partId: part.id, need: query?.has('warehouseId') ? NEED : null,
       }),
       [`GET ${PARTS}/${part.id}/files`]: () => page(FILES),
     });

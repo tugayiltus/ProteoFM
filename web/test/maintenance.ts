@@ -113,7 +113,7 @@ export function onMaintenance(api: FakeApi): FakeApi {
     const [from, to] = [query.get('from') ?? '', query.get('to') ?? ''];
     const matches = (name: string, value: string) => (query.get(name) ?? value) === value;
     return ALL_PERIODS.filter((one) => (
-      from <= dayOf(one) && dayOf(one) <= to && matches('status', one.status) && matches('planId', one.planId) && matches('assetId', one.asset.id)
+      from <= dayOf(one) && dayOf(one) <= to && matches('status', one.status ?? '') && matches('planId', one.planId) && matches('assetId', one.asset.id)
     ));
   };
   api.on({

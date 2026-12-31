@@ -53,6 +53,6 @@ test('the reports with their own page stay reachable, each for those who may ope
   await openApp('/reports', catalogue('HandleIncidents', 'ViewAssets'));
   const all = (await group('Reports with their own page')).getAllByRole('link').map((link) => link.getAttribute('href'));
   expect(all).toEqual([
-    '/reports/work-orders', '/reports/critical-assets', '/reports/cleaning', '/reports/inspections', '/reports/patrols', '/reports/incidents',
+    '/reports/operations', '/reports/work-orders', '/reports/critical-assets', '/reports/cleaning', '/reports/inspections', '/reports/patrols', '/reports/incidents',
   ]);
 });

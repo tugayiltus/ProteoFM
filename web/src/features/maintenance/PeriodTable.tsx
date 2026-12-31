@@ -52,7 +52,7 @@ export function PeriodTable({ periods }: { periods: Period[] }) {
           },
           {
             key: 'actions', header: t('members.actions'), width: pixel(MENU_WIDTH),
-            renderCell: (period) => canMove(period.status) && (
+            renderCell: (period) => period.status && canMove(period.status) && (
               <MoreMenu
                 label={t('people.actionsFor', { name: `${period.title}, ${dateTimeIn(period.timeZone, period.dueAt)}` })}
                 items={[{ label: t('maintenance.move'), onClick: () => setMoved(period) }]}

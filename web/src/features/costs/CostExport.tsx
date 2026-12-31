@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { EXPORT_FORMATS } from '../parts/parts';
@@ -12,6 +13,7 @@ export function CostExport({ filter }: { filter: CostFilter }) {
   return (
     <VStack gap={2}>
       <ProblemBanner error={file.error} />
+      {filter.currency && <Text>{t('costs.exportCurrencies')}</Text>}
       <HStack gap={2} wrap="wrap">
         {EXPORT_FORMATS.map((format) => (
           <Button

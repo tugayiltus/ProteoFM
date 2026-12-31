@@ -960,6 +960,25 @@ The state changes to Passed with the first green run.
 | WB5, screens: time shows its activity and its cost only with the right, and hours of a vendor are entered once | `field.test.tsx`, `workCosts.test.tsx`, `materials.spec.ts` | Written, not run yet |
 | WB5, screens: the look at a manual is confirmed for oneself, and a value outside the range takes a serial number along | `handIn.test.tsx`, `procedureFiles.test.tsx`, `findings.test.tsx`, `inspections.spec.ts` | Written, not run yet |
 
+## WB6, operation views
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| WB6-T: four works in two hours are two works an hour, and without time there is no rate | `OperationViewTests.FourWorksInTwoHoursAreTwoWorksAnHour`, `OperationViewTests.WithoutTimeThereIsNoRateAndTheReasonStandsInItsPlace`, `OperationTimeTests` | Written, not run yet |
+| WB6-T: a count opens the works behind it, and the list has the same number for the same reader | `OperationAccessTests.EveryCountOpensAsManyWorksForTheSameReader` | Written, not run yet |
+| WB6-T: the first and the last day have a time by the clock of the site, and a wrong filter is refused | `OperationViewTests.TheTimeOfDayBelongsToTheSite`, `OperationViewTests.ADayWithAChangeOfTheClockHasAllItsHours`, `OperationAccessTests.AWrongFilterIsRefusedAndNamed`, `WorkPeriodTests` | Written, not run yet |
+| WB6-T: costs and persons are checked each on its own | `OperationAccessTests.CostsVendorsPlacesAndPlansEachNeedTheirOwnRight`, `OperationAccessTests.WithoutTheRightToSeePersonsNobodyIsNamedAndNobodyCanBeGuessed` | Written, not run yet |
+| WB6-T: the views are saved views of the reports in the catalogue | `OperationViewTests.TheElevenViewsStandOnReportsOfTheCatalogue` | Written, not run yet |
+| A23-T: two people for twenty minutes are forty minutes of labour and twenty of elapsed time, and the waiting is named | `OperationViewTests.TwoPeopleForTwentyMinutesAreFortyMinutesOfLabourAndTwentyOfElapsedTime` | Written, not run yet |
+| A23: only like work is compared, and the split by person is no ranking | `OperationViewTests.OnlyLikeWorkIsComparedAndTheMiddleValueCounts`, `OperationViewTests.ThePersonalSplitIsInTheOrderOfTheNamesAndComparesNobodyWithThePlan` | Written, not run yet |
+| WB6-T, screens: the list names the views, what each answers, its reports and what is missing | `operationViews.test.tsx`, `screens.spec.ts` | Written, not run yet |
+| WB6-T, screens: days, times and every choice stand in the address, and a refused filter is named | `filter.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
+| WB6-T, screens: 4 works in 2 hours are 2 an hour, a missing value has its reason, and currencies are not added | `table.test.tsx` | Written, not run yet |
+| WB6-T, screens: the drawing and the table of the productivity show the same numbers from one answer | `pivot.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
+| WB6-T, screens: a count leads to as many works with the same filter, and back | `works.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
+| A23-T, screens: the times stand apart with their explanation, and the split by person is off at first | `times.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
+| WB6, screens: the file has the filter of the page and its own language, and one that is too large is refused | `file.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
+
 ## S6, reports and own dashboards
 
 The state changes to Passed with the first green run.
@@ -984,6 +1003,35 @@ The state changes to Passed with the first green run.
 | E14-T: a change of the clock gives one delivery | `ReportScheduleTests.AChangeOfTheClockGivesOneDeliveryForThePeriod`, `ReportCalendarTests.AChangeOfTheClockGivesOneRunForEachDay` | Written, not run yet |
 | E14-T: an old link is closed for a recipient without the right | `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |
 | A file names no team that its reader may not see | `ReportFilterNameTests.AFileDoesNotNameATeamOfASiteThatItsReaderMayNotSee`, `ReportScheduleTests.NoAnswerNamesTheTeamOfTheFilter` | Written, not run yet |
+
+## D5, budget of a year and supply of parts
+
+The screens stand in the same table.
+
+| Scenario | Test | State |
+| --- | --- | --- |
+| D5-T: of 100,000 planned, 30,000 spent and 20,000 ordered leave 50,000 | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce` | Written, not run yet |
+| D5-T: as 5,000 of the order are used, what is left stays the same | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce` | Written, not run yet |
+| D5-T: an order, its use and its invoice are one expense | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce`, `BudgetFigureTests.TheInvoiceOfAnOrderIsNoSecondExpense` | Written, not run yet |
+| D5-T: every three and every four months are compared over the same days | `BudgetScenarioTests.ThreeAndFourMonthsAreComparedOverTheSameDays` | Written, not run yet |
+| D5: an approved version never changes | `AnnualBudgetTests.AChangeOfAnApprovedPlanIsANewVersion`, `AnnualBudgetTests.TheDatabaseKeepsAnApprovedVersion` | Written, not run yet |
+| D5: a year is spread over its months without losing a cent | `BudgetMathTests.AYearIsSpreadWithoutLosingACent` | Written, not run yet |
+| D5: a version tells nothing of sites that the person does not see | `AnnualBudgetTests.AVersionWithoutAnOwnLineIsNotThere`, `AnnualBudgetTests.APersonSeesThePlanOfTheirSites` | Written, not run yet |
+| D5: a transfer is offered before a purchase | `PartSupplyTests.ATransferIsOfferedBeforeAPurchase`, `PartSupplyTests.WhatAnotherStoreHasIsNotBought` | Written, not run yet |
+| D5: imported stock has one source and the time of its last list | `StockSourceTests.OnlyTheNamedSystemChangesTheQuantities`, `StockSourceTests.AListSetsTheBinsAndTheTimeOfTheReconciliation`, `StockSourceTests.AListOfAnotherSystemIsRefused` | Written, not run yet |
+| D5, screens: the budgets of the departments stay, and the plans of a year stand beside them | `plans.test.tsx`, `screens.spec.ts` | Written, not run yet |
+| D5, screens: a new plan names a month only where one was chosen, and says that other amounts are spread over the year | `plans.test.tsx` | Written, not run yet |
+| D5, screens: of 100,000 planned, 30,000 are spent and 20,000 ordered, so 50,000 are available | `figures.test.tsx`, `budgets.spec.ts` | Written, not run yet |
+| D5, screens: the drawing and the table show the same numbers by month, kind and site | `figures.test.tsx` | Written, not run yet |
+| D5, screens: what the person may not see is not shown with its reason, never as zero, and other currencies are never added | `figures.test.tsx` | Written, not run yet |
+| D5, screens: each open commitment leads to its order, page by page | `figures.test.tsx`, `budgets.spec.ts` | Written, not run yet |
+| D5, screens: each version can be read with its reason, its dates and its amounts | `versions.test.tsx` | Written, not run yet |
+| D5, screens: a draft is changed, a new version asks for its reason, and a draft counts only after a confirmation | `versions.test.tsx` | Written, not run yet |
+| D5, screens: when somebody else was faster, nothing that was typed is lost | `versions.test.tsx` | Written, not run yet |
+| D5, screens: three and four months between the works of a plan are compared over the same days, and no plan changes | `scenario.test.tsx`, `budgets.spec.ts` | Written, not run yet |
+| D5, screens: a part names its stores, vendors, last purchase and movements, and a missing quantity is offered as a transfer before a purchase | `supply.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| D5, screens: stock that another system keeps names its source and the time of its last list, and changes only with a list | `sources.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| D5, screens: an expense of an order is not entered a second time, and the costs are narrowed to one currency | `costs.test.tsx` | Written, not run yet |
 
 ## Planned cards
 
@@ -1024,7 +1072,7 @@ The state changes to Passed with the first green run.
 | D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
 | S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Tests are written and not run yet, see the table of S5. A28 waits for S2 and S3 |
 | S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | The server part and the screens are written, not run yet |
-| WB6 (F3) | Operation reports | WB6-T, A23-T | Planned |
+| WB6 (F3) | Operation reports | WB6-T, A23-T | Written |
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
 | S7 (F3) | Own roles, states and rules | S7-T | Written |
 | G10 (F3) | Automatic translation of content | G10-T | Written |

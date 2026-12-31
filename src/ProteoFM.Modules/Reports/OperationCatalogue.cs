@@ -1,0 +1,89 @@
+using ProteoFM.Modules.Identity;
+using static ProteoFM.Modules.Reports.OperationColumnId;
+
+namespace ProteoFM.Modules.Reports;
+
+/// <summary>
+/// The operation views. Each is a saved view of reports that the catalogue already has, with its own columns, and no report
+/// of its own (ADR-0077).
+/// </summary>
+internal static class OperationCatalogue
+{
+    private static readonly Permission[] Work = [Permission.ViewWorkOrders];
+    private static readonly Permission[] Planning = [Permission.ViewWorkOrders, Permission.ManageWorkOrders];
+
+    public static IReadOnlyList<OperationDefinition> All { get; } =
+    [
+        new("OP01", ["R02"], Work,
+            Columns(Site, WorkType, Department, Team, Completed, NetMinutes, WorksPerHour, WithoutTime),
+            (all, question, token) => all.Times.ProductivityAsync(question, token))
+        {
+            Pivot = new OperationPivot([Site, Department, Team], WorkType, [Completed, NetMinutes, WorksPerHour]),
+        },
+        new("OP02", ["R01", "R32"], Work,
+            Columns(
+                Number, Title, Site, WorkType, Status, CalledAt, PlannedArrivalAt, ArrivedAt, StartedAt, DeliveredAt, ClosedAt,
+                Vendor, Evidence, Works),
+            (all, question, token) => all.Works.ServiceAsync(question, token)),
+        new("OP03", ["R07", "R11"], Work,
+            Columns(
+                WorkType, Template, ProcedureVersion, AssetGroup, Person, Completed, Samples, NetMinutes, ElapsedMinutes,
+                WaitingMinutes, EstimateSamples, EstimateMinutes, DeviationSamples, DeviationMinutes, TargetSamples,
+                TargetMinutes),
+            (all, question, token) => all.Times.PerformanceAsync(question, token))
+        {
+            HasPersonSplit = true,
+        },
+        new("OP04", ["R01", "R02", "R03"], Work, Columns(Day, Opened, Completed, Cancelled, OpenAtEnd),
+            (all, question, token) => all.Works.TrendAsync(question, token)),
+        new("OP05", ["R13", "R14"], Planning,
+            Columns(Title, Asset, Site, MaintenanceStatus, FirstDueAt, DueAt, Department, Team, Person, Number, Periods),
+            (all, question, token) => all.Plans.WaitingAsync(question, token))
+        {
+            HasStatus = false,
+            LooksBothWays = true,
+        },
+        new("OP06", ["R09"], Planning,
+            Columns(
+                Number, Title, Site, WorkType, ChangedAt, PreviousDueAt, DueAt, MovedMinutes, Reason, Department, Team, Works),
+            (all, question, token) => all.Plans.PostponedAsync(question, token)),
+        new("OP07", ["R02", "R03", "R04"], Work, Columns(Department, Week, Works, Completed, Late),
+            (all, question, token) => all.Works.DepartmentsAsync(question, token)),
+        new("OP08", ["R01", "R03"], Work, Columns(Site, Building, Floor, Area, Works, Open, Completed),
+            (all, question, token) => all.Works.LocationsAsync(question, token)),
+        new("OP09", ["R01"], Work, Columns(WorkType, Priority, Status, Works),
+            (all, question, token) => all.Works.KindsAsync(question, token)),
+        new("OP10", ["R03", "R05"], Work, Columns(Site, Department, Team, Works, Open, Unassigned, Late),
+            (all, question, token) => all.Works.QueuesAsync(question, token)),
+        new("OP11", ["R01", "R42"], Work,
+            Columns(
+                Number, Title, Site, WorkType, Priority, Status, Department, Team, OpenedBy, CreatedAt, ClosedAt, NetMinutes,
+                Cost, Works),
+            (all, question, token) => all.Works.TasksAsync(question, token)),
+    ];
+
+    public static OperationDefinition? Find(string id) =>
+        All.SingleOrDefault(view => string.Equals(view.Id, id, StringComparison.Ordinal));
+
+    private static OperationColumn[] Columns(params OperationColumnId[] ids) =>
+        [.. ids.Select(id => new OperationColumn(id, KindOf(id)))];
+
+    private static OperationColumnKind KindOf(OperationColumnId id) => id switch
+    {
+        WorkType => OperationColumnKind.WorkType,
+        Priority => OperationColumnKind.Priority,
+        Status => OperationColumnKind.Status,
+        MaintenanceStatus => OperationColumnKind.MaintenanceStatus,
+        Day or Week => OperationColumnKind.Day,
+        Works or Opened or Completed or Cancelled or Open or OpenAtEnd or Late or Unassigned or WithoutTime or Samples
+            or EstimateSamples or TargetSamples or DeviationSamples => OperationColumnKind.Works,
+        Periods or Evidence => OperationColumnKind.Number,
+        NetMinutes or EstimateMinutes or ElapsedMinutes or WaitingMinutes or DeviationMinutes or TargetMinutes
+            or MovedMinutes => OperationColumnKind.Minutes,
+        WorksPerHour => OperationColumnKind.Rate,
+        CreatedAt or CalledAt or PlannedArrivalAt or ArrivedAt or StartedAt or DeliveredAt or ClosedAt or FirstDueAt
+            or PreviousDueAt or DueAt or ChangedAt => OperationColumnKind.Time,
+        Cost => OperationColumnKind.Money,
+        _ => OperationColumnKind.Text,
+    };
+}

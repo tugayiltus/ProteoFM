@@ -29,6 +29,7 @@ export function useCatalogue() {
 
 /** The reports with a page of their own. They ask further questions, so the catalogue leads to them too. */
 const OWN_PAGES = [
+  { href: '/reports/operations', text: 'operations', title: 'operationViews.title', needs: [] },
   { href: '/reports/work-orders', text: 'workOrders', title: 'reports.title', needs: [] },
   { href: '/reports/critical-assets', text: 'criticalAssets', title: 'reliability.criticalTitle', needs: ['ViewAssets'] },
   { href: '/reports/cleaning', text: 'cleaning', title: 'nav.cleaningReport', needs: [] },

@@ -1,7 +1,8 @@
 import { Button } from '@astryxdesign/core/Button';
-import { HStack } from '@astryxdesign/core/Stack';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
@@ -10,15 +11,18 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { DepartmentPicker } from '../assets/RecordPicker';
-import type { Entry } from '../assets/assets';
+import { oneOf, type Entry } from '../assets/assets';
+import { PlanList } from '../budgets/PlanList';
 import { SiteFilter } from '../reports/SiteFilter';
 import { BudgetTable } from './BudgetTable';
 import { CostLinks } from './CostLinks';
 import { NewBudgetDialog } from './NewBudgetDialog';
 import { useBudgets } from './rates';
 
+const TABS = ['departments', 'annual'] as const;
+
 /** The planned money of the departments beside what they have spent. */
-export default function BudgetsPage() {
+function DepartmentBudgets() {
   const { t } = useTranslation();
   const account = useSignedIn();
   const address = useAddressFilter();
@@ -28,9 +32,8 @@ export default function BudgetsPage() {
   const canSeeDepartments = isAllowedSomewhere(account, 'ViewTeams');
   const { data, error } = useBudgets({ facilityId: address.id('site'), departmentId: address.id('department'), on }, address.page);
   return (
-    <Page title={t('budgets.title')}>
+    <VStack gap={6}>
       <Text color="secondary">{t('budgets.help')}</Text>
-      <CostLinks />
       {canSeeDepartments && isAllowedSomewhere(account, 'ManageCosts') && (
         <HStack><Button label={t('budgets.add')} onClick={() => setIsAdding(true)} /></HStack>
       )}
@@ -62,6 +65,31 @@ export default function BudgetsPage() {
         <BudgetTable budgets={data?.items ?? []} />
       </ListFrame>
       {isAdding && <NewBudgetDialog onClose={() => setIsAdding(false)} />}
+    </VStack>
+  );
+}
+
+/** The budgets of the departments, and beside them the plans of a year. */
+export default function BudgetsPage() {
+  const { t } = useTranslation();
+  const address = useAddressFilter();
+  const panelId = useId();
+  const tab = oneOf(TABS, address.text('tab')) ?? 'departments';
+  return (
+    <Page title={t('budgets.title')}>
+      <CostLinks />
+      <TabList
+        role="tablist"
+        aria-label={t('annualBudgets.sections')}
+        value={tab}
+        onChange={(value) => address.changeAll({ tab: value, department: null, on: null, year: null })}
+        hasDivider
+      >
+        {TABS.map((value) => <Tab key={value} value={value} label={t(`annualBudgets.tabs.${value}`)} panelId={panelId} />)}
+      </TabList>
+      <VStack id={panelId} role="tabpanel" aria-label={t(`annualBudgets.tabs.${tab}`)}>
+        {tab === 'departments' ? <DepartmentBudgets /> : <PlanList />}
+      </VStack>
     </Page>
   );
 }

@@ -353,6 +353,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<StockBalance> StockBalances => Set<StockBalance>();
 
+    public DbSet<StockSource> StockSources => Set<StockSource>();
+
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
 
     public DbSet<PartNeed> PartNeeds => Set<PartNeed>();
@@ -424,6 +426,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<Budget> Budgets => Set<Budget>();
 
     public DbSet<BudgetVersion> BudgetVersions => Set<BudgetVersion>();
+
+    public DbSet<AnnualBudget> AnnualBudgets => Set<AnnualBudget>();
+
+    public DbSet<AnnualBudgetVersion> AnnualBudgetVersions => Set<AnnualBudgetVersion>();
+
+    public DbSet<AnnualBudgetLine> AnnualBudgetLines => Set<AnnualBudgetLine>();
 
     public DbSet<AssetEvent> AssetEvents => Set<AssetEvent>();
 
@@ -771,6 +779,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Warehouse>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Bin>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StockBalance>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StockSource>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StockMovement>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PartNeed>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StockReservation>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -807,6 +816,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<CostEntry>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Budget>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<BudgetVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AnnualBudget>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AnnualBudgetVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AnnualBudgetLine>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetEvent>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetTransfer>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Connector>().HasQueryFilter(row => row.TenantId == TenantId);

@@ -3767,6 +3767,120 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// The plans of a year and the systems that keep stock outside. The numbers of a version change only while it is a draft,
+    /// so what somebody approved stays what it was (ADR-0075).
+    /// </summary>
+    public const string Budgets =
+        """
+        ALTER TABLE org.annual_budgets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.annual_budgets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.annual_budgets USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.annual_budgets AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (version) ON org.annual_budgets TO proteofm_api;
+
+        ALTER TABLE org.annual_budget_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.annual_budget_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.annual_budget_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.annual_budget_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (state, reason, approved_by, approved_at, replaced_at) ON org.annual_budget_versions
+            TO proteofm_api;
+
+        ALTER TABLE org.annual_budget_lines ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.annual_budget_lines FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.annual_budget_lines USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.annual_budget_lines AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.annual_budget_lines TO proteofm_api;
+
+        ALTER TABLE org.stock_sources ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_sources FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_sources USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.stock_sources AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (last_reconciled_at, version), DELETE ON org.stock_sources TO proteofm_api;
+
+        CREATE FUNCTION org.check_annual_budget_version() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF TG_OP = 'INSERT' THEN
+                IF NEW.state <> 'Draft' THEN
+                    RAISE EXCEPTION 'A version of a budget begins as a draft.' USING ERRCODE = 'check_violation';
+                END IF;
+                RETURN NEW;
+            END IF;
+            IF TG_OP = 'DELETE' THEN
+                IF OLD.state <> 'Draft' THEN
+                    RAISE EXCEPTION 'An approved version of a budget stays.' USING ERRCODE = 'check_violation';
+                END IF;
+                RETURN OLD;
+            END IF;
+            IF (OLD.state = 'Draft' AND NEW.state NOT IN ('Draft', 'Approved'))
+                OR (OLD.state <> 'Draft' AND (OLD.state <> 'Approved' OR NEW.state <> 'Replaced'
+                    OR (NEW.tenant_id, NEW.budget_id, NEW.number, NEW.reason, NEW.approved_by, NEW.approved_at)
+                        IS DISTINCT FROM
+                        (OLD.tenant_id, OLD.budget_id, OLD.number, OLD.reason, OLD.approved_by, OLD.approved_at))) THEN
+                RAISE EXCEPTION 'An approved version of a budget is only replaced.' USING ERRCODE = 'check_violation';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER tr_annual_budget_versions_state BEFORE INSERT OR UPDATE OR DELETE ON org.annual_budget_versions
+            FOR EACH ROW EXECUTE FUNCTION org.check_annual_budget_version();
+
+        CREATE FUNCTION org.check_annual_budget_line() RETURNS trigger LANGUAGE plpgsql AS $$
+        DECLARE
+            line org.annual_budget_lines;
+            present text;
+        BEGIN
+            IF TG_OP = 'UPDATE' THEN
+                RAISE EXCEPTION 'A line of a budget is written again and never changed.' USING ERRCODE = 'check_violation';
+            END IF;
+            IF TG_OP = 'DELETE' THEN
+                line := OLD;
+            ELSE
+                line := NEW;
+            END IF;
+            SELECT version.state INTO present FROM org.annual_budget_versions version
+                WHERE version.tenant_id = line.tenant_id AND version.budget_id = line.budget_id
+                    AND version.number = line.version_number
+                FOR SHARE;
+            IF present <> 'Draft' THEN
+                RAISE EXCEPTION 'The lines of an approved version of a budget stay.' USING ERRCODE = 'check_violation';
+            END IF;
+            RETURN line;
+        END $$;
+        CREATE TRIGGER tr_annual_budget_lines_state BEFORE INSERT OR UPDATE OR DELETE ON org.annual_budget_lines
+            FOR EACH ROW EXECUTE FUNCTION org.check_annual_budget_line();
+        """;
+
+    /// <summary>The version before knows neither. It would count imported stock as its own, so the way back stops.</summary>
+    public const string BudgetsDown =
+        """
+        ALTER TABLE org.annual_budgets NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.annual_budget_versions NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.annual_budget_lines NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_sources NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.annual_budgets) OR EXISTS (SELECT 1 FROM org.annual_budget_versions)
+                OR EXISTS (SELECT 1 FROM org.annual_budget_lines) THEN
+                RAISE EXCEPTION 'There are budgets of a year. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.stock_sources) THEN
+                RAISE EXCEPTION 'There is stock that another system keeps. The version before cannot keep that apart.';
+            END IF;
+        END $$;
+        DROP TRIGGER tr_annual_budget_lines_state ON org.annual_budget_lines;
+        DROP TRIGGER tr_annual_budget_versions_state ON org.annual_budget_versions;
+        DROP FUNCTION org.check_annual_budget_line();
+        DROP FUNCTION org.check_annual_budget_version();
+        """;
+
+    /// <summary>
     /// An outside system shows its key before the organization is known, so its connection is found by the hash of the key. The
     /// worker only sends messages and deletes readings of datasets that are over. It cannot read what stands in them.
     /// </summary>

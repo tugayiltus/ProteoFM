@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { ApiError } from '../../api/client';
 import { PRICE_NUMBERS } from './price';
 
-/** The server writes `lines[0].packPrice`. A price as a whole is missing where its amount is. */
-const LINE_FIELD = /^lines\[(\d+)\]\.(\w+)$/;
+/** The server writes `lines[0].packPrice`, and `bins[0].quantity` for a list of stock. A price as a whole is missing where its amount is. */
+const LINE_FIELD = /^(?:lines|bins)\[(\d+)\]\.(\w+)$/;
 const NUMBERS: readonly string[] = ['quantity', ...PRICE_NUMBERS];
 
 /** The names of the fields that stand for something else in the request. */

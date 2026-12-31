@@ -14,7 +14,13 @@ const WIDEST_COLUMN = 40;
 const CORNER = 4;
 const BAR_HEIGHT = 10;
 
-export interface ChartPoint { key: string; label: string; value: number | null }
+export interface ChartPoint {
+  key: string;
+  label: string;
+  value: number | null;
+  /** What stands beside the drawing instead of the bare value, such as the reason why there is none. */
+  text?: string;
+}
 /** Points in time stand beside each other, other slices below each other, so that their names have room. */
 export type ChartShape = 'Column' | 'Line' | 'Bar';
 
@@ -28,7 +34,8 @@ interface Props {
   color?: string;
 }
 
-const titled = ({ label, value }: ChartPoint, write: Props['write']) => `${label}: ${write(value)}`;
+const textOf = ({ value, text }: ChartPoint, write: Props['write']) => text ?? write(value);
+const titled = (point: ChartPoint, write: Props['write']) => `${point.label}: ${textOf(point, write)}`;
 
 /** The lowest and the highest value of the drawing. A length only says something when it starts at zero. */
 const range = (points: readonly ChartPoint[]): [number, number] => {
@@ -47,7 +54,7 @@ function Bars({ points, write, color }: Required<Pick<Props, 'points' | 'write' 
       <VStack key={point.key} gap={0.5}>
         <HStack gap={2} justify="between" wrap="wrap">
           <Text type="supporting">{point.label}</Text>
-          <Text type="supporting">{write(point.value)}</Text>
+          <Text type="supporting">{textOf(point, write)}</Text>
         </HStack>
         <svg viewBox={`0 0 ${WIDTH} ${BAR_HEIGHT}`} width="100%">
           <title>{titled(point, write)}</title>

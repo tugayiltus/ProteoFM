@@ -12,7 +12,7 @@ import type { Form } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { useOrgId } from '../assets/assets';
-import { partEntry, useAllWarehouses, useBins, useRefreshStock, type PartEntry, type WarehouseItem } from './parts';
+import { partEntry, useAllWarehouses, useBins, useRefreshStock, warehouseOption, type PartEntry } from './parts';
 import type { Numbers } from './useNumbers';
 
 type Field = ReturnType<Form<string>['field']>;
@@ -70,8 +70,6 @@ function useOpenWarehouses(permission: Permission) {
   const { data, error } = useAllWarehouses();
   return { error, warehouses: (data ?? []).filter(({ isActive, facilityId }) => isActive && isAllowedIn(account, permission, facilityId)) };
 }
-
-const warehouseOption = ({ id, code, name, facilityName }: WarehouseItem) => ({ value: id, label: `${code} · ${name}, ${facilityName}` });
 
 /** One bin of one store. Bins belong to their store, so another store asks for the bin again. */
 export function BinFields({ permission, warehouse, bin, exceptId }: {

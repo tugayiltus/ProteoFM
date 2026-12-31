@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { onAnnualBudgets, onScenario, YEAR_PLAN } from '../test/annualBudgets';
 import { onAssetLife } from '../test/assetLife';
 import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
 import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { OUTSIDE, RESTING, VESSEL, YEARLY } from '../test/controls';
-import { MANAGING_COSTS, onCosts } from '../test/costs';
+import { onCosts, PLANNING_COSTS } from '../test/costs';
 import { MORNING_VIEW, MY_NOTES } from '../test/dashboards';
 import { NOISE, WASTE_WATER } from '../test/environment';
 import { problem } from '../test/fakeApi';
@@ -17,7 +18,7 @@ import { CODE } from '../test/invitations';
 import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
 import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
-import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, SUSPENDED_PLAN } from '../test/maintenance';
+import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, onMaintenance, SUSPENDED_PLAN } from '../test/maintenance';
 import { COLD_STORE, PRESSURE } from '../test/measurements';
 import { BORA } from '../test/members';
 import { DIRECT } from '../test/messages';
@@ -126,14 +127,14 @@ const PRIVATE = [
   ...[COLD_STORE, PRESSURE].map(({ measurement }) => `/measurements/${measurement.id}`), `/measurements/${COLD_STORE.measurement.id}/edit`,
   `/assets/${BOOSTER.id}?tab=measurements`, `/locations/${BUILDING.id}?tab=measurements`,
   ...['', '?view=cards', '?view=groups&by=Warehouse', '?category=Seals&state=active&page=2', '/new', ...CATALOG.map(({ id }) => `/${id}`)].map((part) => `/parts${part}`),
-  ...['stock', 'movements', 'serials', 'files'].map((tab) => `/parts/${SMALL_SEAL.id}?tab=${tab}`), `/parts/${SMALL_SEAL.id}/edit`,
-  '/warehouses', ...['stock', 'movements', 'reservations', 'bins'].map((tab) => `/warehouses/${MAIN_STORE.id}?tab=${tab}`),
+  `/parts/${SMALL_SEAL.id}?tab=supply&store=${MAIN_STORE.id}&quantity=10`, ...['supply', 'stock', 'movements', 'serials', 'files'].map((tab) => `/parts/${SMALL_SEAL.id}?tab=${tab}`), `/parts/${SMALL_SEAL.id}/edit`,
+  '/warehouses', ...['stock', 'movements', 'reservations', 'bins', 'source'].map((tab) => `/warehouses/${MAIN_STORE.id}?tab=${tab}`),
   '/stock/proposals', '/stock/proposals?decision=Open', ...[PROPOSAL, DISMISSED].map(({ id }) => `/stock/proposals/${id}`), '/stock/slow?days=365',
   '/stock/window-needs', `/stock/window-needs?site=${SITE.id}&from=2027-01-04&to=2027-01-10`,
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/cleaning', `/reports/cleaning?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/cleaning?from=2027-01-17&to=2027-01-04',
   '/reports', '/reports?search=no-such-report', `/reports/${COMPLETED_WORK.id}?dimension=Site`, `/reports/${COMPLETED_WORK.id}?dimension=Day`,
-  '/reports/schedules', '/reports/schedules?tab=deliveries', `/reports/runs/${MY_RUN.id}`,
+  '/reports/operations', '/reports/operations/OP01', '/reports/operations/OP03', '/reports/operations/OP01/works?figure=Completed&row=main-inspection', '/reports/schedules', '/reports/schedules?tab=deliveries', `/reports/runs/${MY_RUN.id}`,
   '/dashboards', '/dashboards/new', `/dashboards/${MORNING_VIEW.id}`, `/dashboards/${MORNING_VIEW.id}/edit`, `/dashboards/${MY_NOTES.id}`,
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
   '/security/patrols', `/security/patrols?show=mine&status=Late&site=${SITE.id}&route=${NIGHT_ROUTE.id}&page=2`,
@@ -211,13 +212,18 @@ for (const path of PURCHASES) {
 
 /** The pages of the costs, for a person who may do everything there. */
 const COST_PAGES = [
-  '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`,
+  '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`, '/costs?currency=EUR',
   `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
+  '/budgets?tab=annual', `/budgets?tab=annual&site=${SITE.id}&year=2027&page=2`, '/budgets/annual/new',
+  `/budgets/annual/${YEAR_PLAN.id}`, `/budgets/annual/${YEAR_PLAN.id}?by=site&site=${SITE.id}`, `/budgets/annual/${YEAR_PLAN.id}?tab=commitments&month=3`,
+  `/budgets/annual/${YEAR_PLAN.id}?tab=versions&version=1`, `/budgets/annual/${YEAR_PLAN.id}/edit`,
+  '/budgets/scenario', `/budgets/scenario?site=${SITE.id}&from=2027-02-01&to=2028-01-31&plan=${ACTIVE_PLAN.id}&every=4&unit=Month`,
 ];
 
 for (const path of COST_PAGES) {
   test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
-    await open(page, path, onAssetLife(onCosts(server())).on({ 'GET /me': administrator({ permissions: MANAGING_COSTS }) }));
+    const api = onScenario(onAssetLife(onAnnualBudgets(onCosts(onMaintenance(server())))));
+    await open(page, path, api.on({ 'GET /me': administrator({ permissions: PLANNING_COSTS }) }));
     await expectGoodScreen(page);
   });
 }
