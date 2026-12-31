@@ -3495,9 +3495,8 @@ internal static class RowLevelSecurity
         GRANT SELECT, UPDATE (file_id, reminded_at) ON org.environment_documents TO proteofm_worker;
 
         GRANT INSERT, UPDATE (corrective_work_order_id, origin_work_order_id) ON org.findings TO proteofm_worker;
-        GRANT SELECT ON org.finding_rules TO proteofm_worker;
+        GRANT SELECT (tenant_id, automatic_work, changed_by) ON org.finding_rules TO proteofm_worker;
         GRANT SELECT (created_at) ON org.work_types TO proteofm_worker;
-        GRANT SELECT (id) ON org.inspections TO proteofm_worker;
 
         -- What an organization measures and owes the authorities is not for its vendors.
         CREATE POLICY not_for_vendors ON org.environment_obligations AS RESTRICTIVE TO proteofm_api
@@ -3525,8 +3524,7 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         REVOKE INSERT, UPDATE (corrective_work_order_id, origin_work_order_id) ON org.findings FROM proteofm_worker;
-        REVOKE SELECT ON org.finding_rules FROM proteofm_worker;
+        REVOKE SELECT (tenant_id, automatic_work, changed_by) ON org.finding_rules FROM proteofm_worker;
         REVOKE SELECT (created_at) ON org.work_types FROM proteofm_worker;
-        REVOKE SELECT (id) ON org.inspections FROM proteofm_worker;
         """;
 }
