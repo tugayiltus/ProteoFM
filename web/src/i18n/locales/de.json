@@ -3091,7 +3091,9 @@
       "acceptOne": "Annehmen für {{name}}: {{entry}}",
       "refuseOne": "Ablehnen für {{name}}: {{entry}}",
       "accepted": "Der Eintrag zu {{name}} zählt ab jetzt.",
-      "refused": "Der Eintrag zu {{name}} zählt nicht. Ihre Planung bleibt."
+      "refused": "Der Eintrag zu {{name}} zählt nicht. Ihre Planung bleibt.",
+      "fromTo": "{{from}} bis {{to}}, laut fremdem System",
+      "absence": "Das kommt aus einem fremden System und lässt sich nur dort ändern."
     }
   },
   "schedule": {
@@ -3184,7 +3186,8 @@
     "planned": "Geplant",
     "actual": "Gearbeitet",
     "since": "Seit {{from}}, noch in Arbeit",
-    "plannedAndActual": "„Geplant“ ist eine gebuchte Zeit. „Gearbeitet“ ist die Zeit, die jemand wirklich an der Arbeit war. Eine Pause zählt nicht."
+    "plannedAndActual": "„Geplant“ ist eine gebuchte Zeit. „Gearbeitet“ ist die Zeit, die jemand wirklich an der Arbeit war. Eine Pause zählt nicht.",
+    "awayOutside": "Abwesend von {{from}} bis {{to}}, laut fremdem System"
   },
   "measurements": {
     "new": "Neue Messung",

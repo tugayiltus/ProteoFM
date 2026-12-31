@@ -1864,7 +1864,7 @@ connection shows.
   cannot be moved. It stands on the day and at the hour at which it began. A pause ends it.
 - **First day:** the week and the month begin on the first day of the profile.
 - **Load:** each shift shows its booked minutes and what is left, or how much is too much. An absence and work that the person may
-  not see also take time. A shift that goes on after midnight stands on the day on which it starts.
+  not see also take time. An absence that an outside system sent says so. A shift that goes on after midnight stands on the day on which it starts.
 - **Open work:** without a person, or with a person but without a time. When nobody fits, a warning says so and the reason
   stands beside the work.
 - **Move:** by mouse, or from the menu of the work, also with the keyboard. Both open the same choice of person, time and length with the
@@ -1990,7 +1990,7 @@ connection shows.
   the page stand in the address, so the way back from a call finds the same list. One button clears them. CSV and Excel
   files have the same rows as the list.
 - **Day plan:** the people of one site on one day, their visits and the work that nobody has, all with the same filter. A person
-  shows shifts, absences, what they work on and the last place that they gave, always with its time and age. The page does not
+  shows shifts, absences (also whether an outside system sent them), what they work on and the last place that they gave, always with its time and age. The page does not
   read again by itself: it says of which time it is, and a button reads it again. It is a list, because no map service is
   connected.
 - **My visits:** the open or the past visits of the signed-in person. It needs neither a place of the device nor a map.
@@ -2041,6 +2041,7 @@ connection shows.
   drawn, the server refuses and the dialog loads the current version.
 - **Requests for support:** what waits for a planner of the site, each with a link to the page of the work.
 - **People:** who can do work at the site, with skills, types of work and absences. An absence is removed after a question.
+  An absence from an outside system says so and can only be changed there.
 - **Shifts:** start, end, days and members. A shift that ends before it starts goes on after midnight, and the page says so.
 - **Qualifications:** in the menu of a person: what the person has proof of, from which day to which, with one document.
   A renewal is a new entry. A day that cannot be read is refused, so it never counts as "no end".

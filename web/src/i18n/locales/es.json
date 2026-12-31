@@ -3124,7 +3124,9 @@
       "acceptOne": "Aceptar para {{name}}: {{entry}}",
       "refuseOne": "Rechazar para {{name}}: {{entry}}",
       "accepted": "La entrada sobre {{name}} cuenta desde ahora.",
-      "refused": "La entrada sobre {{name}} no cuenta. Su plan se mantiene."
+      "refused": "La entrada sobre {{name}} no cuenta. Su plan se mantiene.",
+      "fromTo": "Del {{from}} al {{to}}, según un sistema externo",
+      "absence": "Viene de un sistema externo. Solo se puede cambiar allí."
     }
   },
   "schedule": {
@@ -3218,7 +3220,8 @@
     "planned": "Planificado",
     "actual": "Trabajado",
     "since": "Desde las {{from}}, sigue en curso",
-    "plannedAndActual": "«Planificado» es un tiempo reservado. «Trabajado» es el tiempo que alguien dedicó de verdad al trabajo. Una pausa no cuenta."
+    "plannedAndActual": "«Planificado» es un tiempo reservado. «Trabajado» es el tiempo que alguien dedicó de verdad al trabajo. Una pausa no cuenta.",
+    "awayOutside": "De ausencia del {{from}} al {{to}}, según un sistema externo"
   },
   "measurements": {
     "new": "Nueva medición",

@@ -3091,7 +3091,9 @@
       "acceptOne": "Kabul et, {{name}}: {{entry}}",
       "refuseOne": "Reddet, {{name}}: {{entry}}",
       "accepted": "{{name}} ile ilgili kayıt artık geçerli.",
-      "refused": "{{name}} ile ilgili kayıt geçerli değil. Planınız olduğu gibi kalır."
+      "refused": "{{name}} ile ilgili kayıt geçerli değil. Planınız olduğu gibi kalır.",
+      "fromTo": "{{from}} – {{to}}, dış sisteme göre",
+      "absence": "Bu kayıt dış sistemden geldi. Yalnızca orada değiştirilebilir."
     }
   },
   "schedule": {
@@ -3184,7 +3186,8 @@
     "planned": "Planlanan",
     "actual": "Çalışılan",
     "since": "{{from}} saatinden beri sürüyor",
-    "plannedAndActual": "“Planlanan” ayrılmış süredir. “Çalışılan” işte gerçekten geçen süredir. Duraklama sayılmaz."
+    "plannedAndActual": "“Planlanan” ayrılmış süredir. “Çalışılan” işte gerçekten geçen süredir. Duraklama sayılmaz.",
+    "awayOutside": "Dış sisteme göre {{from}} – {{to}} arasında yok"
   },
   "measurements": {
     "new": "Yeni ölçüm",
