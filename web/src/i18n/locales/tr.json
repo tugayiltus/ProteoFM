@@ -7946,6 +7946,42 @@
       "again": "Yeniden gönder",
       "queued": "Mesaj yeniden sırada. Birazdan gönderilir.",
       "showAll": "Giden mesajları göster"
+    },
+    "reviews": {
+      "title": "Parça numaraları",
+      "help": "Dış sistemlerin buradaki parçalara uymayan numaraları. Bu numaralarla sipariş verilmeden önce bir kişi bunlara bakar.",
+      "none": "Bu duruma uyan numara yok.",
+      "one": "Dış sistemin numarası",
+      "theirs": "Diğer sistemdeki numara",
+      "ours": "Buradaki numara",
+      "noPart": "Henüz parça seçilmedi",
+      "taken": "Diğer sistem buradaki numarayı {{sku}} sanıyor.",
+      "vendor": "Tedarikçi",
+      "noVendor": "Bilinmiyor: numara bir stok bildirimiyle geldi",
+      "reason": "Neden",
+      "reasons": {
+        "UnknownSku": "Burada bu numarayla kullanılan bir parça yok.",
+        "DuplicateSku": "Fiyat listesinde iki numara aynı parçayı gösteriyor.",
+        "OtherSku": "Diğer sistem, burada seçilenden başka bir parça söylüyor.",
+        "WrongPrice": "Fiyat veya paket bu parçaya uymuyor.",
+        "UnknownCode": "Hiçbir fiyat listesinde olmayan bir numara için stok geldi.",
+        "AmbiguousCode": "İki tedarikçi bu numarayı farklı parçalar için kullanıyor."
+      },
+      "states": {
+        "Open": "Karar bekliyor",
+        "Mapped": "Parçaya bağlandı",
+        "Dismissed": "Gerekmiyor",
+        "Resolved": "Kendiliğinden düzeldi"
+      },
+      "seen": "Son geliş",
+      "decided": "Karar zamanı",
+      "choose": "Parçayı seçin",
+      "next": "Bağlantı bir sonraki fiyat listesinden itibaren geçerli olur. Bugüne kadar gelenler değişmez.",
+      "map": "Parçaya bağla",
+      "noRight": "Parça seçmek için stoku görme izni gerekir.",
+      "dismiss": "Gerekmiyor olarak işaretle",
+      "dismissQuestion": "Numara listede kapanır ve hiçbir parça ona bağlı olmaz. Daha sonra yine bir parçaya bağlanabilir.",
+      "stale": "Bu kayıt siz açtıktan sonra değişti. Kararınız uygulanmadı. Yeni duruma bakıp yeniden karar verin."
     }
   }
 }

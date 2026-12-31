@@ -7946,6 +7946,42 @@
       "again": "Send again",
       "queued": "The message is in the queue again. It goes out in a moment.",
       "showAll": "Show the messages"
+    },
+    "reviews": {
+      "title": "Part numbers",
+      "help": "Numbers of outside systems that do not fit the parts here. A person looks at them before anything is ordered with them.",
+      "none": "No number matches this state.",
+      "one": "Number of an outside system",
+      "theirs": "Number of the other system",
+      "ours": "Our number",
+      "noPart": "No part is chosen yet",
+      "taken": "The other system takes {{sku}} for our number.",
+      "vendor": "Vendor",
+      "noVendor": "Not known: the number came with a report of stock",
+      "reason": "Reason",
+      "reasons": {
+        "UnknownSku": "No part in use has this number here.",
+        "DuplicateSku": "Two numbers of the price list name the same part.",
+        "OtherSku": "The other system names another part than the one chosen here.",
+        "WrongPrice": "The price or the pack does not fit the part.",
+        "UnknownCode": "Stock came for a number that no price list names.",
+        "AmbiguousCode": "Two vendors use this number for different parts."
+      },
+      "states": {
+        "Open": "Waits for a decision",
+        "Mapped": "Linked to a part",
+        "Dismissed": "Not needed",
+        "Resolved": "Solved by itself"
+      },
+      "seen": "Last came",
+      "decided": "Decided at",
+      "choose": "Choose the part",
+      "next": "The link works from the next price list on. What came until now does not change.",
+      "map": "Link to this part",
+      "noRight": "Choosing a part needs the right to see the stock.",
+      "dismiss": "Mark as not needed",
+      "dismissQuestion": "The number is closed and no part is linked to it. It can still be linked to a part later.",
+      "stale": "This number changed after you opened it. Your decision was not carried out. Look at the new state and decide again."
     }
   }
 }

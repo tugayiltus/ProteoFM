@@ -1,6 +1,7 @@
 import type { BadgeProps } from '@astryxdesign/core/Badge';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, readAll, unwrap } from '../../api/client';
+import { isConflict } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
@@ -14,12 +15,16 @@ export type InboxDifferences = Schemas['InboxDifferences'];
 export type InboxDifference = Schemas['InboxDifference'];
 export type InboxItem = Schemas['InboxItem'];
 export type DeliveryItem = Schemas['DeliveryItem'];
+export type SkuReviewItem = Schemas['SkuReviewItem'];
 /** What a person can do with an entry in the queue of errors. */
 export type EntryDecision = 'replay' | 'dismiss';
 
 export const INTEGRATIONS_ADDRESS = '/integrations';
 export const INBOX_ADDRESS = '/integrations/events';
 export const DELIVERIES_ADDRESS = '/integrations/deliveries';
+export const REVIEWS_ADDRESS = '/integrations/sku-reviews';
+/** What waits for a decision, which is what a person comes for. */
+export const OPEN_REVIEWS_ADDRESS = `${REVIEWS_ADDRESS}?state=Open`;
 export const connectionAddress = (id: string) => `/integrations/${id}`;
 
 /** The name of the filter in the address of the lists. */
@@ -36,6 +41,11 @@ export const DELIVERY_TONES: Readonly<Record<DeliveryItem['state'], BadgeProps['
   Failed: 'error', Waiting: 'info', Sent: 'success',
 };
 export const DELIVERY_STATES: readonly DeliveryItem['state'][] = ['Failed', 'Waiting', 'Sent'];
+
+export const REVIEW_TONES: Readonly<Record<SkuReviewItem['state'], BadgeProps['variant']>> = {
+  Open: 'warning', Mapped: 'success', Dismissed: 'neutral', Resolved: 'neutral',
+};
+export const REVIEW_STATES: readonly SkuReviewItem['state'][] = ['Open', 'Mapped', 'Dismissed', 'Resolved'];
 
 /** In the order of the form: what a system reads, then what it sends. */
 export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts'];
@@ -155,6 +165,52 @@ export function useSendAgain(id: string) {
   return async (version: number) => {
     try {
       return await unwrap(api.POST('/api/v1/orgs/{orgId}/integrations/deliveries/{id}/replay', { params: { path: { orgId, id } }, body: { version } }));
+    } finally {
+      await refresh();
+    }
+  };
+}
+
+export function useReviews(state: SkuReviewItem['state'] | null, page: number) {
+  const orgId = useOrgId();
+  const query = { ...(state && { state }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...integrationRoot(orgId), 'reviews', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/sku-reviews', { params: { path: { orgId }, query }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** The part that a person named for the number of the other system, or none when nobody needs that number. */
+export type ReviewDecision = { partId: string } | null;
+
+/**
+ * Decides about a number. When it changed since it was opened, nothing is decided: the answer is the number as it is now, and the
+ * person decides again.
+ */
+export function useDecideReview() {
+  const orgId = useOrgId();
+  const refresh = useRefreshIntegrations();
+  const send = ({ id, version }: SkuReviewItem, decision: ReviewDecision) => {
+    const params = { path: { orgId, id } };
+    return unwrap(decision
+      ? api.POST('/api/v1/orgs/{orgId}/integrations/sku-reviews/{id}/map', { params, body: { version, partId: decision.partId } })
+      : api.POST('/api/v1/orgs/{orgId}/integrations/sku-reviews/{id}/dismiss', { params, body: { version } }));
+  };
+  // The server gives no single number, so it is looked for in the whole list.
+  const readNow = async (id: string) => (await readAll((query) => (
+    unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/sku-reviews', { params: { path: { orgId }, query } }))
+  ))).find((item) => item.id === id);
+  return async (review: SkuReviewItem, decision: ReviewDecision) => {
+    try {
+      return { review: await send(review, decision), isStale: false };
+    } catch (error) {
+      const now = isConflict(error) ? await readNow(review.id) : undefined;
+      if (!now) {
+        throw error;
+      }
+
+      return { review: now, isStale: true };
     } finally {
       await refresh();
     }

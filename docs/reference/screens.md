@@ -867,7 +867,7 @@ connection shows.
 - **Who:** people with `ManageIntegrations`, which counts for the whole organization only.
 - **List:** each connection with the outside system, its sites, what it may do, and its state in words with the day of the end. A
   person who may not see places reads how many sites there are. Each row also leads to its failed entries.
-- **Sections:** links at the top lead to what came in and what went out.
+- **Sections:** links at the top lead to what came in, what went out and the part numbers.
 - **New connection:** name, system, what it may do, sites and days. The dialog says that sites and rights never change afterwards.
   "Read costs" can only be chosen together with "Read data sets". The key is shown once, and Escape does not close that dialog.
 - **API:** `GET` and `POST /integrations/connectors`, `GET /integrations/events` for the number of failed entries.
@@ -894,6 +894,17 @@ connection shows.
   message into the queue.
 - **API:** `GET /integrations/deliveries`, `GET …/{id}`, `POST …/{id}/replay`.
 - **Tests:** `deliveries.test.tsx`, `screens.spec.ts`.
+
+## `/integrations/sku-reviews` Part numbers
+
+- **Who:** as above. Choosing a part needs `ViewStock` as well; without it the page says so.
+- **List:** the numbers of outside systems that do not fit the parts here, each with its reason in words and our number beside it. The
+  filter by state stands in the address; the ways to this page lead to what waits for a decision.
+- **One number:** both numbers beside each other. A person searches the part and links it, or marks the number as not needed. A link works
+  from the next price list on.
+- **Changed in the meantime:** nothing is decided. The dialog shows the new state, forgets the chosen part, and the person decides again.
+- **API:** `GET /integrations/sku-reviews`, `POST …/{id}/map`, `POST …/{id}/dismiss`.
+- **Tests:** `reviews.test.tsx`, `integrations.spec.ts`, `screens.spec.ts`.
 
 ## `/integrations/:connectorId` Connection
 

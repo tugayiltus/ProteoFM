@@ -7946,6 +7946,42 @@
       "again": "Noch einmal senden",
       "queued": "Die Nachricht ist wieder in der Warteschlange. Sie geht gleich hinaus.",
       "showAll": "Nachrichten anzeigen"
+    },
+    "reviews": {
+      "title": "Teilenummern",
+      "help": "Nummern fremder Systeme, die nicht zu den Teilen hier passen. Ein Mensch prüft sie, bevor damit etwas bestellt wird.",
+      "none": "Keine Nummer passt zu diesem Status.",
+      "one": "Nummer eines fremden Systems",
+      "theirs": "Nummer des anderen Systems",
+      "ours": "Unsere Nummer",
+      "noPart": "Noch kein Teil gewählt",
+      "taken": "Das andere System hält {{sku}} für unsere Nummer.",
+      "vendor": "Lieferant",
+      "noVendor": "Nicht bekannt: Die Nummer kam mit einer Bestandsmeldung",
+      "reason": "Grund",
+      "reasons": {
+        "UnknownSku": "Kein verwendetes Teil hat hier diese Nummer.",
+        "DuplicateSku": "Zwei Nummern der Preisliste nennen dasselbe Teil.",
+        "OtherSku": "Das andere System nennt ein anderes Teil als das hier gewählte.",
+        "WrongPrice": "Der Preis oder die Packung passt nicht zum Teil.",
+        "UnknownCode": "Es kam ein Bestand für eine Nummer, die in keiner Preisliste steht.",
+        "AmbiguousCode": "Zwei Lieferanten verwenden diese Nummer für verschiedene Teile."
+      },
+      "states": {
+        "Open": "Wartet auf eine Entscheidung",
+        "Mapped": "Mit einem Teil verknüpft",
+        "Dismissed": "Nicht benötigt",
+        "Resolved": "Von selbst gelöst"
+      },
+      "seen": "Zuletzt gekommen",
+      "decided": "Entschieden am",
+      "choose": "Teil wählen",
+      "next": "Die Verknüpfung gilt ab der nächsten Preisliste. Was bisher kam, ändert sich nicht.",
+      "map": "Mit diesem Teil verknüpfen",
+      "noRight": "Um ein Teil zu wählen, braucht man das Recht, den Bestand zu sehen.",
+      "dismiss": "Als nicht benötigt markieren",
+      "dismissQuestion": "Die Nummer wird geschlossen und kein Teil ist mit ihr verknüpft. Sie kann später noch mit einem Teil verknüpft werden.",
+      "stale": "Diese Nummer hat sich geändert, nachdem Sie sie geöffnet haben. Ihre Entscheidung wurde nicht ausgeführt. Sehen Sie sich den neuen Stand an und entscheiden Sie neu."
     }
   }
 }

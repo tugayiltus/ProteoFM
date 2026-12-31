@@ -93,6 +93,7 @@ export const routePaths = [
   '/integrations',
   '/integrations/events',
   '/integrations/deliveries',
+  '/integrations/sku-reviews',
   '/integrations/:connectorId',
   '/inspections',
   '/inspections/new',

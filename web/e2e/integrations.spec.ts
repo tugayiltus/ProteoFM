@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CONNECTIONS, PURCHASING, PURCHASING_LINK, SHOWN_ONCE } from '../test/integrations';
+import { problem } from '../test/fakeApi';
+import { CONNECTIONS, OPEN_REVIEW, PURCHASING, PURCHASING_LINK, REVIEWS, SHOWN_ONCE } from '../test/integrations';
 import { SITE } from '../test/locations';
-import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { PARTS, SMALL_SEAL } from '../test/parts';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, searchFor, server } from './app';
 
 const DESKTOP = { width: 1280, height: 800 };
 const SCREENS = [['a phone', NARROW_SCREEN], ['a wide screen', DESKTOP]] as const;
@@ -62,5 +64,54 @@ for (const [size, screen] of SCREENS) {
     await shown.getByRole('button', { name: 'I have stored it' }).click();
     await expect(shown).toBeHidden();
     expect(api.sent(`POST ${PURCHASING}/key`)).toEqual([{ version: PURCHASING_LINK.version, validDays: 180 }]);
+  });
+
+  test(`on ${size} a number of the other system is linked to a part after somebody else changed it`, async ({ page }) => {
+    await page.setViewportSize(screen);
+    const map = `POST ${REVIEWS}/${OPEN_REVIEW.id}/map`;
+    let version = OPEN_REVIEW.version;
+    const api = server().on({
+      [`GET ${REVIEWS}`]: () => ({ items: [{ ...OPEN_REVIEW, version, reason: version === 1 ? 'UnknownSku' : 'WrongPrice' }], total: 1 }),
+      [map]: (body) => {
+        if ((body as { version: number }).version !== 2) {
+          version = 2;
+          return problem(409, 'version.conflict');
+        }
+
+        return { ...OPEN_REVIEW, state: 'Mapped', partId: SMALL_SEAL.id, partSku: SMALL_SEAL.sku, partName: SMALL_SEAL.name, version: 3 };
+      },
+    });
+    await open(page, '/integrations', api);
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Part numbers' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Part numbers' })).toBeVisible();
+    await expect(page.getByRole('button', { name: `Show ${OPEN_REVIEW.outsideCode}` })).toBeVisible();
+    await expectUsable(page);
+    await page.getByRole('button', { name: `Show ${OPEN_REVIEW.outsideCode}` }).click();
+    const dialog = page.getByRole('dialog', { name: /^Number of an outside system/ });
+    const choosePart = async () => {
+      const before = api.asked(`GET ${PARTS}`).filter((query) => query.includes('search=SEAL-25')).length;
+      await dialog.getByRole('combobox', { name: /^Part/ }).focus();
+      await searchFor(page, 'SEAL-25');
+      await expect.poll(() => api.asked(`GET ${PARTS}`).filter((query) => query.includes('search=SEAL-25')).length).toBeGreaterThan(before);
+      await page.getByRole('option', { name: /^SEAL-25/ }).click();
+      // The field gives the focus to the chosen entry one frame later.
+      await expect(dialog.getByRole('button', { name: /^SEAL-25/ })).toBeFocused();
+    };
+    await choosePart();
+    await expectUsable(page);
+    await dialog.getByRole('button', { name: 'Link to this part' }).click();
+    await expect(dialog.getByText(/^This number changed after you opened it/)).toBeVisible();
+    await expect(dialog.getByText('The price or the pack does not fit the part.', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /^SEAL-25/ })).toBeHidden();
+    expect(api.sent(map)).toHaveLength(1);
+    await expectUsable(page);
+
+    await choosePart();
+    await dialog.getByRole('button', { name: 'Link to this part' }).click();
+    await expect(dialog.getByText('Linked to a part', { exact: true })).toBeVisible();
+    await expectUsable(page);
+    expect(api.sent(map).at(-1)).toEqual({ version: 2, partId: SMALL_SEAL.id });
+    await dialog.getByRole('button', { name: 'Close' }).last().click();
+    await expect(dialog).toBeHidden();
   });
 }

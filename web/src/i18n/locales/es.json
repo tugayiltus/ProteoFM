@@ -8055,6 +8055,42 @@
       "again": "Enviar de nuevo",
       "queued": "El mensaje está otra vez en la cola. Sale en un momento.",
       "showAll": "Mostrar los mensajes"
+    },
+    "reviews": {
+      "title": "Números de pieza",
+      "help": "Números de sistemas externos que no coinciden con las piezas de aquí. Una persona los revisa antes de pedir algo con ellos.",
+      "none": "Ningún número coincide con este estado.",
+      "one": "Número de un sistema externo",
+      "theirs": "Número del otro sistema",
+      "ours": "Nuestro número",
+      "noPart": "Aún no se ha elegido ninguna pieza",
+      "taken": "El otro sistema toma {{sku}} por nuestro número.",
+      "vendor": "Proveedor",
+      "noVendor": "No se conoce: el número llegó con un informe de existencias",
+      "reason": "Motivo",
+      "reasons": {
+        "UnknownSku": "Ninguna pieza en uso tiene aquí este número.",
+        "DuplicateSku": "Dos números de la lista de precios nombran la misma pieza.",
+        "OtherSku": "El otro sistema nombra otra pieza distinta de la elegida aquí.",
+        "WrongPrice": "El precio o el paquete no corresponde a la pieza.",
+        "UnknownCode": "Llegaron existencias de un número que no está en ninguna lista de precios.",
+        "AmbiguousCode": "Dos proveedores usan este número para piezas distintas."
+      },
+      "states": {
+        "Open": "Espera una decisión",
+        "Mapped": "Vinculado a una pieza",
+        "Dismissed": "No hace falta",
+        "Resolved": "Resuelto por sí solo"
+      },
+      "seen": "Última llegada",
+      "decided": "Decidido el",
+      "choose": "Elegir la pieza",
+      "next": "El vínculo vale a partir de la próxima lista de precios. Lo que ya llegó no cambia.",
+      "map": "Vincular a esta pieza",
+      "noRight": "Para elegir una pieza hace falta el derecho a ver las existencias.",
+      "dismiss": "Marcar como no necesario",
+      "dismissQuestion": "El número se cierra y ninguna pieza queda vinculada. Más adelante aún se puede vincular a una pieza.",
+      "stale": "Este número cambió después de abrirlo. Su decisión no se aplicó. Mire el nuevo estado y decida de nuevo."
     }
   }
 }

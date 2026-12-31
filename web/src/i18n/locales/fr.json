@@ -8055,6 +8055,42 @@
       "again": "Renvoyer",
       "queued": "Le message est de nouveau dans la file. Il part dans un instant.",
       "showAll": "Afficher les messages"
+    },
+    "reviews": {
+      "title": "Références des pièces",
+      "help": "Références de systèmes externes qui ne correspondent pas aux pièces d’ici. Une personne les vérifie avant toute commande.",
+      "none": "Aucune référence ne correspond à cet état.",
+      "one": "Référence d’un système externe",
+      "theirs": "Référence de l’autre système",
+      "ours": "Notre référence",
+      "noPart": "Aucune pièce choisie",
+      "taken": "L’autre système prend {{sku}} pour notre référence.",
+      "vendor": "Fournisseur",
+      "noVendor": "Inconnu : la référence est arrivée avec un relevé de stock",
+      "reason": "Motif",
+      "reasons": {
+        "UnknownSku": "Aucune pièce utilisée ne porte cette référence ici.",
+        "DuplicateSku": "Deux références du tarif désignent la même pièce.",
+        "OtherSku": "L’autre système désigne une autre pièce que celle choisie ici.",
+        "WrongPrice": "Le prix ou le conditionnement ne convient pas à la pièce.",
+        "UnknownCode": "Un stock est arrivé pour une référence absente de tout tarif.",
+        "AmbiguousCode": "Deux fournisseurs utilisent cette référence pour des pièces différentes."
+      },
+      "states": {
+        "Open": "En attente d’une décision",
+        "Mapped": "Liée à une pièce",
+        "Dismissed": "Pas nécessaire",
+        "Resolved": "Réglée d’elle-même"
+      },
+      "seen": "Dernière arrivée",
+      "decided": "Décidée le",
+      "choose": "Choisir la pièce",
+      "next": "Le lien vaut à partir du prochain tarif. Ce qui est déjà arrivé ne change pas.",
+      "map": "Lier à cette pièce",
+      "noRight": "Pour choisir une pièce, il faut le droit de voir le stock.",
+      "dismiss": "Marquer comme pas nécessaire",
+      "dismissQuestion": "La référence est close et aucune pièce n’y est liée. Elle pourra encore être liée à une pièce plus tard.",
+      "stale": "Cette référence a changé après son ouverture. Votre décision n’a pas été appliquée. Regardez le nouvel état et décidez à nouveau."
     }
   }
 }

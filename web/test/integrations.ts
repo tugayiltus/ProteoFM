@@ -2,6 +2,7 @@ import type { components } from '../src/api/schema';
 import { PAGE_SIZE } from '../src/shell/useAddressFilter';
 import type { FakeApi } from './fakeApi';
 import { OTHER_SITE, SITE } from './locations';
+import { SMALL_SEAL } from './parts';
 import { NORTH } from './people';
 
 type Schemas = components['schemas'];
@@ -92,6 +93,21 @@ const detailsOf = (item: Schemas['DeliveryItem']): Schemas['DeliveryDetails'] =>
   item, payload: { type: item.eventType, number: 'PO-1' }, answer: item.answerStatus === null ? null : '<h1>Broken</h1>',
 });
 
+export const REVIEWS = `/orgs/${NORTH.id}/integrations/sku-reviews`;
+export const OPEN_REVIEW: Schemas['SkuReviewItem'] = {
+  id: id('f401'), sourceSystem: PURCHASING_LINK.sourceSystem, vendorId: id('f498'), vendorName: 'Harbour Seals', outsideCode: 'HS-2500', sku: 'SEAL-2S',
+  name: 'Seal, 25 mm', reason: 'UnknownSku', state: 'Open', partId: null, partSku: null, partName: null, seenAt: '2027-01-12T07:00:00Z',
+  decidedAt: null, version: 1,
+};
+/** It came with a report of stock, so nobody knows its vendor. */
+export const STOCK_REVIEW: Schemas['SkuReviewItem'] = {
+  ...OPEN_REVIEW, id: id('f402'), vendorId: null, vendorName: null, outsideCode: 'HS-9999', sku: null, name: null, reason: 'UnknownCode',
+};
+export const SOLVED_REVIEW: Schemas['SkuReviewItem'] = {
+  ...OPEN_REVIEW, id: id('f403'), outsideCode: 'HS-4000', sku: 'SEAL-40', name: null, reason: 'WrongPrice', state: 'Resolved', version: 2,
+};
+export const ALL_REVIEWS = [OPEN_REVIEW, STOCK_REVIEW, SOLVED_REVIEW];
+
 const matching = <T extends { state: string; connectorId: string }>(items: readonly T[], query: URLSearchParams | undefined) => items.filter((item) => (
   item.state === (query?.get('state') ?? item.state) && item.connectorId === (query?.get('connectorId') ?? item.connectorId)
 ));
@@ -121,6 +137,11 @@ export const onIntegrations = (api: FakeApi) => api.on({
   ...Object.fromEntries(ALL_ENTRIES.map((item) => [`GET ${INBOX}/${item.id}`, { item, content: contentOf(item) }])),
   [`POST ${INBOX}/${FAILED_ENTRY.id}/replay`]: () => ({ ...FAILED_ENTRY, state: 'Applied', version: 3 }),
   [`POST ${INBOX}/${FAILED_ENTRY.id}/dismiss`]: () => ({ ...FAILED_ENTRY, state: 'Dismissed', version: 3 }),
+  [`GET ${REVIEWS}`]: (_body, _path, query) => page(ALL_REVIEWS.filter(({ state }) => state === (query?.get('state') ?? state))),
+  [`POST ${REVIEWS}/${OPEN_REVIEW.id}/map`]: () => ({
+    ...OPEN_REVIEW, state: 'Mapped', partId: SMALL_SEAL.id, partSku: SMALL_SEAL.sku, partName: SMALL_SEAL.name, decidedAt: '2027-01-15T09:00:00Z', version: 2,
+  }),
+  [`POST ${REVIEWS}/${OPEN_REVIEW.id}/dismiss`]: () => ({ ...OPEN_REVIEW, state: 'Dismissed', decidedAt: '2027-01-15T09:00:00Z', version: 2 }),
   [`GET ${DELIVERIES}`]: (_body, _path, query) => page(matching(ALL_MESSAGES, query)),
   ...Object.fromEntries(ALL_MESSAGES.map((item) => [`GET ${DELIVERIES}/${item.id}`, detailsOf(item)])),
   [`POST ${DELIVERIES}/${FAILED_MESSAGE.id}/replay`]: () => ({ ...FAILED_MESSAGE, state: 'Waiting', nextTryAt: null, version: 8 }),
