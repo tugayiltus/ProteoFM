@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { onAnnualBudgets, onScenario, YEAR_PLAN } from '../test/annualBudgets';
 import { onAssetLife } from '../test/assetLife';
 import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
+import { LEAK_DRAFT, REFUSED_DRAFT } from '../test/assistance';
 import { BY_HAND, COUNTING, SILENT } from '../test/channels';
 import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
@@ -105,6 +106,7 @@ const PRIVATE = [
   '/work-permits', `/work-permits?search=pump&status=Suspended&type=${HOT_WORK.id}&site=${SITE.id}&page=2`,
   ...[REVIEWED_PERMIT, DRAFT_PERMIT, OWN_PERMIT, SUSPENDED_PERMIT].map(({ item }) => `/work-permits/${item.id}`),
   '/suggestions', '/suggestions?state=Rejected', '/suggestions/new',
+  `/suggestions/${LEAK_DRAFT.id}`, `/suggestions/${LEAK_DRAFT.id}/edit`, `/suggestions/${REFUSED_DRAFT.id}`,
   '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,
   '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule', '/admin/location-sharing',
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,

@@ -14,6 +14,17 @@ export async function rowOf(name: string) {
   return within(row);
 }
 
+/** One group of a page with settings or facts: its title, its help and its content. */
+export async function groupOf(title: string) {
+  const heading = await screen.findByRole('heading', { level: 2, name: title });
+  const group = heading.parentElement?.parentElement;
+  if (!group) {
+    throw new Error(`No group with the title ${title}`);
+  }
+
+  return within(group);
+}
+
 /** Every selector has a list of its own, also while it is closed. */
 export function listOf(selector: HTMLElement) {
   const list = document.getElementById(selector.getAttribute('aria-controls') ?? '');

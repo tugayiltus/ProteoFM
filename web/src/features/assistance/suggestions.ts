@@ -20,6 +20,7 @@ export type SuggestionKind = Schemas['SuggestionKind'];
 type SuggestionState = Schemas['SuggestionState'];
 type NewSuggestion = Schemas['NewSuggestion'];
 export type SuggestionChange = Schemas['SuggestionChange'];
+export type SuggestionPreviewItem = Schemas['SuggestionPreview'];
 
 export const SUGGESTIONS_ADDRESS = '/suggestions';
 export const suggestionAddress = (id: string) => `${SUGGESTIONS_ADDRESS}/${id}`;

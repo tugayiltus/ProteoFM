@@ -90,6 +90,8 @@ export const routePaths = [
   '/operations/approvals',
   '/suggestions',
   '/suggestions/new',
+  '/suggestions/:id',
+  '/suggestions/:id/edit',
   '/findings',
   '/findings/:id',
   '/quality-holds',

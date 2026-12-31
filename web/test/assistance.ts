@@ -108,5 +108,5 @@ export const onSuggestion = (api: FakeApi, suggestion: Suggestion = LEAK_DRAFT) 
 });
 
 export function onAssistance(api: FakeApi): FakeApi {
-  return onSuggestion(api).on({ [`GET ${ASSISTANCE}`]: () => ASSISTANCE_ON });
+  return onSuggestion(onSuggestion(api, REFUSED_DRAFT)).on({ [`GET ${ASSISTANCE}`]: () => ASSISTANCE_ON });
 }

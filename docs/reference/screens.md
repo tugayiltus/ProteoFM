@@ -768,6 +768,23 @@ connection shows.
 - **API:** `GET` and `POST /orgs/{orgId}/suggestions`, `/orgs/{orgId}/transcripts`, `/orgs/{orgId}/request-catalog/files`.
 - **Tests:** `suggestions.test.tsx`, `assistance.spec.ts`, `screens.spec.ts`, `problems.test.tsx`, `SuggestionTests`.
 
+## `/suggestions/:id` One suggestion, `/suggestions/:id/edit` Correct the suggestion
+
+- **Who:** `ManageWorkOrders` at the site. A suggestion from a finding needs `ViewWorkOrders` too, one from an alarm `ViewAssets`.
+- **Source:** the words, the picture or the way to the finding, with the version that the machine read. A source that has changed since
+  blocks the approval, and the page says to start a new suggestion.
+- **Fields:** each one names its origin (source, machine or person), how sure it is and what was proposed before. A field below 80 %
+  carries the words "Uncertain, check it", never only a color.
+- **Asset:** when two fit or the match is uncertain, nothing is chosen beforehand and the approval waits for the choice.
+- **Fault:** symptom, suggested class, grounds and confirmed cause stand apart. The confirmed cause cannot be filled in here.
+- **Preview:** team, department, possible person, start and expected end. It assigns nobody and books nothing.
+- **Approve:** nobody is assigned unless the planner names a person, a team or a department, or books a person at a time. The rules for
+  new work are asked here as well. Afterwards the work opens.
+- **Reject:** needs a reason and makes no work. A decided suggestion shows the decision and the way to the work, and cannot be corrected.
+- **API:** `GET` and `PUT /orgs/{orgId}/suggestions/{id}`, `GET .../preview`, `POST .../approve`, `POST .../reject`.
+- **Tests:** `suggestion.test.tsx`, `suggestionDecision.test.tsx`, `assistance.spec.ts`, `screens.spec.ts`, `problems.test.tsx`,
+  `SuggestionDraftTests`, `SuggestionAssetTests`, `SuggestionSourceTests`.
+
 ## `/settings/assistance` Machine help
 
 - **Who:** `ManageOrgSettings` for the whole organization.
