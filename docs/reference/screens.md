@@ -807,11 +807,41 @@ connection shows.
 - **Tests:** `suggestion.test.tsx`, `suggestionDecision.test.tsx`, `assistance.spec.ts`, `screens.spec.ts`, `problems.test.tsx`,
   `SuggestionDraftTests`, `SuggestionAssetTests`, `SuggestionSourceTests`.
 
+## `/insights/new` What would be sent for an explanation
+
+- **Who:** `ManageWorkOrders` at the site for a measurement and an inspection. A report needs only the rights that open it.
+- **Way in:** "Look for explanations" at a measurement, at an open report and at an inspection, only while the organization has
+  explanations turned on. The address carries the source and the filter that the person saw: `measurement`, `inspection` or `report`,
+  with `from`, `to`, `site`, `team` and `asset`.
+- **Preview:** the source as a link, the days, the unit, the filter, the time at which the data was read, the facts, the questions
+  without an answer, and word for word the text that would be sent. There is no field for a question.
+- **Start:** only the button at the end sends it. With too little data, or with sensitive data that stays here, there is no button and
+  the page says why. When the data has changed since, nothing is sent and the page reads the data again on request.
+- **API:** `POST /orgs/{orgId}/insights/preview`, `POST /orgs/{orgId}/insights`. Only an administrator can read the switch, so the
+  page asks `GET /orgs/{orgId}/insights/{id}` for a run that never exists and learns it from the answer (ADR-0085).
+- **Tests:** `newInsight.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
+
+## `/insights/:id` One explanation
+
+- **Who:** only the person who started it, as long as that person can see the source.
+- **Shows:** the source as a link, the days, the unit, the filter, the time of the data, the model and the version of the instructions.
+- **Facts and explanations:** two parts with headings of their own. The second one says in words that a machine made it and that nobody
+  has checked it, never by color alone. Questions without an answer are listed as unanswered.
+- **States:** waiting, failed, thrown away, switched off and withheld are each said in words, and the facts stay. A waiting page looks
+  again by itself. When explanations are switched off in the organization, the page says so and shows nothing else.
+- **Edit, reject, accept as a note:** only while the answer is there and nobody has decided. Rejecting needs a reason. The dialog for
+  accepting says first that no work order, no task, no closure and no change in the building comes from it.
+- **In the way:** when the data has changed since, the dialog says so and leads to a new explanation. When somebody has decided
+  already, it loads that decision. A decision is final, and the page leads to a new explanation.
+- **API:** `GET` and `PUT /orgs/{orgId}/insights/{id}`, `POST .../accept`, `POST .../reject`.
+- **Tests:** `insight.test.tsx`, `insightDecision.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `InsightTests`.
+
 ## `/settings/assistance` Machine help
 
 - **Who:** `ManageOrgSettings` for the whole organization.
 - **Settings:** writing down recordings and drafting work are turned on apart. Each has its own server and key, and both are off at
-  first, which the page says. A stored key is never shown, only that there is one. An address that the operator has not approved is
+  first, which the page says. Explanations of data are a third switch, also off at first. They use the server for drafts, so that
+  needs an address then, also while it drafts nothing (ADR-0085). A stored key is never shown, only that there is one. An address that the operator has not approved is
   refused beside its field (ADR-0080).
 - **What may leave the installation:** the page names what each server gets. Content in a sensitive category, or without a category,
   stays here until the organization allows it.
@@ -1397,8 +1427,10 @@ connection shows.
 - "Download the PDF" gives the inspection as it is now, with its photos and signatures, in the chosen language.
 - An inspection of a round has a link back to the round.
 - A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
+- Whoever manages work can look for possible explanations, when the organization has turned them on. The accepted notes stand on the
+  page for everybody who can open it, also after explanations were turned off. Without a note there is no such part.
 - **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
-  `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
+  `printInspection.test.tsx`, `newInsight.test.tsx`, `insightNotes.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
 
 ## `/inspections/:id/result` Result of an inspection
 
@@ -1743,7 +1775,9 @@ connection shows.
 - **No data:** a share or an average without anything to hold it against reads "No data", never 0. Missing labour costs and
   records without a value are said above the figures.
 - **Files:** CSV, Excel and PDF with the same filter, in the language of the person.
-- **Tests:** `result.test.tsx`, `catalogue-reports.spec.ts`, `screens.spec.ts`.
+- **Explanations:** when the organization has turned them on, a link takes the filter to the preview. The accepted notes at a report
+  are only those of the person, each with its own days.
+- **Tests:** `result.test.tsx`, `newInsight.test.tsx`, `insightNotes.test.tsx`, `catalogue-reports.spec.ts`, `screens.spec.ts`.
 
 ## `/reports/operations` Operation reports
 
@@ -2239,8 +2273,11 @@ connection shows.
   an estimated part is named.
 - **Filters:** the period and the step of the course. They stand in the address, in the time zone of the site.
 - **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
+- **Explanations:** when the organization has turned them on, whoever manages work can take the chosen days to the preview. Accepted
+  notes stand below the course with the facts behind them, also after explanations were turned off.
 - **Not there yet:** the page of a work order has no link to its measurement.
-- **Tests:** `measurements.test.tsx`, `series.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
+- **Tests:** `measurements.test.tsx`, `series.test.tsx`, `gaps.test.ts`, `newInsight.test.tsx`, `insightNotes.test.tsx`,
+  `measurements.spec.ts`, `insights.spec.ts`, `screens.spec.ts`.
 
 ## `/energy` Energy use
 
