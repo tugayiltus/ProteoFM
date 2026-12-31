@@ -6948,6 +6948,7 @@
     "record": "Relevé",
     "openRecord": "Ouvrir le relevé du {{day}}",
     "startRecord": "Saisir le relevé du {{day}}",
+    "startRecordShort": "Saisir le relevé",
     "breaches": "Manquements",
     "breachesHelp": "Chaque manquement ouvre un seul dossier, traité avec les constats.",
     "noBreaches": "Il n’y a aucun manquement.",
