@@ -16,6 +16,9 @@ public enum IntegrationScope
 
     /// <summary>Sends the catalogue of parts and what the outside system has of them.</summary>
     SendParts,
+
+    /// <summary>Gets the cost of work as lines for its ledger. The key itself opens nothing for that.</summary>
+    BookCosts,
 }
 
 /// <summary>

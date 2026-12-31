@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Parts;
@@ -155,5 +156,40 @@ internal sealed class DatasetSnapshotConfiguration : IEntityTypeConfiguration<Da
         builder.BelongsToTenant();
         builder.HasOne<Connector>().WithMany().HasForeignKey(row => new { row.TenantId, row.ConnectorId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class LedgerLineConfiguration : IEntityTypeConfiguration<LedgerLine>
+{
+    public void Configure(EntityTypeBuilder<LedgerLine> builder)
+    {
+        builder.ToTable("ledger_lines", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_ledger_lines_accepted", "(state = 'Accepted') = (acceptance_number IS NOT NULL)");
+            table.HasCheckConstraint("ck_ledger_lines_problem", "(state IN ('Refused', 'Failed')) = (problem IS NOT NULL)");
+            table.HasCheckConstraint("ck_ledger_lines_next", "next_try_at IS NULL OR state = 'Failed'");
+        });
+        builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
+        builder.Property(row => row.Quantity).IsQuantity();
+        builder.Property(row => row.Unit).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.CostCentre).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Problem).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.AcceptanceNumber).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+
+        // One cost goes into a ledger once, whatever connection takes it.
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.CostEntryId }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.CorrectsId }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
+        builder.HasIndex(row => row.NextTryAt).HasFilter("next_try_at IS NOT NULL");
+        builder.BelongsToFacility(row => new { row.TenantId, row.FacilityId });
+        builder.HasOne<Connector>().WithMany().HasForeignKey(row => new { row.TenantId, row.ConnectorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<CostEntry>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.CostEntryId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<LedgerLine>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.CorrectsId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id }).IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
