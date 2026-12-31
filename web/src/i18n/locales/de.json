@@ -8876,5 +8876,32 @@
     "inVersion": "In veröffentlichter Fassung",
     "review": "Prüfung",
     "reviewOpen": "Prüfung offen"
+  },
+  "manualSteps": {
+    "title": "Schritte aus dem Handbuch",
+    "fitting": "Nur Handbücher von genau derselben Marke und demselben Modell passen. Ein ähnliches Modell kann andere Arbeiten brauchen.",
+    "noneToUse": "Es können keine Schritte vorgeschlagen werden",
+    "ask": "Schritte vorschlagen",
+    "from": "Handbuch für die Schritte",
+    "askHelp": "Ein Server liest das Handbuch und sucht Schritte. Nichts ändert sich, bis ein Mensch einige davon kopiert.",
+    "answerMissing": "Der Server hat die Frage bekommen, aber seine Antwort ging verloren. Fragen Sie noch einmal, um die Schritte zu sehen.",
+    "steps": "Vorgeschlagene Schritte",
+    "stepsHelp": "Vergleichen Sie jedes Zitat mit der Seite des Handbuchs, bevor Sie den Schritt verwenden.",
+    "openManual": "Handbuch öffnen",
+    "backToAsset": "Dateien der Anlage",
+    "found_one": "{{count}} Schritt gefunden",
+    "found_other": "{{count}} Schritte gefunden",
+    "foundHelp": "Eine Maschine hat diese Schritte geschrieben. An keinem Verfahren hat sich etwas geändert.",
+    "place": "Ausgabe {{edition}}, Seite {{page}}",
+    "quoteChecked": "Das Zitat wurde auf dieser Seite des Handbuchs gefunden.",
+    "quoteUnchecked": "Niemand hat dieses Zitat mit dem Handbuch verglichen.",
+    "byHand": "Das Handbuch kann weiter geöffnet werden, und die Schritte können von Hand in das Verfahren geschrieben werden.",
+    "notices": {
+      "Waiting": "Der Server liest das Handbuch. Das kann einige Minuten dauern.",
+      "Off": "Es werden keine Schritte vorgeschlagen: Diese Hilfe ist in Ihrer Organisation ausgeschaltet.",
+      "Failed": "Die Schritte konnten nicht gelesen werden, oder das Handbuch gilt inzwischen nicht mehr. Fragen Sie auf der Seite der Anlage noch einmal.",
+      "Withheld": "Das Handbuch wurde nicht gesendet, daher gibt es keine Schritte.",
+      "Done": "Das Handbuch hat keinen Schritt, der sich mit Seite und Zitat zeigen lässt."
+    }
   }
 }

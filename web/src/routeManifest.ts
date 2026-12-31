@@ -131,6 +131,7 @@ export const routePaths = [
   '/maintenance/plans/:id/edit',
   '/maintenance/plans/:id/periods/:day',
   '/maintenance/calendar',
+  '/manual-suggestions/:id',
   '/manuals',
   '/manuals/:id',
   '/meters',

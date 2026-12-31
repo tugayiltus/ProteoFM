@@ -8876,5 +8876,32 @@
     "inVersion": "In published version",
     "review": "Review",
     "reviewOpen": "Review open"
+  },
+  "manualSteps": {
+    "title": "Steps from the manual",
+    "fitting": "Only manuals of exactly the same brand and model fit. A similar model can need other work.",
+    "noneToUse": "No steps can be suggested",
+    "ask": "Suggest steps",
+    "from": "Manual for the steps",
+    "askHelp": "A server reads the manual and looks for steps. Nothing changes until a person copies some of them.",
+    "answerMissing": "The server got the question, but its answer was lost. Ask once more to see the steps.",
+    "steps": "Suggested steps",
+    "stepsHelp": "Compare each quote with the page of the manual before you use the step.",
+    "openManual": "Open the manual",
+    "backToAsset": "Files of the asset",
+    "found_one": "{{count}} step found",
+    "found_other": "{{count}} steps found",
+    "foundHelp": "A machine wrote these steps. Nothing in a procedure has changed.",
+    "place": "Edition {{edition}}, page {{page}}",
+    "quoteChecked": "The quote was found on this page of the manual.",
+    "quoteUnchecked": "Nobody has compared this quote with the manual.",
+    "byHand": "The manual can still be opened, and the steps can be written by hand in the procedure.",
+    "notices": {
+      "Waiting": "The server is reading the manual. This can take a few minutes.",
+      "Off": "No steps are suggested: this help is turned off in your organization.",
+      "Failed": "The steps could not be read, or the manual ended meanwhile. Ask again from the asset.",
+      "Withheld": "The manual was not sent, so there are no steps.",
+      "Done": "The manual has no step that can be shown with its page and quote."
+    }
   }
 }

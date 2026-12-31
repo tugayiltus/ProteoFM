@@ -26,6 +26,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { AssetCompliance } from '../controls/AssetCompliance';
 import { PlaceCenter } from '../fieldRules/PlaceCenter';
 import { signalsAddress } from '../machines/machines';
+import { AssetManuals } from '../manuals/AssetManuals';
 import { AssetMaintenance } from '../maintenance/AssetMaintenance';
 import { MeasurementsHere } from '../measurements/MeasurementsHere';
 import { partsOfAssetAddress } from '../parts/parts';
@@ -207,7 +208,12 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
           <MeasurementsHere place={{ asset: id }} canAdd={isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
         )}
         {tab === 'compliance' && <AssetCompliance asset={asset} />}
-        {tab === 'files' && <AssetFiles id={id} canManage={canManage} />}
+        {tab === 'files' && (
+          <VStack gap={6}>
+            <AssetFiles id={id} canManage={canManage} />
+            <AssetManuals assetId={id} canAsk={isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
+          </VStack>
+        )}
         {tab === 'history' && <History id={id} />}
       </VStack>
     </Page>

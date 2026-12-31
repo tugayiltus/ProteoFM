@@ -8991,5 +8991,33 @@
     "inVersion": "Dans la version publiée",
     "review": "Révision",
     "reviewOpen": "Révision à faire"
+  },
+  "manualSteps": {
+    "title": "Étapes tirées du manuel",
+    "fitting": "Seuls conviennent les manuels de la même marque et du même modèle exact. Un modèle proche peut demander d’autres travaux.",
+    "noneToUse": "Aucune étape ne peut être proposée",
+    "ask": "Proposer des étapes",
+    "from": "Manuel pour les étapes",
+    "askHelp": "Un serveur lit le manuel et cherche des étapes. Rien ne change tant qu’une personne n’en copie pas.",
+    "answerMissing": "Le serveur a reçu la question, mais sa réponse est perdue. Demandez encore une fois pour voir les étapes.",
+    "steps": "Étapes proposées",
+    "stepsHelp": "Comparez chaque citation avec la page du manuel avant d’utiliser l’étape.",
+    "openManual": "Ouvrir le manuel",
+    "backToAsset": "Fichiers de l’équipement",
+    "found_one": "{{count}} étape trouvée",
+    "found_many": "{{count}} étapes trouvées",
+    "found_other": "{{count}} étapes trouvées",
+    "foundHelp": "Une machine a écrit ces étapes. Aucune procédure n’a changé.",
+    "place": "Édition {{edition}}, page {{page}}",
+    "quoteChecked": "La citation a été trouvée sur cette page du manuel.",
+    "quoteUnchecked": "Personne n’a comparé cette citation avec le manuel.",
+    "byHand": "Le manuel peut toujours être ouvert, et les étapes peuvent être écrites à la main dans la procédure.",
+    "notices": {
+      "Waiting": "Le serveur lit le manuel. Cela peut prendre quelques minutes.",
+      "Off": "Aucune étape n’est proposée : cette aide est désactivée dans votre organisation.",
+      "Failed": "Les étapes n’ont pas pu être lues, ou le manuel n’est plus valable. Demandez à nouveau depuis l’équipement.",
+      "Withheld": "Le manuel n’a pas été envoyé, il n’y a donc pas d’étapes.",
+      "Done": "Le manuel n’a aucune étape qui puisse être montrée avec sa page et sa citation."
+    }
   }
 }

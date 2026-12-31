@@ -8991,5 +8991,33 @@
     "inVersion": "En la versión publicada",
     "review": "Revisión",
     "reviewOpen": "Revisión pendiente"
+  },
+  "manualSteps": {
+    "title": "Pasos del manual",
+    "fitting": "Solo sirven los manuales de exactamente la misma marca y el mismo modelo. Un modelo parecido puede necesitar otros trabajos.",
+    "noneToUse": "No se pueden proponer pasos",
+    "ask": "Proponer pasos",
+    "from": "Manual para los pasos",
+    "askHelp": "Un servidor lee el manual y busca pasos. Nada cambia hasta que una persona copia algunos.",
+    "answerMissing": "El servidor recibió la pregunta, pero su respuesta se perdió. Pregunte una vez más para ver los pasos.",
+    "steps": "Pasos propuestos",
+    "stepsHelp": "Compare cada cita con la página del manual antes de usar el paso.",
+    "openManual": "Abrir el manual",
+    "backToAsset": "Archivos del activo",
+    "found_one": "{{count}} paso encontrado",
+    "found_many": "{{count}} pasos encontrados",
+    "found_other": "{{count}} pasos encontrados",
+    "foundHelp": "Una máquina escribió estos pasos. Ningún procedimiento ha cambiado.",
+    "place": "Edición {{edition}}, página {{page}}",
+    "quoteChecked": "La cita se encontró en esta página del manual.",
+    "quoteUnchecked": "Nadie ha comparado esta cita con el manual.",
+    "byHand": "El manual se puede seguir abriendo, y los pasos se pueden escribir a mano en el procedimiento.",
+    "notices": {
+      "Waiting": "El servidor está leyendo el manual. Esto puede tardar unos minutos.",
+      "Off": "No se proponen pasos: esta ayuda está desactivada en su organización.",
+      "Failed": "No se pudieron leer los pasos, o el manual ha dejado de estar en vigor. Pregunte otra vez desde el activo.",
+      "Withheld": "El manual no se envió, así que no hay pasos.",
+      "Done": "El manual no tiene ningún paso que se pueda mostrar con su página y su cita."
+    }
   }
 }

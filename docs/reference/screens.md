@@ -365,6 +365,8 @@ connection shows.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
 - **Files:** JPEG, PNG, WebP and PDF up to 20 MB. Photos have a preview. A file is always downloaded, never opened as a
   page. A file that was refused stays chosen, so that it can be sent again. Deleting asks first.
+- **Manuals:** below the files stand the manuals in force of exactly the brand and model, or the reason why there is none. For an
+  asset in use, `ManageWorkOrders` in the site asks here for steps from one of them, and the answer opens on its own page (ADR-0086).
 - **Who:** editing, copying, adding a part, the operating status, taking out of use, and adding or deleting a file need
   `ManageAssets` in the site.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
@@ -376,7 +378,7 @@ connection shows.
   it is stored. It hides as soon as a number changes. An asset in use is asked for another site here, see `/assets/transfers`.
 - **Compliance:** a tab with the controls, the certificates and the measurements of the asset. An asset that is out of use keeps
   them and takes no new ones.
-- **Tests:** `assetLife.test.tsx`, `costs.spec.ts`, `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+- **Tests:** `manualSteps.test.tsx`, `assetLife.test.tsx`, `costs.spec.ts`, `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/downtime` Downtime of one asset
@@ -796,6 +798,16 @@ connection shows.
 - **New manual:** title, brand, model, edition, the first day in force, and if known the first day out of force and the number of pages.
 - **API:** `GET` and `POST /orgs/{orgId}/manuals`.
 - **Tests:** `manuals.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualTests`.
+
+## `/manual-suggestions/:id` Steps from a manual
+
+- **Who:** `ManageWorkOrders` in the site of the asset. It opens from the files of the asset. There is no list of them.
+- **States:** the server still reads, the help is off, it failed, no step has a page and a quote, or steps were found. While the server
+  reads, the page asks again by itself.
+- **Steps:** each with the edition, the page and the quote, and in words whether anybody compared the quote with the manual. The
+  manual can always be opened from here.
+- **API:** `GET /orgs/{orgId}/assets/{id}/manuals`, `POST /orgs/{orgId}/manual-suggestions`, `GET /orgs/{orgId}/manual-suggestions/{id}`.
+- **Tests:** `manualSteps.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualSuggestionTests`.
 
 ## `/manuals/:id` One edition of a manual
 

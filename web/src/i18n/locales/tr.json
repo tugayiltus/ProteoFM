@@ -8876,5 +8876,32 @@
     "inVersion": "Yayımlanan sürümde",
     "review": "Gözden geçirme",
     "reviewOpen": "Gözden geçirilmeli"
+  },
+  "manualSteps": {
+    "title": "Kılavuzdan adımlar",
+    "fitting": "Yalnızca tam olarak aynı marka ve modelin kılavuzları uyar. Benzer bir model başka işler isteyebilir.",
+    "noneToUse": "Adım önerilemiyor",
+    "ask": "Adım öner",
+    "from": "Adımların alınacağı kılavuz",
+    "askHelp": "Bir sunucu kılavuzu okur ve adım arar. Bir insan bazılarını kopyalayana kadar hiçbir şey değişmez.",
+    "answerMissing": "Sunucu soruyu aldı ama cevabı yolda kayboldu. Adımları görmek için bir kez daha isteyin.",
+    "steps": "Önerilen adımlar",
+    "stepsHelp": "Adımı kullanmadan önce her alıntıyı kılavuzun ilgili sayfasıyla karşılaştırın.",
+    "openManual": "Kılavuzu aç",
+    "backToAsset": "Varlığın dosyaları",
+    "found_one": "{{count}} adım bulundu",
+    "found_other": "{{count}} adım bulundu",
+    "foundHelp": "Bu adımları bir makine yazdı. Hiçbir prosedür değişmedi.",
+    "place": "Baskı {{edition}}, sayfa {{page}}",
+    "quoteChecked": "Alıntı kılavuzun bu sayfasında bulundu.",
+    "quoteUnchecked": "Bu alıntıyı henüz kimse kılavuzla karşılaştırmadı.",
+    "byHand": "Kılavuz yine açılabilir ve adımlar prosedüre elle yazılabilir.",
+    "notices": {
+      "Waiting": "Sunucu kılavuzu okuyor. Bu birkaç dakika sürebilir.",
+      "Off": "Adım önerilmiyor: bu yardım kuruluşunuzda kapalı.",
+      "Failed": "Adımlar okunamadı veya kılavuzun geçerliliği bu arada bitti. Varlık sayfasından yeniden isteyin.",
+      "Withheld": "Kılavuz gönderilmedi, bu yüzden adım yok.",
+      "Done": "Kılavuzda, sayfası ve alıntısıyla gösterilebilecek bir adım yok."
+    }
   }
 }

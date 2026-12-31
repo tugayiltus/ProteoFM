@@ -47,7 +47,31 @@ export const MANUAL_PROCEDURES: Schemas['ManualProcedure'][] = [
   { id: NEW_ROUND.id, code: NEW_ROUND.code, title: NEW_ROUND.title, isActive: true, isInDraft: false, needsReview: false, publishedNumber: 1 },
 ];
 
-/** The answers for manuals: the list, the editions of one of them and the procedures with its steps. */
+const step = (end: string, label: string, page: number, quote: string, isQuoteChecked = false): Schemas['SuggestedStep'] => (
+  { id: id(end), label, instructions: null, page, quote, isQuoteChecked }
+);
+export const OIL_STEP = { ...step('021', 'Check the oil level', 12, 'Check the oil level every week.'), instructions: 'Stop the pump first.' };
+export const SEAL_STEP = step('022', 'Look at the seal', 14, 'Look for leaks at the shaft seal.');
+export const SUGGESTIONS = `/orgs/${NORTH.id}/manual-suggestions`;
+export const FITTING = `/orgs/${NORTH.id}/assets/${BOOSTER.id}/manuals`;
+
+/** What the server read in the manual of the booster pump, and every other way in which that can end. */
+export const READ_MANUAL: Schemas['ManualSuggestionItem'] = {
+  id: id('030'), assetId: BOOSTER.id, assetCode: BOOSTER.code, assetName: BOOSTER.name, manual: THIRD_EDITION, language: 'en', state: 'Done',
+  steps: [OIL_STEP, SEAL_STEP], procedureId: null, copiedAt: null, version: 2,
+};
+export const WAITING_ANSWER = { ...READ_MANUAL, id: id('031'), state: 'Waiting' as const, steps: [], version: 1 };
+export const OFF_ANSWER = { ...WAITING_ANSWER, id: id('032'), state: 'Off' as const };
+export const FAILED_ANSWER = { ...READ_MANUAL, id: id('033'), state: 'Failed' as const, steps: [] };
+export const EMPTY_ANSWER = { ...READ_MANUAL, id: id('034'), steps: [] };
+export const COPIED_ANSWER = { ...READ_MANUAL, id: id('035'), procedureId: PUMP_ROUND.id, copiedAt: '2026-12-30T09:00:00Z', version: 3 };
+export const MANUAL_ANSWERS = [READ_MANUAL, WAITING_ANSWER, OFF_ANSWER, FAILED_ANSWER, EMPTY_ANSWER, COPIED_ANSWER];
+
+export const FITTING_MANUALS: Schemas['AssetManuals'] = {
+  manufacturer: THIRD_EDITION.manufacturer, model: THIRD_EDITION.model, reason: null, manuals: [THIRD_EDITION],
+};
+
+/** The answers for manuals: the list, the editions of one of them, the procedures with its steps, and what a server read in one. */
 export function onManuals(api: FakeApi): FakeApi {
   api.on({
     [`GET ${MANUALS}`]: (_body, _path, query) => {
@@ -56,6 +80,10 @@ export function onManuals(api: FakeApi): FakeApi {
       return { items, total: items.length };
     },
   });
+  api.on({ [`GET ${FITTING}`]: FITTING_MANUALS });
+  for (const answer of MANUAL_ANSWERS) {
+    api.on({ [`GET ${SUGGESTIONS}/${answer.id}`]: answer });
+  }
   for (const manual of MANUAL_ROWS) {
     api.on({
       [`GET ${MANUALS}/${manual.id}`]: manual,
