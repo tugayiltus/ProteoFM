@@ -4514,6 +4514,7 @@ API: read, change. Worker: read, add, change.
 | `expires_at` | timestamp with time zone | yes | The end of the link. |
 | `downloaded_at` | timestamp with time zone | yes | The first time that the recipient opened the file. |
 | `version` | integer | no |  |
+| `language` | character varying(10) | yes | The language of the schedule at that time. Null for the one of the recipient. |
 
 `tenant_id, schedule_id` refers to `org.report_schedules`.
 
@@ -4544,6 +4545,7 @@ API: read, add, change. Worker: read, change.
 | `next_run_at` | timestamp with time zone | yes | Null when it does not run any more. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `language` | character varying(10) | yes | The language of the message and the file. Null for the one of each recipient. |
 
 `tenant_id, facility_id` refers to `org.facilities`.
 

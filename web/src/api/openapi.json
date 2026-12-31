@@ -32818,6 +32818,13 @@
               "type": "string",
               "format": "date"
             }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -34641,6 +34648,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageOfSkuReviewItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/sku-reviews/{id}": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "GetSkuReview",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkuReviewItem"
                 }
               }
             }
@@ -75309,6 +75356,7 @@
           "validUntil",
           "state",
           "nextRunAt",
+          "language",
           "version"
         ],
         "type": "object",
@@ -75369,6 +75417,12 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "version": {
             "type": "integer",
@@ -75431,6 +75485,12 @@
           "validUntil": {
             "type": "string",
             "format": "date"
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
