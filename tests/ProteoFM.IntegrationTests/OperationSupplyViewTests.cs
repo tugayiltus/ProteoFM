@@ -18,7 +18,7 @@ public sealed class OperationSupplyViewTests(DatabaseFixture database) : Operati
         await BuyAsync(buyer.Client, beta, 2, 8);
         var fault = await AddWorkAsync(new { assetId = Machine, workTypeId = await TypeOfAsync("corrective") });
         await IssueAsync(fault, 3);
-        await UseAsync(Machine, 1);
+        await IssueAsync(await AddWorkAsync(new { assetId = Machine, workTypeId = await TypeOfAsync("preventive") }), 1);
 
         var view = await Admin.OperationAsync("V07", Since(Today));
 
