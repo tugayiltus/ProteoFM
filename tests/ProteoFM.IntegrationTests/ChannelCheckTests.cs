@@ -80,6 +80,23 @@ public sealed class ChannelCheckTests(DatabaseFixture database) : ChannelTestBas
     }
 
     [Fact]
+    public async Task TheConnectionTestTellsWhenAValueCameLastAlsoWhenItIsAnOldOne()
+    {
+        var channel = await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Main));
+        var key = await ConnectAsync();
+        var newest = Now;
+        await StoreAsync(key, SampleOf(Main, newest, 10));
+        Api.Clock.Advance(TimeSpan.FromHours(1));
+
+        await StoreAsync(key, SampleOf(Main, newest.AddMinutes(-15), 9));
+
+        var connection = await Planner.ReadAsync($"channels/{channel}/connection");
+        var second = TimeSpan.FromSeconds(1);
+        Assert.Equal(newest, connection.GetProperty("lastSampleAt").GetDateTimeOffset(), second);
+        Assert.Equal(Now, connection.GetProperty("lastReceivedAt").GetDateTimeOffset(), second);
+    }
+
+    [Fact]
     public async Task OnlyAPlannerChecksAndPeopleOfOtherSitesFindNothing()
     {
         var channel = await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Main));

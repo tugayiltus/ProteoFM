@@ -104,6 +104,24 @@ public sealed class SampleSweepTests(DatabaseFixture database) : ChannelTestBase
         Assert.Equal(10m, NumberOf(await SeriesAsync($"channels/{channel}", first, second), "use"));
     }
 
+    [Theory]
+    [InlineData("Good")]
+    [InlineData("Bad")]
+    public async Task AChannelWhoseSamplesAreSummedIsSilentAndNotWithoutASample(string quality)
+    {
+        var channel = await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Main));
+        var sent = Now;
+        await StoreAsync(await ConnectAsync(), SampleOf(Main, sent, 1, quality: quality));
+        await GoToAsync(sent.AddDays(KeptDays + 2));
+
+        await SweepAsync();
+
+        Assert.Equal(0, await CountSamplesAsync());
+        var connection = await Planner.ReadAsync($"channels/{channel}/connection");
+        Assert.Equal("Silent", TextOf(connection, "state"));
+        Assert.Equal(sent, connection.GetProperty("lastSampleAt").GetDateTimeOffset(), TimeSpan.FromMinutes(15));
+    }
+
     [Fact]
     public async Task SumsGoAfterTheirOwnTime()
     {

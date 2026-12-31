@@ -81,14 +81,19 @@ public sealed class ChannelReader(
         var places = await ReadMetersAsync([.. rows.Select(row => row.MeterId).Distinct()], cancellationToken);
         var counting = await context.CountingChannels().Where(row => ids.Contains(row.Id)).Select(row => row.Id)
             .ToListAsync(cancellationToken);
+        var readings = context.CountingReadings();
         var latest = await context.Channels.Where(row => ids.Contains(row.Id)).Select(row => new
         {
             row.Id,
             At = row.Source == ChannelSource.Manual
-                ? context.CountingReadings().Where(reading => reading.MeterId == row.MeterId && reading.Origin == null)
+                ? readings.Where(reading => reading.MeterId == row.MeterId && reading.Origin == null)
                     .Max(reading => (DateTimeOffset?)reading.ObservedAt)
                 : context.Samples.Where(sample => sample.ChannelId == row.Id)
-                    .Max(sample => (DateTimeOffset?)sample.ObservedAt),
+                    .Max(sample => (DateTimeOffset?)sample.ObservedAt)
+
+                    // The old samples are sums. One without a value that counts knows only its quarter of an hour.
+                    ?? context.SampleSums.Where(sum => sum.ChannelId == row.Id)
+                        .Max(sum => (DateTimeOffset?)(sum.LastAt ?? sum.StartAt)),
         }).ToDictionaryAsync(row => row.Id, row => row.At, cancellationToken);
         return
         [
