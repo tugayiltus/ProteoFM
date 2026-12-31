@@ -38,6 +38,7 @@ import { MY_RUN } from '../test/reportSchedules';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
 import { RESULT_CODE } from '../test/results';
+import { ALL_RISKS } from '../test/risks';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import {
   ACCEPTED_HANDOVER, MISSED_PATROL, NIGHT_ROUTE, OPEN_INCIDENT, RESOLVED_INCIDENT, WAITING_HANDOVER, WAITING_PATROL,
@@ -130,6 +131,7 @@ const PRIVATE = [
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/machine-codes', '/machine-codes?named=no', '/machine-devices', `/machine-devices?site=${SITE.id}`,
   '/machine-events', '/machine-events?review=open',
+  '/reliability', '/reliability?kind=FailureTrend&confidence=Low&state=ended&page=2', ...ALL_RISKS.map(({ id }) => `/reliability/risks/${id}`),
   '/energy', '/channels', '/channels/new', ...[COUNTING, BY_HAND, SILENT].map(({ channel }) => `/channels/${channel.id}`),
   `/channels/${COUNTING.channel.id}/edit`,
   '/measurements', '/measurements?search=cold&alarm=yes&from=2026-12-01', '/measurements/new', `/measurements/new?location=${BUILDING.id}`,

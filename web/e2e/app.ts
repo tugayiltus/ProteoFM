@@ -49,6 +49,7 @@ import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { onResults } from '../test/results';
+import { riskAnswers } from '../test/risks';
 import { inspectionRounds } from '../test/rounds';
 import { onSecurity } from '../test/security';
 import { onSharing } from '../test/sharing';
@@ -129,6 +130,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/field-rules/conflicts`]: () => [conflictOf(CLEANING)],
     ...importAnswers(),
     ...reliabilityAnswers(),
+    ...riskAnswers(),
     [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: true }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
     'GET /profile/data-requests': { items: OWN_REQUESTS, total: 60 },

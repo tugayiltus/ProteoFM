@@ -2230,6 +2230,24 @@ connection shows.
 - **Who:** `ViewAssets`. Vendors see nothing.
 - **Tests:** `series.test.tsx`, `energy.spec.ts`, `screens.spec.ts`.
 
+## `/reliability` Risks of assets
+
+- **Who:** everybody with `ViewAssets` in a site, for the risks of its assets. Observations that count repairs are shown only to a person with
+  `ManageWorkOrders` in the site.
+- **Shows:** a timeline of the unusual sensor values on this page of the list, and a table with the asset, the kind of risk, the confidence, the
+  horizon, the proposed action and the time. The confidence is a word: Low, Medium, High or Insufficient. No probability is shown anywhere.
+- **Filters:** site, kind, confidence, open or ended, and the asset of a link. All of them stand in the address.
+- **Tests:** `risks.test.tsx`, `timeline.test.ts`, `screens.spec.ts`.
+
+## `/reliability/risks/:id` One risk
+
+- **Who:** like the list.
+- **Shows:** the kind, the state, the confidence with its reason, the horizon, the method with its version, the observations beside the usual
+  value, and the sensors, downtimes and repairs behind them. A stretch without values is hatched and called unknown, never normal. The server
+  knows how many hours are missing, not when, so the bar shows a share.
+- **Action:** a proposal in words. A person with `ManageWorkOrders` gets the way to a new work order. Nothing is ordered by itself.
+- **Tests:** `risks.test.tsx`, `screens.spec.ts`.
+
 ## `/machine-codes` Codes of machines
 
 - **Shows:** code with its system, meaning, what it opens, work type, category and priority. "Without a meaning" is a word. The page says

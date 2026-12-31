@@ -165,6 +165,8 @@ export const routePaths = [
   '/measurements/:id',
   '/measurements/:id/edit',
   '/energy',
+  '/reliability',
+  '/reliability/risks/:id',
   '/machine-codes',
   '/machine-devices',
   '/machine-events',
