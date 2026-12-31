@@ -235,6 +235,8 @@ erDiagram
   org_facilities ||--o{ org_inspection_programs : ""
   org_teams ||--o{ org_inspection_programs : ""
   platform_tenants ||--o{ org_inspection_programs : ""
+  org_inspections ||--o{ org_inspection_reviews : ""
+  platform_tenants ||--o{ org_inspection_reviews : ""
   org_assets ||--o{ org_inspection_round_checkpoints : ""
   org_inspection_rounds ||--o{ org_inspection_round_checkpoints : ""
   org_locations ||--o{ org_inspection_round_checkpoints : ""
@@ -455,6 +457,8 @@ erDiagram
   platform_tenants ||--o{ org_security_incidents : ""
   org_facilities ||--o{ org_security_visitors : ""
   platform_tenants ||--o{ org_security_visitors : ""
+  org_stock_movements ||--o{ org_serial_uses : ""
+  platform_tenants ||--o{ org_serial_uses : ""
   org_departments ||--o{ org_service_calls : ""
   org_work_orders ||--o{ org_service_calls : ""
   identity_memberships ||--o{ org_service_zone_members : ""
@@ -561,6 +565,9 @@ erDiagram
   org_facilities ||--o{ org_warehouses : ""
   platform_tenants ||--o{ org_warehouses : ""
   platform_tenants ||--o{ org_work_calendars : ""
+  org_procedure_version_files ||--o{ org_work_materials : ""
+  org_vendors ||--o{ org_work_materials : ""
+  org_work_orders ||--o{ org_work_materials : ""
   platform_tenants ||--o{ org_work_order_comments : ""
   org_work_orders ||--o{ org_work_order_comments : ""
   platform_tenants ||--o{ org_work_order_counters : ""
@@ -569,9 +576,13 @@ erDiagram
   platform_tenants ||--o{ org_work_order_recurrences : ""
   org_work_orders ||--o{ org_work_order_recurrences : ""
   org_work_order_templates ||--o{ org_work_order_template_follow_ups : ""
+  org_parts ||--o{ org_work_order_template_parts : ""
+  org_work_order_templates ||--o{ org_work_order_template_parts : ""
   org_departments ||--o{ org_work_order_templates : ""
+  org_procedure_files ||--o{ org_work_order_templates : ""
   org_procedures ||--o{ org_work_order_templates : ""
   platform_tenants ||--o{ org_work_order_templates : ""
+  org_vendors ||--o{ org_work_order_templates : ""
   org_work_types ||--o{ org_work_order_templates : ""
   org_assets ||--o{ org_work_orders : ""
   org_closure_codes ||--o{ org_work_orders : ""
@@ -1877,7 +1888,7 @@ API: read, add. Worker: read, add.
 | `cost_on` | date | no | The day at the site. A line that takes back another one has the day of that line. |
 | `amount` | numeric(16,2) | no | Below zero for returned parts and for a line that takes back another one. |
 | `currency` | character varying(3) | no |  |
-| `minutes` | integer | yes |  |
+| `minutes` | integer | yes | The time of the labour. For an outside service the hours of the job, when the cost was entered by the hour. |
 | `quantity` | numeric(14,3) | yes |  |
 | `unit_price` | numeric(14,4) | yes |  |
 | `time_entry_id` | uuid | yes | The time that the line counts. Set exactly for labour. |
@@ -2515,6 +2526,8 @@ API: read, add, change. Worker: read, add, change.
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 | `origin_work_order_id` | uuid | yes | For a finding of a cleaning round, the work about the same matter whose category counts for new work. Stored with the report, or with the first work of the matter when there was none yet. Empty for the finding of that first work. |
+| `needs_service` | boolean | no | The correction needs another company. It orders nothing. |
+| `serial_number` | character varying(200) | yes | The piece that the failed question is about. The person who handed the inspection in named it. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -2771,6 +2784,26 @@ API: read, add, change. Worker: read, change.
 `tenant_id, facility_id` refers to `org.facilities`.
 
 `tenant_id, facility_id, team_id` refers to `org.teams`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.inspection_reviews
+
+The word of a person that they looked at the document or the video of a step. It proves no qualification and never changes.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `inspection_id` (key) | uuid | no |  |
+| `field_id` (key) | uuid | no |  |
+| `reviewed_by` (key) | uuid | no |  |
+| `document_id` | uuid | yes | The file that the version of the procedure shows at the step. |
+| `video_id` | uuid | yes | The video that the version of the procedure shows at the step. |
+| `reviewed_at` | timestamp with time zone | no |  |
+
+`tenant_id, inspection_id` refers to `org.inspections`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -3514,6 +3547,8 @@ API: read, add, change. Worker: nothing.
 | `changed_by` | uuid | no |  |
 | `changed_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `needs_serial` | boolean | no | An issue has to name the serial number of each piece. |
+| `spare_quantity` | numeric(14,3) | no | What the person takes along as well. |
 
 `tenant_id, part_id` refers to `org.parts`.
 
@@ -4624,6 +4659,28 @@ API: read, add, change, delete. Worker: read, delete.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.serial_uses
+
+One piece with a serial number that work took. A number is in use once in the organization until the piece comes back.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `part_id` | uuid | no |  |
+| `serial` | character varying(200) | no | In capitals and without spaces around it. |
+| `issue_id` | uuid | no | The movement that took it out. It names the work and the time. |
+| `return_id` | uuid | yes | The movement that brought it back. Empty while the piece is in use. |
+
+`tenant_id, facility_id, part_id, issue_id` refers to `org.stock_movements`.
+
+`tenant_id, facility_id, part_id, return_id` refers to `org.stock_movements`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.service_calls
 
 Who reported a piece of work, and how. Each call leads to one work order.
@@ -5199,6 +5256,7 @@ API: read, add, change, delete. Worker: read, change.
 | `ended_at` | timestamp with time zone | yes | Empty while the timer runs. |
 | `minutes` | integer | yes | Whole minutes, set together with the end. |
 | `note` | character varying(1000) | yes |  |
+| `activity` | character varying(50) | no | What the time was spent on. Time from before this choice counts as work. |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -5666,6 +5724,29 @@ API: read, add, change, delete. Worker: read.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.work_materials
+
+What work took over from its template besides the parts. A later change of the template changes nothing here.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `work_order_id` (key) | uuid | no |  |
+| `expected_cost` | numeric(16,2) | yes | What the work is expected to cost. It is never added to the cost of anything. |
+| `currency` | character varying(3) | yes |  |
+| `procedure_version_id` | uuid | yes |  |
+| `document_id` | uuid | yes | A file of the version of the procedure that the work asked for at that moment. |
+| `vendor_id` | uuid | yes |  |
+| `requires_parts` | boolean | no | The work starts only when its parts are there. |
+
+`tenant_id, procedure_version_id, document_id` refers to `org.procedure_version_files`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.work_order_comments
 
 What people wrote about a work order. A comment never changes and never reaches the portal.
@@ -5775,6 +5856,25 @@ API: read, add, change, delete. Worker: nothing.
 
 `tenant_id, template_id` refers to `org.work_order_templates`.
 
+## org.work_order_template_parts
+
+What new work of the template needs. Work keeps its own copy.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `template_id` (key) | uuid | no |  |
+| `part_id` (key) | uuid | no |  |
+| `quantity` | numeric(14,3) | no |  |
+| `spare_quantity` | numeric(14,3) | no | What the person takes along as well. |
+| `needs_serial` | boolean | no | Each piece is named by its serial number. |
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id, template_id` refers to `org.work_order_templates`.
+
 ## org.work_order_templates
 
 What the form of new work starts with. Work that was made with a template keeps its own values.
@@ -5796,12 +5896,21 @@ API: read, add, change. Worker: read.
 | `version` | integer | no |  |
 | `department_id` | uuid | yes | The queue that work of this template goes to. |
 | `procedure_id` | uuid | yes | New work gets the newest version of it. Empty for a simple template. |
+| `currency` | character varying(3) | yes |  |
+| `document_id` | uuid | yes | A file of the newest published version of the procedure. |
+| `expected_cost` | numeric(16,2) | yes | What the work is expected to cost. It is never added to the cost of anything. |
+| `requires_parts` | boolean | no | New work starts only when its parts are there. |
+| `vendor_id` | uuid | yes |  |
 
 `tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, procedure_id, document_id` refers to `org.procedure_files`.
 
 `tenant_id, procedure_id` refers to `org.procedures`.
 
 `tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
 

@@ -183,7 +183,7 @@ public sealed class InspectionPdfTests
                 [Piece(Original, null, false, "pump.jpg", null), Piece(Guid.NewGuid(), Original, true, "marked.jpg", "Leak at the valve")],
                 [.. fields.Select(field => new FieldState(field.Id, field.Phase, field.Id != Hidden, false, null))],
                 new InspectionResult(62.5m, 5, 8, [Seal], [Seal], true), 4, "Ada", HandedIn, isFinal ? "Ada" : null, null,
-                null, false, false, false),
+                null, false, false, false, []),
             new Dictionary<Guid, PicturePixels>());
     }
 

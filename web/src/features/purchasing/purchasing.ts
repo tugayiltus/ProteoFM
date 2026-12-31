@@ -55,6 +55,12 @@ export const compareRequestAddress = (request: PurchaseRequest) => withRequest(C
 export const orderRequestAddress = (request: PurchaseRequest) => withRequest(NEW_ORDER_ADDRESS, request);
 export const requestsOfPartAddress = (partId: string) => `${PURCHASING_ADDRESS}?part=${partId}`;
 export const requestsOfWorkAddress = (workOrderId: string) => `${PURCHASING_ADDRESS}?work=${workOrderId}`;
+/** Opens the request with this part filled in. Nothing is sent before the person says so. */
+export const askForPartAddress = ({ partId, facilityId, quantity, workOrderId }: {
+  partId: string; facilityId: string; quantity: number; workOrderId?: string;
+}) => `${PURCHASING_ADDRESS}?${new URLSearchParams({
+  ...(workOrderId && { work: workOrderId }), ask: partId, site: facilityId, quantity: String(quantity),
+})}`;
 
 /** Whether the person sees requests at all. */
 export const canSeeRequests = (account: Account) => (

@@ -13,7 +13,7 @@ namespace ProteoFM.Modules.Costs;
 /// </summary>
 public sealed class CostRecorder(ProteoDbContext context, TimeProvider clock)
 {
-    private const decimal MinutesPerHour = 60;
+    internal const decimal MinutesPerHour = 60;
 
     private sealed record Place(
         Guid Id, Guid FacilityId, string TimeZone, Guid? AssetId, Guid? DepartmentId, Guid WorkTypeId, bool IsSample);

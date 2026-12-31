@@ -43,12 +43,13 @@ internal sealed class CostEntryConfiguration : IEntityTypeConfiguration<CostEntr
             table.HasCheckConstraint(
                 "ck_cost_entries_source",
                 "(kind = 'Labour') = (time_entry_id IS NOT NULL) AND (kind = 'Labour') = (rate_id IS NOT NULL) "
-                + "AND (kind = 'Labour') = (minutes IS NOT NULL) AND (kind = 'Part') = (movement_id IS NOT NULL) "
+                + "AND (kind <> 'Labour' OR minutes IS NOT NULL) AND (kind = 'Part') = (movement_id IS NOT NULL) "
                 + "AND (kind = 'Part') = (part_id IS NOT NULL) AND (kind IN ('OutsideService', 'Other')) = (entered_by IS NOT NULL) "
                 + "AND (entered_by IS NOT NULL) = (description IS NOT NULL) "
                 + "AND (kind NOT IN ('Labour', 'Part') OR work_order_id IS NOT NULL) "
                 + "AND (vendor_id IS NULL OR kind = 'OutsideService') "
                 + "AND (vendor_job_id IS NULL OR (vendor_id IS NOT NULL AND work_order_id IS NOT NULL)) "
+                + "AND (minutes IS NULL OR kind = 'Labour' OR (vendor_job_id IS NOT NULL AND unit_price IS NOT NULL)) "
                 + "AND (reverses_id IS NULL OR entered_by IS NOT NULL)");
             table.HasCheckConstraint(
                 "ck_cost_entries_amount",

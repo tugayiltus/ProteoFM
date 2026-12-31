@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFocusAfter } from '../../shell/useFocusAfter';
+import { MissingParts } from '../parts/MissingParts';
 import { StepAnswer } from '../workOrders/StepAnswer';
 import { useStep, useTimeEntries, type Step } from '../workOrders/fulfilment';
 import type { WorkOrderDetails, WorkOrderStatus } from '../workOrders/workOrders';
@@ -46,6 +47,7 @@ export function JobActions({ workOrder, isCurrent, focusTarget }: {
   return (
     <>
       <StepAnswer step={step} isCurrent={isCurrent} />
+      <MissingParts workOrderId={workOrder.id} error={step.error} />
       {canWork && explanation && <Text>{t(explanation)}</Text>}
       {canWork && (
         <HStack gap={3} wrap="wrap">

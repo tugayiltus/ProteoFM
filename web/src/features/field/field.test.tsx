@@ -307,7 +307,7 @@ test('time by hand is sent with the same key until the server confirms it', asyn
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   const [first, second] = server.sent(ADD_TIME) as { startedAt: string; endedAt: string; note: null }[];
   expect(second).toEqual(first);
-  expect(first?.note).toBeNull();
+  expect(first).toMatchObject({ activity: 'Work', note: null });
   expect(Date.parse(first?.endedAt ?? '') - Date.parse(first?.startedAt ?? '')).toBe(30 * 60_000);
   const keys = keysOf(server, ADD_TIME);
   expect(keys[0]).toMatch(UUID);
@@ -646,4 +646,32 @@ test.each([
   await screen.findByRole('heading', { level: 1 });
   const menu = screen.queryByRole('group', { name: 'Quick menu' });
   expect(menu ? within(menu).getAllByRole('link').map(({ textContent }) => textContent) : []).toEqual(entries);
+});
+
+test('time by hand says what it was for, and time that is there already is refused with a reason', async () => {
+  const server = field(JOB, { [ADD_TIME]: () => problem(409, 'work_order.time_overlap') });
+  const { user } = await openApp(PAGE, server);
+  const dialog = await openDialog(user, 'Add time');
+  await choose(user, 'combobox', /^Activity/, 'Travel');
+  await enterTimes(user, dialog, '8:15 AM', '8:45 AM');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  const reason = 'The timer already measured part of this time. Enter only time that was not measured.';
+  expect((await dialog.findAllByText(reason))[0]).toBeInTheDocument();
+  expect(server.sent(ADD_TIME)).toMatchObject([{ activity: 'Travel' }]);
+});
+
+test('recorded time shows its activity, and its cost only to somebody who gets one', async () => {
+  const cost = { hourlyRate: 300, currency: 'TRY', rateId: MEASURED.id, rateStartsOn: '2026-12-01', total: 450 };
+  const server = field(JOB, { [`GET ${ONE}/time-entries`]: () => items([{ ...MEASURED, activity: 'Preparation', minutes: 90, cost }, RUNNING]) });
+  const { unmount } = await openApp(PAGE, server);
+  const table = within(await screen.findByRole('table', { name: 'Recorded time' }));
+  expect(table.getByText('Preparation')).toBeInTheDocument();
+  expect(table.getByRole('columnheader', { name: 'Cost' })).toBeInTheDocument();
+  expect(table.getByText(/^TRY\s450\.00$/)).toBeInTheDocument();
+  expect(table.getByText(/^TRY\s300\.00 an hour, rate from /)).toBeInTheDocument();
+  unmount();
+
+  await openApp(PAGE, field());
+  const plain = within(await screen.findByRole('table', { name: 'Recorded time' }));
+  expect(plain.queryByRole('columnheader', { name: 'Cost' })).not.toBeInTheDocument();
 });

@@ -322,6 +322,8 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
                 await client.GetAsync($"quality-holds/{hold}"),
                 await client.PostAsync($"quality-holds/{hold}/confirm-isolation", new { place = "N" }),
                 await client.PostAsync($"quality-holds/{hold}/decide", new { outcome = "Released", reason = "N" }),
+                await client.GetAsync($"work-orders/{work}/materials"),
+                await client.PutAsync($"inspections/{inspection}/reviews/{Guid.NewGuid()}", new { documentId = Guid.NewGuid() }),
                 await client.GetAsync($"work-orders/{work}/dependents"),
                 await client.PostAsync(
                     $"work-orders/{work}/dependents",

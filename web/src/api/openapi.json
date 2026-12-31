@@ -4668,6 +4668,46 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/materials": {
+      "get": {
+        "tags": [
+          "StockEndpoints"
+        ],
+        "operationId": "GetWorkOrderMaterials",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkMaterialItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/{id}/purchase-needs": {
       "get": {
         "tags": [
@@ -18408,6 +18448,65 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/inspections/{id}/reviews/{field}": {
+      "put": {
+        "tags": [
+          "InspectionEndpoints"
+        ],
+        "operationId": "ConfirmInspectionReview",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "field",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectionReviewChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectionDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/inspections/{id}/evidence": {
       "post": {
         "tags": [
@@ -18678,7 +18777,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/VersionBody"
+                "$ref": "#/components/schemas/InspectionSubmission"
               }
             }
           },
@@ -26035,6 +26134,75 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/stock/window-needs": {
+      "get": {
+        "tags": [
+          "StockEndpoints"
+        ],
+        "operationId": "ListWindowNeeds",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WindowNeed"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/stock/receive": {
       "post": {
         "tags": [
@@ -26392,6 +26560,83 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StockChange"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/stock/serials": {
+      "get": {
+        "tags": [
+          "StockEndpoints"
+        ],
+        "operationId": "ListStockSerials",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "partId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workOrderId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "serial",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isOut",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSerialUseItem"
                 }
               }
             }
@@ -38662,6 +38907,7 @@
           "WrongContentType",
           "WrongFileSize",
           "PhotoMissing",
+          "NotReviewed",
           "FileWaiting",
           "FileRefused",
           null
@@ -46382,7 +46628,9 @@
           "canVerify",
           "canReopen",
           "isFollowedElsewhere",
-          "measurement"
+          "measurement",
+          "serialNumber",
+          "needsService"
         ],
         "type": "object",
         "properties": {
@@ -46451,6 +46699,15 @@
                 "$ref": "#/components/schemas/FindingMeasurement"
               }
             ]
+          },
+          "serialNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "needsService": {
+            "type": "boolean"
           }
         }
       },
@@ -46906,6 +47163,28 @@
           },
           "isActive": {
             "type": "boolean"
+          }
+        }
+      },
+      "FollowUpNeed": {
+        "required": [
+          "fieldId"
+        ],
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serial": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "needsService": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -48342,7 +48621,8 @@
           "cancelReason",
           "canStart",
           "canAnswer",
-          "canCancel"
+          "canCancel",
+          "reviews"
         ],
         "type": "object",
         "properties": {
@@ -48419,6 +48699,12 @@
           },
           "canCancel": {
             "type": "boolean"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InspectionReviewItem"
+            }
           }
         }
       },
@@ -49220,6 +49506,69 @@
           }
         }
       },
+      "InspectionReviewChange": {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "videoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "InspectionReviewItem": {
+        "required": [
+          "fieldId",
+          "documentId",
+          "videoId",
+          "reviewedByName",
+          "reviewedAt",
+          "isMine"
+        ],
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "documentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "videoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reviewedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isMine": {
+            "type": "boolean"
+          }
+        }
+      },
       "InspectionRoundDetails": {
         "required": [
           "id",
@@ -49420,6 +49769,27 @@
           "HandedIn",
           "Cancelled"
         ]
+      },
+      "InspectionSubmission": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "followUps": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FollowUpNeed"
+            }
+          }
+        }
       },
       "InspectionSummary": {
         "required": [
@@ -54008,6 +54378,20 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "hourlyRate": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -55991,6 +56375,16 @@
               "null",
               "string"
             ]
+          },
+          "activity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TimeActivity"
+              }
+            ]
           }
         }
       },
@@ -56400,6 +56794,16 @@
             "items": {
               "$ref": "#/components/schemas/FollowUpChoice"
             }
+          },
+          "materials": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TemplateMaterials"
+              }
+            ]
           }
         }
       },
@@ -58871,6 +59275,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SavedFilterItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfSerialUseItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SerialUseItem"
             }
           },
           "total": {
@@ -62651,6 +63074,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -62786,6 +63215,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -62917,6 +63352,12 @@
             ]
           },
           "needsPhotoOnFailure": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mustReview": {
             "type": [
               "null",
               "boolean"
@@ -63068,6 +63509,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -63206,6 +63653,12 @@
             ]
           },
           "needsPhotoOnFailure": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mustReview": {
             "type": [
               "null",
               "boolean"
@@ -63374,6 +63827,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -63521,6 +63980,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -63661,6 +64126,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -63792,6 +64263,12 @@
             ]
           },
           "needsPhotoOnFailure": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mustReview": {
             "type": [
               "null",
               "boolean"
@@ -63951,6 +64428,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -64098,6 +64581,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -64236,6 +64725,12 @@
             ]
           },
           "needsPhotoOnFailure": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mustReview": {
             "type": [
               "null",
               "boolean"
@@ -64387,6 +64882,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -64522,6 +65023,12 @@
               "null",
               "boolean"
             ]
+          },
+          "mustReview": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -64653,6 +65160,12 @@
             ]
           },
           "needsPhotoOnFailure": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mustReview": {
             "type": [
               "null",
               "boolean"
@@ -69219,6 +69732,68 @@
           null
         ]
       },
+      "SerialUseItem": {
+        "required": [
+          "id",
+          "partId",
+          "sku",
+          "partName",
+          "serial",
+          "workOrderId",
+          "workOrderNumber",
+          "issueId",
+          "issuedAt",
+          "returnedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "partName": {
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          },
+          "workOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "workOrderNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "issueId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "returnedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ServiceCallDetails": {
         "required": [
           "work",
@@ -70635,6 +71210,21 @@
               "null",
               "string"
             ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "serials": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -70911,6 +71501,21 @@
               "null",
               "string"
             ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "serials": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -71291,6 +71896,174 @@
           }
         }
       },
+      "TemplateMaterialItem": {
+        "required": [
+          "parts",
+          "expectedCost",
+          "currency",
+          "document",
+          "vendor",
+          "requiresParts"
+        ],
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplatePartItem"
+            }
+          },
+          "expectedCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "document": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "vendor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "requiresParts": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TemplateMaterials": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TemplatePartChoice"
+            }
+          },
+          "expectedCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "documentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "vendorId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "requiresParts": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "TemplatePartChoice": {
+        "required": [
+          "partId",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "spareQuantity": {
+            "type": "number",
+            "format": "double",
+            "default": 0
+          },
+          "needsSerial": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "TemplatePartItem": {
+        "required": [
+          "partId",
+          "sku",
+          "name",
+          "unit",
+          "quantity",
+          "spareQuantity",
+          "needsSerial",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PartUnit"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "spareQuantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "needsSerial": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
       "TemplateProcedure": {
         "required": [
           "id",
@@ -71386,15 +72159,56 @@
           }
         }
       },
+      "TimeActivity": {
+        "enum": [
+          "Work",
+          "Travel",
+          "Preparation",
+          "Documentation"
+        ]
+      },
+      "TimeEntryCost": {
+        "required": [
+          "hourlyRate",
+          "currency",
+          "rateId",
+          "rateStartsOn",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "hourlyRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "rateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rateStartsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "TimeEntryItem": {
         "required": [
           "id",
           "kind",
+          "activity",
           "personName",
           "startedAt",
           "endedAt",
           "minutes",
-          "note"
+          "note",
+          "cost"
         ],
         "type": "object",
         "properties": {
@@ -71404,6 +72218,9 @@
           },
           "kind": {
             "$ref": "#/components/schemas/TimeEntryKind"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/TimeActivity"
           },
           "personName": {
             "type": [
@@ -71433,6 +72250,16 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "cost": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TimeEntryCost"
+              }
             ]
           }
         }
@@ -73680,6 +74507,134 @@
           "Sunday"
         ]
       },
+      "WindowNeed": {
+        "required": [
+          "partId",
+          "sku",
+          "name",
+          "unit",
+          "needed",
+          "reserved",
+          "used",
+          "available",
+          "missing",
+          "works",
+          "stores"
+        ],
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PartUnit"
+          },
+          "needed": {
+            "type": "number",
+            "format": "double"
+          },
+          "reserved": {
+            "type": "number",
+            "format": "double"
+          },
+          "used": {
+            "type": "number",
+            "format": "double"
+          },
+          "available": {
+            "type": "number",
+            "format": "double"
+          },
+          "missing": {
+            "type": "number",
+            "format": "double"
+          },
+          "works": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WindowNeedWork"
+            }
+          },
+          "stores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WindowNeedStore"
+            }
+          }
+        }
+      },
+      "WindowNeedStore": {
+        "required": [
+          "warehouseId",
+          "name",
+          "reserved",
+          "available",
+          "onOrder",
+          "expectedOn",
+          "overdue"
+        ],
+        "type": "object",
+        "properties": {
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reserved": {
+            "type": "number",
+            "format": "double"
+          },
+          "available": {
+            "type": "number",
+            "format": "double"
+          },
+          "onOrder": {
+            "type": "number",
+            "format": "double"
+          },
+          "expectedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "overdue": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "WindowNeedWork": {
+        "required": [
+          "id",
+          "number",
+          "needed"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "needed": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "WorkColumn": {
         "enum": [
           "New",
@@ -73790,6 +74745,39 @@
               },
               {
                 "$ref": "#/components/schemas/CapacityWork"
+              }
+            ]
+          }
+        }
+      },
+      "WorkFollowUp": {
+        "required": [
+          "reason",
+          "serial",
+          "needsService",
+          "origin"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "serial": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "needsService": {
+            "type": "boolean"
+          },
+          "origin": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
               }
             ]
           }
@@ -73944,6 +74932,160 @@
           },
           "canLink": {
             "type": "boolean"
+          }
+        }
+      },
+      "WorkMaterialItem": {
+        "required": [
+          "isEnough",
+          "requiresParts",
+          "parts",
+          "expectedCost",
+          "currency",
+          "procedureId",
+          "document",
+          "vendor",
+          "canRequestPurchase",
+          "followUp"
+        ],
+        "type": "object",
+        "properties": {
+          "isEnough": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "requiresParts": {
+            "type": "boolean"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkMaterialPart"
+            }
+          },
+          "expectedCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "procedureId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "document": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "vendor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "canRequestPurchase": {
+            "type": "boolean"
+          },
+          "followUp": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkFollowUp"
+              }
+            ]
+          }
+        }
+      },
+      "WorkMaterialPart": {
+        "required": [
+          "partId",
+          "sku",
+          "name",
+          "unit",
+          "needed",
+          "spare",
+          "needsSerial",
+          "reserved",
+          "used",
+          "notReserved",
+          "available",
+          "missing"
+        ],
+        "type": "object",
+        "properties": {
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PartUnit"
+          },
+          "needed": {
+            "type": "number",
+            "format": "double"
+          },
+          "spare": {
+            "type": "number",
+            "format": "double"
+          },
+          "needsSerial": {
+            "type": "boolean"
+          },
+          "reserved": {
+            "type": "number",
+            "format": "double"
+          },
+          "used": {
+            "type": "number",
+            "format": "double"
+          },
+          "notReserved": {
+            "type": "number",
+            "format": "double"
+          },
+          "available": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "missing": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -75154,6 +76296,16 @@
             "items": {
               "$ref": "#/components/schemas/FollowUpChoice"
             }
+          },
+          "materials": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TemplateMaterials"
+              }
+            ]
           }
         }
       },
@@ -75169,6 +76321,7 @@
           "department",
           "procedure",
           "followUps",
+          "materials",
           "isActive",
           "version"
         ],
@@ -75225,6 +76378,9 @@
             "items": {
               "$ref": "#/components/schemas/FollowUpItem"
             }
+          },
+          "materials": {
+            "$ref": "#/components/schemas/TemplateMaterialItem"
           },
           "isActive": {
             "type": "boolean"
@@ -76069,6 +77225,9 @@
       "name": "LastControlEndpoints"
     },
     {
+      "name": "StockEndpoints"
+    },
+    {
       "name": "PurchaseRequestEndpoints"
     },
     {
@@ -76187,9 +77346,6 @@
     },
     {
       "name": "WarehouseEndpoints"
-    },
-    {
-      "name": "StockEndpoints"
     },
     {
       "name": "VendorEndpoints"

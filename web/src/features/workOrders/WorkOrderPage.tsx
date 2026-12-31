@@ -25,6 +25,7 @@ import { WorkCosts } from '../costs/WorkCosts';
 import { FieldConditions } from '../fieldRules/FieldConditions';
 import { WorkFindings } from '../findings/WorkFindings';
 import { WorkInspection } from '../inspections/WorkInspection';
+import { WorkMaterials } from '../parts/WorkMaterials';
 import { WorkParts } from '../parts/WorkParts';
 import { WorkPermits } from '../permits/WorkPermits';
 import { PurchaseNeeds } from '../purchasing/PurchaseNeeds';
@@ -178,6 +179,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <WorkInspection workOrder={workOrder} />
       <WorkProgress workOrder={workOrder} />
       <DependentWork workOrder={workOrder} />
+      <WorkMaterials workOrder={workOrder} />
       <WorkParts workOrder={workOrder} />
       <PurchaseNeeds workOrder={workOrder} />
       <WorkCosts workOrder={workOrder} />

@@ -219,6 +219,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `stock.proposal_decided` | 409 | Somebody has already decided about this proposal. Load it again. | A proposed order is accepted or dismissed once. |
 | `stock.reservation_closed` | 409 | This reservation has ended. | The reservation was used up or released. |
 | `stock.return_too_large` | 409 | This is more than what was issued and has not come back yet. | All returns of one issue together are never more than what was issued. |
+| `stock.serial_in_use` | 409 | This serial number is already in use. Check the number on the part. | A piece that was issued is in use until it comes back. The answer names no work, person, store or site (ADR-0072). |
+| `stock.serial_not_issued` | 409 | This serial number was not issued here, or it is already back. | Only the pieces of an issue come back with it, and each of them once. |
+| `stock.wrong_code` | 409 | This code belongs to another part. Scan the part that is reserved. | The scanned code is neither the barcode nor the SKU of the reserved part. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
 | `support_request.decided` | 409 | This request was already decided, or the work is with somebody else now. | Somebody decided first, or the work went to somebody else on another way. |
 | `support_request.waiting` | 409 | A request for this work already waits for a decision. | One request of each piece of work waits at a time. |
@@ -266,6 +269,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.time_required` | 422 | Less time is recorded than this category needs. Add the missing time. | The recorded time is below the least time of the category. |
 | `work_order.too_many_files` | 409 | This work already has 100 files. | A piece of work has at most 100 files of its own. |
 | `work_order.timer_running` | 409 | Your timer is already running for other work. Pause that first. | One person has at most one running timer, also with two devices. |
+| `work_order.parts_missing` | 409 | Parts are missing for this work. Reserve them or change what the work needs first. | The work asks for its parts before it starts, and the site has too few of them. |
+| `work_order.time_overlap` | 409 | The timer already measured part of this time. Enter only time that was not measured. | Time by hand covers a moment that the timer of the same person measured or still measures. |
 | `work_order.wrong_status` | 409 | This has already been decided or changed. Load it again. | The state of the record does not allow the action. |
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
@@ -296,11 +301,12 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `inspection.already_open` | 409 | This work already has an open inspection. | Work has at most one open inspection. Another one can begin after the cancellation, or when the work is returned or opened again. |
 | `inspection.evidence_not_clean` | 409 | The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file. | `errors` names each field by its id. `FileWaiting`: the hand-in waits until the scan of the evidence and of the present signature is finished. `FileRefused`: nobody can sign while refused evidence stands there. |
 | `inspection.hidden_field` | 422 | This question does not apply with the present answers. Load the inspection again. | An answer or evidence was sent for a field that the present answers hide. |
-| `inspection.incomplete` | 422 | Something is still missing. Complete the marked questions first. | The hand-in was refused. `errors` names each field by its id, with names of `AnswerFault`: a missing or wrong answer, a missing signature, or a failed item without its photo. |
+| `inspection.incomplete` | 422 | Something is still missing. Complete the marked questions first. | The hand-in was refused. `errors` names each field by its id, with names of `AnswerFault`: a missing or wrong answer, a missing signature, a failed item without its photo, or a step whose document and video the person has not confirmed. |
 | `inspection.no_procedure` | 422 | This work has no procedure to fill in. | An inspection of work needs work that is bound to a version of a procedure. |
 | `inspection.original_in_use` | 409 | An edited copy of this photo is still in the inspection. Remove the copy first. | The original of a marked photo stays as long as a copy of it counts. |
 | `inspection.too_many_files` | 409 | This inspection takes no more files. | An inspection has at most 200 pieces of evidence, without those that were taken away and signatures that no longer count, and at most 1,000 with them. |
 | `inspection.wrong_answer` | 400 | This answer does not fit the question. | `errors.answer` holds the name of the `AnswerFault`. |
+| `inspection.wrong_serial` | 422 | This serial number does not belong to this work. Check the number on the part. | The hand-in names a piece that this work did not take and that its asset is not known to have. A piece of work that the person may not see counts as unknown. |
 | `inspection.wrong_status` | 409 | This inspection does not take changes now. Load it again. | It is handed in or cancelled, was not begun, its work is not in progress, or the piece of evidence is already signed. |
 | `field_rule.conflicts` | 409 | The rules contradict a category. Change the marked conditions or the category first. | A type that takes only live pictures at the hand-in meets a category that asks for any photo. `errors.conditions` holds the conditions, `errors.categories` the names of the categories. |
 | `field_rule.document_required` | 422 | Read the document and confirm it first. | The rules of the type of work ask for the confirmation. `errors` names the conditions. |

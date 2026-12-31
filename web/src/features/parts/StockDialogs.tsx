@@ -2,16 +2,25 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useForm } from '../../shell/useForm';
+import { SerialFields } from './SerialFields';
 import { BinFields, NumberField, PartPicker, StockDialog } from './StockFields';
+import { useWorkMaterials } from './materials';
 import {
-  binLabel, freeOf, outstandingOf, partLabel, useStockChanges, type MovementItem, type PartEntry, type ReservationItem, type StockItem,
+  binLabel, freeOf, outstandingOf, partLabel, useSerialsOut, useStockChanges, type MovementItem, type PartEntry, type ReservationItem, type StockItem,
 } from './parts';
 import { useAmounts } from './useAmounts';
 import { useNumbers } from './useNumbers';
 
 const named = ({ sku, partName }: { sku: string; partName: string }) => partLabel({ sku, name: partName });
 const orNull = (text: string) => text.trim() || null;
+
+/** The scanned code and the numbers of the pieces. What nobody entered is left out. */
+const piecesOf = ({ code, serials }: { code: string; serials: string }) => {
+  const entered = serials.split('\n').map((line) => line.trim()).filter((line) => line !== '');
+  return { ...(code.trim() && { code: code.trim() }), ...(entered.length > 0 && { serials: entered }) };
+};
 
 /** Takes parts into a bin, or writes down how many lie there. Without a line of the stock the person chooses the part and the bin. */
 export function EntryDialog({ what, part: firstPart = null, warehouseId = '', line, onClose }: {
@@ -106,12 +115,17 @@ export function IssueDialog({ reservation, onClose }: { reservation: Reservation
   const { t } = useTranslation();
   const numbers = useNumbers();
   const { issue } = useStockChanges();
+  const { data: materials } = useWorkMaterials(reservation.workOrderId);
+  // The server refuses pieces without a number also when this answer is late.
+  const needsSerial = materials?.parts.some(({ partId, needsSerial: isNeeded }) => partId === reservation.partId && isNeeded) ?? false;
   const form = useForm({
-    initial: { quantity: reservation.remaining.toString(), reason: '' },
-    required: ['quantity'],
-    submit: async ({ quantity, reason }) => {
+    initial: { code: '', quantity: reservation.remaining.toString(), serials: '', reason: '' },
+    required: ['quantity', ...(needsSerial ? ['serials' as const] : [])],
+    submit: async ({ quantity, reason, ...pieces }) => {
       numbers.check(['quantity']);
-      await numbers.explain(['quantity'], () => issue({ reservationId: reservation.id, quantity: Number(quantity), reason: orNull(reason) }));
+      await numbers.explain(['serials'], () => numbers.explain(['quantity'], () => issue({
+        reservationId: reservation.id, quantity: Number(quantity), reason: orNull(reason), ...piecesOf(pieces),
+      })), 'serial_count');
       onClose();
     },
   });
@@ -119,6 +133,7 @@ export function IssueDialog({ reservation, onClose }: { reservation: Reservation
     <StockDialog title={t('stock.issue')} subtitle={named(reservation)} saveLabel={t('stock.issue')} form={form} onClose={onClose}>
       <Text>{binLabel(reservation)}</Text>
       <NumberField label={t('stock.quantity')} field={form.field('quantity')} numbers={numbers} units={t(`parts.unitShort.${reservation.unit}`)} />
+      <SerialFields form={form} unit={reservation.unit} isNeeded={needsSerial} />
       <TextArea {...form.field('reason')} label={t('approvals.reason')} />
     </StockDialog>
   );
@@ -130,12 +145,16 @@ export function ReturnDialog({ issue, onClose }: { issue: MovementItem; onClose:
   const { amount } = useAmounts();
   const numbers = useNumbers();
   const { giveBack } = useStockChanges();
+  const { data: serialsOut = [], error: serialsError } = useSerialsOut(issue);
+  const needsSerial = serialsOut.length > 0;
   const form = useForm({
-    initial: { warehouseId: issue.warehouseId, binId: issue.binId, quantity: '', reason: '' },
-    required: ['warehouseId', 'binId', 'quantity'],
-    submit: async ({ binId, quantity, reason }) => {
+    initial: { warehouseId: issue.warehouseId, binId: issue.binId, code: '', quantity: '', serials: '', reason: '' },
+    required: ['warehouseId', 'binId', 'quantity', ...(needsSerial ? ['serials' as const] : [])],
+    submit: async ({ binId, quantity, reason, code, serials }) => {
       numbers.check(['quantity']);
-      await numbers.explain(['quantity'], () => giveBack({ issueId: issue.id, binId, quantity: Number(quantity), reason: orNull(reason) }));
+      await numbers.explain(['serials'], () => numbers.explain(['quantity'], () => giveBack({
+        issueId: issue.id, binId, quantity: Number(quantity), reason: orNull(reason), ...piecesOf({ code, serials }),
+      })), 'serial_count');
       onClose();
     },
   });
@@ -144,6 +163,8 @@ export function ReturnDialog({ issue, onClose }: { issue: MovementItem; onClose:
       <Text>{t('stock.outstanding', { amount: amount(outstandingOf(issue), issue.unit) })}</Text>
       <BinFields permission="IssueStock" warehouse={form.field('warehouseId')} bin={form.field('binId')} />
       <NumberField label={t('stock.quantity')} field={form.field('quantity')} numbers={numbers} units={t(`parts.unitShort.${issue.unit}`)} />
+      <ProblemBanner error={serialsError} />
+      <SerialFields form={form} unit={issue.unit} isNeeded={needsSerial} out={serialsOut} />
       <TextArea {...form.field('reason')} label={t('approvals.reason')} />
     </StockDialog>
   );

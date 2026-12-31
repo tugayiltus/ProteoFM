@@ -472,10 +472,16 @@ connection shows.
 
 - **Details:** properties, levels, costs, equivalent parts with the reason, and the assets that take the part.
 - **Stock, ledger, files:** the stock in each bin, each movement, and pictures. The server chooses the picture of the cards.
+- **Serial numbers:** which work took which numbered piece, when it was handed out and when it came back. A number is found only
+  as a whole. Search, place and page stand in the address. Work that the person may not see has no number here.
 - **Buttons:** each one shows only with its own right: receive, count, transfer, and take back what was issued.
+- **Hand out and take back:** the form reads the QR code of the part with the camera, or takes what a scanner types. A code of
+  another part is refused. A part that needs its number asks for one serial number in each line. A return names the numbers
+  that are still out. A number that is in use is refused without naming the other work. The same forms open from a work order.
 - **API:** `GET /parts/{id}`, `/parts/{id}/equivalents`, `/parts/{id}/assets`, `/parts/{id}/files`, `GET /stock`,
-  `GET /stock/movements`.
-- **Tests:** `parts.test.tsx`, `screens.spec.ts`, `PartCatalogTests`, `PartPhotoTests`.
+  `GET /stock/movements`, `GET /stock/serials`.
+- **Tests:** `parts.test.tsx`, `serials.test.tsx`, `workParts.test.tsx`, `materials.spec.ts`, `screens.spec.ts`,
+  `PartCatalogTests`, `PartPhotoTests`, `ScannedPartTests`.
 
 ## `/purchasing` Purchase requests
 
@@ -484,6 +490,8 @@ connection shows.
 - **List:** part, quantity, queue, reason and note. State, queue, part, work order and page stand in the address.
 - **Ask for a part:** site, part, quantity, category, store, day and note. A request for a work order starts on the page of
   that work order (`Parts to buy`), which also says what is already being bought.
+- **Way in:** `?ask=<part>&site=<site>&quantity=<number>`, with `work=<work order>` when it is for work, opens the form with these
+  values. The person still sends it. When the part is no longer missing for the work, the page says so and opens no form.
 - **Cancel:** the reason is needed and stays with the request. Only an open request can be cancelled.
 - **API:** `GET /purchase-requests`, `POST /purchase-requests`, `POST /purchase-requests/{id}/cancel`,
   `GET /work-orders/{id}/purchase-needs`.
@@ -652,6 +660,18 @@ connection shows.
 - **Shows:** parts that lie in a store and that no work took for the chosen time, with the last issue that the person may see.
 - **API:** `GET /stock/slow`.
 - **Tests:** `stock.test.tsx`, `screens.spec.ts`, `StockReportTests`.
+
+## `/stock/window-needs` Needs of a window
+
+- **Who:** `ViewStock` for the site. The server counts only work that the person may see.
+- **Question:** site, first and last day (at most 92 days together) and asset. They stand in the address. Without days the page
+  shows two weeks from today. The days are those of the site.
+- **List:** each part with the works that need it, and needed, reserved, used, available, on order, expected delivery, overdue and
+  missing in columns of their own. An overdue delivery is marked with a text. No delivery makes the missing quantity smaller.
+- **Missing part:** with `RequestPurchases` a link opens the purchase request with part, site and quantity. Nothing is sent by itself.
+- **Way in:** the link on `/warehouses`.
+- **API:** `GET /stock/window-needs`.
+- **Tests:** `windowNeeds.test.tsx`, `materials.spec.ts`, `screens.spec.ts`, `WindowNeedTests`.
 
 ## `/admin/finding-rule` Rule for findings
 
@@ -918,6 +938,7 @@ connection shows.
 - **Contents of a step:** a note, a web address, a document, a video, a responsible role or person, and an asset. The picture is a
   field of its own that asks nothing, and its label is the text for people who cannot see it. Pictures and other files appear in
   the order of the fields.
+- **A look at the contents:** a step with a document or a video can ask that whoever hands the inspection in confirms the look at it.
 - **Web address:** it has to start with `https://`. When the person leaves the input, and before saving, it is written in its plain
   form: `xn--` for international names, percent form for other letters. A text that is no such address stays as typed.
   An address that is too long is not cut: the input says how long it is and how long it can be.
@@ -976,9 +997,14 @@ connection shows.
 - **Follow-ups:** a question of the newest version and the template for the work that can follow. Pictures are left out,
   because nobody answers them. The follow-ups of a procedure come back when another one was only tried in the dialog.
 - **Inactive type:** the template keeps it, but the form leaves the type empty.
+- **Materials and cost:** parts with a quantity, a spare quantity and whether each piece needs its serial number, the
+  expected cost with its currency, a document of the newest version of the procedure, the usual vendor, and whether the work
+  waits for its parts. New work gets a copy. The expected cost is an estimate and never a cost.
+- **Hidden:** parts need `ViewStock`, the expected cost `ViewStockCosts` and the vendor `ViewVendors`. Without the right the
+  dialog says that the value is hidden and leaves it out of what it sends, so the template keeps it.
 - **Refused:** a name in use, also by an inactive template, an inactive type, and follow-ups that lead back to the template.
   The reason stands at the follow-ups, and all entries stay.
-- **Tests:** `templates.test.tsx`, `screens.spec.ts`.
+- **Tests:** `templates.test.tsx`, `templateMaterials.test.tsx`, `materials.spec.ts`, `screens.spec.ts`.
 
 ## `/admin/invitations` Invitations
 
@@ -1187,6 +1213,10 @@ connection shows.
 - A signature is drawn or typed and has a role and a declaration. The page says when a name was typed, and says that this
   is not a qualified signature. When an answer changes, the signature is shown as no longer valid.
 - Before handing in, the page lists what is missing, and each entry leads to its question.
+- A step can ask that its document or video is looked at. Whoever hands in confirms it for themselves, also when somebody else
+  has done so before. The page says that the confirmation proves no qualification, and shows who confirmed it and when.
+- For a value outside the expected range the person can give the serial number of the piece and say that it needs a service.
+  Both go into the finding and the work that follows. Nothing is ordered, and a number that does not belong here is refused.
 - A finished inspection shows passed or failed, points, failed items and critical failures, and is only for reading.
 - Whoever manages work can cancel an open inspection with a reason.
 - "Download the PDF" gives the inspection as it is now, with its photos and signatures, in the chosen language.
@@ -1297,6 +1327,7 @@ connection shows.
   and the corrective work. Work that the person may not open shows only its number, its state and its team. The page links
   to the inspection when the person may see it. When open work for the place belongs to an earlier finding, the page says
   so, and this one is corrected and verified by hand.
+  When the inspection gave a serial number or the need for a service, both stand here. The page says that nothing was ordered.
 - **Measurement:** a finding that comes from a measurement outside of its limits shows the first value, the limits and the
   last value, in words and never by colour alone. A later value within the limits is noted and closes nothing (ADR-0058).
 - **Sensitive work:** its findings show only to the teams of its category, to the responsible person and to whoever has the
@@ -1338,6 +1369,10 @@ connection shows.
   saved by itself. Refused ones stay chosen, with the reason beside their name. Assigning needs work of one site.
 - **Review:** who may review closes finished work, returns it or opens closed work again. Returning and reopening need a
   reason. The page shows recorded time, files, summary, service target and what the category asks for.
+- **Recorded time:** activity, person, start, end and minutes. Whoever may read the hourly rates also sees the amount, the rate and
+  the day from which it counts. Without that right there is no such column.
+- **Outside service:** with `ManageCosts` and `ViewVendors` in the site and a job of a vendor on the work, the costs offer to add its
+  hours at the agreed price, or its invoice. A job is counted once: the second time the page shows `cost.already_counted`.
 - **Former technician:** the page says so when the person can no longer do work at the site.
 - **Approval steps:** a request with approvers shows each step with its times, its reason and who passed it on. Nobody is
   offered a start before the last decision. The person who asked only sees that the request waits.
@@ -1378,13 +1413,18 @@ connection shows.
   request changes nothing about the work. A planner refuses with a note, or approves. Only an approved handover gives the work to the chosen
   person: the running time ends, what was done stays, and the earlier person loses the access that came from the assignment. The next person serves
   the place, does this type of work, has its skills and is there when the work is due. The history of the requests stays (ADR-0064).
+- **Materials:** what the template or an earlier work has given: parts with their spare quantity, an expected cost, a document and
+  the usual vendor. One sentence says whether all parts are there, and whether the work may start without them. Without `ViewStock`
+  the page says that the stock is hidden, not that nothing is missing. The expected cost is named an estimate. Follow-up work
+  shows its reason, the serial number and the work that it comes from. A missing part leads to a purchase request that is
+  filled in, and nothing is sent by itself (ADR-0072).
 - **Parts:** needed, reserved, used and available are separate numbers. Whoever plans the work sets the need, reserves from a
   bin of the site and releases. Handing out and taking back need `IssueStock`.
 - **Costs:** with `ViewStockCosts` in the site, time, parts and extra costs stand as lines of their own, with the sums of the server. Labour
   that the reader may not see is named as left out. A link leads to every cost of the work.
 - **Tests:** `workCosts.test.tsx`, `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`,
-  `workParts.test.tsx`, `parts.spec.ts`, `WorkPartTests`.
+  `workParts.test.tsx`, `workMaterials.test.tsx`, `parts.spec.ts`, `materials.spec.ts`, `WorkPartTests`.
 
 - Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
   Whoever manages work is told when the work was handed in without a completed inspection.
@@ -1890,6 +1930,9 @@ connection shows.
 - **Procedure:** the bound version to read. Answering its questions is not possible yet.
 - **Support and handover:** the page shows the same part as the page of the work order. A pause is another button and asks for nobody.
 - **Pausing:** needs a reason. "Other reason" also needs a note.
+- **Time by hand:** says whether it was work, travel, preparation or documentation. Time that the timer has measured already is
+  refused (`work_order.time_overlap`).
+- **Missing parts:** when the work may not start without its parts, the refusal is followed by the parts that are missing.
 - **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
   that the person added after the start, a return or a reopening. A closed dialog keeps what was written.
 - **Time and files:** time by hand uses the clock of the site. A time at which the clocks change is refused at the field. A photo or a document is added while the work is unfinished.

@@ -115,6 +115,7 @@ public sealed class ScheduledWork(
             CreatedAt = clock.GetUtcNow(),
         };
         context.Add(made);
+        await context.CopyMaterialsAsync(made, made.TemplateId, template.CreatedBy, made.CreatedAt, cancellationToken);
         await slaClock.StartAsync(made, isReopened: false, cancellationToken);
         await notifier.NotifyFirstAssigneeAsync(made, null, cancellationToken);
         return made;

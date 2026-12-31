@@ -254,3 +254,22 @@ test('a fault of a file goes away too when its check has ended while something w
   await user.type(label, '{Backspace}');
   await waitFor(() => expect(screen.queryByRole('list', { name: 'Faults' })).not.toBeInTheDocument());
 }, 20_000);
+
+test('a step with a document can ask that somebody looks at it', async () => {
+  const { user, sentFields } = await openEditor({ definition: withPressure({ documentId: MANUAL.id }), files: [MANUAL] });
+  await openField(user, /^Pressure/);
+  await user.click(screen.getByRole('checkbox', { name: /^Has to be looked at/ }));
+  await save(user);
+  await waitFor(() => expect(sentFields().find(({ id }) => id === PRESSURE)).toMatchObject({ documentId: MANUAL.id, mustReview: true }));
+});
+
+test('a step without a document or a video does not offer the look at it, and a mark that is left can be taken away', async () => {
+  const { user, sentFields } = await openEditor({ definition: withPressure({ mustReview: true }) });
+  await openField(user, /^Pressure/);
+  const mark = screen.getByRole('checkbox', { name: /^Has to be looked at/ });
+  expect(mark).toBeChecked();
+  await user.click(mark);
+  await waitFor(() => expect(screen.queryByRole('checkbox', { name: /^Has to be looked at/ })).not.toBeInTheDocument());
+  await save(user);
+  await waitFor(() => expect(sentFields().find(({ id }) => id === PRESSURE)?.mustReview ?? null).toBeNull());
+});

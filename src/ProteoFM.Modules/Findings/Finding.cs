@@ -60,6 +60,12 @@ public sealed class Finding : ITenantOwned
 
     public string? Description { get; init; }
 
+    /// <summary>The piece that the person named while handing in. The corrective work shows it.</summary>
+    public string? SerialNumber { get; init; }
+
+    /// <summary>The person said that a company from outside is needed. Nothing is ordered by it.</summary>
+    public bool NeedsService { get; init; }
+
     public required FindingSeverity Severity { get; set; }
 
     public FindingState State { get; set; }

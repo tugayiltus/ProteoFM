@@ -29,7 +29,7 @@ export const LEAKING: FindingDetails = {
     dueAt: '2027-01-04T21:30:15Z', timeZone: 'Europe/Istanbul', createdAt: '2026-12-24T09:00:00Z', correctedAt: null, closedAt: null, version: 3,
   },
   measurement: null, canSeeInspection: true, canAssign: true, canCreateOrder: true, canCorrect: false, canVerify: false, canReopen: false,
-  isFollowedElsewhere: false,
+  isFollowedElsewhere: false, serialNumber: null, needsService: false,
 };
 
 /** Corrected for the second time, after the first correction was not enough. */

@@ -20,11 +20,14 @@ namespace ProteoFM.Modules.Costs;
 /// <param name="AssetId">For work, the asset of the work. It may be left out there.</param>
 /// <param name="DepartmentId">Without it, the department of the asset, else the one of the work.</param>
 /// <param name="VendorJobId">The job of a vendor on this work that the amount pays. A job is counted once.</param>
+/// <param name="Minutes">The time of outside people on this job, who need no account. Only with <c>HourlyRate</c>.</param>
+/// <param name="HourlyRate">The agreed price of one hour. The amount has to be the time at this price.</param>
 public sealed record NewCost(
     [property: JsonRequired] Guid FacilityId, [property: JsonRequired] CostKind Kind,
     [property: JsonRequired] DateOnly CostOn, [property: JsonRequired] decimal Amount,
     [property: JsonRequired] string Currency, [property: JsonRequired] string Description, Guid? WorkOrderId = null,
-    Guid? AssetId = null, Guid? DepartmentId = null, Guid? VendorId = null, Guid? VendorJobId = null);
+    Guid? AssetId = null, Guid? DepartmentId = null, Guid? VendorId = null, Guid? VendorJobId = null,
+    int? Minutes = null, decimal? HourlyRate = null);
 
 /// <param name="Reason">Why the line was wrong.</param>
 public sealed record CostReversal([property: JsonRequired] string Reason);
@@ -83,6 +86,7 @@ public sealed class CostService(
             errors["vendorJobId"] = ["not_supported"];
         }
 
+        CheckHours(cost, errors);
         RejectedException.ThrowIfAny(errors);
         return WriteAsync(active, key, async (scope, grants, token) =>
         {
@@ -130,6 +134,8 @@ public sealed class CostService(
                 CostOn = cost.CostOn,
                 Amount = cost.Amount,
                 Currency = cost.Currency,
+                Minutes = cost.Minutes,
+                UnitPrice = cost.HourlyRate,
                 VendorId = cost.VendorId,
                 VendorJobId = cost.VendorJobId,
                 Description = cost.Description.Trim(),
@@ -198,6 +204,27 @@ public sealed class CostService(
             row => row.Id == id && row.FacilityId == cost.FacilityId && row.SampleSetId == null, cancellationToken)
         ?? throw FieldChecks.NotSupported("workOrderId");
 
+    /// <summary>Hours always belong to a job, so that an invoice of the same job cannot count them again.</summary>
+    private static void CheckHours(NewCost cost, Dictionary<string, string[]> errors)
+    {
+        if (cost is { Minutes: null, HourlyRate: null })
+        {
+            return;
+        }
+
+        if (cost.VendorJobId is null || cost.Minutes is null or < 1)
+        {
+            errors["minutes"] = ["not_supported"];
+        }
+
+        errors.CheckAmount("hourlyRate", cost.HourlyRate ?? 0, StockRules.CostPlaces);
+        if (errors.Count == 0 && cost.Amount != PurchaseMoney.Round(
+            cost.HourlyRate!.Value * cost.Minutes!.Value / CostRecorder.MinutesPerHour))
+        {
+            errors["amount"] = ["not_supported"];
+        }
+    }
+
     private async Task CheckVendorAsync(
         NewCost cost, IReadOnlyCollection<AccessGrant> grants, CancellationToken cancellationToken)
     {
@@ -207,8 +234,17 @@ public sealed class CostService(
             throw FieldChecks.NotSupported("vendorId");
         }
 
+        var counted = context.CostEntries.Where(row => row.VendorId == cost.VendorId && row.WorkOrderId == cost.WorkOrderId
+            && row.ReversesId == null && !context.CostEntries.Any(line => line.ReversesId == row.Id));
         if (cost.VendorJobId is not { } jobId)
         {
+            // An invoice that names no job can still be the one for hours that are counted.
+            if (cost is { VendorId: not null, WorkOrderId: not null }
+                && await counted.AnyAsync(row => row.Minutes != null, cancellationToken))
+            {
+                throw new RejectedException(RejectionKind.Conflict, "cost.already_counted");
+            }
+
             return;
         }
 
@@ -219,9 +255,9 @@ public sealed class CostService(
         }
 
         // The organization is held, so nobody adds the same job at the same time.
-        if (await context.CostEntries.AnyAsync(
-            row => row.VendorJobId == jobId && row.ReversesId == null
-                && !context.CostEntries.Any(line => line.ReversesId == row.Id), cancellationToken))
+        var isHours = cost.Minutes is not null;
+        if (await counted.AnyAsync(
+            row => row.VendorJobId == jobId || (isHours && row.VendorJobId == null), cancellationToken))
         {
             throw new RejectedException(RejectionKind.Conflict, "cost.already_counted");
         }

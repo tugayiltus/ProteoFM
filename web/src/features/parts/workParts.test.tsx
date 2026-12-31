@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { FakeApi, type Handler, type Reply } from '../../../test/fakeApi';
+import { expectAlert } from '../../../test/alerts';
+import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { FILES } from '../../../test/files';
+import { WORK_MATERIALS } from '../../../test/materials';
 import { openApp } from '../../../test/openApp';
-import { HELD, ISSUED, LARGE_SEAL, NEEDED, NEEDS, ON_SHELF, onParts, SHELF, SMALL_SEAL, STOCK, WORK_PARTS } from '../../../test/parts';
+import { HELD, ISSUED, LARGE_SEAL, NEEDED, NEEDS, ON_SHELF, onParts, SERIAL_OUT, SHELF, SMALL_SEAL, STOCK, WORK_PARTS } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 import { JOB, PUMP_CHECK, sideRoutes, WORK_HISTORY } from '../../../test/workOrders';
@@ -139,6 +141,78 @@ test('what was handed out stands with the work, and the rest goes back to its bi
   await send(app, 'Take back');
   await closed();
   expect(server.sent(back)).toEqual([{ issueId: ISSUED.id, binId: SHELF.id, quantity: 1, reason: null }]);
+});
+
+const SERIALS = `GET ${STOCK}/serials`;
+const HAND_OUT = `POST ${STOCK}/issue`;
+/** Work whose template says that each seal needs its number. */
+const numbered = (reply: Handler | Reply = () => undefined) => work({
+  [`GET ${ONE}/materials`]: () => WORK_MATERIALS, [HAND_OUT]: reply,
+}, [...PLANNER, 'IssueStock']);
+const serials = () => inDialog().getByRole('textbox', { name: /^Serial numbers/ });
+const code = () => inDialog().getByRole('textbox', { name: /^Code on the part/ });
+
+test('a part that needs its number is handed out with the code and one number in each line', async () => {
+  const server = numbered();
+  const app = await openApp(PAGE, server);
+  await press(app, 'Hand out SEAL-25');
+  await waitFor(() => expect(serials()).toBeRequired());
+  await send(app, 'Hand out');
+  await waitFor(() => expect(serials()).toBeInvalid());
+  expect(server.sent(HAND_OUT)).toEqual([]);
+
+  // A hand scanner ends with Enter. That fills in the code and hands out nothing.
+  await app.user.type(code(), 'SEAL-25{Enter}');
+  await app.user.type(serials(), 'SN-1{Enter} SN-2 {Enter}{Enter}SN-3');
+  expect(server.sent(HAND_OUT)).toEqual([]);
+  await send(app, 'Hand out');
+  await closed();
+  expect(server.sent(HAND_OUT)).toEqual([
+    { reservationId: HELD.id, quantity: 3, reason: null, code: 'SEAL-25', serials: ['SN-1', 'SN-2', 'SN-3'] },
+  ]);
+});
+
+test.each([
+  ['stock.wrong_code', 'This code belongs to another part. Scan the part that is reserved.'],
+  ['stock.serial_in_use', 'This serial number is already in use. Check the number on the part.'],
+])('the refusal %s stands in plain words and keeps what was entered', async (refusal, text) => {
+  const app = await openApp(PAGE, numbered(problem(409, refusal)));
+  await press(app, 'Hand out SEAL-25');
+  await app.user.type(code(), 'SEAL-40');
+  await app.user.type(serials(), 'SN-1');
+  await send(app, 'Hand out');
+  await expectAlert(text);
+  expect(code()).toHaveValue('SEAL-40');
+  expect(serials()).toHaveValue('SN-1');
+});
+
+test('a wrong count of numbers is explained at the numbers', async () => {
+  const app = await openApp(PAGE, numbered(problem(400, 'validation.failed', { errors: { serials: ['not_supported'] } })));
+  await press(app, 'Hand out SEAL-25');
+  await app.user.type(serials(), 'SN-1');
+  await send(app, 'Hand out');
+  await waitFor(() => expect(serials()).toBeInvalid());
+  expect(inDialog().getAllByText('Enter one serial number in each line, as many as pieces, and each only once.').length).toBeGreaterThan(0);
+});
+
+test('a numbered part comes back with a number that this issue handed out', async () => {
+  const back = `POST ${STOCK}/return`;
+  const server = work({
+    [`GET ${STOCK}/movements`]: () => ({ items: [ISSUED], total: 1 }),
+    [SERIALS]: () => ({ items: [SERIAL_OUT, { ...SERIAL_OUT, id: HELD.id, issueId: HELD.id, serial: 'SN-OTHER' }], total: 2 }),
+    [back]: problem(409, 'stock.serial_not_issued'),
+  }, [...PLANNER, 'IssueStock']);
+  const app = await openApp(PAGE, server);
+  await press(app, 'Take back SEAL-25');
+  // Only the numbers of this issue: another one handed out the other number.
+  expect(await screen.findByText('Still out: SN-1001')).toBeVisible();
+  expect(server.asked(SERIALS)[0]).toContain(`partId=${SMALL_SEAL.id}&workOrderId=${PUMP_CHECK.id}&isOut=true`);
+  await waitFor(() => expect(inDialog().getByRole('button', { name: /^Bin/ })).toHaveTextContent(SHELF.code));
+  await app.user.type(inDialog().getByRole('spinbutton', { name: /^Quantity/ }), '1');
+  await app.user.type(serials(), 'SN-9');
+  await send(app, 'Take back');
+  await expectAlert('This serial number was not issued here, or it is already back.');
+  expect(server.sent(back)).toEqual([{ issueId: ISSUED.id, binId: SHELF.id, quantity: 1, reason: null, serials: ['SN-9'] }]);
 });
 
 test('work without parts says so', async () => {

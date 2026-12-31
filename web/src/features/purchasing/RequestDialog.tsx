@@ -69,15 +69,17 @@ function MoreFields({ form, facilityId, numbers, units }: {
 }
 
 /** Asks for what one work order still lacks of a part. */
-export function WorkRequestDialog({ workOrder, need, onClose }: {
-  workOrder: { id: string; facilityId: string }; need: PurchaseNeed; onClose: () => void;
+export function WorkRequestDialog({ workOrder, need, quantity = need.missing, onClose }: {
+  workOrder: { id: string; facilityId: string }; need: PurchaseNeed;
+  /** What another page counted. Never more than what is still missing. */
+  quantity?: number; onClose: () => void;
 }) {
   const { t } = useTranslation();
   const { amount } = useAmounts();
   const numbers = useNumbers();
   const submit = useSubmit(numbers, onClose);
   const form = useForm<Name>({
-    initial: { ...EMPTY, partId: need.partId, quantity: need.missing.toString() },
+    initial: { ...EMPTY, partId: need.partId, quantity: Math.min(quantity, need.missing).toString() },
     required: ['quantity'],
     submit: (values) => submit({ facilityId: workOrder.facilityId, workOrderId: workOrder.id }, values),
   });
@@ -96,16 +98,19 @@ export function WorkRequestDialog({ workOrder, need, onClose }: {
 }
 
 /** Asks for a part of a site, without a work order. */
-export function RequestDialog({ onClose }: { onClose: () => void }) {
+export function RequestDialog({ start, onClose }: {
+  /** What another page has filled in already. */
+  start?: { part: PartEntry; facilityId: string; quantity: string }; onClose: () => void;
+}) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const numbers = useNumbers();
   const submit = useSubmit(numbers, onClose);
   const { data: tree, error } = useLocationTree();
   const categories = useAllRequestCategories();
-  const [part, setPart] = useState<PartEntry | null>(null);
+  const [part, setPart] = useState<PartEntry | null>(start?.part ?? null);
   const form = useForm<Name | 'facilityId' | 'categoryId'>({
-    initial: { ...EMPTY, facilityId: '', categoryId: '' },
+    initial: { ...EMPTY, partId: start?.part.id ?? '', quantity: start?.quantity ?? '', facilityId: start?.facilityId ?? '', categoryId: '' },
     required: ['facilityId', 'partId', 'quantity'],
     submit: ({ facilityId, categoryId, ...values }) => submit({ facilityId, categoryId: categoryId || null }, values),
   });

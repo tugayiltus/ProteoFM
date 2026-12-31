@@ -6,6 +6,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkPermits;
@@ -25,15 +26,23 @@ public sealed record WorkOrderHold(
 /// <param name="StartedAt">When the work began.</param>
 /// <param name="EndedAt">At most one day later and not in the future.</param>
 /// <param name="Note">What the time was for.</param>
+/// <param name="Activity">Without it, the work itself.</param>
 public sealed record NewTimeEntry(
-    [property: JsonRequired] DateTimeOffset StartedAt, [property: JsonRequired] DateTimeOffset EndedAt, string? Note);
+    [property: JsonRequired] DateTimeOffset StartedAt, [property: JsonRequired] DateTimeOffset EndedAt, string? Note,
+    TimeActivity? Activity = null);
+
+/// <summary>What the time cost, at the rate that was valid when it was counted. A later rate does not change it.</summary>
+/// <param name="RateStartsOn">Says together with <paramref name="RateId"/> which version of the rate it was.</param>
+public sealed record TimeEntryCost(
+    decimal HourlyRate, string Currency, Guid RateId, DateOnly RateStartsOn, decimal Total);
 
 /// <param name="PersonName">Null when the person is not a member any more.</param>
 /// <param name="EndedAt">Null while the timer runs.</param>
 /// <param name="Minutes">Null while the timer runs.</param>
+/// <param name="Cost">Null when no rate fits, and for everybody who may not read the rate.</param>
 public sealed record TimeEntryItem(
-    Guid Id, TimeEntryKind Kind, string? PersonName, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, int? Minutes,
-    string? Note);
+    Guid Id, TimeEntryKind Kind, TimeActivity Activity, string? PersonName, DateTimeOffset StartedAt,
+    DateTimeOffset? EndedAt, int? Minutes, string? Note, TimeEntryCost? Cost);
 
 /// <param name="Version">The version that the person saw.</param>
 /// <param name="Solution">What was done.</param>
@@ -43,7 +52,7 @@ public sealed record WorkOrderSubmission(int Version, string Solution, Guid? Clo
 /// <summary>What the assigned technician does with the work in the field.</summary>
 public sealed class ExecutionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    WorkOrderReader reader, WorkTimer timer, CostRecorder costs, EvidenceCheck evidence, SlaClock slaClock, Notifier notifier,
+    WorkOrderReader reader, WorkTimer timer, CostRecorder costs, CostReader costReader, EvidenceCheck evidence, SlaClock slaClock, Notifier notifier,
     BookingKeeper bookings, FieldRuleGate fieldRules, PermitGate permits, LastControls lastControls, TimeProvider clock)
 {
     private const int LongestMinutes = 24 * 60;
@@ -71,6 +80,7 @@ public sealed class ExecutionService(
         {
             await permits.RequireAsync(row, active.UserId, token);
             await fieldRules.RequireAsync(row, FieldStage.Start, active.UserId, solution: null, token);
+            await context.RequirePartsAsync(row, token);
             row.Status = WorkOrderStatus.InProgress;
             var entry = timer.Start(row, active.UserId);
             // The same moment, so that the round shows who has begun it.
@@ -152,7 +162,8 @@ public sealed class ExecutionService(
             var work = await reader.FindAsync(grants, active.UserId, id, token);
             var rows = context.TimeEntries.AsNoTracking().Where(entry => entry.WorkOrderId == work.Id);
             var found = await Describe(rows.OrderByDescending(entry => entry.StartedAt)
-                .ThenByDescending(entry => entry.Id).Skip(page.Offset).Take(page.Size)).ToListAsync(token);
+                .ThenByDescending(entry => entry.Id).Skip(page.Offset).Take(page.Size), grants, active.UserId)
+                .ToListAsync(token);
             return new Page<TimeEntryItem>(found, await rows.CountAsync(token));
         }, cancellationToken);
     }
@@ -167,6 +178,11 @@ public sealed class ExecutionService(
         var errors = new Dictionary<string, string[]>();
         errors.CheckOptionalText("note", time.Note, Lengths.Reason);
         var length = (time.EndedAt - time.StartedAt).TotalMinutes;
+        if (time.Activity is { } chosen && !Enum.IsDefined(chosen))
+        {
+            errors["activity"] = ["not_supported"];
+        }
+
         if (length is < 1 or > LongestMinutes)
         {
             errors["endedAt"] = ["work_order.time_range"];
@@ -182,6 +198,7 @@ public sealed class ExecutionService(
             await idempotency.EnterAsync(key, token);
             var grants = await context.HoldGrantsAsync(active, token);
             var work = await FindOwnAsync(active, id, grants, WorkOrderAction.AddTime, token);
+            await RequireUnmeasuredAsync(active.UserId, time, token);
             var entry = new TimeEntry
             {
                 Id = Guid.CreateVersion7(),
@@ -189,6 +206,7 @@ public sealed class ExecutionService(
                 WorkOrderId = id,
                 UserId = active.UserId,
                 Kind = TimeEntryKind.Manual,
+                Activity = time.Activity ?? TimeActivity.Work,
                 StartedAt = time.StartedAt.ToUniversalTime(),
                 EndedAt = time.EndedAt.ToUniversalTime(),
                 Minutes = WorkTimer.MinutesBetween(time.StartedAt, time.EndedAt),
@@ -199,7 +217,8 @@ public sealed class ExecutionService(
             events.Audit("work_order.time_added", WorkOrder.Subject, id, active.UserId, new { entry.Minutes });
             idempotency.Complete(key, location);
             await context.SaveChangesAsync(token);
-            return await Describe(context.TimeEntries.Where(row => row.Id == entry.Id)).SingleAsync(token);
+            return await Describe(context.TimeEntries.AsNoTracking().Where(row => row.Id == entry.Id), grants, active.UserId)
+                .SingleAsync(token);
         }, cancellationToken);
     }
 
@@ -221,11 +240,39 @@ public sealed class ExecutionService(
 
     private static string? Trimmed(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
-    private IQueryable<TimeEntryItem> Describe(IQueryable<TimeEntry> rows) => rows.Select(entry => new TimeEntryItem(
-        entry.Id, entry.Kind,
-        context.MemberProfiles.Where(profile => profile.UserId == entry.UserId)
-            .Select(profile => profile.DisplayName).FirstOrDefault(),
-        entry.StartedAt, entry.EndedAt, entry.Minutes, entry.Note));
+    /// <summary>
+    /// Time that a timer of the person measured, or measures now, is not written a second time. A later timer starts at the
+    /// present moment, so it never reaches back into this entry.
+    /// </summary>
+    private async Task RequireUnmeasuredAsync(Guid userId, NewTimeEntry time, CancellationToken cancellationToken)
+    {
+        var startedAt = time.StartedAt.ToUniversalTime();
+        var endedAt = time.EndedAt.ToUniversalTime();
+        if (await context.TimeEntries.AnyAsync(
+            entry => entry.UserId == userId && entry.Kind == TimeEntryKind.Timer && entry.StartedAt < endedAt
+                && (entry.EndedAt == null || entry.EndedAt > startedAt), cancellationToken))
+        {
+            throw new RejectedException(RejectionKind.Conflict, "work_order.time_overlap");
+        }
+    }
+
+    private IQueryable<TimeEntryItem> Describe(
+        IQueryable<TimeEntry> rows, IReadOnlyCollection<AccessGrant> grants, Guid userId)
+    {
+        var lines = AccessRules.ScopeOf(grants, Permission.ViewStockCosts) is null
+            ? context.CostEntries.Where(_ => false)
+            : costReader.Visible(grants, userId).Shown;
+        return rows.Select(entry => new TimeEntryItem(
+            entry.Id, entry.Kind, entry.Activity,
+            context.MemberProfiles.Where(profile => profile.UserId == entry.UserId)
+                .Select(profile => profile.DisplayName).FirstOrDefault(),
+            entry.StartedAt, entry.EndedAt, entry.Minutes, entry.Note,
+            (from line in lines
+             where line.TimeEntryId == entry.Id
+             join rate in context.CostRates on line.RateId equals rate.Id
+             select new TimeEntryCost(rate.HourlyRate, line.Currency, rate.Id, rate.StartsOn, line.Amount))
+                .FirstOrDefault()));
+    }
 
     private Task<WorkOrderDetails> MoveAsync(
         ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,

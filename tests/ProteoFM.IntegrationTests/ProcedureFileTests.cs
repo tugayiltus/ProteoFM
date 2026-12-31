@@ -29,7 +29,7 @@ public sealed class ProcedureFileTests(DatabaseFixture database, StorageFixture 
         var id = await CreateAsync();
         var picture = await AddAsync(id, "a.jpg", Jpeg, TestImages.Photo());
         var document = await AddAsync(id, "a.pdf", Pdf, Encoding.ASCII.GetBytes(Harmless));
-        var video = await AddAsync(id, "a.mp4", Mp4, Film());
+        var video = await AddAsync(id, "a.mp4", Mp4, TestImages.Film());
         await Organization.PassFilesAsync();
         var member = await Admin.MemberAsync($"admin@{Organization.Slug}.test");
         var asset = await ReadAsync("SELECT id FROM org.assets WHERE tenant_id = $1", Organization.Id);
@@ -72,12 +72,12 @@ public sealed class ProcedureFileTests(DatabaseFixture database, StorageFixture 
         (HttpStatusCode, string?) wrong = (HttpStatusCode.BadRequest, "file.type");
 
         Assert.Equal(wrong, (await AddAsync(id, "a.mp4", Mp4, Encoding.ASCII.GetBytes(Harmless))).Refusal);
-        Assert.Equal(wrong, (await AddAsync(id, "a.mp4", Mp4, Film("soun"))).Refusal);
-        Assert.Equal(wrong, (await AddAsync(id, "a.pdf", Pdf, Film())).Refusal);
-        Assert.Equal(wrong, (await AddAsync(id, "a.webm", "video/webm", Film())).Refusal);
-        Assert.Equal(wrong, (await AddAsync(id, "a.m4a", "audio/mp4", Film("soun"))).Refusal);
+        Assert.Equal(wrong, (await AddAsync(id, "a.mp4", Mp4, TestImages.Film("soun"))).Refusal);
+        Assert.Equal(wrong, (await AddAsync(id, "a.pdf", Pdf, TestImages.Film())).Refusal);
+        Assert.Equal(wrong, (await AddAsync(id, "a.webm", "video/webm", TestImages.Film())).Refusal);
+        Assert.Equal(wrong, (await AddAsync(id, "a.m4a", "audio/mp4", TestImages.Film("soun"))).Refusal);
         var asset = await ReadAsync("SELECT id FROM org.assets WHERE tenant_id = $1", Organization.Id);
-        Assert.Equal(wrong, (await SendAsync(Admin, $"assets/{asset}/files", "a.mp4", Mp4, Film())).Refusal);
+        Assert.Equal(wrong, (await SendAsync(Admin, $"assets/{asset}/files", "a.mp4", Mp4, TestImages.Film())).Refusal);
         Assert.Equal(0L, await ReadAsync("SELECT count(*) FROM org.files WHERE tenant_id = $1", Organization.Id));
     }
 
@@ -476,16 +476,6 @@ public sealed class ProcedureFileTests(DatabaseFixture database, StorageFixture 
 
     private static IEnumerable<Guid> Ids(JsonElement files) =>
         files.EnumerateArray().Select(file => file.GetProperty("id").GetGuid());
-
-    /// <summary>The smallest container with one track. Nobody could play it.</summary>
-    private static byte[] Film(string track = "vide") =>
-    [
-        .. Box("ftyp", "isom"u8),
-        .. Box("moov", Box("trak", Box("mdia", Box("hdlr", [.. new byte[8], .. Encoding.ASCII.GetBytes(track), .. new byte[12]])))),
-    ];
-
-    private static byte[] Box(string name, ReadOnlySpan<byte> content) =>
-        [0, 0, 0, (byte)(content.Length + 8), .. Encoding.ASCII.GetBytes(name), .. content];
 
     private static async Task<Answer> SendAsync(
         OrganizationClient client, string path, string name, string type, byte[] content)

@@ -27,7 +27,24 @@ public sealed class CorrectiveWork(
 {
     private const string PreferredType = "corrective";
 
-    /// <summary>What the rule of the organization makes. A hand-in never fails because of it.</summary>
+    /// <summary>
+    /// The work that follows a failed item. The template of the work names it for the item, else the rule of the
+    /// organization decides. While work from an earlier round of the same work and item is open, that work stays the only
+    /// one. The caller holds the work, so two hand-ins cannot both make one. A hand-in never fails because of it.
+    /// </summary>
+    /// <param name="finding">What failed.</param>
+    /// <param name="userId">Who handed the inspection in.</param>
+    /// <param name="cancellationToken">Stops it.</param>
+    internal async Task FollowAsync(Finding finding, Guid userId, CancellationToken cancellationToken)
+    {
+        if (!await HasOpenWorkAsync(finding, cancellationToken)
+            && !await TryFollowTemplateAsync(finding, userId, cancellationToken))
+        {
+            await FollowRuleAsync(finding, cancellationToken);
+        }
+    }
+
+    /// <summary>What the rule of the organization makes.</summary>
     internal async Task FollowRuleAsync(Finding finding, CancellationToken cancellationToken)
     {
         // Only these two columns, because the worker may read no more of the rule.
@@ -44,6 +61,63 @@ public sealed class CorrectiveWork(
             await TryMakeAsync(finding, rule!.ChangedBy, cancellationToken);
         }
     }
+
+    private Task<bool> HasOpenWorkAsync(Finding finding, CancellationToken cancellationToken) =>
+        context.Findings.AnyAsync(
+            earlier => earlier.WorkOrderId != null && earlier.WorkOrderId == finding.WorkOrderId
+                && earlier.FieldId == finding.FieldId && context.WorkOrders.Any(
+                    work => work.Id == earlier.CorrectiveWorkOrderId && work.Status != WorkOrderStatus.Closed
+                        && work.Status != WorkOrderStatus.Cancelled && work.Status != WorkOrderStatus.Rejected),
+            cancellationToken);
+
+    /// <returns>False when the template of the work names nothing for the item, for a sample, and without a place in use.</returns>
+    private async Task<bool> TryFollowTemplateAsync(Finding finding, Guid userId, CancellationToken cancellationToken)
+    {
+        var origin = await context.WorkOrders.AsNoTracking()
+            .SingleOrDefaultAsync(work => work.Id == finding.WorkOrderId, cancellationToken);
+        if (origin?.TemplateId is not { } originTemplateId)
+        {
+            return false;
+        }
+
+        var template = await context.WorkOrderTemplates.AsNoTracking().SingleOrDefaultAsync(
+            row => row.IsActive && context.TemplateFollowUps.Any(
+                link => link.TemplateId == originTemplateId && link.FieldId == finding.FieldId
+                    && link.OpensTemplateId == row.Id),
+            cancellationToken);
+        if (template is null || await IsSampleAsync(finding, cancellationToken)
+            || await FindPlaceAsync(finding, cancellationToken) is not { } place)
+        {
+            return false;
+        }
+
+        // The category of the work stays, so that what was hidden stays hidden.
+        await context.ShareCategoryAsync(origin.CategoryId, cancellationToken);
+        var isSensitive = await context.IsSensitiveAsync(origin.CategoryId, cancellationToken);
+        var made = await works.MakeAsync(
+            new WorkTemplate(
+                finding.TenantId, await FindAssetAsync(finding, cancellationToken), origin.CategoryId, template.WorkTypeId,
+                template.Priority, template.Title, template.Description, template.EstimateMinutes, DueAt: null,
+                AssigneeId: null, isSensitive ? origin.TeamId : null, template.DepartmentId, RecursFromId: null, userId,
+                KeepsCategory: true, template.Id, ProcedureId: template.ProcedureId),
+            place, cancellationToken);
+        finding.CorrectiveWorkOrderId = made.Id;
+        events.Audit("work_order.created", WorkOrder.Subject, made.Id, null, new { finding.InspectionId });
+        events.Audit("finding.order_created", Finding.Subject, finding.Id, null, new { WorkOrderId = made.Id });
+        if (made.TeamId is null)
+        {
+            notifier.Notify(
+                made, $"followup:{made.Id}", actorUserId: null,
+                (await notifier.PlannersOfAsync(made, cancellationToken))
+                    .Select(user => new NotificationTarget(user, NotificationKind.Submitted)));
+        }
+
+        return true;
+    }
+
+    private Task<Guid?> FindAssetAsync(Finding finding, CancellationToken cancellationToken) => context.Assets
+        .Where(asset => asset.Id == finding.AssetId && asset.IsActive && asset.FacilityId == finding.FacilityId)
+        .Select(asset => (Guid?)asset.Id).SingleOrDefaultAsync(cancellationToken);
 
     /// <returns>False for a sample, and while the organization has no type of work or the facility is out of use.</returns>
     internal async Task<bool> TryMakeAsync(Finding finding, Guid authorId, CancellationToken cancellationToken)
@@ -201,9 +275,7 @@ public sealed class CorrectiveWork(
         Finding finding, Guid typeId, WorkPlace place, Guid authorId, Guid? actorUserId,
         CancellationToken cancellationToken)
     {
-        var assetId = await context.Assets
-            .Where(asset => asset.Id == finding.AssetId && asset.IsActive && asset.FacilityId == finding.FacilityId)
-            .Select(asset => (Guid?)asset.Id).SingleOrDefaultAsync(cancellationToken);
+        var assetId = await FindAssetAsync(finding, cancellationToken);
 
         // The work about the same matter gives the category, so that what was hidden stays hidden.
         var originId = finding.WorkOrderId ?? finding.OriginWorkOrderId;

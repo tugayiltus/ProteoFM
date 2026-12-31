@@ -22,7 +22,7 @@ const PART_OF: Record<string, Part> = {
   visibleWhen: 'visibleWhen', requiredWhen: 'requiredWhen', unit: 'limits', precision: 'limits', minimum: 'limits', maximum: 'limits',
   expected: 'expected', options: 'options', contentTypes: 'files', largestBytes: 'files', fileId: 'picture', note: 'note', webAddress: 'webAddress',
   documentId: 'document', videoId: 'video', responsibleId: 'responsible', responsibleRole: 'responsible', assetId: 'asset',
-  mayBeNotApplicable: 'marks', weight: 'marks', isCritical: 'marks', needsPhotoOnFailure: 'marks',
+  mayBeNotApplicable: 'marks', weight: 'marks', isCritical: 'marks', needsPhotoOnFailure: 'marks', mustReview: 'marks',
 };
 
 /** The same text for the same content. A property that is empty is the same as one that is missing. */

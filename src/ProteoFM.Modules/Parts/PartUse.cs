@@ -14,6 +14,12 @@ public sealed class PartNeed : ITenantOwned
     /// <summary>Zero when the work does not need it any more.</summary>
     public required decimal Quantity { get; set; }
 
+    /// <summary>What the person takes along as well. It came from the template.</summary>
+    public decimal SpareQuantity { get; init; }
+
+    /// <summary>Whether each piece is named by its serial number when it is handed out.</summary>
+    public bool NeedsSerial { get; init; }
+
     public required Guid ChangedBy { get; set; }
 
     public required DateTimeOffset ChangedAt { get; set; }

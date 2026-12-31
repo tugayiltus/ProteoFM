@@ -163,7 +163,7 @@ public sealed class FindingReader(
             plans && row.State == FindingState.AwaitingVerification
                 && await IsIndependentAsync(row, userId, cancellationToken),
             plans && row.State == FindingState.Closed, isFollowed,
-            await context.ReadMeasurementAsync(row.Id, cancellationToken));
+            await context.ReadMeasurementAsync(row.Id, cancellationToken), row.SerialNumber, row.NeedsService);
     }
 
     private static string? NameOf(Dictionary<Guid, string> names, Guid? member) =>

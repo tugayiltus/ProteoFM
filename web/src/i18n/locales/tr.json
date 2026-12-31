@@ -154,7 +154,9 @@
     "work_permit_period_long": "Bu süre, türün izin verdiğinden uzun.",
     "work_permit_period_order": "Bitiş, başlangıçtan önce.",
     "work_permit_period_past": "Bitiş zamanı geçti.",
-    "work_permit_type_hours_range": "1 ile 168 saat arasında bir değer girin."
+    "work_permit_type_hours_range": "1 ile 168 saat arasında bir değer girin.",
+    "part_twice": "Bu parça zaten listede.",
+    "serial_count": "Her satıra bir seri numarası yazın: parça sayısı kadar ve her biri yalnızca bir kez."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -1011,6 +1013,8 @@
     "work_order_time_required": "Bu kategorinin istediğinden az süre kayıtlı. Eksik süreyi ekleyin.",
     "work_order_too_many_files": "Bu işte zaten 100 dosya var.",
     "work_order_timer_running": "Süreniz başka bir iş için zaten çalışıyor. Önce onu duraklatın.",
+    "work_order_parts_missing": "Bu iş için parça eksik. Önce parçaları ayırın veya işin ihtiyacını değiştirin.",
+    "work_order_time_overlap": "Bu sürenin bir kısmını sayaç zaten ölçtü. Yalnızca ölçülmeyen süreyi girin.",
     "work_order_inspection_open": "Bu işin denetimi hâlâ açık. Önce denetimi teslim edin.",
     "asset_code_taken": "Bu kod zaten kullanılıyor.",
     "asset_has_children": "Bu varlığın etkin parçaları var. Önce onları devre dışı bırakın.",
@@ -1153,6 +1157,7 @@
     "inspection_no_procedure": "Bu işin doldurulacak bir prosedürü yok.",
     "inspection_too_many_files": "Bu denetim daha fazla dosya almıyor.",
     "inspection_wrong_answer": "Bu cevap soruya uymuyor.",
+    "inspection_wrong_serial": "Bu seri numarası bu işe ait değil. Parçanın üzerindeki numarayı kontrol edin.",
     "inspection_original_in_use": "Bu fotoğrafın düzenlenmiş kopyası hâlâ denetimde. Önce kopyayı kaldırın.",
     "inspection_round_missed": "Bu tura zamanında başlanmadı. Elle yeni bir tur başlatın.",
     "inspection_round_not_next": "Kontrol noktalarını sırasıyla tamamlayın. Turu yeniden yükleyin.",
@@ -1263,6 +1268,9 @@
     "cost_not_reversible": "Burada yalnızca elle girilen bir maliyet geri alınabilir.",
     "stock_below_reserved": "İşler için ayrılan miktar bundan fazla. Önce bir ayırmayı kaldırın.",
     "stock_not_enough": "Bu gözde yeterli miktar yok.",
+    "stock_wrong_code": "Bu kod başka bir parçaya ait. Ayrılan parçayı okutun.",
+    "stock_serial_in_use": "Bu seri numarası zaten kullanımda. Parçanın üzerindeki numarayı kontrol edin.",
+    "stock_serial_not_issued": "Bu seri numarası burada verilmedi veya zaten geri geldi.",
     "stock_not_reserved": "Bu, hâlâ ayrılmış olan miktardan fazla.",
     "stock_proposal_decided": "Bu öneriye zaten karar verildi. Yeniden yükleyin.",
     "stock_reservation_closed": "Bu ayırma sona erdi.",
@@ -2110,7 +2118,16 @@
       "request": "Yazı veya fotoğrafla sorun bildir",
       "messages": "Mesajlar",
       "schedule": "İş planı"
-    }
+    },
+    "activity": "Yapılan iş",
+    "activities": {
+      "Work": "Çalışma",
+      "Travel": "Yol",
+      "Preparation": "Hazırlık",
+      "Documentation": "Belgeleme"
+    },
+    "cost": "Maliyet",
+    "costRate": "Saati {{price}}, ücret {{day}} tarihinden beri geçerli"
   },
   "workPage": {
     "comments": "Yorumlar",
@@ -3501,6 +3518,7 @@
       "WrongContentType": "Bu türde bir dosyaya izin verilmiyor.",
       "WrongFileSize": "Dosya boş veya çok büyük.",
       "PhotoMissing": "Bu madde kaldı, bu yüzden fotoğraf gerekli.",
+      "NotReviewed": "Önce bu adımın belgesine ve videosuna bakın, sonra onaylayın.",
       "FileWaiting": "Bu dosyanın kontrolü henüz bitmedi.",
       "FileRefused": "Bu dosya reddedildi. Kaldırın."
     },
@@ -3562,7 +3580,9 @@
       "critical": "Kritik",
       "criticalHelp": "Bu madde kalırsa puan ne olursa olsun tüm denetim uygunsuz sayılır.",
       "photo": "Kalırsa fotoğraf ister",
-      "photoHelp": "“Hayır”, boş onay kutusu, “kaldı” veya beklenen aralığın dışındaki değer kaldı sayılır."
+      "photoHelp": "“Hayır”, boş onay kutusu, “kaldı” veya beklenen aralığın dışındaki değer kaldı sayılır.",
+      "review": "Bakılması zorunlu",
+      "reviewHelp": "Denetimi teslim eden kişi önce bu adımın belgesine ve videosuna baktığını onaylar."
     },
     "lastControl": {
       "title": "İşin son kontrolü",
@@ -3769,6 +3789,7 @@
       "WrongContentType": "Bu türde bir dosyaya izin verilmiyor.",
       "WrongFileSize": "Dosya boş veya çok büyük.",
       "PhotoMissing": "Bu madde kaldı, bu yüzden fotoğraf gerekli.",
+      "NotReviewed": "Önce bu adımın belgesine ve videosuna bakın, sonra onaylayın.",
       "FileWaiting": "Bu dosyanın kontrolü henüz bitmedi.",
       "FileRefused": "Bu dosya reddedildi. Kaldırın."
     },
@@ -4234,7 +4255,20 @@
     "notStarted": "Denetime henüz kimse başlamadı.",
     "printHelp": "Cevaplar, fotoğraflar ve imzalarla, şu anki haliyle.",
     "printLanguage": "Çıktının dili",
-    "forMyself": "Bu denetimi kendiniz doldurursunuz. Hemen başlar."
+    "forMyself": "Bu denetimi kendiniz doldurursunuz. Hemen başlar.",
+    "review": {
+      "confirm": "Baktım",
+      "help": "Onay yalnızca birinin belgeye ve videoya baktığını söyler. Bir yeterliliği kanıtlamaz.",
+      "by": "Bakan: {{name}}, {{time}}"
+    },
+    "followUp": {
+      "of": "“{{label}}” için sonraki adım",
+      "outside": "Değer beklenen aralığın dışında. Sonraki iş için bildiğiniz başka bir şey varsa buraya yazın.",
+      "serial": "Parçanın seri numarası",
+      "serialHelp": "Varlığın veya onun için depodan alınan bir parçanın numarası.",
+      "service": "Servis gerekiyor",
+      "serviceHelp": "Bunun için başka bir şirket gerekiyor. Bu yalnızca not edilir, hiçbir şey sipariş edilmez."
+    }
   },
   "inspectionRounds": {
     "title": "Denetim turları",
@@ -4631,7 +4665,8 @@
       "Never": "Hiçbir zaman",
       "CriticalOnly": "Yalnızca kritik bulgular için",
       "EveryFailure": "Her bulgu için"
-    }
+    },
+    "service": "Servis"
   },
   "compliance": {
     "title": "Bakım kayıtları",
@@ -5187,7 +5222,8 @@
       "details": "Ayrıntılar",
       "stock": "Stok",
       "movements": "Hareketler",
-      "files": "Dosyalar"
+      "files": "Dosyalar",
+      "serials": "Seri numaraları"
     },
     "equivalents": "Eşdeğer parçalar",
     "equivalentsHelp": "Bu parçalar birbirinin yerine kullanılabilir.",
@@ -5269,7 +5305,12 @@
       "SupplierReturn": "Tedarikçiye iade edildi",
       "Reversal": "Mal kabul geri alındı"
     },
-    "export": "{{format}} olarak kaydet"
+    "export": "{{format}} olarak kaydet",
+    "partCode": "Parçanın üzerindeki kod",
+    "partCodeHelp": "Barkodu ya da stok kodunu okutun veya yazın. O zaman başka bir parça reddedilir. Kod olmazsa hiçbir şey karşılaştırılmaz.",
+    "serials": "Seri numaraları",
+    "serialsHelp": "Her satıra bir tane, parça sayısı kadar.",
+    "serialsOut": "Hâlâ dışarıda: {{serials}}"
   },
   "proposals": {
     "title": "Sipariş önerileri",
@@ -5972,7 +6013,8 @@
     "returnGoods": "Malı iade et",
     "returnHelp": "Mallar depodan çıkar. Açık sipariş onları yeniden bekler.",
     "reverse": "Teslimatı geri al",
-    "reverseHelp": "Teslimat yanlışlıkla kaydedildiyse kullanın. Teslimatın tamamı stoktan çıkar."
+    "reverseHelp": "Teslimat yanlışlıkla kaydedildiyse kullanın. Teslimatın tamamı stoktan çıkar.",
+    "nothingToAsk": "İstenecek bir şey yok: bu parça artık iş için eksik değil ya da biri zaten istedi."
   },
   "costs": {
     "title": "Maliyetler",
@@ -6018,7 +6060,17 @@
     "reverseHelp": "{{amount}} tutarındaki satır listede kalır. İkinci bir satır tutarı geri alır ve gerekçenizi gösterir.",
     "ofWorkHelp": "Bu işin süresi, parçaları ve ek maliyetleri, her biri ayrı bir satırda.",
     "noneOfWork": "Bu iş için henüz bir maliyet sayılmadı.",
-    "allOfWork": "Bu işin tüm maliyetleri"
+    "allOfWork": "Bu işin tüm maliyetleri",
+    "addService": "Dış hizmet ekle",
+    "serviceJob": "Tedarikçinin işi",
+    "serviceOnce": "Bir iş bir kez sayılır: saatleriyle ya da faturasıyla.",
+    "basis": "Nasıl ücretlendiriliyor?",
+    "bases": {
+      "hours": "Saatle",
+      "invoice": "Faturayla"
+    },
+    "serviceMinutes": "Çalışma süresi",
+    "serviceAmount": "Tutar: {{amount}}"
   },
   "rates": {
     "title": "Saat ücretleri",
@@ -7020,5 +7072,72 @@
       "Away": "Canlı bağlantı koptu. Kendiliğinden yeniden denenir.",
       "Ended": "Bu tesisin canlı konumlarını artık göremezsiniz"
     }
+  },
+  "templateMaterials": {
+    "title": "Malzeme ve maliyet",
+    "help": "Yeni iş bu değerlerin bir kopyasını alır. Şablondaki sonraki bir değişiklik hiçbir işi değiştirmez.",
+    "part": "Parça {{number}}",
+    "add": "Parça ekle",
+    "remove": "Parça {{number}} kaldır",
+    "spare": "Yedek miktar",
+    "spareHelp": "Kişinin ayrıca yanına aldığı miktar.",
+    "needsSerial": "Her parçanın seri numarası gerekir",
+    "needsSerialRefused": "Yalnızca tam sayılan parçaların seri numarası olabilir.",
+    "archivedPart": "Bu parça arşivde. Yeni işler onu almaz.",
+    "hiddenParts": "Parçaları göremezsiniz, bu yüzden şablonun parçaları burada gizlidir. Kaydetmek onları değiştirmez.",
+    "hiddenCost": "Maliyetleri göremezsiniz, bu yüzden beklenen maliyet burada gizlidir. Kaydetmek onu değiştirmez.",
+    "hiddenVendor": "Tedarikçileri göremezsiniz, bu yüzden tedarikçi burada gizlidir. Kaydetmek onu değiştirmez.",
+    "otherVendor": "Yalnızca kendi tesislerinizin tedarikçilerini görürsünüz. Şablonda başka bir tedarikçi varsa gizlidir ve siz seçene kadar aynı kalır.",
+    "expectedCost": "Beklenen maliyet",
+    "expectedCostHelp": "Bir tahmindir. Hiçbir zaman gerçek maliyet sayılmaz.",
+    "document": "İş için belge",
+    "documentHelp": "Prosedürün en yeni sürümündeki bir belge.",
+    "noDocument": "Bir prosedür seçilince işe belge eklenebilir.",
+    "vendorHelp": "Bu işi genelde yapan şirket. Bununla hiçbir şey sipariş edilmez.",
+    "requiresParts": "İş ancak parçaları hazır olunca başlar"
+  },
+  "workMaterials": {
+    "title": "Malzemeler",
+    "help": "Bu işin neye ihtiyacı olduğu, neyin hazır olduğu ve neyin eksik olduğu. Gereken parçalar şablondan ya da işi planlayanlardan gelir.",
+    "enough": "Bu iş için bütün parçalar hazır.",
+    "missingParts": "Eksik parça var. İş yine de başlayabilir.",
+    "missingStops": "Eksik parça var. Parçalar gelene kadar iş başlayamaz.",
+    "hiddenStock": "Stoğu göremezsiniz, bu yüzden bu sayfa parçaların hazır olup olmadığını söylemez.",
+    "missing": "Eksik",
+    "needsSerial": "Seri numarası gerekir",
+    "expectedCost": "Beklenen maliyet (tahmin)",
+    "notACost": "{{amount}}. Bu gerçek bir maliyet değildir ve hiçbir toplama girmez.",
+    "document": "Belge",
+    "vendor": "Olağan tedarikçi",
+    "followUp": "Bu takip işinin nedeni",
+    "origin": "Kaynağı",
+    "service": "Bunun için başka bir şirket gerekiyor. Hiçbir şey sipariş edilmedi.",
+    "stopsStart": "Başlamak için eksik olanlar"
+  },
+  "serials": {
+    "help": "İşlerin aldığı her numaralı parça, en yenisi önce. Kullanılan parça dışarıda kalır.",
+    "search": "Seri numarası bul",
+    "state": "Nerede",
+    "any": "Her yerde",
+    "out": "İşte",
+    "back": "Geri geldi",
+    "issuedAt": "Verildi",
+    "returnedAt": "Geri geldi",
+    "none": "Uyan seri numarası yok."
+  },
+  "windowNeeds": {
+    "title": "Zaman aralığının ihtiyacı",
+    "help": "Bu günlerdeki açık işlerin birlikte ihtiyaç duyduğu tüm parçalar, örneğin bir duruş sırasında. Yolda olan ya da geciken teslimat eksik miktarı azaltmaz.",
+    "chooseSite": "İşlerin ihtiyacını görmek için bir tesis seçin.",
+    "none": "Bu günlerdeki hiçbir açık iş parça gerektirmiyor.",
+    "tooLong": "En fazla üç ay seçin.",
+    "anyAsset": "Herhangi bir varlık",
+    "works": "İş emirleri",
+    "workNeeds": "ihtiyaç: {{amount}}",
+    "onOrder": "Siparişte",
+    "expected": "Beklenen teslimat",
+    "noDay": "Gün bilinmiyor",
+    "overdue": "Gecikmiş",
+    "late": "{{amount}} gecikti. Buna güvenmeyin."
   }
 }

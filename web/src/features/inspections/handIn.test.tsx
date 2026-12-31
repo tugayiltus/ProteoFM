@@ -2,8 +2,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { MANUAL } from '../../../test/files';
 import { DOCUMENTS, FINDINGS, LEAKING as FOUND, RECORDS } from '../../../test/findings';
-import { answered, DRY, evidence, FAILED, INSPECTIONS, inspectionServer, LEAKING, OPEN, signature, SIGNED } from '../../../test/inspections';
+import { answered, DRY, evidence, FAILED, FULL_FORM, INSPECTIONS, inspectionServer, LEAKING, OPEN, signature, SIGNED, TOO_HIGH, withManual } from '../../../test/inspections';
 import { openApp } from '../../../test/openApp';
 import { account } from '../../../test/people';
 import { CAUSE, LEAKS, PRESSURE } from '../../../test/procedures';
@@ -48,6 +49,75 @@ test('a complete inspection is handed in after a question, and is then only for 
   expect(api.sent(SUBMIT)).toEqual([{ version: 1 }]);
   await waitFor(() => expect(screen.queryByRole('radio')).not.toBeInTheDocument());
   await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Pump round' })).toHaveFocus());
+});
+
+test('a step with a manual asks for a confirmation, which says that it proves no qualification', async () => {
+  const api = apiOf(inspectionServer({ ...COMPLETE, definition: withManual(FULL_FORM) }).routes);
+  const { user } = await openApp(PAGE, api);
+  await user.click(await screen.findByRole('button', { name: 'Hand in the inspection' }));
+  const pressure = await question('Pressure');
+  expect(pressure.getByText('Look at the document and the video of this step first, then confirm it.')).toBeInTheDocument();
+  expect(pressure.getByText(/It does not prove a qualification\.$/)).toBeInTheDocument();
+  expect(api.sent(SUBMIT)).toEqual([]);
+
+  await user.click(pressure.getByRole('button', { name: 'I have looked at it' }));
+  expect(await pressure.findByText(/^Looked at by Can Demir, /)).toBeInTheDocument();
+  expect(api.sent(`PUT ${ONE}/reviews/${PRESSURE}`)).toEqual([{ documentId: MANUAL.id, videoId: null }]);
+  expect(pressure.queryByRole('button', { name: 'I have looked at it' })).not.toBeInTheDocument();
+  await waitFor(() => expect(pressure.getByRole('spinbutton')).toHaveFocus());
+  await user.click(screen.getByRole('button', { name: 'Hand in the inspection' }));
+  expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+});
+
+test('the confirmation of somebody else is shown, and does not count for this person', async () => {
+  const { routes, state } = inspectionServer({ ...COMPLETE, definition: withManual(FULL_FORM) });
+  state.reviews = [{ fieldId: PRESSURE, documentId: MANUAL.id, videoId: null, reviewedByName: 'Nora Berg', reviewedAt: '2027-01-04T09:10:00Z', isMine: false }];
+  await openApp(PAGE, apiOf(routes));
+  const pressure = await question('Pressure');
+  expect(pressure.getByText(/^Looked at by Nora Berg, /)).toBeInTheDocument();
+  expect(pressure.getByRole('button', { name: 'I have looked at it' })).toBeInTheDocument();
+  expect(screen.getByText('1 question still needs something:')).toBeInTheDocument();
+});
+
+test('a value outside the range takes a serial number and the need for a service into the work that follows', async () => {
+  let isWrong = true;
+  const { routes } = inspectionServer({ ...COMPLETE, answers: [answered(DRY), answered(TOO_HIGH)] });
+  const submit = routes[SUBMIT] as Handler;
+  const api = apiOf({ ...routes, [SUBMIT]: (...given: Parameters<Handler>) => (isWrong ? problem(422, 'inspection.wrong_serial') : submit(...given)) });
+  const { user } = await openApp(PAGE, api);
+  const need = await question('What follows for “Pressure”');
+  const handIn = async () => {
+    await user.click(screen.getByRole('button', { name: 'Hand in the inspection' }));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hand in the inspection' }));
+  };
+  await user.type(need.getByRole('textbox', { name: /^Serial number of the piece/ }), ' SN-9 ');
+  await user.click(need.getByRole('checkbox', { name: /^Needs a service/ }));
+  await handIn();
+  expect((await screen.findAllByText('This serial number does not belong to this work. Check the number on the part.'))[0]).toBeInTheDocument();
+
+  // What was entered stays, so only the number has to be put right.
+  isWrong = false;
+  const serial = need.getByRole('textbox', { name: /^Serial number of the piece/ });
+  expect(serial).toHaveValue(' SN-9 ');
+  await user.clear(serial);
+  await user.type(serial, 'SN-7');
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  await handIn();
+  expect(await screen.findByText('Handed in')).toBeInTheDocument();
+  expect(api.sent(SUBMIT)).toEqual([
+    { version: 1, followUps: [{ fieldId: PRESSURE, serial: 'SN-9', needsService: true }] },
+    { version: 1, followUps: [{ fieldId: PRESSURE, serial: 'SN-7', needsService: true }] },
+  ]);
+});
+
+test('a value outside the range needs no further entry', async () => {
+  const api = apiOf(inspectionServer({ ...COMPLETE, answers: [answered(DRY), answered(TOO_HIGH)] }).routes);
+  const { user } = await openApp(PAGE, api);
+  await question('What follows for “Pressure”');
+  await user.click(screen.getByRole('button', { name: 'Hand in the inspection' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hand in the inspection' }));
+  expect(await screen.findByText('Handed in')).toBeInTheDocument();
+  expect(api.sent(SUBMIT)).toEqual([{ version: 1 }]);
 });
 
 test.each([

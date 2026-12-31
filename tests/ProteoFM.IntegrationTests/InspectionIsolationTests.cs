@@ -28,6 +28,8 @@ public sealed class InspectionIsolationTests(DatabaseFixture database) : IAsyncL
     [InlineData("DELETE FROM org.inspections")]
     [InlineData("UPDATE org.inspection_answers SET content = NULL")]
     [InlineData("DELETE FROM org.inspection_answers")]
+    [InlineData("UPDATE org.inspection_reviews SET reviewed_at = now()")]
+    [InlineData("DELETE FROM org.inspection_reviews")]
     [InlineData("UPDATE org.inspection_evidence SET file_id = NULL")]
     [InlineData("DELETE FROM org.inspection_evidence")]
     public async Task TheApiCannotRewriteWhatWasAsked(string sql)
@@ -39,6 +41,7 @@ public sealed class InspectionIsolationTests(DatabaseFixture database) : IAsyncL
 
     [Theory]
     [InlineData("SELECT content FROM org.inspection_answers")]
+    [InlineData("SELECT reviewed_by FROM org.inspection_reviews")]
     [InlineData("SELECT id FROM org.inspections")]
     [InlineData("SELECT declaration FROM org.inspection_evidence")]
     [InlineData("UPDATE org.inspection_evidence SET note = 'X'")]

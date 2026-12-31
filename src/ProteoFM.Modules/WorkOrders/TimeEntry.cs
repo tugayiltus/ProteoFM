@@ -11,6 +11,15 @@ public enum TimeEntryKind
     Manual,
 }
 
+/// <summary>What the time went into.</summary>
+public enum TimeActivity
+{
+    Work,
+    Travel,
+    Preparation,
+    Documentation,
+}
+
 /// <summary>Time that somebody worked on a work order. A person has at most one that is still running.</summary>
 public sealed class TimeEntry : ITenantOwned
 {
@@ -23,6 +32,9 @@ public sealed class TimeEntry : ITenantOwned
     public required Guid UserId { get; init; }
 
     public required TimeEntryKind Kind { get; init; }
+
+    /// <summary>A timer measures the work itself.</summary>
+    public TimeActivity Activity { get; init; }
 
     public required DateTimeOffset StartedAt { get; init; }
 

@@ -154,7 +154,9 @@
     "work_permit_period_long": "Cette période dépasse la durée autorisée par le type.",
     "work_permit_period_order": "La fin est avant le début.",
     "work_permit_period_past": "La fin est déjà passée.",
-    "work_permit_type_hours_range": "Saisissez de 1 à 168 heures."
+    "work_permit_type_hours_range": "Saisissez de 1 à 168 heures.",
+    "part_twice": "Cette pièce est déjà dans la liste.",
+    "serial_count": "Saisissez un numéro de série par ligne, autant que de pièces et chacun une seule fois."
   },
   "nav": {
     "main": "Navigation principale",
@@ -1019,6 +1021,8 @@
     "work_order_time_required": "Le temps saisi est inférieur au minimum de cette catégorie. Ajoutez le temps manquant.",
     "work_order_too_many_files": "Cette intervention contient déjà 100 fichiers.",
     "work_order_timer_running": "Votre chronomètre tourne déjà pour un autre travail. Mettez-le d’abord en pause.",
+    "work_order_parts_missing": "Il manque des pièces pour ce travail. Réservez-les d’abord ou modifiez les besoins du travail.",
+    "work_order_time_overlap": "Le chronomètre a déjà mesuré une partie de ce temps. Saisissez seulement le temps qui n’a pas été mesuré.",
     "work_order_inspection_open": "L’inspection de ce travail est encore ouverte. Remettez-la d’abord.",
     "asset_code_taken": "Ce code est déjà utilisé.",
     "asset_has_children": "Cet équipement a des éléments actifs. Désactivez-les d’abord.",
@@ -1161,6 +1165,7 @@
     "inspection_no_procedure": "Ce travail n’a pas de procédure à remplir.",
     "inspection_too_many_files": "Cette inspection n’accepte plus de fichiers.",
     "inspection_wrong_answer": "Cette réponse ne correspond pas à la question.",
+    "inspection_wrong_serial": "Ce numéro de série n’appartient pas à ce travail. Vérifiez le numéro sur la pièce.",
     "inspection_original_in_use": "Une copie modifiée de cette photo est encore dans l’inspection. Retirez d’abord la copie.",
     "inspection_round_missed": "Personne n’a commencé cette ronde à temps. Démarrez-en une nouvelle à la main.",
     "inspection_round_not_next": "Traitez les points de contrôle dans l’ordre. Rechargez la ronde.",
@@ -1271,6 +1276,9 @@
     "cost_not_reversible": "Seul un coût saisi à la main peut être annulé ici.",
     "stock_below_reserved": "Des travaux réservent plus que cette quantité. Libérez d'abord une réservation.",
     "stock_not_enough": "Il n'y a pas assez de stock disponible à cet emplacement.",
+    "stock_wrong_code": "Ce code est celui d’une autre pièce. Scannez la pièce réservée.",
+    "stock_serial_in_use": "Ce numéro de série est déjà utilisé. Vérifiez le numéro sur la pièce.",
+    "stock_serial_not_issued": "Ce numéro de série n’a pas été sorti ici ou il est déjà revenu.",
     "stock_not_reserved": "C'est plus que ce qui est encore réservé.",
     "stock_proposal_decided": "Cette proposition a déjà été traitée. Rechargez-la.",
     "stock_reservation_closed": "Cette réservation est terminée.",
@@ -2129,7 +2137,16 @@
       "request": "Signaler un problème par un texte ou une photo",
       "messages": "Messages",
       "schedule": "Planning du travail"
-    }
+    },
+    "activity": "Activité",
+    "activities": {
+      "Work": "Travail",
+      "Travel": "Déplacement",
+      "Preparation": "Préparation",
+      "Documentation": "Documentation"
+    },
+    "cost": "Coût",
+    "costRate": "{{price}} par heure, tarif à partir du {{day}}"
   },
   "workPage": {
     "comments": "Commentaires",
@@ -3545,6 +3562,7 @@
       "WrongContentType": "Un fichier de ce type n’est pas autorisé.",
       "WrongFileSize": "Le fichier est vide ou trop volumineux.",
       "PhotoMissing": "Ce point a échoué, il faut donc une photo.",
+      "NotReviewed": "Consultez d’abord le document et la vidéo de cette étape, puis confirmez-le.",
       "FileWaiting": "Le contrôle de ce fichier n’est pas encore terminé.",
       "FileRefused": "Ce fichier a été refusé. Supprimez-le."
     },
@@ -3607,7 +3625,9 @@
       "critical": "Critique",
       "criticalHelp": "Si ce point échoue, toute l’inspection est non conforme, quel que soit le score.",
       "photo": "Exige une photo en cas d’échec",
-      "photoHelp": "Une réponse échoue avec « non », une case vide, « échoué » ou une valeur hors de la plage attendue."
+      "photoHelp": "Une réponse échoue avec « non », une case vide, « échoué » ou une valeur hors de la plage attendue.",
+      "review": "À consulter obligatoirement",
+      "reviewHelp": "La personne qui remet l’inspection confirme d’abord avoir consulté le document et la vidéo de cette étape."
     },
     "lastControl": {
       "title": "Contrôle final du travail",
@@ -3818,6 +3838,7 @@
       "WrongContentType": "Un fichier de ce type n’est pas autorisé.",
       "WrongFileSize": "Le fichier est vide ou trop volumineux.",
       "PhotoMissing": "Ce point a échoué, il faut donc une photo.",
+      "NotReviewed": "Consultez d’abord le document et la vidéo de cette étape, puis confirmez-le.",
       "FileWaiting": "Le contrôle de ce fichier n’est pas encore terminé.",
       "FileRefused": "Ce fichier a été refusé. Supprimez-le."
     },
@@ -4300,7 +4321,20 @@
     "notStarted": "Personne n’a encore commencé l’inspection.",
     "printHelp": "Avec les réponses, les photos et les signatures, telles qu’elles sont maintenant.",
     "printLanguage": "Langue de l’impression",
-    "forMyself": "Vous remplissez vous-même cette inspection. Elle commence tout de suite."
+    "forMyself": "Vous remplissez vous-même cette inspection. Elle commence tout de suite.",
+    "review": {
+      "confirm": "Je l’ai consulté",
+      "help": "La confirmation indique seulement que quelqu’un a consulté le document et la vidéo. Elle ne prouve aucune qualification.",
+      "by": "Consulté par {{name}}, {{time}}"
+    },
+    "followUp": {
+      "of": "Suite pour « {{label}} »",
+      "outside": "La valeur est hors de la plage attendue. Si vous en savez plus pour le travail qui suit, indiquez-le ici.",
+      "serial": "Numéro de série de la pièce concernée",
+      "serialHelp": "Le numéro de l’équipement, ou d’une pièce sortie d’un magasin pour lui.",
+      "service": "Nécessite un service",
+      "serviceHelp": "Une autre entreprise est nécessaire. C’est seulement noté, rien n’est commandé."
+    }
   },
   "inspectionRounds": {
     "title": "Tournées d’inspection",
@@ -4699,7 +4733,8 @@
       "Never": "Jamais",
       "CriticalOnly": "Seulement pour les constats critiques",
       "EveryFailure": "Pour chaque constat"
-    }
+    },
+    "service": "Service"
   },
   "compliance": {
     "title": "Documents de maintenance",
@@ -5258,7 +5293,8 @@
       "details": "Détails",
       "stock": "Stock",
       "movements": "Mouvements",
-      "files": "Fichiers"
+      "files": "Fichiers",
+      "serials": "Numéros de série"
     },
     "equivalents": "Pièces équivalentes",
     "equivalentsHelp": "Ces pièces peuvent se remplacer l’une l’autre.",
@@ -5341,7 +5377,12 @@
       "SupplierReturn": "Renvoyé au prestataire",
       "Reversal": "Réception annulée"
     },
-    "export": "Enregistrer en {{format}}"
+    "export": "Enregistrer en {{format}}",
+    "partCode": "Code sur la pièce",
+    "partCodeHelp": "Scannez ou saisissez le code-barres ou la référence. Une autre pièce est alors refusée. Sans code, rien n’est comparé.",
+    "serials": "Numéros de série",
+    "serialsHelp": "Un par ligne, autant que de pièces.",
+    "serialsOut": "Encore sortis : {{serials}}"
   },
   "proposals": {
     "title": "Propositions de commande",
@@ -6054,7 +6095,8 @@
     "returnGoods": "Renvoyer la marchandise",
     "returnHelp": "La marchandise quitte le magasin. Une commande ouverte l’attend de nouveau.",
     "reverse": "Annuler la livraison",
-    "reverseHelp": "À utiliser quand la livraison a été enregistrée par erreur. Toute la livraison quitte le stock."
+    "reverseHelp": "À utiliser quand la livraison a été enregistrée par erreur. Toute la livraison quitte le stock.",
+    "nothingToAsk": "Il n’y a rien à demander : cette pièce ne manque plus au travail, ou quelqu’un l’a déjà demandée."
   },
   "costs": {
     "title": "Coûts",
@@ -6102,7 +6144,17 @@
     "reverseHelp": "La ligne de {{amount}} reste dans la liste. Une deuxième ligne annule le montant et montre votre motif.",
     "ofWorkHelp": "Temps, pièces et frais supplémentaires de ce travail, chacun sur sa propre ligne.",
     "noneOfWork": "Rien n’a encore été compté pour ce travail.",
-    "allOfWork": "Tous les coûts de ce travail"
+    "allOfWork": "Tous les coûts de ce travail",
+    "addService": "Ajouter une prestation externe",
+    "serviceJob": "Mission du prestataire",
+    "serviceOnce": "Une mission est comptée une seule fois, selon ses heures ou selon sa facture.",
+    "basis": "Comment est-ce facturé ?",
+    "bases": {
+      "hours": "Aux heures",
+      "invoice": "Sur facture"
+    },
+    "serviceMinutes": "Temps de travail",
+    "serviceAmount": "Montant : {{amount}}"
   },
   "rates": {
     "title": "Taux horaires",
@@ -7120,5 +7172,72 @@
       "Away": "La connexion en direct est coupée. Un nouvel essai se fait tout seul.",
       "Ended": "Vous ne pouvez plus voir les positions en direct de ce site"
     }
+  },
+  "templateMaterials": {
+    "title": "Matériel et coût",
+    "help": "Un nouveau travail reçoit une copie de ces valeurs. Une modification ultérieure du modèle ne change aucun travail.",
+    "part": "Pièce {{number}}",
+    "add": "Ajouter une pièce",
+    "remove": "Retirer la pièce {{number}}",
+    "spare": "Quantité de réserve",
+    "spareHelp": "Ce que la personne emporte en plus.",
+    "needsSerial": "Chaque pièce a besoin de son numéro de série",
+    "needsSerialRefused": "Seules les pièces comptées entières peuvent avoir des numéros de série.",
+    "archivedPart": "Cette pièce est archivée. Un nouveau travail ne la reçoit pas.",
+    "hiddenParts": "Vous ne pouvez pas voir les pièces. Celles d’un modèle sont donc masquées ici. L’enregistrement ne les change pas.",
+    "hiddenCost": "Vous ne pouvez pas voir les coûts. Le coût prévu est donc masqué ici. L’enregistrement ne le change pas.",
+    "hiddenVendor": "Vous ne pouvez pas voir les prestataires. Le prestataire est donc masqué ici. L’enregistrement ne le change pas.",
+    "otherVendor": "Vous ne voyez que les prestataires de vos propres sites. Si ce modèle en a un autre, il est masqué et reste tel quel jusqu’à votre choix.",
+    "expectedCost": "Coût prévu",
+    "expectedCostHelp": "Une estimation. Elle ne compte jamais comme un coût réel.",
+    "document": "Document pour le travail",
+    "documentHelp": "Un document de la dernière version de la procédure.",
+    "noDocument": "Le travail peut recevoir un document dès qu’une procédure est choisie.",
+    "vendorHelp": "L’entreprise qui fait d’habitude ce travail. Rien n’est commandé ainsi.",
+    "requiresParts": "Le travail ne commence que lorsque ses pièces sont là"
+  },
+  "workMaterials": {
+    "title": "Matériel",
+    "help": "Ce dont ce travail a besoin, ce qui est là et ce qui manque. Les pièces viennent du modèle ou de ceux qui planifient le travail.",
+    "enough": "Toutes les pièces pour ce travail sont là.",
+    "missingParts": "Des pièces manquent. Le travail peut commencer quand même.",
+    "missingStops": "Des pièces manquent. Le travail ne peut pas commencer avant leur arrivée.",
+    "hiddenStock": "Vous ne pouvez pas voir le stock. Cette page ne dit donc pas si les pièces sont là.",
+    "missing": "Manque",
+    "needsSerial": "Numéros de série nécessaires",
+    "expectedCost": "Coût prévu (estimation)",
+    "notACost": "{{amount}}. Ce n’est pas un coût réel et il ne compte dans aucun total.",
+    "document": "Document",
+    "vendor": "Prestataire habituel",
+    "followUp": "Raison de ce travail de suivi",
+    "origin": "Fait suite à",
+    "service": "Une autre entreprise est nécessaire. Rien n’a été commandé.",
+    "stopsStart": "Manque pour commencer"
+  },
+  "serials": {
+    "help": "Chaque pièce numérotée prise pour un travail, la plus récente d’abord. Une pièce consommée reste sortie.",
+    "search": "Chercher un numéro de série",
+    "state": "Où elle est",
+    "any": "Partout",
+    "out": "Au travail",
+    "back": "Revenue",
+    "issuedAt": "Remise",
+    "returnedAt": "Revenue",
+    "none": "Aucun numéro de série ne correspond."
+  },
+  "windowNeeds": {
+    "title": "Besoins d’une fenêtre",
+    "help": "Toutes les pièces dont les travaux ouverts de ces jours ont besoin ensemble, par exemple pendant un arrêt. Une livraison encore en route ou en retard ne réduit pas la quantité manquante.",
+    "chooseSite": "Choisissez un site pour voir les besoins de ses travaux.",
+    "none": "Aucun travail ouvert de ces jours n’a besoin de pièces.",
+    "tooLong": "Choisissez trois mois au maximum.",
+    "anyAsset": "Tout équipement",
+    "works": "Ordres de travail",
+    "workNeeds": "besoin de {{amount}}",
+    "onOrder": "Commandé",
+    "expected": "Livraison prévue",
+    "noDay": "Aucun jour connu",
+    "overdue": "En retard",
+    "late": "{{amount}} en retard. Ne comptez pas dessus."
   }
 }

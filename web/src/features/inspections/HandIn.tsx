@@ -12,10 +12,13 @@ import { isPassing } from '../../api/queries';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
-import { allFields } from '../procedures/definition';
+import { allFields, type Field } from '../procedures/definition';
 import { readLabel, type ReadPart } from '../procedures/readPart';
+import { FollowUpNeeds } from './FollowUpNeeds';
+import { filledNeeds, type Needs } from './followUps';
 import { useInspectionChanges, type InspectionDetails, type QuestionForm } from './inspections';
 import { goToQuestion } from './questionId';
+import { isUnseen } from './reviews';
 
 interface Props {
   inspection: InspectionDetails;
@@ -30,13 +33,19 @@ interface Props {
 export function HandIn({ inspection, form, isSaved, isChecked, onCheck, read }: Props) {
   const { t } = useTranslation();
   const [isAsking, setIsAsking] = useState(false);
+  const [needs, setNeeds] = useState<Needs>({});
   const { orgId, read: readAgain, send } = useInspectionChanges(inspection.id);
   const { id, version } = inspection;
+  const states = new Map(inspection.fields.filter(({ isVisible }) => isVisible).map((state) => [state.fieldId, state]));
+  const fields = allFields(form.definition).filter((field) => states.has(field.id));
+  const outside = fields.filter((field) => states.get(field.id)?.isOutsideExpected);
   const handIn = useMutation({
     mutationFn: async () => {
+      const followUps = filledNeeds(outside, needs);
+      const body = { version, ...(followUps.length > 0 && { followUps }) };
       try {
-        await send(['hand in', version], (headers) => (
-          unwrap(api.POST('/api/v1/orgs/{orgId}/inspections/{id}/submit', { params: { path: { orgId, id } }, body: { version }, headers }))
+        await send(['hand in', body], (headers) => (
+          unwrap(api.POST('/api/v1/orgs/{orgId}/inspections/{id}/submit', { params: { path: { orgId, id } }, body, headers }))
         ));
       } catch (error) {
         if (error instanceof ApiError && !isPassing(error)) {
@@ -49,8 +58,8 @@ export function HandIn({ inspection, form, isSaved, isChecked, onCheck, read }: 
     },
     onSettled: () => setIsAsking(false),
   });
-  const faults = new Map(inspection.fields.flatMap(({ fieldId, isVisible, fault }) => (isVisible && fault ? [[fieldId, fault] as const] : [])));
-  const open = allFields(form.definition).filter((field) => faults.has(field.id));
+  const faultOf = (field: Field) => states.get(field.id)?.fault ?? (isUnseen(field, inspection) ? 'NotReviewed' : null);
+  const open = fields.filter((field) => faultOf(field) !== null);
   const press = () => {
     onCheck();
     handIn.reset();
@@ -64,7 +73,7 @@ export function HandIn({ inspection, form, isSaved, isChecked, onCheck, read }: 
       {open.length > 0 && (
         <List>
           {open.map((field) => {
-            const fault = faults.get(field.id);
+            const fault = faultOf(field);
             const { text, lang } = readLabel(field, read);
             return (
               <ListItem
@@ -78,6 +87,7 @@ export function HandIn({ inspection, form, isSaved, isChecked, onCheck, read }: 
         </List>
       )}
       {isChecked && open.length > 0 && <Banner role="status" status="info" container="card" title={t('inspections.handIn.first')} />}
+      <FollowUpNeeds fields={outside} needs={needs} onChange={setNeeds} read={read} />
       <ProblemBanner error={handIn.error} />
       <Unconfirmed error={handIn.error} />
       <VStack gap={2}>
