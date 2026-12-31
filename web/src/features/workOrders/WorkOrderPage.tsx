@@ -19,6 +19,7 @@ import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
+import { WorkRecording } from '../assistance/WorkRecording';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { WorkLastControls } from '../controls/WorkLastControls';
 import { WorkCosts } from '../costs/WorkCosts';
@@ -177,6 +178,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       )}
       <WorkProcedure workOrder={workOrder} />
       <WorkInspection workOrder={workOrder} />
+      <WorkRecording workOrderId={workOrder.id} />
       <WorkProgress workOrder={workOrder} />
       <DependentWork workOrder={workOrder} />
       <WorkMaterials workOrder={workOrder} />

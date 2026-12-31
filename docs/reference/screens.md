@@ -1266,8 +1266,12 @@ connection shows.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
 - **Field rules:** the form shows what the type for requests asks for: a confirmation, the place, or who may create the work.
   The place is measured only when the person presses the button. The server checks everything when the form is sent.
+- **Recording:** both forms take a recording of the microphone or a sound file. It leaves the computer when the person asks for
+  the words, or when the request is sent. The words of the machine come after what was typed, and the page says that a machine
+  wrote them. Sending the request confirms them. A machine that is off, that failed or that may not hear the subject is named,
+  and the request goes on with typed text.
 - **Unsaved:** leaving a filled form asks first.
-- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`, `FieldRulePlaceTests`.
+- **Tests:** `requests.test.tsx`, `recording.test.tsx`, `requests.spec.ts`, `assistance.spec.ts`, `screens.spec.ts`, `RequestTests`, `FieldRulePlaceTests`.
 - **Catalog:** as soon as a service is open to the person, the page asks for the place, then for a service by category or
   search, then for its form, and shows a summary before sending. "None of these fits" leads to the simple form.
 - **Form:** hidden fields are not sent. A photo of the form is sent once, and the request once, however often it is tried.
@@ -1530,6 +1534,8 @@ connection shows.
   bin of the site and releases. Handing out and taking back need `IssueStock`.
 - **Costs:** with `ViewStockCosts` in the site, time, parts and extra costs stand as lines of their own, with the sums of the server. Labour
   that the reader may not see is named as left out. A link leads to every cost of the work.
+- **Recording:** work that began with a recording lets people hear it, and shows the confirmed words apart from those of the
+  machine.
 - **Tests:** `workCosts.test.tsx`, `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`,
   `workParts.test.tsx`, `workMaterials.test.tsx`, `parts.spec.ts`, `materials.spec.ts`, `WorkPartTests`.
