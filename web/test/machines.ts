@@ -1,4 +1,5 @@
 import type { components } from '../src/api/schema';
+import type { AssetSignals } from '../src/features/machines/machines';
 import { BOOSTER, MOTOR } from './assets';
 import { BY_HAND, COUNTING, SILENT } from './channels';
 import type { FakeApi } from './fakeApi';
@@ -70,13 +71,19 @@ export const WARNING: Schemas['MachineAlarmItem'] = {
   ...STOPPING, id: id('ed02'), code: WARM.code, meaning: WARM.meaning, kind: 'Warning', openedAt: '2027-01-04T05:00:00Z',
   downtimeId: null, work: null, version: 1,
 };
-export const PUMP_SIGNALS: Schemas['AssetSignals'] = {
+/** One submeter with all its values, one with a gap, and one of which nothing is known. */
+const SUBMETERS: AssetSignals['submeters'] = [
+  { id: id('ef01'), name: 'Pump power', unit: 'kWh', use: 168.5, useInGaps: 0, gapSeconds: 0, isComplete: true },
+  { id: id('ef02'), name: 'Seal water', unit: 'm³', use: 20, useInGaps: 40, gapSeconds: 7200, isComplete: false },
+  { id: id('ef03'), name: 'Heating', unit: 'kWh', use: null, useInGaps: 0, gapSeconds: 604_800, isComplete: false },
+];
+export const PUMP_SIGNALS: AssetSignals = {
   channels: [
     { channel: COUNTING.channel, lastValue: 1250.5, unit: 'pcs', lastQuality: 'Good' },
     { channel: SILENT.channel, lastValue: -4, unit: '°C', lastQuality: 'Uncertain' },
     { channel: BY_HAND.channel, lastValue: null, unit: 'pcs', lastQuality: null },
   ],
-  openAlarms: [STOPPING, WARNING], openAlarmCount: 2,
+  submeters: SUBMETERS, openAlarms: [STOPPING, WARNING], openAlarmCount: 2,
 };
 
 /** Answers for every page about machines. */

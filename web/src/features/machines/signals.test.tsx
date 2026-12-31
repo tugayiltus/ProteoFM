@@ -56,10 +56,28 @@ test('each channel tells its last value and the quality in words, and never zero
   expect(byHand.queryByText(/^0/)).not.toBeInTheDocument();
 });
 
+test('each submeter tells its use of the last 7 days, and names a gap instead of a zero', async () => {
+  await openApp(PAGE, serverFor());
+  expect(await screen.findByRole('heading', { name: 'Submeters: use of the last 7 days' })).toBeInTheDocument();
+  const whole = await rowOf('Pump power');
+  expect(whole.getByText('168.5 kWh')).toBeInTheDocument();
+  expect(whole.getByText('Complete')).toBeInTheDocument();
+  const broken = await rowOf('Seal water');
+  expect(broken.getByText('20 m³')).toBeInTheDocument();
+  expect(broken.getByText('40 m³')).toBeInTheDocument();
+  expect(broken.getByText('Incomplete')).toBeInTheDocument();
+  expect(broken.getByText('Gap of 2 hours')).toBeInTheDocument();
+  const unknown = await rowOf('Heating');
+  expect(unknown.getByText('No value')).toBeInTheDocument();
+  expect(unknown.getByText('Gap of 7 days')).toBeInTheDocument();
+  expect(unknown.queryByText(/^0/)).not.toBeInTheDocument();
+});
+
 test('an asset without alarms and channels says so', async () => {
-  await openApp(PAGE, serverFor(PLANNER, { [`GET ${SIGNALS}`]: () => ({ channels: [], openAlarms: [], openAlarmCount: 0 }) }));
+  await openApp(PAGE, serverFor(PLANNER, { [`GET ${SIGNALS}`]: () => ({ channels: [], submeters: [], openAlarms: [], openAlarmCount: 0 }) }));
   expect(await screen.findByRole('heading', { name: 'No open alarms' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'No channels are connected' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: /^Submeters/ })).not.toBeInTheDocument();
 });
 
 test('when there are more alarms than the page shows, it says so', async () => {

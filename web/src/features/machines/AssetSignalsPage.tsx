@@ -20,12 +20,13 @@ import { Waiting } from '../assets/Waiting';
 import { assetAddress, useAsset, type AssetDetails } from '../assets/assets';
 import { ChannelState } from '../channels/ChannelState';
 import { channelAddress } from '../channels/channels';
+import { useUseColumns } from '../channels/useUseColumns';
 import { useAmounts } from '../meters/useAmounts';
 import { downtimeAddress } from '../reliability/reliability';
 import { useStatusName } from '../workOrders/useStatusName';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { EndAlarmDialog } from './EndAlarmDialog';
-import { useSignals, type MachineAlarmItem, type SignalChannel } from './machines';
+import { useSignals, type MachineAlarmItem, type SignalChannel, type SubmeterUse } from './machines';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 150;
@@ -33,6 +34,7 @@ const WORK_WIDTH = 220;
 
 type AlarmRow = MachineAlarmItem & Record<string, unknown>;
 type ChannelRow = SignalChannel & { id: string } & Record<string, unknown>;
+type SubmeterRow = SubmeterUse & Record<string, unknown>;
 interface AlarmsProps { asset: AssetDetails; alarms: readonly MachineAlarmItem[]; total: number }
 
 function Alarms({ asset, alarms, total }: AlarmsProps) {
@@ -139,6 +141,28 @@ function LastValues({ channels, timeZone }: { channels: readonly SignalChannel[]
   );
 }
 
+function Submeters({ submeters }: { submeters: readonly SubmeterUse[] }) {
+  const { t } = useTranslation();
+  const uses = useUseColumns<SubmeterRow>(({ unit }) => unit);
+  return (
+    <VStack gap={4}>
+      <Heading level={3} accessibilityLevel={2}>{t('machines.submeters')}</Heading>
+      <Table<SubmeterRow>
+        aria-label={t('machines.submeters')}
+        idKey="id"
+        data={submeters.map((one) => ({ ...one }))}
+        columns={[
+          {
+            key: 'name', header: t('locations.name'), width: proportional(2, { minWidth: CELL_WIDTH }),
+            renderCell: ({ name }) => <Text>{name}</Text>,
+          },
+          ...uses,
+        ]}
+      />
+    </VStack>
+  );
+}
+
 function OneAsset({ asset }: { asset: AssetDetails }) {
   const { t } = useTranslation();
   const { data, error } = useSignals(asset.id);
@@ -152,6 +176,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && <Alarms asset={asset} alarms={data.openAlarms} total={data.openAlarmCount} />}
       {data && <LastValues channels={data.channels} timeZone={asset.timeZone} />}
+      {data && data.submeters.length > 0 && <Submeters submeters={data.submeters} />}
     </Page>
   );
 }

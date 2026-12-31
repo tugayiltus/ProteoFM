@@ -13,6 +13,12 @@ namespace ProteoFM.Modules.Machines;
 public sealed class MachineSettlement(
     ProteoDbContext context, ScheduledWork work, EventRecorder events, TimeProvider clock)
 {
+    /// <summary>Work that waits for its review is done too, so a new stop needs work of its own.</summary>
+    private static readonly WorkOrderStatus[] FinishedStates =
+    [
+        WorkOrderStatus.PendingReview, WorkOrderStatus.Closed, WorkOrderStatus.Cancelled, WorkOrderStatus.Rejected,
+    ];
+
     /// <returns>Why a person has to look at the message, or null.</returns>
     internal async Task<MachineReview?> SettleAsync(
         MachineEvent message, MachineDevice device, MachineCode code, CancellationToken cancellationToken)
@@ -38,7 +44,11 @@ public sealed class MachineSettlement(
             return message.OccurredAt < open.OpenedAt ? MachineReview.OutOfOrder : null;
         }
 
-        if (newest >= message.OccurredAt)
+        // A person can have ended the alarm after the last message about it.
+        var lastEnd = await context.MachineAlarms
+            .Where(row => row.DeviceId == device.Id && row.CodeId == code.Id)
+            .MaxAsync(row => row.EndedAt, cancellationToken);
+        if (newest >= message.OccurredAt || lastEnd >= message.OccurredAt)
         {
             return MachineReview.OutOfOrder;
         }
@@ -52,12 +62,21 @@ public sealed class MachineSettlement(
             Kind = message.Kind,
             OpenedAt = message.OccurredAt,
         };
+        if (code.IsDowntime && await StopAsync(alarm, device, code, cancellationToken) is { } review)
+        {
+            // An alarm that stayed open here would swallow every later start.
+            return review;
+        }
+
         context.Add(alarm);
         message.AlarmId = alarm.Id;
-        return code.IsDowntime ? await StopAsync(alarm, device, code, cancellationToken) : null;
+        return null;
     }
 
-    /// <summary>A confirmed downtime: the asset has one open downtime and one follow-up work, whatever the number of alarms.</summary>
+    /// <summary>
+    /// A confirmed downtime: the asset has one open downtime and one unfinished follow-up work, whatever the number of alarms.
+    /// </summary>
+    /// <returns>Why nothing was changed and the alarm is not kept, or null.</returns>
     private async Task<MachineReview?> StopAsync(
         MachineAlarm alarm, MachineDevice device, MachineCode code, CancellationToken cancellationToken)
     {
@@ -120,19 +139,23 @@ public sealed class MachineSettlement(
     }
 
     /// <summary>
-    /// The work that the downtime has already. After a new start of the same alarm it is also the work before, as long as
-    /// nobody finished it.
+    /// The work of the downtime, or the one of an earlier start of the same alarm, as long as nobody finished it.
     /// </summary>
     private async Task<Guid?> FindWorkAsync(
-        Downtime downtime, MachineDevice device, MachineCode code, CancellationToken cancellationToken) =>
-        downtime.WorkOrderId
-        ?? await context.MachineAlarms.Where(row => row.DowntimeId == downtime.Id && row.WorkOrderId != null)
-            .OrderBy(row => row.Id).Select(row => row.WorkOrderId).FirstOrDefaultAsync(cancellationToken)
-        ?? await context.MachineAlarms.Where(row => row.DeviceId == device.Id && row.CodeId == code.Id)
-            .Join(context.WorkOrders, row => row.WorkOrderId, order => order.Id, (_, order) => order)
-            .Where(order => order.AssetId == device.AssetId && order.Status != WorkOrderStatus.Closed
-                && order.Status != WorkOrderStatus.Cancelled && order.Status != WorkOrderStatus.Rejected)
-            .OrderByDescending(order => order.Id).Select(order => (Guid?)order.Id).FirstOrDefaultAsync(cancellationToken);
+        Downtime downtime, MachineDevice device, MachineCode code, CancellationToken cancellationToken)
+    {
+        var unfinished = context.WorkOrders.Where(order => !FinishedStates.Contains(order.Status));
+        return await unfinished
+                .Where(order => order.Id == downtime.WorkOrderId || context.MachineAlarms.Any(
+                    row => row.DowntimeId == downtime.Id && row.WorkOrderId == order.Id))
+                .OrderByDescending(order => order.Id == downtime.WorkOrderId).ThenBy(order => order.Id)
+                .Select(order => (Guid?)order.Id).FirstOrDefaultAsync(cancellationToken)
+            ?? await unfinished
+                .Where(order => order.AssetId == device.AssetId && context.MachineAlarms.Any(
+                    row => row.DeviceId == device.Id && row.CodeId == code.Id && row.WorkOrderId == order.Id))
+                .OrderByDescending(order => order.Id)
+                .Select(order => (Guid?)order.Id).FirstOrDefaultAsync(cancellationToken);
+    }
 
     private async Task<MachineReview?> EndAsync(
         MachineEvent message, MachineDevice device, MachineCode code, MachineAlarm? open, DateTimeOffset? newest,

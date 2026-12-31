@@ -8666,6 +8666,7 @@
     "endAlarm": "End the alarm",
     "endAlarmHelp": "This ends only the alarm. It ends neither the downtime nor the work. Do it when the machine does not report the end by itself.",
     "lastValues": "Last values",
+    "submeters": "Submeters: use of the last 7 days",
     "noChannels": "No channels are connected",
     "openedByMachine": "Opened by a machine",
     "openedBy": "The machine {{device}} of {{system}} opened this downtime with the code {{code}}, {{time}}.",

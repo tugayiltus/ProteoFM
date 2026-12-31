@@ -402,6 +402,8 @@ connection shows.
   downtimes of the asset and to the work, with the state of the work in words. The newest alarms are shown, and the page says when there are more.
 - **Last values:** each channel of the asset with its last value and unit, the quality in words, when it was measured, and whether the
   channel sends. A channel without a value says so, never zero.
+- **Submeters:** the use of each submeter of the asset in the last 7 days, until now. The use inside gaps stands apart, a gap is named
+  with its length, and a submeter without values says so, never zero. The part is missing when the asset has no submeter.
 - **End the alarm:** a dialog that needs a reason. It says that this ends neither the downtime nor the work.
 - **ProteoFM only reads:** a sentence says that it never sends a command to a machine.
 - **Who:** `ViewAssets` in the site reads it. Ending an alarm needs `ManageWorkOrders` there.

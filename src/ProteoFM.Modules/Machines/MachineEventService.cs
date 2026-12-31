@@ -42,15 +42,17 @@ public sealed class MachineEventService(
         results.Count(row => row.Outcome == outcome);
 
     private async Task<MachineEventResult> ReceiveAsync(
-        Connector connector, int index, NewMachineEvent row, CancellationToken cancellationToken)
+        Connector connector, int index, NewMachineEvent sent, CancellationToken cancellationToken)
     {
         MachineEventResult Refuse(MachineEventRefusal reason) =>
-            new(index, row.MessageId, MachineEventOutcome.Refused, reason, Review: null);
+            new(index, sent.MessageId, MachineEventOutcome.Refused, reason, Review: null);
 
-        if (!row.IsReadable)
+        if (!sent.IsReadable)
         {
             return Refuse(MachineEventRefusal.WrongField);
         }
+
+        var row = sent.Trimmed();
 
         // A machine at another site gets the same answer as one that is not there.
         var device = await context.MachineDevices.AsNoTracking().SingleOrDefaultAsync(
@@ -63,7 +65,7 @@ public sealed class MachineEventService(
         }
 
         var occurredAt = DatabaseClock.ToStored(row.OccurredAt);
-        if (await FindSameAsync(connector, device, row, occurredAt, cancellationToken) is { } outcome)
+        if (await FindSameAsync(connector, row, occurredAt, cancellationToken) is { } outcome)
         {
             return new(index, row.MessageId, outcome, Reason: null, Review: null);
         }
@@ -106,21 +108,22 @@ public sealed class MachineEventService(
 
     /// <returns>Null when no message has this id.</returns>
     private async Task<MachineEventOutcome?> FindSameAsync(
-        Connector connector, MachineDevice device, NewMachineEvent row, DateTimeOffset occurredAt,
-        CancellationToken cancellationToken)
+        Connector connector, NewMachineEvent row, DateTimeOffset occurredAt, CancellationToken cancellationToken)
     {
         var known = await context.MachineEvents.AsNoTracking()
             .Where(message => message.SourceSystem == connector.SourceSystem && message.MessageId == row.MessageId)
             .Select(message => new
             {
-                message.DeviceId,
+                // The key can name another machine by now. The message is still the same.
+                Device = context.MachineDevices.Where(device => device.Id == message.DeviceId)
+                    .Select(device => device.Key).Single(),
                 message.Kind,
                 message.State,
                 message.OccurredAt,
                 Code = context.MachineCodes.Where(code => code.Id == message.CodeId).Select(code => code.Code).Single(),
             }).SingleOrDefaultAsync(cancellationToken);
         return known is null ? null
-            : known.DeviceId == device.Id && known.Kind == row.Kind && known.State == row.State
+            : known.Device == row.Device && known.Kind == row.Kind && known.State == row.State
                 && known.OccurredAt == occurredAt && known.Code == row.Code
                 ? MachineEventOutcome.Repeated
                 : MachineEventOutcome.Conflict;
