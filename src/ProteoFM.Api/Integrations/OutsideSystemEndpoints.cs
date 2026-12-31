@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using ProteoFM.Modules.Integrations;
+using ProteoFM.Modules.Telemetry;
 
 namespace ProteoFM.Api.Integrations;
 
@@ -23,6 +24,8 @@ internal static class OutsideSystemEndpoints
         integrations.MapGet("/connection", ReadConnectionAsync).WithName("GetIntegrationConnection");
         integrations.MapPost("/events", ReceiveAsync).WithName("SendIntegrationEvent");
         integrations.MapPost("/events/compare", CompareAsync).WithName("CompareIntegrationEvents");
+        integrations.MapPost("/samples", ReceiveSamplesAsync).WithName("SendSamples");
+        integrations.MapPost("/samples/check", CheckSamplesAsync).WithName("CheckSamples");
     }
 
     private static ValueTask<object?> NeverKeepAsync(EndpointFilterInvocationContext invocation, EndpointFilterDelegate next)
@@ -56,4 +59,14 @@ internal static class OutsideSystemEndpoints
         [FromHeader(Name = KeyHeader)] string? key, InboxComparison input, InboxService service,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.CompareAsync(key, input, cancellationToken));
+
+    private static async Task<Ok<SampleAnswer>> ReceiveSamplesAsync(
+        [FromHeader(Name = KeyHeader)] string? key, NewSamples input, SampleService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ReceiveAsync(key, input, cancellationToken));
+
+    private static async Task<Ok<SampleAnswer>> CheckSamplesAsync(
+        [FromHeader(Name = KeyHeader)] string? key, NewSamples input, SampleService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.CheckAsync(key, input, cancellationToken));
 }

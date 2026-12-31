@@ -7777,7 +7777,8 @@
       "ReadDatasets": "Datensätze lesen",
       "ReadCosts": "Kosten lesen",
       "SendOrders": "Bestellungen senden",
-      "SendParts": "Kataloge und Bestände senden"
+      "SendParts": "Kataloge und Bestände senden",
+      "SendSamples": "Werte von Sensoren senden"
     },
     "states": {
       "Active": "Offen",
@@ -7801,7 +7802,8 @@
       "ReadDatasets": "Sie liest Anlagen, Arbeitsaufträge und andere Daten ihrer Standorte.",
       "ReadCosts": "Das öffnet auch Preise und Kosten. Es ist nur zusammen mit dem Lesen der Datensätze wählbar.",
       "SendOrders": "Sie sendet Bestellungen und deren Stand.",
-      "SendParts": "Sie sendet Preislisten und Bestände der Lieferanten."
+      "SendParts": "Sie sendet Preislisten und Bestände der Lieferanten.",
+      "SendSamples": "Sie sendet die Werte von Sensoren und Zählern. Sie kann keine Maschine steuern."
     },
     "chooseSites": "Standorte wählen",
     "validity": "Der Schlüssel gilt",

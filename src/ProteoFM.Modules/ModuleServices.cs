@@ -124,6 +124,8 @@ public static class ModuleServices
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<IntegrationOptions>().BindConfiguration(IntegrationOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<TelemetryOptions>().BindConfiguration(TelemetryOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
         services.AddIdentityCore<User>(LocalAccountPolicy.Configure)
@@ -520,7 +522,7 @@ public static class ModuleServices
             .AddScoped<InboxService>()
             .AddScoped<InboxAdministration>()
             .AddScoped<ChannelReader>()
-            .AddScoped<ChannelService>()
+            .AddScoped<ChannelService>().AddScoped<SampleIntake>().AddScoped<SampleService>()
             .AddSingleton<WebhookSecrets>()
             .AddScoped<WebhookWriter>()
             .AddScoped<DeliveryService>();

@@ -7777,7 +7777,8 @@
       "ReadDatasets": "Veri kümelerini okuma",
       "ReadCosts": "Maliyetleri okuma",
       "SendOrders": "Sipariş gönderme",
-      "SendParts": "Katalog ve stok gönderme"
+      "SendParts": "Katalog ve stok gönderme",
+      "SendSamples": "Sensör değerlerini gönderme"
     },
     "states": {
       "Active": "Açık",
@@ -7801,7 +7802,8 @@
       "ReadDatasets": "Kendi tesislerinin varlıklarını, iş emirlerini ve diğer verilerini okur.",
       "ReadCosts": "Fiyatları ve maliyetleri de açar. Yalnızca veri kümelerini okumayla birlikte seçilebilir.",
       "SendOrders": "Satın alma siparişlerini ve durumlarını gönderir.",
-      "SendParts": "Tedarikçilerin fiyat listelerini ve stoklarını gönderir."
+      "SendParts": "Tedarikçilerin fiyat listelerini ve stoklarını gönderir.",
+      "SendSamples": "Sensörlerin ve sayaçların değerlerini gönderir. Hiçbir makineyi yönetemez."
     },
     "chooseSites": "Tesis seçin",
     "validity": "Anahtarın geçerliliği",

@@ -138,5 +138,15 @@ public abstract class ChannelTestBase(DatabaseFixture database) : MeasurementTes
         Assert.True(answer.Body.GetProperty("stored").GetInt32() == samples.Length, answer.Body.ToString());
     }
 
+    /// <summary>What became of each sample of a batch, or why it was refused.</summary>
+    protected static string?[] OutcomesOf(Answer answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        Assert.True(answer.Status == HttpStatusCode.OK, $"{answer.Status} {answer.Body}");
+        return [.. answer.Body.GetProperty("items").EnumerateArray().Select(row => TextOf(row, "reason") ?? TextOf(row, "outcome"))];
+    }
+
+    protected Task<long> CountSamplesAsync() => CountAsync("SELECT count(*) FROM org.samples WHERE tenant_id = $1");
+
     protected sealed record SampleBody(string Channel, DateTimeOffset ObservedAt, decimal Value, string Unit, string Quality);
 }

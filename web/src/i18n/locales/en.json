@@ -7777,7 +7777,8 @@
       "ReadDatasets": "Read data sets",
       "ReadCosts": "Read costs",
       "SendOrders": "Send orders",
-      "SendParts": "Send catalogues and stock"
+      "SendParts": "Send catalogues and stock",
+      "SendSamples": "Send values of sensors"
     },
     "states": {
       "Active": "Open",
@@ -7801,7 +7802,8 @@
       "ReadDatasets": "It reads the assets, work orders and other data of its sites.",
       "ReadCosts": "This opens prices and costs as well. It can only be chosen together with reading data sets.",
       "SendOrders": "It sends purchase orders and their states.",
-      "SendParts": "It sends price lists of vendors and their stock."
+      "SendParts": "It sends price lists of vendors and their stock.",
+      "SendSamples": "It sends the values of sensors and meters. It cannot steer a machine."
     },
     "chooseSites": "Choose sites",
     "validity": "The key is valid for",

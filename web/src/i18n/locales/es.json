@@ -7884,7 +7884,8 @@
       "ReadDatasets": "Leer conjuntos de datos",
       "ReadCosts": "Leer costes",
       "SendOrders": "Enviar pedidos",
-      "SendParts": "Enviar catálogos y existencias"
+      "SendParts": "Enviar catálogos y existencias",
+      "SendSamples": "Enviar valores de sensores"
     },
     "states": {
       "Active": "Abierta",
@@ -7908,7 +7909,8 @@
       "ReadDatasets": "Lee los activos, las órdenes de trabajo y los demás datos de sus sedes.",
       "ReadCosts": "Esto abre también los precios y los costes. Solo se puede elegir con la lectura de los conjuntos de datos.",
       "SendOrders": "Envía pedidos de compra y su estado.",
-      "SendParts": "Envía las listas de precios y las existencias de los proveedores."
+      "SendParts": "Envía las listas de precios y las existencias de los proveedores.",
+      "SendSamples": "Envía los valores de los sensores y los contadores. No puede controlar ninguna máquina."
     },
     "chooseSites": "Elegir sedes",
     "validity": "La clave vale",

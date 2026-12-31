@@ -7884,7 +7884,8 @@
       "ReadDatasets": "Lire les jeux de données",
       "ReadCosts": "Lire les coûts",
       "SendOrders": "Envoyer des commandes",
-      "SendParts": "Envoyer des catalogues et des stocks"
+      "SendParts": "Envoyer des catalogues et des stocks",
+      "SendSamples": "Envoyer des valeurs de capteurs"
     },
     "states": {
       "Active": "Ouverte",
@@ -7908,7 +7909,8 @@
       "ReadDatasets": "Elle lit les équipements, les ordres de travail et les autres données de ses sites.",
       "ReadCosts": "Cela ouvre aussi les prix et les coûts. Ce choix n’est possible qu’avec la lecture des jeux de données.",
       "SendOrders": "Elle envoie des bons de commande et leur état.",
-      "SendParts": "Elle envoie les listes de prix et les stocks des fournisseurs."
+      "SendParts": "Elle envoie les listes de prix et les stocks des fournisseurs.",
+      "SendSamples": "Elle envoie les valeurs des capteurs et des compteurs. Elle ne peut commander aucune machine."
     },
     "chooseSites": "Choisir des sites",
     "validity": "La clé est valable",

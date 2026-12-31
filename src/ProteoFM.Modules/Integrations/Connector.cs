@@ -16,6 +16,9 @@ public enum IntegrationScope
 
     /// <summary>Sends the catalogue of parts and what the outside system has of them.</summary>
     SendParts,
+
+    /// <summary>Sends the values of sensors for the channels of its system.</summary>
+    SendSamples,
 }
 
 /// <summary>
