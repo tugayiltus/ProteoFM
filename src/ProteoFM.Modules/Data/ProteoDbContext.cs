@@ -525,6 +525,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<SkuReview> SkuReviews => Set<SkuReview>();
 
+    public DbSet<DatasetSnapshot> DatasetSnapshots => Set<DatasetSnapshot>();
+
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
@@ -812,5 +814,6 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<InboxEvent>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<QuickPart>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SkuReview>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<DatasetSnapshot>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

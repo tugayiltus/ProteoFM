@@ -140,3 +140,18 @@ internal sealed class SkuReviewConfiguration : IEntityTypeConfiguration<SkuRevie
         builder.BelongsToPart(row => new { row.TenantId, row.PartId });
     }
 }
+
+internal sealed class DatasetSnapshotConfiguration : IEntityTypeConfiguration<DatasetSnapshot>
+{
+    public void Configure(EntityTypeBuilder<DatasetSnapshot> builder)
+    {
+        builder.ToTable("dataset_snapshots", Schemas.Organization);
+        builder.Property(row => row.DatasetId).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Content).HasColumnType("jsonb");
+        builder.HasIndex(row => new { row.TenantId, row.ConnectorId, row.DatasetId, row.CreatedAt });
+        builder.HasIndex(row => row.ExpiresAt);
+        builder.BelongsToTenant();
+        builder.HasOne<Connector>().WithMany().HasForeignKey(row => new { row.TenantId, row.ConnectorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}

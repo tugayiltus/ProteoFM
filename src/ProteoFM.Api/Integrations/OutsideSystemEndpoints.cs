@@ -16,6 +16,10 @@ internal static class OutsideSystemEndpoints
     {
         var integrations = routes.MapGroup("/integrations").AllowAnonymous().DisableAntiforgery()
             .RequireRateLimiting(IntegrationRateLimit.PolicyName).AddEndpointFilter(NeverKeepAsync);
+        var datasets = routes.MapGroup("/analytics/datasets").AllowAnonymous().DisableAntiforgery()
+            .RequireRateLimiting(IntegrationRateLimit.PolicyName).AddEndpointFilter(NeverKeepAsync);
+        datasets.MapGet("", DescribeDatasetsAsync).WithName("ListDatasets");
+        datasets.MapGet("/{id}/rows", ReadRowsAsync).WithName("ListDatasetRows");
         integrations.MapGet("/connection", ReadConnectionAsync).WithName("GetIntegrationConnection");
         integrations.MapPost("/events", ReceiveAsync).WithName("SendIntegrationEvent");
         integrations.MapPost("/events/compare", CompareAsync).WithName("CompareIntegrationEvents");
@@ -30,6 +34,18 @@ internal static class OutsideSystemEndpoints
     private static async Task<Ok<OwnConnection>> ReadConnectionAsync(
         [FromHeader(Name = KeyHeader)] string? key, IntegrationAccess access, CancellationToken cancellationToken) =>
         TypedResults.Ok(await access.DescribeAsync(key, cancellationToken));
+
+    private static async Task<Ok<DatasetOverview>> DescribeDatasetsAsync(
+        [FromHeader(Name = KeyHeader)] string? key, DatasetService service, CancellationToken cancellationToken,
+        string? language = null) =>
+        TypedResults.Ok(await service.DescribeAsync(key, language, cancellationToken));
+
+    private static async Task<Ok<DatasetPage>> ReadRowsAsync(
+        [FromHeader(Name = KeyHeader)] string? key, string id, DatasetService service, CancellationToken cancellationToken,
+        DateOnly? from = null, DateOnly? to = null, Guid? facilityId = null, string? language = null, string? cursor = null,
+        string? since = null, int? pageSize = null) =>
+        TypedResults.Ok(await service.ReadAsync(
+            key, id, new DatasetQuestion(from, to, facilityId, language, cursor, since, pageSize), cancellationToken));
 
     private static async Task<Ok<InboxAnswer>> ReceiveAsync(
         [FromHeader(Name = KeyHeader)] string? key, NewInboxEvent input, InboxService service,

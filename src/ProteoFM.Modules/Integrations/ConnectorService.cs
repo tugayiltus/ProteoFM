@@ -207,6 +207,12 @@ public sealed partial class ConnectorService(
             var result = change(connector);
             idempotency.Complete(key, $"{collection}/{id}");
             await context.SaveChangesAsync(token);
+            if (connector.RevokedAt is not null)
+            {
+                // Nobody can read them any more.
+                await context.DatasetSnapshots.Where(row => row.ConnectorId == id).ExecuteDeleteAsync(token);
+            }
+
             return result;
         }, cancellationToken);
 

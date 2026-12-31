@@ -508,6 +508,7 @@ public static class ModuleServices
             .AddScoped<SkuReviewService>()
             .AddScoped<IErpAdapter, FakeErpAdapter>()
             .AddScoped<ErpSyncService>()
+            .AddScoped<DatasetService>()
             .AddScoped<InboxProcessor>()
             .AddScoped<InboxComparer>()
             .AddScoped<InboxService>()

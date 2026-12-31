@@ -1328,7 +1328,8 @@
     "integration_no_address": "Esta conexión todavía no tiene una dirección para los mensajes.",
     "integration_expired": "Esta conexión ha caducado. Asígnele primero una clave nueva.",
     "integration_no_adapter": "No hay ningún sistema configurado al que pedir registros. Consulte al operador de esta instalación.",
-    "integration_source_failed": "El otro sistema ha dejado de responder. Lo que ya llegó se conserva. Inténtelo de nuevo más tarde."
+    "integration_source_failed": "El otro sistema ha dejado de responder. Lo que ya llegó se conserva. Inténtelo de nuevo más tarde.",
+    "integration_cursor_ended": "Esta lectura ha terminado. Inicie una nueva."
   },
   "assets": {
     "title": "Activos",

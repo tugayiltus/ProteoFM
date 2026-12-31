@@ -1320,7 +1320,8 @@
     "integration_no_address": "Diese Verbindung hat noch keine Adresse für Nachrichten.",
     "integration_expired": "Diese Verbindung ist abgelaufen. Geben Sie ihr zuerst einen neuen Schlüssel.",
     "integration_no_adapter": "Es ist kein System eingerichtet, das nach Datensätzen gefragt werden kann. Wenden Sie sich an den Betreiber dieser Installation.",
-    "integration_source_failed": "Das andere System antwortet nicht mehr. Was schon ankam, bleibt erhalten. Versuchen Sie es später erneut."
+    "integration_source_failed": "Das andere System antwortet nicht mehr. Was schon ankam, bleibt erhalten. Versuchen Sie es später erneut.",
+    "integration_cursor_ended": "Dieser Lesevorgang ist beendet. Beginnen Sie einen neuen."
   },
   "assets": {
     "title": "Anlagen",

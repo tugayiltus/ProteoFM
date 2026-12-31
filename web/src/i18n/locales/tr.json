@@ -1320,7 +1320,8 @@
     "integration_no_address": "Bu bağlantının henüz ileti adresi yok.",
     "integration_expired": "Bu bağlantının süresi doldu. Önce yeni bir anahtar verin.",
     "integration_no_adapter": "Kayıt istenebilecek bir sistem ayarlanmamış. Bu kurulumun işletmecisine başvurun.",
-    "integration_source_failed": "Diğer sistem yanıt vermeyi kesti. Gelenler saklandı. Daha sonra tekrar deneyin."
+    "integration_source_failed": "Diğer sistem yanıt vermeyi kesti. Gelenler saklandı. Daha sonra tekrar deneyin.",
+    "integration_cursor_ended": "Bu okuma sona erdi. Yeni bir okuma başlatın."
   },
   "assets": {
     "title": "Varlıklar",
