@@ -34748,6 +34748,132 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/integrations/people": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "ListOutsidePeople",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sourceSystem",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfOutsidePersonItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "MatchOutsidePerson",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewOutsidePerson"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutsidePersonItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/people/{id}": {
+      "delete": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "RemoveOutsidePerson",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/integrations/events": {
       "get": {
         "tags": [
@@ -35095,6 +35221,196 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DeliveryItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/ledger-lines": {
+      "get": {
+        "tags": [
+          "LedgerEndpoints"
+        ],
+        "operationId": "ListLedgerLines",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workOrderId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/LedgerState"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfLedgerItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "LedgerEndpoints"
+        ],
+        "operationId": "SendToLedger",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerSending"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/ledger-lines/connections": {
+      "get": {
+        "tags": [
+          "LedgerEndpoints"
+        ],
+        "operationId": "ListLedgerConnections",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerConnections"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/ledger-lines/{id}/repeat": {
+      "post": {
+        "tags": [
+          "LedgerEndpoints"
+        ],
+        "operationId": "RepeatLedgerLine",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerRepetition"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerItem"
                 }
               }
             }
@@ -38329,6 +38645,118 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LeaveImpact"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/outside-people/conflicts": {
+      "get": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "ListOutsideConflicts",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "review",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/OutsideReview"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfOutsideConflictItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/outside-people/conflicts/{id}/decide": {
+      "post": {
+        "tags": [
+          "WorkforceEndpoints"
+        ],
+        "operationId": "DecideOutsideConflict",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutsideDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutsideConflictItem"
                 }
               }
             }
@@ -41977,6 +42405,10 @@
           "endsAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "isOutside": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -53239,7 +53671,9 @@
         "enum": [
           "Order",
           "Catalog",
-          "Stock"
+          "Stock",
+          "Availability",
+          "Certificate"
         ]
       },
       "InboxState": {
@@ -54972,7 +55406,9 @@
           "ReadDatasets",
           "ReadCosts",
           "SendOrders",
-          "SendParts"
+          "SendParts",
+          "BookCosts",
+          "SendPeople"
         ]
       },
       "IntegrationTest": {
@@ -55998,6 +56434,294 @@
           "Approved",
           "Rejected",
           "Cancelled"
+        ]
+      },
+      "LedgerConnection": {
+        "required": [
+          "id",
+          "name",
+          "sourceSystem",
+          "facilityIds"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "facilityIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "LedgerConnections": {
+        "required": [
+          "isReady",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "isReady": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerConnection"
+            }
+          }
+        }
+      },
+      "LedgerItem": {
+        "required": [
+          "id",
+          "costId",
+          "workOrderId",
+          "workOrderNumber",
+          "facilityId",
+          "sourceSystem",
+          "kind",
+          "bookedOn",
+          "quantity",
+          "unit",
+          "amount",
+          "currency",
+          "partName",
+          "costCentre",
+          "state",
+          "problem",
+          "acceptanceNumber",
+          "correctsId",
+          "correctsNumber",
+          "attempts",
+          "nextTryAt",
+          "createdAt",
+          "answeredAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "costId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workOrderNumber": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LedgerLineKind"
+          },
+          "bookedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/LedgerUnit"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "partName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "costCentre": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/LedgerState"
+          },
+          "problem": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LedgerProblem"
+              }
+            ]
+          },
+          "acceptanceNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "correctsId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "correctsNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextTryAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "answeredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LedgerLineKind": {
+        "enum": [
+          "Issue",
+          "Return",
+          "Labour",
+          "OutsideService",
+          "Correction"
+        ]
+      },
+      "LedgerProblem": {
+        "enum": [
+          "PeriodClosed",
+          "CostCentreUnknown",
+          "Rejected",
+          "NoAnswer",
+          "ConnectionEnded",
+          null
+        ]
+      },
+      "LedgerRepetition": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LedgerRequest": {
+        "required": [
+          "connectorId",
+          "workOrderNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "connectorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workOrderNumber": {
+            "type": "string"
+          }
+        }
+      },
+      "LedgerSending": {
+        "required": [
+          "items",
+          "added",
+          "otherCosts",
+          "isWithoutLabour"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerItem"
+            }
+          },
+          "added": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "otherCosts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isWithoutLabour": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LedgerState": {
+        "enum": [
+          "Waiting",
+          "Accepted",
+          "Refused",
+          "Failed"
+        ]
+      },
+      "LedgerUnit": {
+        "enum": [
+          "Piece",
+          "Pair",
+          "Set",
+          "Box",
+          "Roll",
+          "Meter",
+          "SquareMeter",
+          "Liter",
+          "Kilogram",
+          "Minute",
+          "Service"
         ]
       },
       "LimitOperator": {
@@ -60217,8 +60941,29 @@
                 "$ref": "#/components/schemas/OutsideStock"
               }
             ]
+          },
+          "availability": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutsidePeriod"
+              }
+            ]
+          },
+          "certificate": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutsideProof"
+              }
+            ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "NewIncident": {
         "required": [
@@ -60739,6 +61484,26 @@
           },
           "facilityName": {
             "type": "string"
+          }
+        }
+      },
+      "NewOutsidePerson": {
+        "required": [
+          "sourceSystem",
+          "outsideId",
+          "membershipId"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceSystem": {
+            "type": "string"
+          },
+          "outsideId": {
+            "type": "string"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -63613,6 +64378,131 @@
           }
         }
       },
+      "OutsideConflictItem": {
+        "required": [
+          "id",
+          "membershipId",
+          "name",
+          "conflict",
+          "review",
+          "state",
+          "startsAt",
+          "endsAt",
+          "skillName",
+          "validFrom",
+          "validUntil",
+          "isWithdrawn",
+          "receivedAt",
+          "decidedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "conflict": {
+            "$ref": "#/components/schemas/OutsideConflictReason"
+          },
+          "review": {
+            "$ref": "#/components/schemas/OutsideReview"
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutsideState"
+              }
+            ]
+          },
+          "startsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "skillName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "validFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "validUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "isWithdrawn": {
+            "type": "boolean"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "OutsideConflictReason": {
+        "enum": [
+          "Shift",
+          "Leave",
+          "LeaveRequest",
+          "Qualification"
+        ]
+      },
+      "OutsideDecision": {
+        "required": [
+          "version",
+          "isAccepted"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isAccepted": {
+            "type": "boolean"
+          }
+        }
+      },
       "OutsideOrder": {
         "required": [
           "supplierCode",
@@ -63686,6 +64576,113 @@
             ]
           }
         }
+      },
+      "OutsidePeriod": {
+        "required": [
+          "person",
+          "startsAt",
+          "endsAt",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/OutsideState"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OutsidePersonItem": {
+        "required": [
+          "id",
+          "sourceSystem",
+          "outsideId",
+          "membershipId",
+          "name",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "outsideId": {
+            "type": "string"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OutsideProof": {
+        "required": [
+          "person",
+          "skill",
+          "validFrom"
+        ],
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string"
+          },
+          "skill": {
+            "type": "string"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "isWithdrawn": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "OutsideReview": {
+        "enum": [
+          "None",
+          "Open",
+          "Accepted",
+          "Ignored"
+        ]
+      },
+      "OutsideState": {
+        "enum": [
+          "Available",
+          "Away",
+          "Withdrawn"
+        ]
       },
       "OutsideStock": {
         "required": [
@@ -64954,6 +65951,25 @@
           }
         }
       },
+      "PageOfLedgerItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfLocationHistoryItem": {
         "required": [
           "items",
@@ -65250,6 +66266,44 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OperationWork"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfOutsideConflictItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutsideConflictItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfOutsidePersonItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutsidePersonItem"
             }
           },
           "total": {
@@ -85653,6 +86707,9 @@
     },
     {
       "name": "ComplianceDocumentEndpoints"
+    },
+    {
+      "name": "LedgerEndpoints"
     },
     {
       "name": "RecurrenceEndpoints"

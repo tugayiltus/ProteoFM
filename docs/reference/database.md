@@ -277,6 +277,11 @@ erDiagram
   org_work_orders ||--o{ org_last_controls : ""
   org_absences ||--o{ org_leave_requests : ""
   identity_memberships ||--o{ org_leave_requests : ""
+  org_connectors ||--o{ org_ledger_lines : ""
+  org_cost_entries ||--o{ org_ledger_lines : ""
+  org_facilities ||--o{ org_ledger_lines : ""
+  org_ledger_lines ||--o{ org_ledger_lines : ""
+  platform_tenants ||--o{ org_ledger_lines : ""
   org_facilities ||--o{ org_location_labels : ""
   org_locations ||--o{ org_location_labels : ""
   org_facilities ||--o{ org_locations : ""
@@ -341,6 +346,10 @@ erDiagram
   platform_tenants ||--o{ org_notifications : ""
   org_vendors ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
+  org_outside_people ||--o{ org_outside_availabilities : ""
+  org_outside_people ||--o{ org_outside_certificates : ""
+  org_skills ||--o{ org_outside_certificates : ""
+  identity_memberships ||--o{ org_outside_people : ""
   org_assets ||--o{ org_part_assets : ""
   org_parts ||--o{ org_part_assets : ""
   platform_tenants ||--o{ org_part_assets : ""
@@ -2852,9 +2861,9 @@ API: read, add, change. Worker: read, delete.
 
 ## org.inbox_events
 
-What outside systems sent. Source system, kind, key and version are there once (ADR-0076).
+What outside systems sent. Source system, kind, key and version are there once (ADR-0076). Entries about a person go with the match (ADR-0081).
 
-API: read, add, change. Worker: nothing.
+API: read, add, change, delete. Worker: nothing.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -3194,6 +3203,43 @@ API: read, add, change, delete. Worker: read.
 `tenant_id, absence_id` refers to `org.absences`.
 
 `tenant_id, membership_id` refers to `identity.memberships`.
+
+## org.ledger_lines
+
+The costs of work orders on their way to an outside ledger. Each line of cost has at most one row (ADR-0081).
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `cost_entry_id` | uuid | no | The line of cost. It is there once, so nothing is booked twice. |
+| `connector_id` | uuid | no |  |
+| `corrects_id` | uuid | yes | The first line that this one takes back. It is sent only after that line was accepted. |
+| `quantity` | numeric(14,3) | no |  |
+| `unit` | character varying(50) | no |  |
+| `cost_centre` | character varying(50) | yes |  |
+| `state` | character varying(50) | no |  |
+| `problem` | character varying(50) | yes | The kind of the refusal, never the words of the ledger. |
+| `attempts` | integer | no |  |
+| `next_try_at` | timestamp with time zone | yes | When a line without an answer is sent again without anybody. |
+| `acceptance_number` | character varying(200) | yes | The number that the ledger gave the line. Set exactly for an accepted one. |
+| `sent_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `answered_at` | timestamp with time zone | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, connector_id` refers to `org.connectors`.
+
+`tenant_id, facility_id, cost_entry_id` refers to `org.cost_entries`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, corrects_id` refers to `org.ledger_lines`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.location_labels
 
@@ -3707,6 +3753,79 @@ API: read, change. Worker: read, add.
 `tenant_id, vendor_id` refers to `org.vendors`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.outside_availabilities
+
+When a person is away by the word of an outside system. It holds no reason.
+
+API: read, add, change, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `starts_at` | timestamp with time zone | no |  |
+| `ends_at` | timestamp with time zone | no |  |
+| `state` | character varying(50) | no |  |
+| `tenant_id` | uuid | no |  |
+| `outside_person_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `record_key` | character varying(200) | no |  |
+| `review` | character varying(50) | no | What a planner decided about an entry that does not fit. Our own plan never changes by it. |
+| `conflict` | character varying(50) | yes | What of our own plan the entry does not fit. Null when it fits. |
+| `decided_by` | uuid | yes |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `received_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, outside_person_id, membership_id` refers to `org.outside_people`.
+
+## org.outside_certificates
+
+Which proof of a skill an outside system knows. It holds no document and no result.
+
+API: read, add, change, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `skill_id` | uuid | no |  |
+| `valid_from` | date | no |  |
+| `valid_until` | date | yes |  |
+| `is_withdrawn` | boolean | no |  |
+| `tenant_id` | uuid | no |  |
+| `outside_person_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `record_key` | character varying(200) | no |  |
+| `review` | character varying(50) | no | An entry that nobody accepted takes a proof away and never gives one. |
+| `conflict` | character varying(50) | yes | Set when our own proofs count on other days. |
+| `decided_by` | uuid | yes |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `received_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, outside_person_id, membership_id` refers to `org.outside_people`.
+
+`tenant_id, skill_id` refers to `org.skills`.
+
+## org.outside_people
+
+Which member the number of an outside system for people means. An administrator matches them (ADR-0081).
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `outside_id` | character varying(200) | no |  |
+| `membership_id` | uuid | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
 
 ## org.part_assets
 

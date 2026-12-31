@@ -9301,6 +9301,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/integrations/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListOutsidePeople"];
+        put?: never;
+        post: operations["MatchOutsidePerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/people/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["RemoveOutsidePerson"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/integrations/events": {
         parameters: {
             query?: never;
@@ -9407,6 +9439,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ReplayDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/ledger-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListLedgerLines"];
+        put?: never;
+        post: operations["SendToLedger"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/ledger-lines/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListLedgerConnections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/ledger-lines/{id}/repeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RepeatLedgerLine"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10223,6 +10303,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["DecideLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/outside-people/conflicts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListOutsideConflicts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/outside-people/conflicts/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DecideOutsideConflict"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11168,6 +11280,8 @@ export interface components {
             startsAt: string;
             /** Format: date-time */
             endsAt: string;
+            /** @default false */
+            isOutside: boolean;
         };
         Account: {
             user: components["schemas"]["AccountUser"];
@@ -14087,7 +14201,7 @@ export interface components {
             version: number;
         };
         /** @enum {unknown} */
-        InboxKind: "Order" | "Catalog" | "Stock";
+        InboxKind: "Order" | "Catalog" | "Stock" | "Availability" | "Certificate";
         /** @enum {unknown} */
         InboxState: "Applied" | "OutOfOrder" | "Failed" | "Dismissed";
         IncidentAnswer: {
@@ -14538,7 +14652,7 @@ export interface components {
             notApplicable: components["schemas"]["NotApplicableQuestion"][];
         };
         /** @enum {unknown} */
-        IntegrationScope: "ReadDatasets" | "ReadCosts" | "SendOrders" | "SendParts";
+        IntegrationScope: "ReadDatasets" | "ReadCosts" | "SendOrders" | "SendParts" | "BookCosts" | "SendPeople";
         IntegrationTest: {
             /** Format: uuid */
             connectorId: string;
@@ -14823,6 +14937,81 @@ export interface components {
         };
         /** @enum {unknown} */
         LeaveStatus: "Waiting" | "Approved" | "Rejected" | "Cancelled";
+        LedgerConnection: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            sourceSystem: string;
+            facilityIds: string[];
+        };
+        LedgerConnections: {
+            isReady: boolean;
+            items: components["schemas"]["LedgerConnection"][];
+        };
+        LedgerItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            costId: string;
+            /** Format: uuid */
+            workOrderId: string;
+            workOrderNumber: string;
+            /** Format: uuid */
+            facilityId: string;
+            sourceSystem: string;
+            kind: components["schemas"]["LedgerLineKind"];
+            /** Format: date */
+            bookedOn: string;
+            /** Format: double */
+            quantity: number;
+            unit: components["schemas"]["LedgerUnit"];
+            /** Format: double */
+            amount: number;
+            currency: string;
+            partName: null | string;
+            costCentre: null | string;
+            state: components["schemas"]["LedgerState"];
+            problem: null | components["schemas"]["LedgerProblem"];
+            acceptanceNumber: null | string;
+            /** Format: uuid */
+            correctsId: null | string;
+            correctsNumber: null | string;
+            /** Format: int32 */
+            attempts: number;
+            /** Format: date-time */
+            nextTryAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            answeredAt: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        LedgerLineKind: "Issue" | "Return" | "Labour" | "OutsideService" | "Correction";
+        /** @enum {unknown} */
+        LedgerProblem: "PeriodClosed" | "CostCentreUnknown" | "Rejected" | "NoAnswer" | "ConnectionEnded" | null;
+        LedgerRepetition: {
+            /** Format: int32 */
+            version: number;
+        };
+        LedgerRequest: {
+            /** Format: uuid */
+            connectorId: string;
+            workOrderNumber: string;
+        };
+        LedgerSending: {
+            items: components["schemas"]["LedgerItem"][];
+            /** Format: int32 */
+            added: number;
+            /** Format: int32 */
+            otherCosts: number;
+            isWithoutLabour: boolean;
+        };
+        /** @enum {unknown} */
+        LedgerState: "Waiting" | "Accepted" | "Refused" | "Failed";
+        /** @enum {unknown} */
+        LedgerUnit: "Piece" | "Pair" | "Set" | "Box" | "Roll" | "Meter" | "SquareMeter" | "Liter" | "Kilogram" | "Minute" | "Service";
         /** @enum {unknown} */
         LimitOperator: "Above" | "AtOrAbove" | "Below" | "AtOrBelow" | "Outside";
         LinkDirectoryRequest: {
@@ -15934,6 +16123,8 @@ export interface components {
             order?: null | components["schemas"]["OutsideOrder"];
             catalog?: null | components["schemas"]["OutsideCatalog"];
             stock?: null | components["schemas"]["OutsideStock"];
+            availability?: null | components["schemas"]["OutsidePeriod"];
+            certificate?: null | components["schemas"]["OutsideProof"];
         };
         NewIncident: {
             /** Format: uuid */
@@ -16065,6 +16256,12 @@ export interface components {
             sector: null | components["schemas"]["BusinessSector"];
             timeZone: string;
             facilityName: string;
+        };
+        NewOutsidePerson: {
+            sourceSystem: string;
+            outsideId: string;
+            /** Format: uuid */
+            membershipId: string;
         };
         NewPartAsset: {
             /** Format: uuid */
@@ -16752,6 +16949,39 @@ export interface components {
             makerCode?: null | string;
             variant?: null | string;
         };
+        OutsideConflictItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            membershipId: string;
+            name: string;
+            conflict: components["schemas"]["OutsideConflictReason"];
+            review: components["schemas"]["OutsideReview"];
+            state: null | components["schemas"]["OutsideState"];
+            /** Format: date-time */
+            startsAt: null | string;
+            /** Format: date-time */
+            endsAt: null | string;
+            skillName: null | string;
+            /** Format: date */
+            validFrom: null | string;
+            /** Format: date */
+            validUntil: null | string;
+            isWithdrawn: boolean;
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        OutsideConflictReason: "Shift" | "Leave" | "LeaveRequest" | "Qualification";
+        OutsideDecision: {
+            /** Format: int32 */
+            version: number;
+            isAccepted: boolean;
+        };
         OutsideOrder: {
             supplierCode: string;
             warehouseCode: string;
@@ -16768,6 +16998,39 @@ export interface components {
             price?: null | components["schemas"]["PurchasePrice"];
             code?: null | string;
         };
+        OutsidePeriod: {
+            person: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            state: components["schemas"]["OutsideState"];
+        };
+        OutsidePersonItem: {
+            /** Format: uuid */
+            id: string;
+            sourceSystem: string;
+            outsideId: string;
+            /** Format: uuid */
+            membershipId: string;
+            name: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OutsideProof: {
+            person: string;
+            skill: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil?: null | string;
+            /** @default false */
+            isWithdrawn: boolean;
+        };
+        /** @enum {unknown} */
+        OutsideReview: "None" | "Open" | "Accepted" | "Ignored";
+        /** @enum {unknown} */
+        OutsideState: "Available" | "Away" | "Withdrawn";
         OutsideStock: {
             warehouseCode: string;
             /** Format: date-time */
@@ -17103,6 +17366,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfLedgerItem: {
+            items: components["schemas"]["LedgerItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfLocationHistoryItem: {
             items: components["schemas"]["LocationHistoryItem"][];
             /** Format: int32 */
@@ -17180,6 +17448,16 @@ export interface components {
         };
         PageOfOperationWork: {
             items: components["schemas"]["OperationWork"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfOutsideConflictItem: {
+            items: components["schemas"]["OutsideConflictItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfOutsidePersonItem: {
+            items: components["schemas"]["OutsidePersonItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -40450,6 +40728,79 @@ export interface operations {
             };
         };
     };
+    ListOutsidePeople: {
+        parameters: {
+            query?: {
+                sourceSystem?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfOutsidePersonItem"];
+                };
+            };
+        };
+    };
+    MatchOutsidePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewOutsidePerson"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutsidePersonItem"];
+                };
+            };
+        };
+    };
+    RemoveOutsidePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListInboxEvents: {
         parameters: {
             query?: {
@@ -40627,6 +40978,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeliveryItem"];
+                };
+            };
+        };
+    };
+    ListLedgerLines: {
+        parameters: {
+            query?: {
+                workOrderId?: string;
+                state?: components["schemas"]["LedgerState"];
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfLedgerItem"];
+                };
+            };
+        };
+    };
+    SendToLedger: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerSending"];
+                };
+            };
+        };
+    };
+    ListLedgerConnections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerConnections"];
+                };
+            };
+        };
+    };
+    RepeatLedgerLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerRepetition"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerItem"];
                 };
             };
         };
@@ -42279,6 +42733,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeaveImpact"];
+                };
+            };
+        };
+    };
+    ListOutsideConflicts: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                review?: components["schemas"]["OutsideReview"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfOutsideConflictItem"];
+                };
+            };
+        };
+    };
+    DecideOutsideConflict: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutsideDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutsideConflictItem"];
                 };
             };
         };
