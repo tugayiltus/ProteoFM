@@ -5241,7 +5241,8 @@
       "stock": "Stock",
       "movements": "Ledger",
       "files": "Files",
-      "serials": "Serial numbers"
+      "serials": "Serial numbers",
+      "supply": "Supply"
     },
     "equivalents": "Equivalent parts",
     "equivalentsHelp": "These parts can stand in for each other.",
@@ -7539,5 +7540,38 @@
     "earlierHelp": "All costs of the same days one year earlier, not only those of maintenance.",
     "noEarlier": "Nothing was spent on these days.",
     "withoutLabour": "The costs leave out labour that you may not see."
+  },
+  "partSupply": {
+    "need": "Who needs how many?",
+    "needHelp": "Choose a store and a quantity. You see what is missing there and how to get it. What another store has comes before a purchase.",
+    "store": "Store that needs it",
+    "chooseStore": "Choose a store",
+    "quantity": "Quantity needed",
+    "enough": "{{store}} has enough: {{amount}} are available.",
+    "missing": "{{amount}} are missing. Available there: {{available}}.",
+    "transfer": "{{number}}. Transfer {{amount}} from {{store}}",
+    "purchase": "{{number}}. Buy {{amount}}",
+    "transferFrom": "Transfer from {{bin}}, {{amount}} available",
+    "ask": "Ask for a purchase",
+    "storeInactive": "Not possible: the store that needs it is not in use.",
+    "partInactive": "Not possible: this part is not in use any more.",
+    "mayNotAsk": "Not possible for you: asking for a purchase needs a right that you do not have at this site.",
+    "mayNotTransfer": "Not possible for you: a transfer needs the right to move stock at the sites of both stores.",
+    "keptElsewhere": "Not possible here: another system keeps the stock of one of the two stores. Move it there.",
+    "stores": "Stores with this part",
+    "noStores": "No store that you may see has this part.",
+    "vendors": "Vendors of this part",
+    "noVendors": "No vendor is linked with this part.",
+    "mayNotSeeVendors": "Not shown: you may not see vendors.",
+    "lastPurchase": "Last purchase",
+    "neverBought": "No order that you may see has brought this part yet.",
+    "mayNotSeePurchases": "Not shown: you may not see purchases.",
+    "order": "Order",
+    "vendor": "Vendor",
+    "arrived": "Arrived on",
+    "price": "Price of one unit",
+    "mayNotSeePrice": "Not shown: you may not see prices at this site.",
+    "movements": "Last movements",
+    "allMovements": "All movements"
   }
 }

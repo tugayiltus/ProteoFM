@@ -5241,7 +5241,8 @@
       "stock": "Bestand",
       "movements": "Bewegungen",
       "files": "Dateien",
-      "serials": "Seriennummern"
+      "serials": "Seriennummern",
+      "supply": "Beschaffung"
     },
     "equivalents": "Gleichwertige Teile",
     "equivalentsHelp": "Diese Teile können einander ersetzen.",
@@ -7539,5 +7540,38 @@
     "earlierHelp": "Alle Kosten derselben Tage ein Jahr früher, nicht nur die der Wartung.",
     "noEarlier": "An diesen Tagen wurde nichts ausgegeben.",
     "withoutLabour": "Die Kosten enthalten keine Arbeit, die Sie nicht sehen dürfen."
+  },
+  "partSupply": {
+    "need": "Welches Lager braucht wie viel?",
+    "needHelp": "Wählen Sie ein Lager und eine Menge. Sie sehen, was dort fehlt und woher es kommt. Was ein anderes Lager hat, steht vor einem Kauf.",
+    "store": "Lager mit Bedarf",
+    "chooseStore": "Lager wählen",
+    "quantity": "Benötigte Menge",
+    "enough": "{{store}} hat genug: {{amount}} sind verfügbar.",
+    "missing": "{{amount}} fehlen. Dort verfügbar: {{available}}.",
+    "transfer": "{{number}}. {{amount}} aus {{store}} umlagern",
+    "purchase": "{{number}}. {{amount}} kaufen",
+    "transferFrom": "Aus {{bin}} umlagern, {{amount}} verfügbar",
+    "ask": "Kauf anfordern",
+    "storeInactive": "Nicht möglich: Das Lager mit Bedarf ist nicht in Gebrauch.",
+    "partInactive": "Nicht möglich: Dieses Teil wird nicht mehr verwendet.",
+    "mayNotAsk": "Für Sie nicht möglich: Ihnen fehlt an diesem Standort das Recht, einen Kauf anzufordern.",
+    "mayNotTransfer": "Für Sie nicht möglich: Eine Umlagerung braucht das Recht dazu an den Standorten beider Lager.",
+    "keptElsewhere": "Hier nicht möglich: Ein anderes System führt den Bestand eines der beiden Lager. Lagern Sie dort um.",
+    "stores": "Lager mit diesem Teil",
+    "noStores": "Kein Lager, das Sie sehen dürfen, hat dieses Teil.",
+    "vendors": "Dienstleister dieses Teils",
+    "noVendors": "Mit diesem Teil ist kein Dienstleister verbunden.",
+    "mayNotSeeVendors": "Nicht angezeigt: Sie dürfen keine Dienstleister sehen.",
+    "lastPurchase": "Letzter Kauf",
+    "neverBought": "Noch keine Bestellung, die Sie sehen dürfen, hat dieses Teil geliefert.",
+    "mayNotSeePurchases": "Nicht angezeigt: Sie dürfen keine Käufe sehen.",
+    "order": "Bestellung",
+    "vendor": "Dienstleister",
+    "arrived": "Angekommen am",
+    "price": "Preis je Einheit",
+    "mayNotSeePrice": "Nicht angezeigt: Sie dürfen an diesem Standort keine Preise sehen.",
+    "movements": "Letzte Bewegungen",
+    "allMovements": "Alle Bewegungen"
   }
 }

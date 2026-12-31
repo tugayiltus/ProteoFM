@@ -5241,7 +5241,8 @@
       "stock": "Stok",
       "movements": "Hareketler",
       "files": "Dosyalar",
-      "serials": "Seri numaraları"
+      "serials": "Seri numaraları",
+      "supply": "Tedarik"
     },
     "equivalents": "Eşdeğer parçalar",
     "equivalentsHelp": "Bu parçalar birbirinin yerine kullanılabilir.",
@@ -7539,5 +7540,38 @@
     "earlierHelp": "Aynı günlerin bir yıl önceki bütün maliyetleri, yalnızca bakım değil.",
     "noEarlier": "Bu günlerde harcama yapılmadı.",
     "withoutLabour": "Maliyetlere göremediğiniz işçilik dahil değildir."
+  },
+  "partSupply": {
+    "need": "Hangi depoya kaç tane gerekli?",
+    "needHelp": "Bir depo ve miktar seçin. Orada neyin eksik olduğunu ve nasıl sağlanacağını görürsünüz. Başka depoda olan, satın almadan önce gelir.",
+    "store": "İhtiyacı olan depo",
+    "chooseStore": "Depo seçin",
+    "quantity": "Gereken miktar",
+    "enough": "{{store}} için yeterli stok var: {{amount}} kullanılabilir.",
+    "missing": "{{amount}} eksik. Orada kullanılabilir: {{available}}.",
+    "transfer": "{{number}}. {{store}} deposundan {{amount}} taşıyın",
+    "purchase": "{{number}}. {{amount}} satın alın",
+    "transferFrom": "{{bin}} gözünden taşı, {{amount}} kullanılabilir",
+    "ask": "Satın alma iste",
+    "storeInactive": "Mümkün değil: ihtiyacı olan depo kullanımda değil.",
+    "partInactive": "Mümkün değil: bu parça artık kullanılmıyor.",
+    "mayNotAsk": "Sizin için mümkün değil: satın alma istemek için bu tesiste yetkiniz yok.",
+    "mayNotTransfer": "Sizin için mümkün değil: taşıma için iki deponun tesisinde de stok taşıma yetkisi gerekir.",
+    "keptElsewhere": "Burada mümkün değil: iki depodan birinin stoğunu başka bir sistem tutuyor. Taşımayı orada yapın.",
+    "stores": "Bu parçanın bulunduğu depolar",
+    "noStores": "Görebildiğiniz hiçbir depoda bu parça yok.",
+    "vendors": "Bu parçanın tedarikçileri",
+    "noVendors": "Bu parçaya bağlı tedarikçi yok.",
+    "mayNotSeeVendors": "Gösterilmiyor: tedarikçileri görme yetkiniz yok.",
+    "lastPurchase": "Son satın alma",
+    "neverBought": "Görebildiğiniz hiçbir siparişle bu parça henüz gelmedi.",
+    "mayNotSeePurchases": "Gösterilmiyor: satın almaları görme yetkiniz yok.",
+    "order": "Sipariş",
+    "vendor": "Tedarikçi",
+    "arrived": "Geliş tarihi",
+    "price": "Birim fiyatı",
+    "mayNotSeePrice": "Gösterilmiyor: bu tesiste fiyatları görme yetkiniz yok.",
+    "movements": "Son hareketler",
+    "allMovements": "Bütün hareketler"
   }
 }

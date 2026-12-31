@@ -5312,7 +5312,8 @@
       "stock": "Existencias",
       "movements": "Movimientos",
       "files": "Archivos",
-      "serials": "Números de serie"
+      "serials": "Números de serie",
+      "supply": "Suministro"
     },
     "equivalents": "Piezas equivalentes",
     "equivalentsHelp": "Estas piezas pueden sustituirse entre sí.",
@@ -7644,5 +7645,38 @@
     "earlierHelp": "Todos los costes de los mismos días un año antes, no solo los de mantenimiento.",
     "noEarlier": "No se gastó nada en esos días.",
     "withoutLabour": "Los costes no incluyen la mano de obra que usted no puede ver."
+  },
+  "partSupply": {
+    "need": "¿Qué almacén necesita cuánto?",
+    "needHelp": "Elija un almacén y una cantidad. Verá qué falta allí y cómo conseguirlo. Lo que tiene otro almacén va antes que una compra.",
+    "store": "Almacén que lo necesita",
+    "chooseStore": "Elegir un almacén",
+    "quantity": "Cantidad necesaria",
+    "enough": "{{store}} tiene suficiente: {{amount}} disponibles.",
+    "missing": "Faltan {{amount}}. Disponible allí: {{available}}.",
+    "transfer": "{{number}}. Trasladar {{amount}} desde {{store}}",
+    "purchase": "{{number}}. Comprar {{amount}}",
+    "transferFrom": "Trasladar desde {{bin}}, {{amount}} disponibles",
+    "ask": "Solicitar una compra",
+    "storeInactive": "No es posible: el almacén que lo necesita no está en uso.",
+    "partInactive": "No es posible: esta pieza ya no se usa.",
+    "mayNotAsk": "No es posible para usted: en este sitio le falta el permiso para solicitar una compra.",
+    "mayNotTransfer": "No es posible para usted: un traslado exige el permiso para mover existencias en los sitios de ambos almacenes.",
+    "keptElsewhere": "No es posible aquí: otro sistema lleva las existencias de uno de los dos almacenes. Haga el traslado allí.",
+    "stores": "Almacenes con esta pieza",
+    "noStores": "Ningún almacén que usted puede ver tiene esta pieza.",
+    "vendors": "Proveedores de esta pieza",
+    "noVendors": "Ningún proveedor está vinculado a esta pieza.",
+    "mayNotSeeVendors": "No se muestra: usted no puede ver proveedores.",
+    "lastPurchase": "Última compra",
+    "neverBought": "Ningún pedido que usted puede ver ha traído aún esta pieza.",
+    "mayNotSeePurchases": "No se muestra: usted no puede ver compras.",
+    "order": "Pedido",
+    "vendor": "Proveedor",
+    "arrived": "Llegó el",
+    "price": "Precio por unidad",
+    "mayNotSeePrice": "No se muestra: usted no puede ver precios en este sitio.",
+    "movements": "Últimos movimientos",
+    "allMovements": "Todos los movimientos"
   }
 }

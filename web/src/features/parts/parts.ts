@@ -72,6 +72,7 @@ const given = <T extends object>(filter: T) => (
 );
 
 const root = (orgId: string) => ['orgs', orgId, 'stock'] as const;
+export { root as stockRoot };
 export const workPartsKey = (orgId: string) => [...workOrderRoot(orgId), 'parts'] as const;
 
 /** Reads the parts, the stores and the stock again, also those on the page of a work order, and the costs that follow them. */

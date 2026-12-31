@@ -127,7 +127,7 @@ const PRIVATE = [
   ...[COLD_STORE, PRESSURE].map(({ measurement }) => `/measurements/${measurement.id}`), `/measurements/${COLD_STORE.measurement.id}/edit`,
   `/assets/${BOOSTER.id}?tab=measurements`, `/locations/${BUILDING.id}?tab=measurements`,
   ...['', '?view=cards', '?view=groups&by=Warehouse', '?category=Seals&state=active&page=2', '/new', ...CATALOG.map(({ id }) => `/${id}`)].map((part) => `/parts${part}`),
-  ...['stock', 'movements', 'serials', 'files'].map((tab) => `/parts/${SMALL_SEAL.id}?tab=${tab}`), `/parts/${SMALL_SEAL.id}/edit`,
+  `/parts/${SMALL_SEAL.id}?tab=supply&store=${MAIN_STORE.id}&quantity=10`, ...['supply', 'stock', 'movements', 'serials', 'files'].map((tab) => `/parts/${SMALL_SEAL.id}?tab=${tab}`), `/parts/${SMALL_SEAL.id}/edit`,
   '/warehouses', ...['stock', 'movements', 'reservations', 'bins'].map((tab) => `/warehouses/${MAIN_STORE.id}?tab=${tab}`),
   '/stock/proposals', '/stock/proposals?decision=Open', ...[PROPOSAL, DISMISSED].map(({ id }) => `/stock/proposals/${id}`), '/stock/slow?days=365',
   '/stock/window-needs', `/stock/window-needs?site=${SITE.id}&from=2027-01-04&to=2027-01-10`,

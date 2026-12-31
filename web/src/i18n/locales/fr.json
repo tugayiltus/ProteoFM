@@ -5312,7 +5312,8 @@
       "stock": "Stock",
       "movements": "Mouvements",
       "files": "Fichiers",
-      "serials": "Numéros de série"
+      "serials": "Numéros de série",
+      "supply": "Approvisionnement"
     },
     "equivalents": "Pièces équivalentes",
     "equivalentsHelp": "Ces pièces peuvent se remplacer l’une l’autre.",
@@ -7644,5 +7645,38 @@
     "earlierHelp": "Tous les coûts des mêmes jours un an plus tôt, pas seulement ceux de la maintenance.",
     "noEarlier": "Rien n’a été dépensé ces jours-là.",
     "withoutLabour": "Les coûts n’incluent pas la main-d’œuvre que vous ne pouvez pas voir."
+  },
+  "partSupply": {
+    "need": "Quel magasin a besoin de combien ?",
+    "needHelp": "Choisissez un magasin et une quantité. Vous voyez ce qui y manque et comment l’obtenir. Le stock d’un autre magasin passe avant un achat.",
+    "store": "Magasin demandeur",
+    "chooseStore": "Choisir un magasin",
+    "quantity": "Quantité nécessaire",
+    "enough": "{{store}} en a assez : {{amount}} disponibles.",
+    "missing": "Il manque {{amount}}. Disponible sur place : {{available}}.",
+    "transfer": "{{number}}. Transférer {{amount}} depuis {{store}}",
+    "purchase": "{{number}}. Acheter {{amount}}",
+    "transferFrom": "Transférer depuis {{bin}}, {{amount}} disponibles",
+    "ask": "Demander un achat",
+    "storeInactive": "Impossible : le magasin demandeur n’est pas en service.",
+    "partInactive": "Impossible : cette pièce n’est plus utilisée.",
+    "mayNotAsk": "Impossible pour vous : il vous manque sur ce site le droit de demander un achat.",
+    "mayNotTransfer": "Impossible pour vous : un transfert exige le droit de déplacer le stock sur les sites des deux magasins.",
+    "keptElsewhere": "Impossible ici : un autre système tient le stock de l’un des deux magasins. Faites le transfert là-bas.",
+    "stores": "Magasins avec cette pièce",
+    "noStores": "Aucun magasin que vous pouvez voir n’a cette pièce.",
+    "vendors": "Prestataires de cette pièce",
+    "noVendors": "Aucun prestataire n’est lié à cette pièce.",
+    "mayNotSeeVendors": "Non affiché : vous ne pouvez pas voir les prestataires.",
+    "lastPurchase": "Dernier achat",
+    "neverBought": "Aucune commande que vous pouvez voir n’a encore livré cette pièce.",
+    "mayNotSeePurchases": "Non affiché : vous ne pouvez pas voir les achats.",
+    "order": "Commande",
+    "vendor": "Prestataire",
+    "arrived": "Arrivé le",
+    "price": "Prix unitaire",
+    "mayNotSeePrice": "Non affiché : vous ne pouvez pas voir les prix sur ce site.",
+    "movements": "Derniers mouvements",
+    "allMovements": "Tous les mouvements"
   }
 }

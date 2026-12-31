@@ -71,7 +71,7 @@ function useOpenWarehouses(permission: Permission) {
   return { error, warehouses: (data ?? []).filter(({ isActive, facilityId }) => isActive && isAllowedIn(account, permission, facilityId)) };
 }
 
-const warehouseOption = ({ id, code, name, facilityName }: WarehouseItem) => ({ value: id, label: `${code} · ${name}, ${facilityName}` });
+export const warehouseOption = ({ id, code, name, facilityName }: WarehouseItem) => ({ value: id, label: `${code} · ${name}, ${facilityName}` });
 
 /** One bin of one store. Bins belong to their store, so another store asks for the bin again. */
 export function BinFields({ permission, warehouse, bin, exceptId }: {

@@ -1010,6 +1010,7 @@ The screens stand in the same table.
 | D5, screens: a draft is changed, a new version asks for its reason, and a draft counts only after a confirmation | `versions.test.tsx` | Written, not run yet |
 | D5, screens: when somebody else was faster, nothing that was typed is lost | `versions.test.tsx` | Written, not run yet |
 | D5, screens: three and four months between the works of a plan are compared over the same days, and no plan changes | `scenario.test.tsx`, `budgets.spec.ts` | Written, not run yet |
+| D5, screens: a part names its stores, vendors, last purchase and movements, and a missing quantity is offered as a transfer before a purchase | `supply.test.tsx`, `parts.spec.ts` | Written, not run yet |
 
 ## Planned cards
 
