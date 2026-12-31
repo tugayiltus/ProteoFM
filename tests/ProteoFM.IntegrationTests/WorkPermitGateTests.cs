@@ -50,6 +50,19 @@ public sealed class WorkPermitGateTests(DatabaseFixture database, StorageFixture
     }
 
     [Fact]
+    public async Task AWorkWithoutItsPermitIsInTheViewOfPausedWorks()
+    {
+        var (work, permit, _) = await RunningAsync();
+        await SuspendAsync(permit);
+
+        var row = Assert.Single((await Admin.OperationAsync("A13")).Rows);
+
+        Assert.Equal(
+            (work.ToString(), "HeldForApproval", "ActionPaused", 0m),
+            (row.Key, row.Term("HoldReason"), row.Term("LastAction"), row.Value("PausedMinutes")));
+    }
+
+    [Fact]
     public async Task RestingWorkGoesOnOnlyUnderAPermit()
     {
         var (work, permit, _) = await RunningAsync();

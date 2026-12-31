@@ -230,7 +230,8 @@
         "V03": "Repeated faults",
         "V07": "Suppliers and parts",
         "A21": "Parts on equal assets",
-        "V08": "Results of inspections"
+        "V08": "Results of inspections",
+        "A13": "Paused works"
       },
       "columns": {
         "Site": "Site",
@@ -339,7 +340,13 @@
         "FindingCount": "Findings",
         "Corrected": "Corrected findings",
         "CorrectionMinutes": "Time to correct (min)",
-        "Signatures": "Signatures"
+        "Signatures": "Signatures",
+        "HoldReason": "Paused because of",
+        "PausedAt": "Paused since",
+        "PausedMinutes": "Age of the pause (min)",
+        "TotalWaitingMinutes": "Waited in all (min)",
+        "LastAction": "Last action",
+        "LastActionAt": "Time of the last action"
       },
       "timeZone": "Time zone",
       "gaps": {
@@ -391,7 +398,21 @@
         "AssetUnknown": "Unknown",
         "LinkUncertain": "Uncertain, no batch",
         "InspectionConforming": "Conforming",
-        "InspectionNonconforming": "Not conforming"
+        "InspectionNonconforming": "Not conforming",
+        "HeldForParts": "Parts",
+        "HeldForAccess": "Access",
+        "HeldForVendor": "Supplier",
+        "HeldForApproval": "Approval",
+        "HeldForOther": "Another reason",
+        "ActionPaused": "Paused",
+        "ActionAssigned": "Assigned",
+        "ActionCommented": "Comment",
+        "ActionFileAdded": "File added",
+        "ActionTimeAdded": "Time added",
+        "ActionRescheduled": "Planned again",
+        "ActionEscalated": "Escalated",
+        "ActionOfVendor": "Supplier work",
+        "ActionOther": "Another change"
       }
     }
   },
@@ -626,7 +647,8 @@
         "V03": "Wiederholte Störungen",
         "V07": "Lieferanten und Teile",
         "A21": "Teile an gleichen Anlagen",
-        "V08": "Ergebnisse der Prüfungen"
+        "V08": "Ergebnisse der Prüfungen",
+        "A13": "Pausierte Aufträge"
       },
       "columns": {
         "Site": "Standort",
@@ -735,7 +757,13 @@
         "FindingCount": "Befunde",
         "Corrected": "Behobene Befunde",
         "CorrectionMinutes": "Zeit bis zur Behebung (Min.)",
-        "Signatures": "Unterschriften"
+        "Signatures": "Unterschriften",
+        "HoldReason": "Pausiert wegen",
+        "PausedAt": "Pausiert seit",
+        "PausedMinutes": "Alter der Pause (Min.)",
+        "TotalWaitingMinutes": "Insgesamt gewartet (Min.)",
+        "LastAction": "Letzte Aktion",
+        "LastActionAt": "Zeit der letzten Aktion"
       },
       "timeZone": "Zeitzone",
       "gaps": {
@@ -787,7 +815,21 @@
         "AssetUnknown": "Unbekannt",
         "LinkUncertain": "Unsicher, keine Charge",
         "InspectionConforming": "Konform",
-        "InspectionNonconforming": "Nicht konform"
+        "InspectionNonconforming": "Nicht konform",
+        "HeldForParts": "Teile",
+        "HeldForAccess": "Zugang",
+        "HeldForVendor": "Lieferant",
+        "HeldForApproval": "Freigabe",
+        "HeldForOther": "Ein anderer Grund",
+        "ActionPaused": "Pausiert",
+        "ActionAssigned": "Zugewiesen",
+        "ActionCommented": "Kommentar",
+        "ActionFileAdded": "Datei hinzugefügt",
+        "ActionTimeAdded": "Zeit hinzugefügt",
+        "ActionRescheduled": "Neu geplant",
+        "ActionEscalated": "Eskaliert",
+        "ActionOfVendor": "Arbeit des Lieferanten",
+        "ActionOther": "Andere Änderung"
       }
     }
   },
@@ -1022,7 +1064,8 @@
         "V03": "Averías repetidas",
         "V07": "Proveedores y piezas",
         "A21": "Piezas en activos iguales",
-        "V08": "Resultados de inspecciones"
+        "V08": "Resultados de inspecciones",
+        "A13": "Trabajos en pausa"
       },
       "columns": {
         "Site": "Sede",
@@ -1131,7 +1174,13 @@
         "FindingCount": "Hallazgos",
         "Corrected": "Hallazgos corregidos",
         "CorrectionMinutes": "Tiempo hasta corregir (min)",
-        "Signatures": "Firmas"
+        "Signatures": "Firmas",
+        "HoldReason": "En pausa por",
+        "PausedAt": "En pausa desde",
+        "PausedMinutes": "Antigüedad de la pausa (min)",
+        "TotalWaitingMinutes": "Espera total (min)",
+        "LastAction": "Última acción",
+        "LastActionAt": "Hora de la última acción"
       },
       "timeZone": "Zona horaria",
       "gaps": {
@@ -1183,7 +1232,21 @@
         "AssetUnknown": "Desconocido",
         "LinkUncertain": "Incierto, sin lote",
         "InspectionConforming": "Conforme",
-        "InspectionNonconforming": "No conforme"
+        "InspectionNonconforming": "No conforme",
+        "HeldForParts": "Repuestos",
+        "HeldForAccess": "Acceso",
+        "HeldForVendor": "Proveedor",
+        "HeldForApproval": "Aprobación",
+        "HeldForOther": "Otro motivo",
+        "ActionPaused": "En pausa",
+        "ActionAssigned": "Asignado",
+        "ActionCommented": "Comentario",
+        "ActionFileAdded": "Archivo añadido",
+        "ActionTimeAdded": "Tiempo añadido",
+        "ActionRescheduled": "Replanificado",
+        "ActionEscalated": "Escalado",
+        "ActionOfVendor": "Trabajo del proveedor",
+        "ActionOther": "Otro cambio"
       }
     }
   },
@@ -1418,7 +1481,8 @@
         "V03": "Pannes répétées",
         "V07": "Fournisseurs et pièces",
         "A21": "Pièces sur équipements égaux",
-        "V08": "Résultats des inspections"
+        "V08": "Résultats des inspections",
+        "A13": "Interventions en pause"
       },
       "columns": {
         "Site": "Site",
@@ -1527,7 +1591,13 @@
         "FindingCount": "Constats",
         "Corrected": "Constats corrigés",
         "CorrectionMinutes": "Délai de correction (min)",
-        "Signatures": "Signatures"
+        "Signatures": "Signatures",
+        "HoldReason": "En pause à cause de",
+        "PausedAt": "En pause depuis",
+        "PausedMinutes": "Âge de la pause (min)",
+        "TotalWaitingMinutes": "Attente totale (min)",
+        "LastAction": "Dernière action",
+        "LastActionAt": "Heure de la dernière action"
       },
       "timeZone": "Fuseau horaire",
       "gaps": {
@@ -1579,7 +1649,21 @@
         "AssetUnknown": "Inconnu",
         "LinkUncertain": "Incertain, sans lot",
         "InspectionConforming": "Conforme",
-        "InspectionNonconforming": "Non conforme"
+        "InspectionNonconforming": "Non conforme",
+        "HeldForParts": "Pièces",
+        "HeldForAccess": "Accès",
+        "HeldForVendor": "Fournisseur",
+        "HeldForApproval": "Approbation",
+        "HeldForOther": "Autre raison",
+        "ActionPaused": "Mis en pause",
+        "ActionAssigned": "Attribué",
+        "ActionCommented": "Commentaire",
+        "ActionFileAdded": "Fichier ajouté",
+        "ActionTimeAdded": "Temps ajouté",
+        "ActionRescheduled": "Replanifié",
+        "ActionEscalated": "Escaladé",
+        "ActionOfVendor": "Travail du fournisseur",
+        "ActionOther": "Autre modification"
       }
     }
   },
@@ -1814,7 +1898,8 @@
         "V03": "Tekrar eden arızalar",
         "V07": "Tedarikçiler ve parçalar",
         "A21": "Eş varlıklarda parça",
-        "V08": "Denetim sonuçları"
+        "V08": "Denetim sonuçları",
+        "A13": "Bekleyen işler"
       },
       "columns": {
         "Site": "Tesis",
@@ -1923,7 +2008,13 @@
         "FindingCount": "Bulgular",
         "Corrected": "Giderilen bulgu",
         "CorrectionMinutes": "Giderme süresi (dk)",
-        "Signatures": "İmzalar"
+        "Signatures": "İmzalar",
+        "HoldReason": "Bekleme nedeni",
+        "PausedAt": "Beklemeye alındı",
+        "PausedMinutes": "Bekleme yaşı (dk)",
+        "TotalWaitingMinutes": "Toplam bekleme (dk)",
+        "LastAction": "Son işlem",
+        "LastActionAt": "Son işlem zamanı"
       },
       "timeZone": "Saat dilimi",
       "gaps": {
@@ -1975,7 +2066,21 @@
         "AssetUnknown": "Bilinmiyor",
         "LinkUncertain": "Belirsiz, parti yok",
         "InspectionConforming": "Uygun",
-        "InspectionNonconforming": "Uygun değil"
+        "InspectionNonconforming": "Uygun değil",
+        "HeldForParts": "Parça",
+        "HeldForAccess": "Erişim",
+        "HeldForVendor": "Tedarikçi",
+        "HeldForApproval": "Onay",
+        "HeldForOther": "Başka neden",
+        "ActionPaused": "Beklemeye alındı",
+        "ActionAssigned": "Atandı",
+        "ActionCommented": "Yorum",
+        "ActionFileAdded": "Dosya eklendi",
+        "ActionTimeAdded": "Süre eklendi",
+        "ActionRescheduled": "Yeniden planlandı",
+        "ActionEscalated": "Üst seviyeye taşındı",
+        "ActionOfVendor": "Tedarikçi işlemi",
+        "ActionOther": "Başka değişiklik"
       }
     }
   }

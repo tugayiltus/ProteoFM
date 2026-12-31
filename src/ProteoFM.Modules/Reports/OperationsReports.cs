@@ -20,16 +20,16 @@ public sealed class OperationsReports(
     /// <summary>What the schedule shows at most.</summary>
     internal const int LongestCapacity = 42;
     private const int PageSize = 100;
-    private const string Postponed = PostponedWork.Action;
-    private const string Held = "work_order.held";
+    internal const string Postponed = PostponedWork.Action;
+    internal const string Held = "work_order.held";
 
-    private static readonly string[] Assignments =
+    internal static readonly string[] Assignments =
     [
         "work_order.assigned", "work_order.assigned_automatically", "work_order.claimed", "work_order.call_taken",
     ];
 
     /// <summary>Everything that ends a stop. A second hold ends the first one, because it names another reason.</summary>
-    private static readonly string[] Stops =
+    internal static readonly string[] Stops =
     [
         Held, Postponed, "work_order.resumed", "work_order.postponement_ended", "work_order.started", "work_order.submitted",
         "work_order.closed", "work_order.cancelled", "work_order.reopened",
@@ -148,7 +148,7 @@ public sealed class OperationsReports(
                     .Where(one => one.Step.Action is Held or Postponed)
                     .Select(one => FactOf(
                         question, row, one.Step.OccurredAt, Hours((one.End ?? question.Now) - one.Step.OccurredAt),
-                        one.Step.Action is Held ? ReasonOf(one.Step.Details) : ReportKind.Of(WorkOrderStatus.Postponed)));
+                        one.Step.Action is Held ? ReportKind.Of(ReasonOf(one.Step.Details)) : ReportKind.Of(WorkOrderStatus.Postponed)));
             }),
         ];
     }
@@ -293,13 +293,13 @@ public sealed class OperationsReports(
         : new ReportKind($"WorkType.{row.TypeId}", row.TypeName);
 
     /// <summary>The reason as the event of the hold names it.</summary>
-    private static ReportKind ReasonOf(string details)
+    internal static HoldReason ReasonOf(string details)
     {
         using var document = JsonDocument.Parse(details);
         var reason = document.RootElement.EnumerateObject()
             .Where(field => field.NameEquals("reason") || field.NameEquals("Reason"))
             .Select(field => field.Value.ToString()).FirstOrDefault();
-        return ReportKind.Of(Enum.TryParse<HoldReason>(reason, ignoreCase: true, out var known) ? known : HoldReason.Other);
+        return Enum.TryParse<HoldReason>(reason, ignoreCase: true, out var known) ? known : HoldReason.Other;
     }
 
     private static string NameOf(int year, int sequence, string title) =>

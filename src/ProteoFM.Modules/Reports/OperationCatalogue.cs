@@ -114,6 +114,14 @@ internal static class OperationCatalogue
         {
             Filters = [],
         },
+        new("A13", ["R09"], Work,
+            Columns(
+                Number, Title, Site, WorkType, Priority, HoldReason, Reason, PausedAt, PausedMinutes, TotalWaitingMinutes,
+                LastAction, LastActionAt, Team, Person, DueAt, Works),
+            (all, question, token) => all.Pauses.PausedAsync(question, token))
+        {
+            Filters = [.. Enum.GetValues<OperationFilterField>().Where(field => field is not OperationFilterField.Status)],
+        },
         new("A21", ["R19", "R37"], [Permission.ViewWorkOrders, Permission.ViewStock, Permission.ViewAssets],
             Columns(
                 Site, AssetGroup, AssetCount, Part, Unit, Vendor, SupplierLink, Uses, Used, AssetsWithHours, RunningMinutes,
@@ -145,13 +153,15 @@ internal static class OperationCatalogue
             or Signatures => OperationColumnKind.Number,
         NetMinutes or EstimateMinutes or ElapsedMinutes or WaitingMinutes or DeviationMinutes or TargetMinutes
             or MovedMinutes or CapacityMinutes or LeftMinutes or RunningMinutes or PlannedStopMinutes
-            or UnplannedStopMinutes or UnknownMinutes or CorrectionMinutes => OperationColumnKind.Minutes,
+            or UnplannedStopMinutes or UnknownMinutes or CorrectionMinutes or PausedMinutes
+            or TotalWaitingMinutes => OperationColumnKind.Minutes,
         WorksPerHour or UsePerHour => OperationColumnKind.Rate,
         CreatedAt or CalledAt or PlannedArrivalAt or ArrivedAt or StartedAt or DeliveredAt or ClosedAt or FirstDueAt
-            or PreviousDueAt or DueAt or ChangedAt or FromAt or UntilAt or HandedInAt => OperationColumnKind.Time,
+            or PreviousDueAt or DueAt or ChangedAt or FromAt or UntilAt or HandedInAt or PausedAt
+            or LastActionAt => OperationColumnKind.Time,
         Cost or UnitPrice or PaidAmount or CostPerUse => OperationColumnKind.Money,
         Hour => OperationColumnKind.Hour,
-        WorkGroup or Condition or SupplierLink or Conformity => OperationColumnKind.Term,
+        WorkGroup or Condition or SupplierLink or Conformity or HoldReason or LastAction => OperationColumnKind.Term,
         LateRate or PreviousLateRate or RateDifference or AnsweredRate => OperationColumnKind.Percent,
         Unit => OperationColumnKind.Unit,
         _ => OperationColumnKind.Text,

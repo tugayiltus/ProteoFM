@@ -89,7 +89,7 @@ public sealed class ExportTextsTests
         var texts = ExportTexts.Languages[language].Operations;
 
         Assert.Equal(
-            Enumerable.Range(1, OperationViewCount).Select(number => $"OP{number:00}").Prepend("A21")
+            Enumerable.Range(1, OperationViewCount).Select(number => $"OP{number:00}").Prepend("A21").Prepend("A13")
                 .Concat(Enumerable.Range(1, InterventionViewCount).Select(number => $"V{number:00}")),
             texts.Views.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(Enum.GetValues<OperationColumnId>(), texts.Columns.Keys.Order());

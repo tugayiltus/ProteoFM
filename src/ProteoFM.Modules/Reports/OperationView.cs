@@ -215,6 +215,16 @@ public enum OperationColumnId
 
     /// <summary>How many signatures count. Who signed is read at the inspection itself.</summary>
     Signatures,
+    HoldReason,
+    PausedAt,
+
+    /// <summary>The age of the pause by the clock on the wall, also while the clock of the service level stands still.</summary>
+    PausedMinutes,
+
+    /// <summary>Every pause and postponement of the work so far, this one included.</summary>
+    TotalWaitingMinutes,
+    LastAction,
+    LastActionAt,
 }
 
 public enum OperationColumnKind
@@ -319,6 +329,20 @@ public enum OperationTerm
 
     /// <summary>A critical question failed. A finding that was closed later does not change it.</summary>
     InspectionNonconforming,
+    HeldForParts,
+    HeldForAccess,
+    HeldForVendor,
+    HeldForApproval,
+    HeldForOther,
+    ActionPaused,
+    ActionAssigned,
+    ActionCommented,
+    ActionFileAdded,
+    ActionTimeAdded,
+    ActionRescheduled,
+    ActionEscalated,
+    ActionOfVendor,
+    ActionOther,
 }
 
 public sealed record OperationColumn(OperationColumnId Id, OperationColumnKind Kind)

@@ -102,7 +102,8 @@ internal sealed record OperationSheet(IReadOnlyList<OperationLine> Lines, Operat
 
 internal sealed record OperationSources(
     OperationWorkViews Works, OperationTimeViews Times, OperationPlanViews Plans, OperationInterventionViews Interventions,
-    OperationAssetViews Assets, OperationSupplyViews Supply, OperationInspectionViews Inspections);
+    OperationAssetViews Assets, OperationSupplyViews Supply, OperationInspectionViews Inspections,
+    OperationPauseViews Pauses);
 
 internal delegate Task<OperationSheet> BuildOperation(
     OperationSources sources, OperationQuestion question, CancellationToken cancellationToken);

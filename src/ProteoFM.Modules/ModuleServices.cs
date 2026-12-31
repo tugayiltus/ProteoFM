@@ -302,7 +302,7 @@ public static class ModuleServices
             .AddScoped<OperationWorks>().AddScoped<OperationWorkViews>().AddScoped<OperationTimeViews>()
             .AddScoped<OperationPlanViews>().AddScoped<OperationPlaceReader>().AddScoped<OperationInterventionViews>()
             .AddScoped<OperationAssetViews>().AddScoped<OperationSupplyViews>().AddScoped<OperationInspectionViews>()
-            .AddScoped<OperationFaults>().AddScoped<OperationViewService>()
+            .AddScoped<OperationPauseViews>().AddScoped<OperationFaults>().AddScoped<OperationViewService>()
             .AddScoped<StockExportService>()
             .AddScoped<CostRecorder>().AddScoped<CostReader>().AddScoped<CostService>().AddScoped<RateService>()
             .AddScoped<BudgetService>().AddScoped<AnnualBudgetService>()
