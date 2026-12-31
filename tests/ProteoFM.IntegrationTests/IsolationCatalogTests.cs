@@ -135,6 +135,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.inspections.created_by", // History.
         "org.inspections.handed_in_by", // History.
         "org.leave_requests.decided_by", // History.
+        "org.machine_alarms.ended_by", // History.
+        "org.machine_codes.changed_by", // The downtimes and the work of the code name this person.
+        "org.machine_devices.created_by", // History.
+        "org.machine_events.reviewed_by", // History. Only the name is shown.
         "org.maintenance_moves.moved_by", // History.
         "org.maintenance_plan_revisions.created_by", // History.
         "org.maintenance_plan_revisions.published_by", // History.
@@ -498,6 +502,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (cancelled_at IS NULL) WITH CHECK (true);
         CREATE POLICY only_samples_go ON org.locations AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (sample_set_id IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.machine_alarms AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.machine_codes AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.machine_devices AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.machine_events AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY only_drafts_change ON org.maintenance_plan_revisions AS RESTRICTIVE FOR UPDATE USING
             (published_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_due ON org.maintenance_plans FOR SELECT TO proteofm_worker USING

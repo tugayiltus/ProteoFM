@@ -1074,6 +1074,26 @@ internal static class IsolationSeed
         SELECT $1, id, '2099-01-01Z', 0, 0, 0, 0, 0, 0, 0, 1, 0 FROM channel
         """,
 
+        """
+        WITH code AS (
+            INSERT INTO org.machine_codes (tenant_id, id, source_system, code, is_downtime, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'erp', 'E', false, now(), 1) RETURNING id),
+        device AS (
+            INSERT INTO org.machine_devices (tenant_id, id, source_system, key, asset_id, is_active, created_by, created_at,
+                version)
+            SELECT $1, gen_random_uuid(), 'erp', 'K', id, true, gen_random_uuid(), now(), 1
+            FROM org.assets WHERE tenant_id = $1 LIMIT 1 RETURNING id),
+        alarm AS (
+            INSERT INTO org.machine_alarms (tenant_id, id, device_id, code_id, kind, opened_at, opened_downtime, version)
+            SELECT $1, gen_random_uuid(), device.id, code.id, 'Fault', now(), false, 1 FROM device, code
+            RETURNING id, device_id, code_id)
+        INSERT INTO org.machine_events (tenant_id, id, source_system, message_id, device_id, code_id, kind, state, occurred_at,
+            received_at, connector_id, alarm_id, version)
+        SELECT $1, gen_random_uuid(), 'erp', 'M', alarm.device_id, alarm.code_id, 'Fault', 'Opened', now(), now(),
+            connector.id, alarm.id, 1
+        FROM alarm, (SELECT id FROM org.connectors WHERE tenant_id = $1 LIMIT 1) connector
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

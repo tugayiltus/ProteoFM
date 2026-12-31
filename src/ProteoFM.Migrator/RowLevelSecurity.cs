@@ -4024,4 +4024,60 @@ internal static class RowLevelSecurity
         REVOKE SELECT (id, tenant_id, meter_id, kind, epoch, value, observed_at, corrects_id)
             ON org.meter_readings FROM proteofm_worker;
         """;
+
+    /// <summary>
+    /// The codes of machines, which asset a machine is, their alarms and messages. A message never changes: only the note of
+    /// the person who looked at it is added. An alarm never changes its downtime or its work.
+    /// </summary>
+    public const string MachineEvents =
+        """
+        ALTER TABLE org.machine_codes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.machine_codes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.machine_codes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.machine_codes AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (meaning, is_downtime, work_type_id, category_id, priority, changed_by, version)
+            ON org.machine_codes TO proteofm_api;
+
+        ALTER TABLE org.machine_devices ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.machine_devices FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.machine_devices USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.machine_devices AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (is_active, version)
+            ON org.machine_devices TO proteofm_api;
+
+        ALTER TABLE org.machine_alarms ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.machine_alarms FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.machine_alarms USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.machine_alarms AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (ended_at, ended_by, end_reason, version)
+            ON org.machine_alarms TO proteofm_api;
+
+        ALTER TABLE org.machine_events ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.machine_events FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.machine_events USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.machine_events AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (reviewed_by, reviewed_at, review_note, version)
+            ON org.machine_events TO proteofm_api;
+        """;
+
+    /// <summary>What machines told and what people decided about their codes exist nowhere else, so the way back stops.</summary>
+    public const string MachineEventsDown =
+        """
+        ALTER TABLE org.machine_codes NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.machine_devices NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.machine_codes) OR EXISTS (SELECT 1 FROM org.machine_devices) THEN
+                RAISE EXCEPTION 'There are codes or machines of outside systems. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
 }

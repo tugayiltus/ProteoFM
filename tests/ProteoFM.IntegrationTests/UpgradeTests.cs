@@ -1445,6 +1445,47 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheMachineMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Sensors", "MachineEvents");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreCodesOrMachines()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("MachineEvents", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        (string Table, string Add)[] cases =
+        [
+            ("org.machine_codes",
+                """
+                INSERT INTO org.machine_codes (tenant_id, id, source_system, code, is_downtime, created_at, version)
+                VALUES (gen_random_uuid(), gen_random_uuid(), 'plc', 'E', false, now(), 1)
+                """),
+            ("org.machine_devices",
+                """
+                INSERT INTO org.machine_devices (tenant_id, id, source_system, key, asset_id, is_active, created_by,
+                    created_at, version)
+                VALUES (gen_random_uuid(), gen_random_uuid(), 'plc', 'K', gen_random_uuid(), true, gen_random_uuid(), now(), 1)
+                """),
+        ];
+        foreach (var (table, add) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refusal = await Assert.ThrowsAsync<PostgresException>(
+                () => context.Database.MigrateAsync("Sensors", Token));
+
+            Assert.StartsWith("There are codes or machines", refusal.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Sensors", Token);
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
