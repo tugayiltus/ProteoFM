@@ -87,15 +87,22 @@ test('a person without the right to plan sees the manuals and cannot ask', async
 
 test('a manual that ended meanwhile is said, and the list is read again', async () => {
   let current: Reply = FITTING_MANUALS;
+  let letGo = () => {};
+  // The page moves the focus when it stops waiting, so it has to wait first.
+  const gate = new Promise<void>((resolve) => { letGo = resolve; });
   const api = server({
     [`GET ${FITTING}`]: () => current,
-    [`POST ${SUGGESTIONS}`]: () => {
+    [`POST ${SUGGESTIONS}`]: async () => {
+      await gate;
       current = { ...FITTING_MANUALS, reason: 'manual.not_in_force', manuals: [] };
       return problem(409, 'manual.not_in_force');
     },
   });
   const { user } = await openApp(FILES_PAGE, api);
-  await user.click(await ask());
+  const button = await ask();
+  await user.click(button);
+  await waitFor(() => expect(button).toHaveAttribute('aria-busy', 'true'));
+  letGo();
 
   await expectAlert('This manual is not in force.');
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Suggest steps' })).not.toBeInTheDocument());

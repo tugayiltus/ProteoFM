@@ -101,7 +101,7 @@ public sealed class RiskHistory(ProteoDbContext context)
         {
             sensors.Add(new(sensor.Id, sensor.Unit, await context.Database.SqlQuery<HourMean>(
                 $"""
-                SELECT date_trunc('hour', observed_at, 'UTC') AS "HourAt", avg(value)::double precision AS "Mean"
+                SELECT date_trunc('hour', observed_at, 'UTC') AS hour_at, avg(value)::double precision AS mean
                 FROM org.samples
                 WHERE channel_id = {sensor.Id} AND observed_at >= {from} AND observed_at < {until}
                     AND received_at <= {at} AND quality <> 'Bad'

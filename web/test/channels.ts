@@ -10,7 +10,7 @@ type Schemas = components['schemas'];
 type Channel = Schemas['ChannelDetails'];
 type Placement = Schemas['SensorPlacement'];
 
-const id = (last: string) => `0199b3a0-0000-7000-8000-000000${last}`;
+const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
 
 export const CHANNELS = `/orgs/${NORTH.id}/channels`;
 

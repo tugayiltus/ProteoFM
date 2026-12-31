@@ -86,7 +86,7 @@ test('only what is open is asked for at first, and the filters stand in the addr
   const api = planner();
   const { user, address } = await openPage(api);
   await waitFor(() => expect(api.asked(LIST)).toEqual([`facilityId=${SITE.id}&review=Open&page=1&pageSize=25`]));
-  await user.click(await screen.findByRole('button', { name: /^State/ }));
+  await user.click(await screen.findByRole('combobox', { name: /^State/ }));
   await user.click(await screen.findByRole('option', { name: 'Refused', hidden: true }));
   await waitFor(() => expect(api.asked(LIST).at(-1)).toBe(`facilityId=${SITE.id}&review=Ignored&page=1&pageSize=25`));
   expect(address()).toBe(`${PAGE}?review=Ignored`);
@@ -103,12 +103,22 @@ test.each([
   ['refused', REFUSE, false, `The entry about ${THERE_IN_LEAVE.name} does not count. Your plan stays.`],
 ])('an entry is %s with the version that was seen, and it leaves the open list', async (_, button, isAccepted, done) => {
   let items = [THERE_IN_LEAVE, AWAY_IN_SHIFT];
+  let letGo = () => {};
+  // The page moves the focus when it stops waiting, so it has to wait first.
+  const gate = new Promise<void>((resolve) => { letGo = resolve; });
   const api = planner({
     [LIST]: () => ({ items, total: items.length }),
-    [DECIDE]: () => { items = [AWAY_IN_SHIFT]; return { ...THERE_IN_LEAVE, review: isAccepted ? 'Accepted' : 'Ignored' }; },
+    [DECIDE]: async () => {
+      await gate;
+      items = [AWAY_IN_SHIFT];
+      return { ...THERE_IN_LEAVE, review: isAccepted ? 'Accepted' : 'Ignored' };
+    },
   });
   const { user } = await openPage(api);
-  await user.click(await screen.findByRole('button', { name: button }));
+  const decide = await screen.findByRole('button', { name: button });
+  await user.click(decide);
+  await waitFor(() => expect(decide).toHaveAttribute('aria-busy', 'true'));
+  letGo();
   expect(await screen.findByText(done)).toBeInTheDocument();
   expect(api.sent(DECIDE)).toEqual([{ version: THERE_IN_LEAVE.version, isAccepted }]);
   await waitFor(() => expect(screen.queryByRole('button', { name: button })).toBeNull());

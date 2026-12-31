@@ -88,12 +88,10 @@ export function useSendManual() {
   const refresh = useRefreshManuals();
   return async <T>(content: readonly unknown[], request: (headers: Record<string, string>) => Promise<T>): Promise<T | null> => {
     try {
-      const answer = await sendForAnswer(content, request);
+      return await sendForAnswer(content, request);
+    } finally {
+      // The button waits for the new list. Otherwise it could leave the page after the focus was looked after.
       await refresh();
-      return answer;
-    } catch (error) {
-      void refresh();
-      throw error;
     }
   };
 }
