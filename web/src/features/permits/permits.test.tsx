@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
+import { Blob as NodeBlob, File as NodeFile } from 'node:buffer';
 import { onlineManager } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE } from '../../../test/locations';
@@ -44,7 +45,16 @@ async function sign(user: User, button: string) {
   return dialog;
 }
 
-afterEach(() => onlineManager.setOnline(true));
+beforeEach(() => {
+  // Vitest cannot send a file of jsdom as a request body.
+  vi.stubGlobal('File', NodeFile);
+  vi.stubGlobal('Blob', NodeBlob);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  onlineManager.setOnline(true);
+});
 
 test('the list shows work, status and period on the clocks of the site, and keeps its filters in the address', async () => {
   const api = server();
