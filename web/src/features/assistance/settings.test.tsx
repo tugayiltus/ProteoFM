@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
 import { ASSISTANCE, ASSISTANCE_OFF, ASSISTANCE_ON } from '../../../test/assistance';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
@@ -116,8 +117,8 @@ test('the settings of somebody else are read again after a conflict', async () =
 });
 
 test('a person without the right cannot open the settings', async () => {
-  await openApp(PATH, server({ [`GET ${ASSISTANCE}`]: () => problem(403, 'forbidden') }));
+  await openApp(PATH, server({ [`GET ${ASSISTANCE}`]: () => problem(403, 'auth.forbidden') }));
 
-  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  await expectAlert('You are not allowed to do this.');
   expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
 });
