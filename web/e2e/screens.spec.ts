@@ -3,7 +3,7 @@ import { onAnnualBudgets, onScenario, YEAR_PLAN } from '../test/annualBudgets';
 import { onAssetLife } from '../test/assetLife';
 import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
 import { LEAK_DRAFT, REFUSED_DRAFT } from '../test/assistance';
-import { BY_HAND, COUNTING, SILENT } from '../test/channels';
+import { BY_HAND, COUNTING, SILENT, TAKEN_OFF } from '../test/channels';
 import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { OUTSIDE, RESTING, VESSEL, YEARLY } from '../test/controls';
@@ -73,7 +73,9 @@ const PRIVATE = [
   '/assets', '/assets?search=pump&status=Running&criticality=High&state=active&page=2', '/assets/critical', '/assets/new',
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}?tab=service`, `/assets/${BOOSTER.id}?tab=parts`,
   `/assets/${BOOSTER.id}?tab=files`, `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
-  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${MOTOR.id}/downtime`, `/assets/${BOOSTER.id}/health`, `/assets/${BOOSTER.id}/production`, `/assets/${MOTOR.id}/health`, `/assets/${BOOSTER.id}/signals`, '/reports/critical-assets', '/scan', `/q/${REVOKED_CODE}`,
+  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${MOTOR.id}/downtime`, `/assets/${BOOSTER.id}/health`, `/assets/${BOOSTER.id}/production`, `/assets/${MOTOR.id}/health`,
+  ...['', '?page=2', '/new'].map((part) => `/assets/${MOTOR.id}/condition-pilots${part}`), `/assets/${BOOSTER.id}/condition-pilots`,
+  `/assets/${BOOSTER.id}/signals`, '/reports/critical-assets', '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/request-catalog', '/admin/request-catalog?search=pos&state=active&page=2', '/admin/request-catalog?tab=categories',
   ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
@@ -137,8 +139,8 @@ const PRIVATE = [
   '/reliability', '/reliability?kind=FailureTrend&confidence=Low&state=ended&page=2', ...ALL_RISKS.map(({ id }) => `/reliability/risks/${id}`),
   '/reliability/intervals', '/reliability/intervals?state=Rejected&page=2', ...ALL_PROPOSALS.map(({ id }) => `/reliability/intervals/${id}`),
   '/reliability/analyses', '/reliability/analyses?state=inactive&page=2',
-  '/energy', '/channels', '/channels/new', ...[COUNTING, BY_HAND, SILENT].map(({ channel }) => `/channels/${channel.id}`),
-  `/channels/${COUNTING.channel.id}/edit`,
+  '/energy', '/channels', '/channels/new', ...[COUNTING, BY_HAND, SILENT, TAKEN_OFF].map(({ channel }) => `/channels/${channel.id}`),
+  `/channels/${COUNTING.channel.id}/edit`, `/channels/new?from=${TAKEN_OFF.channel.id}`,
   '/measurements', '/measurements?search=cold&alarm=yes&from=2026-12-01', '/measurements/new', `/measurements/new?location=${BUILDING.id}`,
   ...[COLD_STORE, PRESSURE].map(({ measurement }) => `/measurements/${measurement.id}`), `/measurements/${COLD_STORE.measurement.id}/edit`,
   `/assets/${BOOSTER.id}?tab=measurements`, `/locations/${BUILDING.id}?tab=measurements`,

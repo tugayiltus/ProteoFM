@@ -405,7 +405,25 @@ connection shows.
   reads "Not known", never "Nothing stands out". A stretch without values is hatched and called unknown.
 - **Check against the past:** false alarms and missed failures first, then the other counts, for a chosen period of at most 366 days. No rate is
   made of them. With too few failures the page says that the counts prove nothing.
-- **Tests:** `health.test.tsx`, `screens.spec.ts`.
+- **Way to the pilot runs:** a link to the pilot runs of the asset, only for a person with `ManageWorkOrders` in the site.
+- **Tests:** `health.test.tsx`, `pilots.test.tsx`, `screens.spec.ts`.
+
+## `/assets/:id/condition-pilots` Pilot runs of an asset
+
+- **Who:** `ManageWorkOrders` in the site, as for the interval proposals. Anybody else reads why the page is empty, and no request is sent.
+- **Each run:** its sensor, its days, whether the data was enough, when it was started and by whom. The page of the list stands in the address.
+- **Limits:** the page says that a run is a pilot, forecasts no remaining life and changes no plan and no work.
+- **Sample asset:** the page says that its values and failures are made up, and offers no new run.
+- **Tests:** `pilots.test.tsx`, `screens.spec.ts`.
+
+## `/assets/:id/condition-pilots/new` New pilot run
+
+- **Who:** as for the list. A sample asset gets the reason instead of the form.
+- **Sensor:** only channels of this asset whose values come from a sensor. A counter and readings by hand are left out. A channel that is out of use
+  stays, because it has the values from before. Without such a channel the page says so instead of an empty choice.
+- **Days:** whole days in UTC, at most 730, and the last one before today. The server checks them, and the refusal stands at the day.
+- **After the start:** the page of the run opens. A second try after a lost answer makes no second run and opens the list.
+- **Tests:** `pilots.test.tsx`, `screens.spec.ts`.
 
 ## `/assets/:id/production` Production and effectiveness of an asset
 

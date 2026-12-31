@@ -9266,5 +9266,27 @@
       "withoutLabour": "La mano de obra no se envió, porque usted no puede ver su tarifa por hora. Debe enviarla alguien con ese permiso.",
       "replayed": "Un intento anterior ya había llegado. La lista muestra qué pasó con las líneas."
     }
+  },
+  "pilots": {
+    "titleOf": "Pruebas piloto: {{asset}}",
+    "of": "Pruebas piloto del activo",
+    "help": "Una prueba piloto revisa los valores pasados de un solo sensor. Comprueba si eran inusuales antes de los fallos ocurridos.",
+    "limits": "Esto es una prueba piloto. No predice la vida útil restante y no cambia ningún plan ni ningún trabajo.",
+    "noRight": "Solo quien puede gestionar las órdenes de trabajo de este sitio puede ver e iniciar pruebas piloto.",
+    "sample": "Este activo es un ejemplo. Sus valores y sus fallos son inventados, por eso ninguna prueba piloto puede aprender de ellos.",
+    "new": "Nueva prueba piloto",
+    "start": "Iniciar la prueba piloto",
+    "list": "Pruebas realizadas",
+    "none": "Todavía no se ha hecho ninguna prueba piloto con este activo.",
+    "sensor": "Sensor",
+    "sensorHelp": "Aquí solo figuran los canales con valores de sensor. Un contador y las lecturas a mano no los tienen.",
+    "noSensor": "Ningún canal de este activo tiene valores de sensor, por eso no hay nada que revisar.",
+    "days": "Días",
+    "daysHelp": "Días completos en UTC, como máximo 730. El último día es anterior a hoy.",
+    "outcome": "Desenlace",
+    "hasResult": "Con resultado",
+    "tooLittle": "Datos insuficientes",
+    "startedAt": "Iniciada el",
+    "toHealth": "Salud del activo"
   }
 }

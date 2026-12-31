@@ -39,6 +39,7 @@ import { onParts, STOCK_RIGHTS } from '../test/parts';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { onPermits } from '../test/permits';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
+import { pilotAnswers } from '../test/pilots';
 import { POLICIES } from '../test/policies';
 import { LEAKS, procedureServer } from '../test/procedures';
 import { onQuality } from '../test/quality';
@@ -132,6 +133,7 @@ export function server(locale = 'en') {
     ...importAnswers(),
     ...reliabilityAnswers(),
     ...riskAnswers(),
+    ...pilotAnswers(),
     [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: true }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
     'GET /profile/data-requests': { items: OWN_REQUESTS, total: 60 },

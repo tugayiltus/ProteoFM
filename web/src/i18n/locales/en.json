@@ -9150,5 +9150,27 @@
       "withoutLabour": "Labour was not sent, because you may not read its hourly rate. Somebody with that right has to send it.",
       "replayed": "An earlier try had already arrived. The list shows what became of the lines."
     }
+  },
+  "pilots": {
+    "titleOf": "Pilot runs: {{asset}}",
+    "of": "Pilot runs of the asset",
+    "help": "A pilot run looks back at the values of one sensor. It checks whether they were unusual before the failures of the past.",
+    "limits": "This is a pilot. It is no forecast of the remaining life, and it changes no plan and no work.",
+    "noRight": "Only a person who may manage work orders at this site can see and start pilot runs.",
+    "sample": "This asset is a sample. Its values and failures are made up, so no pilot run can learn from them.",
+    "new": "New pilot run",
+    "start": "Start the pilot run",
+    "list": "Runs so far",
+    "none": "No pilot run has been made for this asset yet.",
+    "sensor": "Sensor",
+    "sensorHelp": "Only channels with sensor values are listed. A counter and readings by hand have none.",
+    "noSensor": "No channel of this asset has sensor values, so there is nothing to look back at.",
+    "days": "Days",
+    "daysHelp": "Whole days in UTC, at most 730. The last day lies before today.",
+    "outcome": "Outcome",
+    "hasResult": "Has a result",
+    "tooLittle": "Too little data",
+    "startedAt": "Started at",
+    "toHealth": "Health of the asset"
   }
 }

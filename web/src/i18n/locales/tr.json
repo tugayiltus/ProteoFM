@@ -9150,5 +9150,27 @@
       "withoutLabour": "İşçilik gönderilmedi, çünkü saat ücretini görme yetkiniz yok. Bu yetkiye sahip biri göndermeli.",
       "replayed": "Önceki bir deneme zaten ulaşmıştı. Satırların durumu listede görünür."
     }
+  },
+  "pilots": {
+    "titleOf": "Pilot çalışmalar: {{asset}}",
+    "of": "Varlığın pilot çalışmaları",
+    "help": "Pilot çalışma tek bir sensörün geçmiş değerlerine bakar. Değerlerin eski arızalardan önce olağan dışı olup olmadığını inceler.",
+    "limits": "Bu bir pilot çalışmadır. Kalan ömrü tahmin etmez, hiçbir planı ve işi değiştirmez.",
+    "noRight": "Pilot çalışmaları yalnızca bu tesiste iş emirlerini yönetebilen kişiler görebilir ve başlatabilir.",
+    "sample": "Bu varlık bir örnek. Değerleri ve arızaları uydurma olduğu için pilot çalışma bunlardan bir şey öğrenemez.",
+    "new": "Yeni pilot çalışma",
+    "start": "Pilot çalışmayı başlat",
+    "list": "Bugüne kadarki çalışmalar",
+    "none": "Bu varlık için henüz pilot çalışma yapılmadı.",
+    "sensor": "Sensör",
+    "sensorHelp": "Yalnızca sensör değeri olan kanallar listelenir. Sayaçta ve elle yapılan okumalarda bu yoktur.",
+    "noSensor": "Bu varlığın hiçbir kanalında sensör değeri yok, bu yüzden bakılacak bir geçmiş de yok.",
+    "days": "Günler",
+    "daysHelp": "UTC saatine göre tam günler, en fazla 730. Son gün bugünden önce olmalıdır.",
+    "outcome": "Sonuç",
+    "hasResult": "Sonuç var",
+    "tooLittle": "Veri yetersiz",
+    "startedAt": "Başlama zamanı",
+    "toHealth": "Varlığın sağlığı"
   }
 }

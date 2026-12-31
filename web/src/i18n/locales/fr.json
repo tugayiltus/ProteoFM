@@ -9266,5 +9266,27 @@
       "withoutLabour": "La main-d’œuvre n’a pas été envoyée, car vous ne pouvez pas voir son taux horaire. Une personne qui a ce droit doit l’envoyer.",
       "replayed": "Un essai précédent était déjà arrivé. La liste montre ce que les lignes sont devenues."
     }
+  },
+  "pilots": {
+    "titleOf": "Essais pilotes : {{asset}}",
+    "of": "Essais pilotes de l’équipement",
+    "help": "Un essai pilote examine les valeurs passées d’un seul capteur. Il vérifie si elles étaient inhabituelles avant les pannes déjà survenues.",
+    "limits": "Ceci est un essai pilote. Il ne prédit pas la durée de vie restante et ne change aucun plan ni aucun travail.",
+    "noRight": "Seule une personne qui peut gérer les ordres de travail de ce site peut voir et lancer des essais pilotes.",
+    "sample": "Cet équipement est un exemple. Ses valeurs et ses pannes sont inventées, un essai pilote ne peut donc rien en apprendre.",
+    "new": "Nouvel essai pilote",
+    "start": "Lancer l’essai pilote",
+    "list": "Essais effectués",
+    "none": "Cet équipement n’a pas encore eu d’essai pilote.",
+    "sensor": "Capteur",
+    "sensorHelp": "Seuls les canaux qui ont des valeurs de capteur figurent ici. Un compteur et les relevés à la main n’en ont pas.",
+    "noSensor": "Aucun canal de cet équipement n’a de valeurs de capteur, il n’y a donc rien à examiner.",
+    "days": "Jours",
+    "daysHelp": "Des jours entiers en UTC, 730 au plus. Le dernier jour est avant aujourd’hui.",
+    "outcome": "Issue",
+    "hasResult": "Avec résultat",
+    "tooLittle": "Trop peu de données",
+    "startedAt": "Lancé le",
+    "toHealth": "État de santé de l’équipement"
   }
 }

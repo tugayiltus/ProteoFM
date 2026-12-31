@@ -21,6 +21,7 @@ import { ConfidenceBadge } from './ConfidenceBadge';
 import { Factors } from './Factors';
 import { RiskReview } from './RiskReview';
 import { useAssetHealth, type AssetHealthState, type HealthBasis } from './health';
+import { pilotsAddress } from './pilots';
 import { riskAddress } from './risks';
 import { useMethodName } from './useMethodName';
 
@@ -94,7 +95,12 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
   return (
     <Page
       title={t('health.titleOf', { asset: sampleName(t, asset) })}
-      actions={<Link href={assetAddress(asset.id)}>{t('reliability.backToAsset')}</Link>}
+      actions={(
+        <>
+          {isAllowedIn(account, 'ManageWorkOrders', asset.facilityId) && <Link href={pilotsAddress(asset.id)}>{t('pilots.of')}</Link>}
+          <Link href={assetAddress(asset.id)}>{t('reliability.backToAsset')}</Link>
+        </>
+      )}
     >
       <Text color="secondary">{t('health.help')}</Text>
       <ProblemBanner error={error} />

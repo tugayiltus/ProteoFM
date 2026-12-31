@@ -159,7 +159,9 @@ export function onChannels(api: FakeApi) {
   api.on({
     [`GET ${CHANNELS}`]: (_body, _path, query) => {
       const meterId = query?.get('meterId');
-      const items = ALL_CHANNELS.map(({ channel }) => channel).filter(({ meter }) => !meterId || meter.id === meterId);
+      const assetId = query?.get('assetId');
+      const items = ALL_CHANNELS.map(({ channel }) => channel)
+        .filter(({ meter }) => (!meterId || meter.id === meterId) && (!assetId || meter.asset?.id === assetId));
       return { items, total: items.length };
     },
     [`GET ${CHANNELS}/units`]: () => UNITS,

@@ -9150,5 +9150,27 @@
       "withoutLabour": "Die Arbeit wurde nicht gesendet, weil Sie den Stundensatz nicht sehen dürfen. Das muss jemand mit diesem Recht tun.",
       "replayed": "Ein früherer Versuch war schon angekommen. Die Liste zeigt, was aus den Zeilen geworden ist."
     }
+  },
+  "pilots": {
+    "titleOf": "Pilotläufe: {{asset}}",
+    "of": "Pilotläufe der Anlage",
+    "help": "Ein Pilotlauf blickt auf die Werte eines Sensors zurück. Er prüft, ob sie vor den früheren Ausfällen ungewöhnlich waren.",
+    "limits": "Das ist ein Pilot. Er ist keine Vorhersage der Restlebensdauer und ändert keinen Plan und keine Arbeit.",
+    "noRight": "Nur wer an diesem Standort Arbeitsaufträge verwalten darf, kann Pilotläufe sehen und starten.",
+    "sample": "Diese Anlage ist ein Beispiel. Ihre Werte und Ausfälle sind erfunden, deshalb kann kein Pilotlauf daraus lernen.",
+    "new": "Neuer Pilotlauf",
+    "start": "Pilotlauf starten",
+    "list": "Bisherige Läufe",
+    "none": "Für diese Anlage gibt es noch keinen Pilotlauf.",
+    "sensor": "Sensor",
+    "sensorHelp": "Hier stehen nur Kanäle mit Sensorwerten. Ein Zähler und Ablesungen von Hand haben keine.",
+    "noSensor": "Kein Kanal dieser Anlage hat Sensorwerte, deshalb gibt es nichts, worauf ein Lauf zurückblicken kann.",
+    "days": "Tage",
+    "daysHelp": "Ganze Tage in UTC, höchstens 730. Der letzte Tag liegt vor heute.",
+    "outcome": "Ausgang",
+    "hasResult": "Mit Ergebnis",
+    "tooLittle": "Zu wenig Daten",
+    "startedAt": "Gestartet am",
+    "toHealth": "Zustand der Anlage"
   }
 }

@@ -52,6 +52,8 @@ export const routePaths = [
   '/assets/:id/label',
   '/assets/:id/downtime',
   '/assets/:id/health',
+  '/assets/:id/condition-pilots',
+  '/assets/:id/condition-pilots/new',
   '/assets/:id/production',
   '/assets/:id/signals',
   '/parts',
