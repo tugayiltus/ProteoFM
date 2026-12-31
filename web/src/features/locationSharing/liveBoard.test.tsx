@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { leaveFalseClock } from '../../../test/clock';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { FakeEventSource } from '../../../test/live';
 import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
+import { chooseEntry } from '../../../test/queries';
 import { BOARD, liveBoard, livePerson, onSharing } from '../../../test/sharing';
 import { forgetVisibility, showPage } from '../../../test/visible';
 
@@ -56,7 +58,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.useRealTimers();
+  leaveFalseClock();
   forgetVisibility();
 });
 
@@ -66,8 +68,7 @@ test('nothing is read before a site is chosen', async () => {
   expect(await screen.findByRole('heading', { name: 'Choose a site' })).toBeInTheDocument();
   expect(streams()).toEqual([]);
 
-  await user.click(screen.getByRole('button', { name: /^Site/ }));
-  await user.click(await screen.findByRole('option', { name: SITE.name }));
+  await chooseEntry(user, screen.getByRole('button', { name: /^Site/ }), SITE.name);
   await waitFor(() => expect(address()).toBe(PAGE));
   await waitFor(() => expect(stream().url).toContain(`facilityId=${SITE.id}`));
   expect(api.asked(`GET ${BOARD}`)).toEqual([]);

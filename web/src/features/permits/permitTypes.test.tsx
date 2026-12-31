@@ -82,6 +82,22 @@ test('publishing asks first', async () => {
   await waitFor(() => expect(api.sent(`POST ${ONE}/publish`)).toEqual([{ version: 4 }]));
 });
 
+test('after publishing the button is gone, and the focus goes to the title', async () => {
+  let type = HOT_WORK_PAGE;
+  const { user } = await openApp(PAGE, server({
+    [`GET ${ONE}`]: () => type,
+    [`POST ${ONE}/publish`]: () => {
+      type = { ...HOT_WORK_PAGE, published: HOT_WORK_PAGE.draft };
+      return type;
+    },
+  }));
+  await user.click(await screen.findByRole('button', { name: 'Publish' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Publish' }));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+});
+
 test('the kinds of work and the categories that need the permit are chosen', async () => {
   const api = server({ [`PUT ${ONE}/requirements`]: () => HOT_WORK_PAGE });
   const { user } = await openApp(PAGE, api);

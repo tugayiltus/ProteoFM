@@ -46,10 +46,12 @@ public sealed class WorkPermitFieldTests(DatabaseFixture database, StorageFixtur
         var visit = await PlanVisitAsync(call, startsAt: At(Today, Eight));
 
         Assert.Equal(PermitOffice.Needed, (await TryArriveAsync(Technician, visit, PositionNow())).Refusal);
-        Assert.Equal(0, await CountAsync("org.time_entries"));
+        Assert.Equal(0, await CountAsync("org.visits", "arrived_at IS NOT NULL"));
 
         await office.OpenAsync(Technician, approver.Client, call, type, Member);
         await ArriveAsync(visit, PositionNow());
-        Assert.Equal("InProgress", TextOf(await ReadWorkAsync(call), "status"));
+        Assert.Equal(1, await CountAsync("org.visits", "arrived_at IS NOT NULL"));
+        // The arrival is kept, and the work still waits for its own start.
+        Assert.Equal("Assigned", TextOf(await ReadWorkAsync(call), "status"));
     }
 }
