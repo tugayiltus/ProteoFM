@@ -33,7 +33,7 @@ const chooseSite = async ({ user }: App, field: HTMLElement, name: string) => {
 async function fillIn(app: App) {
   await app.user.click(await screen.findByRole('button', { name: 'Connect a machine' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Connect a machine' }));
-  await chooseSite(app, dialog.getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await chooseSite(app, dialog.getByRole('button', { name: /^Site/ }), SITE.name);
   await chooseEntry(app.user, await dialog.findByRole('combobox', { name: /^Asset/ }), 'Booster pump (P-1)');
   await app.user.type(dialog.getByRole('textbox', { name: /^System/ }), 'plant-control');
   await app.user.type(dialog.getByRole('textbox', { name: /^Key of the machine/ }), 'line-2');
@@ -54,7 +54,7 @@ test('the site stands in the address and in the question', async () => {
   const server = serverFor();
   const app = await openApp(PAGE, server);
   await rowOf('line-2');
-  await chooseSite(app, screen.getByRole('combobox', { name: /^Site/ }), OTHER_SITE.name);
+  await chooseSite(app, screen.getByRole('button', { name: /^Site/ }), OTHER_SITE.name);
   await waitFor(() => expect(app.address()).toBe(`${PAGE}?site=${OTHER_SITE.id}`));
   await waitFor(() => expect(server.asked(`GET ${DEVICES}`).at(-1)).toContain(`facilityId=${OTHER_SITE.id}`));
 });
