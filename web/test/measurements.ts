@@ -15,7 +15,7 @@ type Limit = Schemas['MeasurementLimitItem'];
 type Alarm = Schemas['MeasurementAlarmItem'];
 type Series = Schemas['MeasurementSeries'];
 
-const id = (last: string) => `0199b3a0-0000-7000-8000-000000${last}`;
+const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
 const inspection = { id: INSPECTION.id, key: INSPECTION.key, name: INSPECTION.name };
 const team = { id: NIGHT.id, name: NIGHT.name };
 

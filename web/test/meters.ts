@@ -12,7 +12,7 @@ type Meter = Schemas['MeterDetails'];
 type Rule = Schemas['MeterRuleDetails'];
 type Line = Schemas['MeterHistoryItem'];
 
-const id = (last: string) => `0199b3a0-0000-7000-8000-000000${last}`;
+const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
 const reference = ({ id: assetId, code, name, isSample }: Schemas['AssetReference']) => ({ id: assetId, code, name, isSample });
 const team = { id: NIGHT.id, name: NIGHT.name };
 const inspection = { id: INSPECTION.id, key: INSPECTION.key, name: INSPECTION.name };
