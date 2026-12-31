@@ -76,7 +76,7 @@ test('the filters stand in the address and in the question', async () => {
   await waitFor(() => expect(app.address()).toBe(`${PAGE}?review=open`));
   await waitFor(() => expect(screen.queryByText('F-12')).not.toBeInTheDocument());
   expect(server.asked(`GET ${EVENTS}`).at(-1)).toContain('needsReview=true');
-  const site = screen.getByRole('combobox', { name: /^Site/ });
+  const site = screen.getByRole('button', { name: /^Site/ });
   await app.user.click(site);
   await app.user.click(await listOf(site).findByRole('option', { name: OTHER_SITE.name, hidden: true }));
   await waitFor(() => expect(server.asked(`GET ${EVENTS}`).at(-1)).toContain(`facilityId=${OTHER_SITE.id}`));
