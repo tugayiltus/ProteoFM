@@ -7544,6 +7544,12 @@
       "OP09": "Qué tipos de trabajo hay, con su prioridad y su estado.",
       "OP10": "Cómo se reparte el trabajo entre departamentos y equipos, y qué no tiene todavía a nadie.",
       "OP11": "Cada trabajo con sus personas, sus tiempos y sus costes."
-    }
+    },
+    "view": "Informe de operación",
+    "unknown": "Este informe de operación no existe.",
+    "fromTime": "Desde la hora",
+    "toTime": "Hasta la hora",
+    "dayFirst": "Elija primero el día.",
+    "hours": "Las horas son las de cada sitio. La hora final ya no cuenta. Como máximo {{count}} días."
   }
 }

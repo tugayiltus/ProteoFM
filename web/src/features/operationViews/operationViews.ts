@@ -1,8 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { hashKey, useQuery } from '@tanstack/react-query';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { oneOf, useOrgId } from '../assets/assets';
 import { reportRoot } from '../reports/reports';
+import { questionQuery, type OperationQuestion } from './filter';
 
 export type OperationViewItem = components['schemas']['OperationViewItem'];
 
@@ -22,5 +24,20 @@ export function useOperationViews() {
   return useQuery({
     queryKey: [...operationRoot(orgId), 'list'],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/reports/operations', { params: { path: { orgId } }, signal })),
+  });
+}
+
+/** The totals and one page of the rows of a view. */
+export function useOperationView(id: string, question: OperationQuestion, page: number) {
+  const orgId = useOrgId();
+  const query = questionQuery(question);
+  const allPages = [...operationRoot(orgId), 'view', id, query];
+  return useQuery({
+    queryKey: [...allPages, page],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/reports/operations/{viewId}', {
+      params: { path: { orgId, viewId: id }, query: { ...query, page, pageSize: PAGE_SIZE } }, signal,
+    })),
+    // Another page has the same totals. Old numbers never stand under another filter.
+    placeholderData: (previous, last) => (last && hashKey(last.queryKey.slice(0, -1)) === hashKey(allPages) ? previous : undefined),
   });
 }

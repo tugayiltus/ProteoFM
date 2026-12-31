@@ -1,0 +1,57 @@
+import { Button } from '@astryxdesign/core/Button';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router';
+import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { useAddressFilter } from '../../shell/useAddressFilter';
+import { useDates } from '../../shell/useDates';
+import { OperationFilters } from './OperationFilters';
+import { OperationProblem } from './OperationProblem';
+import { questionOf } from './filter';
+import { knownView, OPERATIONS_ADDRESS, useOperationView, useOperationViews, type OperationViewItem } from './operationViews';
+import { useSpanText } from './useSpanText';
+
+function Result({ view }: { view: OperationViewItem }) {
+  const { t } = useTranslation();
+  const { dateTime } = useDates();
+  const spanText = useSpanText();
+  const address = useAddressFilter();
+  const { data, error } = useOperationView(view.id, questionOf(address, view), address.page);
+  const known = knownView(view.id);
+  return (
+    <VStack gap={6}>
+      {known && <Text>{t(`operationViews.help.${known}`)}</Text>}
+      <OperationFilters view={view} address={address} error={error} />
+      <OperationProblem error={error} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
+      {data && (
+        <Text type="supporting" color="secondary">{`${spanText(data) ?? ''}. ${t('reports.asOf', { time: dateTime(data.asOf) })}`}</Text>
+      )}
+    </VStack>
+  );
+}
+
+/** One operation view: its filter, its numbers as chart and as table, and the way to the works behind them. */
+export default function OperationViewPage() {
+  const { t } = useTranslation();
+  const { viewId = '' } = useParams();
+  const { data: views, error } = useOperationViews();
+  const view = views?.find(({ id }) => id === viewId);
+  const known = view && knownView(view.id);
+  return (
+    <Page
+      title={known ? t(`operationViews.name.${known}`) : view?.id ?? t('operationViews.view')}
+      actions={<Button label={t('operationViews.title')} href={OPERATIONS_ADDRESS} />}
+    >
+      <ProblemBanner error={error} />
+      {!views && !error && <Spinner label={t('common.loading')} />}
+      {views && !view && <EmptyState title={t('operationViews.unknown')} headingLevel={2} />}
+      {view?.obstacle && <EmptyState title={t(`reportCatalogue.obstacle.${view.obstacle}`)} headingLevel={2} />}
+      {view && !view.obstacle && <Result key={view.id} view={view} />}
+    </Page>
+  );
+}

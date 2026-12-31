@@ -7430,7 +7430,7 @@
     "intro": "Fertige Ansichten der Berichte aus dem Katalog.",
     "basis": "Stützt sich auf diese Berichte",
     "help": {
-      "OP01": "Wie viele Aufträge ein Standort, eine Abteilung und ein Team in einer Stunde abschließen.",
+      "OP01": "Wie viele Arbeiten ein Standort, eine Abteilung und ein Team in einer Stunde abschließen.",
       "OP02": "Die Schritte jedes Serviceauftrags vom Anruf bis zur Übergabe.",
       "OP03": "Wie lange gleichartige Arbeit dauert, neben Plan und Zusage.",
       "OP04": "Wie viel Arbeit an jedem Tag eröffnet, abgeschlossen und abgebrochen wurde.",
@@ -7441,6 +7441,12 @@
       "OP09": "Welche Arten von Arbeit es gibt, mit Priorität und Status.",
       "OP10": "Wie sich die Arbeit auf Abteilungen und Teams verteilt, und was noch niemand übernommen hat.",
       "OP11": "Jede einzelne Arbeit mit Personen, Zeiten und Kosten."
-    }
+    },
+    "view": "Betriebsbericht",
+    "unknown": "Diesen Betriebsbericht gibt es nicht.",
+    "fromTime": "Ab Uhrzeit",
+    "toTime": "Bis Uhrzeit",
+    "dayFirst": "Zuerst den Tag wählen.",
+    "hours": "Die Uhrzeiten sind die des jeweiligen Standorts. Die Endzeit selbst zählt nicht mehr. Höchstens {{count}} Tage."
   }
 }

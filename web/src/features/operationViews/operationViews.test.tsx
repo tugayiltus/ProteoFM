@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { FakeApi } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
-import { OPERATIONS, onOperationViews, POSTPONED, VIEWS } from '../../../test/operationViews';
+import { onOperationViews, OPERATION_ROUTE, POSTPONED, VIEWS } from '../../../test/operationViews';
 import { account } from '../../../test/people';
 import { COMPLETED_WORK, onReportCatalogue } from '../../../test/reportCatalogue';
 
@@ -31,7 +31,7 @@ test('a view that cannot be opened stays in the list and says what is missing', 
 });
 
 test('records that nobody keeps are named as the reason', async () => {
-  const api = server().on({ [`GET ${OPERATIONS}`]: () => [{ ...POSTPONED, obstacle: 'NotKept' }] });
+  const api = server().on({ [`GET ${OPERATION_ROUTE}`]: () => [{ ...POSTPONED, obstacle: 'NotKept' }] });
   await openApp('/reports/operations', api);
   expect(await screen.findByText('ProteoFM does not keep the records for this report yet.')).toBeInTheDocument();
 });

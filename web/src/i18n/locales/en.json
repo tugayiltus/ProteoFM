@@ -7441,6 +7441,12 @@
       "OP09": "Which kinds of work there are, with their priority and status.",
       "OP10": "How the work is spread over departments and teams, and what has no person yet.",
       "OP11": "Every single work with its people, times and costs."
-    }
+    },
+    "view": "Operation report",
+    "unknown": "There is no such operation report.",
+    "fromTime": "From time",
+    "toTime": "Until time",
+    "dayFirst": "Choose the day first.",
+    "hours": "The hours are those of each site. The time at the end no longer counts. At most {{count}} days."
   }
 }

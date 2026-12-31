@@ -7430,17 +7430,23 @@
     "intro": "Katalogdaki raporların hazır görünümleri.",
     "basis": "Dayandığı raporlar",
     "help": {
-      "OP01": "Bir tesis, bölüm ve ekip bir saatte kaç iş bitiriyor.",
+      "OP01": "Bir tesis, departman ve ekip bir saatte kaç iş bitiriyor.",
       "OP02": "Her hizmet işinin çağrıdan teslime kadar adımları.",
       "OP03": "Aynı tür iş ne kadar sürüyor, planı ve hedefiyle yan yana.",
       "OP04": "Her gün kaç iş açıldı, bitti ve iptal edildi.",
       "OP05": "Yapılması bekleyen planlı bakım ve bunu yapacak olanlar.",
       "OP06": "Daha ileri bir güne alınan işler, ne kadar ve neden.",
-      "OP07": "Her bölümün haftadan haftaya işleri.",
+      "OP07": "Her departmanın haftadan haftaya işleri.",
       "OP08": "İşlerin binaların neresinde çıktığı.",
       "OP09": "Hangi tür işler var, öncelikleri ve durumlarıyla.",
-      "OP10": "İşlerin bölümlere ve ekiplere nasıl dağıldığı ve kimsenin üstlenmediği işler.",
+      "OP10": "İşlerin departmanlara ve ekiplere nasıl dağıldığı ve kimsenin üstlenmediği işler.",
       "OP11": "Kişileri, süreleri ve maliyetleriyle tek tek tüm işler."
-    }
+    },
+    "view": "İşletme raporu",
+    "unknown": "Böyle bir işletme raporu yok.",
+    "fromTime": "Başlangıç saati",
+    "toTime": "Bitiş saati",
+    "dayFirst": "Önce günü seçin.",
+    "hours": "Saatler her tesisin kendi saatidir. Bitiş saatinin kendisi artık sayılmaz. En çok {{count}} gün."
   }
 }

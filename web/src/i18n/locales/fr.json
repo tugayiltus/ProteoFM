@@ -7533,17 +7533,23 @@
     "intro": "Des vues toutes prêtes des rapports du catalogue.",
     "basis": "S’appuie sur ces rapports",
     "help": {
-      "OP01": "Combien de travaux un site, un service et une équipe terminent en une heure.",
+      "OP01": "Combien de travaux un site, un département et une équipe terminent en une heure.",
       "OP02": "Les étapes de chaque intervention, de l’appel à la remise.",
       "OP03": "Combien de temps prend un même type de travail, à côté du plan et de l’engagement.",
       "OP04": "Combien de travaux ont été ouverts, terminés et annulés chaque jour.",
       "OP05": "La maintenance planifiée qui reste à faire, et qui doit la faire.",
       "OP06": "Les travaux déplacés à plus tard, de combien et pourquoi.",
-      "OP07": "Les travaux de chaque service, semaine après semaine.",
+      "OP07": "Les travaux de chaque département, semaine après semaine.",
       "OP08": "Où, dans les bâtiments, les travaux apparaissent.",
       "OP09": "Quels types de travaux existent, avec leur priorité et leur statut.",
-      "OP10": "Comment les travaux se répartissent entre services et équipes, et ce que personne n’a encore pris.",
+      "OP10": "Comment les travaux se répartissent entre départements et équipes, et ce que personne n’a encore pris.",
       "OP11": "Chaque travail avec ses personnes, ses temps et ses coûts."
-    }
+    },
+    "view": "Rapport d’exploitation",
+    "unknown": "Ce rapport d’exploitation n’existe pas.",
+    "fromTime": "À partir de l’heure",
+    "toTime": "Jusqu’à l’heure",
+    "dayFirst": "Choisissez d’abord le jour.",
+    "hours": "Les heures sont celles de chaque site. L’heure de fin ne compte plus. Au plus {{count}} jours."
   }
 }

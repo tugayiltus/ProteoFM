@@ -1573,6 +1573,16 @@ connection shows.
   catalogue that it stands on. A view without the rights for its records, or without kept records, has no link and says why.
 - **Tests:** `operationViews.test.tsx`, `screens.spec.ts`.
 
+## `/reports/operations/:viewId` Operation report
+
+- **Who:** with `ViewReports`. A view that cannot be opened says why.
+- **Content:** the filter by first and last day with a time, site, state, team, department and kind of work. The hours are
+  those of each site, and the time at the end no longer counts. The view of the waiting maintenance has no state of work.
+- **Address:** `from`, `fromTime`, `to`, `toTime`, `site`, `status`, `team`, `department`, `type` and `page`, so a reload
+  and a link open the same numbers. A time without its day is left out.
+- **Refusals:** a refused filter is named, and the field shows the reason where it stands. A period that is too long says so.
+- **Tests:** `filter.test.tsx`, `screens.spec.ts`.
+
 ## `/reports/schedules` Planned reports
 
 - **Who:** the navigation shows it with `ViewReports`. Each person sees the own plans, and the deliveries that they planned
