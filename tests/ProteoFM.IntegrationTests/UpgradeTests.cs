@@ -1462,13 +1462,13 @@ public sealed class UpgradeTests(DatabaseFixture database)
         var before = await DescribeAsync(connection);
 
         var refusal = await Assert.ThrowsAsync<PostgresException>(
-            () => context.Database.MigrateAsync("Integrations", Token));
+            () => context.Database.MigrateAsync("ReportLanguage", Token));
 
         Assert.StartsWith("There are channels of sensors", refusal.MessageText, StringComparison.Ordinal);
         Assert.Equal(before, await DescribeAsync(connection));
         Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.channels"));
         await ExecuteAsync(connection, "DELETE FROM org.channels");
-        await context.Database.MigrateAsync("Integrations", Token);
+        await context.Database.MigrateAsync("ReportLanguage", Token);
     }
 
     [Fact]
