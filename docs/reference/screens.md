@@ -2134,6 +2134,19 @@ connection shows.
 - **API:** `GET` and `POST /machine-codes`, `PUT /machine-codes/{id}`.
 - **Tests:** `codes.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
 
+## `/machine-devices` Connected machines
+
+- **Shows:** key of the machine with its system, asset, in use or not. The page says that ProteoFM only reads and never sends a command to
+  a machine.
+- **Filters:** site. It stands in the address.
+- **Connect a machine:** a dialog with site, asset, system and key. The asset of a connection never changes: a wrong one is taken out of use,
+  and then the key can be connected again.
+- **Out of use and back:** both ask first.
+- **Refused:** a key of the same system that is in use already. The reason stands at the key.
+- **Who:** `ViewAssets` in the site of the asset. Connecting and the actions of a row need `ManageWorkOrders` there.
+- **API:** `GET` and `POST /machine-devices`, `PUT /machine-devices/{id}`.
+- **Tests:** `devices.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
+
 ## `/channels` Sensor channels
 
 - **Shows:** name and what is measured, the meter or the measurement with the word whether the channel counts for it, the place,

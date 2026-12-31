@@ -8,6 +8,7 @@ import { useOrgId } from '../assets/assets';
 type Schemas = components['schemas'];
 
 export type MachineCodeItem = Schemas['MachineCodeItem'];
+export type MachineDeviceItem = Schemas['MachineDeviceItem'];
 export type MachineCodeTerms = Schemas['MachineCodeTerms'];
 
 export const CODES_ADDRESS = '/machine-codes';
@@ -66,6 +67,29 @@ export function useCodeChanges() {
     ))),
     change: (id: string, body: Schemas['MachineCodeChange']) => send(`code ${id}`, body, (headers) => (
       unwrap(api.PUT('/api/v1/orgs/{orgId}/machine-codes/{id}', { params: { path: { orgId, id } }, headers, body }))
+    )),
+    refresh,
+  };
+}
+
+export function useMachineDevices({ facilityId, page }: { facilityId: string | null; page: number }) {
+  const orgId = useOrgId();
+  const query = { ...(facilityId && { facilityId }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'devices', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/machine-devices', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useDeviceChanges() {
+  const { orgId, refresh, send } = useSendMachine();
+  return {
+    connect: (body: Schemas['NewMachineDevice']) => refusedAt('key', 'machine_device.exists', () => send('newDevice', body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/machine-devices', { params: { path: { orgId } }, headers, body }))
+    ))),
+    change: (id: string, body: Schemas['MachineDeviceChange']) => send(`device ${id}`, body, (headers) => (
+      unwrap(api.PUT('/api/v1/orgs/{orgId}/machine-devices/{id}', { params: { path: { orgId, id } }, headers, body }))
     )),
     refresh,
   };

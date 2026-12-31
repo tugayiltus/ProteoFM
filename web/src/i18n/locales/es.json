@@ -161,7 +161,8 @@
     "budget_month_twice": "Este sitio ya tiene un importe para este tipo de coste en este mes. Un importe para todo el año cuenta en cada mes.",
     "channel_unit_mismatch": "Esta unidad no corresponde a la magnitud ni a la unidad del medidor.",
     "channel_range": "Elija como máximo 366 días, y como máximo 31 días para las horas o el consumo de energía.",
-    "machine_code_exists": "Este código ya está en la tabla."
+    "machine_code_exists": "Este código ya está en la tabla.",
+    "machine_device_exists": "Esta máquina ya está conectada. Una clave designa una sola máquina."
   },
   "nav": {
     "main": "Navegación principal",
@@ -256,7 +257,8 @@
     "quickParts": "Piezas rápidas",
     "channels": "Canales de sensores",
     "energy": "Consumo de energía",
-    "machineCodes": "Códigos de máquinas"
+    "machineCodes": "Códigos de máquinas",
+    "machineDevices": "Máquinas conectadas"
   },
   "home": {
     "title": "Resumen",
@@ -8500,6 +8502,17 @@
     "opensDowntime": "Parada y orden de trabajo",
     "opensAlarm": "Solo una alarma",
     "isDowntime": "Parada: la máquina no funciona",
-    "isDowntimeHelp": "Solo esta marca abre una parada y una orden de trabajo. El trabajo no se asigna a nadie. Sin la marca, el código solo muestra una alarma."
+    "isDowntimeHelp": "Solo esta marca abre una parada y una orden de trabajo. El trabajo no se asigna a nadie. Sin la marca, el código solo muestra una alarma.",
+    "onlyReads": "ProteoFM solo lee lo que dicen las máquinas. Nunca envía una orden a una máquina.",
+    "noDevices": "No se encontraron máquinas",
+    "connect": "Conectar una máquina",
+    "connectHelp": "La máquina se queda con este activo. Si no es el correcto, ponga la máquina fuera de uso y conéctela de nuevo.",
+    "key": "Clave de la máquina",
+    "keyHelp": "El nombre de la máquina en el sistema externo, exactamente como se envía, por ejemplo line-2.",
+    "inUse": "En uso",
+    "takeOut": "Poner fuera de uso",
+    "takeOutAsk": "Ya no se aceptan mensajes de esta máquina. Los mensajes y las alarmas que hay se quedan.",
+    "takeBack": "Volver a poner en uso",
+    "takeBackAsk": "Desde ahora se aceptan de nuevo los mensajes de esta máquina."
   }
 }

@@ -1,5 +1,7 @@
 import type { components } from '../src/api/schema';
+import { BOOSTER, MOTOR } from './assets';
 import type { FakeApi } from './fakeApi';
+import { SITE } from './locations';
 import { NORTH } from './people';
 import { CLEANING, WATER } from './workCatalog';
 
@@ -24,6 +26,17 @@ export const UNNAMED: Schemas['MachineCodeItem'] = {
 };
 export const ALL_CODES = [OVERLOAD, WARM, UNNAMED];
 
+export const DEVICES = `/orgs/${NORTH.id}/machine-devices`;
+
+export const LINE: Schemas['MachineDeviceItem'] = {
+  id: id('eb01'), sourceSystem: 'plant-control', key: 'line-2',
+  asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name, isSample: BOOSTER.isSample },
+  facilityId: SITE.id, isActive: true, createdAt: '2026-12-01T08:00:00Z', version: 3,
+};
+export const RETIRED: Schemas['MachineDeviceItem'] = {
+  ...LINE, id: id('eb02'), key: 'line-1', asset: { id: MOTOR.id, code: MOTOR.code, name: MOTOR.name, isSample: MOTOR.isSample }, isActive: false, version: 2,
+};
+
 /** Answers for every page about machines. */
 export function onMachines(api: FakeApi) {
   return api.on({
@@ -32,5 +45,6 @@ export function onMachines(api: FakeApi) {
       const items = ALL_CODES.filter(({ meaning }) => !isNamed || String(meaning !== null) === isNamed);
       return { items, total: items.length };
     },
+    [`GET ${DEVICES}`]: () => ({ items: [LINE, RETIRED], total: 60 }),
   });
 }

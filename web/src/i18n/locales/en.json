@@ -161,7 +161,8 @@
     "budget_month_twice": "This site already has an amount for this kind in this month. An amount for the whole year counts in every month.",
     "channel_unit_mismatch": "This unit does not fit the quantity and the unit of the meter.",
     "channel_range": "Choose at most 366 days, and at most 31 days for hours or for the energy use.",
-    "machine_code_exists": "This code is in the table already."
+    "machine_code_exists": "This code is in the table already.",
+    "machine_device_exists": "This machine is connected already. A key names one machine."
   },
   "nav": {
     "main": "Main navigation",
@@ -256,7 +257,8 @@
     "quickParts": "Quick parts",
     "channels": "Sensor channels",
     "energy": "Energy use",
-    "machineCodes": "Codes of machines"
+    "machineCodes": "Codes of machines",
+    "machineDevices": "Connected machines"
   },
   "home": {
     "title": "Overview",
@@ -8387,6 +8389,17 @@
     "opensDowntime": "Downtime and work order",
     "opensAlarm": "Only an alarm",
     "isDowntime": "Downtime: the machine stands still",
-    "isDowntimeHelp": "Only this mark opens a downtime and one work order. The work is not assigned to anybody. Without the mark the code only shows an alarm."
+    "isDowntimeHelp": "Only this mark opens a downtime and one work order. The work is not assigned to anybody. Without the mark the code only shows an alarm.",
+    "onlyReads": "ProteoFM only reads what the machines say. It never sends a command to a machine.",
+    "noDevices": "No machines found",
+    "connect": "Connect a machine",
+    "connectHelp": "The machine stays with this asset. When it is the wrong one, take the machine out of use and connect it again.",
+    "key": "Key of the machine",
+    "keyHelp": "The name of the machine in the outside system, exactly as it is sent, for example line-2.",
+    "inUse": "In use",
+    "takeOut": "Take out of use",
+    "takeOutAsk": "No more messages of this machine are taken. The messages and the alarms that are there stay.",
+    "takeBack": "Take back into use",
+    "takeBackAsk": "Messages of this machine are taken again from now on."
   }
 }

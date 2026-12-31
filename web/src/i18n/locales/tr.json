@@ -161,7 +161,8 @@
     "budget_month_twice": "Bu tesisin bu tür için bu ayda zaten bir tutarı var. Bütün yılın tutarı her ay için sayılır.",
     "channel_unit_mismatch": "Bu birim, seçilen büyüklüğe ve sayacın birimine uymuyor.",
     "channel_range": "En çok 366 gün seçin. Saatlik görünüm ve enerji tüketimi için en çok 31 gün seçin.",
-    "machine_code_exists": "Bu kod zaten tabloda var."
+    "machine_code_exists": "Bu kod zaten tabloda var.",
+    "machine_device_exists": "Bu makine zaten bağlı. Bir anahtar tek bir makineyi gösterir."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -256,7 +257,8 @@
     "quickParts": "Hızlı parça listesi",
     "channels": "Sensör kanalları",
     "energy": "Enerji kullanımı",
-    "machineCodes": "Makine kodları"
+    "machineCodes": "Makine kodları",
+    "machineDevices": "Bağlı makineler"
   },
   "home": {
     "title": "Genel bakış",
@@ -8387,6 +8389,17 @@
     "opensDowntime": "Duruş ve iş emri",
     "opensAlarm": "Yalnızca alarm",
     "isDowntime": "Duruş: makine duruyor",
-    "isDowntimeHelp": "Yalnızca bu işaret bir duruş ve bir iş emri açar. İş kimseye atanmaz. İşaret olmadan kod yalnızca alarm gösterir."
+    "isDowntimeHelp": "Yalnızca bu işaret bir duruş ve bir iş emri açar. İş kimseye atanmaz. İşaret olmadan kod yalnızca alarm gösterir.",
+    "onlyReads": "ProteoFM yalnızca makinelerin söylediklerini okur. Hiçbir zaman bir makineye komut göndermez.",
+    "noDevices": "Makine bulunamadı",
+    "connect": "Makine bağla",
+    "connectHelp": "Makine bu varlıkta kalır. Yanlış varlıksa makineyi kullanım dışı bırakın ve yeniden bağlayın.",
+    "key": "Makinenin anahtarı",
+    "keyHelp": "Makinenin dış sistemdeki adı, tam olarak gönderildiği gibi, örneğin line-2.",
+    "inUse": "Kullanımda",
+    "takeOut": "Kullanım dışı bırak",
+    "takeOutAsk": "Bu makinenin mesajları artık alınmaz. Var olan mesajlar ve alarmlar kalır.",
+    "takeBack": "Yeniden kullanıma al",
+    "takeBackAsk": "Bundan sonra bu makinenin mesajları yeniden alınır."
   }
 }

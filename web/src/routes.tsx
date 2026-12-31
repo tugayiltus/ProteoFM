@@ -189,6 +189,7 @@ export const routes: RouteObject[] = [
           { path: '/measurements/:id/edit', lazy: page(() => import('./features/measurements/EditMeasurementPage')) },
           { path: '/energy', lazy: page(() => import('./features/channels/EnergyPage')) },
           { path: '/machine-codes', lazy: page(() => import('./features/machines/MachineCodesPage')) },
+          { path: '/machine-devices', lazy: page(() => import('./features/machines/MachineDevicesPage')) },
           { path: '/channels', lazy: page(() => import('./features/channels/ChannelsPage')) },
           { path: '/channels/new', lazy: page(() => import('./features/channels/NewChannelPage')) },
           { path: '/channels/:id', lazy: page(() => import('./features/channels/ChannelPage')) },

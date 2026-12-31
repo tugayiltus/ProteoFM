@@ -161,7 +161,8 @@
     "budget_month_twice": "Ce site a déjà un montant pour ce type de coût ce mois-ci. Un montant pour toute l’année compte dans chaque mois.",
     "channel_unit_mismatch": "Cette unité ne correspond pas à la grandeur ni à l’unité du compteur.",
     "channel_range": "Choisissez au plus 366 jours, et au plus 31 jours pour les heures ou la consommation d’énergie.",
-    "machine_code_exists": "Ce code est déjà dans le tableau."
+    "machine_code_exists": "Ce code est déjà dans le tableau.",
+    "machine_device_exists": "Cette machine est déjà reliée. Une clé désigne une seule machine."
   },
   "nav": {
     "main": "Navigation principale",
@@ -256,7 +257,8 @@
     "quickParts": "Pièces rapides",
     "channels": "Canaux de capteurs",
     "energy": "Consommation d’énergie",
-    "machineCodes": "Codes des machines"
+    "machineCodes": "Codes des machines",
+    "machineDevices": "Machines reliées"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -8500,6 +8502,17 @@
     "opensDowntime": "Arrêt et ordre de travail",
     "opensAlarm": "Seulement une alarme",
     "isDowntime": "Arrêt : la machine ne tourne plus",
-    "isDowntimeHelp": "Seule cette marque ouvre un arrêt et un ordre de travail. Le travail n’est confié à personne. Sans la marque, le code montre seulement une alarme."
+    "isDowntimeHelp": "Seule cette marque ouvre un arrêt et un ordre de travail. Le travail n’est confié à personne. Sans la marque, le code montre seulement une alarme.",
+    "onlyReads": "ProteoFM lit seulement ce que disent les machines. Il n’envoie jamais d’ordre à une machine.",
+    "noDevices": "Aucune machine trouvée",
+    "connect": "Relier une machine",
+    "connectHelp": "La machine reste avec cet équipement. Si ce n’est pas le bon, mettez la machine hors service et reliez-la de nouveau.",
+    "key": "Clé de la machine",
+    "keyHelp": "Le nom de la machine dans le système externe, exactement comme il est envoyé, par exemple line-2.",
+    "inUse": "En service",
+    "takeOut": "Mettre hors service",
+    "takeOutAsk": "Les messages de cette machine ne sont plus acceptés. Les messages et les alarmes déjà présents restent.",
+    "takeBack": "Remettre en service",
+    "takeBackAsk": "Les messages de cette machine sont de nouveau acceptés à partir de maintenant."
   }
 }

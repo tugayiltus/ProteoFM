@@ -229,6 +229,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
     groups[0]?.items.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
     groups[0]?.items.push({ href: '/channels', text: 'channels', icon: CpuChipIcon });
+    groups[0]?.items.push({ href: '/machine-devices', text: 'machineDevices', icon: LinkIcon });
     groups[0]?.items.push({ href: '/energy', text: 'energy', icon: LightBulbIcon });
   }
 

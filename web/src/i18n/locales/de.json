@@ -161,7 +161,8 @@
     "budget_month_twice": "Dieser Standort hat für diese Kostenart in diesem Monat schon einen Betrag. Ein Betrag für das ganze Jahr zählt in jedem Monat.",
     "channel_unit_mismatch": "Diese Einheit passt nicht zur Messgröße und zur Einheit des Zählers.",
     "channel_range": "Wählen Sie höchstens 366 Tage, und höchstens 31 Tage für Stunden oder für den Energieverbrauch.",
-    "machine_code_exists": "Dieser Code steht schon in der Tabelle."
+    "machine_code_exists": "Dieser Code steht schon in der Tabelle.",
+    "machine_device_exists": "Diese Maschine ist schon verbunden. Ein Schlüssel bezeichnet eine Maschine."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -256,7 +257,8 @@
     "quickParts": "Schnelle Teileliste",
     "channels": "Sensorkanäle",
     "energy": "Energieverbrauch",
-    "machineCodes": "Maschinencodes"
+    "machineCodes": "Maschinencodes",
+    "machineDevices": "Verbundene Maschinen"
   },
   "home": {
     "title": "Übersicht",
@@ -8387,6 +8389,17 @@
     "opensDowntime": "Stillstand und Arbeitsauftrag",
     "opensAlarm": "Nur ein Alarm",
     "isDowntime": "Stillstand: die Maschine steht",
-    "isDowntimeHelp": "Nur dieses Zeichen öffnet einen Stillstand und einen Arbeitsauftrag. Die Arbeit wird niemandem zugewiesen. Ohne das Zeichen zeigt der Code nur einen Alarm."
+    "isDowntimeHelp": "Nur dieses Zeichen öffnet einen Stillstand und einen Arbeitsauftrag. Die Arbeit wird niemandem zugewiesen. Ohne das Zeichen zeigt der Code nur einen Alarm.",
+    "onlyReads": "ProteoFM liest nur, was die Maschinen melden. Es sendet nie einen Befehl an eine Maschine.",
+    "noDevices": "Keine Maschinen gefunden",
+    "connect": "Maschine verbinden",
+    "connectHelp": "Die Maschine bleibt bei dieser Anlage. Ist es die falsche, nehmen Sie die Maschine außer Betrieb und verbinden sie neu.",
+    "key": "Schlüssel der Maschine",
+    "keyHelp": "Der Name der Maschine im fremden System, genau so, wie er gesendet wird, zum Beispiel line-2.",
+    "inUse": "In Betrieb",
+    "takeOut": "Außer Betrieb nehmen",
+    "takeOutAsk": "Von dieser Maschine werden keine Meldungen mehr angenommen. Die Meldungen und Alarme, die da sind, bleiben.",
+    "takeBack": "Wieder in Betrieb nehmen",
+    "takeBackAsk": "Ab jetzt werden Meldungen dieser Maschine wieder angenommen."
   }
 }
