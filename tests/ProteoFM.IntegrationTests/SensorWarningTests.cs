@@ -184,6 +184,28 @@ public sealed class SensorWarningTests(DatabaseFixture database) : ChannelTestBa
     }
 
     [Fact]
+    public async Task AGaugeWithARuleIsJudgedByItsNewestValueOnly()
+    {
+        const int DaySeconds = 86_400;
+        var gauge = await AddMeterAsync("Gauge", Volt);
+        await AddChannelAsync(ChannelOf(gauge, Main, "Voltage", Volt, expected: DaySeconds));
+        var rule = await AddRuleAsync(gauge, "Above", Rule(80));
+        var key = await ConnectAsync();
+        Api.Clock.Advance(TimeSpan.FromHours(5));
+
+        await StoreAsync(key, VoltageOf(Now.AddHours(-4), 90), VoltageOf(Now, 60));
+
+        Assert.Empty(await RuleWorkAsync(rule));
+        Assert.Equal(0, await CountWorkAsync());
+        Assert.Single(await HistoryAsync(gauge));
+
+        // A day may pass between two values of this channel, so one from some hours ago still warns when it is the newest.
+        Api.Clock.Advance(TimeSpan.FromHours(3));
+        await StoreAsync(key, VoltageOf(Now.AddHours(-2), 95));
+        Assert.Single(await RuleWorkAsync(rule));
+    }
+
+    [Fact]
     public async Task ManySamplesOfOneHourMakeOneReading()
     {
         var meter = await AddEnergyMeterAsync();
