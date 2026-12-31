@@ -1125,6 +1125,9 @@ connection shows.
 - **Files of the procedure:** pictures, PDF documents and MP4 videos, at most 20 MB each and 100 per procedure. Both limits
   stand at the upload. A file shows the state of its check, and which fields of the draft use it. Deleting asks first. A file that
   the draft in the editor uses is not offered for it, and the server refuses one that the saved draft or a version uses.
+- **Steps from a manual:** a field that was copied from a manual names the edition, the page and the quote. When a manual ended, a
+  list at the top says what happened to it and which steps wait. The person compares them, corrects the draft, saves it and
+  confirms the review. Publishing with an open review leads there. When the draft or a manual changed meanwhile, both are read again.
 - **Contents of a step:** a note, a web address, a document, a video, a responsible role or person, and an asset. The picture is a
   field of its own that asks nothing, and its label is the text for people who cannot see it. Pictures and other files appear in
   the order of the fields.
@@ -1132,7 +1135,7 @@ connection shows.
 - **Web address:** it has to start with `https://`. When the person leaves the input, and before saving, it is written in its plain
   form: `xn--` for international names, percent form for other letters. A text that is no such address stays as typed.
   An address that is too long is not cut: the input says how long it is and how long it can be.
-- **Tests:** `procedureEditor.test.tsx`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
+- **Tests:** `procedureEditor.test.tsx`, `manualReview.test.tsx`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
 
 ## `/procedures/:id/preview`
 

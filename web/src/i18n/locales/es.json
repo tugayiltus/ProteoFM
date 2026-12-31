@@ -9034,6 +9034,20 @@
     },
     "noDraft": "No se encontró ningún procedimiento activo.",
     "copy": "Copiar en el borrador",
-    "changed": "El borrador o la propuesta ha cambiado entretanto y se ha vuelto a leer. Revise su elección y copie otra vez."
+    "changed": "El borrador o la propuesta ha cambiado entretanto y se ha vuelto a leer. Revise su elección y copie otra vez.",
+    "fromManual": "Este paso viene de un manual.",
+    "review": {
+      "title": "Pasos de un manual que ha terminado",
+      "help": "Compare estos pasos con lo que vale ahora. Corrija o quite lo que esté mal y guarde. El borrador se puede publicar después de que confirme la revisión.",
+      "stepsOf": "Pasos de {{manual}}",
+      "open": "Ir al paso: {{step}}",
+      "confirm": "Confirmar la revisión",
+      "saveFirst": "Guarde el borrador antes de confirmar la revisión.",
+      "changed": "El borrador o un manual ha cambiado entretanto, y la lista se ha vuelto a leer. Mírela otra vez antes de confirmar.",
+      "done": "La revisión está confirmada. Todavía no se ha publicado nada.",
+      "go": "Ir a la revisión",
+      "needed": "El manual ya no está vigente. Este paso necesita una revisión.",
+      "at": "Revisado después del fin del manual: {{time}}"
+    }
   }
 }

@@ -9034,6 +9034,20 @@
     },
     "noDraft": "Aucune procédure active trouvée.",
     "copy": "Copier dans le brouillon",
-    "changed": "Le brouillon ou la proposition a changé entre-temps et a été relu. Vérifiez votre choix et copiez encore une fois."
+    "changed": "Le brouillon ou la proposition a changé entre-temps et a été relu. Vérifiez votre choix et copiez encore une fois.",
+    "fromManual": "Cette étape vient d’un manuel.",
+    "review": {
+      "title": "Étapes d’un manuel qui a pris fin",
+      "help": "Comparez ces étapes avec ce qui est valable maintenant. Corrigez ou supprimez ce qui est faux, puis enregistrez. Le brouillon peut être publié une fois que vous avez confirmé la révision.",
+      "stepsOf": "Étapes de {{manual}}",
+      "open": "Aller à l’étape : {{step}}",
+      "confirm": "Confirmer la révision",
+      "saveFirst": "Enregistrez le brouillon avant de confirmer la révision.",
+      "changed": "Le brouillon ou un manuel a changé entre-temps, et la liste a été relue. Regardez-la encore une fois avant de confirmer.",
+      "done": "La révision est confirmée. Rien n’est encore publié.",
+      "go": "Aller à la révision",
+      "needed": "Le manuel n’est plus en vigueur. Cette étape est à revoir.",
+      "at": "Revue après la fin du manuel : {{time}}"
+    }
   }
 }

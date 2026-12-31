@@ -3,7 +3,7 @@ import { BOOSTER } from './assets';
 import type { FakeApi } from './fakeApi';
 import { MANUAL } from './files';
 import { NORTH } from './people';
-import { NEW_ROUND, PUMP_ROUND } from './procedures';
+import { LEAKS, NEW_ROUND, PRESSURE, PUMP_ROUND } from './procedures';
 
 type Schemas = components['schemas'];
 type ManualItem = Schemas['ManualItem'];
@@ -69,6 +69,18 @@ export const MANUAL_ANSWERS = [READ_MANUAL, WAITING_ANSWER, OFF_ANSWER, FAILED_A
 
 export const FITTING_MANUALS: Schemas['AssetManuals'] = {
   manufacturer: THIRD_EDITION.manufacturer, model: THIRD_EDITION.model, reason: null, manuals: [THIRD_EDITION],
+};
+
+/** Two fields of the pump round came from manuals, and both manuals ended. */
+export const DRAFT_SOURCES: Schemas['ProcedureSources'] = {
+  version: PUMP_ROUND.version, needsReview: true, manuals: [SECOND_EDITION, WITHDRAWN_MANUAL],
+  steps: [
+    { fieldId: LEAKS, label: 'Does the pump leak?', manualId: SECOND_EDITION.id, page: OIL_STEP.page, quote: OIL_STEP.quote, isQuoteChecked: false, needsReview: true, reviewedAt: null },
+    { fieldId: PRESSURE, label: 'Pressure', manualId: WITHDRAWN_MANUAL.id, page: SEAL_STEP.page, quote: SEAL_STEP.quote, isQuoteChecked: false, needsReview: true, reviewedAt: null },
+  ],
+};
+export const REVIEWED_SOURCES: Schemas['ProcedureSources'] = {
+  ...DRAFT_SOURCES, needsReview: false, steps: DRAFT_SOURCES.steps.map((one) => ({ ...one, needsReview: false, reviewedAt: '2026-12-30T10:00:00Z' })),
 };
 
 /** The answers for manuals: the list, the editions of one of them, the procedures with its steps, and what a server read in one. */

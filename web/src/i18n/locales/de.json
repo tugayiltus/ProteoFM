@@ -8918,6 +8918,20 @@
     },
     "noDraft": "Kein aktives Verfahren gefunden.",
     "copy": "In den Entwurf kopieren",
-    "changed": "Der Entwurf oder der Vorschlag hat sich inzwischen geändert und wurde neu gelesen. Prüfen Sie Ihre Wahl und kopieren Sie noch einmal."
+    "changed": "Der Entwurf oder der Vorschlag hat sich inzwischen geändert und wurde neu gelesen. Prüfen Sie Ihre Wahl und kopieren Sie noch einmal.",
+    "fromManual": "Dieser Schritt stammt aus einem Handbuch.",
+    "review": {
+      "title": "Schritte aus einem abgelaufenen Handbuch",
+      "help": "Vergleichen Sie diese Schritte mit dem, was jetzt gilt. Korrigieren oder entfernen Sie, was falsch ist, und speichern Sie. Der Entwurf kann veröffentlicht werden, nachdem Sie die Prüfung bestätigt haben.",
+      "stepsOf": "Schritte aus {{manual}}",
+      "open": "Zum Schritt: {{step}}",
+      "confirm": "Prüfung bestätigen",
+      "saveFirst": "Speichern Sie den Entwurf, bevor Sie die Prüfung bestätigen.",
+      "changed": "Der Entwurf oder ein Handbuch hat sich inzwischen geändert, und die Liste wurde neu gelesen. Sehen Sie sie noch einmal an, bevor Sie bestätigen.",
+      "done": "Die Prüfung ist bestätigt. Noch ist nichts veröffentlicht.",
+      "go": "Zur Prüfung",
+      "needed": "Das Handbuch gilt nicht mehr. Dieser Schritt muss geprüft werden.",
+      "at": "Nach dem Ende des Handbuchs geprüft: {{time}}"
+    }
   }
 }

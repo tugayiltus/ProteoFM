@@ -8918,6 +8918,20 @@
     },
     "noDraft": "Kullanımda olan bir prosedür bulunamadı.",
     "copy": "Taslağa kopyala",
-    "changed": "Taslak veya öneri bu arada değişti ve yeniden okundu. Seçiminizi kontrol edip bir kez daha kopyalayın."
+    "changed": "Taslak veya öneri bu arada değişti ve yeniden okundu. Seçiminizi kontrol edip bir kez daha kopyalayın.",
+    "fromManual": "Bu adım bir kılavuzdan geliyor.",
+    "review": {
+      "title": "Sona eren kılavuzun adımları",
+      "help": "Bu adımları şu anda geçerli olanla karşılaştırın. Yanlış olanı düzeltin veya kaldırın ve kaydedin. Taslak, siz gözden geçirmeyi onayladıktan sonra yayımlanabilir.",
+      "stepsOf": "{{manual}} kılavuzundan adımlar",
+      "open": "Adıma git: {{step}}",
+      "confirm": "Gözden geçirmeyi onayla",
+      "saveFirst": "Gözden geçirmeyi onaylamadan önce taslağı kaydedin.",
+      "changed": "Taslak veya bir kılavuz bu arada değişti ve liste yeniden okundu. Onaylamadan önce bir kez daha bakın.",
+      "done": "Gözden geçirme onaylandı. Henüz hiçbir şey yayımlanmadı.",
+      "go": "Gözden geçirmeye git",
+      "needed": "Kılavuz artık yürürlükte değil. Bu adımın gözden geçirilmesi gerekiyor.",
+      "at": "Kılavuz sona erdikten sonra gözden geçirildi: {{time}}"
+    }
   }
 }

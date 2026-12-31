@@ -63,7 +63,7 @@ function Details({ item }: { item: ManualSuggestionItem }) {
         <MetadataListItem label={t('locations.state')}><ManualBadge manual={manual} /></MetadataListItem>
       </MetadataList>
       {file?.scanState === 'Clean' && <HStack><Link href={contentAddress(orgId, file.id)}>{t('manualSteps.openManual')}</Link></HStack>}
-      <Notice item={item} />
+      {!copiedAt && <Notice item={item} />}
       {copiedAt && (
         <Banner
           role="status" status="success" container="card"

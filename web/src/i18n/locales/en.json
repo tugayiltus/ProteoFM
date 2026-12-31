@@ -8918,6 +8918,20 @@
     },
     "noDraft": "No procedure in use was found.",
     "copy": "Copy into the draft",
-    "changed": "The draft or the suggestion has changed meanwhile and was read again. Check your choice and copy once more."
+    "changed": "The draft or the suggestion has changed meanwhile and was read again. Check your choice and copy once more.",
+    "fromManual": "This step comes from a manual.",
+    "review": {
+      "title": "Steps of a manual that ended",
+      "help": "Compare these steps with what holds now. Correct or remove what is wrong, and save. The draft can be published after you confirm the review.",
+      "stepsOf": "Steps from {{manual}}",
+      "open": "Go to the step: {{step}}",
+      "confirm": "Confirm the review",
+      "saveFirst": "Save the draft before you confirm the review.",
+      "changed": "The draft or a manual has changed meanwhile, and the list was read again. Look at it once more before you confirm.",
+      "done": "The review is confirmed. Nothing is published yet.",
+      "go": "Go to the review",
+      "needed": "The manual is not in force any more. This step needs a review.",
+      "at": "Reviewed after the manual ended: {{time}}"
+    }
   }
 }
