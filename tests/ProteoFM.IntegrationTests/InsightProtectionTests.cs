@@ -154,6 +154,30 @@ public sealed class InsightProtectionTests(DatabaseFixture database, StorageFixt
         Assert.Single(Drafter.Calls);
     }
 
+    /// <summary>A repeated finding is one row for its group, and that row names only the newest one.</summary>
+    [Fact]
+    public async Task ARepeatedFindingIsJudgedByEveryFindingOfItsGroup()
+    {
+        await AllowAsync();
+        var work = await CreateWorkAsync();
+        var asset = await AddAssetAsync("P-1", "Pump");
+        var (first, fields) = await InspectedAsync(questions: 3, answered: 0);
+        var (second, _) = await InspectedAsync(questions: 1, answered: 0);
+        var now = Api.Clock.GetUtcNow();
+        await PutFindingsAsync(first, fields, asset, work, now.AddMinutes(-1));
+        await PutFindingsAsync(second, fields, asset, null, now);
+        var order = new { kind = "Report", reportId = "R29" };
+
+        Assert.Equal("Done", await RunStateAsync(await ExplainAsync(order)));
+        Assert.Single(Drafter.Calls);
+        await MakeWorkSensitiveAsync(work);
+
+        Assert.Equal("Withheld", TextOf(await PreviewAsync(order), "state"));
+        Assert.Equal(IsWithheld, (await TryStartAsync(order)).Refusal);
+        await DeliverAsync();
+        Assert.Single(Drafter.Calls);
+    }
+
     /// <summary>The hours of a person sum up work that no row names, so nobody can tell whether it is sensitive.</summary>
     [Fact]
     public async Task AReportWhoseWorkCannotBeFoundCountsAsSensitive()
@@ -277,6 +301,15 @@ public sealed class InsightProtectionTests(DatabaseFixture database, StorageFixt
             + "coalesce(started_at, $3) WHERE id = $1",
             inspection, work, Api.Clock.GetUtcNow());
     }
+
+    /// <summary>One finding at the asset for each question. A work corrects one finding, here the first.</summary>
+    private async Task PutFindingsAsync(Guid inspection, Guid[] fields, Guid asset, Guid? corrective, DateTimeOffset at) =>
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.findings (tenant_id, id, facility_id, inspection_id, field_id, asset_id, corrective_work_order_id, "
+            + "is_critical_question, title, severity, state, notices_sent, created_by, created_at, version) "
+            + "SELECT $1, gen_random_uuid(), $2, $3, field, $5, CASE WHEN field = ($4::uuid[])[1] THEN $6::uuid END, "
+            + "false, 'N', 'Low', 'Open', 0, gen_random_uuid(), $7, 1 FROM unnest($4::uuid[]) field",
+            Organization.Id, Organization.FacilityId, inspection, fields, asset, corrective ?? (object)DBNull.Value, at);
 
     private async Task MakeWorkSensitiveAsync(Guid work)
     {

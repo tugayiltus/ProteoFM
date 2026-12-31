@@ -72,7 +72,11 @@ public sealed class InsightOrigins(ProteoDbContext context, TranslationSources s
                 break;
 
             case ReportSubject.Finding:
-                var findings = context.Findings.Where(row => ids.Contains(row.Id));
+                // A repeated finding stands in the report only as the newest of its group, so the others are looked at too.
+                var listed = context.Findings.Where(row => ids.Contains(row.Id));
+                var findings = context.Findings.Where(row => ids.Contains(row.Id)
+                    || (row.AssetId != null && row.FieldId != null && listed.Any(
+                        one => one.AssetId == row.AssetId && one.FieldId == row.FieldId && one.FacilityId == row.FacilityId)));
                 inspections = context.Inspections.Where(row => findings.Any(finding => finding.InspectionId == row.Id));
                 works = findings.Select(row => row.WorkOrderId).Concat(findings.Select(row => row.CorrectiveWorkOrderId))
                     .Concat(findings.Select(row => row.OriginWorkOrderId))
