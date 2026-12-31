@@ -12335,6 +12335,92 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("asset_risk_checks", "org");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Reliability.ConditionPilot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ChannelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("channel_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly>("FromDay")
+                        .HasColumnType("date")
+                        .HasColumnName("from_day");
+
+                    b.Property<byte[]>("InputHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("input_hash");
+
+                    b.Property<string>("Inputs")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("inputs");
+
+                    b.Property<bool>("IsWithoutRepairs")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_without_repairs");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("method");
+
+                    b.Property<int>("MethodVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("method_version");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly>("ToDay")
+                        .HasColumnType("date")
+                        .HasColumnName("to_day");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("unit");
+
+                    b.PrimitiveCollection<List<Guid>>("WorkIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("work_ids");
+
+                    b.HasKey("Id")
+                        .HasName("pk_condition_pilots");
+
+                    b.HasIndex("TenantId", "ChannelId", "FromDay", "ToDay", "MethodVersion", "InputHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_condition_pilots_run");
+
+                    b.ToTable("condition_pilots", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_condition_pilots_input_hash", "octet_length(input_hash) = 32");
+
+                            t.HasCheckConstraint("ck_condition_pilots_period", "from_day <= to_day");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Reliability.Downtime", b =>
                 {
                     b.Property<Guid>("Id")
@@ -14136,9 +14222,17 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<DateTimeOffset?>("DeactivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deactivated_at");
+
                     b.Property<int?>("ExpectedSeconds")
                         .HasColumnType("integer")
                         .HasColumnName("expected_seconds");
+
+                    b.Property<DateTimeOffset?>("InstalledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("installed_at");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
@@ -14168,6 +14262,23 @@ namespace ProteoFM.Migrator.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasColumnName("quantity");
+
+                    b.Property<DateTimeOffset?>("ReactivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reactivated_at");
+
+                    b.Property<string>("RemovalReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("removal_reason");
+
+                    b.Property<DateTimeOffset?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("removed_at");
+
+                    b.Property<Guid?>("RemovedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("removed_by");
 
                     b.Property<string>("Source")
                         .IsRequired()
@@ -14210,7 +14321,6 @@ namespace ProteoFM.Migrator.Migrations
                         .HasFilter("source = 'Manual'");
 
                     b.HasIndex("TenantId", "SourceSystem", "Key")
-                        .IsUnique()
                         .HasDatabaseName("ix_channels_tenant_id_source_system_key")
                         .HasFilter("key IS NOT NULL");
 
@@ -14218,7 +14328,15 @@ namespace ProteoFM.Migrator.Migrations
                         {
                             t.HasCheckConstraint("ck_channels_interval", "expected_seconds BETWEEN 10 AND 2678400");
 
+                            t.HasCheckConstraint("ck_channels_off", "deactivated_at IS NULL OR NOT is_active");
+
+                            t.HasCheckConstraint("ck_channels_removal", "num_nonnulls(removed_at, removed_by, removal_reason) IN (0, 3) AND (removed_at IS NULL OR NOT is_active)");
+
+                            t.HasCheckConstraint("ck_channels_sensor", "source <> 'Manual' OR num_nonnulls(installed_at, removed_at) = 0");
+
                             t.HasCheckConstraint("ck_channels_source", "num_nonnulls(source_system, key, expected_seconds) = CASE WHEN source = 'Manual' THEN 0 ELSE 3 END");
+
+                            t.HasCheckConstraint("ck_channels_time", "removed_at > installed_at");
                         });
                 });
 
@@ -14264,6 +14382,54 @@ namespace ProteoFM.Migrator.Migrations
                         .HasDatabaseName("ix_channel_choices_tenant_id_meter_id_valid_from");
 
                     b.ToTable("channel_choices", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Telemetry.ChannelOutage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ChannelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("channel_id");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<DateTimeOffset>("LastSampleAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_sample_at");
+
+                    b.Property<DateTimeOffset?>("NextSampleAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_sample_at");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_channel_outages");
+
+                    b.HasIndex("TenantId", "ChannelId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_channel_outages_open")
+                        .HasFilter("ended_at IS NULL");
+
+                    b.HasIndex("TenantId", "ChannelId", "OpenedAt")
+                        .HasDatabaseName("ix_channel_outages_tenant_id_channel_id_opened_at");
+
+                    b.ToTable("channel_outages", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_channel_outages_time", "opened_at > last_sample_at AND ended_at >= opened_at AND next_sample_at > last_sample_at AND (next_sample_at IS NULL OR ended_at IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Telemetry.Sample", b =>
@@ -22565,6 +22731,24 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_asset_risk_checks_assets_tenant_id_asset_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Reliability.ConditionPilot", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_condition_pilots_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Telemetry.Channel", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ChannelId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_condition_pilots_channels_tenant_id_channel_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Reliability.Downtime", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -23122,6 +23306,17 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_channel_choices_channels_tenant_id_meter_id_channel_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Telemetry.ChannelOutage", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Telemetry.Channel", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ChannelId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_channel_outages_channels_tenant_id_channel_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Telemetry.Sample", b =>
