@@ -7,6 +7,10 @@ import { reportRoot } from '../reports/reports';
 import { questionQuery, type OperationQuestion } from './filter';
 
 export type OperationViewItem = components['schemas']['OperationViewItem'];
+export type OperationView = components['schemas']['OperationView'];
+export type OperationColumn = components['schemas']['OperationColumn'];
+export type OperationRow = components['schemas']['OperationRow'];
+export type OperationCell = components['schemas']['OperationCell'];
 
 export const OPERATIONS_ADDRESS = '/reports/operations';
 export const viewAddress = (id: string) => `${OPERATIONS_ADDRESS}/${id}`;

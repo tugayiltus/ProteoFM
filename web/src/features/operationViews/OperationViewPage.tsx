@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Spinner } from '@astryxdesign/core/Spinner';
@@ -5,12 +6,14 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { OperationFilters } from './OperationFilters';
 import { OperationProblem } from './OperationProblem';
+import { OperationTable, OperationTotals } from './OperationTable';
 import { questionOf } from './filter';
 import { knownView, OPERATIONS_ADDRESS, useOperationView, useOperationViews, type OperationViewItem } from './operationViews';
 import { useSpanText } from './useSpanText';
@@ -30,6 +33,13 @@ function Result({ view }: { view: OperationViewItem }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <Text type="supporting" color="secondary">{`${spanText(data) ?? ''}. ${t('reports.asOf', { time: dateTime(data.asOf) })}`}</Text>
+      )}
+      {data?.hidesPersons && <Banner status="info" container="card" title={t('operationViews.hidesPersons')} />}
+      {data && <OperationTotals view={data} />}
+      {data && (
+        <ListFrame address={address} none={t('operationViews.none')} error={null} data={data.rows}>
+          <OperationTable name={known ? t(`operationViews.name.${known}`) : view.id} view={data} />
+        </ListFrame>
       )}
     </VStack>
   );
