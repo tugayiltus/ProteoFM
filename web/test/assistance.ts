@@ -17,12 +17,12 @@ export const ASSISTANCE = `${ORG}/settings/assistance`;
 export const ASSISTANCE_OFF: Settings = {
   transcription: { isOn: false, address: null, hasKey: false },
   drafting: { isOn: false, address: null, hasKey: false },
-  sendsSensitive: false, version: 0,
+  explains: false, sendsSensitive: false, version: 0,
 };
 export const ASSISTANCE_ON: Settings = {
   transcription: { isOn: true, address: 'https://speech.north.test', hasKey: true },
   drafting: { isOn: true, address: 'https://drafts.north.test', hasKey: false },
-  sendsSensitive: false, version: 3,
+  explains: false, sendsSensitive: false, version: 3,
 };
 
 const id = (end: string) => `0199b3a0-0000-7000-8000-0000000f5${end}`;
