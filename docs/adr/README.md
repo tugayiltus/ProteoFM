@@ -86,3 +86,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0080](0080-suggestions-that-a-person-decides.md) | Suggestions that a person decides | accepted | 2026-12-31 |
 | [0081](0081-costs-leave-line-by-line-and-people-come-in-as-days.md) | Costs leave line by line, and an outside system for people only takes time away | accepted | 2026-12-31 |
 | [0083](0083-only-a-confirmed-alarm-opens-a-downtime.md) | Only a code that a planner confirmed opens a downtime, and its end approves no work | accepted | 2026-12-31 |
+| [0086](0086-steps-from-the-manual-of-exactly-the-model.md) | Steps come only from the manual of exactly the model, and a person copies them | accepted | 2026-12-31 |

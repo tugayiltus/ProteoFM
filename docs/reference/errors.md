@@ -236,10 +236,20 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `stock.source_is_elsewhere` | 409 | Another system keeps these quantities. Change them there. | A store or a part has one authoritative source. ProteoFM changes such quantities only by a list of that source, and a list of another one is refused too. |
 | `stock.wrong_code` | 409 | This code belongs to another part. Scan the part that is reserved. | The scanned code is neither the barcode nor the SKU of the reserved part. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
-| `suggestion.choice_needed` | 409 | Choose the asset first. More than one fits, or the match is uncertain. | Also the answer when the source names an asset that nobody has confirmed. A person can also decide that the work has none. |
+| `suggestion.choice_needed` | 409 | Choose the asset first. More than one fits, or the match is uncertain. | Also the answer when the source names an asset that nobody has confirmed. Also the answer when a picture shows something else than the asset of the report. A person can also decide that the work has none. |
 | `suggestion.decided` | 409 | Somebody has already decided about this suggestion. | A suggestion is approved or rejected once. The answer of `GET /suggestions/{id}` holds the decision. |
 | `suggestion.source_changed` | 409 | The source has changed or is gone. Make a new suggestion. | An approval is for exactly the version of the source that the suggestion was made from. |
 | `suggestion.work_exists` | 409 | There is already work for this, but you cannot see it. Ask its planner. | The finding or the alarm already has its work. Somebody who sees the work is led to it instead. |
+| `manual.asset_without_model` | 409 | This asset has no manufacturer or no model. Add both first. | Only a manual of exactly the manufacturer and the model is used, so nothing can fit. |
+| `manual.edition_taken` | 409 | This manual already has this edition. | Two editions of one manual never have the same name. A withdrawn edition can be entered again. |
+| `manual.file_not_ready` | 409 | The file of this manual is missing or not checked yet. | Only a file that passed the virus scan is sent to a server. |
+| `manual.has_file` | 409 | This edition already has a file. Withdraw it and enter it again to use another one. | An edition takes one file, because steps name its pages. |
+| `manual.none_fits` | 409 | There is no manual of exactly this manufacturer and model. | A manual of another model of the same manufacturer never counts. |
+| `manual.not_in_force` | 409 | This manual is not in force. | It was withdrawn, has ended or has not started yet. Also the answer when it ended between the suggestion and the copy, or when the asset has another model now. |
+| `manual.replaced` | 409 | There is already a newer edition of this manual. | A new edition follows the newest one only. |
+| `manual.withdrawn` | 409 | This manual was withdrawn. | A withdrawn manual can be read, and nothing of it changes any more. |
+| `manual_suggestion.copied` | 409 | Steps of this suggestion were already copied. Ask for a new one. | A suggestion is copied once. `GET /manual-suggestions/{id}` names the procedure. |
+| `manual_suggestion.not_ready` | 409 | This suggestion has no steps to copy. | The server has not answered yet, or it failed. |
 | `support_request.decided` | 409 | This request was already decided, or the work is with somebody else now. | Somebody decided first, or the work went to somebody else on another way. |
 | `support_request.waiting` | 409 | A request for this work already waits for a decision. | One request of each piece of work waits at a time. |
 | `team.inactive` | 409 | This team is inactive. Activate it first. | An inactive team takes no new members and no new leader. |
@@ -282,6 +292,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `procedure.code_taken` | 409 | This code is already in use. | A code is unique among the procedures, also the archived ones. |
 | `procedure.file_in_use` | 409 | This file is in use in the draft or in a published version. | Only a file that neither the draft nor a version names can be deleted from a procedure. |
 | `procedure.has_faults` | 409 | This draft cannot be used yet. Correct the marked faults first. | A draft with faults is published or previewed. The draft names each fault in `faults`. |
+| `procedure.review_needed` | 409 | A manual behind this draft is not in force any more. Review its steps first. | `GET /procedures/{id}/manual-sources` names the steps. Somebody with the right to publish confirms them, or takes them out of the draft. |
 | `procedure.too_many_files` | 409 | This procedure already has 100 files. | A procedure has at most 100 files, those of its earlier versions included. |
 | `work_order.photo_required` | 422 | Add a photo of the finished work first. | The category asks for a photo that the assigned person added in the present round. |
 | `work_order.closure_code_required` | 422 | Choose a closure code first. | The category asks for a closure code. |
