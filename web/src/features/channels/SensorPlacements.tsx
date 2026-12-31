@@ -38,7 +38,7 @@ export function SensorPlacements({ details, canManage }: { details: ChannelDetai
           {
             key: 'meter', header: t('measurements.place'), width: proportional(1, { minWidth: CELL_WIDTH }),
             renderCell: ({ channelId, meter }) => (
-              <VStack gap={0}>
+              <VStack gap={2}>
                 <PlaceLink asset={meter.asset} location={meter.location} />
                 {channelId === channel.id
                   ? <Text type="supporting" color="secondary">{meter.name}</Text>
