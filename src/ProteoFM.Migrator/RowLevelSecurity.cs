@@ -3957,4 +3957,71 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>
+    /// The worker books the lines of a ledger and finds the ones that are due again. It also reads what an outside system says
+    /// about the days and the certificates of a person, because it assigns work. A line that is sent stays.
+    /// </summary>
+    public const string LedgerAndPeople =
+        """
+        ALTER TABLE org.ledger_lines ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.ledger_lines FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.ledger_lines USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.ledger_lines FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_try_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.ledger_lines AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (connector_id, cost_centre, state, problem, next_try_at, sent_by, version)
+            ON org.ledger_lines TO proteofm_api;
+        GRANT SELECT, UPDATE (state, problem, attempts, next_try_at, acceptance_number, answered_at, version)
+            ON org.ledger_lines TO proteofm_worker;
+
+        ALTER TABLE org.outside_people ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.outside_people FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.outside_people USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.outside_people AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.outside_people TO proteofm_api;
+
+        ALTER TABLE org.outside_availabilities ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.outside_availabilities FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.outside_availabilities USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.outside_availabilities AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (starts_at, ends_at, state, review, conflict, decided_by, decided_at, received_at, version),
+            DELETE ON org.outside_availabilities TO proteofm_api;
+        GRANT SELECT ON org.outside_availabilities TO proteofm_worker;
+
+        ALTER TABLE org.outside_certificates ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.outside_certificates FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.outside_certificates USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.outside_certificates AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (skill_id, valid_from, valid_until, is_withdrawn, review, conflict, decided_by, decided_at,
+            received_at, version), DELETE ON org.outside_certificates TO proteofm_api;
+        GRANT SELECT ON org.outside_certificates TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// Without the numbers of the ledger a cost could be booked a second time, and without the people an absence would be
+    /// forgotten. So the way back stops while there is one of them.
+    /// </summary>
+    public const string LedgerAndPeopleDown =
+        """
+        ALTER TABLE org.ledger_lines NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.outside_people NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.ledger_lines) THEN
+                RAISE EXCEPTION 'There are costs in an outside ledger. The version before cannot keep their numbers.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.outside_people) THEN
+                RAISE EXCEPTION 'There are people from an outside system. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
 }

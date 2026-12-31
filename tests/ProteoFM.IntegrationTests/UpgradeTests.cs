@@ -1414,6 +1414,46 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheLedgerMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Integrations", "LedgerAndPeople");
+
+    [Theory]
+    [InlineData(
+        "ledger_lines",
+        """
+        INSERT INTO org.ledger_lines (tenant_id, id, facility_id, cost_entry_id, connector_id, quantity, unit, state, attempts,
+            sent_by, created_at, version)
+        VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'Service',
+            'Waiting', 0, gen_random_uuid(), now(), 1)
+        """,
+        "There are costs in an outside ledger")]
+    [InlineData(
+        "outside_people",
+        """
+        INSERT INTO org.outside_people (tenant_id, id, source_system, outside_id, membership_id, created_by, created_at)
+        VALUES (gen_random_uuid(), gen_random_uuid(), 'people', 'P', gen_random_uuid(), gen_random_uuid(), now())
+        """,
+        "There are people from an outside system")]
+    public async Task TheWayBackStopsWhileThereAreCostsInALedgerOrPeopleFromOutside(string table, string row, string reason)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("LedgerAndPeople", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, row);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Integrations", Token));
+
+        Assert.StartsWith(reason, refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM org.{table}"));
+        await ExecuteAsync(connection, $"DELETE FROM org.{table}");
+        await context.Database.MigrateAsync("Integrations", Token);
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

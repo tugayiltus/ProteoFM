@@ -1056,6 +1056,35 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), 'erp', vendor_id, 'C-2', 'UnknownSku', 'Open', now(), 1 FROM line
         """,
 
+        $"""
+        WITH cost AS (
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, kind, cost_on, amount, currency, description, entered_by,
+                created_at)
+            VALUES ($1, gen_random_uuid(), {Site}, 'Other', '2025-01-01', 1, 'EUR', 'D', gen_random_uuid(), now())
+            RETURNING id, facility_id),
+        line AS (
+            INSERT INTO org.ledger_lines (tenant_id, id, facility_id, cost_entry_id, connector_id, quantity, unit, state, problem,
+                attempts, next_try_at, sent_by, created_at, version)
+            SELECT $1, gen_random_uuid(), cost.facility_id, cost.id, connector.id, 1, 'Service', 'Failed', 'NoAnswer', 1, now(),
+                gen_random_uuid(), now(), 1
+            FROM cost, (SELECT id FROM org.connectors WHERE tenant_id = $1 LIMIT 1) connector),
+        person AS (
+            INSERT INTO org.outside_people (tenant_id, id, source_system, outside_id, membership_id, created_by, created_at)
+            VALUES ($1, gen_random_uuid(), 'people', 'P', {Member}, gen_random_uuid(), now())
+            RETURNING id, source_system, membership_id),
+        availability AS (
+            INSERT INTO org.outside_availabilities (tenant_id, id, outside_person_id, membership_id, source_system, record_key,
+                starts_at, ends_at, state, review, received_at, version)
+            SELECT $1, gen_random_uuid(), id, membership_id, source_system, 'A', '2099-03-01Z', '2099-03-02Z', 'Away', 'None',
+                now(), 1
+            FROM person)
+        INSERT INTO org.outside_certificates (tenant_id, id, outside_person_id, membership_id, source_system, record_key,
+            skill_id, valid_from, is_withdrawn, review, received_at, version)
+        SELECT $1, gen_random_uuid(), person.id, person.membership_id, person.source_system, 'C', skill.id, '2026-01-01', false,
+            'None', now(), 1
+        FROM person, (SELECT id FROM org.skills WHERE tenant_id = $1 LIMIT 1) skill
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

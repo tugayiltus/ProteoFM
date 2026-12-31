@@ -450,6 +450,30 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             VALUES ($1, gen_random_uuid(), $2, $3, 'Other', '2026-01-01', -1, 'EUR', 'D', gen_random_uuid(), now())
             """,
             "fk_cost_entries_cost_entries_tenant_id_facility_id_reverses_id"),
+        ["cost of a line in a ledger"] = new(
+            "org.cost_entries",
+            """
+            INSERT INTO org.ledger_lines (tenant_id, id, facility_id, cost_entry_id, connector_id, quantity, unit, state,
+                attempts, sent_by, created_at, version)
+            SELECT $1, gen_random_uuid(), $2, $3, id, 1, 'Service', 'Waiting', 0, gen_random_uuid(), now(), 1
+            FROM org.connectors WHERE tenant_id = $1 LIMIT 1
+            """,
+            "fk_ledger_lines_cost_entries_tenant_id_facility_id_cost_entry_")
+        {
+            Target = "id NOT IN (SELECT cost_entry_id FROM org.ledger_lines)",
+        },
+        ["line that a line in a ledger takes back"] = new(
+            "org.ledger_lines",
+            """
+            INSERT INTO org.ledger_lines (tenant_id, id, facility_id, cost_entry_id, corrects_id, connector_id, quantity, unit,
+                state, attempts, sent_by, created_at, version)
+            SELECT $1, gen_random_uuid(), $2, cost.id, $3, connector.id, 1, 'Service', 'Waiting', 0, gen_random_uuid(), now(), 1
+            FROM org.connectors connector, org.cost_entries cost
+            WHERE connector.tenant_id = $1 AND cost.tenant_id = $1 AND cost.facility_id = $2
+                AND cost.id NOT IN (SELECT cost_entry_id FROM org.ledger_lines)
+            LIMIT 1
+            """,
+            "fk_ledger_lines_ledger_lines_tenant_id_facility_id_corrects_id"),
         ["movement of a cost"] = new(
             "org.stock_movements",
             """
@@ -889,9 +913,24 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
                 FROM work, (SELECT vendor_id, contract_id FROM org.vendor_jobs WHERE tenant_id = $1 LIMIT 1) first)
             INSERT INTO org.cost_entries (tenant_id, id, facility_id, kind, cost_on, amount, currency, description, entered_by,
                 created_at)
-            SELECT $1, gen_random_uuid(), facility_id, 'Other', '2025-01-01', 1, 'EUR', 'D', gen_random_uuid(), now() FROM work
+            SELECT $1, gen_random_uuid(), facility_id, 'Other', '2025-01-01', 1, 'EUR', 'D', gen_random_uuid(), now()
+            FROM work, generate_series(1, 2)
             """,
             organization.Id);
+
+        // One of the two costs is in a ledger. The other one is free for a new line.
+        await organization.ExecuteAsync(
+            """
+            INSERT INTO org.ledger_lines (tenant_id, id, facility_id, cost_entry_id, connector_id, quantity, unit, state, attempts,
+                sent_by, created_at, version)
+            SELECT $1, gen_random_uuid(), cost.facility_id, cost.id, connector.id, 1, 'Service', 'Waiting', 0, gen_random_uuid(),
+                now(), 1
+            FROM org.cost_entries cost, org.connectors connector
+            WHERE cost.tenant_id = $1 AND cost.facility_id = $2 AND connector.tenant_id = $1
+            LIMIT 1
+            """,
+            organization.Id,
+            await SecondSiteAsync(organization));
     }
 
     private static async Task<Guid> SecondSiteAsync(TestOrganization organization) =>
