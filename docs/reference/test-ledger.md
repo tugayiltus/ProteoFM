@@ -971,7 +971,7 @@ answer of the vendor.
 | WB6-T: a count opens the works behind it, and the list has the same number for the same reader | `OperationAccessTests.EveryCountOpensAsManyWorksForTheSameReader` | Passed |
 | WB6-T: the first and the last day have a time by the clock of the site, and a wrong filter is refused | `OperationViewTests.TheTimeOfDayBelongsToTheSite`, `OperationViewTests.ADayWithAChangeOfTheClockHasAllItsHours`, `OperationAccessTests.AWrongFilterIsRefusedAndNamed`, `WorkPeriodTests` | Passed |
 | WB6-T: costs and persons are checked each on its own | `OperationAccessTests.CostsVendorsPlacesAndPlansEachNeedTheirOwnRight`, `OperationAccessTests.WithoutTheRightToSeePersonsNobodyIsNamedAndNobodyCanBeGuessed`, `OperationAccessTests.WithoutTheRightToSeePersonsAServiceJobShowsNeitherItsArrivalNorItsStart` | Passed |
-| WB6-T: the views are saved views of the reports in the catalogue | `OperationViewTests.TheViewsStandOnReportsOfTheCatalogue` | Written, not run yet |
+| WB6-T: the views are saved views of the reports in the catalogue | `OperationViewTests.TheViewsStandOnReportsOfTheCatalogue` | Passed |
 | A23-T: two people for twenty minutes are forty minutes of labour and twenty of elapsed time, and the waiting is named | `OperationViewTests.TwoPeopleForTwentyMinutesAreFortyMinutesOfLabourAndTwentyOfElapsedTime` | Passed |
 | A23: only like work is compared, and the split by person is no ranking | `OperationViewTests.OnlyLikeWorkIsComparedAndTheMiddleValueCounts`, `OperationViewTests.ThePersonalSplitIsInTheOrderOfTheNamesAndComparesNobodyWithThePlan` | Passed |
 | WB6-T, screens: the list names the views, what each answers, its reports and what is missing | `operationViews.test.tsx`, `screens.spec.ts` | Passed |
@@ -1040,33 +1040,33 @@ The screens stand in the same table.
 
 | Scenario | Test | State |
 | --- | --- | --- |
-| D6-T: two reopenings of one work, a planned repeat and a separate fault do not mix | `OperationInterventionTests.ReopeningPlannedRepeatAndNewFaultStayApart` | Written, not run yet |
-| D6-T: two sites in two zones each keep their own hours and days | `OperationHourViewTests.EachSiteKeepsItsOwnHours`, `OperationSameSetTests.AFaultBelongsToTheDayOfItsOwnSite` | Written, not run yet |
-| D6-T: one page, the table and the file rest on the same works | `OperationSameSetTests.OnePageTheWholeTableAndTheFileHoldTheSameRowsAndTotals`, `OperationAccessTests.EveryCountOpensAsManyWorksForTheSameReader` | Written, not run yet |
-| D6: every view can be narrowed on the server, and a wrong filter is refused | `OperationFilterTests.AWrongOrUnfittingFilterIsRefusedInTheViewAndTheFile`, `OperationFilterTests.PriorityAndPersonNarrowEveryFigureTheListAndTheFile` | Written, not run yet |
-| D6, V01: the hour of the request stands apart from the hour of the work, beside the capacity of the shift | `OperationHourViewTests.TheHourOfTheRequestStandsApartFromTheHourOfTheWork`, `OperationHourViewTests.TheCapacityCountsAPersonOnceAndNotWhileAway`, `OperationHourViewTests.AShiftWhoseOnlyPersonIsAwayKeepsItsNameAndHasNoCapacity` | Written, not run yet |
-| D6, V01: a day that loses an hour has nothing in that hour | `OperationHourViewTests.ADayThatLosesAnHourHasNothingInIt` | Written, not run yet |
-| D6, V02: maintenance, measurement, inspection and fault are groups of their own | `OperationInterventionTests.MaintenanceMeasurementInspectionAndFaultAreFourGroupsAtEachPlace` | Written, not run yet |
-| D6, V04: the first and the present target and the time that is left stand together | `OperationInterventionTests.ALateWorkShowsItsFirstAndItsPresentTargetWithTheTimeThatIsLeft` | Written, not run yet |
-| D6, V05: unknown time never counts as running | `OperationAssetViewTests.RunningPlannedUnplannedAndUnknownTimeStayApart` | Written, not run yet |
-| D6, V06: the share of late works names its samples of the time before | `OperationInterventionTests.TheShareOfLateWorksStandsBesideAsManyDaysBeforeWithItsNumberOfWorks` | Written, not run yet |
-| D6, V07: prices, use and faults by vendor, and no vendor is held responsible | `OperationSupplyViewTests.VendorsOfAPartShowTheirPricesAndNoneIsHeldResponsible` | Written, not run yet |
-| D6, V08: results, critical findings and corrections, and the evidence only with its right | `OperationInspectionViewTests.AnswersResultsAndCorrectionsStandTogetherForEachInspection`, `InspectionEvidenceTests.TheViewOfInspectionsCountsSignaturesAndOnlyTheInspectionShowsThem` | Written, not run yet |
-| D6: a row offers the steps that the work itself allows this reader, and the step is checked again | `OperationActionTests.EachStateOffersWhatTheWorkItselfOffersToTheSameReader`, `OperationActionTests.AStepThatTheViewOfferedIsStillRefusedAfterTheWorkChanged` | Written, not run yet |
-| D6: sensitive categories and other kinds of work are in no count, row or file | `OperationSameSetTests.ASensitiveCategoryIsInNoCountNoRowAndNoFile`, `OperationSameSetTests.AKindOfWorkThatTheReaderMayNotSeeIsInNoCountNoRowAndNoFile` | Written, not run yet |
-| A13-T: the age of a pause grows while the clock of the service level stands | `SlaTests.ThePauseInTheViewGrowsWhileTheClockOfTheServiceLevelStands` | Written, not run yet |
-| A13-T: a work that goes on leaves the list | `OperationActionTests.OnlyWhoeverDoesTheWorkGoesOnWithItAndNotBesideAnotherOne`, `OperationPauseTests.WorkThatGoesToSomebodyElseIsNoLongerPaused` | Written, not run yet |
-| A21-T: a machine that runs longer is not taken for a worse one, and zero hours give no rate | `OperationSupplyViewTests.AnAssetThatRunsLongerIsNotTakenForAWorseOne` | Written, not run yet |
-| D6: the views show their numbers on the page, and a colour never stands alone | `interventions.test.tsx` | Written, not run yet |
-| D6: a step from the row keeps filter and page, and a work that no longer belongs leaves the list | `steps.test.tsx`, `interventions.spec.ts` | Written, not run yet |
-| D6: when somebody else was first the row is read again, and a lost answer sends the same change once | `steps.test.tsx` | Written, not run yet |
-| D6: a card opens the view with its filter, the way back brings the same page, and lost filters are named | `ways.test.tsx`, `interventions.spec.ts` | Written, not run yet |
-| D6: the days of a repeated fault are set by the organization, and an unreadable number is not saved | `organization.test.tsx` | Written, not run yet |
-| A13-T: a paused work goes on from its row and leaves the list, on a phone too | `steps.test.tsx`, `interventions.spec.ts` | Written, not run yet |
-| X1-T: no page, no planned page and no menu entry of an area that is left out, and each menu entry has a page | `scope.test.ts` | Written, not run yet |
-| X1-T: no data collection: no path, field, choice, permission, role, table, column or setting of such an area | `ScopeTests` | Written, not run yet |
-| X1-T: no outside call: no event of such an area, and only known code opens a connection | `OutboundTests` | Written, not run yet |
-| X1-T: the browser calls only its own server | `GatewayTests.TheGatewayAllowsTheMicrophoneAndTheLiveConnectionOnlyForItsOwnPages` | Written, not run yet |
+| D6-T: two reopenings of one work, a planned repeat and a separate fault do not mix | `OperationInterventionTests.ReopeningPlannedRepeatAndNewFaultStayApart` | Passed |
+| D6-T: two sites in two zones each keep their own hours and days | `OperationHourViewTests.EachSiteKeepsItsOwnHours`, `OperationSameSetTests.AFaultBelongsToTheDayOfItsOwnSite` | Passed |
+| D6-T: one page, the table and the file rest on the same works | `OperationSameSetTests.OnePageTheWholeTableAndTheFileHoldTheSameRowsAndTotals`, `OperationAccessTests.EveryCountOpensAsManyWorksForTheSameReader` | Passed |
+| D6: every view can be narrowed on the server, and a wrong filter is refused | `OperationFilterTests.AWrongOrUnfittingFilterIsRefusedInTheViewAndTheFile`, `OperationFilterTests.PriorityAndPersonNarrowEveryFigureTheListAndTheFile` | Passed |
+| D6, V01: the hour of the request stands apart from the hour of the work, beside the capacity of the shift | `OperationHourViewTests.TheHourOfTheRequestStandsApartFromTheHourOfTheWork`, `OperationHourViewTests.TheCapacityCountsAPersonOnceAndNotWhileAway`, `OperationHourViewTests.AShiftWhoseOnlyPersonIsAwayKeepsItsNameAndHasNoCapacity` | Passed |
+| D6, V01: a day that loses an hour has nothing in that hour | `OperationHourViewTests.ADayThatLosesAnHourHasNothingInIt` | Passed |
+| D6, V02: maintenance, measurement, inspection and fault are groups of their own | `OperationInterventionTests.MaintenanceMeasurementInspectionAndFaultAreFourGroupsAtEachPlace` | Passed |
+| D6, V04: the first and the present target and the time that is left stand together | `OperationInterventionTests.ALateWorkShowsItsFirstAndItsPresentTargetWithTheTimeThatIsLeft` | Passed |
+| D6, V05: unknown time never counts as running | `OperationAssetViewTests.RunningPlannedUnplannedAndUnknownTimeStayApart` | Passed |
+| D6, V06: the share of late works names its samples of the time before | `OperationInterventionTests.TheShareOfLateWorksStandsBesideAsManyDaysBeforeWithItsNumberOfWorks` | Passed |
+| D6, V07: prices, use and faults by vendor, and no vendor is held responsible | `OperationSupplyViewTests.VendorsOfAPartShowTheirPricesAndNoneIsHeldResponsible` | Passed |
+| D6, V08: results, critical findings and corrections, and the evidence only with its right | `OperationInspectionViewTests.AnswersResultsAndCorrectionsStandTogetherForEachInspection`, `InspectionEvidenceTests.TheViewOfInspectionsCountsSignaturesAndOnlyTheInspectionShowsThem` | Passed |
+| D6: a row offers the steps that the work itself allows this reader, and the step is checked again | `OperationActionTests.EachStateOffersWhatTheWorkItselfOffersToTheSameReader`, `OperationActionTests.AStepThatTheViewOfferedIsStillRefusedAfterTheWorkChanged` | Passed |
+| D6: sensitive categories and other kinds of work are in no count, row or file | `OperationSameSetTests.ASensitiveCategoryIsInNoCountNoRowAndNoFile`, `OperationSameSetTests.AKindOfWorkThatTheReaderMayNotSeeIsInNoCountNoRowAndNoFile` | Passed |
+| A13-T: the age of a pause grows while the clock of the service level stands | `SlaTests.ThePauseInTheViewGrowsWhileTheClockOfTheServiceLevelStands` | Passed |
+| A13-T: a work that goes on leaves the list | `OperationActionTests.OnlyWhoeverDoesTheWorkGoesOnWithItAndNotBesideAnotherOne`, `OperationPauseTests.WorkThatGoesToSomebodyElseIsNoLongerPaused` | Passed |
+| A21-T: a machine that runs longer is not taken for a worse one, and zero hours give no rate | `OperationSupplyViewTests.AnAssetThatRunsLongerIsNotTakenForAWorseOne` | Passed |
+| D6: the views show their numbers on the page, and a colour never stands alone | `interventions.test.tsx` | Passed |
+| D6: a step from the row keeps filter and page, and a work that no longer belongs leaves the list | `steps.test.tsx`, `interventions.spec.ts` | Passed |
+| D6: when somebody else was first the row is read again, and a lost answer sends the same change once | `steps.test.tsx` | Passed |
+| D6: a card opens the view with its filter, the way back brings the same page, and lost filters are named | `ways.test.tsx`, `interventions.spec.ts` | Passed |
+| D6: the days of a repeated fault are set by the organization, and an unreadable number is not saved | `organization.test.tsx` | Passed |
+| A13-T: a paused work goes on from its row and leaves the list, on a phone too | `steps.test.tsx`, `interventions.spec.ts` | Passed |
+| X1-T: no page, no planned page and no menu entry of an area that is left out, and each menu entry has a page | `scope.test.ts` | Passed |
+| X1-T: no data collection: no path, field, choice, permission, role, table, column or setting of such an area | `ScopeTests` | Passed |
+| X1-T: no outside call: no event of such an area, and only known code opens a connection | `OutboundTests` | Passed |
+| X1-T: the browser calls only its own server | `GatewayTests.TheGatewayAllowsTheMicrophoneAndTheLiveConnectionOnlyForItsOwnPages` | Passed |
 
 ## WB7, costs to a ledger and people from outside
 
@@ -1141,7 +1141,7 @@ screens are not built yet.
 | S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Passed. Open in A28: a message to a vendor that begins at an asset, and that a cancelled one makes no order, has no row and no test yet |
 | S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | Passed |
 | WB6 (F3) | Operation reports | WB6-T, A23-T | Passed |
-| D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Written, not run yet |
+| D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Passed |
 | S7 (F3) | Own roles, states and rules | S7-T | Passed |
 | G10 (F3) | Automatic translation of content | G10-T | Passed |
 | N3 (F3) | Free trial | N3-T | Passed |
