@@ -493,6 +493,8 @@ public static class ModuleServices
             .AddScoped<ProcedureService>()
             .AddScoped<ManualService>()
             .AddScoped<ManualSuggestionService>()
+            .AddScoped<ManualCopyService>()
+            .AddScoped<ProcedureSourceService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
             .AddScoped<AssetReader>()

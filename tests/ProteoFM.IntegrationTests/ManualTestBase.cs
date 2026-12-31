@@ -136,6 +136,45 @@ public abstract class ManualTestBase(DatabaseFixture database, StorageFixture st
         return await Admin.ReadAsync($"{StepSuggestions}/{asked.Id}");
     }
 
+    /// <summary>An answered suggestion for a machine, with the given steps.</summary>
+    protected async Task<JsonElement> SuggestedAsync(params string[] labels)
+    {
+        await TurnStepsOnAsync();
+        Drafter.Answer = _ => Steps([.. labels.Select((label, index) => Step(label, index + 1, $"{label}."))]);
+        return await AskAsync(await AddMachineAsync());
+    }
+
+    /// <summary>Copies the steps into a new procedure, or into the draft of a known one.</summary>
+    protected async Task<Answer> TryCopyAsync(
+        JsonElement suggestion, Guid? procedure = null, OrganizationClient? person = null, params string[] labels) =>
+        await (person ?? Admin).PostAsync($"{StepSuggestions}/{TextOf(suggestion, "id")}/copy", new
+        {
+            version = suggestion.GetProperty("version").GetInt32(),
+            stepIds = suggestion.GetProperty("steps").EnumerateArray()
+                .Where(step => labels.Length == 0 || labels.Contains(TextOf(step, "label")))
+                .Select(step => step.GetProperty("id").GetGuid()).ToList(),
+            procedureId = procedure,
+            procedureVersion = procedure is { } known ? await DraftVersionAsync(known) : (int?)null,
+            code = procedure is null ? $"P-{Guid.NewGuid():N}"[..12] : null,
+            title = procedure is null ? "Care of the pump" : null,
+        });
+
+    protected async Task<Guid> CopyAsync(JsonElement suggestion, Guid? procedure = null)
+    {
+        var copied = await TryCopyAsync(suggestion, procedure);
+        Assert.True(copied.Status == HttpStatusCode.OK, $"copy: {copied.Status} {copied.Body}");
+        return copied.Body.GetProperty("procedureId").GetGuid();
+    }
+
+    protected async Task<int> DraftVersionAsync(Guid procedure) =>
+        (await Admin.ReadAsync($"procedures/{procedure}")).GetProperty("version").GetInt32();
+
+    protected async Task<Answer> TryPublishAsync(Guid procedure, OrganizationClient? person = null) =>
+        await (person ?? Admin).PostAsync(
+            $"procedures/{procedure}/publish", new { version = await DraftVersionAsync(procedure) });
+
+    protected Task<JsonElement> SourcesAsync(Guid procedure) => Admin.ReadAsync($"procedures/{procedure}/manual-sources");
+
     protected static IReadOnlyList<Guid> IdsOf(JsonElement rows) =>
         [.. rows.EnumerateArray().Select(row => row.GetProperty("id").GetGuid())];
 

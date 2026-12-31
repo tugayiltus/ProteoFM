@@ -76,7 +76,7 @@ public sealed class ManualSuggestionService(
         }, cancellationToken);
 
     /// <summary>A manual that the person names has to fit as strictly as one that the server finds.</summary>
-    private static Manual Choose(ManualMatch match, Guid? manualId)
+    internal static Manual Choose(ManualMatch match, Guid? manualId)
     {
         if (match.Reason is { } reason)
         {

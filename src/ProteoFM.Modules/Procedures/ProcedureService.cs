@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Manuals;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
@@ -18,7 +19,7 @@ public sealed class ProcedureService(
     TimeProvider clock)
 {
     internal const string Subject = "procedure";
-    private const string CodeTaken = "procedure.code_taken";
+    internal const string CodeTaken = "procedure.code_taken";
     private const string VersionConflict = "version.conflict";
 
     private static readonly ProcedureDefinition Empty = new() { Sections = [] };
@@ -264,9 +265,51 @@ public sealed class ProcedureService(
             context.Add(row);
             context.AddRange(files.Select(
                 fileId => new ProcedureFile { TenantId = active.TenantId, ProcedureId = row.Id, FileId = fileId }));
+            context.AddRange((await context.FindSourcesAsync(id, definition, token)).Select(source => new ProcedureSource
+            {
+                TenantId = active.TenantId,
+                ProcedureId = row.Id,
+                FieldId = source.FieldId,
+                ManualId = source.ManualId,
+                Page = source.Page,
+                Quote = source.Quote,
+                IsQuoteChecked = source.IsQuoteChecked,
+            }));
             events.Audit("procedure.copied", Subject, row.Id, active.UserId);
             return row;
         }, ItemOfAsync, cancellationToken);
+    }
+
+    /// <summary>Starts a procedure whose draft has one section. The caller checked the code, the title and the right.</summary>
+    internal Procedure StartWith(ActiveSession active, string code, string title, ProcedureSection section)
+    {
+        var row = new Procedure
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = active.TenantId,
+            Code = code.Trim(),
+            Title = title.Trim(),
+            Description = "",
+            Draft = WriteDraft(Empty with { Sections = [section] }, KnownReferences.None, out _),
+            CreatedAt = clock.GetUtcNow(),
+        };
+        context.Add(row);
+        events.Audit("procedure.created", Subject, row.Id, active.UserId);
+        return row;
+    }
+
+    /// <summary>Adds a section behind the others of a draft. The caller checked the right.</summary>
+    internal async Task<Procedure> AddSectionAsync(
+        ActiveSession active, Guid id, int version, ProcedureSection section, CancellationToken cancellationToken)
+    {
+        await context.LockProcedureAsync(id, cancellationToken);
+        var row = await FindOpenAsync(id, version, cancellationToken);
+        var draft = ProcedureJson.Read(row.Draft);
+        draft = draft with { Sections = [.. draft.Sections, section] };
+        row.Draft = WriteDraft(draft, await context.FindReferencesAsync(id, draft, cancellationToken), out _);
+        row.Version++;
+        events.Audit("procedure.draft_saved", Subject, id, active.UserId);
+        return row;
     }
 
     /// <summary>

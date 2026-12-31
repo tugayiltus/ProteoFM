@@ -26,6 +26,9 @@ internal static class ManualEndpoints
         var suggestions = organization.MapGroup("/manual-suggestions");
         suggestions.MapPost("", SuggestAsync).WithName("CreateManualSuggestion");
         suggestions.MapGet("/{id:guid}", GetSuggestionAsync).WithName("GetManualSuggestion");
+        suggestions.MapPost("/{id:guid}/copy", CopyAsync).WithName("CopyManualSteps");
+
+        organization.MapGet("/procedures/{id:guid}/manual-sources", ListSourcesAsync).WithName("ListProcedureSources");
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/manuals";
@@ -84,6 +87,16 @@ internal static class ManualEndpoints
     private static async Task<Ok<ManualSuggestionItem>> GetSuggestionAsync(
         Guid id, HttpContext http, ManualSuggestionService suggestions, CancellationToken cancellationToken) =>
         TypedResults.Ok(await suggestions.GetAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<CopiedManualSteps>> CopyAsync(
+        Guid id, ManualStepCopy copy, HttpContext http, ManualCopyService copies, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await copies.CopyAsync(
+            http.GetSession(), id, copy, WriteKeys.Read(http.Request, $"CopyManualSteps:{id}", copy),
+            $"/api/v1/orgs/{http.GetSession().TenantId}/procedures", cancellationToken));
+
+    private static async Task<Ok<ProcedureSources>> ListSourcesAsync(
+        Guid id, HttpContext http, ProcedureSourceService sources, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await sources.ListAsync(http.GetSession(), id, cancellationToken));
 
     private static async Task<Created<FileItem>> AddFileAsync(
         Guid id, string name, HttpContext http, ManualService manuals, CancellationToken cancellationToken)

@@ -71,3 +71,19 @@ internal sealed class ManualSuggestionConfiguration : IEntityTypeConfiguration<M
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class ProcedureSourceConfiguration : IEntityTypeConfiguration<ProcedureSource>
+{
+    public void Configure(EntityTypeBuilder<ProcedureSource> builder)
+    {
+        builder.ToTable("procedure_sources", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_procedure_sources_page", "(page > 0 AND quote <> '')"));
+        builder.HasKey(row => new { row.TenantId, row.ProcedureId, row.FieldId });
+        builder.Property(row => row.Quote).HasMaxLength(ManualStepReading.LongestQuote);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Procedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Manual>().WithMany().HasForeignKey(row => new { row.TenantId, row.ManualId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
