@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging;
 using ProteoFM.Images;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
-using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.WorkOrders;
@@ -50,7 +49,7 @@ public sealed partial class SuggestionDelivery(
             }
             catch (Exception error) when (AssistanceGate.IsOutage(error, cancellationToken))
             {
-                if (error is not DestinationNotApprovedException && message.Attempts < AssistanceGate.MostCalls)
+                if (AssistanceGate.ComesAgain(error, message.Attempts))
                 {
                     throw;
                 }
@@ -151,7 +150,7 @@ public sealed partial class SuggestionDelivery(
 
         if (file.ScanState != FileScanState.Clean)
         {
-            throw new HttpRequestException("The picture is not checked yet.");
+            throw new FileNotCheckedException();
         }
 
         if (file.PreviewSize is null || await storage.OpenAsync(
