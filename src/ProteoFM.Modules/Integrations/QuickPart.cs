@@ -49,11 +49,17 @@ public enum SkuReviewReason
     /// <summary>Two codes of the catalogue name the same part, so nobody can tell which one is right.</summary>
     DuplicateSku,
 
+    /// <summary>The outside system names another part of ours than the person who mapped the code.</summary>
+    OtherSku,
+
     /// <summary>The price or the pack does not fit the part.</summary>
     WrongPrice,
 
     /// <summary>A stock figure came for a code that no catalogue named.</summary>
     UnknownCode,
+
+    /// <summary>A stock figure came for a code that two suppliers of the store use for different parts.</summary>
+    AmbiguousCode,
 }
 
 public enum SkuReviewState
@@ -63,7 +69,7 @@ public enum SkuReviewState
     /// <summary>A person named the part. Each later catalogue uses it.</summary>
     Mapped,
 
-    /// <summary>A person decided that the code is not needed here.</summary>
+    /// <summary>A person decided that the code is not needed here. Only a person who names its part brings it back.</summary>
     Dismissed,
 
     /// <summary>A later catalogue was right by itself.</summary>
@@ -80,6 +86,9 @@ public sealed class SkuReview : ITenantOwned
     public required Guid TenantId { get; init; }
 
     public required string SourceSystem { get; init; }
+
+    /// <summary>Two suppliers can use the same code. A report of stock names no supplier, so it is empty there.</summary>
+    public Guid? VendorId { get; init; }
 
     public required string OutsideCode { get; init; }
 

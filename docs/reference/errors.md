@@ -408,6 +408,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `integration.scope_missing` | 403 | This key is not allowed to do that. | The key of an outside system does not have the scope for this address. |
 | `integration.source_failed` | 503 | The other system stopped answering. What already came is kept. Try again later. | The outside system stopped in the middle of its records. What came before stays, and a new run repeats nothing. |
 | `integration.source_taken` | 409 | This system already has an open connection. Close it first. | An outside system has one open connection. |
+| `integration.supplier_sites` | 409 | The supplier also serves sites that this connection does not cover. A connection for all its sites is needed. | A catalogue came for a supplier that also serves a site outside the connection. Its prices would count there too. Give the outside system a connection for all sites of the supplier. |
 | `security.handover_changed` | 409 | The open incidents changed meanwhile. Load the list again and look at it once more. | The receiver has to name exactly the incidents that are open now. One was recorded or closed meanwhile. |
 | `security.handover_open` | 409 | A handover of this site already waits to be accepted. | One handover of a site waits at a time. |
 | `security.handover_over` | 409 | This handover was already accepted or withdrawn. | An accepted or withdrawn handover never changes. |

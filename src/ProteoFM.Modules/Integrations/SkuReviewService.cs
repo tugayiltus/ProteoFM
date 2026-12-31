@@ -6,6 +6,7 @@ using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Integrations;
 
+/// <param name="VendorId">The supplier whose code it is, or empty when a report of stock brought it.</param>
 /// <param name="OutsideCode">The number of the outside system.</param>
 /// <param name="Sku">What the outside system took for our number, or empty.</param>
 /// <param name="Name">What the outside system calls it, or empty.</param>
@@ -13,8 +14,8 @@ namespace ProteoFM.Modules.Integrations;
 /// <param name="SeenAt">When the code last came.</param>
 /// <param name="Version">Has to come back with every change.</param>
 public sealed record SkuReviewItem(
-    Guid Id, string SourceSystem, string OutsideCode, string? Sku, string? Name, SkuReviewReason Reason, SkuReviewState State,
-    Guid? PartId, string? PartSku, string? PartName, DateTimeOffset SeenAt, DateTimeOffset? DecidedAt, int Version);
+    Guid Id, string SourceSystem, Guid? VendorId, string? VendorName, string OutsideCode, string? Sku, string? Name,
+    SkuReviewReason Reason, SkuReviewState State, Guid? PartId, string? PartSku, string? PartName, DateTimeOffset SeenAt, DateTimeOffset? DecidedAt, int Version);
 
 /// <param name="PartId">An active part. The next catalogue uses it for the code.</param>
 public sealed record SkuMapping([property: JsonRequired] int Version, [property: JsonRequired] Guid PartId);
@@ -88,12 +89,15 @@ public sealed class SkuReviewService(
         var ids = rows.Select(row => row.PartId).OfType<Guid>().Distinct().ToList();
         var parts = await context.Parts.AsNoTracking().Where(row => ids.Contains(row.Id))
             .ToDictionaryAsync(row => row.Id, cancellationToken);
+        var suppliers = rows.Select(row => row.VendorId).OfType<Guid>().Distinct().ToList();
+        var names = await context.Vendors.Where(row => suppliers.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
         return [.. rows.Select(row =>
         {
             var part = row.PartId is { } partId ? parts[partId] : null;
             return new SkuReviewItem(
-                row.Id, row.SourceSystem, row.OutsideCode, row.Sku, row.Name, row.Reason, row.State, row.PartId, part?.Sku,
-                part?.Name, row.SeenAt, row.DecidedAt, row.Version);
+                row.Id, row.SourceSystem, row.VendorId, row.VendorId is { } vendorId ? names[vendorId] : null, row.OutsideCode,
+                row.Sku, row.Name, row.Reason, row.State, row.PartId, part?.Sku, part?.Name, row.SeenAt, row.DecidedAt, row.Version);
         })];
     }
 }

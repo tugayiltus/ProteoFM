@@ -40,7 +40,8 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
             context, entry.FacilityId, content.WarehouseCode, "catalog.warehouseCode", cancellationToken);
         var vendorId = await FindSupplierAsync(
             context, entry.FacilityId, content.SupplierCode, "catalog.supplierCode", cancellationToken);
-        var lines = await SortAsync(entry, content.Items, cancellationToken);
+        await RequireSitesOfSupplierAsync(entry.ConnectorId, vendorId, cancellationToken);
+        var lines = await SortAsync(entry, vendorId, content.Items, cancellationToken);
         var earlier = await ReplaceAsync(entry.SourceSystem, warehouseId, vendorId, cancellationToken);
         if (lines.Count == 0)
         {
@@ -99,20 +100,58 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
             .Where(row => row.SourceSystem == entry.SourceSystem && row.WarehouseId == warehouseId)
             .ToListAsync(cancellationToken);
         var byCode = parts.ToLookup(row => row.OutsideCode, StringComparer.Ordinal);
-        var reviews = await FindReviewsAsync(entry.SourceSystem, content.Items.Select(item => item.Code), cancellationToken);
+        var codes = content.Items.Select(item => item.Code.Trim()).ToList();
+        var reviews = await FindReviewsAsync(entry.SourceSystem, null, codes, cancellationToken);
+        var ofSuppliers = await context.SkuReviews
+            .Where(row => row.SourceSystem == entry.SourceSystem && row.VendorId != null && codes.Contains(row.OutsideCode))
+            .Select(row => row.OutsideCode).ToListAsync(cancellationToken);
         foreach (var item in content.Items)
         {
             var code = item.Code.Trim();
-            foreach (var part in byCode[code].Where(row => row.StockAt is null || row.StockAt < content.At))
+            var review = reviews.GetValueOrDefault(code);
+            if (review is { State: SkuReviewState.Dismissed })
+            {
+                continue;
+            }
+
+            var isMapped = review is { State: SkuReviewState.Mapped };
+            var named = isMapped ? parts.FindAll(row => row.PartId == review!.PartId) : [.. byCode[code]];
+            if (named.Count == 0 || named.DistinctBy(row => row.PartId).Skip(1).Any())
+            {
+                // An unknown code that a catalogue brought to the review already waits there with a better reason.
+                var reason = named.Count == 0 ? SkuReviewReason.UnknownCode : SkuReviewReason.AmbiguousCode;
+                if (review is null && (reason == SkuReviewReason.AmbiguousCode || !ofSuppliers.Contains(code)))
+                {
+                    Review(reviews, entry, null, code, null, null, reason);
+                }
+
+                continue;
+            }
+
+            foreach (var part in named.Where(row => row.StockAt is null || row.StockAt < content.At))
             {
                 (part.StockQuantity, part.StockAt) = (item.Quantity, content.At.ToUniversalTime());
             }
 
-            // A code that a catalogue brought to the review already waits there with a better reason.
-            if (!byCode.Contains(code) && !reviews.ContainsKey(code))
+            if (review is { State: SkuReviewState.Open })
             {
-                Review(reviews, entry, code, null, null, SkuReviewReason.UnknownCode);
+                review.State = SkuReviewState.Resolved;
+                review.Version++;
             }
+        }
+    }
+
+    /// <summary>
+    /// The prices of a supplier count at each of its sites. So only a connection that has them all sends its catalogue. The
+    /// refusal names no site, because the connection may not know of it.
+    /// </summary>
+    private async Task RequireSitesOfSupplierAsync(Guid connectorId, Guid vendorId, CancellationToken cancellationToken)
+    {
+        var sites = await context.Connectors.Where(row => row.Id == connectorId).Select(row => row.FacilityIds)
+            .SingleAsync(cancellationToken);
+        if (!await context.ManagesVendorAsync(new AccessScope(sites), vendorId, cancellationToken))
+        {
+            throw new RejectedException(RejectionKind.Conflict, "integration.supplier_sites");
         }
     }
 
@@ -180,11 +219,17 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
         }
     }
 
-    /// <summary>Keeps the lines whose part and price are certain. The others go to the review.</summary>
+    /// <summary>
+    /// Keeps the lines whose part and price are certain. The others go to the review. A code that a person dismissed counts for
+    /// nothing until a person names its part.
+    /// </summary>
     private async Task<List<(OutsideCatalogItem Item, Guid PartId)>> SortAsync(
-        InboxEvent entry, IReadOnlyList<OutsideCatalogItem> items, CancellationToken cancellationToken)
+        InboxEvent entry, Guid vendorId, IReadOnlyList<OutsideCatalogItem> all, CancellationToken cancellationToken)
     {
-        var reviews = await FindReviewsAsync(entry.SourceSystem, items.Select(item => item.Code), cancellationToken);
+        var reviews = await FindReviewsAsync(
+            entry.SourceSystem, vendorId, all.Select(item => item.Code.Trim()), cancellationToken);
+        var items = all.Where(
+            item => reviews.GetValueOrDefault(item.Code.Trim()) is not { State: SkuReviewState.Dismissed }).ToList();
         var numbers = items.Select(item => item.Sku?.Trim()).OfType<string>().Distinct().ToList();
         var named = reviews.Values.Select(row => row.PartId).OfType<Guid>().ToList();
         var parts = await context.Parts.AsNoTracking()
@@ -198,9 +243,12 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
         foreach (var (item, part) in found)
         {
             var code = item.Code.Trim();
-            if (ReasonOf(item, part, uses) is { } reason)
+            var reason = IsOtherSku(item, part, reviews.GetValueOrDefault(code), parts)
+                ? SkuReviewReason.OtherSku
+                : ReasonOf(item, part, uses);
+            if (reason is { } wrong)
             {
-                Review(reviews, entry, code, Clean(item.Sku), Clean(item.Name), reason);
+                Review(reviews, entry, vendorId, code, Clean(item.Sku), Clean(item.Name), wrong);
                 continue;
             }
 
@@ -214,6 +262,15 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
 
         return good;
     }
+
+    /// <summary>
+    /// The outside system names another part of ours than the person did. That is fine once a person decided about the code with
+    /// this very number in view.
+    /// </summary>
+    private static bool IsOtherSku(OutsideCatalogItem item, Part? part, SkuReview? review, List<Part> parts) =>
+        part is not null && review?.PartId is not null && Clean(item.Sku) is { } sku && sku != part.Sku
+        && parts.Exists(row => row.Sku == sku)
+        && !(review.State == SkuReviewState.Mapped && review.Sku == sku && review.Reason != SkuReviewReason.UnknownSku);
 
     private static SkuReviewReason? ReasonOf(OutsideCatalogItem item, Part? part, Dictionary<Guid, int> uses)
     {
@@ -233,17 +290,17 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
     }
 
     private async Task<Dictionary<string, SkuReview>> FindReviewsAsync(
-        string sourceSystem, IEnumerable<string> codes, CancellationToken cancellationToken)
+        string sourceSystem, Guid? vendorId, IEnumerable<string> codes, CancellationToken cancellationToken)
     {
-        var wanted = codes.Select(code => code.Trim()).ToList();
-        return await context.SkuReviews.Where(row => row.SourceSystem == sourceSystem && wanted.Contains(row.OutsideCode))
+        var wanted = codes.ToList();
+        return await context.SkuReviews
+            .Where(row => row.SourceSystem == sourceSystem && row.VendorId == vendorId && wanted.Contains(row.OutsideCode))
             .ToDictionaryAsync(row => row.OutsideCode, StringComparer.Ordinal, cancellationToken);
     }
 
-    /// <summary>What a person dismissed stays dismissed.</summary>
     private void Review(
-        Dictionary<string, SkuReview> reviews, InboxEvent entry, string code, string? sku, string? name,
-        SkuReviewReason reason)
+        Dictionary<string, SkuReview> reviews, InboxEvent entry, Guid? vendorId, string code, string? sku,
+        string? name, SkuReviewReason reason)
     {
         var now = clock.GetUtcNow();
         if (reviews.GetValueOrDefault(code) is not { } review)
@@ -253,6 +310,7 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
                 Id = Guid.CreateVersion7(),
                 TenantId = entry.TenantId,
                 SourceSystem = entry.SourceSystem,
+                VendorId = vendorId,
                 OutsideCode = code,
                 Sku = sku,
                 Name = name,
@@ -263,7 +321,7 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
         }
 
         (review.Sku, review.Name, review.Reason, review.SeenAt) = (sku, name, reason, now);
-        review.State = review.State == SkuReviewState.Dismissed ? SkuReviewState.Dismissed : SkuReviewState.Open;
+        review.State = SkuReviewState.Open;
         review.Version++;
     }
 

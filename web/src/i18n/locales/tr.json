@@ -1321,7 +1321,8 @@
     "integration_expired": "Bu bağlantının süresi doldu. Önce yeni bir anahtar verin.",
     "integration_no_adapter": "Kayıt istenebilecek bir sistem ayarlanmamış. Bu kurulumun işletmecisine başvurun.",
     "integration_source_failed": "Diğer sistem yanıt vermeyi kesti. Gelenler saklandı. Daha sonra tekrar deneyin.",
-    "integration_cursor_ended": "Bu okuma sona erdi. Yeni bir okuma başlatın."
+    "integration_cursor_ended": "Bu okuma sona erdi. Yeni bir okuma başlatın.",
+    "integration_supplier_sites": "Tedarikçi bu bağlantının kapsamadığı tesislere de hizmet veriyor. Tüm tesislerini kapsayan bir bağlantı gerekiyor."
   },
   "assets": {
     "title": "Varlıklar",

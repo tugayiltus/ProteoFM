@@ -1329,7 +1329,8 @@
     "integration_expired": "Cette connexion a expiré. Donnez-lui d’abord une nouvelle clé.",
     "integration_no_adapter": "Aucun système n’est configuré pour fournir des enregistrements. Adressez-vous à l’exploitant de cette installation.",
     "integration_source_failed": "L’autre système ne répond plus. Ce qui est déjà arrivé est conservé. Réessayez plus tard.",
-    "integration_cursor_ended": "Cette lecture est terminée. Commencez-en une nouvelle."
+    "integration_cursor_ended": "Cette lecture est terminée. Commencez-en une nouvelle.",
+    "integration_supplier_sites": "Le fournisseur dessert aussi des sites que cette connexion ne couvre pas. Il faut une connexion pour tous ses sites."
   },
   "assets": {
     "title": "Équipements",

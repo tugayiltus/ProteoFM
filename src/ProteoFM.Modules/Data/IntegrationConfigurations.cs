@@ -134,9 +134,10 @@ internal sealed class SkuReviewConfiguration : IEntityTypeConfiguration<SkuRevie
         builder.Property(row => row.Reason).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Version).IsConcurrencyToken();
-        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.OutsideCode }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.VendorId, row.OutsideCode }).IsUnique()
+            .AreNullsDistinct(false);
         builder.HasIndex(row => new { row.TenantId, row.State, row.SeenAt });
-        builder.BelongsToTenant();
+        builder.BelongsToVendor(row => new { row.TenantId, row.VendorId });
         builder.BelongsToPart(row => new { row.TenantId, row.PartId });
     }
 }

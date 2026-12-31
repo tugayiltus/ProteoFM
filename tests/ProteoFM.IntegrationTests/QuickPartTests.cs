@@ -139,6 +139,128 @@ public sealed class QuickPartTests(DatabaseFixture database) : IntegrationTestBa
     }
 
     [Fact]
+    public async Task ADismissedCodeWithAValidNumberWaitsForAPerson()
+    {
+        var connection = await ConnectAsync();
+        var part = await AddPartAsync("GSK-40");
+        await ApplyAsync(connection, CatalogOf(1, ItemOf("M-1", "NONE")));
+        await DecideAsync(await ReviewAsync("M-1"), "dismiss");
+
+        // The other code has the same number of ours. The dismissed one does not make it a double.
+        await ApplyAsync(connection, CatalogOf(2, ItemOf("M-1", "GSK-40"), ItemOf("M-2", "GSK-40")));
+
+        Assert.Equal(["M-2"], await CodesAsync(Admin));
+        Assert.Equal(1, await CountAsync("quote_lines"));
+        Assert.Equal("Dismissed", TextOf(await ReviewAsync("M-1"), "state"));
+
+        await DecideAsync(await ReviewAsync("M-1"), "map", part);
+        await ApplyAsync(connection, CatalogOf(3, ItemOf("M-1", "GSK-40")));
+
+        Assert.Equal(["M-1"], await CodesAsync(Admin));
+    }
+
+    [Fact]
+    public async Task TheSameCodeOfTwoSuppliersMeansTwoParts()
+    {
+        await AddSupplierAsync("Beta", "V-2");
+        var first = await AddPartAsync("GSK-40");
+        var second = await AddPartAsync("GSK-41");
+        var connection = await ConnectAsync();
+        var site = Organization.FacilityId;
+        await ApplyAsync(connection, CatalogOf(1, ItemOf("M-1", "NONE")));
+        await ApplyAsync(connection, CatalogOf(1, site, "V-2", ItemOf("M-1", "NONE")));
+        var reviews = ItemsOf(await Admin.ReadAsync(Reviews));
+        Assert.Equal(["Alpha", "Beta"], reviews.Select(row => TextOf(row, "vendorName")).Order(StringComparer.Ordinal));
+
+        await DecideAsync(reviews.Single(row => IdOf(row, "vendorId") == Supplier), "map", first);
+        await ApplyAsync(connection, CatalogOf(2, ItemOf("M-1", "NONE")));
+        await ApplyAsync(connection, CatalogOf(2, site, "V-2", ItemOf("M-1", "NONE")));
+
+        Assert.Equal(first, IdOf(await QuickPartAsync("M-1"), "partId"));
+
+        // A report of stock names no supplier. With two parts behind the code it counts for neither, until a person decides.
+        await ApplyAsync(connection, CatalogOf(3, site, "V-2", ItemOf("M-1", "GSK-41")));
+        await ApplyAsync(connection, StockOf("ST-1", 1, Api.Clock.GetUtcNow(), ("M-1", 7)));
+        Assert.All(ItemsOf(await Admin.ReadAsync(QuickParts)), row => Assert.Equal("Unknown", TextOf(row, "stockState")));
+        var unclear = Assert.Single(
+            ItemsOf(await Admin.ReadAsync(Reviews)), row => TextOf(row, "reason") == "AmbiguousCode");
+        Assert.Equal(JsonValueKind.Null, unclear.GetProperty("vendorId").ValueKind);
+
+        await DecideAsync(unclear, "map", second);
+        await ApplyAsync(connection, StockOf("ST-1", 2, Api.Clock.GetUtcNow(), ("M-1", 7)));
+
+        var counted = Assert.Single(
+            ItemsOf(await Admin.ReadAsync(QuickParts)), row => TextOf(row, "stockState") == "Fresh");
+        Assert.Equal(second, IdOf(counted, "partId"));
+    }
+
+    [Fact]
+    public async Task AMappedCodeWithTheNumberOfAnotherPartWaitsForAPerson()
+    {
+        var part = await AddPartAsync("GSK-40");
+        await AddPartAsync("GSK-41");
+        var connection = await ConnectAsync();
+        await ApplyAsync(connection, CatalogOf(1, ItemOf("M-1", "NONE")));
+        await DecideAsync(await ReviewAsync("M-1"), "map", part);
+        await ApplyAsync(connection, CatalogOf(2, ItemOf("M-1", "NONE")));
+        Assert.Equal(["M-1"], await CodesAsync(Admin));
+
+        await ApplyAsync(connection, CatalogOf(3, ItemOf("M-1", "GSK-41")));
+
+        Assert.Empty(await CodesAsync(Admin));
+        var review = await ReviewAsync("M-1");
+        Assert.Equal(("OtherSku", "Open", "GSK-41"), (
+            TextOf(review, "reason"), TextOf(review, "state"), TextOf(review, "sku")));
+
+        // The person stays with the part and has seen the number, so it does not come back a second time.
+        await DecideAsync(review, "map", part);
+        await ApplyAsync(connection, CatalogOf(4, ItemOf("M-1", "GSK-41")));
+
+        Assert.Equal(part, IdOf(await QuickPartAsync("M-1"), "partId"));
+    }
+
+    [Fact]
+    public async Task ACatalogueNeedsAConnectionForEverySiteOfTheSupplier()
+    {
+        await AddPartAsync("GSK-40");
+        var home = Organization.FacilityId;
+        var south = await Admin.AddFacilityAsync("SOUTH");
+        await AddVendorAsync("Beta", new { kind = "Supplier", externalCode = "V-2", facilityIds = new[] { home, south } });
+        var local = await ConnectAsync("local");
+        var item = ItemOf("M-1", "GSK-40");
+
+        var refused = (await SucceedAsync(SendEventAsync(
+            local, CatalogOf(1, home, "V-2", item, ItemOf("M-2", "NONE"))))).Body;
+
+        Assert.Equal(("Failed", "integration.supplier_sites"), (TextOf(refused, "state"), TextOf(refused, "error")));
+        Assert.DoesNotContain("SOUTH", refused.ToString(), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(south.ToString(), refused.ToString(), StringComparison.OrdinalIgnoreCase);
+        foreach (var table in new[] { "supplier_catalog_versions", "supplier_offers", "quote_lines", "quick_parts", "sku_reviews" })
+        {
+            Assert.Equal(0, await CountAsync(table));
+        }
+
+        await ApplyAsync(local, CatalogOf(1, item));
+        await ApplyAsync(await ConnectAsync("wide", null, home, south), CatalogOf(1, home, "V-2", item));
+        Assert.Equal(2, await CountAsync("quick_parts"));
+    }
+
+    /// <summary>A supplier always has its sites. One without any is unknown everywhere, also to a connection for all sites.</summary>
+    [Fact]
+    public async Task ACatalogueOfASupplierWithoutSitesIsRefused()
+    {
+        await AddPartAsync("GSK-40");
+        var connection = await ConnectAsync();
+        await Organization.ExecuteAsync("DELETE FROM org.vendor_sites WHERE vendor_id = $1", Supplier);
+
+        var refused = (await SucceedAsync(SendEventAsync(connection, CatalogOf(1, ItemOf("M-1", "GSK-40"))))).Body;
+
+        Assert.Equal("Failed", TextOf(refused, "state"));
+        Assert.Contains("catalog.supplierCode", refused.GetProperty("errorFields").ToString(), StringComparison.Ordinal);
+        Assert.Equal(0, await CountAsync("quick_parts"));
+    }
+
+    [Fact]
     public async Task ANewCatalogueWithdrawsOnlyItsOwnPrices()
     {
         await AddOfferAsync(Supplier, PriceOf(9, vendorCode: "BY-HAND"));
@@ -328,6 +450,13 @@ public sealed class QuickPartTests(DatabaseFixture database) : IntegrationTestBa
 
     private async Task<JsonElement> ReviewAsync(string code) =>
         Assert.Single(ItemsOf(await Admin.ReadAsync(Reviews)), row => TextOf(row, "outsideCode") == code);
+
+    private Task<Answer> DecideAsync(JsonElement review, string step, Guid? partId = null)
+    {
+        var version = review.GetProperty("version").GetInt32();
+        return SucceedAsync(Admin.PostAsync(
+            $"{Reviews}/{IdOf(review)}/{step}", partId is null ? new { version } : new { version, partId }));
+    }
 
     private static async Task<string?[]> CodesAsync(OrganizationClient person) =>
         [.. ItemsOf(await person.ReadAsync(QuickParts)).Select(row => TextOf(row, "outsideCode")).Order(StringComparer.Ordinal)];
