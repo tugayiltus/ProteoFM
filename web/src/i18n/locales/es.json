@@ -248,7 +248,8 @@
     "reportCatalogue": "Todos los informes",
     "dashboards": "Paneles",
     "reportSchedules": "Informes programados",
-    "operationViews": "Informes de operación"
+    "operationViews": "Informes de operación",
+    "integrations": "Integraciones"
   },
   "home": {
     "title": "Resumen",
@@ -7859,5 +7860,34 @@
     "byPerson": "Dividir por persona",
     "byPersonHelp": "Las personas aparecen por orden de nombre. Los números no juzgan a nadie.",
     "language": "Idioma del archivo"
+  },
+  "integrations": {
+    "help": "Aquí conecta sistemas externos, por ejemplo el de compras, y ve lo que envían.",
+    "connections": "Conexiones",
+    "connection": "Conexión",
+    "none": "Todavía no hay ningún sistema conectado.",
+    "system": "Sistema",
+    "sites": "Sedes",
+    "scopes": "Qué puede hacer",
+    "moreSites": "y {{count}} más",
+    "siteCount_one": "{{count}} sede",
+    "siteCount_many": "{{count}} de sedes",
+    "siteCount_other": "{{count}} sedes",
+    "scope": {
+      "ReadDatasets": "Leer conjuntos de datos",
+      "ReadCosts": "Leer costes",
+      "SendOrders": "Enviar pedidos",
+      "SendParts": "Enviar catálogos y existencias"
+    },
+    "states": {
+      "Active": "Abierta",
+      "Expired": "Vencida",
+      "Revoked": "Cerrada"
+    },
+    "ends": {
+      "Active": "Válida hasta {{time}}",
+      "Expired": "Terminó: {{time}}",
+      "Revoked": "Cerrada: {{time}}"
+    }
   }
 }

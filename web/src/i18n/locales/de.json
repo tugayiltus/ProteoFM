@@ -248,7 +248,8 @@
     "reportCatalogue": "Alle Berichte",
     "dashboards": "Dashboards",
     "reportSchedules": "Geplante Berichte",
-    "operationViews": "Betriebsberichte"
+    "operationViews": "Betriebsberichte",
+    "integrations": "Integrationen"
   },
   "home": {
     "title": "Übersicht",
@@ -7753,5 +7754,33 @@
     "byPerson": "Nach Person aufteilen",
     "byPersonHelp": "Die Personen stehen in der Reihenfolge ihrer Namen. Die Zahlen bewerten niemanden.",
     "language": "Sprache der Datei"
+  },
+  "integrations": {
+    "help": "Hier verbinden Sie fremde Systeme, zum Beispiel einen Einkauf, und sehen, was sie senden.",
+    "connections": "Verbindungen",
+    "connection": "Verbindung",
+    "none": "Es ist noch kein System verbunden.",
+    "system": "System",
+    "sites": "Standorte",
+    "scopes": "Was sie darf",
+    "moreSites": "und {{count}} weitere",
+    "siteCount_one": "{{count}} Standort",
+    "siteCount_other": "{{count}} Standorte",
+    "scope": {
+      "ReadDatasets": "Datensätze lesen",
+      "ReadCosts": "Kosten lesen",
+      "SendOrders": "Bestellungen senden",
+      "SendParts": "Kataloge und Bestände senden"
+    },
+    "states": {
+      "Active": "Offen",
+      "Expired": "Abgelaufen",
+      "Revoked": "Geschlossen"
+    },
+    "ends": {
+      "Active": "Gültig bis {{time}}",
+      "Expired": "Abgelaufen am {{time}}",
+      "Revoked": "Geschlossen am {{time}}"
+    }
   }
 }

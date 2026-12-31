@@ -116,6 +116,7 @@ export const routes: RouteObject[] = [
           { path: '/findings/:id', lazy: page(() => import('./features/findings/FindingPage')) },
           { path: '/quality-holds', lazy: page(() => import('./features/quality/QualityHoldsPage')) },
           { path: '/quality-holds/:id', lazy: page(() => import('./features/quality/QualityHoldPage')) },
+          { path: '/integrations', lazy: page(() => import('./features/integrations/ConnectionsPage')) },
           { path: '/inspections', lazy: page(() => import('./features/inspections/InspectionsPage')) },
           { path: '/inspections/new', lazy: page(() => import('./features/inspections/NewInspectionPage')) },
           { path: '/inspections/:id', lazy: page(() => import('./features/inspections/InspectionPage')) },

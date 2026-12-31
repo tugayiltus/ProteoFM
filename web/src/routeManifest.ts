@@ -90,6 +90,7 @@ export const routePaths = [
   '/findings/:id',
   '/quality-holds',
   '/quality-holds/:id',
+  '/integrations',
   '/inspections',
   '/inspections/new',
   '/inspections/:id',

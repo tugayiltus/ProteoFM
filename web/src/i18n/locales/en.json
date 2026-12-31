@@ -248,7 +248,8 @@
     "reportCatalogue": "All reports",
     "dashboards": "Dashboards",
     "reportSchedules": "Planned reports",
-    "operationViews": "Operation reports"
+    "operationViews": "Operation reports",
+    "integrations": "Integrations"
   },
   "home": {
     "title": "Overview",
@@ -7753,5 +7754,33 @@
     "byPerson": "Split by person",
     "byPersonHelp": "The people stand in the order of their names. The numbers do not judge anybody.",
     "language": "Language of the file"
+  },
+  "integrations": {
+    "help": "Here you connect outside systems, such as a purchasing system, and see what they send.",
+    "connections": "Connections",
+    "connection": "Connection",
+    "none": "No system is connected yet.",
+    "system": "System",
+    "sites": "Sites",
+    "scopes": "What it may do",
+    "moreSites": "and {{count}} more",
+    "siteCount_one": "{{count}} site",
+    "siteCount_other": "{{count}} sites",
+    "scope": {
+      "ReadDatasets": "Read data sets",
+      "ReadCosts": "Read costs",
+      "SendOrders": "Send orders",
+      "SendParts": "Send catalogues and stock"
+    },
+    "states": {
+      "Active": "Open",
+      "Expired": "Time is over",
+      "Revoked": "Closed"
+    },
+    "ends": {
+      "Active": "Valid until {{time}}",
+      "Expired": "Ended {{time}}",
+      "Revoked": "Closed {{time}}"
+    }
   }
 }

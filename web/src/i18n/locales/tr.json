@@ -248,7 +248,8 @@
     "reportCatalogue": "Tüm raporlar",
     "dashboards": "Panolar",
     "reportSchedules": "Planlı raporlar",
-    "operationViews": "İşletme raporları"
+    "operationViews": "İşletme raporları",
+    "integrations": "Entegrasyonlar"
   },
   "home": {
     "title": "Genel bakış",
@@ -7753,5 +7754,33 @@
     "byPerson": "Kişiye göre ayır",
     "byPersonHelp": "Kişiler ad sırasıyla durur. Sayılar kimse hakkında yargı bildirmez.",
     "language": "Dosyanın dili"
+  },
+  "integrations": {
+    "help": "Buradan satın alma sistemi gibi dış sistemleri bağlarsınız ve onlardan gelenleri görürsünüz.",
+    "connections": "Bağlantılar",
+    "connection": "Bağlantı",
+    "none": "Henüz bağlı bir sistem yok.",
+    "system": "Sistem",
+    "sites": "Tesisler",
+    "scopes": "Neler yapabilir",
+    "moreSites": "ve {{count}} tesis daha",
+    "siteCount_one": "{{count}} tesis",
+    "siteCount_other": "{{count}} tesis",
+    "scope": {
+      "ReadDatasets": "Veri kümelerini okuma",
+      "ReadCosts": "Maliyetleri okuma",
+      "SendOrders": "Sipariş gönderme",
+      "SendParts": "Katalog ve stok gönderme"
+    },
+    "states": {
+      "Active": "Açık",
+      "Expired": "Süresi doldu",
+      "Revoked": "Kapatıldı"
+    },
+    "ends": {
+      "Active": "{{time}} tarihine kadar geçerli",
+      "Expired": "{{time}} tarihinde bitti",
+      "Revoked": "{{time}} tarihinde kapatıldı"
+    }
   }
 }

@@ -862,6 +862,14 @@ connection shows.
 - **Private:** nothing of the file stands in the address or stays in the browser. Loading the page again starts anew.
 - **Tests:** `csvHeaders.test.ts`, `imports.test.tsx`, `imports.spec.ts`, `screens.spec.ts`.
 
+## `/integrations` Integrations
+
+- **Who:** people with `ManageIntegrations`, which counts for the whole organization only.
+- **List:** each connection with the outside system, its sites, what it may do, and its state in words with the day of the end. A
+  person who may not see places reads how many sites there are.
+- **API:** `GET /integrations/connectors`.
+- **Tests:** `connections.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/closure-codes`
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody with `ViewWorkOrders` reads the list.

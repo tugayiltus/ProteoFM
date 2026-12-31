@@ -13,6 +13,7 @@ const EVERY_RIGHT = {
   RequestPurchases: true, ApprovePurchases: true, ManagePurchases: true, ManageCosts: true,
   HandleIncidents: true, ManageVisitors: true, RequestWorkPermits: true, ApproveWorkPermits: true, StartWorkPermits: true, ApproveEnvironmentLimits: true,
   ViewLiveLocations: true,
+  ManageIntegrations: true,
 } as const satisfies Record<Permission, true>;
 
 /** The server lets these people read what stands in the menu only for those who change it. The page shows them no button. */

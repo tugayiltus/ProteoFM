@@ -248,7 +248,8 @@
     "reportCatalogue": "Tous les rapports",
     "dashboards": "Tableaux de bord",
     "reportSchedules": "Rapports planifiés",
-    "operationViews": "Rapports d’exploitation"
+    "operationViews": "Rapports d’exploitation",
+    "integrations": "Intégrations"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -7859,5 +7860,34 @@
     "byPerson": "Répartir par personne",
     "byPersonHelp": "Les personnes sont classées par nom. Les nombres ne jugent personne.",
     "language": "Langue du fichier"
+  },
+  "integrations": {
+    "help": "Ici, vous reliez des systèmes externes, par exemple celui des achats, et vous voyez ce qu’ils envoient.",
+    "connections": "Connexions",
+    "connection": "Connexion",
+    "none": "Aucun système n’est encore relié.",
+    "system": "Système",
+    "sites": "Sites",
+    "scopes": "Ce qu’elle peut faire",
+    "moreSites": "et {{count}} de plus",
+    "siteCount_one": "{{count}} site",
+    "siteCount_many": "{{count}} de sites",
+    "siteCount_other": "{{count}} sites",
+    "scope": {
+      "ReadDatasets": "Lire les jeux de données",
+      "ReadCosts": "Lire les coûts",
+      "SendOrders": "Envoyer des commandes",
+      "SendParts": "Envoyer des catalogues et des stocks"
+    },
+    "states": {
+      "Active": "Ouverte",
+      "Expired": "Expirée",
+      "Revoked": "Fermée"
+    },
+    "ends": {
+      "Active": "Valable jusqu’au {{time}}",
+      "Expired": "Terminée le {{time}}",
+      "Revoked": "Fermée le {{time}}"
+    }
   }
 }

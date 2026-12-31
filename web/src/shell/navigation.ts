@@ -54,6 +54,7 @@ import {
   QueueListIcon,
   RectangleGroupIcon,
   ScaleIcon,
+  ServerStackIcon,
   ShieldCheckIcon,
   ShieldExclamationIcon,
   ShoppingCartIcon,
@@ -77,6 +78,7 @@ import { DASHBOARDS_ADDRESS } from '../features/dashboards/dashboards';
 import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
+import { INTEGRATIONS_ADDRESS } from '../features/integrations/integrations';
 import { canUseMessages, MESSAGES_ADDRESS } from '../features/messages/messages';
 import { OPERATIONS_ADDRESS } from '../features/operationViews/operationViews';
 import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
@@ -273,6 +275,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowed(account, 'ImportData')) {
     administration.push({ href: '/admin/imports', text: 'imports', icon: ArrowUpTrayIcon });
+  }
+
+  if (isAllowed(account, 'ManageIntegrations')) {
+    administration.push({ href: INTEGRATIONS_ADDRESS, text: 'integrations', icon: ServerStackIcon });
   }
 
   if (isAllowed(account, 'ManageSla')) {
