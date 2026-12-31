@@ -2106,6 +2106,29 @@ connection shows.
 - **Not there yet:** the page of a work order has no link to its measurement.
 - **Tests:** `measurements.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
 
+## `/channels` Sensor channels
+
+- **Shows:** name and what is measured, the meter or the measurement with the word whether the channel counts for it, the place,
+  the source with its system, the unit and the time of the last value. Silent, out of use and read by hand are words.
+- **Filters:** the site. It stands in the address.
+- **Who:** `ViewAssets`. The button for a new channel needs `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `screens.spec.ts`.
+
+## `/channels/new`, `/channels/:id/edit` Channel form
+
+- **Asks for:** the meter or the measurement, name, what is measured, unit, the source, and whether another meter of the site
+  counts the same use. A machine and a gateway also have a system, a name in it and the time between two values.
+- **Wrong unit:** the server refuses it, and the reason stands at the field.
+- **Later:** meter, source and unit stay as they are after the first save. A channel can be put out of use, and its values stay.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
+
+## `/channels/:id` Channel
+
+- **Shows:** the state in words, the meter, the place, the unit, the source and the time of the last value.
+- **Who:** `ViewAssets` reads. Changes need `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `screens.spec.ts`.
+
 ## `/security/patrols` Patrols
 
 - **Shows:** route, shift, time, state, and how many points were visited and missed. The same people see a patrol who see a round
