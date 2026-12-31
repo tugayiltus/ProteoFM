@@ -48,7 +48,7 @@ public sealed class SkuReviewService(
                 throw FieldChecks.NotSupported("partId");
             }
 
-            (review.State, review.PartId) = (SkuReviewState.Mapped, input.PartId);
+            (review.State, review.PartId, review.ConfirmedSku) = (SkuReviewState.Mapped, input.PartId, review.Sku);
             events.Audit("sku_review.mapped", SkuReview.Subject, id, active.UserId, new { review.OutsideCode, input.PartId });
         }, cancellationToken);
     }
@@ -57,7 +57,7 @@ public sealed class SkuReviewService(
         ActiveSession active, Guid id, int version, WriteKey? key, string location, CancellationToken cancellationToken) =>
         DecideAsync(active, id, version, key, location, (review, _) =>
         {
-            (review.State, review.PartId) = (SkuReviewState.Dismissed, null);
+            (review.State, review.PartId, review.ConfirmedSku) = (SkuReviewState.Dismissed, null, null);
             events.Audit("sku_review.dismissed", SkuReview.Subject, id, active.UserId, new { review.OutsideCode });
             return Task.CompletedTask;
         }, cancellationToken);

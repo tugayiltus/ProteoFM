@@ -220,6 +220,56 @@ public sealed class QuickPartTests(DatabaseFixture database) : IntegrationTestBa
     }
 
     [Fact]
+    public async Task OnlyTheNumberThatAPersonSawIsConfirmed()
+    {
+        var part = await AddPartAsync("GSK-40");
+        await AddPartAsync("GSK-41");
+        await AddPartAsync("GSK-42");
+        var connection = await ConnectAsync();
+        await ApplyAsync(connection, CatalogOf(1, ItemOf("M-1", "NONE")));
+        await DecideAsync(await ReviewAsync("M-1"), "map", part);
+
+        await ApplyAsync(connection, CatalogOf(2, ItemOf("M-1", "GSK-41")));
+        await ApplyAsync(connection, CatalogOf(3, ItemOf("M-1", "GSK-40")));
+        Assert.Equal("Mapped", TextOf(await ReviewAsync("M-1"), "state"));
+        var offers = await CountAsync("supplier_offers");
+
+        // That the right number came in between says nothing about the other one.
+        await ApplyAsync(connection, CatalogOf(4, ItemOf("M-1", "GSK-41")));
+
+        Assert.Empty(await CodesAsync(Admin));
+        Assert.Equal(offers, await CountAsync("supplier_offers"));
+        var seen = await ReviewAsync("M-1");
+        Assert.Equal(("OtherSku", "Open"), (TextOf(seen, "reason"), TextOf(seen, "state")));
+
+        await DecideAsync(seen, "map", part);
+        await ApplyAsync(connection, CatalogOf(5, ItemOf("M-1", "GSK-41")));
+        Assert.Equal(part, IdOf(await QuickPartAsync("M-1"), "partId"));
+
+        await ApplyAsync(connection, CatalogOf(6, ItemOf("M-1", "GSK-42")));
+        Assert.Empty(await CodesAsync(Admin));
+        Assert.Equal(("GSK-42", "Open"), (
+            TextOf(await ReviewAsync("M-1"), "sku"), TextOf(await ReviewAsync("M-1"), "state")));
+    }
+
+    [Fact]
+    public async Task ANumberThatChangedAfterThePageWasOpenedIsNotConfirmed()
+    {
+        var part = await AddPartAsync("GSK-40");
+        await AddPartAsync("GSK-41");
+        var connection = await ConnectAsync();
+        await ApplyAsync(connection, CatalogOf(1, ItemOf("M-1", "NONE")));
+        var opened = await ReviewAsync("M-1");
+        await ApplyAsync(connection, CatalogOf(2, ItemOf("M-1", "OTHER")));
+
+        var refused = await Admin.PostAsync(
+            $"{Reviews}/{IdOf(opened)}/map", new { version = opened.GetProperty("version").GetInt32(), partId = part });
+
+        Assert.Equal(Outdated, refused.Refusal);
+        Assert.Equal("Open", TextOf(await ReviewAsync("M-1"), "state"));
+    }
+
+    [Fact]
     public async Task ACatalogueNeedsAConnectionForEverySiteOfTheSupplier()
     {
         await AddPartAsync("GSK-40");

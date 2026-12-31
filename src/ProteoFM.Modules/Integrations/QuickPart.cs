@@ -103,6 +103,9 @@ public sealed class SkuReview : ITenantOwned
     /// <summary>The part that a person named.</summary>
     public Guid? PartId { get; set; }
 
+    /// <summary>The number that stood in the review when a person named the part. Only a person changes it.</summary>
+    public string? ConfirmedSku { get; set; }
+
     public required DateTimeOffset SeenAt { get; set; }
 
     public Guid? DecidedBy { get; set; }

@@ -264,13 +264,12 @@ public sealed class PartInbox(ProteoDbContext context, EventRecorder events, Tim
     }
 
     /// <summary>
-    /// The outside system names another part of ours than the person did. That is fine once a person decided about the code with
-    /// this very number in view.
+    /// The outside system names another part of ours than the person did. That is fine once a person named the part with this
+    /// very number in view.
     /// </summary>
     private static bool IsOtherSku(OutsideCatalogItem item, Part? part, SkuReview? review, List<Part> parts) =>
         part is not null && review?.PartId is not null && Clean(item.Sku) is { } sku && sku != part.Sku
-        && parts.Exists(row => row.Sku == sku)
-        && !(review.State == SkuReviewState.Mapped && review.Sku == sku && review.Reason != SkuReviewReason.UnknownSku);
+        && sku != review.ConfirmedSku && parts.Exists(row => row.Sku == sku);
 
     private static SkuReviewReason? ReasonOf(OutsideCatalogItem item, Part? part, Dictionary<Guid, int> uses)
     {

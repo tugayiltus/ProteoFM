@@ -130,6 +130,7 @@ internal sealed class SkuReviewConfiguration : IEntityTypeConfiguration<SkuRevie
         builder.Property(row => row.SourceSystem).HasMaxLength(Lengths.Code);
         builder.Property(row => row.OutsideCode).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Sku).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.ConfirmedSku).HasMaxLength(Lengths.Code);
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Reason).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
