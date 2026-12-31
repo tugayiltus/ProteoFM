@@ -39,7 +39,7 @@ public sealed class InspectionIsolationTests(DatabaseFixture database) : IAsyncL
 
     [Theory]
     [InlineData("SELECT content FROM org.inspection_answers")]
-    [InlineData("SELECT id FROM org.inspections")]
+    [InlineData("SELECT assignee_id FROM org.inspections")]
     [InlineData("SELECT declaration FROM org.inspection_evidence")]
     [InlineData("UPDATE org.inspection_evidence SET note = 'X'")]
     public async Task TheWorkerReachesOnlyTheFilesOfTheEvidence(string sql)

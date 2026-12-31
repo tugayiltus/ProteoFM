@@ -23,7 +23,7 @@ const server = (more: Record<string, Handler | Reply> = {}) => onEnvironment(new
 }), more);
 const askedOf = (api: FakeApi) => api.asked(`GET ${EVIDENCE}`).map((query) => Object.fromEntries(new URLSearchParams(query)));
 const enterDay = async (user: UserEvent, label: string, text: string) => {
-  const field = screen.getByRole('combobox', { name: new RegExp(`^${label}\\b`) });
+  const field = screen.getByRole('combobox', { name: new RegExp(`^${label}`) });
   await user.clear(field);
   await user.type(field, `${text}{Enter}`);
 };
@@ -77,7 +77,7 @@ test('a day that cannot be read is not exported as the day before it', async () 
   await screen.findByRole('button', { name: DOWNLOAD });
   await enterDay(user, 'From', '2026-10-01');
   await enterDay(user, 'To', '2026-12-31');
-  const to = screen.getByRole('combobox', { name: /^To\b/ });
+  const to = screen.getByRole('combobox', { name: /^To/ });
   await user.clear(to);
   await user.type(to, 'soon');
   await user.click(screen.getByRole('button', { name: DOWNLOAD }));
