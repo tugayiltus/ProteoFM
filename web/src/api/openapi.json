@@ -15818,6 +15818,159 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/condition-pilots": {
+      "get": {
+        "tags": [
+          "ConditionPilotEndpoints"
+        ],
+        "operationId": "ListConditionPilots",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfConditionPilotItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ConditionPilotEndpoints"
+        ],
+        "operationId": "CreateConditionPilot",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewConditionPilot"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionPilotItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/condition-pilots/{id}": {
+      "get": {
+        "tags": [
+          "ConditionPilotEndpoints"
+        ],
+        "operationId": "GetConditionPilot",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionPilotItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/failure-analyses": {
       "get": {
         "tags": [
@@ -43809,6 +43962,112 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/channels/{id}/remove": {
+      "post": {
+        "tags": [
+          "ChannelEndpoints"
+        ],
+        "operationId": "RemoveChannelSensor",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SensorRemoval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/channels/{id}/connection-events": {
+      "get": {
+        "tags": [
+          "ChannelEndpoints"
+        ],
+        "operationId": "ListChannelConnectionEvents",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfConnectionEvent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/channels/{id}/samples": {
       "get": {
         "tags": [
@@ -50258,7 +50517,9 @@
           "channel",
           "version",
           "needsReset",
-          "choices"
+          "choices",
+          "placements",
+          "hidesPlacements"
         ],
         "type": "object",
         "properties": {
@@ -50277,6 +50538,15 @@
             "items": {
               "$ref": "#/components/schemas/ChannelChoiceItem"
             }
+          },
+          "placements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SensorPlacement"
+            }
+          },
+          "hidesPlacements": {
+            "type": "boolean"
           }
         }
       },
@@ -51286,6 +51556,75 @@
           "Inspection"
         ]
       },
+      "ConditionPilotItem": {
+        "required": [
+          "id",
+          "asset",
+          "channel",
+          "from",
+          "to",
+          "method",
+          "methodVersion",
+          "windowHours",
+          "horizonDays",
+          "isWithoutRepairs",
+          "result",
+          "createdBy",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/AssetReference"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/PilotChannel"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "method": {
+            "type": "string"
+          },
+          "methodVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "windowHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "horizonDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isWithoutRepairs": {
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/PilotResult"
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "ConditionRelease": {
         "required": [
           "version",
@@ -51340,6 +51679,44 @@
           },
           "token": {
             "type": "string"
+          }
+        }
+      },
+      "ConnectionEvent": {
+        "required": [
+          "id",
+          "lastSampleAt",
+          "openedAt",
+          "endedAt",
+          "nextSampleAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lastSampleAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "nextSampleAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -65635,6 +66012,13 @@
           "isSubmeter": {
             "type": "boolean",
             "default": false
+          },
+          "installedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -65688,6 +66072,28 @@
               "type": "string",
               "format": "uuid"
             }
+          }
+        }
+      },
+      "NewConditionPilot": {
+        "required": [
+          "channelId",
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
           }
         }
       },
@@ -71151,6 +71557,44 @@
           }
         }
       },
+      "PageOfConditionPilotItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConditionPilotItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfConnectionEvent": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionEvent"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfConnectorItem": {
         "required": [
           "items",
@@ -75323,6 +75767,301 @@
           "NotProven",
           null
         ]
+      },
+      "PilotChannel": {
+        "required": [
+          "id",
+          "name",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "PilotGap": {
+        "required": [
+          "startAt",
+          "endAt"
+        ],
+        "type": "object",
+        "properties": {
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PilotNeed": {
+        "enum": [
+          "LearningFailures",
+          "TestFailures",
+          "NormalPeriods",
+          "Coverage"
+        ]
+      },
+      "PilotPattern": {
+        "required": [
+          "normalMean",
+          "normalDeviation",
+          "beforeFailureMean",
+          "warningLine"
+        ],
+        "type": "object",
+        "properties": {
+          "normalMean": {
+            "type": "number",
+            "format": "double"
+          },
+          "normalDeviation": {
+            "type": "number",
+            "format": "double"
+          },
+          "beforeFailureMean": {
+            "type": "number",
+            "format": "double"
+          },
+          "warningLine": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "PilotReason": {
+        "enum": [
+          "ShortHistory",
+          "NoDifference",
+          "NoLimit",
+          null
+        ]
+      },
+      "PilotResult": {
+        "required": [
+          "splitAt",
+          "learningFailures",
+          "testFailures",
+          "normalPeriods",
+          "confidence",
+          "shortages",
+          "signal",
+          "pattern",
+          "model",
+          "modelReason",
+          "limit",
+          "limitReason"
+        ],
+        "type": "object",
+        "properties": {
+          "splitAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "learningFailures": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "testFailures": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "normalPeriods": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/RiskConfidence"
+          },
+          "shortages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PilotShortage"
+            }
+          },
+          "signal": {
+            "$ref": "#/components/schemas/PilotSignal"
+          },
+          "pattern": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PilotPattern"
+              }
+            ]
+          },
+          "model": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PilotScore"
+              }
+            ]
+          },
+          "modelReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PilotReason"
+              }
+            ]
+          },
+          "limit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PilotScore"
+              }
+            ]
+          },
+          "limitReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PilotReason"
+              }
+            ]
+          }
+        }
+      },
+      "PilotScore": {
+        "required": [
+          "failures",
+          "found",
+          "missed",
+          "unseen",
+          "falseAlarms",
+          "falseAlarmsPer30Days",
+          "undecided",
+          "shortestLeadHours",
+          "medianLeadHours",
+          "evaluatedHours"
+        ],
+        "type": "object",
+        "properties": {
+          "failures": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "found": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "missed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unseen": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "falseAlarms": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "falseAlarmsPer30Days": {
+            "type": "number",
+            "format": "double"
+          },
+          "undecided": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shortestLeadHours": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "medianLeadHours": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "evaluatedHours": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PilotShortage": {
+        "required": [
+          "need",
+          "found",
+          "needed"
+        ],
+        "type": "object",
+        "properties": {
+          "need": {
+            "$ref": "#/components/schemas/PilotNeed"
+          },
+          "found": {
+            "type": "number",
+            "format": "double"
+          },
+          "needed": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "PilotSignal": {
+        "required": [
+          "coveragePercent",
+          "testCoveragePercent",
+          "hoursWithoutValues",
+          "gaps",
+          "longestGaps"
+        ],
+        "type": "object",
+        "properties": {
+          "coveragePercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "testCoveragePercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "hoursWithoutValues": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "gaps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longestGaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PilotGap"
+            }
+          }
+        }
       },
       "PlaceCenterDetails": {
         "required": [
@@ -85230,6 +85969,73 @@
           }
         }
       },
+      "SensorPlacement": {
+        "required": [
+          "channelId",
+          "meter",
+          "installedAt",
+          "removedAt",
+          "removedBy",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "meter": {
+            "$ref": "#/components/schemas/ChannelMeter"
+          },
+          "installedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "removedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "removedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SensorRemoval": {
+        "required": [
+          "version",
+          "removedAt",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "removedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "SerialChoice": {
         "enum": [
           "Keep",
@@ -94207,6 +95013,9 @@
     },
     {
       "name": "IntervalProposalEndpoints"
+    },
+    {
+      "name": "ConditionPilotEndpoints"
     },
     {
       "name": "FailureAnalysisEndpoints"

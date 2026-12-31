@@ -4532,6 +4532,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/condition-pilots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListConditionPilots"];
+        put?: never;
+        post: operations["CreateConditionPilot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/condition-pilots/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetConditionPilot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/failure-analyses": {
         parameters: {
             query?: never;
@@ -11653,6 +11685,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/channels/{id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RemoveChannelSensor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/channels/{id}/connection-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListChannelConnectionEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/channels/{id}/samples": {
         parameters: {
             query?: never;
@@ -13328,6 +13392,8 @@ export interface components {
             version: number;
             needsReset: boolean;
             choices: components["schemas"]["ChannelChoiceItem"][];
+            placements: components["schemas"]["SensorPlacement"][];
+            hidesPlacements: boolean;
         };
         ChannelItem: {
             /** Format: uuid */
@@ -13611,6 +13677,28 @@ export interface components {
         };
         /** @enum {unknown} */
         ComplianceSource: "WorkOrder" | "Inspection";
+        ConditionPilotItem: {
+            /** Format: uuid */
+            id: string;
+            asset: components["schemas"]["AssetReference"];
+            channel: components["schemas"]["PilotChannel"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            method: string;
+            /** Format: int32 */
+            methodVersion: number;
+            /** Format: int32 */
+            windowHours: number;
+            /** Format: int32 */
+            horizonDays: number;
+            isWithoutRepairs: boolean;
+            result: components["schemas"]["PilotResult"];
+            createdBy: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         ConditionRelease: {
             /** Format: int32 */
             version: number;
@@ -13628,6 +13716,18 @@ export interface components {
             /** Format: uuid */
             userId: string;
             token: string;
+        };
+        ConnectionEvent: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastSampleAt: string;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
+            /** Format: date-time */
+            nextSampleAt: null | string;
         };
         ConnectorItem: {
             /** Format: uuid */
@@ -17345,6 +17445,8 @@ export interface components {
             expectedSeconds?: null | number;
             /** @default false */
             isSubmeter: boolean;
+            /** Format: date-time */
+            installedAt?: null | string;
         };
         NewCleaningProgram: {
             /** Format: uuid */
@@ -17358,6 +17460,14 @@ export interface components {
         NewComment: {
             text: string;
             mentions: null | string[];
+        };
+        NewConditionPilot: {
+            /** Format: uuid */
+            channelId: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
         };
         NewConnector: {
             name: string;
@@ -18717,6 +18827,16 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfConditionPilotItem: {
+            items: components["schemas"]["ConditionPilotItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfConnectionEvent: {
+            items: components["schemas"]["ConnectionEvent"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfConnectorItem: {
             items: components["schemas"]["ConnectorItem"][];
             /** Format: int32 */
@@ -19785,6 +19905,90 @@ export interface components {
         PictureOrigin: "Camera" | "Gallery" | "PermissionRefused" | null;
         /** @enum {unknown} */
         PictureSource: "NotProven" | null;
+        PilotChannel: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit: string;
+        };
+        PilotGap: {
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+        };
+        /** @enum {unknown} */
+        PilotNeed: "LearningFailures" | "TestFailures" | "NormalPeriods" | "Coverage";
+        PilotPattern: {
+            /** Format: double */
+            normalMean: number;
+            /** Format: double */
+            normalDeviation: number;
+            /** Format: double */
+            beforeFailureMean: number;
+            /** Format: double */
+            warningLine: number;
+        };
+        /** @enum {unknown} */
+        PilotReason: "ShortHistory" | "NoDifference" | "NoLimit" | null;
+        PilotResult: {
+            /** Format: date-time */
+            splitAt: string;
+            /** Format: int32 */
+            learningFailures: number;
+            /** Format: int32 */
+            testFailures: number;
+            /** Format: int32 */
+            normalPeriods: number;
+            confidence: components["schemas"]["RiskConfidence"];
+            shortages: components["schemas"]["PilotShortage"][];
+            signal: components["schemas"]["PilotSignal"];
+            pattern: null | components["schemas"]["PilotPattern"];
+            model: null | components["schemas"]["PilotScore"];
+            modelReason: null | components["schemas"]["PilotReason"];
+            limit: null | components["schemas"]["PilotScore"];
+            limitReason: null | components["schemas"]["PilotReason"];
+        };
+        PilotScore: {
+            /** Format: int32 */
+            failures: number;
+            /** Format: int32 */
+            found: number;
+            /** Format: int32 */
+            missed: number;
+            /** Format: int32 */
+            unseen: number;
+            /** Format: int32 */
+            falseAlarms: number;
+            /** Format: double */
+            falseAlarmsPer30Days: number;
+            /** Format: int32 */
+            undecided: number;
+            /** Format: double */
+            shortestLeadHours: null | number;
+            /** Format: double */
+            medianLeadHours: null | number;
+            /** Format: int32 */
+            evaluatedHours: number;
+        };
+        PilotShortage: {
+            need: components["schemas"]["PilotNeed"];
+            /** Format: double */
+            found: number;
+            /** Format: double */
+            needed: number;
+        };
+        PilotSignal: {
+            /** Format: double */
+            coveragePercent: number;
+            /** Format: double */
+            testCoveragePercent: number;
+            /** Format: int32 */
+            hoursWithoutValues: number;
+            /** Format: int32 */
+            gaps: number;
+            longestGaps: components["schemas"]["PilotGap"][];
+        };
         PlaceCenterDetails: {
             /** Format: double */
             latitude: null | number;
@@ -22250,6 +22454,24 @@ export interface components {
             userId: string;
             name: string;
             handlesIncidents: boolean;
+        };
+        SensorPlacement: {
+            /** Format: uuid */
+            channelId: string;
+            meter: components["schemas"]["ChannelMeter"];
+            /** Format: date-time */
+            installedAt: null | string;
+            /** Format: date-time */
+            removedAt: null | string;
+            removedBy: null | string;
+            reason: null | string;
+        };
+        SensorRemoval: {
+            /** Format: int32 */
+            version: number;
+            /** Format: date-time */
+            removedAt: string;
+            reason: string;
         };
         /** @enum {unknown} */
         SerialChoice: "Keep" | "Replace" | "Clear" | null;
@@ -33100,6 +33322,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IntervalProposalItem"];
+                };
+            };
+        };
+    };
+    ListConditionPilots: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfConditionPilotItem"];
+                };
+            };
+        };
+    };
+    CreateConditionPilot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewConditionPilot"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConditionPilotItem"];
+                };
+            };
+        };
+    };
+    GetConditionPilot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConditionPilotItem"];
                 };
             };
         };
@@ -47330,6 +47629,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChannelDetails"];
+                };
+            };
+        };
+    };
+    RemoveChannelSensor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SensorRemoval"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDetails"];
+                };
+            };
+        };
+    };
+    ListChannelConnectionEvents: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfConnectionEvent"];
                 };
             };
         };

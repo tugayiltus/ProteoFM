@@ -106,6 +106,7 @@ erDiagram
   org_assets ||--o{ org_certificates : ""
   platform_tenants ||--o{ org_certificates : ""
   org_channels ||--o{ org_channel_choices : ""
+  org_channels ||--o{ org_channel_outages : ""
   org_meters ||--o{ org_channels : ""
   org_cleaning_rounds ||--o{ org_cleaning_checks : ""
   platform_tenants ||--o{ org_cleaning_checks : ""
@@ -127,6 +128,8 @@ erDiagram
   org_inspections ||--o{ org_compliance_documents : ""
   platform_tenants ||--o{ org_compliance_documents : ""
   org_work_orders ||--o{ org_compliance_documents : ""
+  org_channels ||--o{ org_condition_pilots : ""
+  platform_tenants ||--o{ org_condition_pilots : ""
   platform_tenants ||--o{ org_connectors : ""
   org_assets ||--o{ org_control_plans : ""
   identity_memberships ||--o{ org_control_plans : ""
@@ -1885,6 +1888,24 @@ API: read, add. Worker: nothing.
 
 `tenant_id, meter_id, channel_id` refers to `org.channels`.
 
+## org.channel_outages
+
+A time in which the values of a channel stopped coming. An event of the connection, never a stop of the machine (ADR-0087).
+
+API: read. Worker: read, add, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `channel_id` | uuid | no |  |
+| `last_sample_at` | timestamp with time zone | no |  |
+| `opened_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes | Null while no value comes. A channel has one open event at most. |
+| `next_sample_at` | timestamp with time zone | yes | The first value after the break. Null when the channel went out of use before one came. |
+
+`tenant_id, channel_id` refers to `org.channels`.
+
 ## org.channels
 
 What brings the values of one meter: the machine, a gateway or a person. Nothing goes back through it (ADR-0079).
@@ -1908,6 +1929,12 @@ API: read, add, change. Worker: read.
 | `version` | integer | no |  |
 | `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
+| `deactivated_at` | timestamp with time zone | yes | From when a person turned the channel off. It takes no value from this time on, also not after its removal. |
+| `installed_at` | timestamp with time zone | yes | From when the sensor is at the machine of the meter. Null when nobody has said it (ADR-0087). |
+| `reactivated_at` | timestamp with time zone | yes | When it was turned on again. Silence before this time is no break of the connection. |
+| `removal_reason` | character varying(1000) | yes |  |
+| `removed_at` | timestamp with time zone | yes | Until when it was there. Its samples stay with this machine, and the sensor gets a new channel elsewhere. |
+| `removed_by` | uuid | yes |  |
 
 `tenant_id, meter_id` refers to `org.meters`.
 
@@ -2072,6 +2099,34 @@ API: read, add, change. Worker: read, change.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.condition_pilots
+
+One run that compares the days before failures with normal days of the same machine. Rows are only added (ADR-0087).
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `channel_id` | uuid | no |  |
+| `from_day` | date | no |  |
+| `to_day` | date | no |  |
+| `method` | character varying(50) | no |  |
+| `method_version` | integer | no |  |
+| `unit` | character varying(50) | no |  |
+| `inputs` | jsonb | no | The hours, the stops and the limits that the run used, so that the same run gives the same answer again. |
+| `input_hash` | bytea | no | Tells the same inputs and the same work again without reading them. |
+| `result` | jsonb | no |  |
+| `work_ids` | uuid[] | no | The work whose end is part of the inputs. Only a person who may see each of them sees the run. |
+| `is_without_repairs` | boolean | no | A repair was left out, because the person who started the run may not see its work. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, channel_id` refers to `org.channels`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.connectors
 
