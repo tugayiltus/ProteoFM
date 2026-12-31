@@ -78,7 +78,7 @@ export function OperationPivot({ view: { columns, rows }, pivot, address }: { vi
             key: `kind:${kind}`, header: kind, width: proportional(1, { minWidth: CELL_WIDTH }),
             renderCell: ({ cells }: Group) => {
               const row = cells.get(kind);
-              return <Text>{row ? textOf(row, figure.id) : t('operationViews.noWork')}</Text>;
+              return <Text>{row ? textOf(row, figure.id) : t(isBySite ? 'operationViews.otherPage' : 'operationViews.noWork')}</Text>;
             },
           })),
         ]}

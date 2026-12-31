@@ -46,7 +46,15 @@ export function useCellText() {
       case 'Works':
       case 'Number':
       case 'Rate': return value === null ? null : number(value);
-      case 'Minutes': return value === null ? null : amount(value, 'Minutes');
+      case 'Minutes':
+        if (value === null) {
+          return null;
+        }
+
+        // A minus alone is easy to miss, so time that is over is said in words.
+        return id === 'LeftMinutes' && value < 0
+          ? t('operationViews.lateBy', { time: amount(-value, 'Minutes') })
+          : amount(value, 'Minutes');
       case 'Percent':
         if (value === null) {
           return null;

@@ -7849,6 +7849,24 @@
     "pivotSitesTable": "{{figure}} nach Standort",
     "anyPriority": "Alle Prioritäten",
     "anyShift": "Alle Schichten",
-    "anyHour": "Alle Stunden"
+    "anyHour": "Alle Stunden",
+    "lateBy": "{{time}} zu spät",
+    "demandOf": "{{figure}}: {{site}}",
+    "demand": "Bedarf neben der Schicht",
+    "explain": {
+      "title": "So liest man diese Ansicht",
+      "openingHour": "Anfragen und neue Arbeiten stehen bei der Stunde, in der sie eingingen. Diese Stunde sagt nicht, wann jemand daran gearbeitet hat.",
+      "labourHours": "Die Arbeitszeit ist die Zeit, die Personen eingetragen haben. Sie ist auf die Stunden verteilt, in denen sie gearbeitet haben.",
+      "shiftLabour": "Die Arbeitszeit der Schicht ist die Zeit, die ihre Personen in dieser Stunde haben, ohne Abwesenheiten. Außerhalb aller Schichten ist sie null.",
+      "repeated": "Eine wiederholte Störung ist eine neue Arbeit für dieselbe Art von Störung an derselben Anlage.",
+      "planned": "Eine geplante Wiederholung ist Arbeit, die laut Plan wiederkommt. Sie ist keine Störung.",
+      "reopened": "Eine wieder geöffnete Arbeit bleibt dieselbe Arbeit. Sie zählt einmal, und jedes Wiederöffnen zählt daneben.",
+      "firstDue": "Der erste Termin ist der vom Anfang. Er bleibt, wenn jemand die Arbeit verschiebt.",
+      "dueNow": "Der andere Termin gilt jetzt, und die verbleibende Zeit wird an ihm gemessen.",
+      "nobody": "Arbeiten ohne Person stehen hier auch dann, wenn sie noch im Zeitplan sind."
+    },
+    "repeatWindow_one": "Eine Störung gilt als wiederholt, wenn die letzte ihrer Art höchstens {{count}} Tag her ist.",
+    "repeatWindow_other": "Eine Störung gilt als wiederholt, wenn die letzte ihrer Art höchstens {{count}} Tage her ist.",
+    "otherPage": "Nicht auf dieser Seite"
   }
 }

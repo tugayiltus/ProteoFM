@@ -7955,6 +7955,25 @@
     "pivotSitesTable": "{{figure}} par site",
     "anyPriority": "Toutes les priorités",
     "anyShift": "Tous les postes",
-    "anyHour": "Toutes les heures"
+    "anyHour": "Toutes les heures",
+    "lateBy": "{{time}} de retard",
+    "demandOf": "{{figure}} : {{site}}",
+    "demand": "Demande à côté du poste",
+    "explain": {
+      "title": "Comment lire cette vue",
+      "openingHour": "Les demandes et les nouveaux travaux figurent à l’heure de leur arrivée. Cette heure ne dit pas quand quelqu’un y a travaillé.",
+      "labourHours": "La main-d’œuvre est le temps que les personnes ont saisi. Il est réparti sur les heures où elles ont travaillé.",
+      "shiftLabour": "La main-d’œuvre du poste est le temps dont disposent ses personnes à cette heure, sans les absences. En dehors de tous les postes, elle est nulle.",
+      "repeated": "Une panne répétée est un nouveau travail pour le même type de panne sur le même équipement.",
+      "planned": "Une répétition planifiée est un travail qui revient parce qu’un plan le prévoit. Ce n’est pas une panne.",
+      "reopened": "Un travail rouvert reste le même travail. Il compte une fois, et chaque réouverture compte à part.",
+      "firstDue": "La première échéance est celle du début. Elle reste quand quelqu’un déplace le travail.",
+      "dueNow": "L’autre échéance est celle qui compte maintenant, et le temps restant se mesure par rapport à elle.",
+      "nobody": "Les travaux sans personne figurent ici aussi quand ils sont encore dans les temps."
+    },
+    "repeatWindow_one": "Une panne compte comme répétée si la dernière du même type date de {{count}} jour au plus.",
+    "repeatWindow_other": "Une panne compte comme répétée si la dernière du même type date de {{count}} jours au plus.",
+    "repeatWindow_many": "Une panne compte comme répétée si la dernière du même type date de {{count}} de jours au plus.",
+    "otherPage": "Pas sur cette page"
   }
 }

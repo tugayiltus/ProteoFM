@@ -7955,6 +7955,25 @@
     "pivotSitesTable": "{{figure}} por sede",
     "anyPriority": "Todas las prioridades",
     "anyShift": "Todos los turnos",
-    "anyHour": "Todas las horas"
+    "anyHour": "Todas las horas",
+    "lateBy": "{{time}} de retraso",
+    "demandOf": "{{figure}} en {{site}}",
+    "demand": "Demanda junto al turno",
+    "explain": {
+      "title": "Cómo leer esta vista",
+      "openingHour": "Las solicitudes y los trabajos nuevos figuran en la hora en que llegaron. Esa hora no indica cuándo trabajó alguien en ellos.",
+      "labourHours": "La mano de obra es el tiempo que las personas han registrado. Se reparte entre las horas en que trabajaron.",
+      "shiftLabour": "La mano de obra del turno es el tiempo que tienen sus personas en esa hora, sin las ausencias. Fuera de todos los turnos es cero.",
+      "repeated": "Una avería repetida es un trabajo nuevo por el mismo tipo de avería en el mismo activo.",
+      "planned": "Una repetición planificada es un trabajo que vuelve porque así lo indica un plan. No es una avería.",
+      "reopened": "Un trabajo reabierto sigue siendo el mismo trabajo. Cuenta una vez, y cada reapertura cuenta aparte.",
+      "firstDue": "La primera fecha es la del principio. Se mantiene cuando alguien aplaza el trabajo.",
+      "dueNow": "La fecha límite es la que cuenta ahora, y el tiempo restante se mide con ella.",
+      "nobody": "Los trabajos sin persona figuran aquí también cuando aún están a tiempo."
+    },
+    "repeatWindow_one": "Una avería cuenta como repetida si la última de su tipo fue hace {{count}} día como máximo.",
+    "repeatWindow_other": "Una avería cuenta como repetida si la última de su tipo fue hace {{count}} días como máximo.",
+    "repeatWindow_many": "Una avería cuenta como repetida si la última de su tipo fue hace {{count}} de días como máximo.",
+    "otherPage": "No está en esta página"
   }
 }

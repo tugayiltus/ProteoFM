@@ -7849,6 +7849,24 @@
     "pivotSitesTable": "{{figure}} by site",
     "anyPriority": "Any priority",
     "anyShift": "Any shift",
-    "anyHour": "Any hour"
+    "anyHour": "Any hour",
+    "lateBy": "{{time}} late",
+    "demandOf": "{{figure}}, {{site}}",
+    "demand": "Demand beside the shift",
+    "explain": {
+      "title": "How to read this view",
+      "openingHour": "Requests and new works stand at the hour in which they came in. That hour does not say when somebody worked on them.",
+      "labourHours": "Labour is the time that people entered. It is spread over the hours in which they worked.",
+      "shiftLabour": "The labour of the shift is the time that its people have in that hour, without their absences. Outside of all shifts it is zero.",
+      "repeated": "A repeated fault is a new work for the same kind of fault at the same asset.",
+      "planned": "A planned repeat is work that comes again because a plan says so. It is no fault.",
+      "reopened": "A work that was opened again stays the same work. It counts once, and each time it was opened again counts beside it.",
+      "firstDue": "The first target is the one from the start. It stays when somebody moves the work.",
+      "dueNow": "The other target counts now, and the time left is measured against it.",
+      "nobody": "Work without a person is listed also when it is still in time."
+    },
+    "repeatWindow_one": "A fault counts as a repeated one when the last of its kind is no more than {{count}} day old.",
+    "repeatWindow_other": "A fault counts as a repeated one when the last of its kind is no more than {{count}} days old.",
+    "otherPage": "Not on this page"
   }
 }

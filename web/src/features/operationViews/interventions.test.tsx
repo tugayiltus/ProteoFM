@@ -12,6 +12,7 @@ import { NORTH } from '../../../test/people';
 import { listOf } from '../../../test/queries';
 import { NIGHT, OPERATIONS } from '../../../test/teams';
 import { INSPECTION } from '../../../test/workCatalog';
+import { CAN, DRIP, PUMP_CHECK } from '../../../test/workOrders';
 import { DAY_SHIFT, SHIFTS } from '../../../test/workforce';
 
 const route = (id: string) => `GET ${OPERATION_ROUTE}/${id}`;
@@ -103,4 +104,62 @@ test('shares, points, months, units and words of the server are written for peop
   const parts = cellsOf(await screen.findByRole('table', { name: 'Parts and their vendors' }));
   expect(parts[0]?.slice(1)).toEqual(['Nordwell', 'Air filter', 'Piece', 'January 2027', '10', '€12.50', '€125.00', '4', '2', 'Uncertain']);
   expect(parts[1]?.[1]).toBe('No purchase recorded');
+});
+
+test('the demand of each hour stands beside the labour of the shift, on the clock of its own site', async () => {
+  const { user } = await openApp('/reports/operations/V01', interventionServer());
+  const table = await screen.findByRole('table', { name: 'Demand by hour' });
+  const rows = cellsOf(table);
+  // Three requests and four new works at eight, but ninety minutes of labour: what came in is no labour.
+  expect(rows[8]).toEqual(['Main site', '8:00 AM', 'Day', '3', '4', '2', '90 minutes', '120 minutes']);
+  expect(rows[9]).toEqual(['Main site', '9:00 AM', 'Day', '0', '0', '1', '60 minutes', '60 minutes']);
+  expect(rows[0]?.slice(-2)).toEqual(['No time entered', '0 minutes']);
+  // The same moment is midnight at the other site, and nobody shows its shifts to this person.
+  expect(rows[24]).toEqual(['West site', '12:00 AM', 'No permission', '0', '2', '0', 'No time entered', 'No permission']);
+  expect(screen.getByRole('img', { name: /^Opened, Main site: a drawing of 24 values/ })).toBeInTheDocument();
+  const capacity = screen.getByRole('img', { name: /^Labour of the shift, Main site: a drawing of 24 values/ });
+  expect([...capacity.querySelectorAll('title')][8]?.textContent.replaceAll(/\s/g, ' ')).toBe('8:00 AM: 120 minutes');
+  expect(screen.queryByRole('img', { name: /^Labour of the shift, West site/ })).not.toBeInTheDocument();
+  expect(screen.getByText(/^Requests and new works stand at the hour in which they came in\./)).toBeInTheDocument();
+  const sites = screen.getByRole('table', { name: 'Requests received by site' });
+  expect(cellsOf(sites)[0]).toEqual(['12:00 AM', '0', '0']);
+  expect(cellsOf(sites)[8]).toEqual(['8:00 AM', '3', 'Not on this page']);
+  await user.click(screen.getByRole('button', { name: /next/i }));
+  await waitFor(() => expect(cellsOf(screen.getByRole('table', { name: 'Demand by hour' }))).toHaveLength(23));
+});
+
+test('each kind of work leads to its works, and those lead back to the same filter', async () => {
+  await openApp(`/reports/operations/V02?site=${SITE.id}`, interventionServer());
+  const table = await screen.findByRole('table', { name: 'Work by kind and place' });
+  expect(cellsOf(table)[0]).toEqual(['Inspection', 'Inspection', 'Main site', 'Laboratory', 'Nothing entered', 'Nothing entered', '4', '1', '3']);
+  const works = within(table).getByRole('link', { name: 'Works: 4' });
+  const query = new URLSearchParams(works.getAttribute('href')?.split('?')[1]);
+  expect(Object.fromEntries(query)).toEqual({ site: SITE.id, figure: 'Works', row: 'inspection' });
+});
+
+test('a new fault, a planned repeat and a work that was opened again are three numbers', async () => {
+  await openApp('/reports/operations/V03', interventionServer());
+  const table = await screen.findByRole('table', { name: 'Repeated faults' });
+  expect(within(table).getAllByRole('columnheader').slice(3).map(({ textContent }) => textContent)).toEqual([
+    'Faults', 'New faults of the same kind', 'Planned repeats', 'Works opened again', 'Times opened again',
+  ]);
+  expect(cellsOf(table)).toEqual([
+    ['Main site', 'Booster pump', 'Leak', '2', '1', '1', '1', '2'],
+    ['Main site', 'Booster pump', 'Kind of fault not recorded', '1', 'Kind of fault not recorded', '0', '0', '0'],
+  ]);
+  expect(screen.getByText('A fault counts as a repeated one when the last of its kind is no more than 30 days old.')).toBeInTheDocument();
+  expect(screen.getByText(/^A planned repeat is work that comes again because a plan says so\./)).toBeInTheDocument();
+  expect(screen.getByText(/^A work that was opened again stays the same work\./)).toBeInTheDocument();
+});
+
+test('late work shows its first target, the one that counts now and the time left, each on the clock of its site', async () => {
+  await openApp('/reports/operations/V04', interventionServer());
+  const [late, open] = cellsOf(await screen.findByRole('table', { name: 'Late work and work without a person' }));
+  expect(late?.slice(0, 2)).toEqual([PUMP_CHECK.number, PUMP_CHECK.title]);
+  expect(late?.slice(6, 10)).toEqual(['Jan 3, 2027, 9:00 AM', 'Jan 4, 2027, 9:00 AM', '1,620 minutes late', CAN.name]);
+  expect(open?.slice(1, 3)).toEqual([DRIP.title, 'West site']);
+  expect(open?.slice(6, 10)).toEqual(['Jan 3, 2027, 1:00 AM', 'Jan 5, 2027, 5:00 AM', '60 minutes', 'Without a person']);
+  // The total stands above the row, and each opens its own list.
+  const [total] = screen.getAllByRole('link', { name: 'Without a person: 1' });
+  expect(total).toHaveAttribute('href', expect.stringContaining('/reports/operations/V04/works?figure=Unassigned'));
 });

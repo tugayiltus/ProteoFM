@@ -7849,6 +7849,24 @@
     "pivotSitesTable": "Tesise göre {{figure}}",
     "anyPriority": "Tüm öncelikler",
     "anyShift": "Tüm vardiyalar",
-    "anyHour": "Tüm saatler"
+    "anyHour": "Tüm saatler",
+    "lateBy": "{{time}} gecikti",
+    "demandOf": "{{figure}} · {{site}}",
+    "demand": "Vardiyanın yanında talep",
+    "explain": {
+      "title": "Bu görünüm nasıl okunur",
+      "openingHour": "Talepler ve yeni işler geldikleri saatte durur. Bu saat, üzerinde ne zaman çalışıldığını söylemez.",
+      "labourHours": "İşçilik, kişilerin girdiği süredir. Çalıştıkları saatlere dağıtılır.",
+      "shiftLabour": "Vardiyanın işçiliği, vardiyadaki kişilerin izinler çıktıktan sonra o saatte sahip olduğu süredir. Vardiya dışında sıfırdır.",
+      "repeated": "Tekrarlayan arıza, aynı varlıkta aynı arıza türü için açılan yeni bir iştir.",
+      "planned": "Planlı tekrar, plan öyle dediği için yeniden gelen iştir. Arıza değildir.",
+      "reopened": "Yeniden açılan iş aynı iş olarak kalır. Bir kez sayılır, her yeniden açılma da ayrıca sayılır.",
+      "firstDue": "İlk hedef baştaki hedeftir. İş ertelenince değişmez.",
+      "dueNow": "Şimdi geçerli olan diğer hedeftir, kalan süre de ona göre ölçülür.",
+      "nobody": "Kişisi olmayan işler, süresi geçmemiş olsa da burada durur."
+    },
+    "repeatWindow_one": "Aynı türden son arıza en çok {{count}} gün önceyse arıza tekrarlayan sayılır.",
+    "repeatWindow_other": "Aynı türden son arıza en çok {{count}} gün önceyse arıza tekrarlayan sayılır.",
+    "otherPage": "Bu sayfada yok"
   }
 }

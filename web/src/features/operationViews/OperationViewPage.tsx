@@ -11,12 +11,14 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
+import { DemandByHour } from './DemandByHour';
 import { OperationFile } from './OperationFile';
 import { OperationFilters } from './OperationFilters';
 import { OperationPivot } from './OperationPivot';
 import { OperationProblem } from './OperationProblem';
 import { OperationTable, OperationTotals } from './OperationTable';
 import { TimeHelp } from './TimeHelp';
+import { ViewHelp } from './ViewHelp';
 import { questionOf } from './filter';
 import { knownView, OPERATIONS_ADDRESS, useOperationView, useOperationViews, type OperationViewItem } from './operationViews';
 import { useSpanText } from './useSpanText';
@@ -41,7 +43,9 @@ function Result({ view }: { view: OperationViewItem }) {
       {data?.hidesPersons && <Banner status="info" container="card" title={t('operationViews.hidesPersons')} />}
       <OperationFile id={view.id} question={question} isReady={data !== undefined} />
       {view.columns.some(({ id }) => id === 'ElapsedMinutes') && <TimeHelp />}
+      {data && <ViewHelp view={data} />}
       {data && <OperationTotals view={data} address={address} />}
+      {data?.id === 'V01' && data.rows.items.length > 0 && <DemandByHour view={data} />}
       {data?.pivot && data.rows.items.length > 0 && <OperationPivot view={data} pivot={data.pivot} address={address} />}
       {data && (
         <ListFrame address={address} none={t('operationViews.none')} error={null} data={data.rows}>
