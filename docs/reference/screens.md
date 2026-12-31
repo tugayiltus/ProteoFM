@@ -1588,9 +1588,12 @@ connection shows.
   explained once.
 - **Address:** `from`, `fromTime`, `to`, `toTime`, `site`, `status`, `team`, `department`, `type`, `measure`, `byPerson` and `page`, so a
   reload and a link open the same numbers. A time without its day is left out.
+- **Files:** the whole view as CSV or Excel file in a chosen language, with the filter of the page. More than 10,000
+  records are refused with that reason.
 - **Refusals:** a refused filter is named, and the field shows the reason where it stands. A period that is too long says so.
 - **No data:** the page says that no work matches.
-- **Tests:** `filter.test.tsx`, `table.test.tsx`, `pivot.test.tsx`, `times.test.tsx`, `screens.spec.ts`.
+- **Tests:** `filter.test.tsx`, `table.test.tsx`, `pivot.test.tsx`, `times.test.tsx`, `file.test.tsx`,
+  `screens.spec.ts`.
 
 ## `/reports/operations/:viewId/works` The works behind a count of an operation report
 

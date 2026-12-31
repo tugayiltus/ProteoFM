@@ -7652,6 +7652,7 @@
       "middle": "Cada tiempo es el valor central de sus trabajos, por lo que uno solo muy largo apenas lo cambia."
     },
     "byPerson": "Dividir por persona",
-    "byPersonHelp": "Las personas aparecen por orden de nombre. Los números no juzgan a nadie."
+    "byPersonHelp": "Las personas aparecen por orden de nombre. Los números no juzgan a nadie.",
+    "language": "Idioma del archivo"
   }
 }

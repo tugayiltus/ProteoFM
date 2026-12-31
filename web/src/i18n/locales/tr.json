@@ -7548,6 +7548,7 @@
       "middle": "Her süre kendi işlerinin ortanca değeridir, bu yüzden tek bir uzun iş onu pek değiştirmez."
     },
     "byPerson": "Kişiye göre ayır",
-    "byPersonHelp": "Kişiler ad sırasıyla durur. Sayılar kimse hakkında yargı bildirmez."
+    "byPersonHelp": "Kişiler ad sırasıyla durur. Sayılar kimse hakkında yargı bildirmez.",
+    "language": "Dosyanın dili"
   }
 }

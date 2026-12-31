@@ -7548,6 +7548,7 @@
       "middle": "Each time is the middle value of its works, so a single long one does not move it much."
     },
     "byPerson": "Split by person",
-    "byPersonHelp": "The people stand in the order of their names. The numbers do not judge anybody."
+    "byPersonHelp": "The people stand in the order of their names. The numbers do not judge anybody.",
+    "language": "Language of the file"
   }
 }

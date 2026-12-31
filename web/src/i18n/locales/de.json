@@ -7548,6 +7548,7 @@
       "middle": "Jede Zeit ist der mittlere Wert ihrer Arbeiten, daher verschiebt eine einzelne lange sie kaum."
     },
     "byPerson": "Nach Person aufteilen",
-    "byPersonHelp": "Die Personen stehen in der Reihenfolge ihrer Namen. Die Zahlen bewerten niemanden."
+    "byPersonHelp": "Die Personen stehen in der Reihenfolge ihrer Namen. Die Zahlen bewerten niemanden.",
+    "language": "Sprache der Datei"
   }
 }

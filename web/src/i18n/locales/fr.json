@@ -7652,6 +7652,7 @@
       "middle": "Chaque temps est la valeur médiane de ses travaux, si bien qu’un seul long travail le change peu."
     },
     "byPerson": "Répartir par personne",
-    "byPersonHelp": "Les personnes sont classées par nom. Les nombres ne jugent personne."
+    "byPersonHelp": "Les personnes sont classées par nom. Les nombres ne jugent personne.",
+    "language": "Langue du fichier"
   }
 }

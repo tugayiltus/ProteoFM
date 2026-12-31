@@ -11,6 +11,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
+import { OperationFile } from './OperationFile';
 import { OperationFilters } from './OperationFilters';
 import { OperationPivot } from './OperationPivot';
 import { OperationProblem } from './OperationProblem';
@@ -25,7 +26,8 @@ function Result({ view }: { view: OperationViewItem }) {
   const { dateTime } = useDates();
   const spanText = useSpanText();
   const address = useAddressFilter();
-  const { data, error } = useOperationView(view.id, questionOf(address, view), address.page);
+  const question = questionOf(address, view);
+  const { data, error } = useOperationView(view.id, question, address.page);
   const known = knownView(view.id);
   return (
     <VStack gap={6}>
@@ -37,6 +39,7 @@ function Result({ view }: { view: OperationViewItem }) {
         <Text type="supporting" color="secondary">{`${spanText(data) ?? ''}. ${t('reports.asOf', { time: dateTime(data.asOf) })}`}</Text>
       )}
       {data?.hidesPersons && <Banner status="info" container="card" title={t('operationViews.hidesPersons')} />}
+      <OperationFile id={view.id} question={question} isReady={data !== undefined} />
       {view.columns.some(({ id }) => id === 'ElapsedMinutes') && <TimeHelp />}
       {data && <OperationTotals view={data} address={address} />}
       {data?.pivot && data.rows.items.length > 0 && <OperationPivot view={data} pivot={data.pivot} address={address} />}

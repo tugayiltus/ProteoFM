@@ -1,6 +1,9 @@
-import { hashKey, useQuery } from '@tanstack/react-query';
+import { hashKey, useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { fileNameOf } from '../../shell/fileName';
+import { saveFile } from '../../shell/saveFile';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { oneOf, useOrgId } from '../assets/assets';
 import { reportRoot } from '../reports/reports';
@@ -63,4 +66,29 @@ export function useOperationWorks(id: string, { question, figure, row }: WorksQu
     })),
     placeholderData: (previous, last) => (last && hashKey(last.queryKey.slice(0, -1)) === hashKey(allPages) ? previous : undefined),
   });
+}
+
+/** A view has no form as a printed page, so there is no PDF. */
+export const OPERATION_FORMATS = ['Csv', 'Xlsx'] as const;
+
+/** Reads a view as a file and hands it to the browser. */
+export function useOperationFile(id: string, question: OperationQuestion, language: string) {
+  const orgId = useOrgId();
+  const query = questionQuery(question);
+  const file = useMutation({
+    mutationFn: async (format: typeof OPERATION_FORMATS[number]) => {
+      const call = api.GET('/api/v1/orgs/{orgId}/reports/operations/{viewId}/export', {
+        params: { path: { orgId, viewId: id }, query: { ...query, format, language } }, parseAs: 'blob',
+      });
+      const content = await unwrap<Blob>(call);
+      const name = fileNameOf((await call).response, `${id}.${format.toLowerCase()}`);
+      saveFile(content, name);
+      return name;
+    },
+  });
+  // What was said about a file belongs to the filter and the language that it was made with.
+  const { reset } = file;
+  const asked = hashKey([id, query, language]);
+  useEffect(() => reset(), [asked, reset]);
+  return file;
 }
