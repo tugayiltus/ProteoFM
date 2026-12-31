@@ -1006,6 +1006,9 @@ The screens stand in the same table.
 | D5, screens: the drawing and the table show the same numbers by month, kind and site | `figures.test.tsx` | Written, not run yet |
 | D5, screens: what the person may not see is not shown with its reason, never as zero, and other currencies are never added | `figures.test.tsx` | Written, not run yet |
 | D5, screens: each open commitment leads to its order, page by page | `figures.test.tsx`, `budgets.spec.ts` | Written, not run yet |
+| D5, screens: each version can be read with its reason, its dates and its amounts | `versions.test.tsx` | Written, not run yet |
+| D5, screens: a draft is changed, a new version asks for its reason, and a draft counts only after a confirmation | `versions.test.tsx` | Written, not run yet |
+| D5, screens: when somebody else was faster, nothing that was typed is lost | `versions.test.tsx` | Written, not run yet |
 
 ## Planned cards
 

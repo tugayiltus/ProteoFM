@@ -7445,7 +7445,8 @@
     "planSections": "Parts of the plan",
     "planTabs": {
       "figures": "Figures",
-      "commitments": "Open commitments"
+      "commitments": "Open commitments",
+      "versions": "Versions"
     },
     "commitments": "Open commitments",
     "series": {
@@ -7480,6 +7481,26 @@
     "noCommitments": "No open commitment.",
     "countsIn": "Counts on",
     "received": "In the store, not used yet",
-    "notReceived": "Not delivered yet"
+    "notReceived": "Not delivered yet",
+    "versionNumber": "Version {{number}}",
+    "versionsHelp": "One version counts at a time. A change is written as a draft and counts after somebody has approved it.",
+    "dates": "Dates",
+    "writtenOn": "Written on {{date}}",
+    "approvedOn": "Approved on {{date}}",
+    "replacedOn": "Replaced on {{date}}",
+    "firstVersion": "The first version",
+    "contentOf": "Amounts of version {{number}}",
+    "editDraft": "Change the draft",
+    "newVersion": "Write a new version",
+    "approveDraft": "Approve version {{number}}",
+    "approveQuestion": "Version {{number}} with {{amount}} counts from now on. An approved version before it is replaced and stays readable.",
+    "editOf": "Change the plan {{year}}, {{currency}}",
+    "backToPlan": "Back to the plan",
+    "reasonHelp": "Everybody who reads the plan sees this reason.",
+    "startsVersion": "Saving starts a new version",
+    "startsVersionHelp": "The approved version goes on counting until the new one is approved.",
+    "keepEntries": "Keep my entries and go on",
+    "kept": "Your entries are kept",
+    "keptHelp": "Somebody else has changed the plan. Saving now replaces what they saved in the draft."
   }
 }

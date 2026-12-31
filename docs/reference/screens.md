@@ -1792,9 +1792,22 @@ connection shows.
 - **Hidden numbers:** what the person may not see is "Not shown" with its reason, never zero. A sum that holds only a part says so.
 - **Other currencies:** a table of their own. They are never added.
 - **Open commitments:** each one leads to its order. It says whether the goods are still to come or lie in the store.
-- **Filters:** tab, site, month and the kind of view stand in the address.
-- **API:** `GET /annual-budgets/{id}/figures`, `GET /annual-budgets/{id}/commitments`.
-- **Tests:** `figures.test.tsx`, `budgets.spec.ts`, `screens.spec.ts`, `AnnualBudgetTests`.
+- **Versions:** state, planned total, dates and reason of each version, and what it holds. An amount that is spread evenly stands in
+  one line. With `ManageCosts` in every site of the plan the draft is changed and, after a question, approved.
+- **Filters:** tab, site, month, version and the kind of view stand in the address.
+- **API:** `GET /annual-budgets/{id}/figures`, `GET /annual-budgets/{id}/commitments`, `GET /annual-budgets/{id}/versions/{number}`,
+  `POST /annual-budgets/{id}/approve`.
+- **Tests:** `figures.test.tsx`, `versions.test.tsx`, `budgets.spec.ts`, `screens.spec.ts`, `AnnualBudgetTests`.
+
+## `/budgets/annual/:id/edit` Change an annual plan
+
+- **Who:** `ManageCosts` in every site of the plan.
+- **Draft:** the lines of the draft, or of the approved version while there is no draft. Then saving starts a new version, and the
+  approved one goes on counting. From the second version on a reason is needed.
+- **Conflict:** when somebody else was faster, the entries stay. The person decides to go on, and the page says what saving
+  replaces.
+- **API:** `GET /annual-budgets`, `GET /annual-budgets/{id}/versions/{number}`, `PUT /annual-budgets/{id}/draft`.
+- **Tests:** `versions.test.tsx`, `screens.spec.ts`, `AnnualBudgetTests`.
 
 ## `/field-service` Field service
 

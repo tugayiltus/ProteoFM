@@ -71,9 +71,21 @@ export const COMMITMENTS: Schemas['OpenCommitment'][] = [
 
 export const YEAR = `${ANNUAL_BUDGETS}/${YEAR_PLAN.id}`;
 
+/** 12,000 for the labour of the year, spread by the server, and one amount for the parts of March. */
+export const DRAFT_LINES: Schemas['AnnualBudgetMonth'][] = [
+  ...Array.from({ length: 12 }, (_, index) => ({ facilityId: SITE.id, kind: 'Labour' as const, month: index + 1, amount: 1000 })),
+  { facilityId: SITE.id, kind: 'Part', month: 3, amount: 108_000 },
+];
+const APPROVED_LINES: Schemas['AnnualBudgetMonth'][] = [{ facilityId: SITE.id, kind: 'Part', month: 3, amount: 100_000 }];
+const contentOf = (version: Schemas['AnnualBudgetVersionItem'], lines: Schemas['AnnualBudgetMonth'][]): Schemas['AnnualBudgetPlan'] => (
+  { budgetId: YEAR_PLAN.id, year: 2027, currency: 'TRY', version, lines }
+);
+
 export function onAnnualBudgets(api: FakeApi) {
   return api.on({
     [`GET ${ANNUAL_BUDGETS}`]: () => ({ items: [FIRST_DRAFT, YEAR_PLAN], total: 2 }),
+    [`GET ${YEAR}/versions/1`]: () => contentOf(APPROVED, APPROVED_LINES),
+    [`GET ${YEAR}/versions/2`]: () => contentOf(DRAFT, DRAFT_LINES),
     [`GET ${YEAR}/figures`]: () => FIGURES,
     [`GET ${YEAR}/commitments`]: () => ({ items: COMMITMENTS, total: 2, isWithoutOrders: false }),
     [`GET ${ANNUAL_BUDGETS}/${FIRST_DRAFT.id}/figures`]: () => ({

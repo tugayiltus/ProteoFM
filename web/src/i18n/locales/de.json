@@ -7445,7 +7445,8 @@
     "planSections": "Bereiche des Plans",
     "planTabs": {
       "figures": "Zahlen",
-      "commitments": "Offene Verpflichtungen"
+      "commitments": "Offene Verpflichtungen",
+      "versions": "Versionen"
     },
     "commitments": "Offene Verpflichtungen",
     "series": {
@@ -7480,6 +7481,26 @@
     "noCommitments": "Keine offene Verpflichtung.",
     "countsIn": "Zählt am",
     "received": "Im Lager, noch nicht verbraucht",
-    "notReceived": "Noch nicht geliefert"
+    "notReceived": "Noch nicht geliefert",
+    "versionNumber": "Version {{number}}",
+    "versionsHelp": "Es zählt immer nur eine Version. Eine Änderung wird als Entwurf geschrieben und zählt, sobald jemand sie genehmigt hat.",
+    "dates": "Daten",
+    "writtenOn": "Geschrieben am {{date}}",
+    "approvedOn": "Genehmigt am {{date}}",
+    "replacedOn": "Ersetzt am {{date}}",
+    "firstVersion": "Die erste Version",
+    "contentOf": "Beträge der Version {{number}}",
+    "editDraft": "Entwurf ändern",
+    "newVersion": "Neue Version schreiben",
+    "approveDraft": "Version {{number}} genehmigen",
+    "approveQuestion": "Version {{number}} mit {{amount}} zählt ab jetzt. Eine genehmigte Version davor wird ersetzt und bleibt lesbar.",
+    "editOf": "Plan {{year}}, {{currency}} ändern",
+    "backToPlan": "Zurück zum Plan",
+    "reasonHelp": "Alle, die den Plan lesen, sehen diesen Grund.",
+    "startsVersion": "Das Speichern beginnt eine neue Version",
+    "startsVersionHelp": "Die genehmigte Version zählt weiter, bis die neue genehmigt ist.",
+    "keepEntries": "Meine Eingaben behalten und fortfahren",
+    "kept": "Ihre Eingaben sind noch da",
+    "keptHelp": "Jemand anderes hat den Plan geändert. Wenn Sie jetzt speichern, ersetzen Sie dessen Entwurf."
   }
 }

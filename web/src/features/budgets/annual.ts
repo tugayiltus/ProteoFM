@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { api, unwrap } from '../../api/client';
+import { api, ApiError, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
@@ -11,6 +11,7 @@ type Schemas = components['schemas'];
 export type AnnualBudget = Schemas['AnnualBudgetItem'];
 export type AnnualVersion = Schemas['AnnualBudgetVersionItem'];
 export type AnnualAmount = Schemas['AnnualBudgetAmount'];
+export type AnnualMonth = Schemas['AnnualBudgetMonth'];
 export type AnnualState = Schemas['AnnualBudgetState'];
 export type AnnualFigures = Schemas['AnnualBudgetFigures'];
 export type BudgetFigure = Schemas['BudgetFigure'];
@@ -23,10 +24,14 @@ export const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
 export const ANNUAL_PLANS_ADDRESS = `${BUDGETS_ADDRESS}?tab=annual`;
 export const NEW_ANNUAL_PLAN_ADDRESS = `${BUDGETS_ADDRESS}/annual/new`;
+const NOT_FOUND = 404;
 export const annualPlanAddress = (id: string) => `${BUDGETS_ADDRESS}/annual/${id}`;
+export const editAnnualPlanAddress = (id: string) => `${annualPlanAddress(id)}/edit`;
 
 /** The version that counts now, and the one that somebody still writes. A plan can have both. */
 export const approvedOf = ({ versions }: Pick<AnnualBudget, 'versions'>) => versions.find(({ state }) => state === 'Approved');
+/** The version that a change starts from: the draft, or what counts while there is none. */
+export const newestOf = (budget: Pick<AnnualBudget, 'versions'>) => draftOf(budget) ?? approvedOf(budget);
 export const draftOf = ({ versions }: Pick<AnnualBudget, 'versions'>) => versions.find(({ state }) => state === 'Draft');
 
 export function useAnnualBudgets(filter: { year: number | null; facilityId: string | null }, page: number) {
@@ -36,6 +41,34 @@ export function useAnnualBudgets(filter: { year: number | null; facilityId: stri
     queryKey: [...costsRoot(orgId), 'annual', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/annual-budgets', { params: { path: { orgId }, query }, signal })),
     placeholderData: (previous) => previous,
+  });
+}
+
+/** One plan with its versions. The server gives it only as a part of the list. */
+export function useAnnualBudget(id: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...costsRoot(orgId), 'annual', id],
+    queryFn: async ({ signal }) => {
+      const all = await readAll((query) => unwrap(api.GET('/api/v1/orgs/{orgId}/annual-budgets', { params: { path: { orgId }, query }, signal })));
+      const budget = all.find((one) => one.id === id);
+      if (!budget) {
+        throw new ApiError(NOT_FOUND, 'not_found');
+      }
+      return budget;
+    },
+  });
+}
+
+/** What one version holds. A version of zero stands for none yet. */
+export function useAnnualVersion(id: string, number: number) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...costsRoot(orgId), 'annual', id, 'version', number],
+    queryFn: ({ signal }) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/annual-budgets/{id}/versions/{number}', { params: { path: { orgId, id, number } }, signal }))
+    ),
+    enabled: number > 0,
   });
 }
 
@@ -72,6 +105,12 @@ export function useAnnualChanges() {
       });
       return id;
     },
+    writeDraft: (id: string, body: Schemas['AnnualBudgetDraft']) => send(`write annual budget ${id}`, body, (headers) => (
+      unwrap(api.PUT('/api/v1/orgs/{orgId}/annual-budgets/{id}/draft', { params: { path: { orgId, id } }, headers, body }))
+    )),
+    approve: (id: string, body: Schemas['AnnualBudgetApproval']) => send(`approve annual budget ${id}`, body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/annual-budgets/{id}/approve', { params: { path: { orgId, id } }, headers, body }))
+    )),
   };
 }
 

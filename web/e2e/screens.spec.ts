@@ -216,6 +216,7 @@ const COST_PAGES = [
   `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
   '/budgets?tab=annual', `/budgets?tab=annual&site=${SITE.id}&year=2027&page=2`, '/budgets/annual/new',
   `/budgets/annual/${YEAR_PLAN.id}`, `/budgets/annual/${YEAR_PLAN.id}?by=site&site=${SITE.id}`, `/budgets/annual/${YEAR_PLAN.id}?tab=commitments&month=3`,
+  `/budgets/annual/${YEAR_PLAN.id}?tab=versions&version=1`, `/budgets/annual/${YEAR_PLAN.id}/edit`,
 ];
 
 for (const path of COST_PAGES) {

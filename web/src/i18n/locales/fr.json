@@ -7548,7 +7548,8 @@
     "planSections": "Parties du plan",
     "planTabs": {
       "figures": "Chiffres",
-      "commitments": "Engagements ouverts"
+      "commitments": "Engagements ouverts",
+      "versions": "Les versions"
     },
     "commitments": "Engagements ouverts",
     "series": {
@@ -7583,6 +7584,26 @@
     "noCommitments": "Aucun engagement ouvert.",
     "countsIn": "Compte le",
     "received": "En magasin, pas encore utilisé",
-    "notReceived": "Pas encore livré"
+    "notReceived": "Pas encore livré",
+    "versionNumber": "Version {{number}}",
+    "versionsHelp": "Une seule version compte à la fois. Un changement est écrit comme brouillon et compte après son approbation.",
+    "dates": "Les dates",
+    "writtenOn": "Écrite le {{date}}",
+    "approvedOn": "Approuvée le {{date}}",
+    "replacedOn": "Remplacée le {{date}}",
+    "firstVersion": "La première version",
+    "contentOf": "Montants de la version {{number}}",
+    "editDraft": "Modifier le brouillon",
+    "newVersion": "Écrire une nouvelle version",
+    "approveDraft": "Approuver la version {{number}}",
+    "approveQuestion": "La version {{number}} avec {{amount}} compte à partir de maintenant. La version approuvée avant elle est remplacée et reste lisible.",
+    "editOf": "Modifier le plan {{year}}, {{currency}}",
+    "backToPlan": "Retour au plan",
+    "reasonHelp": "Tous ceux qui lisent le plan voient ce motif.",
+    "startsVersion": "L’enregistrement commence une nouvelle version",
+    "startsVersionHelp": "La version approuvée continue de compter jusqu’à l’approbation de la nouvelle.",
+    "keepEntries": "Garder mes saisies et continuer",
+    "kept": "Vos saisies sont conservées",
+    "keptHelp": "Une autre personne a modifié le plan. Si vous enregistrez maintenant, vous remplacez son brouillon."
   }
 }

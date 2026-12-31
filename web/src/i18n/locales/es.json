@@ -7548,7 +7548,8 @@
     "planSections": "Partes del plan",
     "planTabs": {
       "figures": "Cifras",
-      "commitments": "Compromisos abiertos"
+      "commitments": "Compromisos abiertos",
+      "versions": "Versiones"
     },
     "commitments": "Compromisos abiertos",
     "series": {
@@ -7583,6 +7584,26 @@
     "noCommitments": "Ningún compromiso abierto.",
     "countsIn": "Cuenta el",
     "received": "En el almacén, aún sin usar",
-    "notReceived": "Aún no entregado"
+    "notReceived": "Aún no entregado",
+    "versionNumber": "Versión {{number}}",
+    "versionsHelp": "Solo cuenta una versión a la vez. Un cambio se escribe como borrador y cuenta cuando alguien lo aprueba.",
+    "dates": "Fechas",
+    "writtenOn": "Escrita el {{date}}",
+    "approvedOn": "Aprobada el {{date}}",
+    "replacedOn": "Sustituida el {{date}}",
+    "firstVersion": "La primera versión",
+    "contentOf": "Importes de la versión {{number}}",
+    "editDraft": "Cambiar el borrador",
+    "newVersion": "Escribir una versión nueva",
+    "approveDraft": "Aprobar la versión {{number}}",
+    "approveQuestion": "La versión {{number}} con {{amount}} cuenta desde ahora. La versión aprobada anterior se sustituye y se puede seguir leyendo.",
+    "editOf": "Cambiar el plan {{year}}, {{currency}}",
+    "backToPlan": "Volver al plan",
+    "reasonHelp": "Todos los que leen el plan ven este motivo.",
+    "startsVersion": "Al guardar empieza una versión nueva",
+    "startsVersionHelp": "La versión aprobada sigue contando hasta que se apruebe la nueva.",
+    "keepEntries": "Conservar mis datos y continuar",
+    "kept": "Sus datos se conservan",
+    "keptHelp": "Otra persona ha cambiado el plan. Si guarda ahora, sustituye lo que guardó en el borrador."
   }
 }
