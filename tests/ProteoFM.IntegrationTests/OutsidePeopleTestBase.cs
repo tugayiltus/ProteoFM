@@ -74,13 +74,13 @@ public abstract class OutsidePeopleTestBase(DatabaseFixture database) : Planning
 
     protected object ProofOf(
         DateOnly validFrom, DateOnly? validUntil, string record = "C-1", long version = 1, bool isWithdrawn = false,
-        string skill = "High voltage") => new
+        string skill = "High voltage", string person = Number) => new
         {
             kind = "Certificate",
             key = record,
             version,
             facilityId = Organization.FacilityId,
-            certificate = new { person = Number, skill, validFrom, validUntil, isWithdrawn },
+            certificate = new { person, skill, validFrom, validUntil, isWithdrawn },
         };
 
     protected async Task<JsonElement> ApplyAsync(string key, object entry)

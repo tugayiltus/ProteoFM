@@ -179,7 +179,65 @@ public sealed class OutsidePeopleAccessTests(DatabaseFixture database) : Outside
         Assert.Empty(ItemsOf(await Admin.ReadAsync(People)));
         Assert.Equal(0, await CountAsync("org.outside_availabilities"));
         Assert.Equal(0, await CountAsync("org.outside_certificates"));
+        Assert.Equal(0, await CountAsync("org.inbox_events"));
         Assert.Equal(HttpStatusCode.NotFound, (await Admin.DeleteAsync($"{People}/{match.Id}")).Status);
+    }
+
+    [Fact]
+    public async Task AfterANewMatchTheSameVersionsBringThePersonBack()
+    {
+        await AddQualifiedSkillAsync();
+        var key = await ConnectAsync();
+        var match = await MatchAsync();
+        // The spaces around a number do not make another person.
+        var period = PeriodOf(At(Tomorrow, 0), At(Tomorrow.AddDays(1), 0), person: $" {Number} ");
+        var proof = ProofOf(Today, null);
+        await ApplyAsync(key, period);
+        await ApplyAsync(key, proof);
+        Assert.Equal(HttpStatusCode.NoContent, (await Admin.DeleteAsync($"{People}/{match.Id}")).Status);
+        await MatchAsync();
+
+        Assert.False((await ApplyAsync(key, period)).GetProperty("isRepeated").GetBoolean());
+        Assert.False((await ApplyAsync(key, proof)).GetProperty("isRepeated").GetBoolean());
+
+        Assert.Equal(1, await CountAsync("org.outside_availabilities", $"membership_id = '{Member}'"));
+        Assert.Equal(1, await CountAsync("org.outside_certificates", $"membership_id = '{Member}'"));
+        Assert.True((await ApplyAsync(key, period)).GetProperty("isRepeated").GetBoolean());
+    }
+
+    [Fact]
+    public async Task WithoutTheMatchTheEntriesOfOthersStay()
+    {
+        const string Longer = Number + "1";
+        await AddQualifiedSkillAsync();
+        var other = await SignInAsync("second", Role.Technician);
+        var (key, second) = (await ConnectAsync(), await ConnectAsync("agency"));
+        var match = await MatchAsync();
+        await MatchAsync(other.Member, Longer);
+        await ApplyAsync(key, DayOf(Tomorrow));
+        // An entry that did not fit goes too.
+        await SendAsync(key, ProofOf(Today, null, "C-9", skill: "Diving"));
+        await ApplyAsync(key, PeriodOf(At(Tomorrow, 0), At(Tomorrow, Eight), record: "A-2", person: Longer));
+        await ApplyAsync(key, ProofOf(Today, null, "C-2", person: Longer));
+        // The same number means somebody else in another system.
+        await SendAsync(second, DayOf(Tomorrow));
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.inbox_events (tenant_id, id, connector_id, source_system, kind, external_key, external_version, "
+            + "facility_id, payload, content_hash, state, attempts, error_fields, received_at, version) "
+            + "SELECT tenant_id, gen_random_uuid(), connector_id, source_system, 'Order', 'O-1', 1, facility_id, payload, "
+            + "content_hash, 'Failed', 1, error_fields, now(), 1 FROM org.inbox_events "
+            + "WHERE tenant_id = $1 AND source_system = 'staff' AND external_key = 'A-1'",
+            Organization.Id);
+        Assert.Equal(6, await CountAsync("org.inbox_events"));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Admin.DeleteAsync($"{People}/{match.Id}")).Status);
+
+        Assert.Equal(4, await CountAsync("org.inbox_events"));
+        Assert.Equal(2, await CountAsync("org.inbox_events", "source_system = 'staff' AND external_key IN ('A-2', 'C-2')"));
+        Assert.Equal(1, await CountAsync("org.inbox_events", "source_system = 'agency' AND kind = 'Availability'"));
+        Assert.Equal(1, await CountAsync("org.inbox_events", "kind = 'Order'"));
+        Assert.Equal(2, await CountAsync("org.outside_availabilities")
+            + await CountAsync("org.outside_certificates"));
     }
 
     [Fact]

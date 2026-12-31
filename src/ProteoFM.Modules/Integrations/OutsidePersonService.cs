@@ -93,7 +93,10 @@ public sealed class OutsidePersonService(
         }, cancellationToken);
     }
 
-    /// <summary>Takes the match away with everything that came through it, so that it does not count for the plan any more.</summary>
+    /// <summary>
+    /// Takes the match away with everything that came through it, so that it does not count for the plan any more. After a new
+    /// match the outside system can send the same entries again.
+    /// </summary>
     public Task RemoveAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -103,6 +106,7 @@ public sealed class OutsidePersonService(
             var person = await context.OutsidePeople.SingleOrDefaultAsync(row => row.Id == id, token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             await rules.HoldPersonAsync(person.MembershipId, token);
+            await context.DeleteEntriesAsync(person, token);
             await context.OutsideAvailabilities.Where(row => row.OutsidePersonId == id).ExecuteDeleteAsync(token);
             await context.OutsideCertificates.Where(row => row.OutsidePersonId == id).ExecuteDeleteAsync(token);
             context.Remove(person);
