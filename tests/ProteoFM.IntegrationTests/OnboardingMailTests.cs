@@ -27,6 +27,7 @@ public sealed class OnboardingMailTests(DatabaseFixture database, MailFixture ma
         var second = await RegisterAsync(founder);
         var message = Assert.Single(await mail.WaitAsync(founder.Email, 1));
         var code = message.ReadLink("/register/confirm")["code"];
+        await database.WaitForCodeAsync("identity.registrations", code);
         var confirmed = await founder.ConfirmAsync(code);
         var opened = await founder.OpenAsync($"{Guid.NewGuid()}");
 
