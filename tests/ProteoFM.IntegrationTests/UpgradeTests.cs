@@ -1612,6 +1612,37 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheManualMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("LedgerAndPeople", "Manuals");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreManuals()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Manuals", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.manuals (tenant_id, id, series_id, title, manufacturer, model, edition, starts_on, created_by,
+                created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'T', 'M', 'X', '1', '2026-01-01',
+                gen_random_uuid(), now(), 1)
+            """);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("LedgerAndPeople", Token));
+
+        Assert.StartsWith("There are manuals", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.manuals"));
+        await ExecuteAsync(connection, "DELETE FROM org.manuals");
+        await context.Database.MigrateAsync("LedgerAndPeople", Token);
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

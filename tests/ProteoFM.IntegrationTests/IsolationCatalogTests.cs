@@ -148,6 +148,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.maintenance_plan_revisions.published_by", // History.
         "org.maintenance_plans.created_by", // History.
         "org.maintenance_plans.suspended_by", // History. Only the name is shown.
+        "org.manual_suggestions.created_by", // History.
+        "org.manuals.created_by", // History.
         "org.measurement_limits.created_by", // History. Only the name is shown.
         "org.measurement_reviews.decided_by", // The same.
         "org.messages.author_id", // History. It outlives the person.
@@ -172,6 +174,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.place_checks.reviewed_by", // History.
         "org.place_checks.target_id", // An asset or a location that may be gone. It is only compared.
         "org.presences.user_id", // The person. It only says whether a member is connected.
+        "org.procedure_sources.field_id", // A step inside the draft or the published version. It is only looked up there.
+        "org.procedure_sources.reviewed_by", // History.
         "org.purchase_order_updates.recorded_by", // History.
         "org.purchase_order_versions.created_by", // History.
         "org.purchase_order_versions.decided_by", // History.
@@ -535,6 +539,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (published_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_due ON org.maintenance_plans FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.manual_suggestions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.manuals AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY worker_due ON org.meters FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND ask_at IS NOT NULL);
         CREATE POLICY own_rows ON org.notification_preferences TO proteofm_api USING (tenant_id =
@@ -567,6 +575,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY worker_measured ON org.place_checks FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND measured_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.procedure_sources AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.purchase_order_counters AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY vendor_reads_sent ON org.purchase_order_lines AS RESTRICTIVE TO proteofm_api

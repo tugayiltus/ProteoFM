@@ -1144,6 +1144,27 @@ internal static class IsolationSeed
         FROM person, (SELECT id FROM org.skills WHERE tenant_id = $1 LIMIT 1) skill
         """,
 
+        $$"""
+        WITH number AS (SELECT gen_random_uuid() AS id),
+        document AS (
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at,
+                action_due_at)
+            VALUES ($1, gen_random_uuid(), 'Manual', 'F', 'application/pdf', 1, {{Person}}, now(), '2099-01-01Z') RETURNING id),
+        manual AS (
+            INSERT INTO org.manuals (tenant_id, id, series_id, title, manufacturer, model, edition, starts_on, file_id,
+                created_by, created_at, version)
+            SELECT $1, number.id, number.id, 'T', 'M', 'X', '1', '2026-01-01', document.id, {{Person}}, now(), 1
+            FROM number, document RETURNING id),
+        suggestion AS (
+            INSERT INTO org.manual_suggestions (tenant_id, id, asset_id, manual_id, language, state, steps, created_by,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), asset.id, manual.id, 'en', 'Done', '[]', {{Person}}, now(), 2
+            FROM manual, (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1) asset)
+        INSERT INTO org.procedure_sources (tenant_id, procedure_id, field_id, manual_id, page, quote, is_quote_checked)
+        SELECT $1, procedure.id, gen_random_uuid(), manual.id, 1, 'Q', false
+        FROM manual, (SELECT id FROM org.procedures WHERE tenant_id = $1 LIMIT 1) procedure
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

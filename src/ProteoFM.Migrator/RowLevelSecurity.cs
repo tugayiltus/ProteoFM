@@ -4253,4 +4253,59 @@ internal static class RowLevelSecurity
         REVOKE DELETE ON org.inbox_events FROM proteofm_api;
         DROP POLICY only_people_go ON org.inbox_events;
         """;
+
+    /// <summary>
+    /// Nobody deletes a manual, and its words and its days of validity stay as they were entered: only an earlier end, the
+    /// file, the next edition and a withdrawal are written later. The worker writes the steps that came back, and a person
+    /// copies them. The page and the quote of a copied step never change. A person of a vendor has nothing of this.
+    /// The worker also takes back a decision about the asset when a picture shows another one than the report names.
+    /// </summary>
+    public const string Manuals =
+        """
+        ALTER TABLE org.manuals ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.manuals FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.manuals USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.manuals AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (ends_on, file_id, replaced_by_id, withdrawn_at, withdrawal_reason, version)
+            ON org.manuals TO proteofm_api;
+        GRANT SELECT ON org.manuals TO proteofm_worker;
+
+        ALTER TABLE org.manual_suggestions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.manual_suggestions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.manual_suggestions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.manual_suggestions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (procedure_id, copied_at, version) ON org.manual_suggestions TO proteofm_api;
+        GRANT SELECT, UPDATE (state, steps, version) ON org.manual_suggestions TO proteofm_worker;
+
+        ALTER TABLE org.procedure_sources ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_sources FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.procedure_sources USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.procedure_sources AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (reviewed_at, reviewed_by) ON org.procedure_sources TO proteofm_api;
+
+        GRANT UPDATE (suggests_steps) ON org.assistance_settings TO proteofm_api;
+        GRANT UPDATE (is_asset_decided) ON org.suggestions TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// Without the manuals nobody could say where a step comes from, or that its manual was withdrawn. So the way back stops
+    /// while there is one, before it takes anything away. Every suggestion and every source belongs to a manual.
+    /// </summary>
+    public const string ManualsDown =
+        """
+        ALTER TABLE org.manuals NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.manuals) THEN
+                RAISE EXCEPTION 'There are manuals. The version before cannot keep them.';
+            END IF;
+        END $$;
+        REVOKE UPDATE (is_asset_decided) ON org.suggestions FROM proteofm_worker;
+        """;
 }
