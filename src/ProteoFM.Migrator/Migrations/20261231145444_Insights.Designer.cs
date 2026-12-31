@@ -13,7 +13,7 @@ using ProteoFM.Modules.Data;
 namespace ProteoFM.Migrator.Migrations
 {
     [DbContext(typeof(ProteoDbContext))]
-    [Migration("20261231115210_Insights")]
+    [Migration("20261231145444_Insights")]
     partial class Insights
     {
         /// <inheritdoc />
@@ -6815,6 +6815,124 @@ namespace ProteoFM.Migrator.Migrations
                             t.HasCheckConstraint("ck_inbox_events_order", "(purchase_order_id IS NULL) = (purchase_order_version IS NULL)");
 
                             t.HasCheckConstraint("ck_inbox_events_version", "external_version > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Integrations.LedgerLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AcceptanceNumber")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("acceptance_number");
+
+                    b.Property<DateTimeOffset?>("AnsweredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("answered_at");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<Guid>("ConnectorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("connector_id");
+
+                    b.Property<Guid?>("CorrectsId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("corrects_id");
+
+                    b.Property<string>("CostCentre")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("cost_centre");
+
+                    b.Property<Guid>("CostEntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cost_entry_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<DateTimeOffset?>("NextTryAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_try_at");
+
+                    b.Property<string>("Problem")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("problem");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(14, 3)
+                        .HasColumnType("numeric(14,3)")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("SentBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sent_by");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("unit");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_lines");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_ledger_lines_tenant_id_facility_id_id");
+
+                    b.HasIndex("NextTryAt")
+                        .HasDatabaseName("ix_ledger_lines_next_try_at")
+                        .HasFilter("next_try_at IS NOT NULL");
+
+                    b.HasIndex("TenantId", "ConnectorId")
+                        .HasDatabaseName("ix_ledger_lines_tenant_id_connector_id");
+
+                    b.HasIndex("TenantId", "CreatedAt")
+                        .HasDatabaseName("ix_ledger_lines_tenant_id_created_at");
+
+                    b.HasIndex("TenantId", "FacilityId", "CorrectsId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ledger_lines_tenant_id_facility_id_corrects_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "CostEntryId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ledger_lines_tenant_id_facility_id_cost_entry_id");
+
+                    b.ToTable("ledger_lines", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_ledger_lines_accepted", "(state = 'Accepted') = (acceptance_number IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_ledger_lines_next", "next_try_at IS NULL OR state = 'Failed'");
+
+                            t.HasCheckConstraint("ck_ledger_lines_problem", "(state IN ('Refused', 'Failed')) = (problem IS NOT NULL)");
                         });
                 });
 
@@ -17090,6 +17208,258 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Workforce.OutsideAvailability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Conflict")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("conflict");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("membership_id");
+
+                    b.Property<Guid>("OutsidePersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("outside_person_id");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<string>("RecordKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("record_key");
+
+                    b.Property<string>("Review")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("review");
+
+                    b.Property<string>("SourceSystem")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("source_system");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_outside_availabilities");
+
+                    b.HasIndex("TenantId", "MembershipId", "EndsAt")
+                        .HasDatabaseName("ix_outside_availabilities_tenant_id_membership_id_ends_at");
+
+                    b.HasIndex("TenantId", "OutsidePersonId", "MembershipId")
+                        .HasDatabaseName("ix_outside_availabilities_tenant_id_outside_person_id_membersh");
+
+                    b.HasIndex("TenantId", "SourceSystem", "RecordKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_outside_availabilities_tenant_id_source_system_record_key");
+
+                    b.ToTable("outside_availabilities", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_outside_availabilities_conflict", "(review = 'None') = (conflict IS NULL)");
+
+                            t.HasCheckConstraint("ck_outside_availabilities_decision", "(review IN ('Accepted', 'Ignored')) = (decided_at IS NOT NULL) AND (decided_at IS NULL) = (decided_by IS NULL)");
+
+                            t.HasCheckConstraint("ck_outside_availabilities_period", "starts_at < ends_at");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Workforce.OutsideCertificate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Conflict")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("conflict");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<bool>("IsWithdrawn")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_withdrawn");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("membership_id");
+
+                    b.Property<Guid>("OutsidePersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("outside_person_id");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<string>("RecordKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("record_key");
+
+                    b.Property<string>("Review")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("review");
+
+                    b.Property<Guid>("SkillId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("skill_id");
+
+                    b.Property<string>("SourceSystem")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("source_system");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly>("ValidFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("valid_from");
+
+                    b.Property<DateOnly?>("ValidUntil")
+                        .HasColumnType("date")
+                        .HasColumnName("valid_until");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_outside_certificates");
+
+                    b.HasIndex("TenantId", "SkillId")
+                        .HasDatabaseName("ix_outside_certificates_tenant_id_skill_id");
+
+                    b.HasIndex("TenantId", "MembershipId", "SkillId")
+                        .HasDatabaseName("ix_outside_certificates_tenant_id_membership_id_skill_id");
+
+                    b.HasIndex("TenantId", "OutsidePersonId", "MembershipId")
+                        .HasDatabaseName("ix_outside_certificates_tenant_id_outside_person_id_membership");
+
+                    b.HasIndex("TenantId", "SourceSystem", "RecordKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_outside_certificates_tenant_id_source_system_record_key");
+
+                    b.ToTable("outside_certificates", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_outside_certificates_conflict", "(review = 'None') = (conflict IS NULL)");
+
+                            t.HasCheckConstraint("ck_outside_certificates_days", "valid_until IS NULL OR valid_from <= valid_until");
+
+                            t.HasCheckConstraint("ck_outside_certificates_decision", "(review IN ('Accepted', 'Ignored')) = (decided_at IS NOT NULL) AND (decided_at IS NULL) = (decided_by IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Workforce.OutsidePerson", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("membership_id");
+
+                    b.Property<string>("OutsideId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("outside_id");
+
+                    b.Property<string>("SourceSystem")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("source_system");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_outside_people");
+
+                    b.HasAlternateKey("TenantId", "Id", "MembershipId")
+                        .HasName("ak_outside_people_tenant_id_id_membership_id");
+
+                    b.HasIndex("TenantId", "MembershipId")
+                        .HasDatabaseName("ix_outside_people_tenant_id_membership_id");
+
+                    b.HasIndex("TenantId", "SourceSystem", "MembershipId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_outside_people_tenant_id_source_system_membership_id");
+
+                    b.HasIndex("TenantId", "SourceSystem", "OutsideId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_outside_people_tenant_id_source_system_outside_id");
+
+                    b.ToTable("outside_people", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Workforce.Qualification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -19714,6 +20084,47 @@ namespace ProteoFM.Migrator.Migrations
                         .HasPrincipalKey("TenantId", "FacilityId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_inbox_events_purchase_orders_tenant_id_facility_id_purchase");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Integrations.LedgerLine", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_lines_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Integrations.Connector", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ConnectorId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_lines_connectors_tenant_id_connector_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_lines_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Integrations.LedgerLine", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "CorrectsId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_ledger_lines_ledger_lines_tenant_id_facility_id_corrects_id");
+
+                    b.HasOne("ProteoFM.Modules.Costs.CostEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "CostEntryId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_lines_cost_entries_tenant_id_facility_id_cost_entry_");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Integrations.QuickPart", b =>
@@ -23280,6 +23691,47 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_leave_requests_memberships_tenant_id_membership_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Workforce.OutsideAvailability", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Workforce.OutsidePerson", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OutsidePersonId", "MembershipId")
+                        .HasPrincipalKey("TenantId", "Id", "MembershipId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_outside_availabilities_outside_people_tenant_id_outside_per");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Workforce.OutsideCertificate", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Workforce.Skill", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SkillId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_outside_certificates_skills_tenant_id_skill_id");
+
+                    b.HasOne("ProteoFM.Modules.Workforce.OutsidePerson", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OutsidePersonId", "MembershipId")
+                        .HasPrincipalKey("TenantId", "Id", "MembershipId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_outside_certificates_outside_people_tenant_id_outside_perso");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Workforce.OutsidePerson", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_outside_people_memberships_tenant_id_membership_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Workforce.Qualification", b =>
