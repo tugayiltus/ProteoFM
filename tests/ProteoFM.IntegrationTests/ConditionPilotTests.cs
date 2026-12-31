@@ -207,6 +207,63 @@ public sealed class ConditionPilotTests(DatabaseFixture database) : ChannelTestB
     }
 
     [Fact]
+    public async Task ARunThatRestsOnWorkOfAnotherSiteIsOnlyForWhoeverSeesThisWork()
+    {
+        var channel = await AddHistoryAsync();
+        await LinkRepairAsync(FailureOn(54), await Admin.AddFacilityAsync("OLD"));
+        var planner = await SignInAsync("site-planner", Role.Requester);
+        await Organization.GrantAsync(planner.Member, Organization.FacilityId, Role.Planner);
+
+        var wide = await StartedAsync(channel);
+
+        Assert.Equal(0, IntOf(ResultOf(wide), "testFailures"));
+        var empty = await planner.Client.ReadAsync(PathOf(Pump));
+        Assert.Empty(ItemsOf(empty));
+        Assert.Equal(0, IntOf(empty, "total"));
+        Assert.Equal(NotFound, (await planner.Client.GetAsync($"{PathOf(Pump)}/{IdOf(wide)}")).Refusal);
+
+        // The own run of this person leaves the repair out, says so, and does not meet the hidden one.
+        var own = await StartedAsync(channel, person: planner.Client);
+        Assert.True(own.GetProperty("isWithoutRepairs").GetBoolean());
+        var seen = await planner.Client.ReadAsync(PathOf(Pump));
+        Assert.Equal(IdOf(own), IdOf(Assert.Single(ItemsOf(seen))));
+        Assert.Equal(1, IntOf(seen, "total"));
+        Assert.Equal(2, IntOf(await Planner.ReadAsync(PathOf(Pump)), "total"));
+    }
+
+    [Fact]
+    public async Task AHiddenRunWithTheSameValuesIsNotGivenAwayByARefusal()
+    {
+        // The repair was delivered before the stop ended, so the inputs are the same with it and without it.
+        var channel = await AddHistoryAsync();
+        await LinkRepairAsync(FailureOn(54), await Admin.AddFacilityAsync("OLD"), isDelivered: true);
+        var planner = await SignInAsync("site-planner", Role.Requester);
+        await Organization.GrantAsync(planner.Member, Organization.FacilityId, Role.Planner);
+        var wide = await StartedAsync(channel);
+
+        var own = await StartedAsync(channel, person: planner.Client);
+
+        Assert.Equal(ResultOf(wide).ToString(), ResultOf(own).ToString());
+        Assert.Equal(
+            (HttpStatusCode.Conflict, "condition_pilot.exists"),
+            (await StartAsync(channel, person: planner.Client)).Refusal);
+    }
+
+    [Fact]
+    public async Task WorkThatBecomesSensitiveHidesTheRunsThatRestOnIt()
+    {
+        var channel = await AddHistoryAsync();
+        await LinkRepairAsync(FailureOn(54));
+        var run = IdOf(await StartedAsync(channel));
+        Assert.Equal(1, IntOf(await Planner.ReadAsync(PathOf(Pump)), "total"));
+
+        await Organization.ExecuteAsync("UPDATE org.request_categories SET is_sensitive = true WHERE id = $1", Category);
+
+        Assert.Equal(0, IntOf(await Planner.ReadAsync(PathOf(Pump)), "total"));
+        Assert.Equal(NotFound, (await Planner.GetAsync($"{PathOf(Pump)}/{run}")).Refusal);
+    }
+
+    [Fact]
     public async Task OnlyAPlannerOfTheSiteStartsAndReadsARun()
     {
         var channel = await AddHistoryAsync();
@@ -295,22 +352,28 @@ public sealed class ConditionPilotTests(DatabaseFixture database) : ChannelTestB
         return await AddChannelAsync(ChannelOf(measurement, "volt", Voltage, Volt, installedAt: installedAt));
     }
 
-    /// <summary>Work that is still open, for the downtime that began at a time.</summary>
-    private async Task LinkRepairAsync(DateTimeOffset stop)
+    /// <summary>Work for the downtime that began at a time. It is still open, or it was delivered at this time.</summary>
+    private async Task LinkRepairAsync(DateTimeOffset stop, Guid? site = null, bool isDelivered = false)
     {
         var created = await Planner.PostAsync("work-orders", new
         {
-            facilityId = Organization.FacilityId,
+            facilityId = site ?? Organization.FacilityId,
             workTypeId = await TypeOfAsync("corrective"),
             categoryId = Category,
             priority = "Medium",
             title = "Pump leaks",
             description = "Water below the pump.",
-            assetId = Pump,
+            assetId = site is null ? Pump : (Guid?)null,
         });
         Assert.True(created.Status == HttpStatusCode.Created, $"{created.Status} {created.Body}");
         await Organization.ExecuteAsync(
             "UPDATE org.downtimes SET work_order_id = $2 WHERE asset_id = $1 AND started_at = $3", Pump, created.Id, stop);
+        if (isDelivered)
+        {
+            await Organization.ExecuteAsync(
+                "UPDATE org.work_orders SET status = 'Closed', submitted_at = $2, closed_at = $2 WHERE id = $1",
+                created.Id, stop);
+        }
     }
 
     private Task<Answer> StartAsync(

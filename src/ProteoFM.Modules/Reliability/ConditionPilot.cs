@@ -32,15 +32,15 @@ public sealed class ConditionPilot : ITenantOwned
 
     public required PilotInputs Inputs { get; init; }
 
-    /// <summary>Tells the same inputs again without reading them.</summary>
+    /// <summary>Tells the same inputs and the same work again without reading them.</summary>
     public required byte[] InputHash { get; init; }
 
     public required PilotResult Result { get; init; }
 
     /// <summary>
-    /// Whether the end of a repair is part of the inputs. Then only a person who may see all work of the site sees the run.
+    /// The work whose end is part of the inputs, in order. Only a person who may see each of them sees the run.
     /// </summary>
-    public required bool CountsWork { get; init; }
+    public required List<Guid> WorkIds { get; init; }
 
     /// <summary>
     /// Whether a downtime has work that the person who started the run may not see. Then the end of the repair is unknown,

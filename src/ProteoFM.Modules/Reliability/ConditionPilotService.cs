@@ -141,7 +141,7 @@ public sealed class ConditionPilotService(
 
         var until = request.To.AddDays(1);
         var (from, end) = (StartOf(request.From), StartOf(until));
-        var (stops, countsWork, isWithoutRepairs) = await ReadStopsAsync(asset.Id, from, end, active, cancellationToken);
+        var (stops, workIds, isWithoutRepairs) = await ReadStopsAsync(asset.Id, from, end, active, cancellationToken);
         var limits = await context.MeasurementLimits.AsNoTracking()
             .Where(row => row.MeterId == meter.Id && row.ValidFrom < end)
             .OrderBy(row => row.ValidFrom).ThenBy(row => row.Number)
@@ -160,9 +160,9 @@ public sealed class ConditionPilotService(
             MethodVersion = PilotMethod.Version,
             Unit = meter.Unit,
             Inputs = inputs,
-            InputHash = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(inputs)),
+            InputHash = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { inputs, workIds })),
             Result = PilotMethod.Judge(inputs),
-            CountsWork = countsWork,
+            WorkIds = workIds,
             IsWithoutRepairs = isWithoutRepairs,
             CreatedBy = active.UserId,
             CreatedAt = now,
@@ -173,7 +173,7 @@ public sealed class ConditionPilotService(
     /// The stops of the machine, each until its end and until its repair was delivered. Only a stop that somebody recorded
     /// counts: missing values never are one. Work of a sensitive category never counts.
     /// </summary>
-    private async Task<(List<PilotStop> Stops, bool CountsWork, bool IsWithoutRepairs)> ReadStopsAsync(
+    private async Task<(List<PilotStop> Stops, List<Guid> WorkIds, bool IsWithoutRepairs)> ReadStopsAsync(
         Guid assetId, DateTimeOffset from, DateTimeOffset end, ActiveSession active, CancellationToken cancellationToken)
     {
         var downtimes = await context.Downtimes.AsNoTracking()
@@ -181,40 +181,52 @@ public sealed class ConditionPilotService(
             .Select(row => new { row.IsPlanned, row.StartedAt, row.EndedAt, row.WorkOrderId })
             .ToListAsync(cancellationToken);
         var ids = downtimes.Select(row => row.WorkOrderId).OfType<Guid>().Distinct().ToList();
-        var grants = await context.HoldGrantsAsync(active, cancellationToken);
-        var linked = context.WorkOrders.AsNoTracking().Where(row => ids.Contains(row.Id)
-            && !context.RequestCategories.Any(category => category.Id == row.CategoryId && category.IsSensitive));
-        var seen = await context.ReadLimitsAsync(active.UserId, cancellationToken) is null
-            ? await work.VisibleOrNone(grants, active.UserId).AsNoTracking()
-                .Where(row => linked.Any(known => known.Id == row.Id))
-                .Select(row => new { row.Id, row.Status, row.SubmittedAt, row.ClosedAt })
-                .ToDictionaryAsync(row => row.Id, cancellationToken)
-            : [];
+        var seen = await (await VisibleWorkAsync(ids, active, cancellationToken))
+            .Select(row => new { row.Id, row.Status, row.SubmittedAt, row.ClosedAt })
+            .ToDictionaryAsync(row => row.Id, cancellationToken);
         var stops = new List<PilotStop>();
+        var workIds = new SortedSet<Guid>();
         foreach (var row in downtimes)
         {
             var normalFrom = row.EndedAt;
-            if (row.WorkOrderId is { } id && seen.TryGetValue(id, out var repair))
+            var repair = row.WorkOrderId is { } id ? seen.GetValueOrDefault(id) : null;
+            if (repair is { Status: not (WorkOrderStatus.Cancelled or WorkOrderStatus.Rejected) })
             {
-                normalFrom = repair.Status switch
-                {
-                    WorkOrderStatus.Cancelled or WorkOrderStatus.Rejected => row.EndedAt,
-                    WorkOrderStatus.PendingReview or WorkOrderStatus.Closed =>
-                        LaterOf(row.EndedAt, repair.SubmittedAt ?? repair.ClosedAt),
-                    _ => null,
-                };
+                normalFrom = repair.Status is WorkOrderStatus.PendingReview or WorkOrderStatus.Closed
+                    ? LaterOf(row.EndedAt, repair.SubmittedAt ?? repair.ClosedAt)
+                    : null;
             }
 
             if (normalFrom is null || normalFrom > from)
             {
                 // What comes after the period is not part of it, so the same period gives the same inputs later on.
                 stops.Add(new(!row.IsPlanned, row.StartedAt, normalFrom < end ? normalFrom : null));
+                if (repair is not null)
+                {
+                    workIds.Add(repair.Id);
+                }
             }
         }
 
-        return (
-            stops, seen.Count > 0,
-            await linked.CountAsync(cancellationToken) > seen.Count);
+        return (stops, [.. workIds], await NotSensitive(ids).CountAsync(cancellationToken) > seen.Count);
+    }
+
+    private IQueryable<WorkOrder> NotSensitive(List<Guid> ids) =>
+        context.WorkOrders.AsNoTracking().Where(row => ids.Contains(row.Id)
+            && !context.RequestCategories.Any(category => category.Id == row.CategoryId && category.IsSensitive));
+
+    /// <summary>
+    /// Those of the works whose end a person may know. A person with limits by type gets none, and nobody gets work of a
+    /// sensitive category here.
+    /// </summary>
+    private async Task<IQueryable<WorkOrder>> VisibleWorkAsync(
+        List<Guid> ids, ActiveSession active, CancellationToken cancellationToken)
+    {
+        var grants = await context.HoldGrantsAsync(active, cancellationToken);
+        var isLimited = await context.ReadLimitsAsync(active.UserId, cancellationToken) is not null;
+        var known = NotSensitive(ids);
+        return work.VisibleOrNone(grants, active.UserId).AsNoTracking()
+            .Where(row => !isLimited && known.Any(other => other.Id == row.Id));
     }
 
     /// <summary>Null when one of them is still open.</summary>
@@ -261,16 +273,23 @@ public sealed class ConditionPilotService(
     }
 
     /// <summary>
-    /// The runs of a machine. One that rests on the end of a repair would give away work that a person with limits may not
-    /// see, so that person does not see it.
+    /// The runs of a machine. One that rests on the end of a repair would give away work that a person may not see, so only
+    /// a person who may see each of these works sees it. The work can be one of another site, where the machine was before.
+    /// Work that is gone or has become sensitive since hides the run too.
     /// </summary>
     private async Task<IQueryable<ConditionPilot>> VisibleAsync(
         Asset asset, ActiveSession active, CancellationToken cancellationToken)
     {
-        var seesWork = await context.ReadLimitsAsync(active.UserId, cancellationToken) is null;
-        return context.ConditionPilots.AsNoTracking().Where(row => (seesWork || !row.CountsWork)
-            && context.Channels.Any(channel => channel.Id == row.ChannelId
-                && context.Meters.Any(meter => meter.Id == channel.MeterId && meter.AssetId == asset.Id)));
+        var rows = context.ConditionPilots.AsNoTracking().Where(row => context.Channels.Any(channel =>
+            channel.Id == row.ChannelId
+            && context.Meters.Any(meter => meter.Id == channel.MeterId && meter.AssetId == asset.Id)));
+        var resting = await rows.Where(row => row.WorkIds.Count > 0).Select(row => new { row.Id, row.WorkIds })
+            .ToListAsync(cancellationToken);
+        var ids = resting.SelectMany(row => row.WorkIds).Distinct().ToList();
+        var visible = await (await VisibleWorkAsync(ids, active, cancellationToken)).Select(row => row.Id)
+            .ToHashSetAsync(cancellationToken);
+        var hidden = resting.Where(row => !row.WorkIds.TrueForAll(visible.Contains)).Select(row => row.Id).ToList();
+        return rows.Where(row => !hidden.Contains(row.Id));
     }
 
     private async Task<List<ConditionPilotItem>> DescribeAsync(

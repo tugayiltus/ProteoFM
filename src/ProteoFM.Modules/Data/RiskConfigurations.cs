@@ -84,7 +84,8 @@ internal sealed class ConditionPilotConfiguration : IEntityTypeConfiguration<Con
         builder.Property(row => row.Inputs).IsJson();
         builder.Property(row => row.Result).IsJson();
 
-        // The same run again would only say the same. A run without repairs is not the one with them.
+        // The same run again would only say the same. The hash covers the work too, so a person who is refused may see the
+        // run that is there.
         builder.HasIndex(row => new
         {
             row.TenantId,
@@ -93,7 +94,6 @@ internal sealed class ConditionPilotConfiguration : IEntityTypeConfiguration<Con
             row.ToDay,
             row.MethodVersion,
             row.InputHash,
-            row.CountsWork,
         }).IsUnique().HasDatabaseName("ix_condition_pilots_run");
         builder.HasOne<Channel>().WithMany().HasForeignKey(row => new { row.TenantId, row.ChannelId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
