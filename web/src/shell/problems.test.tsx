@@ -26,7 +26,7 @@ import { INSPECTION } from '../../test/workCatalog';
 /** Every page of the organization that reads something when it opens. */
 const PAGES = [
   '/locations', `/locations/${ROOM.id}`, '/assets', '/assets/critical', '/assets/transfers', `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}/edit`,
-  `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/q/${LABEL_CODE}`, '/admin/members', '/admin/roles', '/admin/invitations',
+  `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${BOOSTER.id}/signals`, `/q/${LABEL_CODE}`, '/admin/members', '/admin/roles', '/admin/invitations',
   '/admin/join-requests', '/admin/guest-links', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/request-categories', '/admin/request-routing', '/admin/request-routing/versions/2', '/admin/closure-codes', '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/work-types', '/admin/templates', '/admin/organization',
   '/inspection-rounds', `/inspection-rounds/${WAITING_ROUND.id}`, '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`,
   `/inspection-programs/${MORNING.id}/edit`, '/reports/inspections',

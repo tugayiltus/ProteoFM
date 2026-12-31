@@ -1,8 +1,10 @@
 import type { components } from '../src/api/schema';
 import { BOOSTER, MOTOR } from './assets';
+import { BY_HAND, COUNTING, SILENT } from './channels';
 import type { FakeApi } from './fakeApi';
 import { SITE } from './locations';
 import { NORTH } from './people';
+import { STANDING } from './reliability';
 import { CLEANING, WATER } from './workCatalog';
 
 type Schemas = components['schemas'];
@@ -56,6 +58,27 @@ export const CHECKED: Schemas['MachineEventItem'] = {
   reviewedByName: 'Bora Kaya', reviewedAt: '2027-01-04T08:00:00Z', reviewNote: 'The network was down', version: 3,
 };
 
+export const SIGNALS = `/orgs/${NORTH.id}/assets/${BOOSTER.id}/signals`;
+
+/** The motor still stands, so the alarm has its downtime and its work. */
+export const STOPPING: Schemas['MachineAlarmItem'] = {
+  id: id('ed01'), sourceSystem: LINE.sourceSystem, device: LINE.key, code: OVERLOAD.code, meaning: OVERLOAD.meaning, kind: 'Downtime',
+  openedAt: '2027-01-04T06:00:00Z', endedAt: null, downtimeId: STANDING.id, work: STANDING.values.work, version: 6,
+};
+/** A warning opens neither a downtime nor work. */
+export const WARNING: Schemas['MachineAlarmItem'] = {
+  ...STOPPING, id: id('ed02'), code: WARM.code, meaning: WARM.meaning, kind: 'Warning', openedAt: '2027-01-04T05:00:00Z',
+  downtimeId: null, work: null, version: 1,
+};
+export const PUMP_SIGNALS: Schemas['AssetSignals'] = {
+  channels: [
+    { channel: COUNTING.channel, lastValue: 1250.5, unit: 'pcs', lastQuality: 'Good' },
+    { channel: SILENT.channel, lastValue: -4, unit: '°C', lastQuality: 'Uncertain' },
+    { channel: BY_HAND.channel, lastValue: null, unit: 'pcs', lastQuality: null },
+  ],
+  openAlarms: [STOPPING, WARNING], openAlarmCount: 2,
+};
+
 /** Answers for every page about machines. */
 export function onMachines(api: FakeApi) {
   return api.on({
@@ -68,6 +91,7 @@ export function onMachines(api: FakeApi) {
       const items = query?.get('needsReview') === 'true' ? [LOST_START] : [LOST_START, CHECKED, STOPPED];
       return { items, total: items.length };
     },
+    [`GET ${SIGNALS}`]: () => PUMP_SIGNALS,
     [`GET ${DEVICES}`]: () => ({ items: [LINE, RETIRED], total: 60 }),
   });
 }

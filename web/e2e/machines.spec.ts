@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BOOSTER } from '../test/assets';
 import { SITE } from '../test/locations';
-import { CODES, DEVICES, EVENTS, LINE, LOST_START, OVERLOAD, UNNAMED } from '../test/machines';
+import { CODES, DEVICES, EVENTS, LINE, LOST_START, OVERLOAD, PUMP_SIGNALS, SIGNALS, STOPPING, UNNAMED, WARNING } from '../test/machines';
+import { NORTH } from '../test/people';
 import { CLEANING } from '../test/workCatalog';
 import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -78,4 +80,36 @@ test('on a phone a code gets a meaning, a machine its asset and an unclear messa
   await expect(page.getByRole('heading', { name: 'No messages found' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Machine messages' })).toBeFocused();
   expect(api.sent(review)).toEqual([{ version: 2, note: 'It ran the whole time' }]);
+});
+
+test('on a phone an alarm leads to its downtime and is ended with a reason', async ({ page }) => {
+  await page.setViewportSize(NARROW_SCREEN);
+  const end = `POST /orgs/${NORTH.id}/machine-alarms/${STOPPING.id}/end`;
+  let openAlarms = [STOPPING, WARNING];
+  const api = server().on({
+    [`GET ${SIGNALS}`]: () => ({ ...PUMP_SIGNALS, openAlarms, openAlarmCount: openAlarms.length }),
+    [end]: () => {
+      openAlarms = [WARNING];
+      return undefined;
+    },
+  });
+  await open(page, `/assets/${BOOSTER.id}`, api);
+  await page.getByRole('link', { name: 'Signals', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Signals/ })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Last values' }).getByText('Uncertain')).toBeVisible();
+  await fits(page);
+  await page.getByRole('link', { name: 'To the downtime' }).click();
+  await expect(page).toHaveURL(new RegExp(`/assets/${BOOSTER.id}/downtime$`));
+  await page.goBack();
+  await page.getByRole('button', { name: /^End the alarm: F-12/ }).focus();
+  await page.keyboard.press('Enter');
+  const question = page.getByRole('dialog', { name: 'End the alarm' });
+  await expect(question.getByText(/It ends neither the downtime nor the work\./)).toBeVisible();
+  await question.getByRole('textbox', { name: /^Reason/ }).fill('The sensor was replaced');
+  await fits(page);
+  await question.getByRole('button', { name: 'Save' }).click();
+  await expect(question).toBeHidden();
+  await expect(page.getByRole('button', { name: /^End the alarm: F-12/ })).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1, name: /^Signals/ })).toBeFocused();
+  expect(api.sent(end)).toEqual([{ version: 6, reason: 'The sensor was replaced' }]);
 });

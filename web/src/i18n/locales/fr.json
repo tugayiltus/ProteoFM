@@ -8551,6 +8551,17 @@
     },
     "reviewedBy": "Examiné par {{name}}, {{time}}",
     "markReviewed": "Marquer comme examiné",
-    "reviewHelp": "Écrivez ce que vous avez trouvé ou fait. La note reste avec le message. Elle ne change ni l’alarme ni l’arrêt."
+    "reviewHelp": "Écrivez ce que vous avez trouvé ou fait. La note reste avec le message. Elle ne change ni l’alarme ni l’arrêt.",
+    "signals": "Signaux",
+    "openAlarms": "Alarmes ouvertes",
+    "noAlarms": "Aucune alarme ouverte",
+    "alarmsCut": "Les {{shown}} alarmes ouvertes les plus récentes sur {{total}} sont affichées.",
+    "since": "Depuis",
+    "toDowntime": "Vers l’arrêt",
+    "noDowntime": "Aucun arrêt",
+    "endAlarm": "Terminer l’alarme",
+    "endAlarmHelp": "Cela termine seulement l’alarme. Cela ne termine ni l’arrêt ni le travail. Faites-le quand la machine n’annonce pas la fin elle-même.",
+    "lastValues": "Dernières valeurs",
+    "noChannels": "Aucun canal relié"
   }
 }

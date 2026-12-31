@@ -8551,6 +8551,17 @@
     },
     "reviewedBy": "Revisado por {{name}}, {{time}}",
     "markReviewed": "Marcar como revisado",
-    "reviewHelp": "Escriba lo que encontró o hizo. La nota se queda con el mensaje. No cambia ni la alarma ni la parada."
+    "reviewHelp": "Escriba lo que encontró o hizo. La nota se queda con el mensaje. No cambia ni la alarma ni la parada.",
+    "signals": "Señales",
+    "openAlarms": "Alarmas abiertas",
+    "noAlarms": "No hay alarmas abiertas",
+    "alarmsCut": "Se muestran las {{shown}} alarmas abiertas más recientes de {{total}}.",
+    "since": "Desde",
+    "toDowntime": "Ir a la parada",
+    "noDowntime": "Sin parada",
+    "endAlarm": "Terminar la alarma",
+    "endAlarmHelp": "Esto termina solo la alarma. No termina ni la parada ni el trabajo. Hágalo cuando la máquina no comunica el final por sí misma.",
+    "lastValues": "Últimos valores",
+    "noChannels": "No hay canales conectados"
   }
 }

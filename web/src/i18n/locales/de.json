@@ -8438,6 +8438,17 @@
     },
     "reviewedBy": "Geprüft von {{name}}, {{time}}",
     "markReviewed": "Als geprüft markieren",
-    "reviewHelp": "Schreiben Sie, was Sie gefunden oder getan haben. Die Notiz bleibt bei der Meldung. Sie ändert weder den Alarm noch den Stillstand."
+    "reviewHelp": "Schreiben Sie, was Sie gefunden oder getan haben. Die Notiz bleibt bei der Meldung. Sie ändert weder den Alarm noch den Stillstand.",
+    "signals": "Signale",
+    "openAlarms": "Offene Alarme",
+    "noAlarms": "Keine offenen Alarme",
+    "alarmsCut": "Die neuesten {{shown}} von {{total}} offenen Alarmen werden gezeigt.",
+    "since": "Seit",
+    "toDowntime": "Zum Stillstand",
+    "noDowntime": "Kein Stillstand",
+    "endAlarm": "Alarm beenden",
+    "endAlarmHelp": "Das beendet nur den Alarm. Es beendet weder den Stillstand noch die Arbeit. Tun Sie es, wenn die Maschine das Ende nicht selbst meldet.",
+    "lastValues": "Letzte Werte",
+    "noChannels": "Keine Kanäle verbunden"
   }
 }

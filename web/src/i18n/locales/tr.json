@@ -8438,6 +8438,17 @@
     },
     "reviewedBy": "Kontrol eden: {{name}}, {{time}}",
     "markReviewed": "Kontrol edildi olarak işaretle",
-    "reviewHelp": "Ne bulduğunuzu veya ne yaptığınızı yazın. Not mesajda kalır. Alarmı ve duruşu değiştirmez."
+    "reviewHelp": "Ne bulduğunuzu veya ne yaptığınızı yazın. Not mesajda kalır. Alarmı ve duruşu değiştirmez.",
+    "signals": "Sinyaller",
+    "openAlarms": "Açık alarmlar",
+    "noAlarms": "Açık alarm yok",
+    "alarmsCut": "{{total}} açık alarmdan en yeni {{shown}} tanesi gösteriliyor.",
+    "since": "Başlangıç",
+    "toDowntime": "Duruşa git",
+    "noDowntime": "Duruş yok",
+    "endAlarm": "Alarmı bitir",
+    "endAlarmHelp": "Bu yalnızca alarmı bitirir. Duruşu ve işi bitirmez. Bunu makine bitişi kendisi bildirmediğinde yapın.",
+    "lastValues": "Son değerler",
+    "noChannels": "Bağlı kanal yok"
   }
 }

@@ -3,16 +3,20 @@ import { api, ApiError, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
-import { useOrgId } from '../assets/assets';
+import { assetAddress, useOrgId } from '../assets/assets';
 
 type Schemas = components['schemas'];
 
 export type MachineCodeItem = Schemas['MachineCodeItem'];
 export type MachineDeviceItem = Schemas['MachineDeviceItem'];
 export type MachineEventItem = Schemas['MachineEventItem'];
+export type MachineAlarmItem = Schemas['MachineAlarmItem'];
+export type SignalChannel = Schemas['SignalChannel'];
 export type MachineCodeTerms = Schemas['MachineCodeTerms'];
 
 export const CODES_ADDRESS = '/machine-codes';
+
+export const signalsAddress = (assetId: string) => `${assetAddress(assetId)}/signals`;
 
 const root = (orgId: string) => ['orgs', orgId, 'machines'] as const;
 
@@ -111,6 +115,24 @@ export function useReviewEvent(id: string) {
   return {
     review: (body: Schemas['MachineEventReview']) => send(`review ${id}`, body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/machine-events/{id}/review', { params: { path: { orgId, id } }, headers, body }))
+    )),
+    refresh,
+  };
+}
+
+export function useSignals(assetId: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...root(orgId), 'signals', assetId],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}/signals', { params: { path: { orgId, id: assetId } }, signal })),
+  });
+}
+
+export function useEndAlarm(id: string) {
+  const { orgId, refresh, send } = useSendMachine();
+  return {
+    end: (body: Schemas['MachineAlarmEnd']) => send(`end ${id}`, body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/machine-alarms/{id}/end', { params: { path: { orgId, id } }, headers, body }))
     )),
     refresh,
   };

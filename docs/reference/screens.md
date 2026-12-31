@@ -394,6 +394,18 @@ connection shows.
 - **Correct:** needs a reason. The values before stay in the details.
 - **Tests:** `reliability.test.tsx`, `stretches.test.ts`, `reliability.spec.ts`, `screens.spec.ts`.
 
+## `/assets/:id/signals` Signals of one asset
+
+- **Open alarms:** code with its meaning, kind, machine, and since when on the clocks of the site. An alarm that opened a downtime leads to the
+  downtimes of the asset and to the work, with the state of the work in words. The newest alarms are shown, and the page says when there are more.
+- **Last values:** each channel of the asset with its last value and unit, the quality in words, when it was measured, and whether the
+  channel sends. A channel without a value says so, never zero.
+- **End the alarm:** a dialog that needs a reason. It says that this ends neither the downtime nor the work.
+- **ProteoFM only reads:** a sentence says that it never sends a command to a machine.
+- **Who:** `ViewAssets` in the site reads it. Ending an alarm needs `ManageWorkOrders` there.
+- **API:** `GET /assets/{id}/signals`, `POST /machine-alarms/{id}/end`.
+- **Tests:** `signals.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
+
 ## `/locations/:id/label` Label of a location
 
 - **Shows and prints:** the same as the label of an asset. One valid label, and a question before a new one or a revocation.
