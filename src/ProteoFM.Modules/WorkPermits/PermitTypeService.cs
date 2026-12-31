@@ -51,6 +51,8 @@ public sealed class PermitTypeService(
     TimeProvider clock)
 {
     private const string Subject = "work_permit_type";
+
+    private const string NameTaken = "work_permit_type.name_taken";
     private const int MostRequirements = 200;
 
     /// <summary>The types by name, those of the system first. Whoever sees work may read which permits there are.</summary>
@@ -85,6 +87,7 @@ public sealed class PermitTypeService(
         return access.ExecuteAsync(active, Permission.ManageCategories, async token =>
         {
             await idempotency.EnterAsync(key, token);
+            await RequireFreeNameAsync(request.Name, except: null, token);
             var type = new WorkPermitType
             {
                 Id = Guid.CreateVersion7(),
@@ -95,7 +98,7 @@ public sealed class PermitTypeService(
             context.Add(type);
             events.Audit("work_permit_type.created", Subject, type.Id, active.UserId);
             idempotency.Complete(key, $"{collection}/{type.Id}");
-            await context.SaveOrRejectAsync("work_permit_type.name_taken", token);
+            await context.SaveOrRejectAsync(NameTaken, token);
             return await DescribeAsync(type.Id, token);
         }, cancellationToken);
     }
@@ -111,6 +114,7 @@ public sealed class PermitTypeService(
             if (type.Key is null)
             {
                 CheckName(change.Name);
+                await RequireFreeNameAsync(change.Name!, id, token);
                 type.Name = change.Name!.Trim();
             }
             else if (change.Name is not null)
@@ -244,6 +248,18 @@ public sealed class PermitTypeService(
         }, cancellationToken);
     }
 
+    /// <summary>The index of the database refuses only the same letters. Here capital letters make no difference.</summary>
+    private async Task RequireFreeNameAsync(string name, Guid? except, CancellationToken cancellationToken)
+    {
+        var same = SearchPattern.Exactly(name.Trim());
+        if (await context.WorkPermitTypes.AnyAsync(
+            row => row.Id != except && row.Name != null && EF.Functions.ILike(row.Name, same, SearchPattern.Escape),
+            cancellationToken))
+        {
+            throw new RejectedException(RejectionKind.Conflict, NameTaken);
+        }
+    }
+
     private static void CheckName(string? name)
     {
         var errors = new Dictionary<string, string[]>();
@@ -311,7 +327,7 @@ public sealed class PermitTypeService(
             await change(type, token);
             type.Version++;
             idempotency.Complete(key, location);
-            await context.SaveOrRejectAsync("work_permit_type.name_taken", token);
+            await context.SaveOrRejectAsync(NameTaken, token);
             return await DescribeAsync(id, token);
         }, cancellationToken);
 
