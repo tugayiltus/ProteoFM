@@ -7781,6 +7781,32 @@
       "Active": "Valid until {{time}}",
       "Expired": "Ended {{time}}",
       "Revoked": "Closed {{time}}"
+    },
+    "failed": "Failed entries",
+    "failedNone": "None",
+    "failedUnknown": "Could not be read",
+    "create": "New connection",
+    "createHelp": "The outside system signs in with a key that is shown once.",
+    "createSave": "Open the connection",
+    "fixed": "What it may do and its sites never change afterwards. If you need others, close this connection and open a new one.",
+    "systemHelp": "A short name of the outside system: small letters, digits and hyphens, for example purchasing-north.",
+    "scopeHelp": {
+      "ReadDatasets": "It reads the assets, work orders and other data of its sites.",
+      "ReadCosts": "This opens prices and costs as well. It can only be chosen together with reading data sets.",
+      "SendOrders": "It sends purchase orders and their states.",
+      "SendParts": "It sends price lists of vendors and their stock."
+    },
+    "chooseSites": "Choose sites",
+    "validity": "The key is valid for",
+    "secret": {
+      "keyTitle": "Key of the connection",
+      "key": "Key",
+      "once": "It does not come back",
+      "onceHelp": "Store it in the outside system now. After you close this window, neither this page nor the server can show it again.",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "notCopied": "The browser did not allow the copy. Select the text in the field and copy it by hand.",
+      "done": "I have stored it"
     }
   }
 }

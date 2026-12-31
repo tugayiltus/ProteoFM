@@ -7781,6 +7781,32 @@
       "Active": "Gültig bis {{time}}",
       "Expired": "Abgelaufen am {{time}}",
       "Revoked": "Geschlossen am {{time}}"
+    },
+    "failed": "Fehlerhafte Einträge",
+    "failedNone": "Keine",
+    "failedUnknown": "Nicht lesbar",
+    "create": "Neue Verbindung",
+    "createHelp": "Das fremde System meldet sich mit einem Schlüssel an, der einmal gezeigt wird.",
+    "createSave": "Verbindung öffnen",
+    "fixed": "Rechte und Standorte lassen sich später nicht ändern. Für andere schließen Sie die Verbindung und öffnen eine neue.",
+    "systemHelp": "Ein kurzer Name für das fremde System: Kleinbuchstaben, Ziffern und Bindestriche, zum Beispiel purchasing-north.",
+    "scopeHelp": {
+      "ReadDatasets": "Sie liest Anlagen, Arbeitsaufträge und andere Daten ihrer Standorte.",
+      "ReadCosts": "Das öffnet auch Preise und Kosten. Es ist nur zusammen mit dem Lesen der Datensätze wählbar.",
+      "SendOrders": "Sie sendet Bestellungen und deren Stand.",
+      "SendParts": "Sie sendet Preislisten und Bestände der Lieferanten."
+    },
+    "chooseSites": "Standorte wählen",
+    "validity": "Der Schlüssel gilt",
+    "secret": {
+      "keyTitle": "Schlüssel der Verbindung",
+      "key": "Schlüssel",
+      "once": "Er kommt nicht wieder",
+      "onceHelp": "Speichern Sie ihn jetzt im fremden System. Ist das Fenster geschlossen, können ihn weder diese Seite noch der Server wieder zeigen.",
+      "copy": "Kopieren",
+      "copied": "Kopiert.",
+      "notCopied": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text im Feld und kopieren Sie ihn von Hand.",
+      "done": "Ich habe ihn gespeichert"
     }
   }
 }

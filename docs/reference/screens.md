@@ -866,8 +866,10 @@ connection shows.
 
 - **Who:** people with `ManageIntegrations`, which counts for the whole organization only.
 - **List:** each connection with the outside system, its sites, what it may do, and its state in words with the day of the end. A
-  person who may not see places reads how many sites there are.
-- **API:** `GET /integrations/connectors`.
+  person who may not see places reads how many sites there are. Each row also says how many entries failed.
+- **New connection:** name, system, what it may do, sites and days. The dialog says that sites and rights never change afterwards.
+  "Read costs" can only be chosen together with "Read data sets". The key is shown once, and Escape does not close that dialog.
+- **API:** `GET` and `POST /integrations/connectors`, `GET /integrations/events` for the number of failed entries.
 - **Tests:** `connections.test.tsx`, `screens.spec.ts`.
 
 ## `/admin/closure-codes`

@@ -7888,6 +7888,32 @@
       "Active": "Válida hasta {{time}}",
       "Expired": "Terminó: {{time}}",
       "Revoked": "Cerrada: {{time}}"
+    },
+    "failed": "Entradas con error",
+    "failedNone": "Ninguna",
+    "failedUnknown": "No se pudo leer",
+    "create": "Nueva conexión",
+    "createHelp": "El sistema externo entra con una clave que se muestra una sola vez.",
+    "createSave": "Abrir la conexión",
+    "fixed": "Los permisos y las sedes ya no cambian después. Si necesita otros, cierre esta conexión y abra una nueva.",
+    "systemHelp": "Un nombre corto para el sistema externo: minúsculas, cifras y guiones, por ejemplo purchasing-north.",
+    "scopeHelp": {
+      "ReadDatasets": "Lee los activos, las órdenes de trabajo y los demás datos de sus sedes.",
+      "ReadCosts": "Esto abre también los precios y los costes. Solo se puede elegir con la lectura de los conjuntos de datos.",
+      "SendOrders": "Envía pedidos de compra y su estado.",
+      "SendParts": "Envía las listas de precios y las existencias de los proveedores."
+    },
+    "chooseSites": "Elegir sedes",
+    "validity": "La clave vale",
+    "secret": {
+      "keyTitle": "Clave de la conexión",
+      "key": "Clave",
+      "once": "No vuelve a mostrarse",
+      "onceHelp": "Guárdela ahora en el sistema externo. Cuando cierre esta ventana, ni esta página ni el servidor podrán mostrarla de nuevo.",
+      "copy": "Copiar",
+      "copied": "Copiado.",
+      "notCopied": "El navegador no permitió la copia. Seleccione el texto en el campo y cópielo a mano.",
+      "done": "La he guardado"
     }
   }
 }

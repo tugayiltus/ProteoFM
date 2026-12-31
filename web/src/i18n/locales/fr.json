@@ -7888,6 +7888,32 @@
       "Active": "Valable jusqu’au {{time}}",
       "Expired": "Terminée le {{time}}",
       "Revoked": "Fermée le {{time}}"
+    },
+    "failed": "Entrées en erreur",
+    "failedNone": "Aucune",
+    "failedUnknown": "Lecture impossible",
+    "create": "Nouvelle connexion",
+    "createHelp": "Le système externe se connecte avec une clé qui est affichée une seule fois.",
+    "createSave": "Ouvrir la connexion",
+    "fixed": "Les droits et les sites ne changent plus ensuite. Pour en choisir d’autres, fermez cette connexion et ouvrez-en une nouvelle.",
+    "systemHelp": "Un nom court pour le système externe : minuscules, chiffres et traits d’union, par exemple purchasing-north.",
+    "scopeHelp": {
+      "ReadDatasets": "Elle lit les équipements, les ordres de travail et les autres données de ses sites.",
+      "ReadCosts": "Cela ouvre aussi les prix et les coûts. Ce choix n’est possible qu’avec la lecture des jeux de données.",
+      "SendOrders": "Elle envoie des bons de commande et leur état.",
+      "SendParts": "Elle envoie les listes de prix et les stocks des fournisseurs."
+    },
+    "chooseSites": "Choisir des sites",
+    "validity": "La clé est valable",
+    "secret": {
+      "keyTitle": "Clé de la connexion",
+      "key": "Clé",
+      "once": "Elle ne revient pas",
+      "onceHelp": "Enregistrez-la maintenant dans le système externe. Après la fermeture de cette fenêtre, ni cette page ni le serveur ne pourront la montrer à nouveau.",
+      "copy": "Copier",
+      "copied": "Copié.",
+      "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte dans le champ et copiez-le à la main.",
+      "done": "Je l’ai enregistrée"
     }
   }
 }

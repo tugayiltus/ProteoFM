@@ -7781,6 +7781,32 @@
       "Active": "{{time}} tarihine kadar geçerli",
       "Expired": "{{time}} tarihinde bitti",
       "Revoked": "{{time}} tarihinde kapatıldı"
+    },
+    "failed": "Hatalı kayıtlar",
+    "failedNone": "Yok",
+    "failedUnknown": "Okunamadı",
+    "create": "Yeni bağlantı",
+    "createHelp": "Dış sistem, bir kez gösterilen bir anahtarla bağlanır.",
+    "createSave": "Bağlantıyı aç",
+    "fixed": "İzinler ve tesisler sonradan değiştirilemez. Başkası gerekirse bu bağlantıyı kapatıp yenisini açın.",
+    "systemHelp": "Dış sistemin kısa adı: küçük harfler, rakamlar ve kısa çizgi, örneğin purchasing-north.",
+    "scopeHelp": {
+      "ReadDatasets": "Kendi tesislerinin varlıklarını, iş emirlerini ve diğer verilerini okur.",
+      "ReadCosts": "Fiyatları ve maliyetleri de açar. Yalnızca veri kümelerini okumayla birlikte seçilebilir.",
+      "SendOrders": "Satın alma siparişlerini ve durumlarını gönderir.",
+      "SendParts": "Tedarikçilerin fiyat listelerini ve stoklarını gönderir."
+    },
+    "chooseSites": "Tesis seçin",
+    "validity": "Anahtarın geçerliliği",
+    "secret": {
+      "keyTitle": "Bağlantının anahtarı",
+      "key": "Anahtar",
+      "once": "Bir daha gösterilmez",
+      "onceHelp": "Bunu şimdi dış sisteme kaydedin. Pencere kapanınca bu sayfa da sunucu da onu bir daha gösteremez.",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı.",
+      "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni alandan seçip elle kopyalayın.",
+      "done": "Kaydettim, kapat"
     }
   }
 }

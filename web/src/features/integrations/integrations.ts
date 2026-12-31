@@ -7,8 +7,17 @@ import { useOrgId } from '../assets/assets';
 
 type Schemas = components['schemas'];
 export type ConnectorItem = Schemas['ConnectorItem'];
+export type IntegrationScope = Schemas['IntegrationScope'];
+export type IssuedKey = Schemas['IssuedKey'];
 
 export const INTEGRATIONS_ADDRESS = '/integrations';
+
+/** In the order of the form: what a system reads, then what it sends. */
+export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts'];
+
+/** The server takes 1 to 366 days. There is no key without an end. */
+export const KEY_DAYS = [30, 90, 180, 365];
+export const USUAL_KEY_DAYS = '180';
 
 export const CONNECTION_TONES: Readonly<Record<ConnectorItem['status'], BadgeProps['variant']>> = {
   Active: 'success', Expired: 'warning', Revoked: 'neutral',
@@ -27,6 +36,17 @@ export function useConnections(page: number) {
       params: { path: { orgId }, query: { page, pageSize: PAGE_SIZE } }, signal,
     })),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** How many entries of a connection failed and wait for a decision. */
+export function useFailedCount(connectorId: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...integrationRoot(orgId), 'failed', connectorId],
+    queryFn: async ({ signal }) => (await unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/events', {
+      params: { path: { orgId }, query: { connectorId, state: 'Failed', pageSize: 1 } }, signal,
+    }))).total,
   });
 }
 

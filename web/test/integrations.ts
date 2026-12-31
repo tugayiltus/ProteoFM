@@ -7,6 +7,11 @@ type Schemas = components['schemas'];
 
 export const CONNECTIONS = `/orgs/${NORTH.id}/integrations/connectors`;
 
+export const INBOX = `/orgs/${NORTH.id}/integrations/events`;
+
+/** Stands for a key of the server. It looks like none on purpose. */
+export const SHOWN_ONCE = 'only for this test';
+
 const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
 const page = <T>(items: T[], total = items.length) => ({ items, total });
 
@@ -28,4 +33,9 @@ export const ALL_CONNECTIONS = [PURCHASING_LINK, STORE_LINK, CLOSED_LINK];
 /** The integration centre for the browser tests. */
 export const onIntegrations = (api: FakeApi) => api.on({
   [`GET ${CONNECTIONS}`]: () => page(ALL_CONNECTIONS, 60),
+  [`POST ${CONNECTIONS}`]: (body) => {
+    const connector = { ...PURCHASING_LINK, ...body as Partial<Schemas['ConnectorItem']>, id: id('f104'), webhookAddress: null, webhookEvents: [], version: 1 };
+    return { connector, key: SHOWN_ONCE };
+  },
+  [`GET ${INBOX}`]: (_body, _path, query) => page([], query?.get('connectorId') === PURCHASING_LINK.id && query?.get('state') === 'Failed' ? 3 : 0),
 });

@@ -1,10 +1,16 @@
+import { Button } from '@astryxdesign/core/Button';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { useAddressFilter } from '../../shell/useAddressFilter';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { ConnectionState } from './ConnectionState';
+import { FailedCount } from './FailedCount';
+import { NewConnectionDialog } from './NewConnectionDialog';
+import { SecretDialog } from './SecretDialog';
 import { useConnections, type ConnectorItem } from './integrations';
 import { useSiteNames } from './useSiteNames';
 
@@ -20,8 +26,15 @@ export default function ConnectionsPage() {
   const address = useAddressFilter();
   const { data, error } = useConnections(address.page);
   const siteNames = useSiteNames();
+  const [isCreating, setIsCreating] = useState(false);
+  /** The key of the new connection. It lives here only as long as its dialog is open. */
+  const [key, setKey] = useState<string | null>(null);
+  useFocusAfter(isCreating || key !== null);
   return (
-    <Page title={t('nav.integrations')}>
+    <Page
+      title={t('nav.integrations')}
+      actions={<Button label={t('integrations.create')} variant="primary" onClick={() => setIsCreating(true)} />}
+    >
       <Text>{t('integrations.help')}</Text>
       <ListFrame address={address} none={t('integrations.none')} error={error} data={data}>
         <Table<ConnectionRow>
@@ -59,9 +72,32 @@ export default function ConnectionsPage() {
               width: proportional(1, { minWidth: TEXT_WIDTH }),
               renderCell: (item) => <ConnectionState connection={item} />,
             },
+            {
+              key: 'failed',
+              header: t('integrations.failed'),
+              width: proportional(1, { minWidth: SHORT_WIDTH }),
+              renderCell: ({ id }) => <FailedCount connectionId={id} />,
+            },
           ]}
         />
       </ListFrame>
+      {isCreating && (
+        <NewConnectionDialog
+          onCreated={(issued) => {
+            setIsCreating(false);
+            setKey(issued.key);
+          }}
+          onClose={() => setIsCreating(false)}
+        />
+      )}
+      {key !== null && (
+        <SecretDialog
+          title={t('integrations.secret.keyTitle')}
+          label={t('integrations.secret.key')}
+          secret={key}
+          onClose={() => setKey(null)}
+        />
+      )}
     </Page>
   );
 }
