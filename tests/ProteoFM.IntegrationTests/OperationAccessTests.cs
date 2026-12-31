@@ -39,6 +39,12 @@ public sealed class OperationAccessTests(DatabaseFixture database) : OperationTe
                 {
                     foreach (var figure in view.Counts)
                     {
+                        if (row.Gap(figure) is not null)
+                        {
+                            Assert.Equal(NotFound, (await reader.TryWorksAsync(id, figure, row.Key, days)).Refusal);
+                            continue;
+                        }
+
                         var works = (await SucceedAsync(reader.TryWorksAsync(id, figure, row.Key, days))).Body;
                         Assert.True(
                             row.Value(figure) == works.GetProperty("total").GetInt32()

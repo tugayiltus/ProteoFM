@@ -8,9 +8,10 @@ namespace ProteoFM.Modules.Reports;
 /// <summary>One site of a question, with what the reader may see there. Each right is looked at on its own.</summary>
 /// <param name="Start">The first moment of the period by the clock of the site.</param>
 /// <param name="End">The first moment after it.</param>
+/// <param name="PlansWork">Whether the reader plans the work here. The shifts and what a planner may do come with it.</param>
 internal sealed record OperationSite(
     Guid Id, string Name, TimeZoneInfo Zone, DateTimeOffset Start, DateTimeOffset End, bool ShowsPersons, bool ShowsCosts,
-    bool ShowsVendors, bool ShowsLocations);
+    bool ShowsVendors, bool ShowsLocations, bool PlansWork);
 
 internal sealed record OperationQuestion(
     ActiveSession Active, IReadOnlyCollection<AccessGrant> Grants, IReadOnlyDictionary<Guid, OperationSite> Sites,
@@ -40,6 +41,8 @@ internal sealed record OperationFigure(OperationCell Cell, IReadOnlyCollection<G
     public static OperationFigure Of(MaintenanceStatus status) => new(new OperationCell(MaintenanceStatus: status));
 
     public static OperationFigure Of(WorkPriority priority) => new(new OperationCell(Priority: priority));
+
+    public static OperationFigure Of(OperationTerm term) => new(new OperationCell(Term: term));
 
     public static OperationFigure Of(DateOnly day) => new(new OperationCell(Day: day));
 
@@ -76,7 +79,8 @@ internal sealed record OperationLine(string Key, IReadOnlyDictionary<OperationCo
 /// <summary>What was found for one question. The table, the pivot, the lists behind the counts and the file come from it.</summary>
 internal sealed record OperationSheet(IReadOnlyList<OperationLine> Lines, OperationLine Totals);
 
-internal sealed record OperationSources(OperationWorkViews Works, OperationTimeViews Times, OperationPlanViews Plans);
+internal sealed record OperationSources(
+    OperationWorkViews Works, OperationTimeViews Times, OperationPlanViews Plans, OperationInterventionViews Interventions);
 
 internal delegate Task<OperationSheet> BuildOperation(
     OperationSources sources, OperationQuestion question, CancellationToken cancellationToken);

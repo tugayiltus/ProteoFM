@@ -122,6 +122,21 @@ public sealed class OperationWorks(ProteoDbContext context, WorkOrderReportServi
             due[row.Id].DueAt, due[row.Id].StoppedAt));
     }
 
+    /// <summary>
+    /// The requests that were entered in the period. One that still waits for its approval is no work yet, but it was asked for
+    /// all the same.
+    /// </summary>
+    internal async Task<List<WorkOrder>> ReadRequestsAsync(OperationQuestion question, CancellationToken cancellationToken)
+    {
+        var decided = await ReadAsync(
+            (await QueryAsync(question, null, cancellationToken)).Where(row => row.IsRequest), cancellationToken);
+        var waiting = await ReadAsync(question, WorkMeasure.WaitingForApproval, cancellationToken);
+        return [.. decided.Concat(waiting).DistinctBy(row => row.Id).Where(row => IsEntered(question, row))];
+    }
+
+    internal static bool IsEntered(OperationQuestion question, WorkOrder row) =>
+        row.CreatedAt >= question.Sites[row.FacilityId].Start && row.CreatedAt < question.Sites[row.FacilityId].End;
+
     /// <summary>The finished entries of the work itself. The way, the preparation and the documents are not net time.</summary>
     internal async Task<ILookup<Guid, OperationSpan>> ReadSpansAsync(
         IReadOnlyCollection<WorkOrder> works, CancellationToken cancellationToken)
@@ -173,7 +188,11 @@ internal static class OperationPrivacy
         OperationQuestion question, IEnumerable<WorkOrder> works, ILookup<Guid, OperationSpan> spans)
     {
         var hidden = works.Where(work => !question.Sites[work.FacilityId].ShowsPersons)
-            .SelectMany(work => spans[work.Id]).Select(span => span.UserId).Distinct().Count();
-        return hidden is > 0 and < FewestPersons ? OperationGap.FewPersons : null;
+            .SelectMany(work => spans[work.Id]).Select(span => span.UserId);
+        return Judge(hidden);
     }
+
+    /// <param name="hidden">The people whom the reader may not see, as often as they appear.</param>
+    public static OperationGap? Judge(IEnumerable<Guid> hidden) =>
+        hidden.Distinct().Count() is > 0 and < FewestPersons ? OperationGap.FewPersons : null;
 }

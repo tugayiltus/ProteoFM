@@ -14,7 +14,7 @@ namespace ProteoFM.Modules.Reports;
 /// </summary>
 public sealed class OperationViewService(
     ProteoDbContext context, OrganizationAccess access, OperationWorkViews works, OperationTimeViews times,
-    OperationPlanViews plans, WorkOrderReportService reports, ReportExportService exports, TimeProvider clock)
+    OperationPlanViews plans, OperationInterventionViews interventions, WorkOrderReportService reports, ReportExportService exports, TimeProvider clock)
 {
     /// <summary>The most days of one question.</summary>
     public const int LongestRange = 366;
@@ -177,12 +177,12 @@ public sealed class OperationViewService(
             return new OperationSite(
                 site.Id, site.Name, zones[site.Id], start, end, May(Permission.ViewMembers, site.Id),
                 May(Permission.ViewStockCosts, site.Id), May(Permission.ViewVendors, site.Id),
-                May(Permission.ViewLocations, site.Id));
+                May(Permission.ViewLocations, site.Id), May(Permission.ManageWorkOrders, site.Id));
         });
         var question = new OperationQuestion(
             active, grants, sites.ToDictionary(site => site.Id), filter, period, now,
             StringComparer.Create(CultureInfo.GetCultureInfo(active.Language), ignoreCase: false));
-        return (view, question, await view.Build(new OperationSources(works, times, plans), question, cancellationToken));
+        return (view, question, await view.Build(new OperationSources(works, times, plans, interventions), question, cancellationToken));
     }
 
     /// <summary>Refuses what the view cannot answer, instead of leaving it out in silence.</summary>

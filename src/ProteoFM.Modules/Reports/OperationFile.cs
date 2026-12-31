@@ -22,7 +22,7 @@ public enum OperationFilterLine
 public sealed record OperationExportTexts(
     IReadOnlyDictionary<string, string> Views, IReadOnlyDictionary<OperationColumnId, string> Columns, string TimeZone,
     IReadOnlyDictionary<OperationGap, string> Gaps, IReadOnlyDictionary<MaintenanceStatus, string> MaintenanceStatuses,
-    IReadOnlyDictionary<OperationFilterLine, string> Filters, string Yes, string No);
+    IReadOnlyDictionary<OperationTerm, string> Terms, IReadOnlyDictionary<OperationFilterLine, string> Filters, string Yes, string No);
 
 /// <summary>Turns the answer of an operation view into the rows of a file. A cell without a value says why.</summary>
 internal sealed class OperationFile(ExportTexts texts)
@@ -72,6 +72,7 @@ internal sealed class OperationFile(ExportTexts texts)
         { Status: { } status } => texts.Statuses[status],
         { MaintenanceStatus: { } status } => texts.Operations.MaintenanceStatuses[status],
         { Priority: { } priority } => texts.Priorities[priority],
+        { Term: { } term } => texts.Operations.Terms[term],
         { Value: { } value } => value,
         { Day: { } day } => day.ToString(DayFormat, CultureInfo.InvariantCulture),
         { At: { } at } => TimeZoneInfo.ConvertTime(at, TimeZoneInfo.FindSystemTimeZoneById(timeZone!)).DateTime,

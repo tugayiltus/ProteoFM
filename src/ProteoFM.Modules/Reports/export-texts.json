@@ -221,7 +221,9 @@
         "OP08": "Work by location",
         "OP09": "Work by kind",
         "OP10": "Work by department",
-        "OP11": "All tasks"
+        "OP11": "All tasks",
+        "V01": "Requests and capacity by hour",
+        "V02": "Kinds of work by place"
       },
       "columns": {
         "Site": "Site",
@@ -280,7 +282,13 @@
         "PreviousDueAt": "Previous target",
         "DueAt": "Target",
         "ChangedAt": "Postponed on",
-        "Cost": "Cost"
+        "Cost": "Cost",
+        "Hour": "Hour",
+        "Shift": "Shift",
+        "Requests": "Requests entered",
+        "Worked": "Worked on",
+        "CapacityMinutes": "Shift capacity (min)",
+        "WorkGroup": "Group of work"
       },
       "timeZone": "Time zone",
       "gaps": {
@@ -313,7 +321,14 @@
         "Hour": "Hour"
       },
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "terms": {
+        "WorkOfMaintenance": "Maintenance",
+        "WorkOfMeasurement": "Measurement",
+        "WorkOfInspection": "Inspection",
+        "WorkOnFault": "Fault",
+        "OtherWork": "Other work"
+      }
     }
   },
   "de": {
@@ -538,7 +553,9 @@
         "OP08": "Arbeit nach Ort",
         "OP09": "Arbeit nach Art",
         "OP10": "Arbeit nach Abteilung",
-        "OP11": "Alle Aufgaben"
+        "OP11": "Alle Aufgaben",
+        "V01": "Anfragen und Kapazität je Std.",
+        "V02": "Arbeitsarten nach Ort"
       },
       "columns": {
         "Site": "Standort",
@@ -597,7 +614,13 @@
         "PreviousDueAt": "Bisheriger Termin",
         "DueAt": "Termin",
         "ChangedAt": "Verschoben am",
-        "Cost": "Kosten"
+        "Cost": "Kosten",
+        "Hour": "Stunde",
+        "Shift": "Schicht",
+        "Requests": "Eingegangene Anfragen",
+        "Worked": "In Bearbeitung gewesen",
+        "CapacityMinutes": "Schichtkapazität (Min.)",
+        "WorkGroup": "Arbeitsgruppe"
       },
       "timeZone": "Zeitzone",
       "gaps": {
@@ -630,7 +653,14 @@
         "Hour": "Stunde"
       },
       "yes": "Ja",
-      "no": "Nein"
+      "no": "Nein",
+      "terms": {
+        "WorkOfMaintenance": "Wartung",
+        "WorkOfMeasurement": "Messung",
+        "WorkOfInspection": "Inspektion",
+        "WorkOnFault": "Störung",
+        "OtherWork": "Andere Arbeit"
+      }
     }
   },
   "es": {
@@ -855,7 +885,9 @@
         "OP08": "Trabajo por ubicación",
         "OP09": "Trabajo por tipo",
         "OP10": "Trabajo por departamento",
-        "OP11": "Todas las tareas"
+        "OP11": "Todas las tareas",
+        "V01": "Solicitudes y capacidad/hora",
+        "V02": "Tipos de trabajo por lugar"
       },
       "columns": {
         "Site": "Sede",
@@ -914,7 +946,13 @@
         "PreviousDueAt": "Fecha anterior",
         "DueAt": "Fecha límite",
         "ChangedAt": "Aplazado el",
-        "Cost": "Coste"
+        "Cost": "Coste",
+        "Hour": "Hora",
+        "Shift": "Turno",
+        "Requests": "Solicitudes registradas",
+        "Worked": "Trabajadas",
+        "CapacityMinutes": "Capacidad del turno (min)",
+        "WorkGroup": "Grupo de trabajo"
       },
       "timeZone": "Zona horaria",
       "gaps": {
@@ -947,7 +985,14 @@
         "Hour": "Hora"
       },
       "yes": "Sí",
-      "no": "No"
+      "no": "No",
+      "terms": {
+        "WorkOfMaintenance": "Mantenimiento",
+        "WorkOfMeasurement": "Medición",
+        "WorkOfInspection": "Inspección",
+        "WorkOnFault": "Avería",
+        "OtherWork": "Otro trabajo"
+      }
     }
   },
   "fr": {
@@ -1172,7 +1217,9 @@
         "OP08": "Travaux par lieu",
         "OP09": "Travaux par type",
         "OP10": "Travaux par service",
-        "OP11": "Toutes les tâches"
+        "OP11": "Toutes les tâches",
+        "V01": "Demandes et capacité/heure",
+        "V02": "Types de travaux par lieu"
       },
       "columns": {
         "Site": "Site",
@@ -1231,7 +1278,13 @@
         "PreviousDueAt": "Échéance précédente",
         "DueAt": "Échéance",
         "ChangedAt": "Reporté le",
-        "Cost": "Coût"
+        "Cost": "Coût",
+        "Hour": "Heure",
+        "Shift": "Poste",
+        "Requests": "Demandes saisies",
+        "Worked": "Travaillés",
+        "CapacityMinutes": "Capacité du poste (min)",
+        "WorkGroup": "Groupe de travaux"
       },
       "timeZone": "Fuseau horaire",
       "gaps": {
@@ -1264,7 +1317,14 @@
         "Hour": "Heure"
       },
       "yes": "Oui",
-      "no": "Non"
+      "no": "Non",
+      "terms": {
+        "WorkOfMaintenance": "Maintenance",
+        "WorkOfMeasurement": "Mesure",
+        "WorkOfInspection": "Inspection",
+        "WorkOnFault": "Panne",
+        "OtherWork": "Autre travail"
+      }
     }
   },
   "tr": {
@@ -1489,7 +1549,9 @@
         "OP08": "Konuma göre işler",
         "OP09": "Türe göre işler",
         "OP10": "Bölüme göre işler",
-        "OP11": "Tüm işler"
+        "OP11": "Tüm işler",
+        "V01": "Saatlik talep ve kapasite",
+        "V02": "Yere göre iş türleri"
       },
       "columns": {
         "Site": "Tesis",
@@ -1548,7 +1610,13 @@
         "PreviousDueAt": "Önceki hedef",
         "DueAt": "Hedef",
         "ChangedAt": "Erteleme zamanı",
-        "Cost": "Maliyet"
+        "Cost": "Maliyet",
+        "Hour": "Saat",
+        "Shift": "Vardiya",
+        "Requests": "Açılan talep",
+        "Worked": "Üzerinde çalışılan",
+        "CapacityMinutes": "Vardiya kapasitesi (dk)",
+        "WorkGroup": "İş grubu"
       },
       "timeZone": "Saat dilimi",
       "gaps": {
@@ -1581,7 +1649,14 @@
         "Hour": "Saat"
       },
       "yes": "Evet",
-      "no": "Hayır"
+      "no": "Hayır",
+      "terms": {
+        "WorkOfMaintenance": "Bakım",
+        "WorkOfMeasurement": "Ölçüm",
+        "WorkOfInspection": "Denetim",
+        "WorkOnFault": "Arıza",
+        "OtherWork": "Diğer iş"
+      }
     }
   }
 }

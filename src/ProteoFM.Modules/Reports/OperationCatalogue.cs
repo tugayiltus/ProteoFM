@@ -67,6 +67,18 @@ internal static class OperationCatalogue
                 Number, Title, Site, WorkType, Priority, Status, Department, Team, OpenedBy, CreatedAt, ClosedAt, NetMinutes,
                 Cost, Works),
             (all, question, token) => all.Works.TasksAsync(question, token)),
+        new("V01", ["R01", "R07", "R10"], Work,
+            Columns(Site, Hour, Shift, Requests, Opened, Worked, NetMinutes, CapacityMinutes),
+            (all, question, token) => all.Interventions.HoursAsync(question, token))
+        {
+            Pivot = new OperationPivot([Hour], Site, [Requests, Opened, Worked, NetMinutes, CapacityMinutes]),
+        },
+        new("V02", ["R01", "R02"], Work,
+            Columns(WorkGroup, WorkType, Site, Building, Floor, Area, Works, Open, Completed),
+            (all, question, token) => all.Interventions.GroupsAsync(question, token))
+        {
+            Pivot = new OperationPivot([Site, Building], WorkGroup, [Works, Open, Completed]),
+        },
     ];
 
     public static OperationDefinition? Find(string id) =>
@@ -91,6 +103,11 @@ internal static class OperationCatalogue
         CreatedAt or CalledAt or PlannedArrivalAt or ArrivedAt or StartedAt or DeliveredAt or ClosedAt or FirstDueAt
             or PreviousDueAt or DueAt or ChangedAt => OperationColumnKind.Time,
         Cost => OperationColumnKind.Money,
+        Hour => OperationColumnKind.Hour,
+        Requests => OperationColumnKind.Works,
+        Worked => OperationColumnKind.Works,
+        CapacityMinutes => OperationColumnKind.Minutes,
+        WorkGroup => OperationColumnKind.Term,
         _ => OperationColumnKind.Text,
     };
 }

@@ -96,6 +96,24 @@ public enum OperationColumnId
     DueAt,
     ChangedAt,
     Cost,
+
+    /// <summary>The hour of the day at the site.</summary>
+    Hour,
+
+    /// <summary>The shifts of the site that are on in this hour.</summary>
+    Shift,
+
+    /// <summary>Requests that were entered, also those that still wait for their approval.</summary>
+    Requests,
+
+    /// <summary>Works that somebody worked on in this time. It says nothing about when they were entered.</summary>
+    Worked,
+
+    /// <summary>The time of the people in their shifts, without their absences.</summary>
+    CapacityMinutes,
+
+    /// <summary>Maintenance, measurement, inspection or fault.</summary>
+    WorkGroup,
 }
 
 public enum OperationColumnKind
@@ -116,6 +134,12 @@ public enum OperationColumnKind
     Day,
     Time,
     Money,
+
+    /// <summary>An hour of the day at the site, from 0 to 23.</summary>
+    Hour,
+
+    /// <summary>One word of a fixed list.</summary>
+    Term,
 }
 
 /// <summary>Why a cell has no value, or not all of it. A missing value is never shown as zero.</summary>
@@ -145,6 +169,23 @@ public enum OperationGap
     NotComparable,
 }
 
+/// <summary>The words that a cell can hold. A screen and a file have a text for each of them.</summary>
+public enum OperationTerm
+{
+    /// <summary>Planned maintenance, by time, by use or by condition.</summary>
+    WorkOfMaintenance,
+
+    /// <summary>Calibration and the watching of a condition.</summary>
+    WorkOfMeasurement,
+    WorkOfInspection,
+
+    /// <summary>A repair, an emergency or a standstill.</summary>
+    WorkOnFault,
+
+    /// <summary>Every other kind of work.</summary>
+    OtherWork,
+}
+
 public sealed record OperationColumn(OperationColumnId Id, OperationColumnKind Kind)
 {
     /// <summary>The number of a cell is the length of its list of works.</summary>
@@ -160,7 +201,8 @@ public sealed record OperationAmount(string Currency, decimal Amount);
 public sealed record OperationCell(
     string? Text = null, WorkTypeReference? WorkType = null, WorkOrderStatus? Status = null,
     MaintenanceStatus? MaintenanceStatus = null, WorkPriority? Priority = null, decimal? Value = null, DateOnly? Day = null,
-    DateTimeOffset? At = null, IReadOnlyList<OperationAmount>? Amounts = null, OperationGap? Gap = null);
+    DateTimeOffset? At = null, IReadOnlyList<OperationAmount>? Amounts = null, OperationGap? Gap = null,
+    OperationTerm? Term = null);
 
 /// <param name="Key">Names the row in the question for its works.</param>
 /// <param name="TimeZone">The zone of the site, in which the times are shown. Empty for a row without times.</param>
@@ -172,7 +214,7 @@ public sealed record OperationRow(string Key, string? TimeZone, Guid? WorkOrderI
 public sealed record OperationPivot(
     IReadOnlyList<OperationColumnId> Rows, OperationColumnId Split, IReadOnlyList<OperationColumnId> Values);
 
-/// <param name="Id">OP01 to OP11. It stays the same for ever.</param>
+/// <param name="Id">OP01 to OP11, V01 to V08, A13 or A21. It stays the same for ever.</param>
 /// <param name="Reports">The reports of the catalogue that the view is a saved view of.</param>
 /// <param name="Filters">The filters that the view takes, besides the period and the site. It refuses every other one.</param>
 /// <param name="CanSplitByPerson">Whether the view has this split and the reader may see persons at every site of it.</param>

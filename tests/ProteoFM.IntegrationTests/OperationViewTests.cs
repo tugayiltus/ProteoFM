@@ -10,7 +10,7 @@ public sealed class OperationViewTests(DatabaseFixture database) : OperationTest
     private static readonly TimeSpan DayLength = TimeSpan.FromDays(1);
 
     [Fact]
-    public async Task TheElevenViewsStandOnReportsOfTheCatalogue()
+    public async Task TheViewsStandOnReportsOfTheCatalogue()
     {
         var reports = (await Admin.ReadAsync("report-catalogue")).EnumerateArray()
             .Select(report => TextOf(report, "id")).ToHashSet();
