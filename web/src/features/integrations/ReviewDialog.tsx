@@ -80,19 +80,20 @@ export function ReviewDialog({ opened, onClose }: { opened: SkuReviewItem; onClo
         {review.decidedAt && <MetadataListItem label={t('integrations.reviews.decided')}>{dates.dateTime(review.decidedAt)}</MetadataListItem>}
       </MetadataList>
       {review.state !== 'Resolved' && (
-        <form {...form.formProps}>
-          <VStack gap={3}>
-            <Text>{t('integrations.reviews.next')}</Text>
-            {canFindParts ? (
-              <PartPicker
-                value={part}
-                onChange={(next) => {
-                  setPart(next);
-                  form.set('partId', next?.id ?? '');
-                }}
-                status={form.field('partId').status}
-              />
-            ) : <Text color="secondary">{t('integrations.reviews.noRight')}</Text>}
+        <VStack gap={3}>
+          <Text>{t('integrations.reviews.next')}</Text>
+          {/* The picker stands beside the form, because Enter in its search must not send it. */}
+          {canFindParts ? (
+            <PartPicker
+              value={part}
+              onChange={(next) => {
+                setPart(next);
+                form.set('partId', next?.id ?? '');
+              }}
+              status={form.field('partId').status}
+            />
+          ) : <Text color="secondary">{t('integrations.reviews.noRight')}</Text>}
+          <form {...form.formProps}>
             <HStack gap={2} wrap="wrap">
               {canFindParts && (
                 <Button type="submit" variant="primary" label={t('integrations.reviews.map')} isLoading={form.isPending} isDisabled={dismiss.isPending} />
@@ -110,8 +111,8 @@ export function ReviewDialog({ opened, onClose }: { opened: SkuReviewItem; onClo
                 />
               )}
             </HStack>
-          </VStack>
-        </form>
+          </form>
+        </VStack>
       )}
     </RecordDialog>
   );
