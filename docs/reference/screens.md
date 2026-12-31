@@ -475,6 +475,7 @@ connection shows.
 - **Supply:** each store with on hand, reserved and available, the vendors, the last purchase and the last ten movements. With
   a store and a quantity, both in the address, also what is missing there and the ways to get it in the order of the server: a
   transfer before a purchase. A way that is closed says why and has no button. What the person may not see is said in words.
+  Each store names who keeps its quantities. The part itself can have another system too, as on the page of a store.
 - **Serial numbers:** which work took which numbered piece, when it was handed out and when it came back. A number is found only
   as a whole. Search, place and page stand in the address. Work that the person may not see has no number here.
 - **Buttons:** each one shows only with its own right: receive, count, transfer, and take back what was issued.
@@ -641,12 +642,16 @@ connection shows.
   wrong one gets another line.
 - **Reserved for work:** what is held can be handed out. Without `ViewWorkOrders` the number of the work is no link.
 - **Bins:** a store or a bin goes out of use only when it is empty.
+- **Kept by:** the other system that keeps the stock of the store, and the time of its last list. `ManageParts` adds and removes
+  it, `CountStock` books a list with a quantity for each bin. A bin that the list does not name keeps its quantity. A second
+  system and a list of a system with another name are refused. After a conflict the entries stay.
 - **Quantities:** they change on the screen only after the answer of the server. After a lost answer the same request is sent
   again with the same key, so it counts once.
 - **Files:** the stock and the ledger of this store as CSV or Excel.
 - **API:** `GET /stock`, `GET /stock/movements`, `GET /stock/reservations`, `POST /stock/receive`, `/count`, `/transfer`,
-  `/issue`, `/return`, `GET /stock/export`, `GET /stock/movements/export`, `/warehouses/{id}/bins`.
-- **Tests:** `stock.test.tsx`, `parts.spec.ts`, `screens.spec.ts`, `StockLedgerTests`, `StockReportTests`.
+  `/issue`, `/return`, `GET /stock/export`, `GET /stock/movements/export`, `/warehouses/{id}/bins`, `/stock-sources`,
+  `POST /stock-sources/{id}/reconciliations`.
+- **Tests:** `stock.test.tsx`, `sources.test.tsx`, `parts.spec.ts`, `screens.spec.ts`, `StockLedgerTests`, `StockReportTests`.
 
 ## `/stock/proposals` Order proposals, `/stock/proposals/:id` One proposal
 
@@ -1746,9 +1751,11 @@ connection shows.
 - **Labour:** when a line of labour is left out because the person may not read its rate, the page says so. The column shows
   "Left out" or "Only a part of it", and the sum is called "Sum without all labour".
 - **Not counted:** minutes without a rate and movements of parts without a price are named above the sums.
-- **Filter:** site, kind, department and days stand in the address, `asset` and `work` come from other pages. The filter counts for the
-  lines, the sums and the file.
+- **Filter:** site, kind, currency, department and days stand in the address, `asset` and `work` come from other pages. The filter
+  counts for the lines, the sums and the file. Only the file holds all currencies, and the page says so when one is chosen.
 - **Own cost:** only an outside service or another expense. Labour comes from the recorded time and parts from the stock.
+- **Order:** what arrives on an order is already a cost. An own cost that names an order is refused with
+  `cost.order_already_counted`. The field shows to whoever sees orders of the site.
 - **Taking back:** needs a reason and adds a second line below zero. Nothing is deleted.
 - **API:** `GET` and `POST /costs`, `GET /costs/summary`, `GET /costs/export`, `POST /costs/{id}/reverse`.
 - **Tests:** `costs.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `CostTests`, `CostAccessTests`.

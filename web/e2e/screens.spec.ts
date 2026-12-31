@@ -128,7 +128,7 @@ const PRIVATE = [
   `/assets/${BOOSTER.id}?tab=measurements`, `/locations/${BUILDING.id}?tab=measurements`,
   ...['', '?view=cards', '?view=groups&by=Warehouse', '?category=Seals&state=active&page=2', '/new', ...CATALOG.map(({ id }) => `/${id}`)].map((part) => `/parts${part}`),
   `/parts/${SMALL_SEAL.id}?tab=supply&store=${MAIN_STORE.id}&quantity=10`, ...['supply', 'stock', 'movements', 'serials', 'files'].map((tab) => `/parts/${SMALL_SEAL.id}?tab=${tab}`), `/parts/${SMALL_SEAL.id}/edit`,
-  '/warehouses', ...['stock', 'movements', 'reservations', 'bins'].map((tab) => `/warehouses/${MAIN_STORE.id}?tab=${tab}`),
+  '/warehouses', ...['stock', 'movements', 'reservations', 'bins', 'source'].map((tab) => `/warehouses/${MAIN_STORE.id}?tab=${tab}`),
   '/stock/proposals', '/stock/proposals?decision=Open', ...[PROPOSAL, DISMISSED].map(({ id }) => `/stock/proposals/${id}`), '/stock/slow?days=365',
   '/stock/window-needs', `/stock/window-needs?site=${SITE.id}&from=2027-01-04&to=2027-01-10`,
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
@@ -212,7 +212,7 @@ for (const path of PURCHASES) {
 
 /** The pages of the costs, for a person who may do everything there. */
 const COST_PAGES = [
-  '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`,
+  '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`, '/costs?currency=EUR',
   `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
   '/budgets?tab=annual', `/budgets?tab=annual&site=${SITE.id}&year=2027&page=2`, '/budgets/annual/new',
   `/budgets/annual/${YEAR_PLAN.id}`, `/budgets/annual/${YEAR_PLAN.id}?by=site&site=${SITE.id}`, `/budgets/annual/${YEAR_PLAN.id}?tab=commitments&month=3`,

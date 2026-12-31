@@ -5274,7 +5274,8 @@
       "stock": "Stock",
       "movements": "Ledger",
       "reservations": "Reserved for work",
-      "bins": "Bins"
+      "bins": "Bins",
+      "source": "Kept by"
     },
     "bin": "Bin",
     "addBin": "Add a bin",
@@ -6089,7 +6090,11 @@
       "invoice": "By invoice"
     },
     "serviceMinutes": "Working time",
-    "serviceAmount": "Amount: {{amount}}"
+    "serviceAmount": "Amount: {{amount}}",
+    "anyCurrency": "All currencies",
+    "exportCurrencies": "The file holds the lines in all currencies, not only in the chosen one.",
+    "order": "Order that it belongs to",
+    "orderHelp": "What arrives on an order becomes a cost by itself. If you name an order here, the entry is refused, so that nothing counts twice."
   },
   "rates": {
     "title": "Hourly rates",
@@ -7573,5 +7578,25 @@
     "mayNotSeePrice": "Not shown: you may not see prices at this site.",
     "movements": "Last movements",
     "allMovements": "All movements"
+  },
+  "stockSources": {
+    "title": "Who keeps the quantities",
+    "here": "ProteoFM",
+    "keptBy": "{{name}} keeps these quantities. Here they change only with a list of that system.",
+    "noneOfPart": "No other system is named for this part. One of its stores can still have one.",
+    "noneOfStore": "ProteoFM keeps the quantities of this store. A single part can still have another system.",
+    "noList": "No list yet",
+    "lastList": "Last list: {{time}}",
+    "add": "Name another system",
+    "addHelp": "After this nobody can receive, count, issue or transfer this stock here. Only a list of the other system changes it.",
+    "name": "Name of the system",
+    "nameHelp": "Each list must name the system in the same way.",
+    "remove": "Remove the other system",
+    "removeQuestion": "{{name}} will not keep these quantities any more. They stay as they are now, and people change them here again.",
+    "book": "Book a list",
+    "bookHelp": "Enter how many the other system counts in each bin. A bin that you do not name keeps its quantity.",
+    "from": "System that sent the list",
+    "fromHelp": "Only a list from {{name}} counts.",
+    "line": "Bin {{number}} of the list"
   }
 }

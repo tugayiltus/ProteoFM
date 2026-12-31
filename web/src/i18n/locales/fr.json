@@ -5346,7 +5346,8 @@
       "stock": "Stock",
       "movements": "Mouvements",
       "reservations": "Réservé pour des travaux",
-      "bins": "Emplacements"
+      "bins": "Emplacements",
+      "source": "Tenu par"
     },
     "bin": "Emplacement",
     "addBin": "Ajouter un emplacement",
@@ -6173,7 +6174,11 @@
       "invoice": "Sur facture"
     },
     "serviceMinutes": "Temps de travail",
-    "serviceAmount": "Montant : {{amount}}"
+    "serviceAmount": "Montant : {{amount}}",
+    "anyCurrency": "Toutes les devises",
+    "exportCurrencies": "Le fichier contient les lignes dans toutes les devises, pas seulement dans celle choisie.",
+    "order": "Commande concernée",
+    "orderHelp": "Ce qui arrive avec une commande devient un coût tout seul. Si vous indiquez une commande ici, la saisie est refusée pour que rien ne compte deux fois."
   },
   "rates": {
     "title": "Taux horaires",
@@ -7678,5 +7683,25 @@
     "mayNotSeePrice": "Non affiché : vous ne pouvez pas voir les prix sur ce site.",
     "movements": "Derniers mouvements",
     "allMovements": "Tous les mouvements"
+  },
+  "stockSources": {
+    "title": "Qui tient les quantités",
+    "here": "ProteoFM",
+    "keptBy": "{{name}} tient ces quantités. Ici, elles ne changent qu’avec une liste de ce système.",
+    "noneOfPart": "Aucun autre système n’est indiqué pour cette pièce. Un de ses magasins peut quand même en avoir un.",
+    "noneOfStore": "ProteoFM tient les quantités de ce magasin. Une pièce isolée peut quand même dépendre d’un autre système.",
+    "noList": "Pas encore de liste",
+    "lastList": "Dernière liste : {{time}}",
+    "add": "Indiquer un autre système",
+    "addHelp": "Ensuite, personne ne peut réceptionner, compter, sortir ou transférer ce stock ici. Seule une liste de l’autre système le modifie.",
+    "name": "Nom du système",
+    "nameHelp": "Chaque liste doit nommer le système de la même façon.",
+    "remove": "Retirer l’autre système",
+    "removeQuestion": "{{name}} ne tiendra plus ces quantités. Elles restent telles quelles et se modifient de nouveau ici.",
+    "book": "Enregistrer une liste",
+    "bookHelp": "Saisissez combien l’autre système compte dans chaque emplacement. Un emplacement non cité garde sa quantité.",
+    "from": "Système qui a envoyé la liste",
+    "fromHelp": "Seule une liste de {{name}} compte.",
+    "line": "Emplacement {{number}} de la liste"
   }
 }

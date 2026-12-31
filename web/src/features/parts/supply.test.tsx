@@ -28,7 +28,7 @@ test('the page names the stores, the vendors, the last purchase and the last mov
 
   const store = within(await screen.findByRole('table', { name: 'Stores with this part' })).getByRole('row', { name: new RegExp(MAIN_STORE.name) });
   expect(within(store).getByRole('link', { name: MAIN_STORE.name })).toHaveAttribute('href', `/warehouses/${MAIN_STORE.id}`);
-  expect(within(store).getAllByRole('cell').slice(1).map(({ textContent }) => textContent)).toEqual(['4 pcs', '3 pcs', '1 pcs']);
+  expect(within(store).getAllByRole('cell').slice(1, 4).map(({ textContent }) => textContent)).toEqual(['4 pcs', '3 pcs', '1 pcs']);
   expect(screen.getByRole('link', { name: 'Seal trade' })).toHaveAttribute('href', vendorAddress(SUPPLY.vendors?.[0]?.id ?? ''));
   expect(screen.getByRole('link', { name: 'PO-000031' })).toHaveAttribute('href', orderAddress(SUPPLY.lastPurchase?.orderId ?? ''));
   expect(screen.getByText(/€12\.50/)).toBeVisible();

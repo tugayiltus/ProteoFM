@@ -21,11 +21,12 @@ import { oneOf } from '../assets/assets';
 import { MovementList } from './MovementList';
 import { ReservationTable } from './ReservationTable';
 import { EntryDialog } from './StockDialogs';
+import { StockSource } from './StockSource';
 import { StockList } from './StockList';
 import { BinDialog, WarehouseDialog } from './WarehousePlaceDialogs';
 import { useAllWarehouses, useBins, useReservations, WAREHOUSES_ADDRESS, type BinItem, type WarehouseItem } from './parts';
 
-const TABS = ['stock', 'movements', 'reservations', 'bins'] as const;
+const TABS = ['stock', 'movements', 'reservations', 'bins', 'source'] as const;
 const NOT_FOUND = 404;
 
 /** What work holds in this store. The store keeper hands it out from here, also without a right to open the work. */
@@ -120,6 +121,7 @@ export default function WarehousePage() {
             {tab === 'movements' && <MovementList about="warehouse" id={id} />}
             {tab === 'reservations' && <Reservations warehouse={warehouse} />}
             {tab === 'bins' && <Bins id={id} canManage={may('ManageParts')} />}
+            {tab === 'source' && <StockSource place={{ warehouseId: id }} mayManage={may('ManageParts')} mayCount={may('CountStock')} />}
           </VStack>
           {open === 'edit' && <WarehouseDialog warehouse={warehouse} onClose={close} />}
           {(open === 'receive' || open === 'count') && <EntryDialog what={open} warehouseId={id} onClose={close} />}

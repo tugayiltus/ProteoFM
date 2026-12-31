@@ -11,7 +11,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
-import { isAllowedIn } from '../../api/session';
+import { isAllowed, isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useAddressFilter } from '../../shell/useAddressFilter';
@@ -24,6 +24,7 @@ import { useMoney } from '../purchasing/useMoney';
 import { vendorAddress } from '../vendors/vendors';
 import { TransferDialog } from './StockDialogs';
 import { warehouseOption } from './StockFields';
+import { StockSource } from './StockSource';
 import { binLabel, freeOf, partAddress, useAllWarehouses, useStock, warehouseAddress, type PartItem, type StockItem, type WarehouseItem } from './parts';
 import { usePartSupply, type PartStore, type PartSupply, type SupplyNeed, type SupplyOption } from './supply';
 import { useAmounts } from './useAmounts';
@@ -35,6 +36,7 @@ const CELL_WIDTH = 120;
 function Stores({ stores, part }: { stores: readonly PartStore[]; part: PartItem }) {
   const { t } = useTranslation();
   const { amount } = useAmounts();
+  const { dateTime } = useDates();
   const { data: tree } = useLocationTree();
   const quantity = (key: 'onHand' | 'reserved' | 'available') => ({
     key,
@@ -62,6 +64,17 @@ function Stores({ stores, part }: { stores: readonly PartStore[]; part: PartItem
               ),
             },
             quantity('onHand'), quantity('reserved'), quantity('available'),
+            {
+              key: 'source', header: t('stockSources.title'), width: proportional(2, { minWidth: NAME_WIDTH }),
+              renderCell: ({ source, lastReconciledAt }) => (source === null ? <Text>{t('stockSources.here')}</Text> : (
+                <VStack gap={0.5}>
+                  <Text>{source}</Text>
+                  <Text type="supporting" color="secondary">
+                    {lastReconciledAt === null ? t('stockSources.noList') : t('stockSources.lastList', { time: dateTime(lastReconciledAt) })}
+                  </Text>
+                </VStack>
+              )),
+            },
           ]}
         />
       )}
@@ -223,6 +236,7 @@ function LastMovements({ supply: { movements }, part }: { supply: PartSupply; pa
 /** Where a part lies, where it came from, and how a store that misses some gets it. The need stands in the address. */
 export function PartSupplyTab({ part }: { part: PartItem }) {
   const { t } = useTranslation();
+  const account = useSignedIn();
   const address = useAddressFilter();
   const warehouses = useAllWarehouses();
   const store = address.id('store');
@@ -259,6 +273,7 @@ export function PartSupplyTab({ part }: { part: PartItem }) {
       {data && (
         <>
           <Stores stores={data.stores} part={part} />
+          <StockSource place={{ partId: part.id }} mayManage={isAllowed(account, 'ManageParts')} mayCount={isAllowedSomewhere(account, 'CountStock')} />
           <Origin supply={data} part={part} />
           <LastMovements supply={data} part={part} />
         </>

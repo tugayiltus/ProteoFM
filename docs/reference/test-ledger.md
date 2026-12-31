@@ -1011,6 +1011,8 @@ The screens stand in the same table.
 | D5, screens: when somebody else was faster, nothing that was typed is lost | `versions.test.tsx` | Written, not run yet |
 | D5, screens: three and four months between the works of a plan are compared over the same days, and no plan changes | `scenario.test.tsx`, `budgets.spec.ts` | Written, not run yet |
 | D5, screens: a part names its stores, vendors, last purchase and movements, and a missing quantity is offered as a transfer before a purchase | `supply.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| D5, screens: stock that another system keeps names its source and the time of its last list, and changes only with a list | `sources.test.tsx`, `parts.spec.ts` | Written, not run yet |
+| D5, screens: an expense of an order is not entered a second time, and the costs are narrowed to one currency | `costs.test.tsx` | Written, not run yet |
 
 ## Planned cards
 

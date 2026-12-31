@@ -100,6 +100,12 @@ export const NEEDED: Schemas['WorkPartItem'] = {
 };
 export const WORK_PARTS: Schemas['WorkParts'] = { parts: [NEEDED], reservations: [HELD], canPlan: true };
 
+export const SOURCES = `/orgs/${NORTH.id}/stock-sources`;
+/** Another system keeps what lies in the main store. */
+export const STORE_SOURCE: Schemas['StockSourceItem'] = {
+  id: id('b801'), warehouse: { id: MAIN_STORE.id, name: MAIN_STORE.name }, part: null, facilityId: SITE.id, name: 'Ledger one',
+  lastReconciledAt: '2026-12-20T09:00:00Z', version: 5,
+};
 /** The six free seals of the van. */
 export const IN_VAN: Schemas['StockItem'] = {
   ...ON_SHELF, binId: VAN_BOX.id, binCode: VAN_BOX.code, warehouseId: VAN.id, warehouseName: VAN.name, onHand: 6, reserved: 0,
@@ -140,6 +146,7 @@ export function onParts(api: FakeApi) {
     [`GET ${PARTS}/groups`]: (_body, _path, query) => (query?.get('by') === 'Warehouse'
       ? page([{ id: MAIN_STORE.id, name: MAIN_STORE.name, parts: 2 }])
       : page([{ id: null, name: 'Seals', parts: 2 }, { id: null, name: null, parts: 1 }])),
+    [`GET ${SOURCES}`]: () => page([]),
     [`GET ${WAREHOUSES}`]: () => page([MAIN_STORE, VAN]),
     [`GET ${WAREHOUSES}/${MAIN_STORE.id}/bins`]: () => page([SHELF, DRAWER, OLD_SHELF]),
     [`GET ${WAREHOUSES}/${VAN.id}/bins`]: () => page([VAN_BOX]),

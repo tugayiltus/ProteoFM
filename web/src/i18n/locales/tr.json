@@ -5274,7 +5274,8 @@
       "stock": "Stok",
       "movements": "Hareketler",
       "reservations": "İş için ayrılanlar",
-      "bins": "Gözler"
+      "bins": "Gözler",
+      "source": "Stoğu tutan"
     },
     "bin": "Göz",
     "addBin": "Göz ekle",
@@ -6089,7 +6090,11 @@
       "invoice": "Faturayla"
     },
     "serviceMinutes": "Çalışma süresi",
-    "serviceAmount": "Tutar: {{amount}}"
+    "serviceAmount": "Tutar: {{amount}}",
+    "anyCurrency": "Tüm para birimleri",
+    "exportCurrencies": "Dosyada yalnızca seçilen değil, tüm para birimlerindeki satırlar vardır.",
+    "order": "Ait olduğu sipariş",
+    "orderHelp": "Siparişle gelen her şey kendiliğinden maliyet olur. Burada bir sipariş seçerseniz kayıt reddedilir; böylece hiçbir şey iki kez sayılmaz."
   },
   "rates": {
     "title": "Saat ücretleri",
@@ -7573,5 +7578,25 @@
     "mayNotSeePrice": "Gösterilmiyor: bu tesiste fiyatları görme yetkiniz yok.",
     "movements": "Son hareketler",
     "allMovements": "Bütün hareketler"
+  },
+  "stockSources": {
+    "title": "Miktarları kim tutuyor",
+    "here": "ProteoFM",
+    "keptBy": "Bu miktarları {{name}} tutuyor. Burada yalnızca o sistemin listesiyle değişirler.",
+    "noneOfPart": "Bu parça için başka sistem belirtilmemiş. Bulunduğu depolardan birinin yine de olabilir.",
+    "noneOfStore": "Bu deponun miktarlarını ProteoFM tutuyor. Tek bir parçanın yine de başka bir sistemi olabilir.",
+    "noList": "Henüz liste yok",
+    "lastList": "Son liste: {{time}}",
+    "add": "Başka sistem belirt",
+    "addHelp": "Bundan sonra bu stok burada teslim alınamaz, sayılamaz, verilemez ve taşınamaz. Onu yalnızca diğer sistemin listesi değiştirir.",
+    "name": "Sistemin adı",
+    "nameHelp": "Her liste sistemi aynı şekilde adlandırmalı.",
+    "remove": "Diğer sistemi kaldır",
+    "removeQuestion": "{{name}} artık bu miktarları tutmayacak. Miktarlar şimdiki gibi kalır ve yeniden burada değiştirilir.",
+    "book": "Liste işle",
+    "bookHelp": "Diğer sistemin her gözde kaç tane saydığını girin. Yazmadığınız göz miktarını korur.",
+    "from": "Listeyi gönderen sistem",
+    "fromHelp": "Yalnızca {{name}} listesi geçerlidir.",
+    "line": "Listenin {{number}}. gözü"
   }
 }

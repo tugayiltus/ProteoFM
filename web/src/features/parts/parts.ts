@@ -331,6 +331,15 @@ export function useStockChanges() {
   };
   return {
     refresh,
+    addSource: (body: Schemas['NewStockSource']) => send('add source', body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/stock-sources', { params: { path }, headers, body }))
+    )),
+    removeSource: (id: string) => (
+      unwrap(api.DELETE('/api/v1/orgs/{orgId}/stock-sources/{id}', { params: { path: { ...path, id } } })).finally(refresh)
+    ),
+    reconcile: (id: string, body: Schemas['StockReconciliation']) => send(`reconcile ${id}`, body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/stock-sources/{id}/reconciliations', { params: { path: { ...path, id } }, headers, body }))
+    )),
     receive: (body: Schemas['StockReceipt']) => send('receive', body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/stock/receive', { params: { path }, headers, body }))
     )),

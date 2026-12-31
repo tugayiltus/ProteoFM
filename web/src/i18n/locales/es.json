@@ -5346,7 +5346,8 @@
       "stock": "Existencias",
       "movements": "Movimientos",
       "reservations": "Reservado para trabajos",
-      "bins": "Ubicaciones"
+      "bins": "Ubicaciones",
+      "source": "Llevado por"
     },
     "bin": "Ubicación",
     "addBin": "Añadir una ubicación",
@@ -6173,7 +6174,11 @@
       "invoice": "Por factura"
     },
     "serviceMinutes": "Tiempo de trabajo",
-    "serviceAmount": "Importe: {{amount}}"
+    "serviceAmount": "Importe: {{amount}}",
+    "anyCurrency": "Todas las monedas",
+    "exportCurrencies": "El archivo contiene las líneas en todas las monedas, no solo en la elegida.",
+    "order": "Pedido al que pertenece",
+    "orderHelp": "Lo que llega con un pedido se convierte solo en coste. Si indica aquí un pedido, la entrada se rechaza para que nada cuente dos veces."
   },
   "rates": {
     "title": "Tarifas por hora",
@@ -7678,5 +7683,25 @@
     "mayNotSeePrice": "No se muestra: usted no puede ver precios en este sitio.",
     "movements": "Últimos movimientos",
     "allMovements": "Todos los movimientos"
+  },
+  "stockSources": {
+    "title": "Quién lleva las cantidades",
+    "here": "ProteoFM",
+    "keptBy": "{{name}} lleva estas cantidades. Aquí solo cambian con una lista de ese sistema.",
+    "noneOfPart": "No hay otro sistema indicado para esta pieza. Uno de sus almacenes puede tenerlo aun así.",
+    "noneOfStore": "ProteoFM lleva las cantidades de este almacén. Una pieza suelta puede tener aun así otro sistema.",
+    "noList": "Aún sin lista",
+    "lastList": "Última lista: {{time}}",
+    "add": "Indicar otro sistema",
+    "addHelp": "Después nadie puede recibir, contar, entregar ni trasladar estas existencias aquí. Solo las cambia una lista del otro sistema.",
+    "name": "Nombre del sistema",
+    "nameHelp": "Cada lista debe nombrar el sistema de la misma forma.",
+    "remove": "Quitar el otro sistema",
+    "removeQuestion": "{{name}} ya no llevará estas cantidades. Se quedan como están y vuelven a cambiarse aquí.",
+    "book": "Registrar una lista",
+    "bookHelp": "Indique cuántas cuenta el otro sistema en cada ubicación. Una ubicación que no nombre conserva su cantidad.",
+    "from": "Sistema que envió la lista",
+    "fromHelp": "Solo cuenta una lista de {{name}}.",
+    "line": "Ubicación {{number}} de la lista"
   }
 }

@@ -20,7 +20,10 @@ import { CostLinks } from './CostLinks';
 import { CostTable } from './CostTable';
 import { CostTotals } from './CostTotals';
 import { NewCostDialog } from './NewCostDialog';
-import { COST_KINDS, COSTS_ADDRESS, useCosts, type CostFilter } from './costs';
+import { COST_KINDS, COSTS_ADDRESS, useCosts, useCostSummary, type CostFilter } from './costs';
+
+/** The code of a currency, as the server compares it. */
+const CURRENCY = /^[A-Z]{3}$/;
 
 /** The costs of the sites that the person may read. The filter stands in the address and counts for the lines, the sums and the file. */
 export default function CostsPage() {
@@ -33,9 +36,13 @@ export default function CostsPage() {
   const assetId = address.id('asset');
   const workOrderId = address.id('work');
   const period = periodOf((name) => (name === 'today' ? null : address.text(name)));
+  const currency = CURRENCY.exec(address.text('currency') ?? '')?.[0] ?? null;
   const filter: CostFilter = {
-    facilityId: address.id('site'), assetId, workOrderId, departmentId: address.id('department'), kind, from: period.from, to: period.to,
+    facilityId: address.id('site'), assetId, workOrderId, departmentId: address.id('department'), kind, currency, from: period.from, to: period.to,
   };
+  // The sums of the rest of the filter name the currencies that there are.
+  const { data: sums } = useCostSummary({ ...filter, currency: null });
+  const currencies = [...new Set([...(sums?.totals ?? []).map((total) => total.currency), ...(currency ? [currency] : [])])].sort();
   const { data, error } = useCosts(filter, address.page);
   const day = (name: 'from' | 'to') => ({
     value: period[name] ?? '',
@@ -65,6 +72,14 @@ export default function CostsPage() {
               placeholder={t('costs.anyKind')}
               options={COST_KINDS.map((value) => ({ value, label: t(`costs.kinds.${value}`) }))}
               onChange={(value) => address.change('kind', value)}
+              hasClear
+            />
+            <Selector
+              label={t('parts.currency')}
+              value={currency}
+              placeholder={t('costs.anyCurrency')}
+              options={currencies.map((value) => ({ value, label: value }))}
+              onChange={(value) => address.change('currency', value)}
               hasClear
             />
             {isAllowedSomewhere(account, 'ViewTeams') && (
