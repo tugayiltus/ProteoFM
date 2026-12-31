@@ -392,6 +392,8 @@ connection shows.
 - **Record:** start, end, planned or not, failure mode, reason, effect, root cause and the work on the asset. Without an end
   the downtime is still going on, and an asset has at most one of these.
 - **Correct:** needs a reason. The values before stay in the details.
+- **Opened by a machine:** the list marks such a downtime. Its details name the machine, the source system and the code instead of a person, and
+  say that the end signal of the machine ends the downtime but does not approve the work.
 - **Tests:** `reliability.test.tsx`, `stretches.test.ts`, `reliability.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/signals` Signals of one asset

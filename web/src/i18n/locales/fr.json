@@ -8562,6 +8562,9 @@
     "endAlarm": "Terminer l’alarme",
     "endAlarmHelp": "Cela termine seulement l’alarme. Cela ne termine ni l’arrêt ni le travail. Faites-le quand la machine n’annonce pas la fin elle-même.",
     "lastValues": "Dernières valeurs",
-    "noChannels": "Aucun canal relié"
+    "noChannels": "Aucun canal relié",
+    "openedByMachine": "Ouvert par une machine",
+    "openedBy": "La machine {{device}} de {{system}} a ouvert cet arrêt avec le code {{code}}, {{time}}.",
+    "endApprovesNothing": "Quand la machine annonce qu’elle tourne de nouveau, l’arrêt se termine. Cela n’approuve pas le travail. Une personne doit encore le faire."
   }
 }

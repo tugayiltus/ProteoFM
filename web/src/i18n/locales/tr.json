@@ -8449,6 +8449,9 @@
     "endAlarm": "Alarmı bitir",
     "endAlarmHelp": "Bu yalnızca alarmı bitirir. Duruşu ve işi bitirmez. Bunu makine bitişi kendisi bildirmediğinde yapın.",
     "lastValues": "Son değerler",
-    "noChannels": "Bağlı kanal yok"
+    "noChannels": "Bağlı kanal yok",
+    "openedByMachine": "Bir makine açtı",
+    "openedBy": "Bu duruşu {{system}} sistemindeki {{device}} makinesi {{code}} koduyla açtı, {{time}}.",
+    "endApprovesNothing": "Makine yeniden çalıştığını bildirince duruş biter. Bu, işi onaylamaz. Onayı yine bir kişi verir."
   }
 }

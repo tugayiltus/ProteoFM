@@ -8562,6 +8562,9 @@
     "endAlarm": "Terminar la alarma",
     "endAlarmHelp": "Esto termina solo la alarma. No termina ni la parada ni el trabajo. Hágalo cuando la máquina no comunica el final por sí misma.",
     "lastValues": "Últimos valores",
-    "noChannels": "No hay canales conectados"
+    "noChannels": "No hay canales conectados",
+    "openedByMachine": "Abierta por una máquina",
+    "openedBy": "La máquina {{device}} de {{system}} abrió esta parada con el código {{code}}, {{time}}.",
+    "endApprovesNothing": "Cuando la máquina comunica que funciona de nuevo, la parada termina. Eso no aprueba el trabajo. Una persona todavía tiene que hacerlo."
   }
 }

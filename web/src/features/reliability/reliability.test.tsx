@@ -9,7 +9,7 @@ import { TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseAction, listOf } from '../../../test/queries';
-import { BLOCKED, reliabilityAnswers, SEAL_LEAK, SERVICE, STANDING } from '../../../test/reliability';
+import { BLOCKED, BY_MACHINE, reliabilityAnswers, SEAL_LEAK, SERVICE, STANDING } from '../../../test/reliability';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import type { Permission } from '../../api/session';
 
@@ -234,6 +234,21 @@ test('the details show the values before a correction with its reason', async ()
   expect(await dialog.findByText('Corrected by Ada Yılmaz: The end was a typing mistake')).toBeInTheDocument();
   expect(dialog.getByText('Service')).toBeInTheDocument();
   expect(dialog.getByText(/^Recorded by a former member/)).toBeInTheDocument();
+});
+
+test('a downtime that a machine opened says so, and that the end signal does not approve the work', async () => {
+  const { user } = await openApp(PAGE, reliability({
+    [`GET ${PUMP}/downtimes`]: () => ({ items: [BY_MACHINE, SERVICE], total: 2 }),
+    [`GET ${PUMP}/downtimes/${BY_MACHINE.id}`]: () => ({ downtime: BY_MACHINE, corrections: [] }),
+  }));
+  const table = within(await screen.findByRole('table', { name: 'Downtimes' }));
+  expect(table.getAllByText('Opened by a machine')).toHaveLength(1);
+  expect(table.getByText('Motor overload').closest('tr')).toHaveTextContent('Opened by a machine');
+  await user.click((await menuOf(user, 'Motor overload')).getByRole('menuitem', entry('Details and corrections')));
+  const dialog = await dialogOf('Details and corrections');
+  expect(await dialog.findByText(/^The machine line-2 of plant-control opened this downtime with the code F-12/)).toBeInTheDocument();
+  expect(dialog.getByText(/That does not approve the work\./)).toBeInTheDocument();
+  expect(dialog.queryByText(/^Recorded by/)).not.toBeInTheDocument();
 });
 
 test('the operating state shows its start, source and reason, and a change sends only what was said', async () => {

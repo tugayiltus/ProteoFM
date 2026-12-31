@@ -66,7 +66,7 @@ function Alarms({ asset, alarms, total }: AlarmsProps) {
               ),
             },
             {
-              key: 'device', header: t('machines.device'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'device', header: t('machines.key'), width: proportional(1, { minWidth: CELL_WIDTH }),
               renderCell: ({ device, sourceSystem }) => <Text>{`${device}, ${sourceSystem}`}</Text>,
             },
             {
