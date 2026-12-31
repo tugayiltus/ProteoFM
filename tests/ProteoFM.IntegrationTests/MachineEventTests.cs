@@ -114,6 +114,40 @@ public sealed class MachineEventTests(DatabaseFixture database) : MachineTestBas
     }
 
     [Fact]
+    public async Task SpacesAroundACodeAndAKeyDoNotCount()
+    {
+        var key = await SetUpAsync();
+        var start = Now.AddMinutes(-10);
+
+        Assert.Equal(
+            ["Stored", "Repeated", "WrongField", "WrongField"],
+            OutcomesOf(await SendAsync(
+                key, Opened("m1", start, $" {StopCode} ", $"{Machine} "), Opened("m1", start), Opened("m2", start, "  "),
+                Opened("m3", start, device: "  "))));
+
+        Assert.Equal((1, 1), (await CountDowntimesAsync(), await CountEventsAsync()));
+        Assert.Equal([StopCode], ItemsOf(await Planner.ReadAsync("machine-codes")).Select(row => TextOf(row, "code")));
+    }
+
+    [Fact]
+    public async Task AMessageIsRepeatedAlsoAfterItsKeyWentToAnotherMachine()
+    {
+        await AddCodeAsync();
+        var first = await AddDeviceAsync();
+        await AddDeviceAsync(key: "press-2");
+        var key = await ConnectMachinesAsync();
+        var message = Opened("m1", Now.AddMinutes(-10));
+        await ReviewsAsync(key, message);
+        var stopped = await Planner.PutAsync($"machine-devices/{first}", new { version = 1, isActive = false });
+        Assert.Equal(HttpStatusCode.OK, stopped.Status);
+        await AddDeviceAsync(await AddAssetAsync("P-2"));
+
+        Assert.Equal(
+            ["Repeated", "Conflict"], OutcomesOf(await SendAsync(key, message, message with { Device = "press-2" })));
+        Assert.Equal((1, 1), (await CountEventsAsync(), await CountDowntimesAsync()));
+    }
+
+    [Fact]
     public async Task ABatchIsBounded()
     {
         var key = await SetUpAsync();
