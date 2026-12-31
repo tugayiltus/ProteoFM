@@ -119,7 +119,7 @@ test('the site of the address limits the energy, and nothing says so', async () 
 });
 
 test('energy without the right says so', async () => {
-  await openApp('/energy', serverFor().on({ [ENERGY_ROUTE]: () => problem(403, 'forbidden') }));
+  await openApp('/energy', serverFor().on({ [ENERGY_ROUTE]: () => problem(403, 'auth.forbidden') }));
   await expectAlert('You are not allowed to do this.');
 });
 
@@ -147,7 +147,8 @@ test('a saved reading reads the course of the meter again', async () => {
 
 test('a chart drops no day: the row of a gap is there for the chart too', async () => {
   await openApp(`/meters/${CYCLES.meter.id}?${PERIOD}`, serverFor().on({ [SERIES]: () => CYCLES_SERIES }));
-  const chart = await screen.findByRole('img', { name: /^Chart of Pump cycles/ });
+  // The chart of the readings on the same page has a longer name.
+  const chart = await screen.findByRole('img', { name: 'Chart of Pump cycles. The table below has the same values.' });
   const titles = [...chart.querySelectorAll('title')].map((title) => title.textContent);
   expect(titles).toHaveLength(CYCLES_SERIES.parts.length);
   expect(titles[1]).toContain('Gap of 1 day');

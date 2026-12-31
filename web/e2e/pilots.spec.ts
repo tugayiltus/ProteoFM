@@ -14,9 +14,9 @@ const title = (page: Page, name: string) => expect(page.getByRole('heading', { l
 /** The sensor of the cold store after it was put at the motor. */
 const AT_MOTOR: typeof SILENT = {
   ...SILENT,
-  channel: { ...SILENT.channel, id: '0199b3a0-0000-7000-8000-000000e417', name: 'Motor sensor', meter: TAKEN_OFF.channel.meter, isSilent: false },
+  channel: { ...SILENT.channel, id: '0199b3a0-0000-7000-8000-00000000e417', name: 'Motor sensor', meter: TAKEN_OFF.channel.meter, isSilent: false },
   placements: SILENT.placements.map((one) => (
-    { ...one, channelId: '0199b3a0-0000-7000-8000-000000e417', meter: TAKEN_OFF.channel.meter, installedAt: '2026-12-30T09:00:00Z' }
+    { ...one, channelId: '0199b3a0-0000-7000-8000-00000000e417', meter: TAKEN_OFF.channel.meter, installedAt: '2026-12-30T09:00:00Z' }
   )),
 };
 const RUN: typeof WARNED = { ...WARNED, channel: { ...WARNED.channel, id: AT_MOTOR.channel.id, name: AT_MOTOR.channel.name } };

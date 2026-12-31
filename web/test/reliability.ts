@@ -81,6 +81,9 @@ export function reliabilityAnswers(): Record<string, Handler> {
     [`GET ${org}/assets/${MOTOR.id}/downtimes`]: () => ({ items: [], total: 0 }),
     [`GET ${org}/assets/${MOTOR.id}/reliability`]: () => UNKNOWN,
     [`GET ${org}/reports/critical-assets`]: () => ({ items: critical, total: critical.length }),
-    [`GET ${org}/failure-modes`]: () => ({ items: FAILURE_MODES, total: 60 }),
+    // A choice asks for the active ones and reads to the end. The page of the list has more than one page.
+    [`GET ${org}/failure-modes`]: (_body: unknown, _path: string, query?: URLSearchParams) => (
+      query?.get('active') === 'true' ? { items: [SEAL_LEAK], total: 1 } : { items: FAILURE_MODES, total: 60 }
+    ),
   };
 }

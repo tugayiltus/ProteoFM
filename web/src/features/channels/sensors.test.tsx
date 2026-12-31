@@ -241,7 +241,7 @@ test('a channel that was never lost says so', async () => {
 });
 
 test('lost connections that cannot be read say so, and the channel stays', async () => {
-  await openApp(addressOf(SILENT), serverFor(TECHNICIAN).on({ [eventsOf(SILENT)]: () => problem(403, 'forbidden') }));
+  await openApp(addressOf(SILENT), serverFor(TECHNICIAN).on({ [eventsOf(SILENT)]: () => problem(403, 'auth.forbidden') }));
 
   await expectAlert('You are not allowed to do this.');
   expect(screen.getByRole('heading', { level: 1, name: SILENT.channel.name })).toBeInTheDocument();

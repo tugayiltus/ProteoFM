@@ -68,10 +68,10 @@ test('a waiting step leads to its field, and the field names its source', async 
 test('a field that nobody copied has no source, and a reviewed one says when', async () => {
   const { user } = await openEditor({ [SOURCES]: REVIEWED_SOURCES });
   const fields = within(screen.getByRole('list', { name: 'Fields of the section' }));
-  await user.click(fields.getByRole('button', { name: /Where does it leak/ }));
+  await user.click(fields.getByRole('button', { name: /^Where does it leak/ }));
   expect(screen.queryByText('This step comes from a manual.')).not.toBeInTheDocument();
 
-  await user.click(fields.getByRole('button', { name: /Pressure/ }));
+  await user.click(fields.getByRole('button', { name: /^Pressure/ }));
   expect(await screen.findByText(/^Reviewed after the manual ended: /)).toBeInTheDocument();
   expect(screen.queryByRole('heading', HEADING)).not.toBeInTheDocument();
 });

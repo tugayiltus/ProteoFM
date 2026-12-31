@@ -107,7 +107,7 @@ test('a picture is sent once, also when the suggestion has to be tried again', a
   await app.user.click(screen.getByRole('radio', { name: 'Picture' }));
   await app.user.upload(await screen.findByLabelText(/^Picture/, { selector: 'input[type=file]' }), chosenFile('leak.png', 'image/png'));
   await suggest(app);
-  expect(await screen.findByRole('alert')).toBeVisible();
+  await expectAlert('Too many attempts.');
 
   isRefused = false;
   await suggest(app);
