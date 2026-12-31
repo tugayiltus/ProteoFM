@@ -22,6 +22,8 @@ public sealed class OperationViewService(
     /// <summary>How many days a question without days is about.</summary>
     private const int UsualRange = 30;
 
+    private const int LastHour = 23;
+
     public Task<IReadOnlyList<OperationViewItem>> ListAsync(ActiveSession active, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -39,7 +41,7 @@ public sealed class OperationViewService(
                 {
                     var open = sites.FindAll(site => view.IsOpenAt(grants, site));
                     return new OperationViewItem(
-                        view.Id, view.Reports, view.Columns, view.Pivot, view.HasStatus,
+                        view.Id, view.Reports, view.Columns, view.Pivot, view.Filters,
                         view.HasPersonSplit && open.Count > 0
                             && open.TrueForAll(site => AccessRules.IsAllowed(grants, Permission.ViewMembers, site)),
                         open.Count > 0 ? null : ReportObstacle.NoRight);
@@ -92,7 +94,8 @@ public sealed class OperationViewService(
                 ? sheet.Totals
                 : sheet.Lines.SingleOrDefault(known => string.Equals(known.Key, row, StringComparison.Ordinal))
                     ?? throw NotFound();
-            var ids = line.Figures[figure].Works!.ToList();
+            // A count that the reader may not know has a reason in its place and no list.
+            var ids = (line.Figures.GetValueOrDefault(figure)?.Works ?? throw NotFound()).ToList();
             var known = context.WorkOrders.Where(work => ids.Contains(work.Id));
             var rows = await reports.ReadRowsAsync(known, null, page.Offset, page.Size, token);
             var sites = await known.ToDictionaryAsync(work => work.Id, work => work.FacilityId, token);
@@ -124,9 +127,11 @@ public sealed class OperationViewService(
             var (view, question, sheet) = await AskAsync(active, grants, viewId, filter, token);
             var department = await context.Departments.Where(row => row.Id == filter.DepartmentId).Select(row => row.Name)
                 .SingleOrDefaultAsync(token);
+            var shift = await context.Shifts.Where(row => row.Id == filter.ShiftId).Select(row => row.Name)
+                .SingleOrDefaultAsync(token);
             return await exports.WriteAsync(
                 active, new AccessScope(question.SiteIds), question.FilterOf(),
-                new OperationFile(texts).Write(view, question, sheet, department, HidesPersons(question)), format, texts, token);
+                new OperationFile(texts).Write(view, question, sheet, department, shift, HidesPersons(question)), format, texts, token);
         }, cancellationToken);
     }
 
@@ -154,12 +159,12 @@ public sealed class OperationViewService(
         }
 
         bool May(Permission right, Guid site) => AccessRules.IsAllowed(grants, right, site);
-        if (filter.ByPerson && !open.TrueForAll(site => May(Permission.ViewMembers, site.Id)))
+        if ((filter.ByPerson || filter.AssigneeId is not null) && !open.TrueForAll(site => May(Permission.ViewMembers, site.Id)))
         {
             throw Forbidden();
         }
 
-        await CheckNamesAsync(active, filter, open.ConvertAll(site => site.Id), cancellationToken);
+        await CheckNamesAsync(active, grants, filter, open.ConvertAll(site => site.Id), cancellationToken);
         var now = clock.GetUtcNow();
         var zones = open.ToDictionary(site => site.Id, site => TimeZoneInfo.FindSystemTimeZoneById(site.TimeZone));
         var today = zones.Count == 0
@@ -184,9 +189,32 @@ public sealed class OperationViewService(
     private static void CheckShape(OperationDefinition view, OperationFilter filter)
     {
         if (filter.Status is { } status
-            && (!view.HasStatus || status is WorkOrderStatus.PendingApproval or WorkOrderStatus.Rejected))
+            && status is WorkOrderStatus.PendingApproval or WorkOrderStatus.Rejected)
         {
             throw FieldChecks.NotSupported("status");
+        }
+
+        foreach (var (field, name, isSet) in new[]
+        {
+            (OperationFilterField.WorkType, "workTypeId", filter.WorkTypeId is not null),
+            (OperationFilterField.Status, "status", filter.Status is not null),
+            (OperationFilterField.Priority, "priority", filter.Priority is not null),
+            (OperationFilterField.Department, "departmentId", filter.DepartmentId is not null),
+            (OperationFilterField.Team, "teamId", filter.TeamId is not null),
+            (OperationFilterField.Assignee, "assigneeId", filter.AssigneeId is not null),
+            (OperationFilterField.Shift, "shiftId", filter.ShiftId is not null),
+            (OperationFilterField.Hour, "hour", filter.Hour is not null),
+        })
+        {
+            if (isSet && !view.Filters.Contains(field))
+            {
+                throw FieldChecks.NotSupported(name);
+            }
+        }
+
+        if (filter.Hour is < 0 or > LastHour)
+        {
+            throw FieldChecks.NotSupported("hour");
         }
 
         if (filter.ByPerson && !view.HasPersonSplit)
@@ -199,7 +227,8 @@ public sealed class OperationViewService(
     /// A name that does not exist and one that this person may not know get the same answer, so nothing is learned from it.
     /// </summary>
     private async Task CheckNamesAsync(
-        ActiveSession active, OperationFilter filter, List<Guid> sites, CancellationToken cancellationToken)
+        ActiveSession active, IReadOnlyCollection<AccessGrant> grants, OperationFilter filter, List<Guid> sites,
+        CancellationToken cancellationToken)
     {
         var limits = await context.ReadLimitsAsync(active.UserId, cancellationToken);
         if (filter.WorkTypeId is { } type
@@ -219,6 +248,26 @@ public sealed class OperationViewService(
             && !await context.Teams.AnyAsync(row => row.Id == team && sites.Contains(row.FacilityId), cancellationToken))
         {
             throw FieldChecks.NotSupported("teamId");
+        }
+
+        // Somebody who left the site may still have its works.
+        if (filter.AssigneeId is { } assignee
+            && !await context.RoleAssignments.AnyAsync(
+                row => row.MembershipId == assignee && (row.FacilityId == null || sites.Contains(row.FacilityId.Value)),
+                cancellationToken)
+            && !await context.WorkOrders.AnyAsync(
+                row => row.AssigneeId == assignee && sites.Contains(row.FacilityId), cancellationToken))
+        {
+            throw FieldChecks.NotSupported("assigneeId");
+        }
+
+        // Whoever does not plan at a site does not see its shifts either.
+        var planned = sites.FindAll(site => AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, site));
+        if (filter.ShiftId is { } shift
+            && !await context.Shifts.AnyAsync(
+                row => row.Id == shift && planned.Contains(row.FacilityId), cancellationToken))
+        {
+            throw FieldChecks.NotSupported("shiftId");
         }
     }
 

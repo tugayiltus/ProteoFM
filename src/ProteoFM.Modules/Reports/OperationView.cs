@@ -174,12 +174,16 @@ public sealed record OperationPivot(
 
 /// <param name="Id">OP01 to OP11. It stays the same for ever.</param>
 /// <param name="Reports">The reports of the catalogue that the view is a saved view of.</param>
-/// <param name="HasStatus">Whether the state of the work can be a filter.</param>
+/// <param name="Filters">The filters that the view takes, besides the period and the site. It refuses every other one.</param>
 /// <param name="CanSplitByPerson">Whether the view has this split and the reader may see persons at every site of it.</param>
 /// <param name="Obstacle">Null when this person can open the view.</param>
 public sealed record OperationViewItem(
-    string Id, IReadOnlyList<string> Reports, IReadOnlyList<OperationColumn> Columns, OperationPivot? Pivot, bool HasStatus,
-    bool CanSplitByPerson, ReportObstacle? Obstacle);
+    string Id, IReadOnlyList<string> Reports, IReadOnlyList<OperationColumn> Columns, OperationPivot? Pivot,
+    IReadOnlyList<OperationFilterField> Filters, bool CanSplitByPerson, ReportObstacle? Obstacle)
+{
+    /// <summary>Whether the state of the work can be a filter.</summary>
+    public bool HasStatus => Filters.Contains(OperationFilterField.Status);
+}
 
 /// <param name="From">The first day that counts, also when the question named none.</param>
 /// <param name="FromTime">When the first day begins to count, at each site by its own clock. Empty for the whole day.</param>
@@ -200,9 +204,32 @@ public sealed record OperationWork(
     DateTimeOffset? DueAt, DateTimeOffset? SubmittedAt, DateTimeOffset? ClosedAt, DateTimeOffset? CancelledAt,
     int? WorkMinutes, bool HidesPerson);
 
+/// <summary>The filters that not every view has. A view about assets or parts is not about the state of a work.</summary>
+public enum OperationFilterField
+{
+    WorkType,
+    Status,
+    Priority,
+    Department,
+    Team,
+
+    /// <summary>The person who is assigned.</summary>
+    Assignee,
+
+    /// <summary>The shift in which the work was entered.</summary>
+    Shift,
+
+    /// <summary>The hour in which the work was entered, by the clock of its site.</summary>
+    Hour,
+}
+
 /// <summary>The one set of filters of all operation views, of the works behind their counts and of their files.</summary>
 /// <param name="Period">The days with the time of day, at each site by its own clock.</param>
 /// <param name="ByPerson">Splits the view by person, where it has this split.</param>
+/// <param name="AssigneeId">The membership of the person who is assigned.</param>
+/// <param name="ShiftId">Only work that was entered while this shift of its site was on.</param>
+/// <param name="Hour">Only work that was entered in this hour of the day, from 0 to 23, by the clock of its site.</param>
 public sealed record OperationFilter(
     WorkPeriod? Period = null, Guid? FacilityId = null, Guid? WorkTypeId = null, WorkOrderStatus? Status = null,
-    Guid? DepartmentId = null, Guid? TeamId = null, bool ByPerson = false);
+    Guid? DepartmentId = null, Guid? TeamId = null, bool ByPerson = false, WorkPriority? Priority = null,
+    Guid? AssigneeId = null, Guid? ShiftId = null, int? Hour = null);

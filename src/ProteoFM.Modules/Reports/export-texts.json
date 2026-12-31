@@ -308,7 +308,9 @@
         "ToTime": "Until time",
         "Department": "Department",
         "ByPerson": "Split by person",
-        "HidesPersons": "Data about people left out"
+        "HidesPersons": "Data about people left out",
+        "Shift": "Shift",
+        "Hour": "Hour"
       },
       "yes": "Yes",
       "no": "No"
@@ -623,7 +625,9 @@
         "ToTime": "Bis Uhrzeit",
         "Department": "Abteilung",
         "ByPerson": "Nach Person aufgeteilt",
-        "HidesPersons": "Angaben zu Personen ausgelassen"
+        "HidesPersons": "Angaben zu Personen ausgelassen",
+        "Shift": "Schicht",
+        "Hour": "Stunde"
       },
       "yes": "Ja",
       "no": "Nein"
@@ -938,7 +942,9 @@
         "ToTime": "Hasta la hora",
         "Department": "Departamento",
         "ByPerson": "Desglose por persona",
-        "HidesPersons": "Datos de personas omitidos"
+        "HidesPersons": "Datos de personas omitidos",
+        "Shift": "Turno",
+        "Hour": "Hora"
       },
       "yes": "Sí",
       "no": "No"
@@ -1253,7 +1259,9 @@
         "ToTime": "Jusqu’à l’heure",
         "Department": "Service",
         "ByPerson": "Répartition par personne",
-        "HidesPersons": "Données sur les personnes masquées"
+        "HidesPersons": "Données sur les personnes masquées",
+        "Shift": "Poste",
+        "Hour": "Heure"
       },
       "yes": "Oui",
       "no": "Non"
@@ -1568,7 +1576,9 @@
         "ToTime": "Bitiş saati",
         "Department": "Bölüm",
         "ByPerson": "Kişiye göre ayrım",
-        "HidesPersons": "Kişi verileri gizlendi"
+        "HidesPersons": "Kişi verileri gizlendi",
+        "Shift": "Vardiya",
+        "Hour": "Saat"
       },
       "yes": "Evet",
       "no": "Hayır"

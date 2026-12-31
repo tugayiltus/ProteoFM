@@ -10,6 +10,8 @@ public enum OperationFilterLine
     FromTime,
     ToTime,
     Department,
+    Shift,
+    Hour,
     ByPerson,
     HidesPersons,
 }
@@ -29,8 +31,10 @@ internal sealed class OperationFile(ExportTexts texts)
     private const string TimeFormat = "HH:mm";
 
     /// <param name="department">The name of the department in the filter.</param>
+    /// <param name="shift">The name of the shift in the filter.</param>
     public ExportSheet Write(
-        OperationDefinition view, OperationQuestion question, OperationSheet sheet, string? department, bool hidesPersons)
+        OperationDefinition view, OperationQuestion question, OperationSheet sheet, string? department, string? shift,
+        bool hidesPersons)
     {
         var words = texts.Operations;
         var columns = view.ColumnsOf(question.Filter);
@@ -52,6 +56,8 @@ internal sealed class OperationFile(ExportTexts texts)
                 [words.Filters[OperationFilterLine.FromTime], TimeOf(question.Period.FromTime)],
                 [words.Filters[OperationFilterLine.ToTime], TimeOf(question.Period.ToTime)],
                 [words.Filters[OperationFilterLine.Department], department ?? texts.All],
+                [words.Filters[OperationFilterLine.Shift], shift ?? texts.All],
+                [words.Filters[OperationFilterLine.Hour], question.Filter.Hour is { } hour ? (object)hour : texts.All],
                 [words.Filters[OperationFilterLine.ByPerson], Said(question.Filter.ByPerson)],
                 [words.Filters[OperationFilterLine.HidesPersons], Said(hidesPersons)],
             ]);

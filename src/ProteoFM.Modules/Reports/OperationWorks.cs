@@ -57,8 +57,41 @@ public sealed class OperationWorks(ProteoDbContext context, WorkOrderReportServi
         OperationQuestion question, WorkMeasure? measure, CancellationToken cancellationToken)
     {
         var sites = question.SiteIds;
-        return (await reports.QueryAsync(question.Grants, question.UserId, question.FilterOf(measure), cancellationToken))
-            .Where(row => sites.Contains(row.FacilityId));
+        return await EnteredAsync(
+            question,
+            (await reports.QueryAsync(question.Grants, question.UserId, question.FilterOf(measure), cancellationToken))
+                .Where(row => sites.Contains(row.FacilityId)),
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Keeps the works that were entered in the hour and in the shift of the filter. Each site has its own clock and an hour
+    /// can come twice in a day, so the moments are compared here and not in the database.
+    /// </summary>
+    private async Task<IQueryable<WorkOrder>> EnteredAsync(
+        OperationQuestion question, IQueryable<WorkOrder> rows, CancellationToken cancellationToken)
+    {
+        var (hour, shiftId) = (question.Filter.Hour, question.Filter.ShiftId);
+        if (hour is null && shiftId is null)
+        {
+            return rows;
+        }
+
+        var shift = await context.Shifts.AsNoTracking().SingleOrDefaultAsync(row => row.Id == shiftId, cancellationToken);
+        if (shift is not null)
+        {
+            rows = rows.Where(row => row.FacilityId == shift.FacilityId);
+        }
+
+        var found = (await rows.Select(row => new { row.Id, row.FacilityId, row.CreatedAt }).Take(ReportLimits.MostRows + 1)
+            .ToListAsync(cancellationToken)).Whole();
+        var ids = found.FindAll(row =>
+        {
+            var zone = question.Sites[row.FacilityId].Zone;
+            return (hour is null || OperationHours.Of(row.CreatedAt, zone) == hour)
+                && (shift is null || OperationHours.IsIn(shift, row.CreatedAt, zone));
+        }).ConvertAll(row => row.Id);
+        return context.WorkOrders.Where(row => ids.Contains(row.Id));
     }
 
     internal async Task<List<WorkOrder>> ReadAsync(

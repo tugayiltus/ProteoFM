@@ -24,7 +24,8 @@ internal sealed record OperationQuestion(
     /// <summary>The filter of the works. Counts, lists and files all begin with it.</summary>
     public WorkOrderFilter FilterOf(WorkMeasure? measure = null) => new(
         Status: Filter.Status, FacilityId: Filter.FacilityId, TeamId: Filter.TeamId, DepartmentId: Filter.DepartmentId,
-        WorkTypeId: Filter.WorkTypeId, Measure: measure, Period: Period);
+        WorkTypeId: Filter.WorkTypeId, Priority: Filter.Priority, AssigneeId: Filter.AssigneeId, Measure: measure,
+        Period: Period);
 }
 
 /// <summary>A cell together with the works that it counts, so that both cannot differ.</summary>
@@ -88,7 +89,7 @@ internal sealed record OperationDefinition(
 {
     public OperationPivot? Pivot { get; init; }
 
-    public bool HasStatus { get; init; } = true;
+    public IReadOnlyList<OperationFilterField> Filters { get; init; } = Enum.GetValues<OperationFilterField>();
 
     public bool HasPersonSplit { get; init; }
 

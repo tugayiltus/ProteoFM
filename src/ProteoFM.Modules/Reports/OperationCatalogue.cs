@@ -12,6 +12,10 @@ internal static class OperationCatalogue
     private static readonly Permission[] Work = [Permission.ViewWorkOrders];
     private static readonly Permission[] Planning = [Permission.ViewWorkOrders, Permission.ManageWorkOrders];
 
+    /// <summary>What a period of a plan can be asked by. It may have no work yet, so nobody entered it at some hour.</summary>
+    private static readonly OperationFilterField[] OfPlans =
+        [OperationFilterField.WorkType, OperationFilterField.Department, OperationFilterField.Team];
+
     public static IReadOnlyList<OperationDefinition> All { get; } =
     [
         new("OP01", ["R02"], Work,
@@ -40,13 +44,16 @@ internal static class OperationCatalogue
             Columns(Title, Asset, Site, MaintenanceStatus, FirstDueAt, DueAt, Department, Team, Person, Number, Periods),
             (all, question, token) => all.Plans.WaitingAsync(question, token))
         {
-            HasStatus = false,
+            Filters = OfPlans,
             LooksBothWays = true,
         },
         new("OP06", ["R09"], Planning,
             Columns(
                 Number, Title, Site, WorkType, ChangedAt, PreviousDueAt, DueAt, MovedMinutes, Reason, Department, Team, Works),
-            (all, question, token) => all.Plans.PostponedAsync(question, token)),
+            (all, question, token) => all.Plans.PostponedAsync(question, token))
+        {
+            Filters = [.. OfPlans, OperationFilterField.Status],
+        },
         new("OP07", ["R02", "R03", "R04"], Work, Columns(Department, Week, Works, Completed, Late),
             (all, question, token) => all.Works.DepartmentsAsync(question, token)),
         new("OP08", ["R01", "R03"], Work, Columns(Site, Building, Floor, Area, Works, Open, Completed),
