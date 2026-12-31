@@ -150,6 +150,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.inspections.handed_in_by", // History.
         "org.interval_proposals.created_by", // History.
         "org.interval_proposals.decided_by", // History.
+        "org.interval_proposals.planned_work_ids", // Only for the sums. The rights of the reader are checked at each reading.
+        "org.interval_proposals.repair_ids", // The same.
         "org.leave_requests.decided_by", // History.
         "org.ledger_lines.sent_by", // History.
         "org.machine_alarms.ended_by", // History.

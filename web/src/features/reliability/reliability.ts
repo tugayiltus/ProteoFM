@@ -15,14 +15,14 @@ export type FailureModeItem = components['schemas']['FailureModeItem'];
 export const downtimeAddress = (assetId: string) => `${assetAddress(assetId)}/downtime`;
 export const CRITICAL_RELIABILITY_ADDRESS = '/reports/critical-assets';
 
-const root = (orgId: string) => ['orgs', orgId, 'reliability'] as const;
+export const reliabilityRoot = (orgId: string) => ['orgs', orgId, 'reliability'] as const;
 const failureModes = (orgId: string) => ['orgs', orgId, 'failure-modes'] as const;
 
 export function useDowntimes(assetId: string, page: number) {
   const orgId = useOrgId();
   const query = { page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...root(orgId), 'downtimes', assetId, page],
+    queryKey: [...reliabilityRoot(orgId), 'downtimes', assetId, page],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{assetId}/downtimes', {
       params: { path: { orgId, assetId }, query }, signal,
     })),
@@ -34,7 +34,7 @@ export function useDowntimes(assetId: string, page: number) {
 export function useDowntime({ id, assetId }: DowntimeItem) {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: [...root(orgId), 'downtime', id],
+    queryKey: [...reliabilityRoot(orgId), 'downtime', id],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}', {
       params: { path: { orgId, assetId, id } }, signal,
     })),
@@ -45,7 +45,7 @@ export function useAssetReliability(assetId: string, period: Period) {
   const orgId = useOrgId();
   const query = periodQuery(period);
   return useQuery({
-    queryKey: [...root(orgId), 'asset', assetId, query],
+    queryKey: [...reliabilityRoot(orgId), 'asset', assetId, query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{assetId}/reliability', {
       params: { path: { orgId, assetId }, query }, signal,
     })),
@@ -57,7 +57,7 @@ export function useCriticalReliability({ site, period, page }: { site: string | 
   const orgId = useOrgId();
   const query = { ...(site && { facilityId: site }), ...periodQuery(period), page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...root(orgId), 'critical', query],
+    queryKey: [...reliabilityRoot(orgId), 'critical', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/reports/critical-assets', {
       params: { path: { orgId }, query }, signal,
     })),
@@ -66,10 +66,10 @@ export function useCriticalReliability({ site, period, page }: { site: string | 
 }
 
 /** Sends a change once and reads the downtimes and the figures again. After a failure too, because the change can have arrived. */
-export function useSendDowntime() {
+export function useSendReliability() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: root(orgId) });
+  const refresh = () => client.invalidateQueries({ queryKey: reliabilityRoot(orgId) });
   return {
     refresh,
     send: async (...[content, request]: Parameters<typeof sendOnce>) => {

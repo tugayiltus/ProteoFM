@@ -15,6 +15,7 @@ import { CAN_ON_SITE, HIDDEN_VISIT, MY_VISIT } from '../test/fieldService';
 import { FINDING_LIST, PROGRAM } from '../test/findings';
 import { HEATING_PUMP } from '../test/gallery';
 import { GUEST_CODE, TRACKING_KEY } from '../test/guests';
+import { ACCEPTED_RUN, COLD_RUN, REJECTED_RUN, REPORT_RUN, ROUND_RUN, WAITING_RUN } from '../test/insights';
 import { FAILED, OPEN } from '../test/inspections';
 import { CLOSED_LINK, PURCHASING_LINK } from '../test/integrations';
 import { CODE } from '../test/invitations';
@@ -38,6 +39,7 @@ import { MY_RUN } from '../test/reportSchedules';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
 import { RESULT_CODE } from '../test/results';
+import { ALL_PROPOSALS, ALL_RISKS } from '../test/risks';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import {
   ACCEPTED_HANDOVER, MISSED_PATROL, NIGHT_ROUTE, OPEN_INCIDENT, RESOLVED_INCIDENT, WAITING_HANDOVER, WAITING_PATROL,
@@ -71,7 +73,7 @@ const PRIVATE = [
   '/assets', '/assets?search=pump&status=Running&criticality=High&state=active&page=2', '/assets/critical', '/assets/new',
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}?tab=service`, `/assets/${BOOSTER.id}?tab=parts`,
   `/assets/${BOOSTER.id}?tab=files`, `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
-  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${MOTOR.id}/downtime`, `/assets/${BOOSTER.id}/signals`, '/reports/critical-assets', '/scan', `/q/${REVOKED_CODE}`,
+  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${MOTOR.id}/downtime`, `/assets/${BOOSTER.id}/health`, `/assets/${BOOSTER.id}/production`, `/assets/${MOTOR.id}/health`, `/assets/${BOOSTER.id}/signals`, '/reports/critical-assets', '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/request-catalog', '/admin/request-catalog?search=pos&state=active&page=2', '/admin/request-catalog?tab=categories',
   ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
@@ -107,6 +109,8 @@ const PRIVATE = [
   ...[REVIEWED_PERMIT, DRAFT_PERMIT, OWN_PERMIT, SUSPENDED_PERMIT].map(({ item }) => `/work-permits/${item.id}`),
   '/suggestions', '/suggestions?state=Rejected', '/suggestions/new',
   `/suggestions/${LEAK_DRAFT.id}`, `/suggestions/${LEAK_DRAFT.id}/edit`, `/suggestions/${REFUSED_DRAFT.id}`,
+  `/insights/new?measurement=${COLD_STORE.measurement.id}`, `/insights/new?inspection=${FAILED.id}`, `/insights/new?report=${COMPLETED_WORK.id}&site=${SITE.id}`,
+  ...[COLD_RUN, WAITING_RUN, ROUND_RUN, REPORT_RUN, ACCEPTED_RUN, REJECTED_RUN].map(({ id }) => `/insights/${id}`),
   '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,
   '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule', '/admin/location-sharing',
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,
@@ -130,6 +134,9 @@ const PRIVATE = [
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/machine-codes', '/machine-codes?named=no', '/machine-devices', `/machine-devices?site=${SITE.id}`,
   '/machine-events', '/machine-events?review=open',
+  '/reliability', '/reliability?kind=FailureTrend&confidence=Low&state=ended&page=2', ...ALL_RISKS.map(({ id }) => `/reliability/risks/${id}`),
+  '/reliability/intervals', '/reliability/intervals?state=Rejected&page=2', ...ALL_PROPOSALS.map(({ id }) => `/reliability/intervals/${id}`),
+  '/reliability/analyses', '/reliability/analyses?state=inactive&page=2',
   '/energy', '/channels', '/channels/new', ...[COUNTING, BY_HAND, SILENT].map(({ channel }) => `/channels/${channel.id}`),
   `/channels/${COUNTING.channel.id}/edit`,
   '/measurements', '/measurements?search=cold&alarm=yes&from=2026-12-01', '/measurements/new', `/measurements/new?location=${BUILDING.id}`,

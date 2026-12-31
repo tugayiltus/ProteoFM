@@ -8,6 +8,7 @@ import { COUNTING } from '../../test/channels';
 import { VESSEL, YEARLY } from '../../test/controls';
 import { MORNING_VIEW } from '../../test/dashboards';
 import { FakeApi, problem } from '../../test/fakeApi';
+import { COLD_RUN } from '../../test/insights';
 import { FAILED } from '../../test/inspections';
 import { LABEL_CODE } from '../../test/labels';
 import { ROOM } from '../../test/locations';
@@ -20,6 +21,7 @@ import { PUMP_ROUND } from '../../test/procedures';
 import { HELD } from '../../test/quality';
 import { COMPLETED_WORK } from '../../test/reportCatalogue';
 import { LEAK } from '../../test/requests';
+import { PROPOSED, WARM } from '../../test/risks';
 import { MORNING, WAITING_ROUND } from '../../test/rounds';
 import { NIGHT_ROUTE, OPEN_INCIDENT, WAITING_HANDOVER, WAITING_PATROL } from '../../test/security';
 import { INSPECTION } from '../../test/workCatalog';
@@ -27,7 +29,7 @@ import { INSPECTION } from '../../test/workCatalog';
 /** Every page of the organization that reads something when it opens. */
 const PAGES = [
   '/locations', `/locations/${ROOM.id}`, '/assets', '/assets/critical', '/assets/transfers', `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}/edit`,
-  `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${BOOSTER.id}/signals`, `/q/${LABEL_CODE}`, '/admin/members', '/admin/roles', '/admin/invitations',
+  `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${BOOSTER.id}/health`, `/assets/${BOOSTER.id}/production`, `/assets/${BOOSTER.id}/signals`, `/q/${LABEL_CODE}`, '/admin/members', '/admin/roles', '/admin/invitations',
   '/admin/join-requests', '/admin/guest-links', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/request-categories', '/admin/request-routing', '/admin/request-routing/versions/2', '/admin/closure-codes', '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/work-types', '/admin/templates', '/admin/organization',
   '/inspection-rounds', `/inspection-rounds/${WAITING_ROUND.id}`, '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`,
   `/inspection-programs/${MORNING.id}/edit`, '/reports/inspections',
@@ -36,7 +38,7 @@ const PAGES = [
   '/dashboard', '/reports', '/reports/schedules', '/reports/schedules?tab=deliveries', '/reports/operations', '/reports/operations/OP01', '/reports/operations/OP01/works?figure=Completed', `/reports/${COMPLETED_WORK.id}`, '/dashboards', '/dashboards/new', `/dashboards/${MORNING_VIEW.id}`, `/dashboards/${MORNING_VIEW.id}/edit`, '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
   '/notifications', '/profile/notifications', '/messages', '/admin/location-sharing', '/profile/location-sharing', '/dispatch/live',
   '/settings/translations', '/settings/translations?tab=glossary', '/settings/translations?tab=review', '/settings/assistance', '/suggestions', '/suggestions/new',
-  `/suggestions/${LEAK_DRAFT.id}`, `/suggestions/${LEAK_DRAFT.id}/edit`,
+  `/suggestions/${LEAK_DRAFT.id}`, `/suggestions/${LEAK_DRAFT.id}/edit`, `/insights/new?measurement=${COLD_STORE.measurement.id}`, `/insights/${COLD_RUN.id}`,
   '/checks', '/checks?view=certificates', '/checks?view=measurements', '/checks?view=lastControls', `/checks/controls/${YEARLY.id}`,
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
@@ -45,6 +47,7 @@ const PAGES = [
   '/purchasing/orders', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501/edit',
   '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
   '/machine-codes', '/machine-devices', '/machine-events',
+  '/reliability', `/reliability/risks/${WARM.id}`, '/reliability/intervals', `/reliability/intervals/${PROPOSED.id}`, '/reliability/analyses',
   '/energy', '/channels', '/channels/new', `/channels/${COUNTING.channel.id}`, `/channels/${COUNTING.channel.id}/edit`,
   '/measurements', '/measurements/new', `/measurements/${COLD_STORE.measurement.id}`, `/measurements/${COLD_STORE.measurement.id}/edit`,
   '/security/patrols', `/security/patrols/${WAITING_PATROL.id}`, '/security/routes', '/security/routes/new', `/security/routes/${NIGHT_ROUTE.id}`,

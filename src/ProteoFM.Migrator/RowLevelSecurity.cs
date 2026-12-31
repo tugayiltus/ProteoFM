@@ -1674,7 +1674,7 @@ internal static class RowLevelSecurity
 
     /// <summary>
     /// Downtimes of assets. A record is ended and corrected but never deleted, and a correction is only added. The worker
-    /// has nothing to do with them.
+    /// writes none of them: it only reads when an asset failed, to watch the risks (see <see cref="Reliability"/>).
     /// </summary>
     public const string Downtimes =
         """
