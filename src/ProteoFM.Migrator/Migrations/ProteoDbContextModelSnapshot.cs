@@ -12616,6 +12616,276 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Telemetry.Channel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<int?>("ExpectedSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("expected_seconds");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsSubmeter")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_submeter");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("key");
+
+                    b.Property<Guid>("MeterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("meter_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Quantity")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("SourceSystem")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("source_system");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("unit");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_channels");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_channels_tenant_id_id");
+
+                    b.HasAlternateKey("TenantId", "MeterId", "Id")
+                        .HasName("ak_channels_tenant_id_meter_id_id");
+
+                    b.HasIndex("TenantId", "MeterId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_channels_tenant_id_meter_id")
+                        .HasFilter("source = 'Manual'");
+
+                    b.HasIndex("TenantId", "SourceSystem", "Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_channels_tenant_id_source_system_key")
+                        .HasFilter("key IS NOT NULL");
+
+                    b.ToTable("channels", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_channels_interval", "expected_seconds BETWEEN 10 AND 2678400");
+
+                            t.HasCheckConstraint("ck_channels_source", "num_nonnulls(source_system, key, expected_seconds) = CASE WHEN source = 'Manual' THEN 0 ELSE 3 END");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Telemetry.ChannelChoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ChannelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("channel_id");
+
+                    b.Property<Guid>("ChosenBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("chosen_by");
+
+                    b.Property<Guid>("MeterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("meter_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("ValidFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_from");
+
+                    b.HasKey("Id")
+                        .HasName("pk_channel_choices");
+
+                    b.HasIndex("TenantId", "MeterId", "ChannelId")
+                        .HasDatabaseName("ix_channel_choices_tenant_id_meter_id_channel_id");
+
+                    b.HasIndex("TenantId", "MeterId", "ValidFrom")
+                        .HasDatabaseName("ix_channel_choices_tenant_id_meter_id_valid_from");
+
+                    b.ToTable("channel_choices", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Telemetry.Sample", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("ChannelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("channel_id");
+
+                    b.Property<DateTimeOffset>("ObservedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("observed_at");
+
+                    b.Property<string>("Quality")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("quality");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(22, 8)
+                        .HasColumnType("numeric(22,8)")
+                        .HasColumnName("value");
+
+                    b.HasKey("TenantId", "ChannelId", "ObservedAt")
+                        .HasName("pk_samples");
+
+                    b.ToTable("samples", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Telemetry.SampleSum", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("ChannelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("channel_id");
+
+                    b.Property<DateTimeOffset>("StartAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("start_at");
+
+                    b.Property<int>("Epoch")
+                        .HasColumnType("integer")
+                        .HasColumnName("epoch");
+
+                    b.Property<long>("Bad")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bad");
+
+                    b.Property<DateTimeOffset?>("FirstAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_at");
+
+                    b.Property<decimal?>("FirstValue")
+                        .HasPrecision(22, 8)
+                        .HasColumnType("numeric(22,8)")
+                        .HasColumnName("first_value");
+
+                    b.Property<double>("GapSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("gap_seconds");
+
+                    b.Property<long>("Good")
+                        .HasColumnType("bigint")
+                        .HasColumnName("good");
+
+                    b.Property<decimal?>("Highest")
+                        .HasPrecision(22, 8)
+                        .HasColumnType("numeric(22,8)")
+                        .HasColumnName("highest");
+
+                    b.Property<DateTimeOffset?>("LastAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_at");
+
+                    b.Property<decimal?>("LastValue")
+                        .HasPrecision(22, 8)
+                        .HasColumnType("numeric(22,8)")
+                        .HasColumnName("last_value");
+
+                    b.Property<long>("Lower")
+                        .HasColumnType("bigint")
+                        .HasColumnName("lower");
+
+                    b.Property<decimal?>("Lowest")
+                        .HasPrecision(22, 8)
+                        .HasColumnType("numeric(22,8)")
+                        .HasColumnName("lowest");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(30, 8)
+                        .HasColumnType("numeric(30,8)")
+                        .HasColumnName("total");
+
+                    b.Property<long>("Uncertain")
+                        .HasColumnType("bigint")
+                        .HasColumnName("uncertain");
+
+                    b.Property<decimal>("Used")
+                        .HasPrecision(22, 8)
+                        .HasColumnType("numeric(22,8)")
+                        .HasColumnName("used");
+
+                    b.Property<decimal>("UsedInGaps")
+                        .HasPrecision(22, 8)
+                        .HasColumnType("numeric(22,8)")
+                        .HasColumnName("used_in_gaps");
+
+                    b.HasKey("TenantId", "ChannelId", "StartAt", "Epoch")
+                        .HasName("pk_sample_sums");
+
+                    b.ToTable("sample_sums", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_sample_sums_values", "num_nonnulls(first_at, first_value, last_at, last_value, lowest, highest) = CASE WHEN good + uncertain > 0 THEN 6 ELSE 0 END");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Translations.Translation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -20672,6 +20942,50 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_work_calendars_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Telemetry.Channel", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Meters.Meter", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MeterId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_channels_meters_tenant_id_meter_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Telemetry.ChannelChoice", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Telemetry.Channel", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MeterId", "ChannelId")
+                        .HasPrincipalKey("TenantId", "MeterId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_channel_choices_channels_tenant_id_meter_id_channel_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Telemetry.Sample", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Telemetry.Channel", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ChannelId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_samples_channels_tenant_id_channel_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Telemetry.SampleSum", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Telemetry.Channel", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ChannelId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sample_sums_channels_tenant_id_channel_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Translations.Translation", b =>

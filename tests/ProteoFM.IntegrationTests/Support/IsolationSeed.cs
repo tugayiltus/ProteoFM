@@ -1056,6 +1056,24 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), 'erp', vendor_id, 'C-2', 'UnknownSku', 'Open', now(), 1 FROM line
         """,
 
+        """
+        WITH channel AS (
+            INSERT INTO org.channels (tenant_id, id, meter_id, name, quantity, unit, source, source_system, key,
+                expected_seconds, is_submeter, is_active, version, created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 'C', 'Duration', 'h', 'Gateway', 'gateway', 'K', 900, false, true, 1,
+                gen_random_uuid(), now()
+            FROM org.meters WHERE tenant_id = $1 AND name = 'M' RETURNING id, meter_id),
+        choice AS (
+            INSERT INTO org.channel_choices (tenant_id, id, meter_id, channel_id, valid_from, chosen_by)
+            SELECT $1, gen_random_uuid(), meter_id, id, now(), gen_random_uuid() FROM channel),
+        sample AS (
+            INSERT INTO org.samples (tenant_id, channel_id, observed_at, value, quality, received_at)
+            SELECT $1, id, now(), 1, 'Good', now() FROM channel)
+        INSERT INTO org.sample_sums (tenant_id, channel_id, start_at, epoch, used, used_in_gaps, gap_seconds, total, good,
+            uncertain, bad, lower)
+        SELECT $1, id, '2099-01-01Z', 0, 0, 0, 0, 0, 0, 0, 1, 0 FROM channel
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """
