@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Assistance;
 using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.EnvironmentDuties;
@@ -225,6 +226,12 @@ public sealed class FileService(
         Guid tenantId, Guid guestId, Upload upload, Func<StoredFile, CancellationToken, Task<T>> save,
         CancellationToken cancellationToken) =>
         StoreAsync(tenantId, guestId, new FileOwner(FilePurpose.Answer), upload, save, cancellationToken);
+
+    /// <summary>Keeps the voice of a person for a request. The caller has checked who sends it, and saves the record.</summary>
+    internal Task<T> KeepRecordingAsync<T>(
+        ActiveSession active, Upload upload, Func<StoredFile, CancellationToken, Task<T>> save,
+        CancellationToken cancellationToken) =>
+        StoreAsync(active.TenantId, active.UserId, new FileOwner(FilePurpose.Recording), upload, save, cancellationToken);
 
     /// <summary>
     /// Keeps a photo, a sound or a PDF for a message that is not written yet. It follows the rules of a photo for a request:
@@ -494,6 +501,7 @@ public sealed class FileService(
                     await CheckWorkAsync(found, grants, active.UserId, token),
                 { Purpose: FilePurpose.Answer or FilePurpose.MessageDraft } =>
                     found.CreatedBy == active.UserId ? found : throw NotFound(),
+                { Purpose: FilePurpose.Recording } => await CheckRecordingAsync(found, grants, active.UserId, token),
                 { Purpose: FilePurpose.Message } => await CheckMessageAsync(found, active.UserId, token),
                 { Purpose: FilePurpose.Location } => await CheckLocationAsync(
                     found, AccessRules.ScopeOf(grants, Permission.ViewLocations) ?? throw Forbidden(), token),
@@ -579,7 +587,7 @@ public sealed class FileService(
             }
             else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection
                 or FilePurpose.Certificate or FilePurpose.Vendor or FilePurpose.Qualification or FilePurpose.Message
-                or FilePurpose.Incident or FilePurpose.Environment)
+                or FilePurpose.Incident or FilePurpose.Environment or FilePurpose.Recording)
             {
                 // It belongs to what the planner decides about or to a history that stays, or goes only through the
                 // procedure or the qualification that has it.
@@ -705,8 +713,8 @@ public sealed class FileService(
     {
         var claimed = upload.ContentType ?? string.Empty;
         var fits = FileKinds.MayBeSound(claimed)
-            ? purpose is FilePurpose.Work or FilePurpose.Inspection or FilePurpose.MessageDraft
-            : FileKinds.IsImage(claimed)
+            ? purpose is FilePurpose.Work or FilePurpose.Inspection or FilePurpose.MessageDraft or FilePurpose.Recording
+            : (FileKinds.IsImage(claimed) && purpose != FilePurpose.Recording)
                 || (claimed == FileKinds.Pdf
                     && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Location or FilePurpose.Procedure
                         or FilePurpose.Inspection or FilePurpose.Certificate or FilePurpose.Vendor or FilePurpose.Qualification
@@ -965,6 +973,14 @@ public sealed class FileService(
         await context.ConversationsOf(userId).AnyAsync(
             row => context.ConversationMessages.Any(
                 message => message.Id == file.MessageId && message.ConversationId == row.Id), cancellationToken)
+            ? file
+            : throw NotFound();
+
+    /// <summary>The voice follows its words: first only the person, and later whoever sees the request.</summary>
+    private async Task<StoredFile> CheckRecordingAsync(
+        StoredFile file, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken) =>
+        await context.Transcripts.AsNoTracking().SingleOrDefaultAsync(row => row.FileId == file.Id, cancellationToken) is { } row
+            && await TranscriptService.MayReadAsync(context, workOrders, row, grants, userId, cancellationToken)
             ? file
             : throw NotFound();
 

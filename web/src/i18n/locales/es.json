@@ -1113,6 +1113,8 @@
     "result_link_not_handed_in": "Entregue primero la inspección.",
     "result_link_sensitive": "Este trabajo es confidencial, así que su resultado no se puede compartir.",
     "sample_not_allowed": "Este es un ejemplo. No envía nada, no se repite y no recibe un plan de mantenimiento.",
+    "transcript_confirmed": "Este texto ya se ha convertido en una solicitud.",
+    "transcript_limit": "Tienes diez grabaciones sin enviar. Envía o elimina una primero.",
     "translation_changed_terms": "La traducción ha perdido un código, un nombre, una unidad o un número. No se usa.",
     "translation_not_approved": "Primero una persona tiene que aprobar esta traducción.",
     "translation_sensitive": "Este texto es sensible y no se envía al servidor de traducción.",

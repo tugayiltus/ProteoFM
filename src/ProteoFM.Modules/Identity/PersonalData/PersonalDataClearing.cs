@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Assistance;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Files;
@@ -164,6 +165,13 @@ public sealed class PersonalDataClearing(
             events,
             await context.UnusedAnswerFilesOf(member.UserId).Select(row => row.Id).ToArrayAsync(cancellationToken),
             cancellationToken);
+
+        // The voice is the person. The words that the person confirmed stay in the description of the request.
+        await context.RemoveTranscriptsAsync(
+            events,
+            await context.Transcripts.Where(row => row.CreatedBy == member.UserId).Select(row => row.Id)
+                .ToArrayAsync(cancellationToken),
+            withSent: true, cancellationToken);
         await ClearTranslationsAsync(member.UserId, cancellationToken);
     }
 

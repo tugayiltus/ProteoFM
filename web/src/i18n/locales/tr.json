@@ -1105,6 +1105,8 @@
     "result_link_not_handed_in": "Önce denetimi teslim edin.",
     "result_link_sensitive": "Bu iş hassas olduğu için sonucu paylaşılamaz.",
     "sample_not_allowed": "Bu bir örnek. Hiçbir şey göndermez, tekrarlanmaz ve bakım planı almaz.",
+    "transcript_confirmed": "Bu metin zaten bir talebe dönüştü.",
+    "transcript_limit": "Henüz gönderilmemiş on kaydın var. Önce birini gönder veya sil.",
     "translation_changed_terms": "Çeviride bir kod, ad, birim veya sayı kaybolmuş. Bu çeviri kullanılmaz.",
     "translation_not_approved": "Bu çeviriyi önce bir kişinin onaylaması gerekir.",
     "translation_sensitive": "Bu metin hassas olduğu için çeviri sunucusuna gönderilmez.",

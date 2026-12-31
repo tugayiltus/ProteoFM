@@ -1105,6 +1105,8 @@
     "result_link_not_handed_in": "Geben Sie die Prüfung zuerst ab.",
     "result_link_sensitive": "Diese Arbeit ist vertraulich, deshalb kann ihr Ergebnis nicht geteilt werden.",
     "sample_not_allowed": "Das ist ein Beispiel. Es sendet nichts, wiederholt sich nicht und bekommt keinen Wartungsplan.",
+    "transcript_confirmed": "Aus diesem Text ist bereits eine Anfrage geworden.",
+    "transcript_limit": "Sie haben zehn Aufnahmen, die noch nicht gesendet sind. Senden oder löschen Sie zuerst eine.",
     "translation_changed_terms": "In der Übersetzung fehlt ein Code, ein Name, eine Einheit oder eine Zahl. Sie wird nicht verwendet.",
     "translation_not_approved": "Diese Übersetzung muss zuerst von einer Person freigegeben werden.",
     "translation_sensitive": "Dieser Text ist vertraulich und wird nicht an den Übersetzungsserver gesendet.",

@@ -242,6 +242,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `team.leader_not_member` | 409 | The leader has to be a member of the team. |  |
 | `team.name_taken` | 409 | A team of this site already has this name. | A name is unique in its site. |
 | `team.site_inactive` | 409 | The site is inactive. Activate it first. | An inactive site takes no new or activated team. |
+| `transcript.confirmed` | 409 | These words have already become a request. | A recording makes exactly one request. The answer of `GET /transcripts/{id}` names it. |
+| `transcript.limit` | 409 | You have ten recordings that are not sent yet. Send or delete one first. | Nothing is deleted by itself for a new recording. A draft that nobody sends goes after seven days. |
 | `translation.changed_terms` | 409 | The translation has lost a code, a name, a unit or a number. It is not used. | A translation keeps all of them. As the `code` of a translation it means that the answer of the server was refused. |
 | `translation.not_approved` | 409 | A person has to approve this translation first. | Safety instructions always need it, everything else when the organization wants it. As the `code` of a translation it means that the reader sees the original until then. |
 | `translation.sensitive` | 409 | This text is sensitive and is not sent to the translation server. | Only the `code` of a translation in an answer with status 200, never a refusal. The organization can allow it in the settings. |

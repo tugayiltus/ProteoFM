@@ -514,6 +514,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<AssistanceSettings> AssistanceSettings => Set<AssistanceSettings>();
 
+    public DbSet<Transcript> Transcripts => Set<Transcript>();
+
     public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
 
     public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
@@ -622,6 +624,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<TranslationGlossary>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Translation>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssistanceSettings>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Transcript>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);

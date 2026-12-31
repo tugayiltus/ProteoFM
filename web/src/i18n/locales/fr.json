@@ -1113,6 +1113,8 @@
     "result_link_not_handed_in": "Remettez d’abord l’inspection.",
     "result_link_sensitive": "Ce travail est sensible, son résultat ne peut donc pas être partagé.",
     "sample_not_allowed": "C’est un exemple. Il n’envoie rien, ne se répète pas et ne reçoit pas de plan de maintenance.",
+    "transcript_confirmed": "Ce texte est déjà devenu une demande.",
+    "transcript_limit": "Vous avez dix enregistrements non envoyés. Envoyez ou supprimez-en d’abord un.",
     "translation_changed_terms": "La traduction a perdu un code, un nom, une unité ou un nombre. Elle n’est pas utilisée.",
     "translation_not_approved": "Une personne doit d’abord approuver cette traduction.",
     "translation_sensitive": "Ce texte est sensible et n’est pas envoyé au serveur de traduction.",

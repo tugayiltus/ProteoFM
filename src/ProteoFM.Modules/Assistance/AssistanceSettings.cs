@@ -1,4 +1,4 @@
-using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Assistance;
 

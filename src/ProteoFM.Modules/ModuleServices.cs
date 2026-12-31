@@ -215,6 +215,7 @@ public static class ModuleServices
             .AddSingleton<LdapDirectory>()
             .AddScoped<TranslationSettingsService>()
             .AddSingleton<AssistanceSecrets>().AddScoped<AssistanceSettingsService>()
+            .AddScoped<AssistanceGate>().AddScoped<TranscriptService>()
             .AddSingleton<DirectoryLoginLimit>()
             .AddScoped<OrganizationAccess>()
             .AddScoped<OrganizationReader>()
@@ -556,7 +557,8 @@ public static class ModuleServices
         services.AddOptions<ScannerOptions>().BindConfiguration(ScannerOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         return services.AddSingleton<IFileScanner, ClamAvScanner>().AddSingleton<ScannerProof>().AddSingleton<FileScanSweep>()
-            .AddSingleton<FileCleanup>().AddSingleton<AnswerFileSweep>().AddSingleton<FileStatusReader>();
+            .AddSingleton<FileCleanup>().AddSingleton<AnswerFileSweep>().AddSingleton<TranscriptSweep>()
+            .AddSingleton<FileStatusReader>();
     }
 
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
@@ -622,6 +624,7 @@ public static class ModuleServices
             .AddScoped<TranslationSources>()
             .AddScoped<TranslationProtection>()
             .AddScoped<IOutboxConsumer, TranslationDelivery>()
+            .AddScoped<IOutboxConsumer, TranscriptDelivery>().AddScoped<AssistanceGate>()
             .AddSingleton<ITranscriptionProvider, HttpTranscriptionProvider>()
             .AddSingleton<IDraftProvider, HttpDraftProvider>()
             .AddSingleton<AssistanceSecrets>()

@@ -1105,6 +1105,8 @@
     "result_link_not_handed_in": "Hand in the inspection first.",
     "result_link_sensitive": "This work is sensitive, so its result cannot be shared.",
     "sample_not_allowed": "This is a sample. It sends nothing, does not repeat and gets no maintenance plan.",
+    "transcript_confirmed": "These words have already become a request.",
+    "transcript_limit": "You have ten recordings that are not sent yet. Send or delete one first.",
     "translation_changed_terms": "The translation has lost a code, a name, a unit or a number. It is not used.",
     "translation_not_approved": "A person has to approve this translation first.",
     "translation_sensitive": "This text is sensitive and is not sent to the translation server.",
