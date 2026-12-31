@@ -159,7 +159,8 @@
     "serial_count": "Enter one serial number in each line, as many as pieces, and each only once.",
     "budget_year": "Enter a year from 2000 to 2999.",
     "budget_month_twice": "This site already has an amount for this kind in this month. An amount for the whole year counts in every month.",
-    "channel_unit_mismatch": "This unit does not fit the quantity and the unit of the meter."
+    "channel_unit_mismatch": "This unit does not fit the quantity and the unit of the meter.",
+    "channel_range": "Choose at most 366 days, and at most 31 days for hours or for the energy use."
   },
   "nav": {
     "main": "Main navigation",
@@ -1337,7 +1338,8 @@
     "channel_unit_mismatch": "This unit does not fit the quantity and the unit of the meter.",
     "channel_exists": "This channel is there already. Each source and each manual reading has one.",
     "channel_counts_already": "This channel already counts for its meter.",
-    "channel_out_of_use": "This channel is out of use. Put it into use first."
+    "channel_out_of_use": "This channel is out of use. Put it into use first.",
+    "channel_range": "Choose at most 366 days, and at most 31 days for hours or for the energy use."
   },
   "assets": {
     "title": "Assets",

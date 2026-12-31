@@ -159,7 +159,8 @@
     "serial_count": "Escriba un número de serie por línea, tantos como piezas y cada uno una sola vez.",
     "budget_year": "Introduzca un año entre 2000 y 2999.",
     "budget_month_twice": "Este sitio ya tiene un importe para este tipo de coste en este mes. Un importe para todo el año cuenta en cada mes.",
-    "channel_unit_mismatch": "Esta unidad no corresponde a la magnitud ni a la unidad del medidor."
+    "channel_unit_mismatch": "Esta unidad no corresponde a la magnitud ni a la unidad del medidor.",
+    "channel_range": "Elija como máximo 366 días, y como máximo 31 días para las horas o el consumo de energía."
   },
   "nav": {
     "main": "Navegación principal",
@@ -1345,7 +1346,8 @@
     "channel_unit_mismatch": "Esta unidad no corresponde a la magnitud ni a la unidad del medidor.",
     "channel_exists": "Este canal ya existe. Cada fuente y cada lectura manual tiene uno.",
     "channel_counts_already": "Este canal ya cuenta para su medidor.",
-    "channel_out_of_use": "Este canal está fuera de uso. Póngalo en uso primero."
+    "channel_out_of_use": "Este canal está fuera de uso. Póngalo en uso primero.",
+    "channel_range": "Elija como máximo 366 días, y como máximo 31 días para las horas o el consumo de energía."
   },
   "assets": {
     "title": "Activos",

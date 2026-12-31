@@ -159,7 +159,8 @@
     "serial_count": "Saisissez un numéro de série par ligne, autant que de pièces et chacun une seule fois.",
     "budget_year": "Saisissez une année entre 2000 et 2999.",
     "budget_month_twice": "Ce site a déjà un montant pour ce type de coût ce mois-ci. Un montant pour toute l’année compte dans chaque mois.",
-    "channel_unit_mismatch": "Cette unité ne correspond pas à la grandeur ni à l’unité du compteur."
+    "channel_unit_mismatch": "Cette unité ne correspond pas à la grandeur ni à l’unité du compteur.",
+    "channel_range": "Choisissez au plus 366 jours, et au plus 31 jours pour les heures ou la consommation d’énergie."
   },
   "nav": {
     "main": "Navigation principale",
@@ -1345,7 +1346,8 @@
     "channel_unit_mismatch": "Cette unité ne correspond pas à la grandeur ni à l’unité du compteur.",
     "channel_exists": "Ce canal existe déjà. Chaque source et chaque relevé manuel en a un.",
     "channel_counts_already": "Ce canal compte déjà pour son compteur.",
-    "channel_out_of_use": "Ce canal est hors service. Remettez-le d’abord en service."
+    "channel_out_of_use": "Ce canal est hors service. Remettez-le d’abord en service.",
+    "channel_range": "Choisissez au plus 366 jours, et au plus 31 jours pour les heures ou la consommation d’énergie."
   },
   "assets": {
     "title": "Équipements",

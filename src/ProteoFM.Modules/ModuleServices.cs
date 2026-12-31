@@ -524,6 +524,7 @@ public static class ModuleServices
             .AddScoped<ChannelReader>()
             .AddScoped<ChannelService>().AddScoped<SampleIntake>().AddScoped<SampleService>()
             .AddScoped<SampleReader>().AddScoped<ChannelCheckService>().AddScoped<MeterFeed>()
+            .AddScoped<SeriesCalculator>().AddScoped<SeriesReader>()
             .AddSingleton<WebhookSecrets>()
             .AddScoped<WebhookWriter>()
             .AddScoped<DeliveryService>();

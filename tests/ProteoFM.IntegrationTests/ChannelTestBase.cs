@@ -138,6 +138,26 @@ public abstract class ChannelTestBase(DatabaseFixture database) : MeasurementTes
         Assert.True(answer.Body.GetProperty("stored").GetInt32() == samples.Length, answer.Body.ToString());
     }
 
+    /// <summary>Stores one good value for each hour from a time on.</summary>
+    protected Task StoreHourlyAsync(string key, string channel, DateTimeOffset start, params decimal[] values) =>
+        StoreAsync(key, [.. values.Select((value, hour) => SampleOf(channel, start.AddHours(hour), value))]);
+
+    protected Task<JsonElement> SeriesAsync(string subject, DateOnly from, DateOnly? to = null, string step = "Day") =>
+        Planner.ReadAsync(SeriesPath(subject, from, to ?? from, step));
+
+    protected static string SeriesPath(string subject, DateOnly from, DateOnly to, string step = "Day") =>
+        $"{subject}/series?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}&step={step}";
+
+    protected Task<JsonElement> EnergyAsync(DateOnly from, DateOnly to, OrganizationClient? person = null) =>
+        (person ?? Planner).ReadAsync($"energy?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
+
+    /// <summary>A number of an answer. Null when nobody knows it.</summary>
+    protected static decimal? NumberOf(JsonElement row, string name) =>
+        IsEmpty(row, name) ? null : row.GetProperty(name).GetDecimal();
+
+    protected static IReadOnlyList<JsonElement> PartsOf(JsonElement series) =>
+        [.. series.GetProperty("parts").EnumerateArray()];
+
     /// <summary>What became of each sample of a batch, or why it was refused.</summary>
     protected static string?[] OutcomesOf(Answer answer)
     {

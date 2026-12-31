@@ -159,7 +159,8 @@
     "serial_count": "Her satıra bir seri numarası yazın: parça sayısı kadar ve her biri yalnızca bir kez.",
     "budget_year": "2000 ile 2999 arasında bir yıl girin.",
     "budget_month_twice": "Bu tesisin bu tür için bu ayda zaten bir tutarı var. Bütün yılın tutarı her ay için sayılır.",
-    "channel_unit_mismatch": "Bu birim, seçilen büyüklüğe ve sayacın birimine uymuyor."
+    "channel_unit_mismatch": "Bu birim, seçilen büyüklüğe ve sayacın birimine uymuyor.",
+    "channel_range": "En çok 366 gün seçin. Saatlik görünüm ve enerji tüketimi için en çok 31 gün seçin."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -1337,7 +1338,8 @@
     "channel_unit_mismatch": "Bu birim, seçilen büyüklüğe ve sayacın birimine uymuyor.",
     "channel_exists": "Bu kanal zaten var. Her kaynağın ve her elle okumanın tek kanalı olur.",
     "channel_counts_already": "Bu kanal sayacı için zaten geçerli.",
-    "channel_out_of_use": "Bu kanal kullanım dışı. Önce kullanıma alın."
+    "channel_out_of_use": "Bu kanal kullanım dışı. Önce kullanıma alın.",
+    "channel_range": "En çok 366 gün seçin. Saatlik görünüm ve enerji tüketimi için en çok 31 gün seçin."
   },
   "assets": {
     "title": "Varlıklar",

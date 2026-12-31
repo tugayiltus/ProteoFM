@@ -417,6 +417,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `channel.counts_already` | 409 | This channel already counts for its meter. | Nothing has to change. |
 | `channel.exists` | 409 | This channel is there already. Each source and each manual reading has one. | A key of an outside system names one channel, and a meter has one channel for readings by hand. |
 | `channel.out_of_use` | 409 | This channel is out of use. Put it into use first. | Only a channel in use can be the one that counts for a meter. |
+| `channel.range` | 422 | Choose at most 366 days, and at most 31 days for hours or for the energy use. | A longer range would read too many samples at once. |
 | `channel.unit_mismatch` | 422 | This unit does not fit the quantity and the unit of the meter. | Units are converted only inside one quantity. A counter takes no temperature, because degrees cannot be added up. |
 | `security.handover_changed` | 409 | The open incidents changed meanwhile. Load the list again and look at it once more. | The receiver has to name exactly the incidents that are open now. One was recorded or closed meanwhile. |
 | `security.handover_open` | 409 | A handover of this site already waits to be accepted. | One handover of a site waits at a time. |

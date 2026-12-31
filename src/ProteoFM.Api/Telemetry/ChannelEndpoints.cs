@@ -23,6 +23,9 @@ internal static class ChannelEndpoints
         channels.MapGet("/{id:guid}/samples", ListSamplesAsync).WithName("ListChannelSamples");
         channels.MapPost("/{id:guid}/samples/check", CheckSamplesAsync).WithName("CheckChannelSamples");
         channels.MapGet("/{id:guid}/connection", TestConnectionAsync).WithName("GetChannelConnection");
+        channels.MapGet("/{id:guid}/series", ReadSeriesAsync).WithName("GetChannelSeries");
+        organization.MapGet("/meters/{id:guid}/series", ReadMeterSeriesAsync).WithName("GetMeterSeries");
+        organization.MapGet("/energy", ReadEnergyAsync).WithName("GetEnergyUse");
     }
 
     private static async Task<Ok<Page<ChannelItem>>> ListAsync(
@@ -71,6 +74,21 @@ internal static class ChannelEndpoints
     private static async Task<Ok<ChannelConnection>> TestConnectionAsync(
         Guid id, HttpContext http, ChannelCheckService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.TestAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<Series>> ReadSeriesAsync(
+        Guid id, DateOnly from, DateOnly to, HttpContext http, SeriesReader reader, CancellationToken cancellationToken,
+        SeriesStep step = SeriesStep.Day) =>
+        TypedResults.Ok(await reader.ReadChannelAsync(http.GetSession(), id, from, to, step, cancellationToken));
+
+    private static async Task<Ok<Series>> ReadMeterSeriesAsync(
+        Guid id, DateOnly from, DateOnly to, HttpContext http, SeriesReader reader, CancellationToken cancellationToken,
+        SeriesStep step = SeriesStep.Day) =>
+        TypedResults.Ok(await reader.ReadMeterAsync(http.GetSession(), id, from, to, step, cancellationToken));
+
+    private static async Task<Ok<EnergyReport>> ReadEnergyAsync(
+        DateOnly from, DateOnly to, HttpContext http, SeriesReader reader, CancellationToken cancellationToken,
+        Guid? facilityId = null) =>
+        TypedResults.Ok(await reader.ReadEnergyAsync(http.GetSession(), from, to, facilityId, cancellationToken));
 
     private static string Address(HttpContext http, Guid id) => $"{Collection(http)}/{id}";
 

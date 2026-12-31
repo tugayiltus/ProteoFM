@@ -159,7 +159,8 @@
     "serial_count": "Geben Sie je Zeile eine Seriennummer ein, so viele wie Stücke und jede nur einmal.",
     "budget_year": "Geben Sie ein Jahr von 2000 bis 2999 ein.",
     "budget_month_twice": "Dieser Standort hat für diese Kostenart in diesem Monat schon einen Betrag. Ein Betrag für das ganze Jahr zählt in jedem Monat.",
-    "channel_unit_mismatch": "Diese Einheit passt nicht zur Messgröße und zur Einheit des Zählers."
+    "channel_unit_mismatch": "Diese Einheit passt nicht zur Messgröße und zur Einheit des Zählers.",
+    "channel_range": "Wählen Sie höchstens 366 Tage, und höchstens 31 Tage für Stunden oder für den Energieverbrauch."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -1337,7 +1338,8 @@
     "channel_unit_mismatch": "Diese Einheit passt nicht zur Messgröße und zur Einheit des Zählers.",
     "channel_exists": "Diesen Kanal gibt es schon. Jede Quelle und jede Ablesung von Hand hat einen.",
     "channel_counts_already": "Dieser Kanal zählt schon für seinen Zähler.",
-    "channel_out_of_use": "Dieser Kanal ist außer Betrieb. Nehmen Sie ihn zuerst in Betrieb."
+    "channel_out_of_use": "Dieser Kanal ist außer Betrieb. Nehmen Sie ihn zuerst in Betrieb.",
+    "channel_range": "Wählen Sie höchstens 366 Tage, und höchstens 31 Tage für Stunden oder für den Energieverbrauch."
   },
   "assets": {
     "title": "Anlagen",
