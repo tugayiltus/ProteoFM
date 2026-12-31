@@ -51,6 +51,8 @@ public abstract class EnvironmentTestBase(DatabaseFixture database) : FindingTes
         label = "Amount",
         unit,
         precision = 2,
+        minimum = 0,
+        maximum = 100_000,
         isRequired,
     };
 
