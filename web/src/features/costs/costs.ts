@@ -74,13 +74,13 @@ export function useCostSummary(filter: CostFilter) {
   });
 }
 
-/** The server writes the file without a filter by currency. Gets every line of the rest as a file in the language of the interface and hands it to the browser. */
+/** Gets every line of the filter as a file in the language of the interface and hands it to the browser. */
 export function useCostExport(filter: CostFilter) {
   const orgId = useOrgId();
   const { i18n } = useTranslation();
   return useMutation({
     mutationFn: async (format: ExportFormat) => {
-      const query = { ...given({ ...filter, currency: null }), format, language: i18n.language };
+      const query = { ...given(filter), format, language: i18n.language };
       const call = api.GET('/api/v1/orgs/{orgId}/costs/export', { params: { path: { orgId }, query }, parseAs: 'blob' });
       const file = await unwrap<Blob>(call);
       const name = fileNameOf((await call).response, `costs.${format.toLowerCase()}`);

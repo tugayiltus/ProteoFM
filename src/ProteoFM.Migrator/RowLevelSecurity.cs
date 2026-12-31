@@ -3958,6 +3958,9 @@ internal static class RowLevelSecurity
         END $$;
         """;
 
+    /// <summary>The owner may change the language. The worker copies it into each run, and nobody changes it there.</summary>
+    public const string ReportLanguage = "GRANT UPDATE (language) ON org.report_schedules TO proteofm_api;";
+
     /// <summary>
     /// The channels of sensors, which of them counts, their samples and the sums that outlive the samples. Nobody changes a
     /// stored value. The worker sums and deletes old ones, and reads for that when a counter began again.

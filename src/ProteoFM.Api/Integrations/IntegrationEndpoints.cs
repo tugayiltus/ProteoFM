@@ -24,6 +24,7 @@ internal static class IntegrationEndpoints
 
         var reviews = organization.MapGroup("/integrations/sku-reviews");
         reviews.MapGet("", ListReviewsAsync).WithName("ListSkuReviews");
+        reviews.MapGet("/{id:guid}", ReadReviewAsync).WithName("GetSkuReview");
         reviews.MapPost("/{id:guid}/map", MapReviewAsync).WithName("MapSkuReview");
         reviews.MapPost("/{id:guid}/dismiss", DismissReviewAsync).WithName("DismissSkuReview");
         organization.MapGet("/quick-parts", ListQuickPartsAsync).WithName("ListQuickParts");
@@ -135,6 +136,10 @@ internal static class IntegrationEndpoints
         int? page = null, int? pageSize = null) =>
         TypedResults.Ok(await service.ListAsync(
             http.GetSession(), state, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<SkuReviewItem>> ReadReviewAsync(
+        Guid id, HttpContext http, SkuReviewService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ReadAsync(http.GetSession(), id, cancellationToken));
 
     private static async Task<Ok<SkuReviewItem>> MapReviewAsync(
         Guid id, SkuMapping input, HttpContext http, SkuReviewService service, CancellationToken cancellationToken) =>

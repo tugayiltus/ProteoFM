@@ -18,11 +18,11 @@ export const WEEKLY_WORK: ReportScheduleItem = {
   id: id('01'), name: 'Work of the week', reportId: COMPLETED_WORK.id, reportName: COMPLETED_WORK.name, facilityId: SITE.id,
   filter: { from: null, to: null, facilityId: SITE.id, teamId: null, assetId: null }, format: 'Pdf', frequency: 'Weekly', day: 1, minute: 420,
   recipients: [{ id: ADA.id, name: ADA.displayName, isEntitled: true }], validUntil: '2027-06-30', state: 'Active', nextRunAt: '2027-01-11T04:00:00Z',
-  version: 3,
+  language: null, version: 3,
 };
 export const STOPPED_PLAN: ReportScheduleItem = {
   ...WEEKLY_WORK, id: id('02'), name: 'Certificates of the month', reportId: DUE_CONTROLS.id, reportName: DUE_CONTROLS.name, format: 'Xlsx',
-  frequency: 'Monthly', day: 5, state: 'Stopped', nextRunAt: null, version: 6,
+  frequency: 'Monthly', day: 5, state: 'Stopped', nextRunAt: null, language: 'de', version: 6,
   recipients: [{ id: ADA.id, name: ADA.displayName, isEntitled: true }, { id: BORA.id, name: BORA.displayName, isEntitled: false }],
 };
 /** The person who planned it lost the right to the report. */

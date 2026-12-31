@@ -187,7 +187,7 @@ test('a refusal of the server stays in the dialog', async () => {
   expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveValue('Paid twice');
 });
 
-test('the currency narrows the lines and the sums, and the page says that the file holds all of them', async () => {
+test('the currency narrows the lines, the sums and the file', async () => {
   const server = costs({ [`GET ${COSTS}/export`]: () => new Response('kind', { headers: { 'Content-Type': 'text/csv' } }) });
   const app = await openApp('/costs', server);
   await lines();
@@ -197,9 +197,8 @@ test('the currency narrows the lines and the sums, and the page says that the fi
   await waitFor(() => expect(server.asked(`GET ${COSTS}`).at(-1)).toContain('currency=EUR'));
   await waitFor(() => expect(server.asked(`GET ${COST_SUMMARY}`)).toContain('currency=EUR'));
   expect(app.address()).toContain('currency=EUR');
-  expect(await screen.findByText(/^The file holds the lines in all currencies/)).toBeVisible();
   await press(app, 'Save as CSV');
-  await waitFor(() => expect(server.asked(`GET ${COSTS}/export`)).toEqual(['format=Csv&language=en']));
+  await waitFor(() => expect(server.asked(`GET ${COSTS}/export`)).toEqual(['currency=EUR&format=Csv&language=en']));
 });
 
 test('an address with no currency in it narrows nothing', async () => {
