@@ -123,6 +123,27 @@ public sealed class QuickPartTests(DatabaseFixture database) : IntegrationTestBa
         Assert.Equal("Mapped", TextOf(await ReviewAsync("M-42"), "state"));
     }
 
+    /// <summary>One review opens with the rights of the list, and says after a decision of somebody else what holds now.</summary>
+    [Fact]
+    public async Task OneReviewOpensWithTheRightsOfTheList()
+    {
+        var connection = await ConnectAsync();
+        await ApplyAsync(connection, CatalogOf(1, ItemOf("M-1", "NONE")));
+        var listed = await ReviewAsync("M-1");
+        var path = $"{Reviews}/{IdOf(listed)}";
+
+        Assert.Equal(listed.ToString(), (await Admin.ReadAsync(path)).ToString());
+        Assert.Equal(Forbidden, (await Buyer.Client.GetAsync(path)).Refusal);
+        Assert.Equal(HttpStatusCode.NotFound, (await (await StrangerAsync()).GetAsync(path)).Status);
+        Assert.Equal(HttpStatusCode.NotFound, (await Admin.GetAsync($"{Reviews}/{Guid.NewGuid()}")).Status);
+
+        var version = listed.GetProperty("version").GetInt32();
+        await SucceedAsync(Admin.PostAsync($"{path}/dismiss", new { version }));
+        Assert.Equal(Outdated, (await Admin.PostAsync($"{path}/dismiss", new { version })).Refusal);
+        var current = await Admin.ReadAsync(path);
+        Assert.Equal(("Dismissed", version + 1), (TextOf(current, "state"), current.GetProperty("version").GetInt32()));
+    }
+
     [Fact]
     public async Task ADismissedCodeStaysDismissed()
     {
