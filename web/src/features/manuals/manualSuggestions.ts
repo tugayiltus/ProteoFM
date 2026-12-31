@@ -12,6 +12,7 @@ type Schemas = components['schemas'];
 
 export type ManualSuggestionItem = Schemas['ManualSuggestionItem'];
 export type SuggestedStep = Schemas['SuggestedStep'];
+type ManualStepCopy = Schemas['ManualStepCopy'];
 
 export const manualSuggestionAddress = (id: string) => `/manual-suggestions/${id}`;
 
@@ -57,4 +58,13 @@ export function useAskForSteps(assetId: string) {
       }
     },
   });
+}
+
+/** Copies the chosen steps into the draft of a procedure. A suggestion gives its steps only once, and nothing is published. */
+export function useCopySteps(id: string) {
+  const orgId = useOrgId();
+  const send = useSendManual();
+  return (body: ManualStepCopy) => send(['copy manual steps', orgId, id, body], (headers) => (
+    unwrap(api.POST('/api/v1/orgs/{orgId}/manual-suggestions/{id}/copy', { params: { path: { orgId, id } }, body, headers }))
+  ));
 }

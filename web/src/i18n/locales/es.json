@@ -9018,6 +9018,22 @@
       "Failed": "No se pudieron leer los pasos, o el manual ha dejado de estar en vigor. Pregunte otra vez desde el activo.",
       "Withheld": "El manual no se envió, así que no hay pasos.",
       "Done": "El manual no tiene ningún paso que se pueda mostrar con su página y su cita."
-    }
+    },
+    "copied": "Los pasos elegidos están en un borrador.",
+    "copiedHelp": "No se ha publicado nada. Lea el borrador antes de publicarlo. Para más pasos hace falta una propuesta nueva.",
+    "openDraft": "Abrir el borrador",
+    "whoCopies": "Solo pueden copiar pasos las personas que pueden escribir procedimientos para toda la organización.",
+    "askNext": "Pida pasos de la edición que está vigente ahora.",
+    "noneChosen": "Elija al menos un paso.",
+    "copyTitle": "Copiar los pasos elegidos",
+    "copyHelp": "Los pasos van a un borrador, cada uno con su fuente. De esta propuesta solo se puede copiar una vez.",
+    "target": "Copiar en",
+    "targets": {
+      "new": "Un procedimiento nuevo",
+      "open": "El borrador de un procedimiento existente"
+    },
+    "noDraft": "No se encontró ningún procedimiento activo.",
+    "copy": "Copiar en el borrador",
+    "changed": "El borrador o la propuesta ha cambiado entretanto y se ha vuelto a leer. Revise su elección y copie otra vez."
   }
 }

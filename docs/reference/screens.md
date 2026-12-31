@@ -806,8 +806,12 @@ connection shows.
   reads, the page asks again by itself.
 - **Steps:** each with the edition, the page and the quote, and in words whether anybody compared the quote with the manual. The
   manual can always be opened from here.
-- **API:** `GET /orgs/{orgId}/assets/{id}/manuals`, `POST /orgs/{orgId}/manual-suggestions`, `GET /orgs/{orgId}/manual-suggestions/{id}`.
-- **Tests:** `manualSteps.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualSuggestionTests`.
+- **Copy:** with `ManageCategories` for the whole organization, chosen steps go into a new draft or into the draft of a procedure in
+  use. No step is chosen in advance, it works once for each suggestion, and nothing is published. Others see who can copy. The steps
+  of a manual that ended can only be read.
+- **API:** `GET /orgs/{orgId}/assets/{id}/manuals`, `POST /orgs/{orgId}/manual-suggestions`, `GET /orgs/{orgId}/manual-suggestions/{id}`,
+  `POST .../{id}/copy`.
+- **Tests:** `manualSteps.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualSuggestionTests`, `ManualCopyTests`.
 
 ## `/manuals/:id` One edition of a manual
 

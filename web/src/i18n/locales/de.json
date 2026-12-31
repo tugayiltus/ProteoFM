@@ -8902,6 +8902,22 @@
       "Failed": "Die Schritte konnten nicht gelesen werden, oder das Handbuch gilt inzwischen nicht mehr. Fragen Sie auf der Seite der Anlage noch einmal.",
       "Withheld": "Das Handbuch wurde nicht gesendet, daher gibt es keine Schritte.",
       "Done": "Das Handbuch hat keinen Schritt, der sich mit Seite und Zitat zeigen lässt."
-    }
+    },
+    "copied": "Die gewählten Schritte stehen in einem Entwurf.",
+    "copiedHelp": "Nichts ist veröffentlicht. Lesen Sie den Entwurf, bevor Sie ihn veröffentlichen. Weitere Schritte brauchen einen neuen Vorschlag.",
+    "openDraft": "Entwurf öffnen",
+    "whoCopies": "Nur wer Verfahren für die ganze Organisation schreiben darf, kann Schritte kopieren.",
+    "askNext": "Fragen Sie nach Schritten aus der Ausgabe, die jetzt gilt.",
+    "noneChosen": "Wählen Sie mindestens einen Schritt.",
+    "copyTitle": "Die gewählten Schritte kopieren",
+    "copyHelp": "Die Schritte kommen in einen Entwurf, jeder mit seiner Quelle. Aus diesem Vorschlag können Sie nur einmal kopieren.",
+    "target": "Kopieren in",
+    "targets": {
+      "new": "Ein neues Verfahren",
+      "open": "Den Entwurf eines vorhandenen Verfahrens"
+    },
+    "noDraft": "Kein aktives Verfahren gefunden.",
+    "copy": "In den Entwurf kopieren",
+    "changed": "Der Entwurf oder der Vorschlag hat sich inzwischen geändert und wurde neu gelesen. Prüfen Sie Ihre Wahl und kopieren Sie noch einmal."
   }
 }

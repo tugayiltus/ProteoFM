@@ -8902,6 +8902,22 @@
       "Failed": "The steps could not be read, or the manual ended meanwhile. Ask again from the asset.",
       "Withheld": "The manual was not sent, so there are no steps.",
       "Done": "The manual has no step that can be shown with its page and quote."
-    }
+    },
+    "copied": "The chosen steps are in a draft.",
+    "copiedHelp": "Nothing is published. Read the draft before you publish it. More steps need a new suggestion.",
+    "openDraft": "Open the draft",
+    "whoCopies": "Only people who may write procedures for the whole organization can copy steps.",
+    "askNext": "Ask for steps from the edition that is in force now.",
+    "noneChosen": "Choose at least one step.",
+    "copyTitle": "Copy the chosen steps",
+    "copyHelp": "The steps go into a draft, each with its source. You can copy from this suggestion only once.",
+    "target": "Copy into",
+    "targets": {
+      "new": "A new procedure",
+      "open": "The draft of an existing procedure"
+    },
+    "noDraft": "No procedure in use was found.",
+    "copy": "Copy into the draft",
+    "changed": "The draft or the suggestion has changed meanwhile and was read again. Check your choice and copy once more."
   }
 }

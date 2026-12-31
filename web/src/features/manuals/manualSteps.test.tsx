@@ -5,10 +5,13 @@ import { expectAlert } from '../../../test/alerts';
 import { BOOSTER } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
-  EMPTY_ANSWER, FAILED_ANSWER, FITTING, FITTING_MANUALS, OFF_ANSWER, OIL_STEP, onManuals, READ_MANUAL, SEAL_STEP, SUGGESTIONS, THIRD_EDITION, WAITING_ANSWER,
+  COPIED_ANSWER, EMPTY_ANSWER, FAILED_ANSWER, FITTING, FITTING_MANUALS, OFF_ANSWER, OIL_STEP, onManuals, READ_MANUAL, SEAL_STEP, SUGGESTIONS,
+  THIRD_EDITION, WAITING_ANSWER, WITHDRAWN_MANUAL,
 } from '../../../test/manuals';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
+import { PROCEDURES, PUMP_ROUND } from '../../../test/procedures';
+import { chooseEntry } from '../../../test/queries';
 import type { Permission } from '../../api/session';
 
 const FILES_PAGE = `/assets/${BOOSTER.id}?tab=files`;
@@ -152,4 +155,112 @@ test('a suggestion that is not there says so', async () => {
   await openApp(pageOf(READ_MANUAL), server({ [`GET ${SUGGESTIONS}/${READ_MANUAL.id}`]: problem(404, 'not_found') }));
 
   await expectAlert('This item does not exist any more.');
+});
+
+const COPY = `POST ${SUGGESTIONS}/${READ_MANUAL.id}/copy`;
+const COPIED = { procedureId: PUMP_ROUND.id, procedureVersion: 8, fieldIds: [SEAL_STEP.id] };
+const PLANNER = may('ViewAssets', 'ManageWorkOrders', 'ManageCategories');
+
+/** A person who may copy, and a server that remembers whether the steps were copied. */
+function copyServer(answer: Handler, more: Record<string, Handler | Reply> = {}) {
+  let isCopied = false;
+  return server({
+    'GET /me': PLANNER,
+    [`GET ${SUGGESTIONS}/${READ_MANUAL.id}`]: () => (isCopied ? { ...COPIED_ANSWER, id: READ_MANUAL.id } : READ_MANUAL),
+    [COPY]: (body, path) => {
+      const reply = answer(body, path);
+      isCopied = reply === COPIED;
+      return reply;
+    },
+    ...more,
+  });
+}
+const copy = () => screen.getByRole('button', { name: 'Copy into the draft' });
+
+test('chosen steps start a new draft, and the page says that nothing is published', async () => {
+  const api = copyServer(() => COPIED);
+  const { user } = await openApp(pageOf(READ_MANUAL), api);
+
+  const oil = await screen.findByRole('checkbox', { name: 'Check the oil level' });
+  const seal = screen.getByRole('checkbox', { name: 'Look at the seal' });
+  expect(oil).not.toBeChecked();
+  expect(seal).not.toBeChecked();
+
+  await user.click(copy());
+  // The words stand at the list and again in a live region.
+  expect((await screen.findAllByText('Choose at least one step.')).length).toBeGreaterThan(0);
+  await waitFor(() => expect(oil).toHaveFocus());
+  expect(api.sent(COPY)).toEqual([]);
+
+  await user.click(seal);
+  await user.type(screen.getByRole('textbox', { name: /^Title/ }), 'NW 40 yearly');
+  await user.type(screen.getByRole('textbox', { name: /^Code/ }), 'NW-1');
+  await user.click(copy());
+
+  expect(await screen.findByText('The chosen steps are in a draft.')).toBeInTheDocument();
+  expect(screen.getByText(/^Nothing is published\./)).toBeInTheDocument();
+  expect(api.sent(COPY)).toEqual([{ version: READ_MANUAL.version, stepIds: [SEAL_STEP.id], code: 'NW-1', title: 'NW 40 yearly' }]);
+  expect(screen.getByRole('link', { name: 'Open the draft' })).toHaveAttribute('href', `/procedures/${PUMP_ROUND.id}/edit`);
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+});
+
+test('chosen steps go into the draft of a procedure, in the order of the manual and with its newest version', async () => {
+  let version = PUMP_ROUND.version;
+  const api = copyServer(() => {
+    if (version === PUMP_ROUND.version) {
+      version += 1;
+      return problem(409, 'version.conflict');
+    }
+    return COPIED;
+  }, {
+    [`GET ${PROCEDURES}`]: { items: [PUMP_ROUND], total: 1 },
+    [`GET ${PROCEDURES}/${PUMP_ROUND.id}`]: () => ({ ...PUMP_ROUND, version }),
+  });
+  const { user } = await openApp(pageOf(READ_MANUAL), api);
+
+  await user.click(await screen.findByRole('checkbox', { name: 'Look at the seal' }));
+  await user.click(screen.getByRole('checkbox', { name: 'Check the oil level' }));
+  await user.click(screen.getByRole('radio', { name: 'The draft of an existing procedure' }));
+  await chooseEntry(user, screen.getByRole('combobox', { name: /^Procedure/ }), 'PMP-1 Pump round');
+  await user.click(copy());
+  await expectAlert('The draft or the suggestion has changed meanwhile and was read again. Check your choice and copy once more.');
+  await waitFor(() => expect(api.asked(`GET ${PROCEDURES}/${PUMP_ROUND.id}`).length).toBeGreaterThan(1));
+
+  // Nothing that was chosen is lost.
+  await user.click(copy());
+  expect(await screen.findByText('The chosen steps are in a draft.')).toBeInTheDocument();
+  expect(api.sent(COPY)).toEqual([PUMP_ROUND.version, PUMP_ROUND.version + 1].map((procedureVersion) => (
+    { version: READ_MANUAL.version, stepIds: [OIL_STEP.id, SEAL_STEP.id], procedureId: PUMP_ROUND.id, procedureVersion }
+  )));
+});
+
+test('a code that is taken is said, and the chosen steps stay chosen', async () => {
+  const api = copyServer(() => problem(409, 'procedure.code_taken'));
+  const { user } = await openApp(pageOf(READ_MANUAL), api);
+  await user.click(await screen.findByRole('checkbox', { name: 'Check the oil level' }));
+  await user.type(screen.getByRole('textbox', { name: /^Title/ }), 'NW 40 yearly');
+  await user.type(screen.getByRole('textbox', { name: /^Code/ }), 'PMP-1');
+  await user.click(copy());
+
+  await expectAlert('This code is already in use.');
+  expect(screen.getByRole('checkbox', { name: 'Check the oil level' })).toBeChecked();
+});
+
+test('a person who may ask but not copy reads the steps and hears who can copy them', async () => {
+  await openApp(pageOf(READ_MANUAL), server());
+
+  expect(await screen.findByText('Only people who may write procedures for the whole organization can copy steps.')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Check the oil level' })).toBeInTheDocument();
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Copy into the draft' })).not.toBeInTheDocument();
+});
+
+test('steps of a manual that ended meanwhile are read and not copied', async () => {
+  const ended = { ...READ_MANUAL, manual: WITHDRAWN_MANUAL };
+  await openApp(pageOf(READ_MANUAL), server({ 'GET /me': PLANNER, [`GET ${SUGGESTIONS}/${READ_MANUAL.id}`]: ended }));
+
+  expect(await screen.findByText('This manual is not in force.')).toBeInTheDocument();
+  expect(screen.getByRole('list', { name: 'Suggested steps' })).toBeInTheDocument();
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
 });

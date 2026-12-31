@@ -8902,6 +8902,22 @@
       "Failed": "Adımlar okunamadı veya kılavuzun geçerliliği bu arada bitti. Varlık sayfasından yeniden isteyin.",
       "Withheld": "Kılavuz gönderilmedi, bu yüzden adım yok.",
       "Done": "Kılavuzda, sayfası ve alıntısıyla gösterilebilecek bir adım yok."
-    }
+    },
+    "copied": "Seçilen adımlar bir taslakta.",
+    "copiedHelp": "Hiçbir şey yayımlanmadı. Yayımlamadan önce taslağı okuyun. Başka adımlar için yeni bir öneri isteyin.",
+    "openDraft": "Taslağı aç",
+    "whoCopies": "Adımları yalnızca tüm kuruluş için prosedür yazabilen kişiler kopyalayabilir.",
+    "askNext": "Şu anda yürürlükte olan baskıdan adım isteyin.",
+    "noneChosen": "En az bir adım seçin.",
+    "copyTitle": "Seçilen adımları kopyala",
+    "copyHelp": "Adımlar, her biri kaynağıyla birlikte bir taslağa gider. Bu öneriden yalnızca bir kez kopyalayabilirsiniz.",
+    "target": "Kopyalanacak yer",
+    "targets": {
+      "new": "Yeni bir prosedür",
+      "open": "Var olan bir prosedürün taslağı"
+    },
+    "noDraft": "Kullanımda olan bir prosedür bulunamadı.",
+    "copy": "Taslağa kopyala",
+    "changed": "Taslak veya öneri bu arada değişti ve yeniden okundu. Seçiminizi kontrol edip bir kez daha kopyalayın."
   }
 }

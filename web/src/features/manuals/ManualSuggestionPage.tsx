@@ -7,8 +7,13 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { problemText } from '../../shell/problemText';
+import { useFocusAfter } from '../../shell/useFocusAfter';
+import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, useOrgId } from '../assets/assets';
 import { contentAddress } from '../files/files';
+import { canWriteProcedures, editProcedureAddress } from '../procedures/procedures';
+import { CopySteps } from './CopySteps';
 import { StepList } from './StepList';
 import { ManualBadge, Section } from './labels';
 import { useManualSuggestion, type ManualSuggestionItem } from './manualSuggestions';
@@ -43,8 +48,13 @@ function Notice({ item: { state, steps } }: { item: ManualSuggestionItem }) {
 function Details({ item }: { item: ManualSuggestionItem }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
-  const { assetId, assetCode, assetName, manual, steps } = item;
+  const { assetId, assetCode, assetName, manual, steps, procedureId, copiedAt } = item;
   const { file } = manual;
+  // Asking follows the site of the asset. Writing drafts counts only for the whole organization.
+  const canWrite = canWriteProcedures(useSignedIn());
+  const isOpen = steps.length > 0 && copiedAt === null;
+  // The form goes away with its button as soon as the steps are copied.
+  useFocusAfter(isOpen);
   return (
     <>
       <MetadataList>
@@ -54,8 +64,19 @@ function Details({ item }: { item: ManualSuggestionItem }) {
       </MetadataList>
       {file?.scanState === 'Clean' && <HStack><Link href={contentAddress(orgId, file.id)}>{t('manualSteps.openManual')}</Link></HStack>}
       <Notice item={item} />
+      {copiedAt && (
+        <Banner
+          role="status" status="success" container="card"
+          title={t('manualSteps.copied')} description={t('manualSteps.copiedHelp')}
+          endContent={canWrite && procedureId && <Link href={editProcedureAddress(procedureId)}>{t('manualSteps.openDraft')}</Link>}
+        />
+      )}
+      {isOpen && !canWrite && <Banner status="info" container="card" title={t('manualSteps.whoCopies')} />}
+      {isOpen && !manual.isInForce && <Banner status="warning" container="card" title={problemText(t, 'manual.not_in_force')} description={t('manualSteps.askNext')} />}
       {steps.length > 0 && (
-        <Section title={t('manualSteps.steps')} help={t('manualSteps.stepsHelp')}><StepList steps={steps} edition={manual.edition} /></Section>
+        <Section title={t('manualSteps.steps')} help={t('manualSteps.stepsHelp')}>
+          {isOpen && canWrite && manual.isInForce ? <CopySteps item={item} /> : <StepList steps={steps} edition={manual.edition} />}
+        </Section>
       )}
     </>
   );

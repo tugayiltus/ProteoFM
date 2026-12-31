@@ -9018,6 +9018,22 @@
       "Failed": "Les étapes n’ont pas pu être lues, ou le manuel n’est plus valable. Demandez à nouveau depuis l’équipement.",
       "Withheld": "Le manuel n’a pas été envoyé, il n’y a donc pas d’étapes.",
       "Done": "Le manuel n’a aucune étape qui puisse être montrée avec sa page et sa citation."
-    }
+    },
+    "copied": "Les étapes choisies sont dans un brouillon.",
+    "copiedHelp": "Rien n’est publié. Lisez le brouillon avant de le publier. D’autres étapes demandent une nouvelle proposition.",
+    "openDraft": "Ouvrir le brouillon",
+    "whoCopies": "Seules les personnes qui peuvent écrire des procédures pour toute l’organisation peuvent copier des étapes.",
+    "askNext": "Demandez des étapes de l’édition en vigueur aujourd’hui.",
+    "noneChosen": "Choisissez au moins une étape.",
+    "copyTitle": "Copier les étapes choisies",
+    "copyHelp": "Les étapes vont dans un brouillon, chacune avec sa source. Vous ne pouvez copier qu’une seule fois depuis cette proposition.",
+    "target": "Copier dans",
+    "targets": {
+      "new": "Une nouvelle procédure",
+      "open": "Le brouillon d’une procédure existante"
+    },
+    "noDraft": "Aucune procédure active trouvée.",
+    "copy": "Copier dans le brouillon",
+    "changed": "Le brouillon ou la proposition a changé entre-temps et a été relu. Vérifiez votre choix et copiez encore une fois."
   }
 }
