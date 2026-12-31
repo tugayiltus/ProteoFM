@@ -1111,7 +1111,7 @@ The screens stand in the same table.
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | The server part and the screens are written, not run yet |
 | I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | The server part is written, not run yet. The screens are planned |
 | WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | WB7-T: the server part and the screens of the events of machines are written, not run yet. The tests of the screens are `codes.test.tsx`, `devices.test.tsx`, `events.test.tsx`, `signals.test.tsx`, `reliability.test.tsx`, `connections.test.tsx`, `machines.spec.ts` and `screens.spec.ts`. The other parts are planned |
-| D7 (F4) | Explanations and drafts from data | D7-T | Planned |
+| D7 (F4) | Explanations and drafts from data | D7-T | The server part is written, not run yet. The screens are planned |
 | I4 (F4) | Reliability pilot | I4-T, I4-E, U13, U15 | Planned |
 | D8 (F4) | Machine data and prediction pilot | D8-T, A24-T | Planned |
 | N1 (F5) | Android and iOS basics | N1-T, E15-T, E16-T, E17-T | Planned |

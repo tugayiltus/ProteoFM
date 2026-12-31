@@ -240,6 +240,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `suggestion.decided` | 409 | Somebody has already decided about this suggestion. | A suggestion is approved or rejected once. The answer of `GET /suggestions/{id}` holds the decision. |
 | `suggestion.source_changed` | 409 | The source has changed or is gone. Make a new suggestion. | An approval is for exactly the version of the source that the suggestion was made from. |
 | `suggestion.work_exists` | 409 | There is already work for this, but you cannot see it. Ask its planner. | The finding or the alarm already has its work. Somebody who sees the work is led to it instead. |
+| `insight.decided` | 409 | Somebody has already decided about this explanation. | A run is accepted or rejected once. |
+| `insight.no_draft` | 409 | There is no text to edit or accept. | The answer is not there yet, it failed, or it was refused. |
+| `insight.off` | 409 | Explanations are switched off in this organization. | The switch is off or no server for drafts is set (ADR-0085). Nothing was sent. |
+| `insight.source_changed` | 409 | The data has changed. Start a new explanation. | A run and its acceptance are for exactly the data that was shown. |
+| `insight.too_large` | 409 | There is too much data. Choose a shorter period. | More than 2000 readings or entries. |
+| `insight.too_little_data` | 409 | There is too little data for an explanation. | Fewer than 5 readings, fewer than 3 entries of a report, or an inspection without any answer. Nothing was sent. |
+| `insight.withheld` | 409 | This data is sensitive and is not sent. | Some of the data comes from sensitive work, and the organization has not allowed sending it. |
 | `support_request.decided` | 409 | This request was already decided, or the work is with somebody else now. | Somebody decided first, or the work went to somebody else on another way. |
 | `support_request.waiting` | 409 | A request for this work already waits for a decision. | One request of each piece of work waits at a time. |
 | `team.inactive` | 409 | This team is inactive. Activate it first. | An inactive team takes no new members and no new leader. |
