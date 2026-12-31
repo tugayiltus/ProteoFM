@@ -2,7 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
-import { BY_HAND, CHANNELS, CHOSEN, COUNTING, onChannels, REMOVED, TAKEN } from '../../../test/channels';
+import { BY_HAND, CHANNELS, CHOSEN, COUNTING, onChannels, REMOVED, SAMPLES, TAKEN } from '../../../test/channels';
 import { FakeApi, problem } from '../../../test/fakeApi';
 import { OTHER_SITE, TREE } from '../../../test/locations';
 import { COLD_STORE, onMeasurements } from '../../../test/measurements';
@@ -294,4 +294,30 @@ test('a person who may only look can neither check nor test', async () => {
   expect(await screen.findByRole('heading', { name: 'Which channel counts' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Test the connection' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Check the value' })).not.toBeInTheDocument();
+});
+
+test('the samples name their quality in words, and the filter stands in the address', async () => {
+  const route = `GET ${CHANNELS}/${COUNTING.channel.id}/samples`;
+  const app = await openApp(`${addressOf(COUNTING)}?page=2`, serverFor(TECHNICIAN).on({ [route]: () => ({ items: SAMPLES, total: 60 }) }));
+  const table = within(await screen.findByRole('table', { name: 'Values of the source' }));
+  expect(table.getByText('Good')).toBeInTheDocument();
+  expect(table.getByText('Uncertain')).toBeInTheDocument();
+  expect(table.getByText('Bad')).toBeInTheDocument();
+  await choose(app, /^Quality/, 'Uncertain');
+  await waitFor(() => expect(app.address()).toBe(`${addressOf(COUNTING)}?quality=Uncertain`));
+});
+
+test('the filter of the address reaches the server, and no value says so', async () => {
+  const route = `GET ${CHANNELS}/${COUNTING.channel.id}/samples`;
+  const server = serverFor(TECHNICIAN).on({ [route]: () => ({ items: [], total: 0 }) });
+  await openApp(`${addressOf(COUNTING)}?quality=Bad`, server);
+  expect(await screen.findByText('No values with this choice.')).toBeInTheDocument();
+  expect(server.asked(route).at(-1)).toContain('quality=Bad');
+});
+
+test('samples that cannot be read say so, and the channel stays', async () => {
+  const server = serverFor(TECHNICIAN).on({ [`GET ${CHANNELS}/${COUNTING.channel.id}/samples`]: () => problem(403, 'forbidden') });
+  await openApp(addressOf(COUNTING), server);
+  await expectAlert('You are not allowed to do this.');
+  expect(screen.getByRole('heading', { level: 1, name: 'Pump controller' })).toBeInTheDocument();
 });

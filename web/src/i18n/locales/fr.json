@@ -3425,7 +3425,12 @@
       "NoSample": "Démarrez la source et comparez le nom dans le système avec ce canal.",
       "Silent": "Vérifiez sur place l’alimentation et le réseau de la source.",
       "Working": "Rien à faire. Les valeurs arrivent à temps."
-    }
+    },
+    "samples": "Valeurs de la source",
+    "anyQuality": "Toutes les qualités",
+    "noSamples": "Aucune valeur avec ce choix.",
+    "kept": "Les valeurs isolées sont conservées 90 jours. Ensuite, il reste les totaux de chaque heure.",
+    "receivedAt": "Reçue le {{time}}"
   },
   "procedures": {
     "title": "Procédures",

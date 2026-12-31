@@ -73,6 +73,12 @@ export const TAKEN: Schemas['SampleResult'] = {
   index: 0, channel: 'pump.cycles', observedAt: '2026-12-30T08:00:00Z', outcome: 'Stored', reason: null, meterValue: 41_500, meterUnit: 'cycles',
 };
 
+const sample = (time: string, value: number, quality: Schemas['ChannelSample']['quality']): Schemas['ChannelSample'] => (
+  { observedAt: `2026-12-30T${time}:00Z`, receivedAt: `2026-12-30T${time}:05Z`, value, meterValue: value, quality }
+);
+/** The newest values, the newest first. */
+export const SAMPLES = [sample('08:00', 41_000, 'Good'), sample('07:45', 40_990, 'Uncertain'), sample('07:30', 0, 'Bad')];
+
 /** Answers for the list and for every channel. */
 export function onChannels(api: FakeApi) {
   api.on({
@@ -80,7 +86,10 @@ export function onChannels(api: FakeApi) {
     [`GET ${CHANNELS}/units`]: () => UNITS,
   });
   for (const one of ALL_CHANNELS) {
-    api.on({ [`GET ${CHANNELS}/${one.channel.id}`]: () => one });
+    api.on({
+      [`GET ${CHANNELS}/${one.channel.id}`]: () => one,
+      [`GET ${CHANNELS}/${one.channel.id}/samples`]: () => ({ items: SAMPLES, total: 60 }),
+    });
   }
   return api;
 }

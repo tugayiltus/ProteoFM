@@ -3387,7 +3387,12 @@
       "NoSample": "Starten Sie die Quelle und vergleichen Sie den Namen im System mit diesem Kanal.",
       "Silent": "Prüfen Sie Strom und Netzwerk der Quelle vor Ort.",
       "Working": "Es ist nichts zu tun. Die Werte kommen rechtzeitig."
-    }
+    },
+    "samples": "Werte der Quelle",
+    "anyQuality": "Jede Qualität",
+    "noSamples": "Keine Werte mit dieser Auswahl.",
+    "kept": "Einzelne Werte bleiben 90 Tage erhalten. Danach bleiben die Summen jeder Stunde.",
+    "receivedAt": "Empfangen: {{time}}"
   },
   "procedures": {
     "title": "Verfahren",

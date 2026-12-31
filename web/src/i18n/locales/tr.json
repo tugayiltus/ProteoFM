@@ -3387,7 +3387,12 @@
       "NoSample": "Kaynağı başlatın ve sistemdeki adı bu kanalla karşılaştırın.",
       "Silent": "Kaynağın elektriğini ve ağını yerinde kontrol edin.",
       "Working": "Yapılacak bir şey yok. Değerler zamanında geliyor."
-    }
+    },
+    "samples": "Kaynağın değerleri",
+    "anyQuality": "Her kalite",
+    "noSamples": "Bu seçimle değer yok.",
+    "kept": "Tek tek değerler 90 gün saklanır. Sonrasında her saatin toplamları kalır.",
+    "receivedAt": "Geliş: {{time}}"
   },
   "procedures": {
     "title": "Prosedürler",

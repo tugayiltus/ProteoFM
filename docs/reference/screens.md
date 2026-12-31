@@ -2133,6 +2133,8 @@ connection shows.
 - **Test of the connection:** a button asks for the state. Eight states stand in words, each with the next step. The page says that
   the connection only reads and never sends a command to a machine.
 - **Example:** a person enters values as the source would send them, and reads what would happen with each. Nothing is stored.
+- **Values:** the values of the source by page, the newest first, with their quality in words. Single values are kept for 90 days.
+- **Filters:** the quality. It stands in the address.
 - **Who:** `ViewAssets` reads. The choice, the test and the example need `ManageWorkOrders`.
 - **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
 

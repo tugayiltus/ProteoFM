@@ -3425,7 +3425,12 @@
       "NoSample": "Inicie la fuente y compare el nombre en el sistema con este canal.",
       "Silent": "Compruebe en el sitio la corriente y la red de la fuente.",
       "Working": "No hay nada que hacer. Los valores llegan a tiempo."
-    }
+    },
+    "samples": "Valores de la fuente",
+    "anyQuality": "Cualquier calidad",
+    "noSamples": "No hay valores con esta selección.",
+    "kept": "Los valores sueltos se guardan 90 días. Después quedan las sumas de cada hora.",
+    "receivedAt": "Recibido el {{time}}"
   },
   "procedures": {
     "title": "Procedimientos",

@@ -13,6 +13,7 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PlaceLink } from '../measurements/MeasurementTable';
 import { ChannelChoices } from './ChannelChoices';
+import { ChannelSamples } from './ChannelSamples';
 import { ChannelState } from './ChannelState';
 import { ConnectionTest } from './ConnectionTest';
 import { SampleCheck } from './SampleCheck';
@@ -54,6 +55,7 @@ function Details({ details, canManage }: { details: ChannelDetails; canManage: b
       <ChannelChoices details={details} canManage={canManage} />
       {canManage && <ConnectionTest id={channel.id} />}
       {canManage && channel.isActive && source !== 'Manual' && <SampleCheck channel={channel} />}
+      {source !== 'Manual' && <ChannelSamples channel={channel} />}
     </VStack>
   );
 }
