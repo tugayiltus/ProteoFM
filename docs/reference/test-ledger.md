@@ -967,7 +967,7 @@ The state changes to Passed with the first green run.
 | WB6-T: four works in two hours are two works an hour, and without time there is no rate | `OperationViewTests.FourWorksInTwoHoursAreTwoWorksAnHour`, `OperationViewTests.WithoutTimeThereIsNoRateAndTheReasonStandsInItsPlace`, `OperationTimeTests` | Written, not run yet |
 | WB6-T: a count opens the works behind it, and the list has the same number for the same reader | `OperationAccessTests.EveryCountOpensAsManyWorksForTheSameReader` | Written, not run yet |
 | WB6-T: the first and the last day have a time by the clock of the site, and a wrong filter is refused | `OperationViewTests.TheTimeOfDayBelongsToTheSite`, `OperationViewTests.ADayWithAChangeOfTheClockHasAllItsHours`, `OperationAccessTests.AWrongFilterIsRefusedAndNamed`, `WorkPeriodTests` | Written, not run yet |
-| WB6-T: costs and persons are checked each on its own | `OperationAccessTests.CostsVendorsPlacesAndPlansEachNeedTheirOwnRight`, `OperationAccessTests.WithoutTheRightToSeePersonsNobodyIsNamedAndNobodyCanBeGuessed` | Written, not run yet |
+| WB6-T: costs and persons are checked each on its own | `OperationAccessTests.CostsVendorsPlacesAndPlansEachNeedTheirOwnRight`, `OperationAccessTests.WithoutTheRightToSeePersonsNobodyIsNamedAndNobodyCanBeGuessed`, `OperationAccessTests.WithoutTheRightToSeePersonsAServiceJobShowsNeitherItsArrivalNorItsStart` | Written, not run yet |
 | WB6-T: the views are saved views of the reports in the catalogue | `OperationViewTests.TheViewsStandOnReportsOfTheCatalogue` | Written, not run yet |
 | A23-T: two people for twenty minutes are forty minutes of labour and twenty of elapsed time, and the waiting is named | `OperationViewTests.TwoPeopleForTwentyMinutesAreFortyMinutesOfLabourAndTwentyOfElapsedTime` | Written, not run yet |
 | A23: only like work is compared, and the split by person is no ranking | `OperationViewTests.OnlyLikeWorkIsComparedAndTheMiddleValueCounts`, `OperationViewTests.ThePersonalSplitIsInTheOrderOfTheNamesAndComparesNobodyWithThePlan` | Written, not run yet |
@@ -1017,6 +1017,8 @@ The screens stand in the same table.
 | D5: an approved version never changes | `AnnualBudgetTests.AChangeOfAnApprovedPlanIsANewVersion`, `AnnualBudgetTests.TheDatabaseKeepsAnApprovedVersion` | Written, not run yet |
 | D5: a year is spread over its months without losing a cent | `BudgetMathTests.AYearIsSpreadWithoutLosingACent` | Written, not run yet |
 | D5: a version tells nothing of sites that the person does not see | `AnnualBudgetTests.AVersionWithoutAnOwnLineIsNotThere`, `AnnualBudgetTests.APersonSeesThePlanOfTheirSites` | Written, not run yet |
+| D5: goods that move to another site are bound there, and no transfer changes the total | `BudgetFigureTests.GoodsThatMoveToAnotherSiteAreBoundThere`, `BudgetFigureTests.GoodsOfAHiddenOrderOfAnotherSiteAreNotTold`, `BudgetMathTests.NoTransferChangesTheSum` | Written, not run yet |
+| D5: goods that came at the same moment have one order | `BudgetMathTests.GoodsOfTheSameMomentHaveOneOrder` | Written, not run yet |
 | D5: a transfer is offered before a purchase | `PartSupplyTests.ATransferIsOfferedBeforeAPurchase`, `PartSupplyTests.WhatAnotherStoreHasIsNotBought` | Written, not run yet |
 | D5: imported stock has one source and the time of its last list | `StockSourceTests.OnlyTheNamedSystemChangesTheQuantities`, `StockSourceTests.AListSetsTheBinsAndTheTimeOfTheReconciliation`, `StockSourceTests.AListOfAnotherSystemIsRefused` | Written, not run yet |
 | D5, screens: the budgets of the departments stay, and the plans of a year stand beside them | `plans.test.tsx`, `screens.spec.ts` | Written, not run yet |
@@ -1041,7 +1043,7 @@ The screens stand in the same table.
 | D6-T: two sites in two zones each keep their own hours and days | `OperationHourViewTests.EachSiteKeepsItsOwnHours`, `OperationSameSetTests.AFaultBelongsToTheDayOfItsOwnSite` | Written, not run yet |
 | D6-T: one page, the table and the file rest on the same works | `OperationSameSetTests.OnePageTheWholeTableAndTheFileHoldTheSameRowsAndTotals`, `OperationAccessTests.EveryCountOpensAsManyWorksForTheSameReader` | Written, not run yet |
 | D6: every view can be narrowed on the server, and a wrong filter is refused | `OperationFilterTests.AWrongOrUnfittingFilterIsRefusedInTheViewAndTheFile`, `OperationFilterTests.PriorityAndPersonNarrowEveryFigureTheListAndTheFile` | Written, not run yet |
-| D6, V01: the hour of the request stands apart from the hour of the work, beside the capacity of the shift | `OperationHourViewTests.TheHourOfTheRequestStandsApartFromTheHourOfTheWork`, `OperationHourViewTests.TheCapacityCountsAPersonOnceAndNotWhileAway` | Written, not run yet |
+| D6, V01: the hour of the request stands apart from the hour of the work, beside the capacity of the shift | `OperationHourViewTests.TheHourOfTheRequestStandsApartFromTheHourOfTheWork`, `OperationHourViewTests.TheCapacityCountsAPersonOnceAndNotWhileAway`, `OperationHourViewTests.AShiftWhoseOnlyPersonIsAwayKeepsItsNameAndHasNoCapacity` | Written, not run yet |
 | D6, V01: a day that loses an hour has nothing in that hour | `OperationHourViewTests.ADayThatLosesAnHourHasNothingInIt` | Written, not run yet |
 | D6, V02: maintenance, measurement, inspection and fault are groups of their own | `OperationInterventionTests.MaintenanceMeasurementInspectionAndFaultAreFourGroupsAtEachPlace` | Written, not run yet |
 | D6, V04: the first and the present target and the time that is left stand together | `OperationInterventionTests.ALateWorkShowsItsFirstAndItsPresentTargetWithTheTimeThatIsLeft` | Written, not run yet |
@@ -1052,7 +1054,7 @@ The screens stand in the same table.
 | D6: a row offers the steps that the work itself allows this reader, and the step is checked again | `OperationActionTests.EachStateOffersWhatTheWorkItselfOffersToTheSameReader`, `OperationActionTests.AStepThatTheViewOfferedIsStillRefusedAfterTheWorkChanged` | Written, not run yet |
 | D6: sensitive categories and other kinds of work are in no count, row or file | `OperationSameSetTests.ASensitiveCategoryIsInNoCountNoRowAndNoFile`, `OperationSameSetTests.AKindOfWorkThatTheReaderMayNotSeeIsInNoCountNoRowAndNoFile` | Written, not run yet |
 | A13-T: the age of a pause grows while the clock of the service level stands | `SlaTests.ThePauseInTheViewGrowsWhileTheClockOfTheServiceLevelStands` | Written, not run yet |
-| A13-T: a work that goes on leaves the list | `OperationActionTests.OnlyWhoeverDoesTheWorkGoesOnWithItAndNotBesideAnotherOne`, `OperationInterventionTests.WorkThatGoesToSomebodyElseIsNoLongerPaused` | Written, not run yet |
+| A13-T: a work that goes on leaves the list | `OperationActionTests.OnlyWhoeverDoesTheWorkGoesOnWithItAndNotBesideAnotherOne`, `OperationPauseTests.WorkThatGoesToSomebodyElseIsNoLongerPaused` | Written, not run yet |
 | A21-T: a machine that runs longer is not taken for a worse one, and zero hours give no rate | `OperationSupplyViewTests.AnAssetThatRunsLongerIsNotTakenForAWorseOne` | Written, not run yet |
 | D6: the views show their numbers on the page, and a colour never stands alone | `interventions.test.tsx` | Written, not run yet |
 | D6: a step from the row keeps filter and page, and a work that no longer belongs leaves the list | `steps.test.tsx`, `interventions.spec.ts` | Written, not run yet |
@@ -1106,9 +1108,9 @@ The screens stand in the same table.
 | G10 (F3) | Automatic translation of content | G10-T | Written |
 | N3 (F3) | Free trial | N3-T | Passed |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | The server part is written, not run yet. The screens are planned |
-| I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |
+| I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | The server part and the screens are written, not run yet |
 | I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | The server part is written, not run yet. The screens are planned |
-| WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | Planned |
+| WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | WB7-T: the server part and the screens of the events of machines are written, not run yet. The tests of the screens are `codes.test.tsx`, `devices.test.tsx`, `events.test.tsx`, `signals.test.tsx`, `reliability.test.tsx`, `connections.test.tsx`, `machines.spec.ts` and `screens.spec.ts`. The other parts are planned |
 | D7 (F4) | Explanations and drafts from data | D7-T | Planned |
 | I4 (F4) | Reliability pilot | I4-T, I4-E, U13, U15 | Planned |
 | D8 (F4) | Machine data and prediction pilot | D8-T, A24-T | Planned |

@@ -53,7 +53,9 @@ public sealed class DeliveryService(
     public Task<DeliveryDetails> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
         access.ExecuteAsync(active, Permission.ManageIntegrations, async token =>
         {
-            var row = await FindAsync(id, token);
+            // Without the lock: the worker holds it while the receiver answers.
+            var row = await context.Deliveries.AsNoTracking().SingleOrDefaultAsync(item => item.Id == id, token)
+                ?? throw NotFound();
             return new DeliveryDetails(
                 (await DescribeAsync([row], token))[0], JsonSerializer.Deserialize<JsonElement>(row.Payload), row.Answer);
         }, cancellationToken);
@@ -84,17 +86,10 @@ public sealed class DeliveryService(
         {
             await idempotency.EnterAsync(key, token);
             await access.LockAsync(active, Permission.ManageIntegrations, token);
-            var row = await FindAsync(id, token);
-            if (row.Version != version)
-            {
-                throw new RejectedException(RejectionKind.Conflict, "version.conflict");
-            }
 
-            if (row.State != DeliveryState.Failed)
-            {
-                throw new RejectedException(RejectionKind.Conflict, "integration.not_failed");
-            }
-
+            // Looked at before the lock too: a message that is on its way would hold up the whole organization here.
+            RequireFailed(await context.Deliveries.AsNoTracking().SingleOrDefaultAsync(item => item.Id == id, token), version);
+            var row = RequireFailed(await LockAsync(id, token), version);
             RequireReceiver(await context.FindConnectorAsync(row.ConnectorId, token));
             WebhookWriter.Repeat(events, row);
             events.Audit("delivery.replayed", Delivery.Subject, id, active.UserId);
@@ -114,10 +109,28 @@ public sealed class DeliveryService(
     }
 
     /// <summary>The lock keeps the sweep and a person from repeating the same message.</summary>
-    private async Task<Delivery> FindAsync(Guid id, CancellationToken cancellationToken) =>
-        await context.Deliveries.FromSql($"SELECT * FROM org.deliveries WHERE id = {id} FOR UPDATE")
-            .SingleOrDefaultAsync(cancellationToken)
-        ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
+    private Task<Delivery?> LockAsync(Guid id, CancellationToken cancellationToken) =>
+        context.Deliveries.FromSql($"SELECT * FROM org.deliveries WHERE id = {id} FOR UPDATE")
+            .SingleOrDefaultAsync(cancellationToken);
+
+    private static Delivery RequireFailed(Delivery? row, int version)
+    {
+        if (row is null)
+        {
+            throw NotFound();
+        }
+
+        if (row.Version != version)
+        {
+            throw new RejectedException(RejectionKind.Conflict, "version.conflict");
+        }
+
+        return row.State == DeliveryState.Failed
+            ? row
+            : throw new RejectedException(RejectionKind.Conflict, "integration.not_failed");
+    }
+
+    private static RejectedException NotFound() => new(RejectionKind.NotFound, "not_found");
 
     private async Task<List<DeliveryItem>> DescribeAsync(List<Delivery> rows, CancellationToken cancellationToken)
     {

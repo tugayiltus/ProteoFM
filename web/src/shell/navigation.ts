@@ -25,6 +25,7 @@ import {
   ClipboardDocumentListIcon,
   ClockIcon,
   Cog6ToothIcon,
+  CpuChipIcon,
   CubeIcon,
   DocumentChartBarIcon,
   DocumentDuplicateIcon,
@@ -41,6 +42,7 @@ import {
   InboxStackIcon,
   KeyIcon,
   LanguageIcon,
+  LightBulbIcon,
   LinkIcon,
   ListBulletIcon,
   LockClosedIcon,
@@ -220,11 +222,16 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
     groups[0]?.items.push({ href: '/work-schedule', text: 'workSchedule', icon: CalendarIcon });
     groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
+    groups[0]?.items.push({ href: '/machine-codes', text: 'machineCodes', icon: TagIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
     groups[0]?.items.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
+    groups[0]?.items.push({ href: '/channels', text: 'channels', icon: CpuChipIcon });
+    groups[0]?.items.push({ href: '/machine-devices', text: 'machineDevices', icon: LinkIcon });
+    groups[0]?.items.push({ href: '/machine-events', text: 'machineEvents', icon: SignalIcon });
+    groups[0]?.items.push({ href: '/energy', text: 'energy', icon: LightBulbIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {

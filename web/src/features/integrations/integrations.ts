@@ -1,6 +1,6 @@
 import type { BadgeProps } from '@astryxdesign/core/Badge';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, readAll, unwrap } from '../../api/client';
+import { api, ApiError, readAll, unwrap } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
@@ -48,7 +48,7 @@ export const REVIEW_TONES: Readonly<Record<SkuReviewItem['state'], BadgeProps['v
 export const REVIEW_STATES: readonly SkuReviewItem['state'][] = ['Open', 'Mapped', 'Dismissed', 'Resolved'];
 
 /** In the order of the form: what a system reads, then what it sends. */
-export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts'];
+export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts', 'SendSamples', 'SendMachineEvents'];
 
 /** The records that a connection may send, by its scopes. */
 const SENT_KINDS: Readonly<Partial<Record<IntegrationScope, readonly InboxKind[]>>> = { SendOrders: ['Order'], SendParts: ['Catalog', 'Stock'] };
@@ -171,11 +171,13 @@ export function useSendAgain(id: string) {
   };
 }
 
+const reviewsKey = (orgId: string) => [...integrationRoot(orgId), 'reviews'] as const;
+
 export function useReviews(state: SkuReviewItem['state'] | null, page: number) {
   const orgId = useOrgId();
   const query = { ...(state && { state }), page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...integrationRoot(orgId), 'reviews', query],
+    queryKey: [...reviewsKey(orgId), query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/sku-reviews', { params: { path: { orgId }, query }, signal })),
     placeholderData: keepPreviousData,
   });
@@ -184,12 +186,15 @@ export function useReviews(state: SkuReviewItem['state'] | null, page: number) {
 /** The part that a person named for the number of the other system, or none when nobody needs that number. */
 export type ReviewDecision = { partId: string } | null;
 
+const NOT_FOUND = 404;
+
 /**
  * Decides about a number. When it changed since it was opened, nothing is decided: the answer is the number as it is now, and the
  * person decides again.
  */
 export function useDecideReview() {
   const orgId = useOrgId();
+  const client = useQueryClient();
   const refresh = useRefreshIntegrations();
   const send = ({ id, version }: SkuReviewItem, decision: ReviewDecision) => {
     const params = { path: { orgId, id } };
@@ -197,22 +202,42 @@ export function useDecideReview() {
       ? api.POST('/api/v1/orgs/{orgId}/integrations/sku-reviews/{id}/map', { params, body: { version, partId: decision.partId } })
       : api.POST('/api/v1/orgs/{orgId}/integrations/sku-reviews/{id}/dismiss', { params, body: { version } }));
   };
-  // The server gives no single number, so it is looked for in the whole list.
-  const readNow = async (id: string) => (await readAll((query) => (
-    unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/sku-reviews', { params: { path: { orgId }, query } }))
-  ))).find((item) => item.id === id);
+  /** The number as it is now, or null when it is gone. */
+  const readNow = async (id: string) => {
+    try {
+      return await unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/sku-reviews/{id}', { params: { path: { orgId, id } } }));
+    } catch (error) {
+      if (error instanceof ApiError && error.status === NOT_FOUND) {
+        return null;
+      }
+
+      throw error;
+    }
+  };
+  const showInLists = (now: SkuReviewItem) => client.setQueriesData<Schemas['PageOfSkuReviewItem']>({ queryKey: reviewsKey(orgId) }, (page) => (
+    page && { ...page, items: page.items.map((item) => (item.id === now.id ? now : item)) }
+  ));
   return async (review: SkuReviewItem, decision: ReviewDecision) => {
+    let isListRight = false;
     try {
       return { review: await send(review, decision), isStale: false };
     } catch (error) {
-      const now = isConflict(error) ? await readNow(review.id) : undefined;
+      const now = isConflict(error) ? await readNow(review.id) : null;
       if (!now) {
         throw error;
       }
 
+      // In the same state the number keeps its place in the lists. With another state it can belong to another filter.
+      if (now.state === review.state) {
+        showInLists(now);
+        isListRight = true;
+      }
+
       return { review: now, isStale: true };
     } finally {
-      await refresh();
+      if (!isListRight) {
+        await refresh();
+      }
     }
   };
 }

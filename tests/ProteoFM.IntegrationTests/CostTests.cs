@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Text;
 using Npgsql;
@@ -126,6 +127,28 @@ public sealed class CostTests(DatabaseFixture database) : CostTestBase(database)
 
         Assert.Equal(
             [("EUR", 40m), (Lira, 100m)], totals.Select(row => (TextOf(row, "currency")!, NumberOf(row, "total"))));
+    }
+
+    /// <summary>The file holds the lines of the list beside it, and its second sheet names the currency.</summary>
+    [Fact]
+    public async Task TheFileKeepsToTheCurrencyOfTheList()
+    {
+        await AddCostAsync(100);
+        await AddCostAsync(40, new { currency = "EUR" });
+
+        Assert.Equal(["EUR"], await CurrenciesAsync("&currency=EUR"));
+        Assert.Equal([Lira], await CurrenciesAsync($"&currency={Lira}"));
+        Assert.Equal(["EUR", Lira], await CurrenciesAsync(""));
+        // A currency that no line has gives an empty list, and so a file without lines.
+        Assert.Empty(ItemsOf(await Admin.ReadAsync($"{Costs}?currency=XXX")));
+        Assert.Empty(await CurrenciesAsync("&currency=XXX"));
+
+        using var book = new ZipArchive(new MemoryStream(
+            await Admin.ReadBytesAsync($"{Costs}/export?format=Xlsx&language=en&currency=EUR")));
+        using var filters = new StreamReader(book.GetEntry("xl/worksheets/sheet2.xml")!.Open());
+        var described = await filters.ReadToEndAsync(Token);
+        Assert.Contains("Currency", described, StringComparison.Ordinal);
+        Assert.Contains("EUR", described, StringComparison.Ordinal);
     }
 
     /// <summary>A price that changes in the catalogue later does not reach the line of the movement.</summary>
@@ -306,5 +329,13 @@ public sealed class CostTests(DatabaseFixture database) : CostTestBase(database)
         await AddRateAsync(500, new { facilityId = other });
         Assert.Single(ItemsOf(await head.Client.ReadAsync(Rates)));
         Assert.Equal(2, ItemsOf(await Admin.ReadAsync(Rates)).Count);
+    }
+
+    /// <summary>The last column of each line in the file.</summary>
+    private async Task<IEnumerable<string>> CurrenciesAsync(string filter)
+    {
+        var file = Encoding.UTF8.GetString(await Admin.ReadBytesAsync($"{Costs}/export?format=Csv&language=en{filter}"));
+        return file.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Skip(1)
+            .Select(line => line[^Lira.Length..]).Order(StringComparer.Ordinal);
     }
 }

@@ -10,6 +10,9 @@ import { account } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
 
 const PAGE = '/integrations/sku-reviews';
+const ONE = `GET ${REVIEWS}/${OPEN_REVIEW.id}`;
+const LIST = `GET ${REVIEWS}`;
+const CHANGED = 'This number changed after you opened it. Your decision was not carried out. Look at the new state and decide again.';
 const MAP = `POST ${REVIEWS}/${OPEN_REVIEW.id}/map`;
 const DISMISS = `POST ${REVIEWS}/${OPEN_REVIEW.id}/dismiss`;
 const RIGHTS = [{ permission: 'ManageIntegrations', facilityIds: null }, { permission: 'ViewStock', facilityIds: null }] as const;
@@ -88,7 +91,8 @@ test('a number that changed in the meantime shows its new state, and the person 
   const changed = { ...OPEN_REVIEW, state: 'Dismissed', decidedAt: '2027-01-15T08:59:00Z', version: 5 } as const;
   let isFirst = true;
   const api = server({
-    [`GET ${REVIEWS}`]: () => ({ items: [isFirst ? OPEN_REVIEW : changed], total: 1 }),
+    [LIST]: () => ({ items: [isFirst ? OPEN_REVIEW : changed], total: 1 }),
+    [ONE]: () => changed,
     [MAP]: () => {
       if (isFirst) {
         isFirst = false;
@@ -101,7 +105,8 @@ test('a number that changed in the meantime shows its new state, and the person 
   const { user, dialog } = await openReview(api);
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Part/ }), labelOf(SMALL_SEAL));
   await user.click(dialog.getByRole('button', { name: 'Link to this part' }));
-  await expectAlert('This number changed after you opened it. Your decision was not carried out. Look at the new state and decide again.');
+  await expectAlert(CHANGED);
+  expect(api.asked(ONE)).toHaveLength(1);
   expect(dialog.getByText('Not needed')).toBeInTheDocument();
   // The choice is gone and nothing was sent a second time.
   expect(dialog.queryByRole('button', { name: new RegExp(`^${SMALL_SEAL.sku}`) })).toBeNull();
@@ -111,6 +116,61 @@ test('a number that changed in the meantime shows its new state, and the person 
   await user.click(dialog.getByRole('button', { name: 'Link to this part' }));
   expect(await dialog.findByText('Linked to a part')).toBeInTheDocument();
   expect(api.sent(MAP).at(-1)).toEqual({ version: 5, partId: LARGE_SEAL.id });
+});
+
+/** Links the open number to a part, which the server refuses because of a change in between. */
+const linkTooLate = async (api: FakeApi) => {
+  const opened = await openReview(api);
+  await chooseEntry(opened.user, opened.dialog.getByRole('combobox', { name: /^Part/ }), labelOf(SMALL_SEAL));
+  await opened.user.click(opened.dialog.getByRole('button', { name: 'Link to this part' }));
+  return opened;
+};
+
+test('a number that still waits is read alone after a change, and the list shows it too', async () => {
+  const reason = 'The price or the pack does not fit the part.';
+  const api = server({
+    [LIST]: () => ({ items: [OPEN_REVIEW], total: 1 }),
+    [ONE]: () => ({ ...OPEN_REVIEW, reason: 'WrongPrice', version: 5 }),
+    [MAP]: () => problem(409, 'version.conflict'),
+  });
+  const { dialog } = await linkTooLate(api);
+  await expectAlert(CHANGED);
+  expect(dialog.getByText(reason)).toBeInTheDocument();
+  // Once in the dialog and once in the row behind it.
+  await waitFor(() => expect(screen.getAllByText(reason)).toHaveLength(2));
+  expect(api.asked(ONE)).toHaveLength(1);
+  expect(api.asked(LIST)).toHaveLength(1);
+});
+
+test('a number that solved itself in the meantime offers nothing more, and the list is read again', async () => {
+  const api = server({
+    [ONE]: () => ({ ...OPEN_REVIEW, state: 'Resolved', version: 5 }),
+    [MAP]: () => problem(409, 'version.conflict'),
+  });
+  const { dialog } = await linkTooLate(api);
+  await expectAlert(CHANGED);
+  expect(dialog.getByText('Solved by itself')).toBeInTheDocument();
+  expect(dialog.queryByRole('button', { name: 'Link to this part' })).toBeNull();
+  expect(api.asked(LIST)).toHaveLength(2);
+});
+
+test('a number that is gone in the meantime is told, and the list is read again', async () => {
+  let isGone = false;
+  const api = server({
+    [LIST]: () => (isGone ? { items: [], total: 0 } : { items: [OPEN_REVIEW], total: 1 }),
+    [ONE]: () => problem(404, 'not_found'),
+    [MAP]: () => {
+      isGone = true;
+      return problem(409, 'version.conflict');
+    },
+  });
+  const { dialog } = await linkTooLate(api);
+  await expectAlert('Someone else has changed this in the meantime.');
+  expect(dialog.queryByText('The decision was carried out.')).toBeNull();
+  expect(api.asked(ONE)).toHaveLength(1);
+  expect(api.asked(LIST)).toHaveLength(2);
+  expect(api.sent(MAP)).toHaveLength(1);
+  await waitFor(() => expect(screen.queryByRole('button', { name: `Show ${OPEN_REVIEW.outsideCode}`, hidden: true })).toBeNull());
 });
 
 test('marking a number as not needed asks first', async () => {

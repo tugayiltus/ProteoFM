@@ -85,7 +85,7 @@ public sealed partial class ReportDelivery(
             return;
         }
 
-        var locale = await context.ReadLanguageAsync(run.RecipientId, cancellationToken);
+        var locale = run.Language ?? await context.ReadLanguageAsync(run.RecipientId, cancellationToken);
         var expiresAt = clock.GetUtcNow() + LinkLife;
         try
         {

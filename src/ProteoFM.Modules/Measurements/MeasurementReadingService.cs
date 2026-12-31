@@ -63,7 +63,7 @@ public sealed class MeasurementReadingService(
                     Origin = source?.Origin,
                     ExternalId = source?.ExternalId,
                     DeviceId = held.Definition.DeviceId,
-                    ReviewReason = await FindReasonAsync(held.Definition, observedAt, token),
+                    ReviewReason = await checks.FindReasonAsync(held.Definition, observedAt, token),
                 };
                 context.Add(stored);
                 events.Audit(
@@ -139,23 +139,6 @@ public sealed class MeasurementReadingService(
         {
             throw MeasurementRefusals.OutOfUse();
         }
-    }
-
-    private async Task<ReviewReason?> FindReasonAsync(
-        MeasurementDefinition definition, DateTimeOffset observedAt, CancellationToken cancellationToken)
-    {
-        if (definition is { ReviewsInvalidDevice: true, DeviceId: { } deviceId })
-        {
-            foreach (var check in checks)
-            {
-                if (await check.FindReasonAsync(deviceId, observedAt, cancellationToken) is { } reason)
-                {
-                    return reason;
-                }
-            }
-        }
-
-        return null;
     }
 
     /// <summary>Only open work that asked for a reading or that an alarm made, and that the person sees.</summary>

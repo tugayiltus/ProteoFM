@@ -3958,6 +3958,132 @@ internal static class RowLevelSecurity
         END $$;
         """;
 
+    /// <summary>The owner may change the language. The worker copies it into each run, and nobody changes it there.</summary>
+    public const string ReportLanguage = "GRANT UPDATE (language) ON org.report_schedules TO proteofm_api;";
+
+    /// <summary>
+    /// The channels of sensors, which of them counts, their samples and the sums that outlive the samples. Nobody changes a
+    /// stored value. The worker sums and deletes old ones, and reads for that when a counter began again.
+    /// </summary>
+    public const string Sensors =
+        """
+        ALTER TABLE org.channels ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.channels FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.channels USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.channels FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        CREATE POLICY not_for_vendors ON org.channels AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (name, expected_seconds, is_submeter, is_active, version)
+            ON org.channels TO proteofm_api;
+        GRANT SELECT ON org.channels TO proteofm_worker;
+
+        ALTER TABLE org.channel_choices ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.channel_choices FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.channel_choices USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.channel_choices AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.channel_choices TO proteofm_api;
+
+        ALTER TABLE org.samples ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.samples FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.samples USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.samples FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        CREATE POLICY not_for_vendors ON org.samples AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.samples TO proteofm_api;
+        GRANT SELECT, DELETE ON org.samples TO proteofm_worker;
+
+        ALTER TABLE org.sample_sums ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sample_sums FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sample_sums USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.sample_sums FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        CREATE POLICY not_for_vendors ON org.sample_sums AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT ON org.sample_sums TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE ON org.sample_sums TO proteofm_worker;
+
+        GRANT SELECT (id, tenant_id, meter_id, kind, epoch, value, observed_at, corrects_id)
+            ON org.meter_readings TO proteofm_worker;
+        """;
+
+    /// <summary>The values that sensors have sent exist nowhere else, so the way back stops while there is a channel.</summary>
+    public const string SensorsDown =
+        """
+        ALTER TABLE org.channels NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.channels) THEN
+                RAISE EXCEPTION 'There are channels of sensors. The version before cannot keep them.';
+            END IF;
+        END $$;
+
+        REVOKE SELECT (id, tenant_id, meter_id, kind, epoch, value, observed_at, corrects_id)
+            ON org.meter_readings FROM proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The codes of machines, which asset a machine is, their alarms and messages. A message never changes: only the note of
+    /// the person who looked at it is added. An alarm never changes its downtime or its work.
+    /// </summary>
+    public const string MachineEvents =
+        """
+        ALTER TABLE org.machine_codes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.machine_codes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.machine_codes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.machine_codes AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (meaning, is_downtime, work_type_id, category_id, priority, changed_by, version)
+            ON org.machine_codes TO proteofm_api;
+
+        ALTER TABLE org.machine_devices ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.machine_devices FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.machine_devices USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.machine_devices AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (is_active, version)
+            ON org.machine_devices TO proteofm_api;
+
+        ALTER TABLE org.machine_alarms ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.machine_alarms FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.machine_alarms USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.machine_alarms AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (ended_at, ended_by, end_reason, version)
+            ON org.machine_alarms TO proteofm_api;
+
+        ALTER TABLE org.machine_events ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.machine_events FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.machine_events USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.machine_events AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (reviewed_by, reviewed_at, review_note, version)
+            ON org.machine_events TO proteofm_api;
+        """;
+
+    /// <summary>What machines told and what people decided about their codes exist nowhere else, so the way back stops.</summary>
+    public const string MachineEventsDown =
+        """
+        ALTER TABLE org.machine_codes NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.machine_devices NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.machine_codes) OR EXISTS (SELECT 1 FROM org.machine_devices) THEN
+                RAISE EXCEPTION 'There are codes or machines of outside systems. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
+
     /// <summary>
     /// The worker sends a recording or the words of a suggestion to a server, and writes only what came back. Before that it
     /// looks whether the work behind a finding or an alarm is sensitive. It never decides:
@@ -4015,7 +4141,7 @@ internal static class RowLevelSecurity
 
         GRANT SELECT (id) ON org.inspections TO proteofm_worker;
         GRANT SELECT (tenant_id, id, reading_id) ON org.measurement_alarms TO proteofm_worker;
-        GRANT SELECT (tenant_id, id, work_order_id) ON org.meter_readings TO proteofm_worker;
+        GRANT SELECT (work_order_id) ON org.meter_readings TO proteofm_worker;
         GRANT SELECT (tenant_id, program_id, location_id, work_order_id, closed_at) ON org.cleaning_follow_ups TO proteofm_worker;
         """;
 
@@ -4036,7 +4162,7 @@ internal static class RowLevelSecurity
         REVOKE SELECT (published_at) ON org.procedure_versions FROM proteofm_worker;
         REVOKE SELECT (id) ON org.inspections FROM proteofm_worker;
         REVOKE SELECT (tenant_id, id, reading_id) ON org.measurement_alarms FROM proteofm_worker;
-        REVOKE SELECT (tenant_id, id, work_order_id) ON org.meter_readings FROM proteofm_worker;
+        REVOKE SELECT (work_order_id) ON org.meter_readings FROM proteofm_worker;
         REVOKE SELECT (tenant_id, program_id, location_id, work_order_id, closed_at) ON org.cleaning_follow_ups FROM proteofm_worker;
         DROP POLICY only_answer_files_change ON org.files;
         CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api

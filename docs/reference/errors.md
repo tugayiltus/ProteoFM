@@ -420,6 +420,15 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `integration.source_failed` | 503 | The other system stopped answering. What already came is kept. Try again later. | The outside system stopped in the middle of its records. What came before stays, and a new run repeats nothing. |
 | `integration.source_taken` | 409 | This system already has an open connection. Close it first. | An outside system has one open connection. |
 | `integration.supplier_sites` | 409 | The supplier also serves sites that this connection does not cover. A connection for all its sites is needed. | A catalogue came for a supplier that also serves a site outside the connection. Its prices would count there too. Give the outside system a connection for all sites of the supplier. |
+| `channel.counts_already` | 409 | This channel already counts for its meter. | Nothing has to change. |
+| `channel.exists` | 409 | This channel is there already. Each source and each manual reading has one. | A key of an outside system names one channel, and a meter has one channel for readings by hand. |
+| `channel.out_of_use` | 409 | This channel is out of use. Put it into use first. | Only a channel in use can be the one that counts for a meter. |
+| `channel.range` | 422 | Choose at most 366 days, and at most 31 days for hours or for the energy use. | A longer range would read too many samples at once. |
+| `channel.unit_mismatch` | 422 | This unit does not fit the quantity and the unit of the meter. | Units are converted only inside one quantity. A counter takes no temperature, because degrees cannot be added up. |
+| `machine_alarm.ended` | 409 | This alarm is over already. | The end came from the machine or from another planner. |
+| `machine_code.exists` | 409 | This code is in the table already. | A code that the machine sent before is there without a meaning. Change this one. |
+| `machine_device.exists` | 409 | This machine is connected already. A key of an outside system names one machine. | Take the other one out of use first when the key belongs to another asset now. |
+| `machine_event.nothing_to_review` | 409 | Nobody has to look at this message, or somebody did already. | Load the list again. |
 | `security.handover_changed` | 409 | The open incidents changed meanwhile. Load the list again and look at it once more. | The receiver has to name exactly the incidents that are open now. One was recorded or closed meanwhile. |
 | `security.handover_open` | 409 | A handover of this site already waits to be accepted. | One handover of a site waits at a time. |
 | `security.handover_over` | 409 | This handover was already accepted or withdrawn. | An accepted or withdrawn handover never changes. |

@@ -392,7 +392,21 @@ connection shows.
 - **Record:** start, end, planned or not, failure mode, reason, effect, root cause and the work on the asset. Without an end
   the downtime is still going on, and an asset has at most one of these.
 - **Correct:** needs a reason. The values before stay in the details.
+- **Opened by a machine:** the list marks such a downtime. Its details name the machine, the source system and the code instead of a person, and
+  say that the end signal of the machine ends the downtime but does not approve the work.
 - **Tests:** `reliability.test.tsx`, `stretches.test.ts`, `reliability.spec.ts`, `screens.spec.ts`.
+
+## `/assets/:id/signals` Signals of one asset
+
+- **Open alarms:** code with its meaning, kind, machine, and since when on the clocks of the site. An alarm that opened a downtime leads to the
+  downtimes of the asset and to the work, with the state of the work in words. The newest alarms are shown, and the page says when there are more.
+- **Last values:** each channel of the asset with its last value and unit, the quality in words, when it was measured, and whether the
+  channel sends. A channel without a value says so, never zero.
+- **End the alarm:** a dialog that needs a reason. It says that this ends neither the downtime nor the work.
+- **ProteoFM only reads:** a sentence says that it never sends a command to a machine.
+- **Who:** `ViewAssets` in the site reads it. Ending an alarm needs `ManageWorkOrders` there.
+- **API:** `GET /assets/{id}/signals`, `POST /machine-alarms/{id}/end`.
+- **Tests:** `signals.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
 
 ## `/locations/:id/label` Label of a location
 
@@ -917,8 +931,9 @@ connection shows.
   filter by state stands in the address; the ways to this page lead to what waits for a decision.
 - **One number:** both numbers beside each other. A person searches the part and links it, or marks the number as not needed. A link works
   from the next price list on.
-- **Changed in the meantime:** nothing is decided. The dialog shows the new state, forgets the chosen part, and the person decides again.
-- **API:** `GET /integrations/sku-reviews`, `POST …/{id}/map`, `POST …/{id}/dismiss`.
+- **Changed in the meantime:** nothing is decided. The dialog reads only this number again, shows its new state,
+  forgets the chosen part, and the person decides again. The list is read again when the number has another state or is gone.
+- **API:** `GET /integrations/sku-reviews`, `GET …/{id}`, `POST …/{id}/map`, `POST …/{id}/dismiss`.
 - **Tests:** `reviews.test.tsx`, `integrations.spec.ts`, `screens.spec.ts`.
 
 ## `/integrations/:connectorId` Connection
@@ -1705,8 +1720,8 @@ connection shows.
 - **Plan:** report, site, team, asset, how often, day, time, format, recipients and the last day. The clock is the one of a
   chosen site, and its time zone stands beside it. The recipients are the people who can open the report at that site. Who
   lost the right stays named as such and can be taken out.
-- **Language:** a plan has none. The mail comes in the language of each recipient, and the file in the language in use at
-  the download.
+- **Language:** the first choice is the language of each recipient: the mail comes in their own language, and the file in the
+  language in use at the download. A chosen language counts for the mail and the file of everybody, and the list names it.
 - **States:** active, stopped, ended, and stopped because the person who planned it lost the right. That one tells what to
   do. Changing a plan that does not run starts it again, and the button says so.
 - **Conflict:** the entries stay. The person decides to save them over the newer version.
@@ -1819,7 +1834,7 @@ connection shows.
   without a reading and one out of use are words.
 - **Filters:** a text, the site, only late readings, and one asset. The tab "Maintenance" of an asset leads to its meters.
 - **Who:** `ViewAssets`. The button for a new meter needs `ManageWorkOrders`.
-- **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
+- **Tests:** `meters.test.tsx`, `meters.spec.ts`, `series.test.tsx`, `energy.spec.ts`, `screens.spec.ts`.
 
 ## `/meters/new`, `/meters/:id/edit` Meter form
 
@@ -1837,6 +1852,10 @@ connection shows.
   the chart. A reset begins a new line in the chart.
 - **Reading:** fits a phone. The present time is filled in, and a late reading gets its own time. Read during a maintenance, it
   begins the next period of use. Sent again after a lost connection, it counts once.
+- **Course:** only when a source sends to it. The use, the average, the lowest and the highest value for each hour or day, as a
+  chart and a table of the same values. A gap is drawn as a gap and named, never as zero. The use inside gaps stands apart, and
+  an estimated part is named.
+- **Filters:** the period and the step of the course. They stand in the address, in the time zone of the site.
 - **Who:** `ViewAssets` reads and enters readings. Correction, reset and rules need `ManageWorkOrders`.
 - **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
 
@@ -1874,7 +1893,7 @@ connection shows.
   "Left out" or "Only a part of it", and the sum is called "Sum without all labour".
 - **Not counted:** minutes without a rate and movements of parts without a price are named above the sums.
 - **Filter:** site, kind, currency, department and days stand in the address, `asset` and `work` come from other pages. The filter
-  counts for the lines, the sums and the file. Only the file holds all currencies, and the page says so when one is chosen.
+  counts for the lines, the sums and the file, so the file keeps to the chosen currency. Without one it holds all currencies.
 - **Own cost:** only an outside service or another expense. Labour comes from the recorded time and parts from the stock.
 - **Order:** what arrives on an order is already a cost. An own cost that names an order is refused with
   `cost.order_already_counted`. The field shows to whoever sees orders of the site.
@@ -2102,9 +2121,90 @@ connection shows.
 - **Reading:** fits a phone. More decimals than allowed are refused, and nothing is rounded. A reading with a device out of use
   or after the end of its calibration waits for a decision, and does not count before it.
 - **Decision and limits:** accepting and refusing need a reason. New limits are a new version, and the old ones stay.
+- **Course:** only when a source sends to it. The use, the average, the lowest and the highest value for each hour or day, as a
+  chart and a table of the same values. A gap is drawn as a gap and named, never as zero. The use inside gaps stands apart, and
+  an estimated part is named.
+- **Filters:** the period and the step of the course. They stand in the address, in the time zone of the site.
 - **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
 - **Not there yet:** the page of a work order has no link to its measurement.
-- **Tests:** `measurements.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
+- **Tests:** `measurements.test.tsx`, `series.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
+
+## `/energy` Energy use
+
+- **Shows:** the energy by site and by asset for a period, in one unit. A submeter is named and is not in the total of its site.
+  Incomplete values are named as incomplete, and the use inside gaps stands apart.
+- **Filters:** the site and the period, at most 31 days. They stand in the address.
+- **Who:** `ViewAssets`. Vendors see nothing.
+- **Tests:** `series.test.tsx`, `energy.spec.ts`, `screens.spec.ts`.
+
+## `/machine-codes` Codes of machines
+
+- **Shows:** code with its system, meaning, what it opens, work type, category and priority. "Without a meaning" is a word. The page says
+  that a code which a machine sends for the first time comes here by itself.
+- **Filters:** with or without a meaning. It stands in the address.
+- **New and change:** a dialog. System and code never change. It says that only the mark "Downtime" opens a downtime and one work order,
+  and that the work is not assigned to anybody. Work type, category and priority are asked only with this mark.
+- **Refused:** a code of the same system that is in the table already. The reason stands at the field.
+- **Who:** `ManageWorkOrders` in any site reads. New and change need it in the whole organization, and the page says so.
+- **API:** `GET` and `POST /machine-codes`, `PUT /machine-codes/{id}`.
+- **Tests:** `codes.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
+
+## `/machine-devices` Connected machines
+
+- **Shows:** key of the machine with its system, asset, in use or not. The page says that ProteoFM only reads and never sends a command to
+  a machine.
+- **Filters:** site. It stands in the address.
+- **Connect a machine:** a dialog with site, asset, system and key. The asset of a connection never changes: a wrong one is taken out of use,
+  and then the key can be connected again.
+- **Out of use and back:** both ask first.
+- **Refused:** a key of the same system that is in use already. The reason stands at the key.
+- **Who:** `ViewAssets` in the site of the asset. Connecting and the actions of a row need `ManageWorkOrders` there.
+- **API:** `GET` and `POST /machine-devices`, `PUT /machine-devices/{id}`.
+- **Tests:** `devices.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
+
+## `/machine-events` Machine messages
+
+- **Shows:** code with its meaning, asset with the key of the machine, start or end and the kind, when it happened and when it was received.
+  Both times are those of the site, and the page says so. The newest message stands first.
+- **Needs a look:** each reason stands in words together with what to do next. A message that was checked names the person, the time and the
+  note.
+- **Filters:** site, and "Needs a look". Both stand in the address.
+- **Mark as checked:** a dialog that needs a note. It changes neither the alarm nor the downtime, and says so.
+- **Who:** `ViewAssets` in the site of the asset. The check needs `ManageWorkOrders` there.
+- **API:** `GET /machine-events`, `POST /machine-events/{id}/review`.
+- **Tests:** `events.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
+
+## `/channels` Sensor channels
+
+- **Shows:** name and what is measured, the meter or the measurement with the word whether the channel counts for it, the place,
+  the source with its system, the unit and the time of the last value. Silent, out of use and read by hand are words.
+- **Filters:** the site. It stands in the address.
+- **Who:** `ViewAssets`. The button for a new channel needs `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `screens.spec.ts`.
+
+## `/channels/new`, `/channels/:id/edit` Channel form
+
+- **Asks for:** the meter or the measurement, name, what is measured, unit, the source, and whether another meter of the site
+  counts the same use. A machine and a gateway also have a system, a name in it and the time between two values.
+- **Wrong unit:** the server refuses it, and the reason stands at the field.
+- **Later:** meter, source and unit stay as they are after the first save. A channel can be put out of use, and its values stay.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
+
+## `/channels/:id` Channel
+
+- **Shows:** the state in words, the meter, the place, the unit, the source and the time of the last value. Which channel of the
+  meter counts, since when, by whom and why.
+- **Choice:** another channel counts only after a question and a reason. The question says that two channels of one meter never
+  count twice.
+- **Reset:** a counter that shows less than its last reading leads to the entry of a reset at the meter.
+- **Test of the connection:** a button asks for the state. Eight states stand in words, each with the next step. The page says that
+  the connection only reads and never sends a command to a machine.
+- **Example:** a person enters values as the source would send them, and reads what would happen with each. Nothing is stored.
+- **Values:** the values of the source by page, the newest first, with their quality in words. Single values are kept for 90 days.
+- **Filters:** the quality. It stands in the address.
+- **Who:** `ViewAssets` reads. The choice, the test and the example need `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
 
 ## `/security/patrols` Patrols
 

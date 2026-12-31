@@ -144,14 +144,14 @@ internal static class IsolationSeed
             INSERT INTO org.dashboards (tenant_id, id, user_id, name, cards, created_at, version)
             VALUES ($1, gen_random_uuid(), {{Person}}, 'D', '[]', now(), 1)),
         report_schedule AS (
-            INSERT INTO org.report_schedules (tenant_id, id, user_id, facility_id, name, report_id, filter, format, frequency,
+            INSERT INTO org.report_schedules (tenant_id, id, user_id, facility_id, name, report_id, filter, format, language, frequency,
                 minute, recipient_ids, valid_until, state, next_run_at, created_at, version)
-            VALUES ($1, gen_random_uuid(), {{Person}}, {{Site}}, 'R', 'R01', '{}', 'Csv', 'Daily', 0, ARRAY[{{Member}}],
+            VALUES ($1, gen_random_uuid(), {{Person}}, {{Site}}, 'R', 'R01', '{}', 'Csv', 'de', 'Daily', 0, ARRAY[{{Member}}],
                 '2099-01-01', 'Active', '2099-01-01Z', now(), 1) RETURNING id),
         report_run AS (
-            INSERT INTO org.report_runs (tenant_id, id, schedule_id, owner_id, recipient_id, name, report_id, filter, format,
+            INSERT INTO org.report_runs (tenant_id, id, schedule_id, owner_id, recipient_id, name, report_id, filter, format, language,
                 period_from, period_to, state, attempts, next_try_at, created_at, version)
-            SELECT $1, gen_random_uuid(), id, {{Person}}, {{Person}}, 'R', 'R01', '{}', 'Csv', current_date, current_date,
+            SELECT $1, gen_random_uuid(), id, {{Person}}, {{Person}}, 'R', 'R01', '{}', 'Csv', 'de', current_date, current_date,
                 'Failed', 1, '2099-01-01Z', now(), 1 FROM report_schedule),
         rules AS (
             INSERT INTO org.escalation_rule_sets (tenant_id, id, levels, created_at, version)
@@ -1054,6 +1054,44 @@ internal static class IsolationSeed
             FROM line, (SELECT id, facility_id FROM org.warehouses WHERE tenant_id = $1 LIMIT 1) store)
         INSERT INTO org.sku_reviews (tenant_id, id, source_system, vendor_id, outside_code, reason, state, seen_at, version)
         SELECT $1, gen_random_uuid(), 'erp', vendor_id, 'C-2', 'UnknownSku', 'Open', now(), 1 FROM line
+        """,
+
+        """
+        WITH channel AS (
+            INSERT INTO org.channels (tenant_id, id, meter_id, name, quantity, unit, source, source_system, key,
+                expected_seconds, is_submeter, is_active, version, created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 'C', 'Duration', 'h', 'Gateway', 'gateway', 'K', 900, false, true, 1,
+                gen_random_uuid(), now()
+            FROM org.meters WHERE tenant_id = $1 AND name = 'M' RETURNING id, meter_id),
+        choice AS (
+            INSERT INTO org.channel_choices (tenant_id, id, meter_id, channel_id, valid_from, chosen_by)
+            SELECT $1, gen_random_uuid(), meter_id, id, now(), gen_random_uuid() FROM channel),
+        sample AS (
+            INSERT INTO org.samples (tenant_id, channel_id, observed_at, value, quality, received_at)
+            SELECT $1, id, now(), 1, 'Good', now() FROM channel)
+        INSERT INTO org.sample_sums (tenant_id, channel_id, start_at, epoch, used, used_in_gaps, gap_seconds, total, good,
+            uncertain, bad, lower)
+        SELECT $1, id, '2099-01-01Z', 0, 0, 0, 0, 0, 0, 0, 1, 0 FROM channel
+        """,
+
+        """
+        WITH code AS (
+            INSERT INTO org.machine_codes (tenant_id, id, source_system, code, is_downtime, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'erp', 'E', false, now(), 1) RETURNING id),
+        device AS (
+            INSERT INTO org.machine_devices (tenant_id, id, source_system, key, asset_id, is_active, created_by, created_at,
+                version)
+            SELECT $1, gen_random_uuid(), 'erp', 'K', id, true, gen_random_uuid(), now(), 1
+            FROM org.assets WHERE tenant_id = $1 LIMIT 1 RETURNING id),
+        alarm AS (
+            INSERT INTO org.machine_alarms (tenant_id, id, device_id, code_id, kind, opened_at, opened_downtime, version)
+            SELECT $1, gen_random_uuid(), device.id, code.id, 'Fault', now(), false, 1 FROM device, code
+            RETURNING id, device_id, code_id)
+        INSERT INTO org.machine_events (tenant_id, id, source_system, message_id, device_id, code_id, kind, state, occurred_at,
+            received_at, connector_id, alarm_id, version)
+        SELECT $1, gen_random_uuid(), 'erp', 'M', alarm.device_id, alarm.code_id, 'Fault', 'Opened', now(), now(),
+            connector.id, alarm.id, 1
+        FROM alarm, (SELECT id FROM org.connectors WHERE tenant_id = $1 LIMIT 1) connector
         """,
 
         $$"""

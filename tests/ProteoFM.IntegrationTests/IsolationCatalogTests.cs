@@ -20,13 +20,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.assignment_policies", "org.certificates", "org.cleaning_rounds", "org.control_plans",
-        "org.dataset_snapshots", "org.deliveries", "org.environment_obligations", "org.file_deletions", "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
+        "org.assignment_policies", "org.certificates", "org.channels", "org.cleaning_rounds", "org.control_plans",
+        "org.dataset_snapshots", "org.deliveries", "org.environment_obligations", "org.file_deletions",
+        "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
         "org.patrol_rounds", "org.place_checks", "org.report_runs", "org.report_schedules",
-        "org.request_approval_steps", "org.security_incidents",
+        "org.request_approval_steps", "org.sample_sums", "org.samples", "org.security_incidents",
         "org.security_visitors", "org.sharing_points", "org.sharing_sessions", "org.sla_periods", "org.stock_balances",
-        "org.transcripts", "org.vendor_contracts",
-        "org.vendor_documents", "org.work_order_recurrences", "org.work_orders", "org.work_permits", "platform.outbox",
+        "org.transcripts", "org.vendor_contracts", "org.vendor_documents",
+        "org.work_order_recurrences", "org.work_orders", "org.work_permits", "platform.outbox",
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
@@ -80,6 +81,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.calibrations.created_by", // History.
         "org.certificate_versions.created_by", // History.
         "org.certificates.created_by", // History.
+        "org.channel_choices.chosen_by", // History. Only the name is shown.
+        "org.channels.created_by", // History.
         "org.cleaning_checks.checked_by", // History.
         "org.cleaning_confirmations.confirmed_by", // History.
         "org.compliance_documents.approved_by", // History.
@@ -134,6 +137,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.inspections.created_by", // History.
         "org.inspections.handed_in_by", // History.
         "org.leave_requests.decided_by", // History.
+        "org.machine_alarms.ended_by", // History.
+        "org.machine_codes.changed_by", // The downtimes and the work of the code name this person.
+        "org.machine_devices.created_by", // History.
+        "org.machine_events.reviewed_by", // History. Only the name is shown.
         "org.maintenance_moves.moved_by", // History.
         "org.maintenance_plan_revisions.created_by", // History.
         "org.maintenance_plan_revisions.published_by", // History.
@@ -358,6 +365,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (file_id IS NULL) WITH CHECK (true);
         CREATE POLICY worker_due ON org.certificates FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.channel_choices AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.channels AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.channels FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL);
         CREATE POLICY new_ones_are_open ON org.cleaning_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (closed_at IS NULL);
         CREATE POLICY only_open_ones_change ON org.cleaning_follow_ups AS RESTRICTIVE FOR UPDATE TO proteofm_api
@@ -499,6 +512,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (cancelled_at IS NULL) WITH CHECK (true);
         CREATE POLICY only_samples_go ON org.locations AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (sample_set_id IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.machine_alarms AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.machine_codes AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.machine_devices AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.machine_events AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY only_drafts_change ON org.maintenance_plan_revisions AS RESTRICTIVE FOR UPDATE USING
             (published_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_due ON org.maintenance_plans FOR SELECT TO proteofm_worker USING
@@ -619,6 +640,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (true) WITH CHECK (false);
         CREATE POLICY not_for_vendors ON org.rule_runs AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.sample_sums AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.sample_sums FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL);
+        CREATE POLICY not_for_vendors ON org.samples AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.samples FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL);
         CREATE POLICY own_rows ON org.saved_filters TO proteofm_api USING (tenant_id = platform.current_tenant_id()
             AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
             user_id = platform.current_user_id());

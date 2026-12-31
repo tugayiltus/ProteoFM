@@ -82,4 +82,6 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0076](0076-outside-systems-write-into-an-inbox.md) | Outside systems write into an inbox, and nothing uncertain is applied by itself | accepted | 2026-12-31 |
 | [0077](0077-an-operation-view-counts-the-works-that-it-can-list.md) | An operation view is a saved view of the reports, and its counts are the works that it can list | accepted | 2026-12-31 |
 | [0078](0078-a-view-says-which-steps-its-reader-may-take.md) | A view from which a manager steps in says what this reader may do, and the work itself decides | accepted | 2026-12-31 |
+| [0079](0079-one-channel-counts-and-a-gap-is-not-zero.md) | One channel of a meter counts, and a gap in its values is never a use of zero | accepted | 2026-12-31 |
 | [0080](0080-suggestions-that-a-person-decides.md) | Suggestions that a person decides | accepted | 2026-12-31 |
+| [0083](0083-only-a-confirmed-alarm-opens-a-downtime.md) | Only a code that a planner confirmed opens a downtime, and its end approves no work | accepted | 2026-12-31 |
