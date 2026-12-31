@@ -7831,7 +7831,7 @@
       "AssetPlannedStop": "Geplanter Stillstand",
       "AssetUnplannedStop": "Ungeplanter Stillstand",
       "AssetUnknown": "Unbekannt",
-      "LinkUncertain": "Unsicher",
+      "LinkUncertain": "Unsicher, keine Charge",
       "InspectionConforming": "Bestanden",
       "InspectionNonconforming": "Nicht bestanden",
       "ActionPaused": "Pausiert",
@@ -7863,10 +7863,21 @@
       "reopened": "Eine wieder geöffnete Arbeit bleibt dieselbe Arbeit. Sie zählt einmal, und jedes Wiederöffnen zählt daneben.",
       "firstDue": "Der erste Termin ist der vom Anfang. Er bleibt, wenn jemand die Arbeit verschiebt.",
       "dueNow": "Der andere Termin gilt jetzt, und die verbleibende Zeit wird an ihm gemessen.",
-      "nobody": "Arbeiten ohne Person stehen hier auch dann, wenn sie noch im Zeitplan sind."
+      "nobody": "Arbeiten ohne Person stehen hier auch dann, wenn sie noch im Zeitplan sind.",
+      "unknownTime": "Unbekannte Zeit ist Zeit, in der niemand einen Zustand erfasst hat. Sie zählt weder als Betrieb noch als Stillstand.",
+      "sharesLate": "Der Anteil ist der verspätete Teil der Arbeiten mit Termin. Der Anteil davor stammt aus dem gleich langen Zeitraum vor diesem.",
+      "fewBefore": "Neben der Änderung steht die Zahl der Arbeiten davor. Wenige Arbeiten bewegen einen Anteil stark.",
+      "noJudgement": "Die Zahlen bewerten keinen Lieferanten, und ihretwegen wird nichts gesperrt.",
+      "noBatch": "Niemand erfasst, aus welcher Lieferung ein verbrauchtes Teil kam. Verbrauch und Störungen gelten daher für das Teil, und der Bezug zum Lieferanten ist unsicher.",
+      "signatures": "Hier steht nur die Zahl der Unterschriften. Die Unterschriften selbst stehen bei der Prüfung, für alle, die sie lesen dürfen."
     },
     "repeatWindow_one": "Eine Störung gilt als wiederholt, wenn die letzte ihrer Art höchstens {{count}} Tag her ist.",
     "repeatWindow_other": "Eine Störung gilt als wiederholt, wenn die letzte ihrer Art höchstens {{count}} Tage her ist.",
-    "otherPage": "Nicht auf dieser Seite"
+    "otherPage": "Nicht auf dieser Seite",
+    "strips": {
+      "title": "Zustände im Zeitverlauf",
+      "of": "{{asset}}. {{states}}",
+      "mark": "{{state}}: {{from}} bis {{to}}"
+    }
   }
 }

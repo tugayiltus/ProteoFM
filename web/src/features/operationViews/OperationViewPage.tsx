@@ -17,6 +17,7 @@ import { OperationFilters } from './OperationFilters';
 import { OperationPivot } from './OperationPivot';
 import { OperationProblem } from './OperationProblem';
 import { OperationTable, OperationTotals } from './OperationTable';
+import { StateStrips } from './StateStrips';
 import { TimeHelp } from './TimeHelp';
 import { ViewHelp } from './ViewHelp';
 import { questionOf } from './filter';
@@ -46,6 +47,7 @@ function Result({ view }: { view: OperationViewItem }) {
       {data && <ViewHelp view={data} />}
       {data && <OperationTotals view={data} address={address} />}
       {data?.id === 'V01' && data.rows.items.length > 0 && <DemandByHour view={data} />}
+      {data?.id === 'V05' && data.rows.items.length > 0 && <StateStrips view={data} />}
       {data?.pivot && data.rows.items.length > 0 && <OperationPivot view={data} pivot={data.pivot} address={address} />}
       {data && (
         <ListFrame address={address} none={t('operationViews.none')} error={null} data={data.rows}>

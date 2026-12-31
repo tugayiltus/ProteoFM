@@ -159,7 +159,7 @@ export const PAUSED_ANSWER = answerOf(PAUSED, { TotalWaitingMinutes: number(4500
 
 const FILTER: Cells = { Site: text(SITE.name), Part: text('Air filter'), Unit: { unit: 'Piece' }, Vendor: text('Nordwell'), SupplierLink: term('LinkUncertain') };
 /** The pumps used more filters than the fans, but they also ran ten times as long. The boilers did not run, so they have no rate. */
-export const USE_ANSWER = answerOf(PART_USE, { Uses: number(17), Used: number(17) }, [
+export const USE_ANSWER = answerOf(PART_USE, { Uses: number(17), Used: gap('NotComparable') }, [
   {
     key: 'pumps', of: {
       ...FILTER, AssetGroup: text('Pumps'), AssetCount: number(4), Uses: number(10), Used: number(10), AssetsWithHours: number(4), RunningMinutes: number(60_000),

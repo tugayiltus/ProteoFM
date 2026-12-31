@@ -6,6 +6,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { inspectionAddress } from '../inspections/inspections';
 import { PERIOD_COLORS } from '../maintenance/maintenance';
 import { FigureCard } from '../reports/FigureCard';
 import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
@@ -57,6 +58,11 @@ function Cell({ column, cell, row, href }: { column: OperationColumn; cell: Oper
 
   if (column.id === 'Number' && row.workOrderId && cell.text) {
     return <Link href={workOrderAddress(row.workOrderId)}>{text}</Link>;
+  }
+
+  // The server names the inspection only to whoever may read it with its answers and signatures.
+  if (column.id === 'Title' && row.inspectionId && cell.text) {
+    return <Link href={inspectionAddress(row.inspectionId)}>{text}</Link>;
   }
 
   if (cell.status) {

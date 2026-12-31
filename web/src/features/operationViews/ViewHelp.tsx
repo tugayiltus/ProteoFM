@@ -10,6 +10,10 @@ const LINES = {
   V01: ['openingHour', 'labourHours', 'shiftLabour'],
   V03: ['repeated', 'planned', 'reopened'],
   V04: ['firstDue', 'dueNow', 'nobody'],
+  V05: ['unknownTime'],
+  V06: ['sharesLate', 'fewBefore'],
+  V07: ['noBatch', 'noJudgement'],
+  V08: ['signatures'],
 } as const;
 const VIEWS = Object.keys(LINES) as (keyof typeof LINES)[];
 

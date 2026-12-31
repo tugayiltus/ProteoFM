@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { problem, type FakeApi } from '../../../test/fakeApi';
-import { interventionServer } from '../../../test/interventions';
+import { INSPECTION_ID, interventionServer } from '../../../test/interventions';
 import { SITE } from '../../../test/locations';
 import { BORA, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
@@ -102,7 +102,7 @@ test('shares, points, months, units and words of the server are written for peop
   expect(trend[1]?.slice(6)).toEqual(['50%', '0', 'Nothing to compare with', 'Nothing to compare with']);
   await router.navigate('/reports/operations/V07');
   const parts = cellsOf(await screen.findByRole('table', { name: 'Parts and their vendors' }));
-  expect(parts[0]?.slice(1)).toEqual(['Nordwell', 'Air filter', 'Piece', 'January 2027', '10', '€12.50', '€125.00', '4', '2', 'Uncertain']);
+  expect(parts[0]?.slice(1)).toEqual(['Nordwell', 'Air filter', 'Piece', 'January 2027', '10', '€12.50', '€125.00', '4', '2', 'Uncertain, no batch']);
   expect(parts[1]?.[1]).toBe('No purchase recorded');
 });
 
@@ -162,4 +162,44 @@ test('late work shows its first target, the one that counts now and the time lef
   // The total stands above the row, and each opens its own list.
   const [total] = screen.getAllByRole('link', { name: 'Without a person: 1' });
   expect(total).toHaveAttribute('href', expect.stringContaining('/reports/operations/V04/works?figure=Unassigned'));
+});
+
+test('the states of an asset are one strip, each with its word and its time, and unknown time stays unknown', async () => {
+  await openApp('/reports/operations/V05', interventionServer());
+  const table = await screen.findByRole('table', { name: 'States of the assets' });
+  expect(cellsOf(table).map((cells) => cells[2])).toEqual(['Running', 'Planned stop', 'Unplanned stop', 'Unknown']);
+  const strip = screen.getByRole('img', { name: /^Booster pump · Main site: Running: 480 minutes, Planned stop: 120 minutes, Unplanned stop: 240 minutes, Unknown: 600 minutes$/ });
+  expect([...strip.querySelectorAll('title')].map(({ textContent }) => textContent.replaceAll(/\s/g, ' '))).toEqual([
+    'Running: Jan 4, 2027, 12:00 AM to Jan 4, 2027, 8:00 AM', 'Planned stop: Jan 4, 2027, 8:00 AM to Jan 4, 2027, 10:00 AM',
+    'Unplanned stop: Jan 4, 2027, 10:00 AM to Jan 4, 2027, 2:00 PM', 'Unknown: Jan 4, 2027, 2:00 PM to Jan 5, 2027, 12:00 AM',
+  ]);
+  // The words stand beside the drawing for everybody, not only for a screen reader.
+  expect(screen.getByText(/^Unknown: 600\sminutes$/)).toBeInTheDocument();
+  expect(screen.getByText(/^Unknown time is time in which nobody recorded a state\./)).toBeInTheDocument();
+});
+
+test('the change of a share stands beside the number of works that it is compared with', async () => {
+  await openApp('/reports/operations/V06', interventionServer());
+  const table = await screen.findByRole('table', { name: 'Late work against the period before' });
+  expect(within(table).getAllByRole('columnheader').slice(-3).map(({ textContent }) => textContent)).toEqual([
+    'Works with a target before', 'Share late before', 'Change of the share',
+  ]);
+  expect(cellsOf(table)[0]?.slice(-3)).toEqual(['4', '25%', '+25 points']);
+  expect(screen.getByText(/Few works move a share a lot\.$/)).toBeInTheDocument();
+});
+
+test('prices and faults of parts judge no vendor', async () => {
+  await openApp('/reports/operations/V07', interventionServer());
+  expect(await screen.findByText('The numbers do not judge a vendor, and nothing is blocked because of them.')).toBeInTheDocument();
+  expect(screen.getByText(/the link to the vendor is uncertain\.$/)).toBeInTheDocument();
+});
+
+test('the number of signatures is for everybody, the way to them only for whoever may read the inspection', async () => {
+  await openApp('/reports/operations/V08', interventionServer());
+  const table = await screen.findByRole('table', { name: 'Inspections and corrections' });
+  const [read, closed] = cellsOf(table);
+  expect(read?.slice(5)).toEqual(['Not passed', '80', '9', '90%', '1', '3', '2', '2,880 minutes', '1', '1']);
+  expect(closed?.slice(-2)).toEqual(['1', '1']);
+  expect(within(table).getByRole('link', { name: 'Fire doors' })).toHaveAttribute('href', `/inspections/${INSPECTION_ID}`);
+  expect(within(table).queryByRole('link', { name: 'Pump room' })).not.toBeInTheDocument();
 });

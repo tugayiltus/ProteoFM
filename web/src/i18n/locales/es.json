@@ -7937,7 +7937,7 @@
       "AssetPlannedStop": "Parada prevista",
       "AssetUnplannedStop": "Parada imprevista",
       "AssetUnknown": "Desconocido",
-      "LinkUncertain": "Incierta",
+      "LinkUncertain": "Incierto, sin lote",
       "InspectionConforming": "Conforme",
       "InspectionNonconforming": "No conforme",
       "ActionPaused": "Puesto en pausa",
@@ -7969,11 +7969,22 @@
       "reopened": "Un trabajo reabierto sigue siendo el mismo trabajo. Cuenta una vez, y cada reapertura cuenta aparte.",
       "firstDue": "La primera fecha es la del principio. Se mantiene cuando alguien aplaza el trabajo.",
       "dueNow": "La fecha límite es la que cuenta ahora, y el tiempo restante se mide con ella.",
-      "nobody": "Los trabajos sin persona figuran aquí también cuando aún están a tiempo."
+      "nobody": "Los trabajos sin persona figuran aquí también cuando aún están a tiempo.",
+      "unknownTime": "El tiempo desconocido es aquel en que nadie registró un estado. No cuenta como marcha ni como parada.",
+      "sharesLate": "El porcentaje es la parte atrasada de los trabajos con fecha límite. El porcentaje anterior es el del periodo de igual duración justo antes de este.",
+      "fewBefore": "Junto al cambio figura el número de trabajos anteriores. Con pocos trabajos, un porcentaje cambia mucho.",
+      "noJudgement": "Las cifras no juzgan a ningún proveedor y no se bloquea nada por ellas.",
+      "noBatch": "Nadie registra de qué entrega salió una pieza usada. Por eso el consumo y las averías son de la pieza, y la relación con el proveedor es incierta.",
+      "signatures": "Aquí solo figura el número de firmas. Las firmas están en la inspección, para quien puede leerla."
     },
     "repeatWindow_one": "Una avería cuenta como repetida si la última de su tipo fue hace {{count}} día como máximo.",
     "repeatWindow_other": "Una avería cuenta como repetida si la última de su tipo fue hace {{count}} días como máximo.",
     "repeatWindow_many": "Una avería cuenta como repetida si la última de su tipo fue hace {{count}} de días como máximo.",
-    "otherPage": "No está en esta página"
+    "otherPage": "No está en esta página",
+    "strips": {
+      "title": "Estados a lo largo del tiempo",
+      "of": "{{asset}} ({{states}})",
+      "mark": "{{state}}: de {{from}} a {{to}}"
+    }
   }
 }

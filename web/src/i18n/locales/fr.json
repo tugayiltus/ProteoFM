@@ -7937,7 +7937,7 @@
       "AssetPlannedStop": "Arrêt prévu",
       "AssetUnplannedStop": "Arrêt imprévu",
       "AssetUnknown": "Inconnu",
-      "LinkUncertain": "Incertain",
+      "LinkUncertain": "Incertain, sans lot",
       "InspectionConforming": "Conforme",
       "InspectionNonconforming": "Non conforme",
       "ActionPaused": "Mis en pause",
@@ -7969,11 +7969,22 @@
       "reopened": "Un travail rouvert reste le même travail. Il compte une fois, et chaque réouverture compte à part.",
       "firstDue": "La première échéance est celle du début. Elle reste quand quelqu’un déplace le travail.",
       "dueNow": "L’autre échéance est celle qui compte maintenant, et le temps restant se mesure par rapport à elle.",
-      "nobody": "Les travaux sans personne figurent ici aussi quand ils sont encore dans les temps."
+      "nobody": "Les travaux sans personne figurent ici aussi quand ils sont encore dans les temps.",
+      "unknownTime": "Le temps inconnu est celui où personne n’a noté d’état. Il ne compte ni comme marche ni comme arrêt.",
+      "sharesLate": "La part est celle des travaux en retard parmi ceux qui ont une échéance. La part d’avant vient de la période de même durée qui précède.",
+      "fewBefore": "Le nombre de travaux d’avant figure à côté de l’évolution. Avec peu de travaux, une part bouge beaucoup.",
+      "noJudgement": "Les chiffres ne jugent aucun fournisseur, et rien n’est bloqué à cause d’eux.",
+      "noBatch": "Personne ne note de quelle livraison vient une pièce utilisée. La consommation et les pannes concernent donc la pièce, et le lien avec le fournisseur est incertain.",
+      "signatures": "Seul le nombre de signatures figure ici. Les signatures elles-mêmes se trouvent dans l’inspection, pour qui peut la lire."
     },
     "repeatWindow_one": "Une panne compte comme répétée si la dernière du même type date de {{count}} jour au plus.",
     "repeatWindow_other": "Une panne compte comme répétée si la dernière du même type date de {{count}} jours au plus.",
     "repeatWindow_many": "Une panne compte comme répétée si la dernière du même type date de {{count}} de jours au plus.",
-    "otherPage": "Pas sur cette page"
+    "otherPage": "Pas sur cette page",
+    "strips": {
+      "title": "États au fil du temps",
+      "of": "{{asset}} : {{states}}",
+      "mark": "{{state}} : de {{from}} à {{to}}"
+    }
   }
 }

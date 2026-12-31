@@ -7831,7 +7831,7 @@
       "AssetPlannedStop": "Planlı duruş",
       "AssetUnplannedStop": "Plansız duruş",
       "AssetUnknown": "Bilinmiyor",
-      "LinkUncertain": "Kesin değil",
+      "LinkUncertain": "Belirsiz, parti yok",
       "InspectionConforming": "Uygun",
       "InspectionNonconforming": "Uygun değil",
       "ActionPaused": "Duraklatıldı",
@@ -7863,10 +7863,21 @@
       "reopened": "Yeniden açılan iş aynı iş olarak kalır. Bir kez sayılır, her yeniden açılma da ayrıca sayılır.",
       "firstDue": "İlk hedef baştaki hedeftir. İş ertelenince değişmez.",
       "dueNow": "Şimdi geçerli olan diğer hedeftir, kalan süre de ona göre ölçülür.",
-      "nobody": "Kişisi olmayan işler, süresi geçmemiş olsa da burada durur."
+      "nobody": "Kişisi olmayan işler, süresi geçmemiş olsa da burada durur.",
+      "unknownTime": "Bilinmeyen süre, kimsenin durum kaydetmediği süredir. Ne çalışma ne duruş sayılır.",
+      "sharesLate": "Oran, hedefi olan işlerin geciken bölümüdür. Önceki oran, bu dönemden hemen önceki aynı uzunluktaki dönemden gelir.",
+      "fewBefore": "Önceki iş sayısı değişimin yanında durur. Az iş, oranı çok oynatır.",
+      "noJudgement": "Sayılar tedarikçiyi yargılamaz ve onlar yüzünden hiçbir şey engellenmez.",
+      "noBatch": "Kullanılan parçanın hangi teslimattan geldiği kaydedilmez. Bu yüzden kullanım ve arıza sayıları parçaya aittir, tedarikçiyle bağlantı belirsizdir.",
+      "signatures": "Burada yalnızca imza sayısı durur. İmzaların kendisi, okuma yetkisi olanlar için denetimin sayfasındadır."
     },
     "repeatWindow_one": "Aynı türden son arıza en çok {{count}} gün önceyse arıza tekrarlayan sayılır.",
     "repeatWindow_other": "Aynı türden son arıza en çok {{count}} gün önceyse arıza tekrarlayan sayılır.",
-    "otherPage": "Bu sayfada yok"
+    "otherPage": "Bu sayfada yok",
+    "strips": {
+      "title": "Zaman içinde durumlar",
+      "of": "{{asset}} – {{states}}",
+      "mark": "{{state}}: {{from}} ile {{to}} arası"
+    }
   }
 }

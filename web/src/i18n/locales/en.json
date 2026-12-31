@@ -7831,7 +7831,7 @@
       "AssetPlannedStop": "Planned stop",
       "AssetUnplannedStop": "Unplanned stop",
       "AssetUnknown": "Unknown",
-      "LinkUncertain": "Uncertain",
+      "LinkUncertain": "Uncertain, no batch",
       "InspectionConforming": "Passed",
       "InspectionNonconforming": "Not passed",
       "ActionPaused": "Paused",
@@ -7863,10 +7863,21 @@
       "reopened": "A work that was opened again stays the same work. It counts once, and each time it was opened again counts beside it.",
       "firstDue": "The first target is the one from the start. It stays when somebody moves the work.",
       "dueNow": "The other target counts now, and the time left is measured against it.",
-      "nobody": "Work without a person is listed also when it is still in time."
+      "nobody": "Work without a person is listed also when it is still in time.",
+      "unknownTime": "Unknown time is time in which nobody recorded a state. It counts neither as running nor as a stop.",
+      "sharesLate": "The share is the late part of the works with a target. The share before comes from the period of the same length before this one.",
+      "fewBefore": "The number of works before stands beside the change. Few works move a share a lot.",
+      "noJudgement": "The numbers do not judge a vendor, and nothing is blocked because of them.",
+      "noBatch": "Nobody records which delivery a used part came from. So use and faults stand for the part, and the link to the vendor is uncertain.",
+      "signatures": "Only the number of signatures stands here. The signatures themselves stand with the inspection, for whoever may read it."
     },
     "repeatWindow_one": "A fault counts as a repeated one when the last of its kind is no more than {{count}} day old.",
     "repeatWindow_other": "A fault counts as a repeated one when the last of its kind is no more than {{count}} days old.",
-    "otherPage": "Not on this page"
+    "otherPage": "Not on this page",
+    "strips": {
+      "title": "States over time",
+      "of": "{{asset}}: {{states}}",
+      "mark": "{{state}}: {{from}} to {{to}}"
+    }
   }
 }
