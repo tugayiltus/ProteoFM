@@ -96,7 +96,10 @@ for (const [size, viewport] of [['a wide screen', WIDE_SCREEN], ['a phone', NARR
     await open(page, '/reports/operations/A13', api);
     await expect(title(page, PAUSED_WORK)).toBeVisible();
     await expectUsable(page);
-    await page.getByRole('button', { name: `Actions for ${PUMP_CHECK.number}` }).focus();
+    const actions = page.getByRole('button', { name: `Actions for ${PUMP_CHECK.number}` });
+    await actions.focus();
+    // WebKit scrolls to the focus a moment later. A person presses the key when the button is in sight.
+    await expect(actions).toBeInViewport();
     await page.keyboard.press('Enter');
     await page.getByRole('menuitem', { name: 'Continue the work', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Continue the work' });
