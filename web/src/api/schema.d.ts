@@ -15960,6 +15960,16 @@ export interface components {
         };
         /** @enum {unknown} */
         OperatingStatusSource: "Observed" | "Reported" | "Measured" | null;
+        OperationActions: {
+            /** Format: int32 */
+            version: number;
+            isCall: boolean;
+            canAssign: boolean;
+            canResume: boolean;
+            canContinue: boolean;
+            canPostpone: boolean;
+            canCancel: boolean;
+        };
         OperationAmount: {
             currency: string;
             /** Format: double */
@@ -15979,6 +15989,8 @@ export interface components {
             at?: null | string;
             amounts?: null | components["schemas"]["OperationAmount"][];
             gap?: null | components["schemas"]["OperationGap"];
+            term?: null | components["schemas"]["OperationTerm"];
+            unit?: null | components["schemas"]["PartUnit"];
         };
         OperationColumn: {
             id: components["schemas"]["OperationColumnId"];
@@ -15986,11 +15998,13 @@ export interface components {
             opensWorks?: boolean;
         };
         /** @enum {unknown} */
-        OperationColumnId: "Site" | "Building" | "Floor" | "Area" | "WorkType" | "Template" | "ProcedureVersion" | "AssetGroup" | "Asset" | "Department" | "Team" | "Person" | "Priority" | "Status" | "MaintenanceStatus" | "Number" | "Title" | "OpenedBy" | "Vendor" | "Reason" | "Day" | "Week" | "Works" | "Opened" | "Completed" | "Cancelled" | "Open" | "OpenAtEnd" | "Late" | "Unassigned" | "WithoutTime" | "Samples" | "EstimateSamples" | "TargetSamples" | "DeviationSamples" | "Periods" | "Evidence" | "NetMinutes" | "WorksPerHour" | "EstimateMinutes" | "ElapsedMinutes" | "WaitingMinutes" | "DeviationMinutes" | "TargetMinutes" | "MovedMinutes" | "CreatedAt" | "CalledAt" | "PlannedArrivalAt" | "ArrivedAt" | "StartedAt" | "DeliveredAt" | "ClosedAt" | "FirstDueAt" | "PreviousDueAt" | "DueAt" | "ChangedAt" | "Cost";
+        OperationColumnId: "Site" | "Building" | "Floor" | "Area" | "WorkType" | "Template" | "ProcedureVersion" | "AssetGroup" | "Asset" | "Department" | "Team" | "Person" | "Priority" | "Status" | "MaintenanceStatus" | "Number" | "Title" | "OpenedBy" | "Vendor" | "Reason" | "Day" | "Week" | "Works" | "Opened" | "Completed" | "Cancelled" | "Open" | "OpenAtEnd" | "Late" | "Unassigned" | "WithoutTime" | "Samples" | "EstimateSamples" | "TargetSamples" | "DeviationSamples" | "Periods" | "Evidence" | "NetMinutes" | "WorksPerHour" | "EstimateMinutes" | "ElapsedMinutes" | "WaitingMinutes" | "DeviationMinutes" | "TargetMinutes" | "MovedMinutes" | "CreatedAt" | "CalledAt" | "PlannedArrivalAt" | "ArrivedAt" | "StartedAt" | "DeliveredAt" | "ClosedAt" | "FirstDueAt" | "PreviousDueAt" | "DueAt" | "ChangedAt" | "Cost" | "Hour" | "Shift" | "Requests" | "Worked" | "CapacityMinutes" | "WorkGroup" | "WithTarget" | "LeftMinutes" | "Condition" | "FromAt" | "UntilAt" | "RunningMinutes" | "PlannedStopMinutes" | "UnplannedStopMinutes" | "UnknownMinutes" | "LateRate" | "PreviousWorks" | "PreviousLateRate" | "RateDifference" | "FaultKind" | "Faults" | "RepeatedFaults" | "PlannedRepeats" | "Reopened" | "Reopenings" | "Part" | "Unit" | "Month" | "Received" | "UnitPrice" | "PaidAmount" | "Used" | "SupplierLink" | "AssetCount" | "AssetsWithHours" | "Uses" | "UsePerHour" | "CostPerUse" | "Intervals" | "ChangeDays" | "HandedInAt" | "Score" | "Conformity" | "Answered" | "AnsweredRate" | "CriticalFailures" | "FindingCount" | "Corrected" | "CorrectionMinutes" | "Signatures" | "HoldReason" | "PausedAt" | "PausedMinutes" | "TotalWaitingMinutes" | "LastAction" | "LastActionAt";
         /** @enum {unknown} */
-        OperationColumnKind: "Text" | "WorkType" | "Status" | "MaintenanceStatus" | "Priority" | "Works" | "Number" | "Minutes" | "Rate" | "Day" | "Time" | "Money";
+        OperationColumnKind: "Text" | "WorkType" | "Status" | "MaintenanceStatus" | "Priority" | "Works" | "Number" | "Minutes" | "Rate" | "Day" | "Time" | "Money" | "Hour" | "Term" | "Percent" | "Unit";
         /** @enum {unknown} */
-        OperationGap: "NoTime" | "NoEstimate" | "NoTarget" | "NoCost" | "NotKept" | "NoRight" | "FewPersons" | "WithoutLabour" | "NotComparable" | null;
+        OperationFilterField: "WorkType" | "Status" | "Priority" | "Department" | "Team" | "Assignee" | "Shift" | "Hour";
+        /** @enum {unknown} */
+        OperationGap: "NoTime" | "NoEstimate" | "NoTarget" | "NoCost" | "NotKept" | "NoRight" | "FewPersons" | "WithoutLabour" | "NotComparable" | "NoSamples" | "NoFaultKind" | "NoPurchase" | "HoursUnknown" | "NoHours" | null;
         OperationPivot: {
             rows: components["schemas"]["OperationColumnId"][];
             split: components["schemas"]["OperationColumnId"];
@@ -16001,8 +16015,13 @@ export interface components {
             timeZone: null | string;
             /** Format: uuid */
             workOrderId: null | string;
+            /** Format: uuid */
+            inspectionId: null | string;
             cells: components["schemas"]["OperationCell"][];
+            actions: null | components["schemas"]["OperationActions"];
         };
+        /** @enum {unknown} */
+        OperationTerm: "WorkOfMaintenance" | "WorkOfMeasurement" | "WorkOfInspection" | "WorkOnFault" | "OtherWork" | "AssetRunning" | "AssetPlannedStop" | "AssetUnplannedStop" | "AssetUnknown" | "LinkUncertain" | "InspectionConforming" | "InspectionNonconforming" | "HeldForParts" | "HeldForAccess" | "HeldForVendor" | "HeldForApproval" | "HeldForOther" | "ActionPaused" | "ActionAssigned" | "ActionCommented" | "ActionFileAdded" | "ActionTimeAdded" | "ActionRescheduled" | "ActionEscalated" | "ActionOfVendor" | "ActionOther" | null;
         OperationView: {
             id: string;
             /** Format: date-time */
@@ -16020,15 +16039,18 @@ export interface components {
             totals: components["schemas"]["OperationCell"][];
             pivot: null | components["schemas"]["OperationPivot"];
             rows: components["schemas"]["PageOfOperationRow"];
+            /** Format: int32 */
+            repeatDays?: null | number;
         };
         OperationViewItem: {
             id: string;
             reports: string[];
             columns: components["schemas"]["OperationColumn"][];
             pivot: null | components["schemas"]["OperationPivot"];
-            hasStatus: boolean;
+            filters: components["schemas"]["OperationFilterField"][];
             canSplitByPerson: boolean;
             obstacle: null | components["schemas"]["ReportObstacle"];
+            hasStatus?: boolean;
         };
         OperationWork: {
             /** Format: uuid */
@@ -16055,6 +16077,7 @@ export interface components {
             /** Format: int32 */
             workMinutes: null | number;
             hidesPerson: boolean;
+            actions: null | components["schemas"]["OperationActions"];
         };
         OrganizationSettings: {
             name: string;
@@ -16067,6 +16090,11 @@ export interface components {
             /** Format: int32 */
             version: number;
             personalDataNote?: null | string;
+            /**
+             * Format: int32
+             * @default 30
+             */
+            repeatDays: number;
         };
         OrganizationSettingsChange: {
             name: null | string;
@@ -16075,6 +16103,8 @@ export interface components {
             /** Format: int32 */
             version: number;
             personalDataNote?: null | string;
+            /** Format: int32 */
+            repeatDays?: null | number;
         };
         OwnInvitation: {
             /** Format: uuid */
@@ -24911,6 +24941,10 @@ export interface operations {
                 departmentId?: string;
                 teamId?: string;
                 byPerson?: boolean;
+                priority?: components["schemas"]["WorkPriority"];
+                assigneeId?: string;
+                shiftId?: string;
+                hour?: number;
                 page?: number;
                 pageSize?: number;
             };
@@ -24949,6 +24983,10 @@ export interface operations {
                 departmentId?: string;
                 teamId?: string;
                 byPerson?: boolean;
+                priority?: components["schemas"]["WorkPriority"];
+                assigneeId?: string;
+                shiftId?: string;
+                hour?: number;
                 page?: number;
                 pageSize?: number;
             };
@@ -24987,6 +25025,10 @@ export interface operations {
                 departmentId?: string;
                 teamId?: string;
                 byPerson?: boolean;
+                priority?: components["schemas"]["WorkPriority"];
+                assigneeId?: string;
+                shiftId?: string;
+                hour?: number;
             };
             header?: never;
             path: {
