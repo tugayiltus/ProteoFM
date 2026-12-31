@@ -1,6 +1,7 @@
 import type { components } from '../src/api/schema';
 import type { FakeApi } from './fakeApi';
 import { COLD_STORE } from './measurements';
+import { BORA } from './members';
 import { CYCLES, HEAT } from './meters';
 import { NORTH } from './people';
 
@@ -57,6 +58,15 @@ export const REMOVED: Channel = {
   ...COUNTING, channel: { ...COUNTING.channel, id: id('e414'), name: 'Old sensor', isActive: false, counts: false, isSubmeter: true },
 };
 const ALL_CHANNELS = [COUNTING, BY_HAND, SILENT, REMOVED];
+
+/** After somebody has let the readings by hand count. */
+export const CHOSEN: Channel = {
+  ...BY_HAND, channel: { ...BY_HAND.channel, counts: true }, version: 3,
+  choices: [
+    { channelId: BY_HAND.channel.id, channelName: 'Cycles by hand', validFrom: '2026-12-30T09:00:00Z', chosenBy: BORA.displayName, reason: 'The sensor is broken' },
+    ...COUNTING.choices,
+  ],
+};
 
 /** Answers for the list and for every channel. */
 export function onChannels(api: FakeApi) {

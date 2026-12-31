@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
-import { BY_HAND, CHANNELS, COUNTING, onChannels, REMOVED } from '../../../test/channels';
+import { BY_HAND, CHANNELS, CHOSEN, COUNTING, onChannels, REMOVED } from '../../../test/channels';
 import { FakeApi, problem } from '../../../test/fakeApi';
 import { OTHER_SITE, TREE } from '../../../test/locations';
 import { COLD_STORE, onMeasurements } from '../../../test/measurements';
+import { BORA } from '../../../test/members';
 import { CYCLES, onMeters } from '../../../test/meters';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
+import en from '../../i18n/locales/en.json';
 
 const PLANNER = ['ViewLocations', 'ViewTeams', 'ViewAssets', 'ViewWorkOrders', 'ManageWorkOrders'] as const;
 const TECHNICIAN = ['ViewLocations', 'ViewAssets'] as const;
@@ -173,4 +175,56 @@ test('the page of a submeter out of use says both', async () => {
   await openApp(addressOf(REMOVED), serverFor(PLANNER));
   expect(await screen.findByText('Out of use')).toBeInTheDocument();
   expect(screen.getByText('Only to compare, submeter')).toBeInTheDocument();
+});
+
+test('another channel counts only after a reason, and the dialog says that two channels never count twice', async () => {
+  const path = `${CHANNELS}/${BY_HAND.channel.id}/count`;
+  let isChosen = false;
+  const server = serverFor(PLANNER).on({
+    [`GET ${CHANNELS}/${BY_HAND.channel.id}`]: () => (isChosen ? CHOSEN : BY_HAND),
+    [`POST ${path}`]: () => {
+      isChosen = true;
+      return undefined;
+    },
+  });
+  const app = await openApp(addressOf(BY_HAND), server);
+  await app.user.click(await screen.findByRole('button', { name: 'Let this channel count' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Let this channel count' }));
+  expect(dialog.getByText(/Two channels of one meter never count twice/)).toBeInTheDocument();
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect(server.sent(`POST ${path}`)).toEqual([]);
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The sensor is broken');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(`POST ${path}`)).toEqual([{ version: 2, reason: 'The sensor is broken' }]));
+  const chosen = await rowOf('Cycles by hand');
+  expect(chosen.getByText('The sensor is broken')).toBeInTheDocument();
+  expect(chosen.getByText(BORA.displayName)).toBeInTheDocument();
+  expect((await rowOf('Pump controller')).getByText('First channel of the meter')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Let this channel count' })).not.toBeInTheDocument();
+});
+
+test('a refusal of the choice stands in the dialog', async () => {
+  const server = serverFor(PLANNER).on({
+    [`POST ${CHANNELS}/${BY_HAND.channel.id}/count`]: () => problem(409, 'channel.counts_already'),
+  });
+  const app = await openApp(addressOf(BY_HAND), server);
+  await app.user.click(await screen.findByRole('button', { name: 'Let this channel count' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Let this channel count' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The sensor is broken');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectAlert(en.problem.channel_counts_already);
+});
+
+test('a channel that needs a reset leads a planner to the meter', async () => {
+  const waiting = { ...COUNTING, needsReset: true };
+  const server = serverFor(PLANNER).on({ [`GET ${CHANNELS}/${COUNTING.channel.id}`]: () => waiting });
+  await openApp(addressOf(COUNTING), server);
+  expect(await screen.findByText('The counter shows less than its last reading')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Enter the reset at the meter' })).toHaveAttribute('href', `/meters/${CYCLES.meter.id}`);
+});
+
+test('a person who may only look sees the choices, but cannot change them', async () => {
+  await openApp(addressOf(BY_HAND), serverFor(TECHNICIAN));
+  expect(await screen.findByRole('heading', { name: 'Which channel counts' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Let this channel count' })).not.toBeInTheDocument();
 });

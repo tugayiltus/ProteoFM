@@ -3321,7 +3321,18 @@
       "Sound": "Ses düzeyi",
       "Illuminance": "Aydınlık düzeyi"
     },
-    "submeter": "alt sayaç"
+    "submeter": "alt sayaç",
+    "letCount": "Bu kanal sayılsın",
+    "letCountHelp": "Artık sayaç için bu kanalın değerleri sayılır, önceki kanal yalnızca karşılaştırma içindir. Bir sayacın iki kanalı asla iki kez sayılmaz.",
+    "choices": "Hangi kanal sayılıyor",
+    "oneCounts": "Bir sayacın aynı anda yalnızca bir kanalı sayılır. Diğerleri karşılaştırma içindir.",
+    "noChoice": "Henüz hiçbir kanal sayılmadı.",
+    "countsFrom": "Sayılmaya başladı",
+    "chosenBy": "Seçen",
+    "firstChannel": "Sayacın ilk kanalı",
+    "needsReset": "Sayaç, son okumadan daha düşük gösteriyor",
+    "needsResetHelp": "Biri sayaçta sıfırlamayı girene kadar daha düşük değerler sayılmaz.",
+    "toMeter": "Sıfırlamayı sayaçta gir"
   },
   "procedures": {
     "title": "Prosedürler",

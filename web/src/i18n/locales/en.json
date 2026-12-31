@@ -3321,7 +3321,18 @@
       "Sound": "Sound level",
       "Illuminance": "Light level"
     },
-    "submeter": "submeter"
+    "submeter": "submeter",
+    "letCount": "Let this channel count",
+    "letCountHelp": "From now on the values of this channel count for the meter, and the channel before it only compares. Two channels of one meter never count twice.",
+    "choices": "Which channel counts",
+    "oneCounts": "Only one channel of a meter counts at a time. The others are there to compare.",
+    "noChoice": "No channel has counted yet.",
+    "countsFrom": "Counts from",
+    "chosenBy": "Chosen by",
+    "firstChannel": "First channel of the meter",
+    "needsReset": "The counter shows less than its last reading",
+    "needsResetHelp": "Lower values count for nothing until somebody enters the reset at the meter.",
+    "toMeter": "Enter the reset at the meter"
   },
   "procedures": {
     "title": "Procedures",

@@ -14,6 +14,13 @@ export type ChannelDetails = Schemas['ChannelDetails'];
 export type ChannelChange = Schemas['ChannelChange'];
 export type NewChannel = Schemas['NewChannel'];
 export type QuantityUnits = Schemas['QuantityUnits'];
+export type ChannelSample = Schemas['ChannelSample'];
+export type NewSample = Schemas['NewSample'];
+export type SampleResult = Schemas['SampleResult'];
+export type ConnectionState = Schemas['ChannelConnection']['state'];
+export type Quality = ChannelSample['quality'];
+
+export const QUALITIES = ['Good', 'Uncertain', 'Bad'] as const satisfies readonly Quality[];
 
 export const SOURCES = ['Machine', 'Gateway', 'Manual'] as const satisfies readonly Schemas['ChannelSource'][];
 
@@ -73,6 +80,31 @@ export function useChannelChanges(id: string) {
     change: (body: ChannelChange) => send('change', body, (headers) => (
       unwrap(api.PUT('/api/v1/orgs/{orgId}/channels/{id}', { params: { path }, headers, body }))
     )),
+    count: (body: Schemas['ChannelCount']) => send('count', body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/channels/{id}/count', { params: { path }, headers, body }))
+    )),
+    /** Says what would happen with these values. Nothing is stored, so nothing is read again either. */
+    check: (samples: NewSample[]) => unwrap(api.POST('/api/v1/orgs/{orgId}/channels/{id}/samples/check', { params: { path }, body: { samples } })),
     refresh,
   };
+}
+
+export function useChannelSamples(id: string, quality: Quality | null, page: number) {
+  const orgId = useOrgId();
+  const query = { ...(quality && { quality }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'channel', id, 'samples', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/channels/{id}/samples', { params: { path: { orgId, id }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** The state of the connection. It is asked only when a person tests it. */
+export function useConnectionTest(id: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...root(orgId), 'channel', id, 'connection'],
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/channels/{id}/connection', { params: { path: { orgId, id } } })),
+    enabled: false,
+  });
 }

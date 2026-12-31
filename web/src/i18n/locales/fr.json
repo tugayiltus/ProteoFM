@@ -3359,7 +3359,18 @@
       "Sound": "Niveau sonore",
       "Illuminance": "Éclairement"
     },
-    "submeter": "sous-compteur"
+    "submeter": "sous-compteur",
+    "letCount": "Faire compter ce canal",
+    "letCountHelp": "Désormais les valeurs de ce canal comptent pour le compteur et le canal précédent sert seulement à comparer. Deux canaux d’un compteur ne comptent jamais deux fois.",
+    "choices": "Quel canal compte",
+    "oneCounts": "Un seul canal d’un compteur compte à la fois. Les autres servent à comparer.",
+    "noChoice": "Aucun canal n’a encore compté.",
+    "countsFrom": "Compte depuis",
+    "chosenBy": "Choisi par",
+    "firstChannel": "Premier canal du compteur",
+    "needsReset": "Le compteur affiche moins qu’au dernier relevé",
+    "needsResetHelp": "Les valeurs plus basses ne comptent pas tant que la remise à zéro n’est pas saisie sur le compteur.",
+    "toMeter": "Saisir la remise à zéro"
   },
   "procedures": {
     "title": "Procédures",

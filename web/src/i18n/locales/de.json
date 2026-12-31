@@ -3321,7 +3321,18 @@
       "Sound": "Schallpegel",
       "Illuminance": "Beleuchtungsstärke"
     },
-    "submeter": "Unterzähler"
+    "submeter": "Unterzähler",
+    "letCount": "Diesen Kanal zählen lassen",
+    "letCountHelp": "Ab jetzt zählen die Werte dieses Kanals für den Zähler, der bisherige dient nur zum Vergleich. Zwei Kanäle eines Zählers zählen nie doppelt.",
+    "choices": "Welcher Kanal zählt",
+    "oneCounts": "Von einem Zähler zählt immer nur ein Kanal. Die anderen dienen zum Vergleich.",
+    "noChoice": "Bisher hat kein Kanal gezählt.",
+    "countsFrom": "Zählt ab",
+    "chosenBy": "Gewählt von",
+    "firstChannel": "Erster Kanal des Zählers",
+    "needsReset": "Der Zähler zeigt weniger als bei der letzten Ablesung",
+    "needsResetHelp": "Kleinere Werte zählen nicht, bis jemand am Zähler das Zurücksetzen einträgt.",
+    "toMeter": "Zurücksetzen am Zähler eintragen"
   },
   "procedures": {
     "title": "Verfahren",

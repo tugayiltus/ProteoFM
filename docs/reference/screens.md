@@ -2125,7 +2125,11 @@ connection shows.
 
 ## `/channels/:id` Channel
 
-- **Shows:** the state in words, the meter, the place, the unit, the source and the time of the last value.
+- **Shows:** the state in words, the meter, the place, the unit, the source and the time of the last value. Which channel of the
+  meter counts, since when, by whom and why.
+- **Choice:** another channel counts only after a question and a reason. The question says that two channels of one meter never
+  count twice.
+- **Reset:** a counter that shows less than its last reading leads to the entry of a reset at the meter.
 - **Who:** `ViewAssets` reads. Changes need `ManageWorkOrders`.
 - **Tests:** `channels.test.tsx`, `screens.spec.ts`.
 

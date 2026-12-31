@@ -3359,7 +3359,18 @@
       "Sound": "Nivel de sonido",
       "Illuminance": "Iluminancia"
     },
-    "submeter": "submedidor"
+    "submeter": "submedidor",
+    "letCount": "Hacer que cuente este canal",
+    "letCountHelp": "Desde ahora los valores de este canal cuentan para el medidor y el canal anterior solo sirve para comparar. Dos canales de un medidor nunca cuentan dos veces.",
+    "choices": "Qué canal cuenta",
+    "oneCounts": "Solo cuenta un canal de un medidor a la vez. Los demás sirven para comparar.",
+    "noChoice": "Todavía no ha contado ningún canal.",
+    "countsFrom": "Cuenta desde",
+    "chosenBy": "Elegido por",
+    "firstChannel": "Primer canal del medidor",
+    "needsReset": "El contador muestra menos que en la última lectura",
+    "needsResetHelp": "Los valores más bajos no cuentan hasta que alguien registre la puesta a cero en el medidor.",
+    "toMeter": "Registrar la puesta a cero"
   },
   "procedures": {
     "title": "Procedimientos",

@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
@@ -11,17 +12,27 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PlaceLink } from '../measurements/MeasurementTable';
+import { ChannelChoices } from './ChannelChoices';
 import { ChannelState } from './ChannelState';
 import { addressOfMeter, CHANNELS_ADDRESS, editChannelAddress, useChannel, type ChannelDetails } from './channels';
 import { useSpans } from './spans';
 
-function Details({ details: { channel } }: { details: ChannelDetails }) {
+function Details({ details, canManage }: { details: ChannelDetails; canManage: boolean }) {
   const { t } = useTranslation();
   const { dateTime } = useDates();
   const span = useSpans();
+  const { channel, needsReset } = details;
   const { meter, quantity, unit, source, sourceSystem, key, expectedSeconds, isSubmeter, counts, lastSampleAt } = channel;
   return (
     <VStack gap={6}>
+      {needsReset && (
+        <Banner
+          status="warning"
+          title={t('channels.needsReset')}
+          description={t('channels.needsResetHelp')}
+          endContent={canManage && <Link href={addressOfMeter(meter)}>{t('channels.toMeter')}</Link>}
+        />
+      )}
       <MetadataList>
         <MetadataListItem label={t('locations.state')}><ChannelState channel={channel} /></MetadataListItem>
         <MetadataListItem label={t('meters.meter')}><Link href={addressOfMeter(meter)}>{meter.name}</Link></MetadataListItem>
@@ -38,6 +49,7 @@ function Details({ details: { channel } }: { details: ChannelDetails }) {
           <MetadataListItem label={t('channels.lastValue')}>{lastSampleAt ? dateTime(lastSampleAt) : t('channels.noValue')}</MetadataListItem>
         )}
       </MetadataList>
+      <ChannelChoices details={details} canManage={canManage} />
     </VStack>
   );
 }
@@ -61,7 +73,7 @@ export default function ChannelPage() {
     >
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
-      {data && <Details key={id} details={data} />}
+      {data && <Details key={id} details={data} canManage={canManage} />}
     </Page>
   );
 }
