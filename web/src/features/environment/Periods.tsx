@@ -22,6 +22,8 @@ import { PERIOD_COLORS, PERIOD_STATES, useAmount, useObligationSteps, usePeriods
 
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 170;
+/** The column with the button. A button that does not fit cuts its text off. */
+const RECORD_WIDTH = 230;
 
 /** What was measured in each period. The filter and the page stand in the address. */
 export function Periods({ obligationId, canRecord }: { obligationId: string; canRecord: boolean }) {
@@ -101,7 +103,7 @@ export function Periods({ obligationId, canRecord }: { obligationId: string; can
               renderCell: ({ value, unit }) => (value === null ? '–' : amount(value, unit)),
             },
             {
-              key: 'recordedAt', header: t('environment.record'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'recordedAt', header: t('environment.record'), width: proportional(1, { minWidth: RECORD_WIDTH }),
               renderCell: ({ firstDay, inspectionId, recordedAt, recordedBy }) => (
                 <VStack gap={0}>
                   {recordedAt && <Text type="supporting">{`${recordedBy ?? t('workPage.formerMember')}, ${dateTime(recordedAt)}`}</Text>}
@@ -112,7 +114,10 @@ export function Periods({ obligationId, canRecord }: { obligationId: string; can
                       isDisabled={start.isPending && start.variables !== firstDay}
                       isLoading={start.isPending && start.variables === firstDay}
                       onClick={() => start.mutate(firstDay)}
-                    />
+                    >
+                      {/* The row names the period already. The name of the button repeats it for a screen reader. */}
+                      {t('environment.startRecordShort')}
+                    </Button>
                   )}
                   {!inspectionId && !canRecord && '–'}
                 </VStack>

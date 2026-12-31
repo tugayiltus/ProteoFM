@@ -841,7 +841,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         }
 
         Assert.Empty(foreign);
-        Assert.Superset(Discovery.Except(role == Worker ? [] : WorkerOnly).ToHashSet(), seen.ToHashSet());
+        // This connection of the API has no signed-in person, so nothing of a person shows there.
+        string[] hidden = role == Worker ? [] : [.. WorkerOnly, .. Personal];
+        Assert.Superset(Discovery.Except(hidden).ToHashSet(), seen.ToHashSet());
         Assert.Equal(role == Worker ? WorkerOnly : [], seen.Intersect(WorkerOnly));
         Assert.Equal(1L, await CountAsync(connection, "platform.tenants"));
     }

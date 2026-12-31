@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
+import { leaveFalseClock } from '../../../test/clock';
 import { carryDevice, FIX, leaveDevice, NOT_FOUND, REFUSED } from '../../../test/device';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
@@ -27,7 +28,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.useRealTimers();
+  leaveFalseClock();
   leaveDevice();
   forgetVisibility();
 });

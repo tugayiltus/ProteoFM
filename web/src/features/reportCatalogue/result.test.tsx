@@ -7,7 +7,7 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { chooseEntry, rowOf } from '../../../test/queries';
+import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 import { CATALOGUE, COMPLETED_WORK, DUE_CONTROLS, figure, HEALTH, LATE_WORK, onReportCatalogue, ON_TIME, RESULT, USED_PARTS } from '../../../test/reportCatalogue';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { DRIP, PUMP_CHECK } from '../../../test/workOrders';
@@ -87,7 +87,7 @@ test('a report about now takes no days, and what an address adds is left out', a
   expect(await screen.findByText(/^This report shows how things are now/)).toBeInTheDocument();
   await waitFor(() => expect(asked(server, answer(LATE_WORK.id))).toEqual(pageOne));
   expect(screen.queryByLabelText('First day')).not.toBeInTheDocument();
-  expect(screen.getByRole('combobox', { name: 'Team' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^Team/ })).toBeInTheDocument();
 });
 
 test('a report without teams offers none and says that it looks ahead', async () => {
@@ -95,20 +95,21 @@ test('a report without teams offers none and says that it looks ahead', async ()
   await openApp(page(DUE_CONTROLS.id, `?team=${NIGHT.id}`), server);
   expect(await screen.findByText(/At most 366 days\. Without days it looks at the next 30 days\./)).toBeInTheDocument();
   await waitFor(() => expect(asked(server, answer(DUE_CONTROLS.id))).toEqual(pageOne));
-  expect(screen.queryByRole('combobox', { name: 'Team' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Team/ })).not.toBeInTheDocument();
 });
 
 test('another site takes the asset of the old one away', async () => {
   const { address, user } = await openApp(page(COMPLETED_WORK.id, `?site=${SITE.id}&asset=${BOOSTER.id}`), reports());
-  await user.click(await screen.findByRole('button', { name: /^Site/ }));
-  await user.click(await screen.findByRole('option', { name: OTHER_SITE.name }));
+  await chooseEntry(user, await screen.findByRole('button', { name: /^Site/ }), OTHER_SITE.name);
   await waitFor(() => expect(address()).toBe(page(COMPLETED_WORK.id, `?site=${OTHER_SITE.id}`)));
 });
 
 test('the chosen groups stand in the address, and days are drawn as a line', async () => {
   const { address, user } = await openApp(page(COMPLETED_WORK.id), reports());
-  await chooseEntry(user, await screen.findByRole('combobox', { name: 'Group by' }), 'Day');
-  expect(address()).toBe(page(COMPLETED_WORK.id, '?dimension=Day'));
+  const groups = await screen.findByRole('combobox', { name: 'Group by' });
+  await user.click(groups);
+  await user.click(await listOf(groups).findByRole('option', { name: 'Day', hidden: true }));
+  await waitFor(() => expect(address()).toBe(page(COMPLETED_WORK.id, '?dimension=Day')));
   const table = await screen.findByRole('table', { name: 'By Day' });
   expect(within(table).getByText('Jan 3, 2027')).toBeInTheDocument();
   expect(screen.getByRole('img', { name: /^By Day: a drawing of 2 values/ })).toBeInTheDocument();
@@ -143,7 +144,8 @@ test.each([[USED_PARTS, /You do not have the rights/], [HEALTH, /does not keep t
 test('an address without a report says so', async () => {
   await openApp(page('operations'), reports());
   expect(await screen.findByRole('heading', { name: 'There is no report with this address.' })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'All reports' })).toHaveAttribute('href', '/reports');
+  // The menu has the same link.
+  expect(within(screen.getByRole('main')).getByRole('link', { name: 'All reports' })).toHaveAttribute('href', '/reports');
 });
 
 test('a person and a budget have no page to open', () => {
