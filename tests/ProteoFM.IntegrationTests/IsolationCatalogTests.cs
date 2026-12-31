@@ -33,7 +33,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
-    private static readonly string[] WorkerOnly = ["org.file_deletions"];
+    private static readonly string[] WorkerOnly = ["org.asset_risk_checks", "org.file_deletions"];
 
     /// <summary>The messages that confirm an address. They belong to no organization, so only the discovery sees them.</summary>
     private const string Registrations = "identity.registrations";
