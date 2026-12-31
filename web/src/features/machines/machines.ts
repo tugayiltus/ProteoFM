@@ -12,13 +12,9 @@ export type MachineDeviceItem = Schemas['MachineDeviceItem'];
 export type MachineEventItem = Schemas['MachineEventItem'];
 export type MachineAlarmItem = Schemas['MachineAlarmItem'];
 export type SignalChannel = Schemas['SignalChannel'];
-/** What a submeter counted in the last 7 days. The use is null when nothing is known. */
-export interface SubmeterUse {
-  id: string; name: string; unit: string; use: number | null; useInGaps: number; gapSeconds: number; isComplete: boolean;
-}
-export type AssetSignals = Schemas['AssetSignals'] & { submeters: SubmeterUse[] };
+export type SubmeterUse = Schemas['SubmeterUse'];
+export type AssetSignals = Schemas['AssetSignals'];
 export type MachineCodeTerms = Schemas['MachineCodeTerms'];
-
 
 export const signalsAddress = (assetId: string) => `${assetAddress(assetId)}/signals`;
 
@@ -128,8 +124,8 @@ export function useSignals(assetId: string) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: [...root(orgId), 'signals', assetId],
-    queryFn: async ({ signal }) => (
-      await unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}/signals', { params: { path: { orgId, id: assetId } }, signal })) as AssetSignals
+    queryFn: ({ signal }) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}/signals', { params: { path: { orgId, id: assetId } }, signal }))
     ),
   });
 }
