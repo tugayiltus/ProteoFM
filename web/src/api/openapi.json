@@ -993,6 +993,239 @@
         }
       }
     },
+    "/api/v1/integrations/connection": {
+      "get": {
+        "tags": [
+          "OutsideSystemEndpoints"
+        ],
+        "operationId": "GetIntegrationConnection",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnConnection"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/events": {
+      "post": {
+        "tags": [
+          "OutsideSystemEndpoints"
+        ],
+        "operationId": "SendIntegrationEvent",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewInboxEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/events/compare": {
+      "post": {
+        "tags": [
+          "OutsideSystemEndpoints"
+        ],
+        "operationId": "CompareIntegrationEvents",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxComparison"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxDifferences"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/datasets": {
+      "get": {
+        "tags": [
+          "OutsideSystemEndpoints"
+        ],
+        "operationId": "ListDatasets",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/datasets/{id}/rows": {
+      "get": {
+        "tags": [
+          "OutsideSystemEndpoints"
+        ],
+        "operationId": "ListDatasetRows",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/registration": {
       "get": {
         "tags": [
@@ -7191,6 +7424,117 @@
               "application/pdf": {
                 "schema": {
                   "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/quick-parts": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "ListQuickParts",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "warehouseId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfQuickPartItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/test": {
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "TestConnector",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationTest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryItem"
                 }
               }
             }
@@ -33785,6 +34129,886 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/integrations/connectors": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "ListConnectors",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfConnectorItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "CreateConnector",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewConnector"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedKey"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "GetConnector",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}/key": {
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "ReplaceConnectorKey",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyReplacement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedKey"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}/webhook": {
+      "put": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "SetConnectorWebhook",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookSettings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}/revoke": {
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "RevokeConnector",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}/sync": {
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "SyncConnector",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}/differences": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "CompareConnector",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/InboxKind"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxDifferences"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/sku-reviews": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "ListSkuReviews",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SkuReviewState"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSkuReviewItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/sku-reviews/{id}/map": {
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "MapSkuReview",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkuMapping"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkuReviewItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/sku-reviews/{id}/dismiss": {
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "DismissSkuReview",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkuReviewItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/events": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "ListInboxEvents",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/InboxState"
+            }
+          },
+          {
+            "name": "connectorId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfInboxItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/events/{id}": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "GetInboxEvent",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/events/{id}/replay": {
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "ReplayInboxEvent",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/events/{id}/dismiss": {
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "DismissInboxEvent",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/deliveries": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "ListDeliveries",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DeliveryState"
+            }
+          },
+          {
+            "name": "connectorId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfDeliveryItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/deliveries/{id}": {
+      "get": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "GetDelivery",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/integrations/deliveries/{id}/replay": {
+      "post": {
+        "tags": [
+          "IntegrationEndpoints"
+        ],
+        "operationId": "ReplayDelivery",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/conversations": {
       "get": {
         "tags": [
@@ -45632,6 +46856,22 @@
           }
         }
       },
+      "ComparedRecord": {
+        "required": [
+          "key",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ComplianceDocumentItem": {
         "required": [
           "id",
@@ -45764,6 +47004,89 @@
             "type": "string"
           }
         }
+      },
+      "ConnectorItem": {
+        "required": [
+          "id",
+          "name",
+          "sourceSystem",
+          "scopes",
+          "facilityIds",
+          "status",
+          "createdAt",
+          "validUntil",
+          "revokedAt",
+          "webhookAddress",
+          "webhookEvents",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationScope"
+            }
+          },
+          "facilityIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConnectorStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "webhookAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "webhookEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEvent"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ConnectorStatus": {
+        "enum": [
+          "Active",
+          "Expired",
+          "Revoked"
+        ]
       },
       "ControlOutcome": {
         "enum": [
@@ -47038,6 +48361,352 @@
           }
         }
       },
+      "DatasetChange": {
+        "enum": [
+          "Added",
+          "Changed",
+          "Removed",
+          null
+        ]
+      },
+      "DatasetItem": {
+        "required": [
+          "id",
+          "name",
+          "definition",
+          "unit",
+          "fold",
+          "source",
+          "timeField",
+          "usualDays",
+          "longestDays",
+          "looksAhead",
+          "columns"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ReportUnit"
+          },
+          "fold": {
+            "$ref": "#/components/schemas/ReportFold"
+          },
+          "source": {
+            "type": "string"
+          },
+          "timeField": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "usualDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "longestDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "looksAhead": {
+            "type": "boolean"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DatasetOverview": {
+        "required": [
+          "version",
+          "organizationId",
+          "organizationName",
+          "readAt",
+          "sites",
+          "datasets"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationName": {
+            "type": "string"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DatasetSite"
+            }
+          },
+          "datasets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DatasetItem"
+            }
+          }
+        }
+      },
+      "DatasetPage": {
+        "required": [
+          "datasetId",
+          "version",
+          "from",
+          "to",
+          "readAt",
+          "columns",
+          "totals",
+          "rows",
+          "rowCount",
+          "isPartial",
+          "nextCursor",
+          "changeCursor",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "datasetId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportFigure"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DatasetRow"
+            }
+          },
+          "rowCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isPartial": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changeCursor": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DatasetRow": {
+        "required": [
+          "key",
+          "change",
+          "id",
+          "name",
+          "facilityId",
+          "facilityName",
+          "on",
+          "teamId",
+          "teamName",
+          "assetId",
+          "assetName",
+          "kind",
+          "value",
+          "numerator",
+          "denominator",
+          "unit",
+          "isPartial"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "change": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DatasetChange"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "on": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "teamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "teamName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "assetName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "value": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "numerator": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "denominator": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isPartial": {
+            "type": "boolean"
+          },
+          "price": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DatasetSite": {
+        "required": [
+          "id",
+          "name",
+          "timeZone"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        }
+      },
       "DateFormat": {
         "enum": [
           "Language",
@@ -47073,6 +48742,110 @@
             "format": "int32"
           }
         }
+      },
+      "DeliveryDetails": {
+        "required": [
+          "item",
+          "payload",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/DeliveryItem"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "answer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DeliveryItem": {
+        "required": [
+          "id",
+          "connectorId",
+          "sourceSystem",
+          "eventType",
+          "state",
+          "attempts",
+          "nextTryAt",
+          "error",
+          "answerStatus",
+          "createdAt",
+          "sentAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "connectorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/WebhookEvent"
+          },
+          "state": {
+            "$ref": "#/components/schemas/DeliveryState"
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextTryAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "answerStatus": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sentAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DeliveryState": {
+        "enum": [
+          "Waiting",
+          "Sent",
+          "Failed"
+        ]
       },
       "DepartmentChange": {
         "required": [
@@ -51121,6 +52894,269 @@
           "Expired"
         ]
       },
+      "InboxAnswer": {
+        "required": [
+          "id",
+          "state",
+          "isRepeated",
+          "error",
+          "errorFields",
+          "purchaseOrderId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/InboxState"
+          },
+          "isRepeated": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errorFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "purchaseOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "InboxComparison": {
+        "required": [
+          "kind",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/InboxKind"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparedRecord"
+            }
+          },
+          "since": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "InboxDetails": {
+        "required": [
+          "item",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/InboxItem"
+          },
+          "content": {
+            "$ref": "#/components/schemas/NewInboxEvent"
+          }
+        }
+      },
+      "InboxDifference": {
+        "required": [
+          "key",
+          "kind",
+          "theirs",
+          "ours",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InboxDifferenceKind"
+          },
+          "theirs": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "ours": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InboxState"
+              }
+            ]
+          }
+        }
+      },
+      "InboxDifferenceKind": {
+        "enum": [
+          "Missing",
+          "Older",
+          "Newer",
+          "NotApplied",
+          "Unknown"
+        ]
+      },
+      "InboxDifferences": {
+        "required": [
+          "compared",
+          "differences",
+          "isCut"
+        ],
+        "type": "object",
+        "properties": {
+          "compared": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InboxDifference"
+            }
+          },
+          "isCut": {
+            "type": "boolean"
+          }
+        }
+      },
+      "InboxItem": {
+        "required": [
+          "id",
+          "connectorId",
+          "sourceSystem",
+          "kind",
+          "key",
+          "externalVersion",
+          "facilityId",
+          "facilityName",
+          "state",
+          "attempts",
+          "error",
+          "errorFields",
+          "receivedAt",
+          "appliedAt",
+          "purchaseOrderId",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "connectorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InboxKind"
+          },
+          "key": {
+            "type": "string"
+          },
+          "externalVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/InboxState"
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errorFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "appliedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "purchaseOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "InboxKind": {
+        "enum": [
+          "Order",
+          "Catalog",
+          "Stock"
+        ]
+      },
+      "InboxState": {
+        "enum": [
+          "Applied",
+          "OutOfOrder",
+          "Failed",
+          "Dismissed"
+        ]
+      },
       "IncidentAnswer": {
         "required": [
           "text"
@@ -52838,6 +54874,26 @@
           }
         }
       },
+      "IntegrationScope": {
+        "enum": [
+          "ReadDatasets",
+          "ReadCosts",
+          "SendOrders",
+          "SendParts"
+        ]
+      },
+      "IntegrationTest": {
+        "required": [
+          "connectorId"
+        ],
+        "type": "object",
+        "properties": {
+          "connectorId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "InvitationAnswer": {
         "required": [
           "code",
@@ -52949,6 +55005,21 @@
           "Revoked",
           "Expired"
         ]
+      },
+      "IssuedKey": {
+        "required": [
+          "connector",
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "connector": {
+            "$ref": "#/components/schemas/ConnectorItem"
+          },
+          "key": {
+            "type": "string"
+          }
+        }
       },
       "JoinAccount": {
         "required": [
@@ -53210,6 +55281,24 @@
           "Rejected",
           "Withdrawn"
         ]
+      },
+      "JsonElement": { },
+      "KeyReplacement": {
+        "required": [
+          "version",
+          "validDays"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "validDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "LabelDestination": {
         "required": [
@@ -57287,6 +59376,41 @@
           }
         }
       },
+      "NewConnector": {
+        "required": [
+          "name",
+          "sourceSystem",
+          "scopes",
+          "facilityIds",
+          "validDays"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationScope"
+            }
+          },
+          "facilityIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "validDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "NewControlPlan": {
         "required": [
           "assetId",
@@ -57944,6 +60068,61 @@
             "type": [
               "null",
               "string"
+            ]
+          }
+        }
+      },
+      "NewInboxEvent": {
+        "required": [
+          "kind",
+          "key",
+          "version",
+          "facilityId"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/InboxKind"
+          },
+          "key": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "order": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutsideOrder"
+              }
+            ]
+          },
+          "catalog": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutsideCatalog"
+              }
+            ]
+          },
+          "stock": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutsideStock"
+              }
             ]
           }
         }
@@ -61049,6 +63228,234 @@
           }
         }
       },
+      "OutsideCatalog": {
+        "required": [
+          "warehouseCode",
+          "supplierCode",
+          "currency",
+          "validFrom",
+          "validUntil",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "warehouseCode": {
+            "type": "string"
+          },
+          "supplierCode": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutsideCatalogItem"
+            }
+          }
+        }
+      },
+      "OutsideCatalogItem": {
+        "required": [
+          "code",
+          "sku",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/PurchasePrice"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "makerCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "variant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OutsideOrder": {
+        "required": [
+          "supplierCode",
+          "warehouseCode",
+          "currency",
+          "deliveryAddress",
+          "invoiceAddress",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "supplierCode": {
+            "type": "string"
+          },
+          "warehouseCode": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "deliveryAddress": {
+            "type": "string"
+          },
+          "invoiceAddress": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutsideOrderLine"
+            }
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OutsideOrderLine": {
+        "required": [
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "sku": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "price": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PurchasePrice"
+              }
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OutsideStock": {
+        "required": [
+          "warehouseCode",
+          "at",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "warehouseCode": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutsideStockItem"
+            }
+          }
+        }
+      },
+      "OutsideStockItem": {
+        "required": [
+          "code",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "OutsideStockState": {
+        "enum": [
+          "Unknown",
+          "Fresh",
+          "Old"
+        ]
+      },
+      "OwnConnection": {
+        "required": [
+          "name",
+          "sourceSystem",
+          "scopes",
+          "facilityIds",
+          "validUntil"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationScope"
+            }
+          },
+          "facilityIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "OwnInvitation": {
         "required": [
           "id",
@@ -61608,6 +64015,25 @@
           }
         }
       },
+      "PageOfConnectorItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectorItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfControlPlanItem": {
         "required": [
           "items",
@@ -61714,6 +64140,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DashboardSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfDeliveryItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryItem"
             }
           },
           "total": {
@@ -61980,6 +64425,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ImportIssue"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfInboxItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InboxItem"
             }
           },
           "total": {
@@ -62862,6 +65326,25 @@
           }
         }
       },
+      "PageOfQuickPartItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuickPartItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfRateItem": {
         "required": [
           "items",
@@ -63234,6 +65717,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SkillItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfSkuReviewItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkuReviewItem"
             }
           },
           "total": {
@@ -64683,7 +67185,8 @@
           "ApproveWorkPermits",
           "StartWorkPermits",
           "ApproveEnvironmentLimits",
-          "ViewLiveLocations"
+          "ViewLiveLocations",
+          "ManageIntegrations"
         ]
       },
       "PermissionScope": {
@@ -71280,6 +73783,103 @@
           "Rejected"
         ]
       },
+      "QuickPartItem": {
+        "required": [
+          "id",
+          "sourceSystem",
+          "facilityId",
+          "warehouseId",
+          "warehouseName",
+          "partId",
+          "sku",
+          "partName",
+          "unit",
+          "outsideCode",
+          "makerCode",
+          "variant",
+          "stockQuantity",
+          "stockAt",
+          "stockState",
+          "catalogAt",
+          "assets"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouseName": {
+            "type": "string"
+          },
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "partName": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PartUnit"
+          },
+          "outsideCode": {
+            "type": "string"
+          },
+          "makerCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "variant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stockQuantity": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "stockAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "stockState": {
+            "$ref": "#/components/schemas/OutsideStockState"
+          },
+          "catalogAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartAssetItem"
+            }
+          }
+        }
+      },
       "QuoteLineItem": {
         "required": [
           "id",
@@ -75760,6 +78360,138 @@
           }
         }
       },
+      "SkuMapping": {
+        "required": [
+          "version",
+          "partId"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "partId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SkuReviewItem": {
+        "required": [
+          "id",
+          "sourceSystem",
+          "vendorId",
+          "vendorName",
+          "outsideCode",
+          "sku",
+          "name",
+          "reason",
+          "state",
+          "partId",
+          "partSku",
+          "partName",
+          "seenAt",
+          "decidedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "vendorId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "vendorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "outsideCode": {
+            "type": "string"
+          },
+          "sku": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SkuReviewReason"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SkuReviewState"
+          },
+          "partId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "partSku": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "partName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "seenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SkuReviewReason": {
+        "enum": [
+          "UnknownSku",
+          "DuplicateSku",
+          "OtherSku",
+          "WrongPrice",
+          "UnknownCode",
+          "AmbiguousCode"
+        ]
+      },
+      "SkuReviewState": {
+        "enum": [
+          "Open",
+          "Mapped",
+          "Dismissed",
+          "Resolved"
+        ]
+      },
       "SlaAttainment": {
         "required": [
           "responseMet",
@@ -76893,6 +79625,38 @@
           "organizationId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "SyncResult": {
+        "required": [
+          "applied",
+          "repeated",
+          "outOfOrder",
+          "failed",
+          "skipped"
+        ],
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "repeated": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "outOfOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -79630,6 +82394,61 @@
           }
         }
       },
+      "WebhookChange": {
+        "required": [
+          "version",
+          "address",
+          "events",
+          "newSecret"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEvent"
+            }
+          },
+          "newSecret": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WebhookEvent": {
+        "enum": [
+          "Test",
+          "OrderSent",
+          "OrderCancelled"
+        ]
+      },
+      "WebhookSettings": {
+        "required": [
+          "connector",
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "connector": {
+            "$ref": "#/components/schemas/ConnectorItem"
+          },
+          "secret": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "WeekStart": {
         "enum": [
           "Language",
@@ -82293,6 +85112,9 @@
       "name": "ResultLinkEndpoints"
     },
     {
+      "name": "OutsideSystemEndpoints"
+    },
+    {
       "name": "OnboardingEndpoints"
     },
     {
@@ -82375,6 +85197,9 @@
     },
     {
       "name": "ReportScheduleEndpoints"
+    },
+    {
+      "name": "IntegrationEndpoints"
     },
     {
       "name": "NotificationEndpoints"

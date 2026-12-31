@@ -117,6 +117,7 @@ erDiagram
   org_inspections ||--o{ org_compliance_documents : ""
   platform_tenants ||--o{ org_compliance_documents : ""
   org_work_orders ||--o{ org_compliance_documents : ""
+  platform_tenants ||--o{ org_connectors : ""
   org_assets ||--o{ org_control_plans : ""
   identity_memberships ||--o{ org_control_plans : ""
   platform_tenants ||--o{ org_control_plans : ""
@@ -144,6 +145,9 @@ erDiagram
   org_skills ||--o{ org_cost_rates : ""
   platform_tenants ||--o{ org_cost_rates : ""
   platform_tenants ||--o{ org_dashboards : ""
+  org_connectors ||--o{ org_dataset_snapshots : ""
+  platform_tenants ||--o{ org_dataset_snapshots : ""
+  org_connectors ||--o{ org_deliveries : ""
   org_departments ||--o{ org_department_members : ""
   identity_memberships ||--o{ org_department_members : ""
   org_departments ||--o{ org_departments : ""
@@ -227,6 +231,9 @@ erDiagram
   platform_tenants ||--o{ org_import_batches : ""
   org_import_batches ||--o{ org_import_rows : ""
   platform_tenants ||--o{ org_import_rows : ""
+  org_connectors ||--o{ org_inbox_events : ""
+  org_facilities ||--o{ org_inbox_events : ""
+  org_purchase_orders ||--o{ org_inbox_events : ""
   org_inspections ||--o{ org_inspection_answers : ""
   platform_tenants ||--o{ org_inspection_answers : ""
   org_files ||--o{ org_inspection_evidence : ""
@@ -422,6 +429,11 @@ erDiagram
   org_inspections ||--o{ org_quality_holds : ""
   platform_tenants ||--o{ org_quality_holds : ""
   org_work_orders ||--o{ org_quality_holds : ""
+  org_parts ||--o{ org_quick_parts : ""
+  org_quote_lines ||--o{ org_quick_parts : ""
+  platform_tenants ||--o{ org_quick_parts : ""
+  org_vendors ||--o{ org_quick_parts : ""
+  org_warehouses ||--o{ org_quick_parts : ""
   org_parts ||--o{ org_quote_lines : ""
   org_supplier_offers ||--o{ org_quote_lines : ""
   platform_tenants ||--o{ org_quote_lines : ""
@@ -495,6 +507,9 @@ erDiagram
   org_facilities ||--o{ org_shifts : ""
   platform_tenants ||--o{ org_shifts : ""
   platform_tenants ||--o{ org_skills : ""
+  org_parts ||--o{ org_sku_reviews : ""
+  platform_tenants ||--o{ org_sku_reviews : ""
+  org_vendors ||--o{ org_sku_reviews : ""
   org_sla_policies ||--o{ org_sla_periods : ""
   platform_tenants ||--o{ org_sla_periods : ""
   org_work_calendars ||--o{ org_sla_periods : ""
@@ -1845,6 +1860,32 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.connectors
+
+The access of one outside system. The key is kept only as a hash (ADR-0076).
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `source_system` | character varying(50) | no |  |
+| `key_hash` | bytea | no | The hash of the key. It finds the connection before the organization is known. |
+| `scopes` | text[] | no | What the system can do. They never change. |
+| `facility_ids` | uuid[] | no | The sites that the system can reach. They never change. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `valid_until` | timestamp with time zone | no |  |
+| `revoked_at` | timestamp with time zone | yes |  |
+| `webhook_address` | character varying(500) | yes |  |
+| `webhook_secret` | bytea | yes | Encrypted. It signs the messages and belongs to this address only. |
+| `webhook_events` | text[] | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.control_plans
 
 A control of an asset in a period of its own. It knows no maintenance plan and no work, so none of them can end or move it.
@@ -2046,6 +2087,51 @@ API: read, add, change, delete. Worker: nothing.
 | `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.dataset_snapshots
+
+Frozen readings of datasets, so that pages fit together. The worker deletes them without a right to read the content.
+
+API: read, add, delete. Worker: read, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `connector_id` | uuid | no |  |
+| `dataset_id` | character varying(50) | no |  |
+| `content` | jsonb | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no | The end of the reading and of its cursors. |
+
+`tenant_id, connector_id` refers to `org.connectors`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.deliveries
+
+Messages to outside systems. The worker sends them (ADR-0076).
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `connector_id` | uuid | no |  |
+| `event_type` | character varying(50) | no |  |
+| `payload` | text | no |  |
+| `state` | character varying(50) | no |  |
+| `attempts` | integer | no |  |
+| `next_try_at` | timestamp with time zone | yes | When a failed message is tried again without anybody. |
+| `last_error` | character varying(200) | yes | The kind of the last failure, never its message. |
+| `answer_status` | integer | yes |  |
+| `answer` | character varying(500) | yes | The beginning of the answer. Only administrators of the integrations see it. |
+| `created_at` | timestamp with time zone | no |  |
+| `sent_at` | timestamp with time zone | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, connector_id` refers to `org.connectors`.
 
 ## org.department_members
 
@@ -2763,6 +2849,40 @@ API: read, add, change. Worker: read, delete.
 `tenant_id, batch_id` refers to `org.import_batches`.
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.inbox_events
+
+What outside systems sent. Source system, kind, key and version are there once (ADR-0076).
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `connector_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `kind` | character varying(50) | no |  |
+| `external_key` | character varying(200) | no |  |
+| `external_version` | bigint | no |  |
+| `facility_id` | uuid | no |  |
+| `payload` | jsonb | no |  |
+| `content_hash` | bytea | no | Tells a repeated entry from another content under the same version. |
+| `state` | character varying(50) | no |  |
+| `attempts` | integer | no |  |
+| `last_error` | character varying(50) | yes | The code of the refusal, never its message. |
+| `error_fields` | text[] | no |  |
+| `received_at` | timestamp with time zone | no |  |
+| `applied_at` | timestamp with time zone | yes |  |
+| `purchase_order_id` | uuid | yes |  |
+| `purchase_order_version` | integer | yes | The version of the order that the entry left. When it moved on, a person changed the order. |
+| `version` | integer | no |  |
+
+`tenant_id, connector_id` refers to `org.connectors`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, purchase_order_id` refers to `org.purchase_orders`.
 
 ## org.inspection_answers
 
@@ -4306,6 +4426,39 @@ API: read, add. Worker: nothing.
 
 `tenant_id, facility_id, isolation_work_order_id` refers to `org.work_orders`.
 
+## org.quick_parts
+
+Which part an outside code of a supplier means at one store. Each catalogue replaces the rows of the one before.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `facility_id` | uuid | no |  |
+| `warehouse_id` | uuid | no |  |
+| `vendor_id` | uuid | no |  |
+| `part_id` | uuid | no |  |
+| `outside_code` | character varying(200) | no |  |
+| `maker_code` | character varying(200) | yes |  |
+| `variant` | character varying(200) | yes |  |
+| `quote_line_id` | uuid | no |  |
+| `stock_quantity` | numeric(14,3) | yes |  |
+| `stock_at` | timestamp with time zone | yes | The time of the figure in the outside system. A figure is information and reserves nothing. |
+| `updated_at` | timestamp with time zone | no |  |
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id, part_id, quote_line_id` refers to `org.quote_lines`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
+
+`tenant_id, facility_id, warehouse_id` refers to `org.warehouses`.
+
 ## org.quote_lines
 
 Leads the product code of a vendor to an own part, with its price. A line never changes.
@@ -5098,6 +5251,36 @@ API: read, add, change. Worker: read.
 | `needs_qualification` | boolean | no | Set when a person needs a valid row in `org.qualifications` during the whole booking. |
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.sku_reviews
+
+Outside codes whose part or price is uncertain. A person maps or dismisses them.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `vendor_id` | uuid | yes | The supplier whose code it is. Null when a report of stock brought it. |
+| `outside_code` | character varying(200) | no |  |
+| `sku` | character varying(50) | yes |  |
+| `name` | character varying(200) | yes |  |
+| `reason` | character varying(50) | no |  |
+| `state` | character varying(50) | no |  |
+| `part_id` | uuid | yes |  |
+| `confirmed_sku` | character varying(50) | yes | The number that stood in the review when a person named the part. Only this one passes. |
+| `seen_at` | timestamp with time zone | no |  |
+| `decided_by` | uuid | yes |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, part_id` refers to `org.parts`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, vendor_id` refers to `org.vendors`.
 
 ## org.sla_periods
 
