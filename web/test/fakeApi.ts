@@ -15,11 +15,13 @@ export const problem = (status: number, code: string, more: object = {}, headers
   Response.json({ status, code, ...more }, { status, headers });
 
 /** What a server answers when nobody wrote a field rule, no place has a center, no work needs a last control, support or a permit, none went to a
- * vendor, no template gave materials, no piece has a number, nothing has cost anything, translation has nothing to say and no operation view is offered. */
+ * vendor, no template gave materials, no piece has a number, no source sends to a meter, nothing has cost anything, translation has nothing to say and no operation view is offered. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/last-controls$/, []],
+  // Hardly any work begins with a recording.
+  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/transcript$/, problem(404, 'not_found')],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/support-requests$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/vendor-jobs$/, []],
   [
@@ -30,6 +32,7 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
     },
   ],
   [/^GET \/orgs\/[^/]+\/stock\/serials$/, { items: [], total: 0 }],
+  [/^GET \/orgs\/[^/]+\/channels$/, { items: [], total: 0 }],
   [/^GET \/orgs\/[^/]+\/costs$/, { items: [], total: 0, isWithoutLabour: false }],
   [/^GET \/orgs\/[^/]+\/costs\/summary$/, { totals: [], uncountedMinutes: 0, unpricedMovements: 0, isWithoutLabour: false }],
   [

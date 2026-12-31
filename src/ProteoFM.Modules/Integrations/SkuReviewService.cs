@@ -37,6 +37,14 @@ public sealed class SkuReviewService(
         }, cancellationToken);
     }
 
+    public Task<SkuReviewItem> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
+        access.ExecuteAsync(active, Permission.ManageIntegrations, async token =>
+        {
+            var review = await context.SkuReviews.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, token)
+                ?? throw NotFound();
+            return (await DescribeAsync([review], token))[0];
+        }, cancellationToken);
+
     public Task<SkuReviewItem> MapAsync(
         ActiveSession active, Guid id, SkuMapping input, WriteKey? key, string location, CancellationToken cancellationToken)
     {
@@ -62,6 +70,8 @@ public sealed class SkuReviewService(
             return Task.CompletedTask;
         }, cancellationToken);
 
+    private static RejectedException NotFound() => new(RejectionKind.NotFound, "not_found");
+
     private Task<SkuReviewItem> DecideAsync(
         ActiveSession active, Guid id, int version, WriteKey? key, string location,
         Func<SkuReview, CancellationToken, Task> decide, CancellationToken cancellationToken) =>
@@ -70,7 +80,7 @@ public sealed class SkuReviewService(
             await idempotency.EnterAsync(key, token);
             await access.LockAsync(active, Permission.ManageIntegrations, token);
             var review = await context.SkuReviews.SingleOrDefaultAsync(row => row.Id == id, token)
-                ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
+                ?? throw NotFound();
             if (review.Version != version)
             {
                 throw new RejectedException(RejectionKind.Conflict, "version.conflict");

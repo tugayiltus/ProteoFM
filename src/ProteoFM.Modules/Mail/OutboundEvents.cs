@@ -1,3 +1,4 @@
+using ProteoFM.Modules.Assistance;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Identity.Invitations;
@@ -35,6 +36,8 @@ public static class OutboundEvents
         PdfMailService.RequestedEvent,
         PhoneCodes.RequestedEvent,
         ReportDelivery.RequestedEvent,
+        SuggestionDelivery.RequestedEvent,
+        TranscriptDelivery.RequestedEvent,
         TranslationDelivery.RequestedEvent,
         WebhookDelivery.RequestedEvent,
     ];

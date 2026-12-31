@@ -61,9 +61,11 @@ public sealed class WorkOrderService(
         CreateAsync(active, work, key, collection, (_, _) => Task.CompletedTask, cancellationToken);
 
     /// <param name="complete">Adds what belongs to the new work. It is stored together with the work.</param>
+    /// <param name="before">Holds and checks what the work is made for, before anything else is locked.</param>
     internal Task<WorkOrderDetails> CreateAsync(
         ActiveSession active, NewWorkOrder work, WriteKey? key, string collection,
-        Func<WorkOrder, CancellationToken, Task> complete, CancellationToken cancellationToken)
+        Func<WorkOrder, CancellationToken, Task> complete, CancellationToken cancellationToken,
+        Func<CancellationToken, Task>? before = null)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(work);
@@ -72,6 +74,11 @@ public sealed class WorkOrderService(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             await idempotency.EnterAsync(key, token);
+            if (before is not null)
+            {
+                await before(token);
+            }
+
             if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId))
             {
                 throw Forbidden();

@@ -18,7 +18,8 @@ public abstract class IntegrationTestBase(DatabaseFixture database, StorageFixtu
     protected static readonly (HttpStatusCode, string) MissingScope =
         (HttpStatusCode.Forbidden, "integration.scope_missing");
 
-    protected static readonly string[] EveryScope = ["ReadDatasets", "ReadCosts", "SendOrders", "SendParts"];
+    protected static readonly string[] EveryScope =
+        ["ReadDatasets", "ReadCosts", "SendOrders", "SendParts", "SendSamples", "SendMachineEvents"];
 
     protected object ConnectorOf(string source, string[] scopes, params Guid[] sites) => new
     {

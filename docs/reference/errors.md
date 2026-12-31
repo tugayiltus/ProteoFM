@@ -236,12 +236,18 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `stock.source_is_elsewhere` | 409 | Another system keeps these quantities. Change them there. | A store or a part has one authoritative source. ProteoFM changes such quantities only by a list of that source, and a list of another one is refused too. |
 | `stock.wrong_code` | 409 | This code belongs to another part. Scan the part that is reserved. | The scanned code is neither the barcode nor the SKU of the reserved part. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
+| `suggestion.choice_needed` | 409 | Choose the asset first. More than one fits, or the match is uncertain. | Also the answer when the source names an asset that nobody has confirmed. A person can also decide that the work has none. |
+| `suggestion.decided` | 409 | Somebody has already decided about this suggestion. | A suggestion is approved or rejected once. The answer of `GET /suggestions/{id}` holds the decision. |
+| `suggestion.source_changed` | 409 | The source has changed or is gone. Make a new suggestion. | An approval is for exactly the version of the source that the suggestion was made from. |
+| `suggestion.work_exists` | 409 | There is already work for this, but you cannot see it. Ask its planner. | The finding or the alarm already has its work. Somebody who sees the work is led to it instead. |
 | `support_request.decided` | 409 | This request was already decided, or the work is with somebody else now. | Somebody decided first, or the work went to somebody else on another way. |
 | `support_request.waiting` | 409 | A request for this work already waits for a decision. | One request of each piece of work waits at a time. |
 | `team.inactive` | 409 | This team is inactive. Activate it first. | An inactive team takes no new members and no new leader. |
 | `team.leader_not_member` | 409 | The leader has to be a member of the team. |  |
 | `team.name_taken` | 409 | A team of this site already has this name. | A name is unique in its site. |
 | `team.site_inactive` | 409 | The site is inactive. Activate it first. | An inactive site takes no new or activated team. |
+| `transcript.confirmed` | 409 | These words have already become a request. | A recording makes exactly one request. The answer of `GET /transcripts/{id}` names it. |
+| `transcript.limit` | 409 | You have ten recordings that are not sent yet. Send or delete one first. | Nothing is deleted by itself for a new recording. A draft that nobody sends goes after seven days. |
 | `translation.changed_terms` | 409 | The translation has lost a code, a name, a unit or a number. It is not used. | A translation keeps all of them. As the `code` of a translation it means that the answer of the server was refused. |
 | `translation.not_approved` | 409 | A person has to approve this translation first. | Safety instructions always need it, everything else when the organization wants it. As the `code` of a translation it means that the reader sees the original until then. |
 | `translation.sensitive` | 409 | This text is sensitive and is not sent to the translation server. | Only the `code` of a translation in an answer with status 200, never a refusal. The organization can allow it in the settings. |
@@ -415,10 +421,19 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `integration.source_failed` | 503 | The other system stopped answering. What already came is kept. Try again later. | The outside system stopped in the middle of its records. What came before stays, and a new run repeats nothing. |
 | `integration.source_taken` | 409 | This system already has an open connection. Close it first. | An outside system has one open connection. |
 | `integration.supplier_sites` | 409 | The supplier also serves sites that this connection does not cover. A connection for all its sites is needed. | A catalogue came for a supplier that also serves a site outside the connection. Its prices would count there too. Give the outside system a connection for all sites of the supplier. |
+| `channel.counts_already` | 409 | This channel already counts for its meter. | Nothing has to change. |
+| `channel.exists` | 409 | This channel is there already. Each source and each manual reading has one. | A key of an outside system names one channel, and a meter has one channel for readings by hand. |
+| `channel.out_of_use` | 409 | This channel is out of use. Put it into use first. | Only a channel in use can be the one that counts for a meter. |
+| `channel.range` | 422 | Choose at most 366 days, and at most 31 days for hours or for the energy use. | A longer range would read too many samples at once. |
+| `channel.unit_mismatch` | 422 | This unit does not fit the quantity and the unit of the meter. | Units are converted only inside one quantity. A counter takes no temperature, because degrees cannot be added up. |
 | `ledger.no_adapter` | 409 | No ledger is set for this installation. Ask the operator. | The operator has set no ledger, so no cost leaves the product. |
 | `ledger.no_connection` | 409 | No open connection may book costs in the ledger of this work. Open one first. | The connection of the line was closed, and its system has no other one with the scope for costs at the site. |
 | `ledger.not_failed` | 409 | This line does not wait for a repetition. Load the list again. | Only a line that the ledger refused, or that got no answer, is sent again. |
 | `ledger.other_ledger` | 409 | The costs of this work are already in another ledger. Send the rest there. | The lines of one work order go to one outside system. Otherwise its cost would stand in two ledgers. |
+| `machine_alarm.ended` | 409 | This alarm is over already. | The end came from the machine or from another planner. |
+| `machine_code.exists` | 409 | This code is in the table already. | A code that the machine sent before is there without a meaning. Change this one. |
+| `machine_device.exists` | 409 | This machine is connected already. A key of an outside system names one machine. | Take the other one out of use first when the key belongs to another asset now. |
+| `machine_event.nothing_to_review` | 409 | Nobody has to look at this message, or somebody did already. | Load the list again. |
 | `security.handover_changed` | 409 | The open incidents changed meanwhile. Load the list again and look at it once more. | The receiver has to name exactly the incidents that are open now. One was recorded or closed meanwhile. |
 | `security.handover_open` | 409 | A handover of this site already waits to be accepted. | One handover of a site waits at a time. |
 | `security.handover_over` | 409 | This handover was already accepted or withdrawn. | An accepted or withdrawn handover never changes. |

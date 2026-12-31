@@ -15,10 +15,11 @@ namespace ProteoFM.Modules.Reports;
 /// <param name="Minute">The minute of the day at the site.</param>
 /// <param name="RecipientIds">Memberships. The list of possible recipients names them.</param>
 /// <param name="ValidUntil">The last day on which it runs.</param>
+/// <param name="Language">The language of the message and the file, or null for the one of each recipient.</param>
 public sealed record ReportSchedulePlan(
     string Name, string ReportId, Guid FacilityId, ReportFilter Filter, ReportFormat Format, ReportFrequency Frequency,
     int? Day, [property: JsonRequired] int Minute, IReadOnlyList<Guid> RecipientIds,
-    [property: JsonRequired] DateOnly ValidUntil);
+    [property: JsonRequired] DateOnly ValidUntil, string? Language = null);
 
 /// <param name="Version">The version that the person saw.</param>
 public sealed record ReportScheduleChange([property: JsonRequired] int Version, ReportSchedulePlan Plan);
@@ -34,11 +35,12 @@ public sealed record ReportRecipientOption(Guid Id, string Name);
 public sealed record ReportRecipientItem(Guid Id, string? Name, bool IsEntitled);
 
 /// <param name="NextRunAt">Null when it does not run any more.</param>
+/// <param name="Language">The language of the message and the file, or null for the one of each recipient.</param>
 /// <param name="Version">Has to come back with the next change.</param>
 public sealed record ReportScheduleItem(
     Guid Id, string Name, string ReportId, string ReportName, Guid FacilityId, ReportFilter Filter, ReportFormat Format,
     ReportFrequency Frequency, int? Day, int Minute, IReadOnlyList<ReportRecipientItem> Recipients, DateOnly ValidUntil,
-    ReportScheduleState State, DateTimeOffset? NextRunAt, int Version);
+    ReportScheduleState State, DateTimeOffset? NextRunAt, string? Language, int Version);
 
 /// <summary>
 /// Keeps the planned reports of a person. Recipients come from the sites that the owner sees, and each of them has to be able
@@ -124,6 +126,7 @@ public sealed class ReportScheduleService(
                 ReportId = report.Id,
                 Filter = request.Filter,
                 Format = request.Format,
+                Language = request.Language,
                 Frequency = request.Frequency,
                 Day = request.Day,
                 Minute = request.Minute,
@@ -160,7 +163,7 @@ public sealed class ReportScheduleService(
             }
 
             (row.FacilityId, row.Name, row.ReportId) = (plan.FacilityId, plan.Name.Trim(), report.Id);
-            (row.Filter, row.Format) = (plan.Filter, plan.Format);
+            (row.Filter, row.Format, row.Language) = (plan.Filter, plan.Format, plan.Language);
             (row.Frequency, row.Day, row.Minute) = (plan.Frequency, plan.Day, plan.Minute);
             row.RecipientIds = [.. plan.RecipientIds];
             row.ValidUntil = plan.ValidUntil;
@@ -205,6 +208,7 @@ public sealed class ReportScheduleService(
                 || (plan.Filter.TeamId is not null && report?.HasTeam != true)
                 || (plan.Filter.AssetId is not null && report?.HasAsset != true));
         Refuse("format", !Enum.IsDefined(plan.Format));
+        errors.CheckOptionalLanguage("language", plan.Language);
         Refuse("frequency", !Enum.IsDefined(plan.Frequency));
         Refuse(
             "day",
@@ -341,7 +345,7 @@ public sealed class ReportScheduleService(
                                 member.CanOpen(report, sites))
                             : new ReportRecipientItem(id, null, false)),
                     ],
-                    row.ValidUntil, row.State, row.NextRunAt, row.Version);
+                    row.ValidUntil, row.State, row.NextRunAt, row.Language, row.Version);
             }),
         ];
     }

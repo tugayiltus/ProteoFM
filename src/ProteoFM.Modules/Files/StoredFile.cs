@@ -54,6 +54,17 @@ public enum FilePurpose
     /// <see cref="EnvironmentDuties.EnvironmentDocument"/>.
     /// </summary>
     Environment,
+
+    /// <summary>
+    /// The voice of a person for a request. Its words and the request stand in <see cref="Assistance.Transcript"/>.
+    /// </summary>
+    Recording,
+
+    /// <summary>
+    /// A picture that somebody wants a draft of work for. Whoever sees the suggestion sees it. With the approval it becomes
+    /// one of <see cref="Request"/>.
+    /// </summary>
+    Suggestion,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>

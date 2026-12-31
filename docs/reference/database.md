@@ -77,6 +77,7 @@ erDiagram
   identity_sample_sets ||--o{ org_assets : ""
   org_work_orders ||--o{ org_assignment_checks : ""
   org_facilities ||--o{ org_assignment_policies : ""
+  platform_tenants ||--o{ org_assistance_settings : ""
   platform_tenants ||--o{ org_automation_rules : ""
   org_automation_rules ||--o{ org_automation_versions : ""
   platform_tenants ||--o{ org_bins : ""
@@ -97,6 +98,8 @@ erDiagram
   platform_tenants ||--o{ org_certificate_versions : ""
   org_assets ||--o{ org_certificates : ""
   platform_tenants ||--o{ org_certificates : ""
+  org_channels ||--o{ org_channel_choices : ""
+  org_meters ||--o{ org_channels : ""
   org_cleaning_rounds ||--o{ org_cleaning_checks : ""
   platform_tenants ||--o{ org_cleaning_checks : ""
   org_inspection_round_checkpoints ||--o{ org_cleaning_confirmations : ""
@@ -287,6 +290,18 @@ erDiagram
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
   identity_sample_sets ||--o{ org_locations : ""
+  org_downtimes ||--o{ org_machine_alarms : ""
+  org_machine_codes ||--o{ org_machine_alarms : ""
+  org_machine_devices ||--o{ org_machine_alarms : ""
+  org_work_orders ||--o{ org_machine_alarms : ""
+  org_request_categories ||--o{ org_machine_codes : ""
+  platform_tenants ||--o{ org_machine_codes : ""
+  org_work_types ||--o{ org_machine_codes : ""
+  org_assets ||--o{ org_machine_devices : ""
+  org_connectors ||--o{ org_machine_events : ""
+  org_machine_alarms ||--o{ org_machine_events : ""
+  org_machine_codes ||--o{ org_machine_events : ""
+  org_machine_devices ||--o{ org_machine_events : ""
   org_maintenance_occurrences ||--o{ org_maintenance_moves : ""
   platform_tenants ||--o{ org_maintenance_moves : ""
   org_maintenance_plan_revisions ||--o{ org_maintenance_occurrences : ""
@@ -471,6 +486,8 @@ erDiagram
   platform_tenants ||--o{ org_result_links : ""
   org_automation_versions ||--o{ org_rule_runs : ""
   org_work_orders ||--o{ org_rule_runs : ""
+  org_channels ||--o{ org_sample_sums : ""
+  org_channels ||--o{ org_samples : ""
   platform_tenants ||--o{ org_saved_filters : ""
   org_security_handovers ||--o{ org_security_handover_incidents : ""
   org_security_incidents ||--o{ org_security_handover_incidents : ""
@@ -543,6 +560,16 @@ erDiagram
   org_parts ||--o{ org_stock_sources : ""
   platform_tenants ||--o{ org_stock_sources : ""
   org_warehouses ||--o{ org_stock_sources : ""
+  org_suggestions ||--o{ org_suggestion_decisions : ""
+  platform_tenants ||--o{ org_suggestion_decisions : ""
+  org_work_orders ||--o{ org_suggestion_decisions : ""
+  org_facilities ||--o{ org_suggestions : ""
+  org_files ||--o{ org_suggestions : ""
+  org_findings ||--o{ org_suggestions : ""
+  org_measurement_alarms ||--o{ org_suggestions : ""
+  org_request_categories ||--o{ org_suggestions : ""
+  platform_tenants ||--o{ org_suggestions : ""
+  org_work_types ||--o{ org_suggestions : ""
   platform_tenants ||--o{ org_supplier_catalog_versions : ""
   org_vendors ||--o{ org_supplier_catalog_versions : ""
   org_supplier_catalog_versions ||--o{ org_supplier_offers : ""
@@ -558,6 +585,9 @@ erDiagram
   org_work_orders ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
+  org_files ||--o{ org_transcripts : ""
+  platform_tenants ||--o{ org_transcripts : ""
+  org_work_orders ||--o{ org_transcripts : ""
   platform_tenants ||--o{ org_translation_glossaries : ""
   platform_tenants ||--o{ org_translation_settings : ""
   platform_tenants ||--o{ org_translations : ""
@@ -1498,6 +1528,26 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, facility_id` refers to `org.facilities`.
 
+## org.assistance_settings
+
+Which servers write out recordings and draft work. Without a row nothing leaves the installation (ADR-0080).
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `transcribes` | boolean | no |  |
+| `transcription_address` | character varying(500) | yes | The base address of a server that the organization runs. The operator has to approve the host. |
+| `transcription_key` | bytea | yes | The access key, encrypted for this organization and this address. |
+| `drafts` | boolean | no |  |
+| `drafting_address` | character varying(500) | yes | The same for the server that drafts work. |
+| `drafting_key` | bytea | yes | The same for the server that drafts work. |
+| `sends_sensitive` | boolean | no | Whether the servers may see sensitive categories, incidents and hidden kinds of work. |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.automation_rules
 
 The rules of an organization with their drafts.
@@ -1707,6 +1757,50 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.channel_choices
+
+From when a channel is the one that counts for its meter, with who and why. Rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `channel_id` | uuid | no |  |
+| `valid_from` | timestamp with time zone | no |  |
+| `chosen_by` | uuid | no |  |
+| `reason` | character varying(1000) | yes |  |
+
+`tenant_id, meter_id, channel_id` refers to `org.channels`.
+
+## org.channels
+
+What brings the values of one meter: the machine, a gateway or a person. Nothing goes back through it (ADR-0079).
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `quantity` | character varying(50) | no |  |
+| `unit` | character varying(20) | no |  |
+| `source` | character varying(50) | no |  |
+| `source_system` | character varying(50) | yes |  |
+| `key` | character varying(200) | yes | What the outside system calls the channel. With the source system it finds the channel for a sample. |
+| `expected_seconds` | integer | yes | The time between two values. A pause of more than one and a half times this is a gap. Null for readings by hand, where the interval of the meter counts. |
+| `is_submeter` | boolean | no | Another meter counts this use too, so the sum of the site leaves it out. |
+| `is_active` | boolean | no |  |
+| `version` | integer | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, meter_id` refers to `org.meters`.
+
 ## org.cleaning_checks
 
 What the supervisor decided about a round that ended. It is made once and never changed.
@@ -1749,7 +1843,7 @@ API: read, add. Worker: nothing.
 
 The one open work for whatever is reported at a place of a program. A row that has ended never changes.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -3287,6 +3381,117 @@ API: read, add, change, delete. Worker: read.
 
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
 
+## org.machine_alarms
+
+The time from the start to the end of an alarm. The same alarm of a machine is open once.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `device_id` | uuid | no |  |
+| `code_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `opened_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes |  |
+| `ended_by` | uuid | yes |  |
+| `end_reason` | character varying(1000) | yes |  |
+| `downtime_id` | uuid | yes | The downtime that the alarm belongs to. It can be one that a person recorded. |
+| `opened_downtime` | boolean | no | True when this alarm recorded the downtime, so a machine may end it. |
+| `work_order_id` | uuid | yes | The follow-up work. The end of the alarm changes nothing in it. |
+| `version` | integer | no |  |
+
+`tenant_id, downtime_id` refers to `org.downtimes`.
+
+`tenant_id, code_id` refers to `org.machine_codes`.
+
+`tenant_id, device_id` refers to `org.machine_devices`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.machine_codes
+
+What the codes of an outside system mean. A code that nobody named has no meaning and opens nothing (ADR-0083).
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `code` | character varying(50) | no |  |
+| `meaning` | character varying(200) | yes |  |
+| `is_downtime` | boolean | no | An alarm with this code is a confirmed downtime. It opens a downtime and one follow-up work. |
+| `work_type_id` | uuid | yes |  |
+| `category_id` | uuid | yes |  |
+| `priority` | character varying(50) | yes |  |
+| `changed_by` | uuid | yes | The planner who decided last. Null until somebody named the code. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.machine_devices
+
+Which asset a machine of an outside system is.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `key` | character varying(200) | no | What the outside system calls the machine. Only one device in use has it. |
+| `asset_id` | uuid | no |  |
+| `is_active` | boolean | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+## org.machine_events
+
+The messages of machines as they arrived, once for each id. Nothing goes back to a machine.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `message_id` | character varying(200) | no |  |
+| `device_id` | uuid | no |  |
+| `code_id` | uuid | no | The code of the message, also when nobody named it yet. |
+| `kind` | character varying(50) | no |  |
+| `state` | character varying(50) | no |  |
+| `occurred_at` | timestamp with time zone | no | The time of the machine. It decides the order, not the arrival. |
+| `received_at` | timestamp with time zone | no |  |
+| `connector_id` | uuid | no |  |
+| `alarm_id` | uuid | yes |  |
+| `review` | character varying(50) | yes | Why the message changed nothing and a person has to look at it. |
+| `reviewed_by` | uuid | yes |  |
+| `reviewed_at` | timestamp with time zone | yes |  |
+| `review_note` | character varying(1000) | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, connector_id` refers to `org.connectors`.
+
+`tenant_id, alarm_id` refers to `org.machine_alarms`.
+
+`tenant_id, code_id` refers to `org.machine_codes`.
+
+`tenant_id, device_id` refers to `org.machine_devices`.
+
 ## org.maintenance_moves
 
 One move of a period, with its person and its reason. Rows are only added.
@@ -3415,7 +3620,7 @@ API: read, add, change. Worker: read, change.
 
 One time that the values were outside the limits, from the first bad reading to the first good one.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -3570,7 +3775,7 @@ API: read, change. Worker: read, add, change.
 
 The history of a meter. A line is only added.
 
-API: read, add. Worker: nothing.
+API: read, add. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -4633,6 +4838,7 @@ API: read, change. Worker: read, add, change.
 | `expires_at` | timestamp with time zone | yes | The end of the link. |
 | `downloaded_at` | timestamp with time zone | yes | The first time that the recipient opened the file. |
 | `version` | integer | no |  |
+| `language` | character varying(10) | yes | The language of the schedule at that time. Null for the one of the recipient. |
 
 `tenant_id, schedule_id` refers to `org.report_schedules`.
 
@@ -4663,6 +4869,7 @@ API: read, add, change. Worker: read, change.
 | `next_run_at` | timestamp with time zone | yes | Null when it does not run any more. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `language` | character varying(10) | yes | The language of the message and the file. Null for the one of each recipient. |
 
 `tenant_id, facility_id` refers to `org.facilities`.
 
@@ -4916,6 +5123,52 @@ API: read. Worker: read, add.
 `tenant_id, made_work_order_id` refers to `org.work_orders`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.sample_sums
+
+Quarters of an hour of a channel, made of samples before they are deleted.
+
+API: read. Worker: read, add, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `channel_id` (key) | uuid | no |  |
+| `start_at` (key) | timestamp with time zone | no |  |
+| `epoch` (key) | integer | no | The number of resets of the meter before this value. A counter that began again has a new row. |
+| `first_at` | timestamp with time zone | yes |  |
+| `first_value` | numeric(22,8) | yes |  |
+| `last_at` | timestamp with time zone | yes |  |
+| `last_value` | numeric(22,8) | yes |  |
+| `used` | numeric(22,8) | no |  |
+| `used_in_gaps` | numeric(22,8) | no | The use of steps over a gap. Its sum is known, its course is not. |
+| `gap_seconds` | double precision | no | The part of the quarter of an hour whose use is unknown. |
+| `lowest` | numeric(22,8) | yes |  |
+| `highest` | numeric(22,8) | yes |  |
+| `total` | numeric(30,8) | no |  |
+| `good` | bigint | no |  |
+| `uncertain` | bigint | no |  |
+| `bad` | bigint | no |  |
+| `lower` | bigint | no | Values of a counter below an earlier one. They count for nothing until somebody enters a reset. |
+
+`tenant_id, channel_id` refers to `org.channels`.
+
+## org.samples
+
+The values of channels as they arrived, once for each channel and time. The worker sums and deletes old ones.
+
+API: read, add. Worker: read, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `channel_id` (key) | uuid | no |  |
+| `observed_at` (key) | timestamp with time zone | no |  |
+| `value` | numeric(22,8) | no |  |
+| `quality` | character varying(50) | no | A bad value is kept and shown, and never counts. |
+| `received_at` | timestamp with time zone | no | When the value arrived. A late one makes no alarm and no work. |
+
+`tenant_id, channel_id` refers to `org.channels`.
 
 ## org.saved_filters
 
@@ -5616,6 +5869,75 @@ API: read, add, change, delete. Worker: nothing.
 
 `tenant_id, facility_id, warehouse_id` refers to `org.warehouses`.
 
+## org.suggestion_decisions
+
+The decision of a person, one for each suggestion. The app has no right to change or delete a row.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `suggestion_id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `is_approved` | boolean | no |  |
+| `work_order_id` | uuid | yes |  |
+| `is_existing_work` | boolean | no | Whether the work was there already for the same recording, finding or measurement. |
+| `reason` | character varying(1000) | yes |  |
+| `changes` | jsonb | no | The names of the fields that a person changed. |
+| `decided_by` | uuid | no |  |
+| `decided_at` | timestamp with time zone | no |  |
+
+`tenant_id, suggestion_id` refers to `org.suggestions`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.suggestions
+
+A draft of work. It makes nothing until a person approves it.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `transcript_id` | uuid | yes | The recording, exactly for this kind. It has no foreign key, because the recording may go earlier. |
+| `file_id` | uuid | yes |  |
+| `finding_id` | uuid | yes |  |
+| `alarm_id` | uuid | yes |  |
+| `source_text` | character varying(4000) | no | The words of the source at the version that the suggestion was made from. |
+| `source_version` | integer | no | Compared again with the approval. A source that changed needs a new suggestion. |
+| `category_id` | uuid | yes | The same as in the fields. It hides the suggestion from people who may not see the category. |
+| `work_type_id` | uuid | yes | The same as in the fields. It hides the suggestion from people who may not see the kind of work. |
+| `language` | character varying(10) | no |  |
+| `state` | character varying(50) | no |  |
+| `draft` | character varying(50) | no | What became of the server that drafts. A suggestion is complete without it. |
+| `fields` | jsonb | no | Each field with its value, where it came from, how sure it is and what a person changed. There is no field for a root cause. |
+| `is_asset_decided` | boolean | no | Whether a person chose the asset, or said that none fits. |
+| `offered_grounds` | uuid[] | no | The work and procedures of the chosen asset that the person saw when they asked. Only these may go to the server. |
+| `cited_grounds` | uuid[] | no | Those of them that the server named. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id, facility_id, finding_id` refers to `org.findings`.
+
+`tenant_id, alarm_id` refers to `org.measurement_alarms`.
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
+
 ## org.supplier_catalog_versions
 
 The imports of the catalogue of a vendor. The next one ends the offers of the one before.
@@ -5742,6 +6064,32 @@ API: read, add, change, delete. Worker: read, change.
 | `minutes` | integer | yes | Whole minutes, set together with the end. |
 | `note` | character varying(1000) | yes |  |
 | `activity` | character varying(50) | no | What the time was spent on. Time from before this choice counts as work. |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.transcripts
+
+The words of a recording. They stand apart from every suggestion. One without a request goes after seven days.
+
+API: read, add, change, delete. Worker: read, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `file_id` | uuid | yes | The recording. Null after the scanner refused it and its quarantine ended. |
+| `language` | character varying(10) | no |  |
+| `state` | character varying(50) | no | What became of the server. It says nothing about the words of the person. |
+| `machine_text` | character varying(4000) | yes | What the server wrote. Set exactly when it answered, and never changed by a person. |
+| `text` | character varying(4000) | yes | The words that count. Set before the request is made. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `work_order_id` | uuid | yes | The one request or work that came of it. |
+| `version` | integer | no |  |
+
+`tenant_id, file_id` refers to `org.files`.
 
 `tenant_id` refers to `platform.tenants`.
 

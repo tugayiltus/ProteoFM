@@ -28,6 +28,27 @@ function Values({ values, timeZone }: { values: DowntimeValues; timeZone: string
   );
 }
 
+/** Who recorded a downtime. A machine is no person, and its signal decides nothing about the work. */
+function Recorded({ downtime: { machine, recordedByName, recordedAt }, timeZone }: { downtime: DowntimeItem; timeZone: string }) {
+  const { t } = useTranslation();
+  const { dateTimeIn } = useDates();
+  const time = dateTimeIn(timeZone, recordedAt);
+  if (!machine) {
+    return (
+      <Text type="supporting" color="secondary">
+        {t('reliability.recordedBy', { name: recordedByName ?? t('reliability.formerMember'), time })}
+      </Text>
+    );
+  }
+
+  return (
+    <VStack gap={1}>
+      <Text>{t('machines.openedBy', { device: machine.device, system: machine.sourceSystem, code: machine.code, time })}</Text>
+      <Text>{t('machines.endApprovesNothing')}</Text>
+    </VStack>
+  );
+}
+
 /** All that is known about one downtime, and what stood there before each correction. */
 export function DowntimeHistoryDialog({ assetName, timeZone, downtime, onClose }: Props) {
   const { t } = useTranslation();
@@ -49,9 +70,7 @@ export function DowntimeHistoryDialog({ assetName, timeZone, downtime, onClose }
         <VStack gap={6}>
           <VStack gap={2}>
             <Values values={data.downtime.values} timeZone={timeZone} />
-            <Text type="supporting" color="secondary">
-              {t('reliability.recordedBy', { name: person(data.downtime.recordedByName), time: dateTimeIn(timeZone, data.downtime.recordedAt) })}
-            </Text>
+            <Recorded downtime={data.downtime} timeZone={timeZone} />
           </VStack>
           {data.corrections.map(({ before, reason, correctedByName, correctedAt }) => (
             <VStack key={correctedAt} gap={2}>

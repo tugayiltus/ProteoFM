@@ -10,6 +10,7 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
 import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
+import { LOCALES } from '../../i18n';
 import { EditDialog } from '../../shell/EditDialog';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -34,6 +35,8 @@ const BAD_REQUEST = 400;
 const USUAL_MINUTE = 420;
 const FIRST_DAY = '1';
 const MONTH_DAYS = Array.from({ length: LAST_DAY_OF_MONTH }, (_, index) => String(index + 1));
+/** The value of the choice that leaves the language to each recipient. The server takes null for it. */
+const OF_EACH_RECIPIENT = '';
 const isTime = (text: string): text is NonNullable<TimeInputProps['value']> => minuteOf(text) !== null;
 const refused = (name: string, code: string) => new ApiError(BAD_REQUEST, 'validation.failed', { [name]: [code] });
 
@@ -66,6 +69,7 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
       team: schedule?.filter.teamId ?? '',
       asset: schedule?.filter.assetId ?? '',
       format: schedule?.format ?? 'Pdf',
+      language: schedule?.language ?? OF_EACH_RECIPIENT,
       frequency: schedule?.frequency ?? 'Weekly',
       weekday: schedule?.frequency === 'Weekly' ? day : FIRST_DAY,
       monthDay: schedule?.frequency === 'Monthly' ? day : FIRST_DAY,
@@ -106,6 +110,7 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
           ...(report.hasAsset && values.asset && { assetId: values.asset }),
         },
         format,
+        language: values.language === OF_EACH_RECIPIENT ? null : values.language,
         frequency,
         day: frequency === 'Daily' ? null : Number(frequency === 'Weekly' ? values.weekday : values.monthDay),
         minute,
@@ -267,8 +272,16 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
           <Selector
             {...field('format')}
             label={t('reportSchedules.format')}
-            description={t('reportSchedules.languageHelp')}
             options={REPORT_FORMATS.map((value) => ({ value, label: FORMAT_NAMES[value] }))}
+          />
+          <Selector
+            {...field('language')}
+            label={t('reportSchedules.language')}
+            description={t(values.language === OF_EACH_RECIPIENT ? 'reportSchedules.languageHelp' : 'reportSchedules.languageFixedHelp')}
+            options={[
+              { value: OF_EACH_RECIPIENT, label: t('reportSchedules.languageOfEach') },
+              ...LOCALES.map((value) => ({ value, label: t(`language.${value}`) })),
+            ]}
           />
           <DayInput label={t('reportSchedules.validUntil')} description={t('reportSchedules.validUntilHelp')} input={field('validUntil')} />
         </VStack>

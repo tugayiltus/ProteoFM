@@ -35,7 +35,7 @@ internal sealed record SourceText(
 public sealed class TranslationSources(ProteoDbContext context)
 {
     /// <summary>Not an incident, and not hidden from a member by a limit (ADR-0054).</summary>
-    private IQueryable<Guid> OpenTypes => context.WorkTypes
+    internal IQueryable<Guid> OpenTypes => context.WorkTypes
         .Where(type => type.Key != WorkType.SafetyIncident && !context.WorkTypeGrants.Any(
             limit => !context.WorkTypeGrants.Any(
                 other => other.MembershipId == limit.MembershipId && other.WorkTypeId == type.Id)))
@@ -134,7 +134,7 @@ public sealed class TranslationSources(ProteoDbContext context)
     /// One sensitive use is enough, of any version of the procedure. A program and an inspection without work have neither a
     /// category nor a kind of work, so they decide nothing.
     /// </summary>
-    private async Task<bool> IsProcedureSensitiveAsync(Guid id, CancellationToken cancellationToken)
+    internal async Task<bool> IsProcedureSensitiveAsync(Guid id, CancellationToken cancellationToken)
     {
         // A procedure also takes part in the work of every procedure that names it as its last control.
         var users = await context.Database.SqlQuery<Guid>(
@@ -168,7 +168,11 @@ public sealed class TranslationSources(ProteoDbContext context)
                 cancellationToken);
     }
 
-    private Task<bool> IsAnySensitiveAsync(IQueryable<WorkOrder> works, CancellationToken cancellationToken) =>
+    /// <summary>Text without a type hides nothing.</summary>
+    internal async Task<bool> IsOpenTypeAsync(Guid? typeId, CancellationToken cancellationToken) =>
+        typeId is null || await OpenTypes.AnyAsync(id => id == typeId, cancellationToken);
+
+    internal Task<bool> IsAnySensitiveAsync(IQueryable<WorkOrder> works, CancellationToken cancellationToken) =>
         works.AnyAsync(
             work => !OpenTypes.Contains(work.WorkTypeId)
                 || (work.CategoryId != null && !OpenCategories.Contains(work.CategoryId.Value)),

@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { onAnnualBudgets, onScenario, YEAR_PLAN } from '../test/annualBudgets';
 import { onAssetLife } from '../test/assetLife';
 import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
+import { LEAK_DRAFT, REFUSED_DRAFT } from '../test/assistance';
+import { BY_HAND, COUNTING, SILENT } from '../test/channels';
 import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { OUTSIDE, RESTING, VESSEL, YEARLY } from '../test/controls';
@@ -69,7 +71,7 @@ const PRIVATE = [
   '/assets', '/assets?search=pump&status=Running&criticality=High&state=active&page=2', '/assets/critical', '/assets/new',
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}?tab=service`, `/assets/${BOOSTER.id}?tab=parts`,
   `/assets/${BOOSTER.id}?tab=files`, `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
-  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${MOTOR.id}/downtime`, '/reports/critical-assets', '/scan', `/q/${REVOKED_CODE}`,
+  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${MOTOR.id}/downtime`, `/assets/${BOOSTER.id}/signals`, '/reports/critical-assets', '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/request-catalog', '/admin/request-catalog?search=pos&state=active&page=2', '/admin/request-catalog?tab=categories',
   ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
@@ -103,6 +105,8 @@ const PRIVATE = [
   `/environment/obligations/${WASTE_WATER.item.id}?status=Missing&page=2`,
   '/work-permits', `/work-permits?search=pump&status=Suspended&type=${HOT_WORK.id}&site=${SITE.id}&page=2`,
   ...[REVIEWED_PERMIT, DRAFT_PERMIT, OWN_PERMIT, SUSPENDED_PERMIT].map(({ item }) => `/work-permits/${item.id}`),
+  '/suggestions', '/suggestions?state=Rejected', '/suggestions/new',
+  `/suggestions/${LEAK_DRAFT.id}`, `/suggestions/${LEAK_DRAFT.id}/edit`, `/suggestions/${REFUSED_DRAFT.id}`,
   '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,
   '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule', '/admin/location-sharing',
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,
@@ -124,6 +128,10 @@ const PRIVATE = [
   '/checks', '/checks?type=SafetyTest&state=Overdue&mine=true&page=2', `/checks?view=certificates&site=${SITE.id}`, '/checks?view=certificates&ending=true',
   '/checks?view=measurements&outside=true', '/checks?view=lastControls', ...[YEARLY, OUTSIDE, RESTING].map(({ id }) => `/checks/controls/${id}`),
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
+  '/machine-codes', '/machine-codes?named=no', '/machine-devices', `/machine-devices?site=${SITE.id}`,
+  '/machine-events', '/machine-events?review=open',
+  '/energy', '/channels', '/channels/new', ...[COUNTING, BY_HAND, SILENT].map(({ channel }) => `/channels/${channel.id}`),
+  `/channels/${COUNTING.channel.id}/edit`,
   '/measurements', '/measurements?search=cold&alarm=yes&from=2026-12-01', '/measurements/new', `/measurements/new?location=${BUILDING.id}`,
   ...[COLD_STORE, PRESSURE].map(({ measurement }) => `/measurements/${measurement.id}`), `/measurements/${COLD_STORE.measurement.id}/edit`,
   `/assets/${BOOSTER.id}?tab=measurements`, `/locations/${BUILDING.id}?tab=measurements`,
@@ -150,7 +158,7 @@ const PRIVATE = [
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
   '/admin/organization', '/admin/imports', '/settings/translations', '/settings/translations?tab=glossary',
-  '/settings/translations?tab=review',
+  '/settings/translations?tab=review', '/settings/assistance',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/guest-links', '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',

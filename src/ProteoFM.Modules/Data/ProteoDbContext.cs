@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Assistance;
 using ProteoFM.Modules.Automation;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
@@ -21,6 +22,7 @@ using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.LocationSharing;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Machines;
 using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Messaging;
@@ -37,6 +39,7 @@ using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Telemetry;
 using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.Vendors;
@@ -511,6 +514,14 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<Translation> Translations => Set<Translation>();
 
+    public DbSet<AssistanceSettings> AssistanceSettings => Set<AssistanceSettings>();
+
+    public DbSet<Transcript> Transcripts => Set<Transcript>();
+
+    public DbSet<Suggestion> Suggestions => Set<Suggestion>();
+
+    public DbSet<SuggestionDecision> SuggestionDecisions => Set<SuggestionDecision>();
+
     public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
 
     public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
@@ -542,6 +553,22 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<OutsideCertificate> OutsideCertificates => Set<OutsideCertificate>();
 
     public DbSet<DatasetSnapshot> DatasetSnapshots => Set<DatasetSnapshot>();
+
+    public DbSet<Channel> Channels => Set<Channel>();
+
+    public DbSet<ChannelChoice> ChannelChoices => Set<ChannelChoice>();
+
+    public DbSet<Sample> Samples => Set<Sample>();
+
+    public DbSet<SampleSum> SampleSums => Set<SampleSum>();
+
+    public DbSet<MachineCode> MachineCodes => Set<MachineCode>();
+
+    public DbSet<MachineDevice> MachineDevices => Set<MachineDevice>();
+
+    public DbSet<MachineAlarm> MachineAlarms => Set<MachineAlarm>();
+
+    public DbSet<MachineEvent> MachineEvents => Set<MachineEvent>();
 
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
@@ -626,6 +653,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<TranslationSettings>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TranslationGlossary>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Translation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssistanceSettings>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Transcript>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Suggestion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SuggestionDecision>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -839,5 +870,13 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<OutsideAvailability>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<OutsideCertificate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<DatasetSnapshot>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Channel>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ChannelChoice>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Sample>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SampleSum>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MachineCode>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MachineDevice>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MachineAlarm>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MachineEvent>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

@@ -84,9 +84,10 @@ function Downtimes({ asset }: { asset: AssetDetails }) {
             },
             {
               key: 'kind', header: t('reliability.kind'), width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ values, isCorrected }) => (
+              renderCell: ({ values, isCorrected, machine }) => (
                 <VStack gap={1}>
                   <Text>{t(values.isPlanned ? 'reliability.PlannedStop' : 'reliability.UnplannedStop')}</Text>
+                  {machine && <HStack><Badge label={t('machines.openedByMachine')} /></HStack>}
                   {isCorrected && <HStack><Badge label={t('reliability.corrected')} /></HStack>}
                 </VStack>
               ),

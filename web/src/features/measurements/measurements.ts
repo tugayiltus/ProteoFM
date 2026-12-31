@@ -4,6 +4,7 @@ import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
+import { channelRoot } from '../channels/channelRoot';
 import { workOrderRoot } from '../workOrders/workOrders';
 
 type Schemas = components['schemas'];
@@ -35,11 +36,11 @@ export const newMeasurementAddress = (place?: MeasuredPlace) => (
 
 const root = (orgId: string) => ['orgs', orgId, 'measurements'] as const;
 
-/** Reads everything again that a reading can reach: also the work that it makes or ends. */
+/** Reads everything again that a reading can reach: also its course and the work that it makes or ends. */
 export function useRefreshMeasurements() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  return () => Promise.all([root(orgId), workOrderRoot(orgId)].map((queryKey) => client.invalidateQueries({ queryKey })));
+  return () => Promise.all([root(orgId), channelRoot(orgId), workOrderRoot(orgId)].map((queryKey) => client.invalidateQueries({ queryKey })));
 }
 
 export interface MeasurementFilter {

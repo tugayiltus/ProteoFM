@@ -19,7 +19,7 @@ internal static class CleaningQueries
     public static async Task<Guid?> CleaningProgramOfAsync(
         this ProteoDbContext context, Guid? inspectionId, CancellationToken cancellationToken)
     {
-        // The worker opens findings without an inspection, and it may not look for one.
+        // Most findings have no inspection.
         if (inspectionId is null)
         {
             return null;
@@ -116,6 +116,16 @@ internal static class CleaningQueries
             .OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
             .Select(row => row.CorrectiveWorkOrderId ?? row.OriginWorkOrderId).FirstOrDefaultAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// The first work of the matter. The finding can have been closed while that was made, and be open again now.
+    /// </summary>
+    public static async Task<Guid?> FindFirstWorkAsync(
+        this ProteoDbContext context, Finding finding, CancellationToken cancellationToken) =>
+        finding.OriginWorkOrderId is null && finding.LocationId is { } locationId
+            && await context.CleaningProgramOfAsync(finding.InspectionId, cancellationToken) is { } programId
+            ? await context.FindOriginAsync(programId, locationId, cancellationToken)
+            : finding.OriginWorkOrderId;
 
     /// <summary>What was reported at a place in the rounds of a program.</summary>
     private static IQueryable<Finding> FindingsOf(this ProteoDbContext context, Guid programId, Guid? locationId) =>

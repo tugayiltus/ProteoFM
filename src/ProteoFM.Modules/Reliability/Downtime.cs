@@ -18,7 +18,8 @@ public sealed class FailureMode : ITenantOwned
     public int Version { get; set; } = 1;
 }
 
-/// <summary>A time in which an asset stood still. Only people record one, work never does.</summary>
+/// <summary>A time in which an asset stood still. People record one, and so does an alarm of a machine
+/// whose code a planner marked as a downtime (ADR-0083). Work never does.</summary>
 public sealed class Downtime : ITenantOwned
 {
     /// <summary>What the audit log calls it.</summary>

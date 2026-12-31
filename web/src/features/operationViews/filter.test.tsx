@@ -70,7 +70,7 @@ test('a refused filter is named and marked', async () => {
 });
 
 test('a period that is too long says so', async () => {
-  await openApp('/reports/operations/OP01?from=2020-01-01', server().on({ [PRODUCTIVITY]: () => problem(400, 'report.range') }));
+  await openApp('/reports/operations/OP01?from=2020-01-01', server().on({ [PRODUCTIVITY]: () => problem(422, 'report.range') }));
   await expectAlert('This period is too long for the report. Choose fewer days.');
 });
 

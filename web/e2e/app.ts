@@ -1,8 +1,10 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR } from '../test/assets';
+import { onAssistance } from '../test/assistance';
 import { CALENDARS } from '../test/calendars';
 import { CATEGORIES } from '../test/categories';
+import { onChannels } from '../test/channels';
 import { onCleaning } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { onControls } from '../test/controls';
@@ -23,6 +25,7 @@ import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
+import { onMachines } from '../test/machines';
 import { onMaintenance } from '../test/maintenance';
 import { onMeasurements } from '../test/measurements';
 import { LIMITED_MEMBERS, MEMBERS } from '../test/members';
@@ -246,9 +249,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onIntegrations(onOperationViews(onSharing(onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+  return onAssistance(onMachines(onChannels(onIntegrations(onOperationViews(onSharing(onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
     onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  ))))))))))))));
+  )))))))))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

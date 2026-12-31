@@ -21,7 +21,10 @@ public sealed class WorkOrder : ITenantOwned, ISampleMarked, IAssignableWork
     public required int Sequence { get; init; }
 
     /// <summary>What people call it.</summary>
-    public string Number => string.Create(CultureInfo.InvariantCulture, $"{Year}-{Sequence:D5}");
+    public string Number => NumberOf(Year, Sequence);
+
+    internal static string NumberOf(int year, int sequence) =>
+        string.Create(CultureInfo.InvariantCulture, $"{year}-{sequence:D5}");
 
     /// <summary>True when somebody asked for it in the portal. It stays true after the approval.</summary>
     public required bool IsRequest { get; init; }

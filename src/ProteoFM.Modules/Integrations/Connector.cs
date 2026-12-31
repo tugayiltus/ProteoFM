@@ -17,6 +17,12 @@ public enum IntegrationScope
     /// <summary>Sends the catalogue of parts and what the outside system has of them.</summary>
     SendParts,
 
+    /// <summary>Sends the values of sensors for the channels of its system.</summary>
+    SendSamples,
+
+    /// <summary>Sends the events of the machines of its system.</summary>
+    SendMachineEvents,
+
     /// <summary>Gets the cost of work as lines for its ledger. The key itself opens nothing for that.</summary>
     BookCosts,
 

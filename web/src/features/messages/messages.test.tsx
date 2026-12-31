@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { Blob as NodeBlob, File as NodeFile } from 'node:buffer';
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
@@ -9,6 +8,7 @@ import { FakeEventSource, say } from '../../../test/live';
 import { BORA, CEM, CONVERSATIONS, DIRECT, message, ONE, onMessages, SELF, THREAD, WORKSHOP } from '../../../test/messages';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
+import { giveMicrophone, giveSound, takeSound } from '../../../test/sound';
 import { PUMP_CHECK } from '../../../test/workOrders';
 
 const LIST = '/messages';
@@ -22,29 +22,8 @@ const keysOf = (server: FakeApi) => server.calls.filter((call) => call.route ===
 const thread = async () => within(await screen.findByRole('group', { name: `Conversation: ${DIRECT.name}` }));
 const field = () => screen.findByRole('textbox', { name: 'Message' });
 
-beforeEach(() => {
-  // Vitest cannot send a file of jsdom as a request body.
-  vi.stubGlobal('File', NodeFile);
-  vi.stubGlobal('Blob', NodeBlob);
-  URL.createObjectURL = () => 'blob:sound';
-  URL.revokeObjectURL = () => undefined;
-  // jsdom plays nothing.
-  vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function play(this: HTMLMediaElement) {
-    this.dispatchEvent(new Event('play'));
-    return Promise.resolve();
-  });
-  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(function pause(this: HTMLMediaElement) {
-    this.dispatchEvent(new Event('pause'));
-  });
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-  Reflect.deleteProperty(navigator, 'mediaDevices');
-  Reflect.deleteProperty(URL, 'createObjectURL');
-  Reflect.deleteProperty(URL, 'revokeObjectURL');
-});
+beforeEach(giveSound);
+afterEach(takeSound);
 
 test('the list says what is unread and what is muted, and the search asks the server', async () => {
   const server = signedIn();
@@ -250,23 +229,6 @@ test('nobody writes to a person who has left', async () => {
   expect(screen.getByText('The pump is loud.')).toBeInTheDocument();
   expect(screen.queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument();
 });
-
-/** Gives the browser a microphone that records "hum". */
-function giveMicrophone() {
-  const getUserMedia = vi.fn(() => Promise.resolve({ getTracks: () => [{ stop: () => undefined }] }));
-  Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
-  vi.stubGlobal('MediaRecorder', class {
-    static isTypeSupported = () => true;
-    ondataavailable: ((event: { data: Blob }) => void) | null = null;
-    onstop: (() => void) | null = null;
-    start = () => undefined;
-    stop = () => {
-      this.ondataavailable?.({ data: new Blob(['hum']) });
-      this.onstop?.();
-    };
-  });
-  return getUserMedia;
-}
 
 test('a recording asks for the microphone only when it begins, and can be heard and thrown away before it is added', async () => {
   const getUserMedia = giveMicrophone();
