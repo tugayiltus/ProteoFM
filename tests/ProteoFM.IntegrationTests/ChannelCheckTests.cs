@@ -104,16 +104,6 @@ public sealed class ChannelCheckTests(DatabaseFixture database) : ChannelTestBas
     private async Task<string?> StateAsync(Guid channel) =>
         TextOf(await Planner.ReadAsync($"channels/{channel}/connection"), "state");
 
-    /// <summary>A system has one connection at a time.</summary>
-    private async Task RevokeAsync()
-    {
-        var open = ItemsOf(await Planner.ReadAsync("integrations/connectors")).Single(row => IsEmpty(row, "revokedAt"));
-        var revoked = await Planner.PostAsync(
-            $"integrations/connectors/{open.GetProperty("id").GetGuid()}/revoke",
-            new { version = open.GetProperty("version").GetInt32() });
-        Assert.Equal(HttpStatusCode.OK, revoked.Status);
-    }
-
     private Task<long> CountAuditAsync() =>
         CountAsync("SELECT count(*) FROM platform.audit_events WHERE tenant_id = $1");
 }

@@ -112,6 +112,17 @@ public abstract class ChannelTestBase(DatabaseFixture database) : MeasurementTes
         return TextOf(issued.Body, "key")!;
     }
 
+    /// <summary>Ends the open connection of a system, because a system has one at a time.</summary>
+    protected async Task RevokeAsync(string system = Building)
+    {
+        var open = ItemsOf(await Planner.ReadAsync("integrations/connectors"))
+            .Single(row => IsEmpty(row, "revokedAt") && TextOf(row, "sourceSystem") == system);
+        var revoked = await Planner.PostAsync(
+            $"integrations/connectors/{open.GetProperty("id").GetGuid()}/revoke",
+            new { version = open.GetProperty("version").GetInt32() });
+        Assert.Equal(HttpStatusCode.OK, revoked.Status);
+    }
+
     protected static SampleBody SampleOf(
         string channel, DateTimeOffset at, decimal value, string unit = KilowattHour, string quality = "Good") =>
         new(channel, at, value, unit, quality);

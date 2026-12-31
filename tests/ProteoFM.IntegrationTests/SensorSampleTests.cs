@@ -111,12 +111,14 @@ public sealed class SensorSampleTests(DatabaseFixture database) : ChannelTestBas
         await AddChannelAsync(ChannelOf(await AddFarMeterAsync(far), "far"));
         await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Main));
         var near = await ConnectAsync();
-        var both = await ConnectAsync(sites: [Organization.FacilityId, far]);
         var other = await ConnectAsync("other-gateway");
         SampleBody[] batch = [SampleOf("far", Now, 1), SampleOf(Main, Now, 1)];
 
         Assert.Equal(["UnknownChannel", "UnknownChannel"], OutcomesOf(await PushAsync(other, batch)));
         Assert.Equal(["UnknownChannel", "Stored"], OutcomesOf(await PushAsync(near, batch)));
+
+        await RevokeAsync();
+        var both = await ConnectAsync(sites: [Organization.FacilityId, far]);
         Assert.Equal(["Stored", "Repeated"], OutcomesOf(await PushAsync(both, batch)));
     }
 
