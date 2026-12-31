@@ -811,7 +811,7 @@ connection shows.
   of a manual that ended can only be read.
 - **API:** `GET /orgs/{orgId}/assets/{id}/manuals`, `POST /orgs/{orgId}/manual-suggestions`, `GET /orgs/{orgId}/manual-suggestions/{id}`,
   `POST .../{id}/copy`.
-- **Tests:** `manualSteps.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualSuggestionTests`, `ManualCopyTests`.
+- **Tests:** `manualSteps.test.tsx`, `manuals.spec.ts`, `screens.spec.ts`, `problems.test.tsx`, `ManualSuggestionTests`, `ManualCopyTests`.
 
 ## `/manuals/:id` One edition of a manual
 
@@ -1135,7 +1135,7 @@ connection shows.
 - **Web address:** it has to start with `https://`. When the person leaves the input, and before saving, it is written in its plain
   form: `xn--` for international names, percent form for other letters. A text that is no such address stays as typed.
   An address that is too long is not cut: the input says how long it is and how long it can be.
-- **Tests:** `procedureEditor.test.tsx`, `manualReview.test.tsx`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
+- **Tests:** `procedureEditor.test.tsx`, `manualReview.test.tsx`, `manuals.spec.ts`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
 
 ## `/procedures/:id/preview`
 
