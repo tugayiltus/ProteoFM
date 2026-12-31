@@ -1073,12 +1073,16 @@ screens are not built yet.
 | A02: a line is never booked twice, also with two workers or a lost answer | `LedgerLineTests.ALostAnswerBooksNothingTwice`, `LedgerLineTests.TwoWorkersSendALineOnce`, `LedgerLineTests.TwoPeopleWhoSendAtTheSameTimeMakeOneSetOfLines`, `LedgerTests.TheSameLineIsBookedOnce` | Written, not run yet |
 | A02: a line without an answer is tried again, then a person looks | `LedgerSweepTests.ALineWithoutAnAnswerGoesAgainUntilAPersonHasToLook` | Written, not run yet |
 | A02: costs leave only with the scope, for the sites and by a person who manages costs | `LedgerAccessTests` | Written, not run yet |
+| A02: a person sees the lines, sends one again, and sends the costs of a work order | `ledger.test.tsx`, `sendToLedger.test.tsx`, `ledger.spec.ts` | Written, not run yet |
 | A27-T: a proof that is out of date stops the automatic assignment | `OutsidePeopleTests.AProofThatIsOutOfDateStopsTheAutomaticAssignment`, `OutsidePeopleTests.AProofFromOutsideCountsOnlyAfterAPlannerAcceptedIt`, `OutsidePlanTests` | Written, not run yet |
 | A27-T: a leave that does not fit stops the automatic assignment | `OutsidePeopleTests.ALeaveFromOutsideStopsTheAutomaticAssignment` | Written, not run yet |
-| A27-T: the planner sees only the state that planning needs | `OutsidePeopleAccessTests.ThePlannerSeesOnlyWhatPlanningNeeds`, `OutsidePeopleAccessTests.AFieldThatPlanningDoesNotNeedIsRefusedAndKeptNowhere` | Written, not run yet |
+| A27-T: the planner sees only the state that planning needs | `OutsidePeopleAccessTests.ThePlannerSeesOnlyWhatPlanningNeeds`, `OutsidePeopleAccessTests.AFieldThatPlanningDoesNotNeedIsRefusedAndKeptNowhere`, `conflicts.test.tsx` | Written, not run yet |
 | A27: a conflict waits for a planner and overwrites nothing | `OutsidePeopleTests.APeriodThatDoesNotFitWaitsAndOverwritesNothing`, `OutsidePeopleTests.SomebodyWhoIsThereByTheOutsideSystemStaysAwayInOurPlan` | Written, not run yet |
 | A27: a repeated or old message changes nothing | `OutsidePeopleTests.TheSameMessageTwiceAndAnOldOneChangeNothing`, `OutsidePeopleTests.TwoMessagesAtTheSameTimeLeaveOnePeriod` | Written, not run yet |
 | A27: scope, site, organization and the match of a person hold | `OutsidePeopleAccessTests` | Written, not run yet |
+| A27: a number of an outside system is matched with a member | `outsidePeople.test.tsx`, `outside-people.spec.ts` | Written, not run yet |
+| A27: a planner sees both sides on the clock of the site and decides | `conflicts.test.tsx`, `outside-people.spec.ts` | Written, not run yet |
+| A27: an absence from outside says so where work is planned | `workforce.test.tsx`, `workSchedule.test.tsx`, `visits.test.tsx` | Written, not run yet |
 
 ## Planned cards
 
@@ -1127,7 +1131,7 @@ screens are not built yet.
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | The server part is written, not run yet. The screens are planned |
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |
 | I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | Planned |
-| WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | The server part of A02 and A27 is written, not run yet. The rest is planned |
+| WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | The server and the screens of A02 and A27 are written, not run yet. The rest is planned |
 | D7 (F4) | Explanations and drafts from data | D7-T | Planned |
 | I4 (F4) | Reliability pilot | I4-T, I4-E, U13, U15 | Planned |
 | D8 (F4) | Machine data and prediction pilot | D8-T, A24-T | Planned |
