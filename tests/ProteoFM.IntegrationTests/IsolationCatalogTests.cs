@@ -24,7 +24,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.dataset_snapshots", "org.deliveries", "org.environment_obligations", "org.file_deletions", "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
         "org.patrol_rounds", "org.place_checks", "org.report_runs", "org.report_schedules",
         "org.request_approval_steps", "org.security_incidents",
-        "org.security_visitors", "org.sharing_points", "org.sharing_sessions", "org.sla_periods", "org.stock_balances", "org.vendor_contracts",
+        "org.security_visitors", "org.sharing_points", "org.sharing_sessions", "org.sla_periods", "org.stock_balances",
+        "org.transcripts", "org.vendor_contracts",
         "org.vendor_documents", "org.work_order_recurrences", "org.work_orders", "org.work_permits", "platform.outbox",
     ];
 
@@ -196,9 +197,15 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.stock_movements.transfer_id", // Joins the two lines of a transfer. There is no table of transfers.
         "org.stock_proposals.decided_by", // History.
         "org.stock_reservations.created_by", // History.
+        "org.suggestion_decisions.decided_by", // History. Only the name is shown.
+        "org.suggestions.cited_grounds", // Some of the offered ones. The rights of the reader are checked at each reading.
+        "org.suggestions.created_by", // History.
+        "org.suggestions.offered_grounds", // Work and procedures. The rights of the reader are checked at each reading.
+        "org.suggestions.transcript_id", // The recording may be gone by then. It is only compared.
         "org.supplier_catalog_versions.created_by", // History.
         "org.supplier_offers.created_by", // History.
         "org.time_entries.user_id", // History.
+        "org.transcripts.created_by", // The person. Only this person opens a draft.
         "org.translation_glossaries.published_by", // History. It outlives the person.
         "org.translations.part_id", // The source, or a section or field in a definition. Nobody looks for a record with it.
         "org.translations.reviewed_by", // History. It outlives the person.
@@ -337,6 +344,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY worker_due ON org.assignment_policies FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND mode = 'Automatic');
+        CREATE POLICY not_for_vendors ON org.assistance_settings AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.automation_rules AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.automation_versions AS RESTRICTIVE TO proteofm_api
@@ -412,7 +421,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY new_files_wait ON org.files AS RESTRICTIVE FOR INSERT TO proteofm_api WITH CHECK
             (scan_state = 'Waiting');
         CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api USING
-            (purpose IN ('Answer', 'MessageDraft')) WITH CHECK (purpose IN ('Request', 'Message'));
+            (purpose IN ('Answer', 'MessageDraft', 'Suggestion')) WITH CHECK (purpose IN ('Request', 'Message', 'Suggestion'));
         CREATE POLICY worker_files ON org.files FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
         CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker USING
@@ -655,6 +664,16 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL);
         CREATE POLICY not_for_vendors ON org.status_names AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.suggestion_decisions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY new_ones_are_open ON org.suggestions AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Open');
+        CREATE POLICY not_for_vendors ON org.suggestions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.transcripts AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.transcripts FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND work_order_id IS NULL);
         CREATE POLICY own_rows ON org.user_preferences TO proteofm_api USING (tenant_id = platform.current_tenant_id()
             AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
             user_id = platform.current_user_id());

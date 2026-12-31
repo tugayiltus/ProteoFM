@@ -121,6 +121,49 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
         Assert.Contains("row-level security", refused.MessageText, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task TheDatabaseKeepsRecordingsAndSuggestionsFromEveryVendor()
+    {
+        var own = await HireAsync("Alpha");
+        await Organization.ExecuteAsync(
+            """
+            WITH settings AS (
+                INSERT INTO org.assistance_settings (tenant_id, transcribes, drafts, sends_sensitive, version)
+                VALUES ($1, false, false, false, 1)),
+            transcript AS (
+                INSERT INTO org.transcripts (tenant_id, id, language, state, text, created_by, created_at, work_order_id, version)
+                VALUES ($1, gen_random_uuid(), 'en', 'Off', 'T', gen_random_uuid(), now(), $2, 1)),
+            suggestion AS (
+                INSERT INTO org.suggestions (tenant_id, id, facility_id, kind, source_text, source_version, language, state,
+                    draft, fields, is_asset_decided, offered_grounds, cited_grounds, created_by, created_at, version)
+                SELECT $1, gen_random_uuid(), facility_id, 'Text', 'T', 1, 'en', 'Approved', 'Off', '[]', false,
+                    ARRAY[]::uuid[], ARRAY[]::uuid[], gen_random_uuid(), now(), 2
+                FROM org.work_orders WHERE id = $2 RETURNING id)
+            INSERT INTO org.suggestion_decisions (tenant_id, suggestion_id, is_approved, work_order_id, is_existing_work,
+                changes, decided_by, decided_at)
+            SELECT $1, id, true, $2, false, '[]', gen_random_uuid(), now() FROM suggestion
+            """,
+            Organization.Id, own.Work);
+        await using var connection = await DatabaseFixture.OpenAsync(Database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        string[] tables = ["org.assistance_settings", "org.transcripts", "org.suggestions", "org.suggestion_decisions"];
+
+        // Nobody of a vendor: the rows are there, so that the empty answers below come from the policy.
+        await EnterAsync(connection, null);
+        foreach (var table in tables)
+        {
+            Assert.Equal([Organization.Id], await IdsAsync(connection, $"SELECT tenant_id FROM {table}"));
+        }
+
+        // Also the words about the work that the vendor does.
+        await EnterAsync(connection, own.Vendor);
+        Assert.Equal([own.Work], await IdsAsync(connection, "SELECT id FROM org.work_orders"));
+        foreach (var table in tables)
+        {
+            Assert.Empty(await IdsAsync(connection, $"SELECT tenant_id FROM {table}"));
+        }
+    }
+
     /// <summary>A person of a vendor never gets a role, a team or a department, whoever writes it.</summary>
     [Fact]
     public async Task APersonOfAVendorNeverGetsARole()

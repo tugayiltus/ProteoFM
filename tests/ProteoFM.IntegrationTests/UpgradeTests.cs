@@ -1414,6 +1414,40 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheSuggestionMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Integrations", "Suggestions");
+
+    [Theory]
+    [InlineData(
+        "org.transcripts",
+        "INSERT INTO org.transcripts (tenant_id, id, language, state, created_by, created_at, version) "
+        + "VALUES (gen_random_uuid(), gen_random_uuid(), 'en', 'Off', gen_random_uuid(), now(), 1)")]
+    [InlineData(
+        "org.suggestions",
+        "INSERT INTO org.suggestions (tenant_id, id, facility_id, kind, source_text, source_version, language, state, draft, "
+        + "fields, is_asset_decided, offered_grounds, cited_grounds, created_by, created_at, version) VALUES "
+        + "(gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Text', 'T', 1, 'en', 'Open', 'Off', '[]', false, "
+        + "ARRAY[]::uuid[], ARRAY[]::uuid[], gen_random_uuid(), now(), 1)")]
+    public async Task TheWayBackStopsWhileThereAreRecordingsOrSuggestions(string table, string insert)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Suggestions", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, insert);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Integrations", Token));
+
+        Assert.StartsWith("There are recordings or suggestions", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+        await ExecuteAsync(connection, $"DELETE FROM {table}");
+        await context.Database.MigrateAsync("Integrations", Token);
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

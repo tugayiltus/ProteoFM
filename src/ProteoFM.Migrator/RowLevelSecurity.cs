@@ -3957,4 +3957,89 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>
+    /// The worker sends a recording or the words of a suggestion to a server, and writes only what came back. Before that it
+    /// looks whether the work behind a finding or an alarm is sensitive. It never decides:
+    /// a decision is written once by a person and nobody changes it. A person of a vendor has nothing of this.
+    /// </summary>
+    public const string Suggestions =
+        """
+        ALTER TABLE org.assistance_settings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.assistance_settings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.assistance_settings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.assistance_settings AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (transcribes, transcription_address, transcription_key, drafts, drafting_address,
+            drafting_key, sends_sensitive, version) ON org.assistance_settings TO proteofm_api;
+        GRANT SELECT ON org.assistance_settings TO proteofm_worker;
+
+        ALTER TABLE org.transcripts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.transcripts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.transcripts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.transcripts AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.transcripts FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND work_order_id IS NULL);
+        GRANT SELECT, INSERT, DELETE, UPDATE (text, work_order_id, version) ON org.transcripts TO proteofm_api;
+        GRANT SELECT, DELETE, UPDATE (state, machine_text, text, file_id, version) ON org.transcripts TO proteofm_worker;
+
+        ALTER TABLE org.suggestions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.suggestions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.suggestions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.suggestions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY new_ones_are_open ON org.suggestions AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Open');
+        GRANT SELECT, INSERT, UPDATE (state, fields, category_id, work_type_id, is_asset_decided, version)
+            ON org.suggestions TO proteofm_api;
+        GRANT SELECT, UPDATE (draft, fields, category_id, work_type_id, cited_grounds, file_id, version)
+            ON org.suggestions TO proteofm_worker;
+
+        ALTER TABLE org.suggestion_decisions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.suggestion_decisions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.suggestion_decisions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.suggestion_decisions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.suggestion_decisions TO proteofm_api;
+
+        DROP POLICY only_answer_files_change ON org.files;
+        CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (purpose IN ('Answer', 'MessageDraft', 'Suggestion'))
+            WITH CHECK (purpose IN ('Request', 'Message', 'Suggestion'));
+        GRANT SELECT (published_at) ON org.procedure_versions TO proteofm_worker;
+
+        GRANT SELECT (id) ON org.inspections TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, reading_id) ON org.measurement_alarms TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, work_order_id) ON org.meter_readings TO proteofm_worker;
+        GRANT SELECT (tenant_id, program_id, location_id, work_order_id, closed_at) ON org.cleaning_follow_ups TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The version before knows no recording and no suggestion, so the way back stops while there is one, before it takes
+    /// anything away.
+    /// </summary>
+    public const string SuggestionsDown =
+        """
+        ALTER TABLE org.transcripts NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.suggestions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.transcripts) OR EXISTS (SELECT 1 FROM org.suggestions) THEN
+                RAISE EXCEPTION 'There are recordings or suggestions. The version before cannot keep them.';
+            END IF;
+        END $$;
+        REVOKE SELECT (published_at) ON org.procedure_versions FROM proteofm_worker;
+        REVOKE SELECT (id) ON org.inspections FROM proteofm_worker;
+        REVOKE SELECT (tenant_id, id, reading_id) ON org.measurement_alarms FROM proteofm_worker;
+        REVOKE SELECT (tenant_id, id, work_order_id) ON org.meter_readings FROM proteofm_worker;
+        REVOKE SELECT (tenant_id, program_id, location_id, work_order_id, closed_at) ON org.cleaning_follow_ups FROM proteofm_worker;
+        DROP POLICY only_answer_files_change ON org.files;
+        CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (purpose IN ('Answer', 'MessageDraft')) WITH CHECK (purpose IN ('Request', 'Message'));
+        """;
 }

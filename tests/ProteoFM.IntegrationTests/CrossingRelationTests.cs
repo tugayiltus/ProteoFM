@@ -133,6 +133,15 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             NewFollowUp("(SELECT program_id FROM org.cleaning_programs WHERE facility_id = $2)", "$3"),
             "tr_cleaning_follow_ups_work_order_facility",
             "fk_cleaning_follow_ups_work_orders_tenant_id_work_order_id"),
+        ["finding of a suggestion"] = new(
+            "org.findings",
+            """
+            INSERT INTO org.suggestions (tenant_id, id, facility_id, kind, finding_id, source_text, source_version, language,
+                state, draft, fields, is_asset_decided, offered_grounds, cited_grounds, created_by, created_at, version)
+            VALUES ($1, gen_random_uuid(), $2, 'Finding', $3, 'N', 1, 'en', 'Open', 'Off', '[]', false, ARRAY[]::uuid[],
+                ARRAY[]::uuid[], gen_random_uuid(), now(), 1)
+            """,
+            "fk_suggestions_findings_tenant_id_facility_id_finding_id"),
         ["asset of an inspection"] = new(
             "org.assets",
             """

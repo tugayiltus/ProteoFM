@@ -1056,6 +1056,27 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), 'erp', vendor_id, 'C-2', 'UnknownSku', 'Open', now(), 1 FROM line
         """,
 
+        $$"""
+        WITH settings AS (
+            INSERT INTO org.assistance_settings (tenant_id, transcribes, drafts, sends_sensitive, version)
+            VALUES ($1, false, false, false, 1)),
+        voice AS (
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at,
+                action_due_at)
+            VALUES ($1, gen_random_uuid(), 'Recording', 'F', 'audio/mp4', 1, {{Person}}, now(), '2099-01-01Z') RETURNING id),
+        transcript AS (
+            INSERT INTO org.transcripts (tenant_id, id, file_id, language, state, text, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), id, 'en', 'Off', 'T', {{Person}}, now(), 1 FROM voice),
+        suggestion AS (
+            INSERT INTO org.suggestions (tenant_id, id, facility_id, kind, source_text, source_version, language, state, draft,
+                fields, is_asset_decided, offered_grounds, cited_grounds, created_by, created_at, version)
+            VALUES ($1, gen_random_uuid(), {{Site}}, 'Text', 'T', 1, 'en', 'Rejected', 'Off', '[]', false, ARRAY[]::uuid[],
+                ARRAY[]::uuid[], {{Person}}, now(), 2) RETURNING id)
+        INSERT INTO org.suggestion_decisions (tenant_id, suggestion_id, is_approved, is_existing_work, reason, changes,
+            decided_by, decided_at)
+        SELECT $1, id, false, false, 'R', '[]', {{Person}}, now() FROM suggestion
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """
