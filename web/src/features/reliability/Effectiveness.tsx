@@ -10,8 +10,8 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useAmounts } from '../reports/useAmounts';
-import { daysOf } from './days';
 import { DaysFilter } from './DaysFilter';
+import { daysOf } from './days';
 import { useEffectiveness } from './production';
 
 const FIGURES = [['availability', 'availability'], ['performance', 'performance'], ['quality', 'quality'], ['overall', 'effectiveness']] as const;

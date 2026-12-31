@@ -3,8 +3,8 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
-import { barOf, endOf, rangeOf } from './timeline';
 import type { Risk } from './risks';
+import { barOf, endOf, rangeOf } from './timeline';
 
 /** The units of the drawing. It is stretched to the width of the page. */
 const WIDTH = 100;

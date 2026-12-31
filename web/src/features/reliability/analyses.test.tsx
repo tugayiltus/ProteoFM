@@ -53,14 +53,17 @@ async function act(user: UserEvent, name: string, action: string) {
   await user.click(await (await menuOf(user, name)).findByRole('menuitem', { name: action, hidden: true }));
 }
 
+const dialogOf = async (name: string) => within(await screen.findByRole('dialog', { name }));
+type Dialog = Awaited<ReturnType<typeof dialogOf>>;
+
 /** Chooses in a selector that has no value yet. */
-async function choose(user: UserEvent, dialog: ReturnType<typeof within>, field: RegExp, option: string) {
+async function choose(user: UserEvent, dialog: Dialog, field: RegExp, option: string) {
   const selector = dialog.getByRole('combobox', { name: field });
   await user.click(selector);
   await user.click(await listOf(selector).findByRole('option', { name: option, hidden: true }));
 }
 
-async function fill(user: UserEvent, dialog: ReturnType<typeof within>) {
+async function fill(user: UserEvent, dialog: Dialog) {
   await chooseEntry(user, dialog.getByRole('button', { name: /^Failure mode/ }), SEAL_LEAK.name);
   await user.type(dialog.getByRole('textbox', { name: /^Effect/ }), 'Water on the floor');
   await user.type(dialog.getByRole('textbox', { name: /^Cause/ }), 'The seal is worn');
@@ -104,7 +107,7 @@ test('an analysis of an asset is added, and the list is read again', async () =>
   const server = analyses({ [CREATE]: () => LEAK_OF_PUMP });
   const { user } = await openApp(PAGE, server);
   await user.click(await screen.findByRole('button', { name: 'Add an analysis' }));
-  const dialog = within(await screen.findByRole('dialog', { name: 'Add an analysis' }));
+  const dialog = await dialogOf('Add an analysis');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   expect(server.sent(CREATE)).toEqual([]);
 
@@ -121,7 +124,7 @@ test('a person for the whole organization can rate a category', async () => {
   const server = analyses({ [CREATE]: () => BLOCK_OF_PUMPS });
   const { user } = await openApp(PAGE, server);
   await user.click(await screen.findByRole('button', { name: 'Add an analysis' }));
-  const dialog = within(await screen.findByRole('dialog', { name: 'Add an analysis' }));
+  const dialog = await dialogOf('Add an analysis');
   const target = dialog.getByRole('combobox', { name: /^Applies to/ });
   await user.click(target);
   await user.click(await listOf(target).findByRole('option', { name: 'All assets of a category', hidden: true }));
@@ -136,7 +139,7 @@ test('a change needs a reason, and a conflict keeps what was written', async () 
   const server = analyses({ [CHANGE]: () => problem(409, 'version.conflict') });
   const { user } = await openApp(PAGE, server);
   await act(user, LEAK, 'Edit');
-  const dialog = within(await screen.findByRole('dialog', { name: `Change the analysis: ${LEAK_OF_PUMP.failureMode}` }));
+  const dialog = await dialogOf(`Change the analysis: ${LEAK_OF_PUMP.failureMode}`);
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   expect(server.sent(CHANGE)).toEqual([]);
 
@@ -151,7 +154,7 @@ test('a change needs a reason, and a conflict keeps what was written', async () 
 test('the history shows the values before a change with its reason', async () => {
   const { user } = await openApp(PAGE, analyses());
   await act(user, LEAK, 'History');
-  const dialog = within(await screen.findByRole('dialog', { name: `History: ${LEAK_OF_PUMP.failureMode}` }));
+  const dialog = await dialogOf(`History: ${LEAK_OF_PUMP.failureMode}`);
 
   expect(await dialog.findByText('Changed by a former member: A monthly look was agreed')).toBeVisible();
   expect(dialog.getByRole('heading', { name: /^Until / })).toBeVisible();
@@ -168,7 +171,7 @@ test('a person for one site is offered only the assets of that site', async () =
   const server = analyses({}, [BOOSTER.facilityId]);
   const { user } = await openApp(PAGE, server);
   await user.click(await screen.findByRole('button', { name: 'Add an analysis' }));
-  const dialog = within(await screen.findByRole('dialog', { name: 'Add an analysis' }));
+  const dialog = await dialogOf('Add an analysis');
   expect(dialog.queryByRole('combobox', { name: /^Applies to/ })).toBeNull();
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
 

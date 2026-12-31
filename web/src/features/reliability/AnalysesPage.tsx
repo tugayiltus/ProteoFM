@@ -14,14 +14,14 @@ import { Page } from '../../shell/Page';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { assetAddress, useAsset, useCategory } from '../assets/assets';
 import { CategoryPicker } from '../assets/CategoryPicker';
+import { assetAddress, useAsset, useCategory } from '../assets/assets';
 import { AssetChoice } from '../procedures/AssetChoice';
 import { SiteFilter } from '../reports/SiteFilter';
 import { useAmounts } from '../reports/useAmounts';
-import { useAnalyses, type Analysis } from './analyses';
 import { AnalysisDialog } from './AnalysisDialog';
 import { AnalysisHistoryDialog } from './AnalysisHistoryDialog';
+import { useAnalyses, type Analysis } from './analyses';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;

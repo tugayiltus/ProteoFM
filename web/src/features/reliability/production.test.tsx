@@ -94,7 +94,10 @@ test('an unknown amount is called unknown, and a withdrawn record keeps its reas
   expect(table.getAllByRole('button', { name: /^Actions for / })).toHaveLength(1);
 });
 
-async function enterTime(user: UserEvent, dialog: ReturnType<typeof within>, name: RegExp, time: string) {
+const dialogOf = async (name: string) => within(await screen.findByRole('dialog', { name }));
+type Dialog = Awaited<ReturnType<typeof dialogOf>>;
+
+async function enterTime(user: UserEvent, dialog: Dialog, name: RegExp, time: string) {
   const input = dialog.getByRole('textbox', { name });
   await user.clear(input);
   await user.type(input, time);
@@ -106,7 +109,7 @@ test('an empty amount is sent as unknown, never as zero', async () => {
   const server = production({ [CREATE]: () => MORNING });
   const { user } = await openApp(PAGE, server);
   await user.click(await screen.findByRole('button', { name: 'Record production' }));
-  const dialog = within(await screen.findByRole('dialog', { name: 'Record production' }));
+  const dialog = await dialogOf('Record production');
   expect(dialog.getByText('Leave an amount empty when nobody knows it. An empty amount is not zero.')).toBeVisible();
   await enterTime(user, dialog, /^Start time/, '8:00 AM');
   await enterTime(user, dialog, /^End time/, '11:00 AM');
@@ -139,7 +142,7 @@ test('withdrawing needs a reason, reads the figures again and leads to the title
   const trigger = await screen.findByRole('button', { name: /^Actions for / });
   await user.click(trigger);
   await user.click(await listOf(trigger).findByRole('menuitem', { name: 'Withdraw', hidden: true }));
-  const dialog = within(await screen.findByRole('dialog', { name: 'Withdraw the record' }));
+  const dialog = await dialogOf('Withdraw the record');
   await user.click(dialog.getByRole('button', { name: 'Withdraw' }));
   expect(server.sent(WITHDRAW)).toEqual([]);
 

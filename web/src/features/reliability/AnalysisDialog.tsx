@@ -9,12 +9,12 @@ import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { assetEntry, type Entry } from '../assets/assets';
 import { CategoryPicker } from '../assets/CategoryPicker';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
+import { assetEntry, type Entry } from '../assets/assets';
 import type { CategoryItem } from '../categories/categories';
-import type { Analysis } from './analyses';
 import { FailureModeField } from './FailureModeField';
+import type { Analysis } from './analyses';
 import { useSendReliability } from './reliability';
 
 const RATINGS = ['severity', 'occurrence', 'detection'] as const;

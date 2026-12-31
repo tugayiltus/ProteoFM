@@ -10,8 +10,8 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
 import { clockTime, latestClearTime } from '../../shell/zonedTime';
 import { useOrgId } from '../assets/assets';
-import { useSendReliability } from './reliability';
 import { SiteTimeInput } from './SiteTimeInput';
+import { useSendReliability } from './reliability';
 import { useSiteTimes } from './siteTimes';
 
 const AMOUNTS = [
