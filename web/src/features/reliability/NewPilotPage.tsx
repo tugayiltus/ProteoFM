@@ -7,7 +7,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
-import { api, unwrap } from '../../api/client';
+import { api, ApiError, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -26,6 +26,14 @@ import { useMeterFields } from '../meters/useMeterFields';
 import { pilotAddress, pilotsAddress, useSensors } from './pilots';
 import { useSendReliability } from './reliability';
 
+const EXISTS = 'condition_pilot.exists';
+const NO_SIGNAL = 'condition_pilot.no_signal';
+
+/** The server refuses the whole run when its channel has no sensor. The person corrects that at the field, so the reason stands there. */
+const atSensor = (error: unknown) => (
+  error instanceof ApiError && error.code === NO_SIGNAL ? new ApiError(error.status, error.code, { channelId: ['no_signal'] }) : error
+);
+
 function PilotForm({ assetId, sensors }: { assetId: string; sensors: readonly ChannelItem[] }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
@@ -40,16 +48,25 @@ function PilotForm({ assetId, sensors }: { assetId: string; sensors: readonly Ch
       fields.check(['from', 'to']);
       const id = await create((headers) => unwrap(api.POST('/api/v1/orgs/{orgId}/assets/{assetId}/condition-pilots', {
         params: { path: { orgId, assetId } }, headers, body,
-      })));
+      }))).catch((error: unknown) => {
+        // The run that is there already can be the one of somebody else, so the list is read again.
+        void refresh();
+        throw atSensor(error);
+      });
       await refresh();
       // A second try after a lost answer is only confirmed, without the run. The list shows it then.
       await navigate(id ? pilotAddress(assetId, id) : pilotsAddress(assetId), { replace: true });
     },
   });
+  const isThere = form.error instanceof ApiError && form.error.code === EXISTS;
   return (
     <>
-      <UnsavedChanges isUnsaved={form.isUnsaved} />
-      <ProblemBanner error={form.error} />
+      <UnsavedChanges isUnsaved={form.isUnsaved && !isThere} />
+      <ProblemBanner
+        error={form.error}
+        endContent={isThere ? <Link href={pilotsAddress(assetId)}>{t('pilots.see')}</Link> : undefined}
+        texts={{ [EXISTS]: t('pilots.exists') }}
+      />
       <Unconfirmed error={form.error} />
       <form {...form.formProps}>
         <VStack gap={6}>

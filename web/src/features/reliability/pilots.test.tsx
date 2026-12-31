@@ -256,3 +256,27 @@ test('without the right a run is not even asked for', async () => {
   expect(await screen.findByText('Only a person who may manage work orders at this site can see and start pilot runs.')).toBeVisible();
   expect(api.asked(`GET ${PILOTS}/${WARNED.id}`)).toHaveLength(0);
 });
+
+test('a run that is there already leads to the list, which is read again', async () => {
+  const api = pilots({ [`POST ${PILOTS}`]: () => problem(409, 'condition_pilot.exists') });
+  const app = await openApp(NEW, api);
+  await fillRun(app);
+  await app.user.click(screen.getByRole('button', { name: 'Start the pilot run' }));
+
+  await expectAlert('A pilot run with this sensor, these days and the same data is there already.');
+  await app.user.click(screen.getByRole('link', { name: 'See the pilot runs' }));
+  expect(await screen.findByRole('table', { name: 'Runs so far' })).toBeVisible();
+  expect(app.address()).toBe(LIST);
+  expect(api.asked(`GET ${PILOTS}`).length).toBeGreaterThan(0);
+});
+
+test('a channel without sensor values is refused at its field, and the days stay', async () => {
+  const app = await openApp(NEW, pilots({ [`POST ${PILOTS}`]: () => problem(409, 'condition_pilot.no_signal') }));
+  await fillRun(app);
+  await app.user.click(screen.getByRole('button', { name: 'Start the pilot run' }));
+
+  expect((await screen.findAllByText('This channel has no sensor values. Choose another one.'))[0]).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'See the pilot runs' })).not.toBeInTheDocument();
+  expect(screen.getByLabelText(/^First day/)).not.toHaveValue('');
+  expect(app.address()).toBe(NEW);
+});

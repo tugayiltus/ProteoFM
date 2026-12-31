@@ -163,7 +163,8 @@
     "channel_range": "Wählen Sie höchstens 366 Tage, und höchstens 31 Tage für Stunden oder für den Energieverbrauch.",
     "failure_analysis_one_target": "Wähle eine Anlage oder eine Kategorie, nicht beides.",
     "machine_code_exists": "Dieser Code steht schon in der Tabelle.",
-    "machine_device_exists": "Diese Maschine ist schon verbunden. Ein Schlüssel bezeichnet eine Maschine."
+    "machine_device_exists": "Diese Maschine ist schon verbunden. Ein Schlüssel bezeichnet eine Maschine.",
+    "no_signal": "Dieser Kanal hat keine Sensorwerte. Wählen Sie einen anderen."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -9234,6 +9235,8 @@
     "gapUntil": "Bis",
     "length": "Dauer",
     "next": "Ein Pilotlauf führt von selbst zu keinem Plan. Der einzige Weg zu einem anderen Intervall ist ein Vorschlag, den ein Mensch annimmt.",
-    "toProposals": "Vorschläge für Intervalle dieser Anlage"
+    "toProposals": "Vorschläge für Intervalle dieser Anlage",
+    "exists": "Einen Pilotlauf mit diesem Sensor, diesen Tagen und denselben Daten gibt es schon.",
+    "see": "Pilotläufe ansehen"
   }
 }

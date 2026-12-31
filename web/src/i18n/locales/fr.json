@@ -163,7 +163,8 @@
     "channel_range": "Choisissez au plus 366 jours, et au plus 31 jours pour les heures ou la consommation d’énergie.",
     "failure_analysis_one_target": "Choisissez un équipement ou une catégorie, pas les deux.",
     "machine_code_exists": "Ce code est déjà dans le tableau.",
-    "machine_device_exists": "Cette machine est déjà reliée. Une clé désigne une seule machine."
+    "machine_device_exists": "Cette machine est déjà reliée. Une clé désigne une seule machine.",
+    "no_signal": "Ce canal n’a pas de valeurs de capteur. Choisissez-en un autre."
   },
   "nav": {
     "main": "Navigation principale",
@@ -9351,6 +9352,8 @@
     "gapUntil": "Fin",
     "length": "Durée",
     "next": "Un essai pilote ne mène à aucun plan par lui-même. Le seul moyen de changer un intervalle est une proposition acceptée par une personne.",
-    "toProposals": "Propositions d’intervalle pour cet équipement"
+    "toProposals": "Propositions d’intervalle pour cet équipement",
+    "exists": "Un essai pilote avec ce capteur, ces jours et les mêmes données existe déjà.",
+    "see": "Voir les essais pilotes"
   }
 }

@@ -422,6 +422,7 @@ connection shows.
 - **Sensor:** only channels of this asset whose values come from a sensor. A counter and readings by hand are left out. A channel that is out of use
   stays, because it has the values from before. Without such a channel the page says so instead of an empty choice.
 - **Days:** whole days in UTC, at most 730, and the last one before today. The server checks them, and the refusal stands at the day.
+- **Refused:** a run that is there already leads to the list. A channel without sensor values is refused at the field of the sensor.
 - **After the start:** the page of the run opens. A second try after a lost answer makes no second run and opens the list.
 - **Tests:** `pilots.test.tsx`, `screens.spec.ts`.
 

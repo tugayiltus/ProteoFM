@@ -163,7 +163,8 @@
     "channel_range": "Choose at most 366 days, and at most 31 days for hours or for the energy use.",
     "failure_analysis_one_target": "Choose an asset or a category, not both.",
     "machine_code_exists": "This code is in the table already.",
-    "machine_device_exists": "This machine is connected already. A key names one machine."
+    "machine_device_exists": "This machine is connected already. A key names one machine.",
+    "no_signal": "This channel has no sensor values. Choose another one."
   },
   "nav": {
     "main": "Main navigation",
@@ -9234,6 +9235,8 @@
     "gapUntil": "Until",
     "length": "Length",
     "next": "A pilot run leads to no plan by itself. The only way to another interval is a proposal that a person accepts.",
-    "toProposals": "Interval proposals of this asset"
+    "toProposals": "Interval proposals of this asset",
+    "exists": "A pilot run with this sensor, these days and the same data is there already.",
+    "see": "See the pilot runs"
   }
 }

@@ -163,7 +163,8 @@
     "channel_range": "Elija como máximo 366 días, y como máximo 31 días para las horas o el consumo de energía.",
     "failure_analysis_one_target": "Elige un activo o una categoría, no ambos.",
     "machine_code_exists": "Este código ya está en la tabla.",
-    "machine_device_exists": "Esta máquina ya está conectada. Una clave designa una sola máquina."
+    "machine_device_exists": "Esta máquina ya está conectada. Una clave designa una sola máquina.",
+    "no_signal": "Este canal no tiene valores de sensor. Elija otro."
   },
   "nav": {
     "main": "Navegación principal",
@@ -9351,6 +9352,8 @@
     "gapUntil": "Fin",
     "length": "Duración",
     "next": "Una prueba piloto no lleva a ningún plan por sí sola. El único camino a otro intervalo es una propuesta que una persona acepta.",
-    "toProposals": "Propuestas de intervalo de este activo"
+    "toProposals": "Propuestas de intervalo de este activo",
+    "exists": "Ya existe una prueba piloto con este sensor, estos días y los mismos datos.",
+    "see": "Ver las pruebas piloto"
   }
 }

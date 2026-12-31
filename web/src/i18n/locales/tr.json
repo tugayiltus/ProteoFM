@@ -163,7 +163,8 @@
     "channel_range": "En çok 366 gün seçin. Saatlik görünüm ve enerji tüketimi için en çok 31 gün seçin.",
     "failure_analysis_one_target": "Bir varlık ya da bir kategori seçin, ikisini birden değil.",
     "machine_code_exists": "Bu kod zaten tabloda var.",
-    "machine_device_exists": "Bu makine zaten bağlı. Bir anahtar tek bir makineyi gösterir."
+    "machine_device_exists": "Bu makine zaten bağlı. Bir anahtar tek bir makineyi gösterir.",
+    "no_signal": "Bu kanalda sensör değeri yok. Başka bir kanal seçin."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -9234,6 +9235,8 @@
     "gapUntil": "Bitiş",
     "length": "Süre",
     "next": "Pilot çalışma kendi başına bir planı değiştirmez. Başka bir aralığın tek yolu, bir kişinin kabul ettiği öneridir.",
-    "toProposals": "Bu varlığın aralık önerileri"
+    "toProposals": "Bu varlığın aralık önerileri",
+    "exists": "Bu sensör, bu günler ve aynı verilerle yapılmış bir pilot çalışma zaten var.",
+    "see": "Pilot çalışmaları göster"
   }
 }
