@@ -17,6 +17,7 @@ import { FINDINGS_ADDRESS } from '../findings/findings';
 import { AssetChoice } from './AssetChoice';
 import { SuggestedFault } from './SuggestedFault';
 import { SuggestedFields } from './SuggestedFields';
+import { SuggestionDecision, SuggestionQuestion } from './SuggestionDecision';
 import { SuggestionPreview } from './SuggestionPreview';
 import { STATE_TONES, suggestionAddress, SUGGESTIONS_ADDRESS, useSuggestion, type SuggestionItem } from './suggestions';
 
@@ -76,12 +77,14 @@ function Details({ item }: { item: SuggestionItem }) {
           role="status" status="warning" container="card" title={t('suggestions.sourceChanged')} description={t('suggestions.sourceChangedHelp')}
         />
       )}
+      <SuggestionDecision decision={item.decision} />
       <DraftNotice draft={item.draft} />
       <Source item={item} />
       {isOpen && item.assets.length > 0 && <AssetChoice item={item} />}
       <SettingsGroup title={t('suggestions.work')} help={t('suggestions.workHelp')}><SuggestedFields fields={item.fields} /></SettingsGroup>
       <SuggestedFault item={item} />
       {isOpen && <SuggestionPreview item={item} />}
+      {isOpen && <SuggestionQuestion item={item} />}
     </>
   );
 }

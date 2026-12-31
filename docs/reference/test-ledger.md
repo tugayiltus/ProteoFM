@@ -1109,7 +1109,7 @@ The screens stand in the same table.
 | N3 (F3) | Free trial | N3-T | Passed |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | The server part is written, not run yet. The screens are planned |
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | The server part and the screens are written, not run yet |
-| I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | The server part is written, not run yet. The screens are planned |
+| I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | The server part and the screens are written, not run yet. I3-T: `SuggestionTests`, `SuggestionSourceTests`, `SuggestionIsolationTests`, `settings.test.tsx`, `suggestions.test.tsx`, `suggestionDecision.test.tsx`. I3-E and U14: `SuggestionOriginTests`, `suggestion.test.tsx`, `suggestions.test.tsx`, `assistance.spec.ts`. A01-T: `TranscriptTests`, `recording.test.tsx`, `assistance.spec.ts`. A22-T: `SuggestionDraftTests`, `SuggestionAssetTests`, `suggestion.test.tsx`. A29-T: `SuggestionAssetTests`, `suggestion.test.tsx`, `suggestionDecision.test.tsx` |
 | WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | WB7-T: the server part and the screens of the events of machines are written, not run yet. The tests of the screens are `codes.test.tsx`, `devices.test.tsx`, `events.test.tsx`, `signals.test.tsx`, `reliability.test.tsx`, `connections.test.tsx`, `machines.spec.ts` and `screens.spec.ts`. The other parts are planned |
 | D7 (F4) | Explanations and drafts from data | D7-T | Planned |
 | I4 (F4) | Reliability pilot | I4-T, I4-E, U13, U15 | Planned |
