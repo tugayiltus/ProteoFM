@@ -7137,7 +7137,26 @@
     "changedBeforeStart": "Les données ont changé depuis que vous les avez lues ici. Rien n’a été envoyé.",
     "readAgain": "Relire les données",
     "nothingChosen": "Rien n’est choisi",
-    "nothingChosenHelp": "Commencez par une mesure, un rapport ou une inspection."
+    "nothingChosenHelp": "Commencez par une mesure, un rapport ou une inspection.",
+    "run": "Explication",
+    "askedAt": "Lancée",
+    "model": "Modèle",
+    "promptVersion": "Version des consignes",
+    "states": {
+      "Waiting": "L’explication est en cours de rédaction. Cette page regarde de nouveau toute seule.",
+      "Failed": "Aucune explication n’a été faite",
+      "FailedHelp": "Le serveur des propositions n’a pas donné de réponse utilisable. Les faits ci-dessous restent valables.",
+      "Refused": "La réponse a été écartée",
+      "RefusedHelp": "Elle citait un nombre qui n’est pas dans les faits, donc personne ne peut s’y fier. Les faits ci-dessous restent valables.",
+      "Off": "Rien n’a été envoyé",
+      "OffHelp": "Les explications ont été désactivées avant l’envoi de celle-ci. Les faits ci-dessous restent valables.",
+      "Withheld": "Rien n’a été envoyé",
+      "WithheldHelp": "L’organisation a cessé d’envoyer des données sensibles avant l’envoi de celle-ci. Les faits ci-dessous restent valables."
+    },
+    "possible": "Explications possibles",
+    "possibleHelp": "Une machine les a tirées des faits ci-dessus. Elles peuvent être fausses. Seule une personne sur place peut dire quelle est la cause.",
+    "unchecked": "Fait par une machine, non vérifié",
+    "again": "Lancer une nouvelle explication"
   },
   "patrolRoutes": {
     "title": "Parcours de ronde",

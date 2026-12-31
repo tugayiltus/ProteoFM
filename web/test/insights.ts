@@ -53,10 +53,37 @@ export const ROUND_ORDER = { kind: 'Inspection', inspectionId: FAILED.id, langua
 
 const PREVIEWS = { Measurement: COLD_PREVIEW, Report: REPORT_PREVIEW, Inspection: ROUND_PREVIEW };
 
+type Run = Schemas['InsightItem'];
+
+const CREATED_AT = '2026-12-31T08:01:00Z';
+const runOf = ({ kind, from, to, unit, language, readAt, facts, unanswered }: Preview, id: string, more: Partial<Run>): Run => ({
+  id, kind, meterId: null, inspectionId: null, report: null, from, to, unit, language, readAt, facts, unanswered, state: 'Done', refusal: null,
+  model: 'model-7', promptVersion: 1, explanations: [], text: null, decision: 'Open', reason: null, decidedAt: null, createdAt: CREATED_AT, version: 2, ...more,
+});
+
+const COLD_GUESSES = ['The door may have stood open.', 'The cooling unit may be too weak for the load.'];
+
+/** The machine has answered, and nobody has decided yet. */
+export const COLD_RUN = runOf(COLD_PREVIEW, '0199b3a0-0000-7000-8000-0000000f7001', {
+  meterId: COLD_STORE.measurement.id, explanations: COLD_GUESSES, text: COLD_GUESSES.join('\n'),
+});
+export const WAITING_RUN: Run = { ...COLD_RUN, id: '0199b3a0-0000-7000-8000-0000000f7002', state: 'Waiting', model: null, explanations: [], text: null, version: 1 };
+export const ROUND_RUN = runOf(ROUND_PREVIEW, '0199b3a0-0000-7000-8000-0000000f7003', {
+  inspectionId: FAILED.id, explanations: ['A worn seal may let water out.'], text: 'A worn seal may let water out.',
+});
+export const REPORT_RUN = runOf(REPORT_PREVIEW, '0199b3a0-0000-7000-8000-0000000f7004', {
+  report: { id: COMPLETED_WORK.id, facilityId: SITE.id, teamId: NIGHT.id, assetId: BOOSTER.id },
+  explanations: ['A quiet month may explain it.'], text: 'A quiet month may explain it.',
+});
+
+const RUNS = [COLD_RUN, WAITING_RUN, ROUND_RUN, REPORT_RUN];
+export const runRoute = ({ id }: Run) => `GET ${INSIGHTS}/${id}`;
+
 /** An organization that has explanations turned on. */
 export function onInsights(api: FakeApi): FakeApi {
   return api.on({
     [INSIGHT_SWITCH]: () => problem(404, 'not_found'),
     [INSIGHT_PREVIEW]: (body) => PREVIEWS[(body as Schemas['InsightOrder']).kind],
+    ...Object.fromEntries(RUNS.map((run) => [runRoute(run), () => run])),
   });
 }

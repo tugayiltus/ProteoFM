@@ -801,6 +801,17 @@ connection shows.
   page asks `GET /orgs/{orgId}/insights/{id}` for a run that never exists and learns it from the answer (ADR-0085).
 - **Tests:** `newInsight.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
 
+## `/insights/:id` One explanation
+
+- **Who:** only the person who started it, as long as that person can see the source.
+- **Shows:** the source as a link, the days, the unit, the filter, the time of the data, the model and the version of the instructions.
+- **Facts and explanations:** two parts with headings of their own. The second one says in words that a machine made it and that nobody
+  has checked it, never by color alone. Questions without an answer are listed as unanswered.
+- **States:** waiting, failed, thrown away, switched off and withheld are each said in words, and the facts stay. A waiting page looks
+  again by itself. When explanations are switched off in the organization, the page says so and shows nothing else.
+- **API:** `GET /orgs/{orgId}/insights/{id}`.
+- **Tests:** `insight.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `InsightTests`.
+
 ## `/settings/assistance` Machine help
 
 - **Who:** `ManageOrgSettings` for the whole organization.

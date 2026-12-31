@@ -7046,7 +7046,26 @@
     "changedBeforeStart": "Die Daten haben sich geändert, seit Sie sie hier gelesen haben. Es wurde nichts gesendet.",
     "readAgain": "Daten neu lesen",
     "nothingChosen": "Es ist nichts gewählt",
-    "nothingChosenHelp": "Beginnen Sie bei einer Messung, einem Bericht oder einer Inspektion."
+    "nothingChosenHelp": "Beginnen Sie bei einer Messung, einem Bericht oder einer Inspektion.",
+    "run": "Erklärung",
+    "askedAt": "Gestartet",
+    "model": "Modell",
+    "promptVersion": "Version der Anweisungen",
+    "states": {
+      "Waiting": "Die Erklärung wird geschrieben. Diese Seite sieht von selbst wieder nach.",
+      "Failed": "Es entstand keine Erklärung",
+      "FailedHelp": "Der Server für Entwürfe gab keine brauchbare Antwort. Die Fakten unten gelten weiterhin.",
+      "Refused": "Die Antwort wurde verworfen",
+      "RefusedHelp": "Sie nannte eine Zahl, die nicht in den Fakten steht, deshalb kann sich niemand darauf verlassen. Die Fakten unten gelten weiterhin.",
+      "Off": "Es wurde nichts gesendet",
+      "OffHelp": "Die Erklärungen wurden ausgeschaltet, bevor diese gesendet wurde. Die Fakten unten gelten weiterhin.",
+      "Withheld": "Es wurde nichts gesendet",
+      "WithheldHelp": "Die Organisation sendet keine sensiblen Daten mehr, seit diese Erklärung gestartet wurde. Die Fakten unten gelten weiterhin."
+    },
+    "possible": "Mögliche Erklärungen",
+    "possibleHelp": "Eine Maschine hat sie aus den Fakten oben gemacht. Sie können falsch sein. Nur eine Person vor Ort kann die Ursache nennen.",
+    "unchecked": "Von einer Maschine, nicht geprüft",
+    "again": "Neue Erklärung starten"
   },
   "patrolRoutes": {
     "title": "Routen der Kontrollgänge",

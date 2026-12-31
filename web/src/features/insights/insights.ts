@@ -68,6 +68,28 @@ export function useOffersInsights(isAllowed: boolean) {
   return isAllowed && data;
 }
 
+/** A run takes a while. The page asks this often until it has an answer. */
+const WAITING_MS = 3000;
+
+/** One run. Only the person who started it can read it. */
+export function useInsight(id: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...insightRoot(orgId), 'run', id],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/insights/{id}', { params: { path: { orgId, id } }, signal })),
+    refetchInterval: ({ state: { data } }) => (data?.state === 'Waiting' && data.decision === 'Open' ? WAITING_MS : false),
+  });
+}
+
+/** What a run was about. The same subject starts a new one. */
+export function subjectOfRun({ meterId, inspectionId, report, from, to }: InsightItem): InsightSubject {
+  if (meterId) {
+    return { meterId, from, to };
+  }
+
+  return inspectionId ? { inspectionId } : { reportId: report?.id, from, to, facilityId: report?.facilityId, teamId: report?.teamId, assetId: report?.assetId };
+}
+
 const kindOf = ({ meterId, inspectionId }: InsightSubject): InsightKind => {
   if (meterId) {
     return 'Measurement';

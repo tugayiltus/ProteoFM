@@ -7137,7 +7137,26 @@
     "changedBeforeStart": "Los datos han cambiado desde que usted los leyó aquí. No se ha enviado nada.",
     "readAgain": "Leer los datos otra vez",
     "nothingChosen": "No se ha elegido nada",
-    "nothingChosenHelp": "Empiece en una medición, un informe o una inspección."
+    "nothingChosenHelp": "Empiece en una medición, un informe o una inspección.",
+    "run": "Explicación",
+    "askedAt": "Iniciada",
+    "model": "Modelo",
+    "promptVersion": "Versión de las instrucciones",
+    "states": {
+      "Waiting": "La explicación se está escribiendo. Esta página vuelve a mirar por sí sola.",
+      "Failed": "No se hizo ninguna explicación",
+      "FailedHelp": "El servidor de borradores no dio una respuesta útil. Los hechos de abajo siguen siendo válidos.",
+      "Refused": "La respuesta se descartó",
+      "RefusedHelp": "Nombró un número que no está en los hechos, así que nadie puede fiarse de ella. Los hechos de abajo siguen siendo válidos.",
+      "Off": "No se envió nada",
+      "OffHelp": "Las explicaciones se desactivaron antes de enviar esta. Los hechos de abajo siguen siendo válidos.",
+      "Withheld": "No se envió nada",
+      "WithheldHelp": "La organización dejó de enviar datos sensibles antes de enviar esta. Los hechos de abajo siguen siendo válidos."
+    },
+    "possible": "Explicaciones posibles",
+    "possibleHelp": "Una máquina las sacó de los hechos de arriba. Pueden ser falsas. Solo una persona en el lugar puede decir cuál es la causa.",
+    "unchecked": "Hecho por una máquina, sin comprobar",
+    "again": "Iniciar una nueva explicación"
   },
   "patrolRoutes": {
     "title": "Rutas de ronda",

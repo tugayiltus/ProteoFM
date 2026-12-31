@@ -7046,7 +7046,26 @@
     "changedBeforeStart": "Veriler, siz burada okuduktan sonra değişti. Hiçbir şey gönderilmedi.",
     "readAgain": "Verileri yeniden oku",
     "nothingChosen": "Hiçbir şey seçilmedi",
-    "nothingChosenHelp": "Bir ölçümden, rapordan veya denetimden başlayın."
+    "nothingChosenHelp": "Bir ölçümden, rapordan veya denetimden başlayın.",
+    "run": "Açıklama",
+    "askedAt": "Başlatıldı",
+    "model": "Model adı",
+    "promptVersion": "Yönergenin sürümü",
+    "states": {
+      "Waiting": "Açıklama yazılıyor. Bu sayfa kendiliğinden yeniden bakar.",
+      "Failed": "Açıklama yapılamadı",
+      "FailedHelp": "Taslak sunucusu kullanılabilir bir yanıt vermedi. Aşağıdaki bilgiler geçerliliğini korur.",
+      "Refused": "Yanıt atıldı",
+      "RefusedHelp": "Bilgilerde olmayan bir sayı söyledi, bu yüzden ona kimse güvenemez. Aşağıdaki bilgiler geçerliliğini korur.",
+      "Off": "Hiçbir şey gönderilmedi",
+      "OffHelp": "Bu açıklama gönderilmeden önce açıklamalar kapatıldı. Aşağıdaki bilgiler geçerliliğini korur.",
+      "Withheld": "Hiçbir şey gönderilmedi",
+      "WithheldHelp": "Bu açıklama gönderilmeden önce kuruluş hassas verileri göndermeyi bıraktı. Aşağıdaki bilgiler geçerliliğini korur."
+    },
+    "possible": "Olası açıklamalar",
+    "possibleHelp": "Bunları bir makine yukarıdaki bilgilerden çıkardı. Yanlış olabilirler. Nedenin ne olduğunu yalnızca yerindeki bir kişi söyleyebilir.",
+    "unchecked": "Makine yaptı, denetlenmedi",
+    "again": "Yeni bir açıklama başlat"
   },
   "patrolRoutes": {
     "title": "Devriye rotaları",

@@ -7046,7 +7046,26 @@
     "changedBeforeStart": "The data has changed since you read it here. Nothing was sent.",
     "readAgain": "Read the data again",
     "nothingChosen": "Nothing is chosen",
-    "nothingChosenHelp": "Start at a measurement, a report or an inspection."
+    "nothingChosenHelp": "Start at a measurement, a report or an inspection.",
+    "run": "Explanation",
+    "askedAt": "Started",
+    "model": "Model",
+    "promptVersion": "Version of the instructions",
+    "states": {
+      "Waiting": "The explanation is being written. This page looks again by itself.",
+      "Failed": "No explanation was made",
+      "FailedHelp": "The server for drafts gave no usable answer. The facts below still hold.",
+      "Refused": "The answer was thrown away",
+      "RefusedHelp": "It named a number that is not in the facts, so nobody can rely on it. The facts below still hold.",
+      "Off": "Nothing was sent",
+      "OffHelp": "Explanations were turned off before this one was sent. The facts below still hold.",
+      "Withheld": "Nothing was sent",
+      "WithheldHelp": "The organization stopped sending sensitive data before this one was sent. The facts below still hold."
+    },
+    "possible": "Possible explanations",
+    "possibleHelp": "A machine made these from the facts above. They can be wrong. Only a person on site can say what the cause is.",
+    "unchecked": "Made by a machine, not checked",
+    "again": "Start a new explanation"
   },
   "patrolRoutes": {
     "title": "Patrol routes",
