@@ -14,6 +14,8 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { PlaceLink } from '../measurements/MeasurementTable';
 import { ChannelChoices } from './ChannelChoices';
 import { ChannelState } from './ChannelState';
+import { ConnectionTest } from './ConnectionTest';
+import { SampleCheck } from './SampleCheck';
 import { addressOfMeter, CHANNELS_ADDRESS, editChannelAddress, useChannel, type ChannelDetails } from './channels';
 import { useSpans } from './spans';
 
@@ -50,6 +52,8 @@ function Details({ details, canManage }: { details: ChannelDetails; canManage: b
         )}
       </MetadataList>
       <ChannelChoices details={details} canManage={canManage} />
+      {canManage && <ConnectionTest id={channel.id} />}
+      {canManage && channel.isActive && source !== 'Manual' && <SampleCheck channel={channel} />}
     </VStack>
   );
 }

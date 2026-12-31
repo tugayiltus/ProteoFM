@@ -68,6 +68,11 @@ export const CHOSEN: Channel = {
   ],
 };
 
+/** What the server says about a value that it would take. */
+export const TAKEN: Schemas['SampleResult'] = {
+  index: 0, channel: 'pump.cycles', observedAt: '2026-12-30T08:00:00Z', outcome: 'Stored', reason: null, meterValue: 41_500, meterUnit: 'cycles',
+};
+
 /** Answers for the list and for every channel. */
 export function onChannels(api: FakeApi) {
   api.on({

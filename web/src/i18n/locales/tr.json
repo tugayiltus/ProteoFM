@@ -3332,7 +3332,62 @@
     "firstChannel": "Sayacın ilk kanalı",
     "needsReset": "Sayaç, son okumadan daha düşük gösteriyor",
     "needsResetHelp": "Biri sayaçta sıfırlamayı girene kadar daha düşük değerler sayılmaz.",
-    "toMeter": "Sıfırlamayı sayaçta gir"
+    "toMeter": "Sıfırlamayı sayaçta gir",
+    "check": "Örnek değer dene",
+    "checkHelp": "Kaynağın göndereceği gibi bir değer girin. Bu yalnızca o değere ne olacağını gösterir.",
+    "checkValue": "Değeri dene",
+    "startAgain": "Baştan başla",
+    "nothingStored": "Bu yalnızca bir denemeydi. Hiçbir şey kaydedilmedi.",
+    "example": "Örnek",
+    "outcome": "Ne olurdu",
+    "atMeter": "Sayacın biriminde",
+    "noAmount": "Yok",
+    "measuredAt": "Ölçüm zamanı",
+    "quality": "Kalite",
+    "qualities": {
+      "Good": "İyi",
+      "Uncertain": "Şüpheli",
+      "Bad": "Kötü"
+    },
+    "outcomes": {
+      "Stored": "Değer alınırdı",
+      "Repeated": "Değer zaten var, ikinci kez sayılmazdı",
+      "Conflict": "Aynı zamanda başka bir değer var. O değer kalırdı",
+      "Refused": "Değer reddedilirdi"
+    },
+    "reasons": {
+      "UnknownChannel": "Bu adda, kullanımda olan bir kanal yok.",
+      "WrongUnit": "Birim, kanalın birimi değil.",
+      "OutOfRange": "Değer kaydedilemeyecek kadar büyük.",
+      "Future": "Zaman gelecekte.",
+      "TooOld": "Zaman çok geçmişte kalıyor."
+    },
+    "connection": "Bağlantı",
+    "test": "Bağlantıyı sına",
+    "onlyReads": "Bağlantı yalnızca değer okur. Hiçbir zaman bir makineye komut göndermez.",
+    "lastMeasured": "Son ölçülen değer: {{time}}",
+    "lastReceived": "Son gelen değer: {{time}}",
+    "openConnections": "Bağlantıları aç",
+    "states": {
+      "ByHand": "Bu sayacı kişiler elle okuyor",
+      "OutOfUse": "Kanal kullanım dışı",
+      "NoConnection": "Bu sisteme ait açık bir bağlantı yok",
+      "MissingScope": "Bağlantının sensör değeri gönderme izni yok",
+      "MissingSite": "Bağlantı, sayacın tesisini kapsamıyor",
+      "NoSample": "Bağlantı hazır, ancak henüz değer gelmedi",
+      "Silent": "Kaynak sessizleşti",
+      "Working": "Bağlantı çalışıyor"
+    },
+    "nextSteps": {
+      "ByHand": "Okumaları sayaçta girin. Bağlanacak bir şey yok.",
+      "OutOfUse": "Kanalın değer alabilmesi için önce onu yeniden kullanıma alın.",
+      "NoConnection": "Aynı sistem adıyla bir bağlantı açın ya da doğru sistemle yeni bir kanal oluşturun.",
+      "MissingScope": "Sensör değeri gönderebilen yeni bir bağlantı açın.",
+      "MissingSite": "Bu tesisi kapsayan yeni bir bağlantı açın.",
+      "NoSample": "Kaynağı başlatın ve sistemdeki adı bu kanalla karşılaştırın.",
+      "Silent": "Kaynağın elektriğini ve ağını yerinde kontrol edin.",
+      "Working": "Yapılacak bir şey yok. Değerler zamanında geliyor."
+    }
   },
   "procedures": {
     "title": "Prosedürler",

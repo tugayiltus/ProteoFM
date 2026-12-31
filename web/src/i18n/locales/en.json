@@ -3332,7 +3332,62 @@
     "firstChannel": "First channel of the meter",
     "needsReset": "The counter shows less than its last reading",
     "needsResetHelp": "Lower values count for nothing until somebody enters the reset at the meter.",
-    "toMeter": "Enter the reset at the meter"
+    "toMeter": "Enter the reset at the meter",
+    "check": "Check an example",
+    "checkHelp": "Enter a value as the source would send it. This only shows what would happen with it.",
+    "checkValue": "Check the value",
+    "startAgain": "Start again",
+    "nothingStored": "This was only a check. Nothing was stored.",
+    "example": "Example",
+    "outcome": "What would happen",
+    "atMeter": "In the unit of the meter",
+    "noAmount": "None",
+    "measuredAt": "Measured at",
+    "quality": "Quality",
+    "qualities": {
+      "Good": "Good",
+      "Uncertain": "Uncertain",
+      "Bad": "Bad"
+    },
+    "outcomes": {
+      "Stored": "The value would be taken",
+      "Repeated": "The value is there already and would not count again",
+      "Conflict": "Another value has the same time. That one would stay",
+      "Refused": "The value would be refused"
+    },
+    "reasons": {
+      "UnknownChannel": "No channel in use has this name.",
+      "WrongUnit": "The unit is not the one of the channel.",
+      "OutOfRange": "The value is too large to be stored.",
+      "Future": "The time lies in the future.",
+      "TooOld": "The time lies too far in the past."
+    },
+    "connection": "Connection",
+    "test": "Test the connection",
+    "onlyReads": "The connection only reads values. It never sends a command to a machine.",
+    "lastMeasured": "Last value measured: {{time}}",
+    "lastReceived": "Last value received: {{time}}",
+    "openConnections": "Open the connections",
+    "states": {
+      "ByHand": "People read this meter by hand",
+      "OutOfUse": "The channel is out of use",
+      "NoConnection": "No open connection belongs to this system",
+      "MissingScope": "The connection may not send values of sensors",
+      "MissingSite": "The connection does not include the site of the meter",
+      "NoSample": "The connection is ready, but no value has come yet",
+      "Silent": "The source has gone silent",
+      "Working": "The connection works"
+    },
+    "nextSteps": {
+      "ByHand": "Enter the readings at the meter. There is nothing to connect.",
+      "OutOfUse": "Put the channel in use again before it can take values.",
+      "NoConnection": "Open a connection with the same system name, or correct the system of a new channel.",
+      "MissingScope": "Open a new connection that may send values of sensors.",
+      "MissingSite": "Open a new connection that includes this site.",
+      "NoSample": "Start the source, and compare the name in the system with this channel.",
+      "Silent": "Check the power and the network of the source on site.",
+      "Working": "Nothing to do. The values arrive in time."
+    }
   },
   "procedures": {
     "title": "Procedures",

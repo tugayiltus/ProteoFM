@@ -3370,7 +3370,62 @@
     "firstChannel": "Premier canal du compteur",
     "needsReset": "Le compteur affiche moins qu’au dernier relevé",
     "needsResetHelp": "Les valeurs plus basses ne comptent pas tant que la remise à zéro n’est pas saisie sur le compteur.",
-    "toMeter": "Saisir la remise à zéro"
+    "toMeter": "Saisir la remise à zéro",
+    "check": "Vérifier un exemple",
+    "checkHelp": "Saisissez une valeur comme la source l’enverrait. Vous voyez seulement ce qui lui arriverait.",
+    "checkValue": "Vérifier la valeur",
+    "startAgain": "Recommencer",
+    "nothingStored": "Ce n’était qu’une vérification. Rien n’a été enregistré.",
+    "example": "Exemple",
+    "outcome": "Ce qui arriverait",
+    "atMeter": "Dans l’unité du compteur",
+    "noAmount": "Aucune",
+    "measuredAt": "Mesuré le",
+    "quality": "Qualité",
+    "qualities": {
+      "Good": "Bonne",
+      "Uncertain": "Incertaine",
+      "Bad": "Mauvaise"
+    },
+    "outcomes": {
+      "Stored": "La valeur serait acceptée",
+      "Repeated": "La valeur existe déjà et ne compterait pas de nouveau",
+      "Conflict": "Une autre valeur a la même heure. C’est elle qui resterait",
+      "Refused": "La valeur serait refusée"
+    },
+    "reasons": {
+      "UnknownChannel": "Aucun canal en service ne porte ce nom.",
+      "WrongUnit": "L’unité n’est pas celle du canal.",
+      "OutOfRange": "La valeur est trop grande pour être enregistrée.",
+      "Future": "L’heure est dans le futur.",
+      "TooOld": "L’heure est trop ancienne pour compter."
+    },
+    "connection": "Connexion",
+    "test": "Tester la connexion",
+    "onlyReads": "La connexion lit seulement des valeurs. Elle n’envoie jamais d’ordre à une machine.",
+    "lastMeasured": "Dernière valeur mesurée : {{time}}",
+    "lastReceived": "Dernière valeur reçue : {{time}}",
+    "openConnections": "Ouvrir les connexions",
+    "states": {
+      "ByHand": "Ce compteur est relevé à la main",
+      "OutOfUse": "Le canal est hors service",
+      "NoConnection": "Aucune connexion ouverte n’appartient à ce système",
+      "MissingScope": "La connexion n’a pas le droit d’envoyer des valeurs de capteurs",
+      "MissingSite": "La connexion ne couvre pas le site du compteur",
+      "NoSample": "La connexion est prête, mais aucune valeur n’est encore arrivée",
+      "Silent": "La source est devenue muette",
+      "Working": "La connexion fonctionne"
+    },
+    "nextSteps": {
+      "ByHand": "Saisissez les relevés sur le compteur. Il n’y a rien à connecter.",
+      "OutOfUse": "Remettez le canal en service pour qu’il accepte des valeurs.",
+      "NoConnection": "Ouvrez une connexion avec le même nom de système, ou créez un canal avec le bon système.",
+      "MissingScope": "Ouvrez une nouvelle connexion autorisée à envoyer des valeurs de capteurs.",
+      "MissingSite": "Ouvrez une nouvelle connexion qui couvre ce site.",
+      "NoSample": "Démarrez la source et comparez le nom dans le système avec ce canal.",
+      "Silent": "Vérifiez sur place l’alimentation et le réseau de la source.",
+      "Working": "Rien à faire. Les valeurs arrivent à temps."
+    }
   },
   "procedures": {
     "title": "Procédures",

@@ -2,7 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
-import { BY_HAND, CHANNELS, CHOSEN, COUNTING, onChannels, REMOVED } from '../../../test/channels';
+import { BY_HAND, CHANNELS, CHOSEN, COUNTING, onChannels, REMOVED, TAKEN } from '../../../test/channels';
 import { FakeApi, problem } from '../../../test/fakeApi';
 import { OTHER_SITE, TREE } from '../../../test/locations';
 import { COLD_STORE, onMeasurements } from '../../../test/measurements';
@@ -12,6 +12,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 import en from '../../i18n/locales/en.json';
+import type { SampleResult } from './channels';
 
 const PLANNER = ['ViewLocations', 'ViewTeams', 'ViewAssets', 'ViewWorkOrders', 'ManageWorkOrders'] as const;
 const TECHNICIAN = ['ViewLocations', 'ViewAssets'] as const;
@@ -227,4 +228,70 @@ test('a person who may only look sees the choices, but cannot change them', asyn
   await openApp(addressOf(BY_HAND), serverFor(TECHNICIAN));
   expect(await screen.findByRole('heading', { name: 'Which channel counts' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Let this channel count' })).not.toBeInTheDocument();
+});
+
+test('an example is checked in words, a wrong unit too, and nothing is stored', async () => {
+  const path = `${CHANNELS}/${COUNTING.channel.id}/samples/check`;
+  const results: SampleResult[] = [
+    { ...TAKEN, index: 0 },
+    { ...TAKEN, index: 1, outcome: 'Refused', reason: 'WrongUnit', meterValue: null, meterUnit: null },
+  ];
+  const server = serverFor(PLANNER).on({
+    [`POST ${path}`]: (body: unknown) => {
+      const items = results.slice(0, (body as { samples: unknown[] }).samples.length);
+      return { stored: 1, repeated: 0, conflicts: 0, refused: items.length - 1, items };
+    },
+  });
+  const app = await openApp(addressOf(COUNTING), server);
+  expect(await screen.findByRole('textbox', { name: /^Name in the system/ })).toHaveValue('pump.cycles');
+  await app.user.type(screen.getByRole('spinbutton', { name: /^Value/ }), '41500');
+  await app.user.click(screen.getByRole('button', { name: 'Check the value' }));
+  const table = await screen.findByRole('table', { name: 'What would happen' });
+  expect(within(table).getByText('The value would be taken')).toBeInTheDocument();
+  expect(screen.getAllByText('This was only a check. Nothing was stored.')[0]).toBeInTheDocument();
+  const unit = screen.getByRole('textbox', { name: /^Unit/ });
+  await app.user.clear(unit);
+  await app.user.type(unit, 'kWh');
+  await app.user.click(screen.getByRole('button', { name: 'Check the value' }));
+  expect(await screen.findByText('The value would be refused')).toBeInTheDocument();
+  expect(screen.getByText('The unit is not the one of the channel.')).toBeInTheDocument();
+  expect(server.sent(`POST ${path}`).at(-1)).toMatchObject({
+    samples: [{ channel: 'pump.cycles', value: 41_500, unit: 'pcs', quality: 'Good' }, { value: 41_500, unit: 'kWh' }],
+  });
+  await app.user.click(screen.getByRole('button', { name: 'Start again' }));
+  expect(screen.queryByText('The value would be refused')).not.toBeInTheDocument();
+});
+
+test.each([
+  ['ByHand', 'People read this meter by hand', 'Enter the readings at the meter. There is nothing to connect.'],
+  ['OutOfUse', 'The channel is out of use', 'Put the channel in use again before it can take values.'],
+  ['NoConnection', 'No open connection belongs to this system', 'Open a connection with the same system name, or correct the system of a new channel.'],
+  ['MissingScope', 'The connection may not send values of sensors', 'Open a new connection that may send values of sensors.'],
+  ['MissingSite', 'The connection does not include the site of the meter', 'Open a new connection that includes this site.'],
+  ['NoSample', 'The connection is ready, but no value has come yet', 'Start the source, and compare the name in the system with this channel.'],
+  ['Silent', 'The source has gone silent', 'Check the power and the network of the source on site.'],
+  ['Working', 'The connection works', 'Nothing to do. The values arrive in time.'],
+] as const)('the test of a connection says %s in words, with the next step', async (state, title, next) => {
+  const route = `GET ${CHANNELS}/${COUNTING.channel.id}/connection`;
+  const server = serverFor(PLANNER).on({ [route]: () => ({ state, lastSampleAt: null, lastReceivedAt: null }) });
+  const app = await openApp(addressOf(COUNTING), server);
+  const button = await screen.findByRole('button', { name: 'Test the connection' });
+  expect(screen.getByText('The connection only reads values. It never sends a command to a machine.')).toBeInTheDocument();
+  expect(server.asked(route)).toEqual([]);
+  await app.user.click(button);
+  expect((await screen.findAllByText(title))[0]).toBeInTheDocument();
+  expect(screen.getAllByText(next)[0]).toBeInTheDocument();
+});
+
+test('readings by hand have no example to check, and a person who may only look has no test', async () => {
+  await openApp(addressOf(BY_HAND), serverFor(PLANNER));
+  expect(await screen.findByRole('button', { name: 'Test the connection' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Check the value' })).not.toBeInTheDocument();
+});
+
+test('a person who may only look can neither check nor test', async () => {
+  await openApp(addressOf(COUNTING), serverFor(TECHNICIAN));
+  expect(await screen.findByRole('heading', { name: 'Which channel counts' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Test the connection' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Check the value' })).not.toBeInTheDocument();
 });

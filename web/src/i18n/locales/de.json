@@ -3332,7 +3332,62 @@
     "firstChannel": "Erster Kanal des Zählers",
     "needsReset": "Der Zähler zeigt weniger als bei der letzten Ablesung",
     "needsResetHelp": "Kleinere Werte zählen nicht, bis jemand am Zähler das Zurücksetzen einträgt.",
-    "toMeter": "Zurücksetzen am Zähler eintragen"
+    "toMeter": "Zurücksetzen am Zähler eintragen",
+    "check": "Ein Beispiel prüfen",
+    "checkHelp": "Einen Wert so eingeben, wie ihn die Quelle senden würde. Es wird nur gezeigt, was damit geschehen würde.",
+    "checkValue": "Wert prüfen",
+    "startAgain": "Neu beginnen",
+    "nothingStored": "Das war nur eine Prüfung. Es wurde nichts gespeichert.",
+    "example": "Beispiel",
+    "outcome": "Was geschehen würde",
+    "atMeter": "In der Einheit des Zählers",
+    "noAmount": "Keiner",
+    "measuredAt": "Gemessen am",
+    "quality": "Qualität",
+    "qualities": {
+      "Good": "Gut",
+      "Uncertain": "Unsicher",
+      "Bad": "Schlecht"
+    },
+    "outcomes": {
+      "Stored": "Der Wert würde übernommen",
+      "Repeated": "Der Wert ist schon da und würde nicht noch einmal zählen",
+      "Conflict": "Zur gleichen Zeit gibt es schon einen anderen Wert. Er würde bleiben",
+      "Refused": "Der Wert würde abgelehnt"
+    },
+    "reasons": {
+      "UnknownChannel": "Kein Kanal in Betrieb hat diesen Namen.",
+      "WrongUnit": "Es ist nicht die Einheit des Kanals.",
+      "OutOfRange": "Der Wert ist zum Speichern zu groß.",
+      "Future": "Die Zeit liegt in der Zukunft.",
+      "TooOld": "Die Zeit liegt zu weit zurück."
+    },
+    "connection": "Verbindung",
+    "test": "Verbindung testen",
+    "onlyReads": "Die Verbindung liest nur Werte. Sie sendet nie einen Befehl an eine Maschine.",
+    "lastMeasured": "Letzter Wert gemessen: {{time}}",
+    "lastReceived": "Letzter Wert empfangen: {{time}}",
+    "openConnections": "Verbindungen öffnen",
+    "states": {
+      "ByHand": "Dieser Zähler wird von Hand abgelesen",
+      "OutOfUse": "Der Kanal ist außer Betrieb",
+      "NoConnection": "Zu diesem System gibt es keine offene Verbindung",
+      "MissingScope": "Die Verbindung darf keine Sensorwerte senden",
+      "MissingSite": "Die Verbindung umfasst den Standort des Zählers nicht",
+      "NoSample": "Die Verbindung ist bereit, aber es kam noch kein Wert",
+      "Silent": "Die Quelle ist verstummt",
+      "Working": "Die Verbindung funktioniert"
+    },
+    "nextSteps": {
+      "ByHand": "Die Ablesungen am Zähler eintragen. Es gibt nichts zu verbinden.",
+      "OutOfUse": "Nehmen Sie den Kanal wieder in Betrieb, damit er Werte annimmt.",
+      "NoConnection": "Öffnen Sie eine Verbindung mit demselben Systemnamen oder legen Sie einen Kanal mit dem richtigen System an.",
+      "MissingScope": "Öffnen Sie eine neue Verbindung, die Sensorwerte senden darf.",
+      "MissingSite": "Öffnen Sie eine neue Verbindung, die diesen Standort umfasst.",
+      "NoSample": "Starten Sie die Quelle und vergleichen Sie den Namen im System mit diesem Kanal.",
+      "Silent": "Prüfen Sie Strom und Netzwerk der Quelle vor Ort.",
+      "Working": "Es ist nichts zu tun. Die Werte kommen rechtzeitig."
+    }
   },
   "procedures": {
     "title": "Verfahren",

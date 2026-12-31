@@ -3370,7 +3370,62 @@
     "firstChannel": "Primer canal del medidor",
     "needsReset": "El contador muestra menos que en la última lectura",
     "needsResetHelp": "Los valores más bajos no cuentan hasta que alguien registre la puesta a cero en el medidor.",
-    "toMeter": "Registrar la puesta a cero"
+    "toMeter": "Registrar la puesta a cero",
+    "check": "Comprobar un ejemplo",
+    "checkHelp": "Introduzca un valor como lo enviaría la fuente. Solo se muestra qué pasaría con él.",
+    "checkValue": "Comprobar el valor",
+    "startAgain": "Empezar de nuevo",
+    "nothingStored": "Solo era una comprobación. No se ha guardado nada.",
+    "example": "Ejemplo",
+    "outcome": "Qué pasaría",
+    "atMeter": "En la unidad del medidor",
+    "noAmount": "Ninguno",
+    "measuredAt": "Medido el",
+    "quality": "Calidad",
+    "qualities": {
+      "Good": "Buena",
+      "Uncertain": "Incierta",
+      "Bad": "Mala"
+    },
+    "outcomes": {
+      "Stored": "El valor se aceptaría",
+      "Repeated": "El valor ya existe y no volvería a contar",
+      "Conflict": "Hay otro valor con la misma hora. Ese se quedaría",
+      "Refused": "El valor se rechazaría"
+    },
+    "reasons": {
+      "UnknownChannel": "Ningún canal en uso tiene este nombre.",
+      "WrongUnit": "La unidad no es la del canal.",
+      "OutOfRange": "El valor es demasiado grande para guardarlo.",
+      "Future": "La hora está en el futuro.",
+      "TooOld": "La hora queda demasiado atrás."
+    },
+    "connection": "Conexión",
+    "test": "Probar la conexión",
+    "onlyReads": "La conexión solo lee valores. Nunca envía una orden a una máquina.",
+    "lastMeasured": "Último valor medido: {{time}}",
+    "lastReceived": "Último valor recibido: {{time}}",
+    "openConnections": "Abrir las conexiones",
+    "states": {
+      "ByHand": "Este medidor se lee a mano",
+      "OutOfUse": "El canal está fuera de uso",
+      "NoConnection": "Ninguna conexión abierta pertenece a este sistema",
+      "MissingScope": "La conexión no tiene permiso para enviar valores de sensores",
+      "MissingSite": "La conexión no incluye el sitio del medidor",
+      "NoSample": "La conexión está lista, pero todavía no ha llegado ningún valor",
+      "Silent": "La fuente ha dejado de enviar",
+      "Working": "La conexión funciona"
+    },
+    "nextSteps": {
+      "ByHand": "Introduzca las lecturas en el medidor. No hay nada que conectar.",
+      "OutOfUse": "Ponga el canal en uso de nuevo para que acepte valores.",
+      "NoConnection": "Abra una conexión con el mismo nombre de sistema o cree un canal con el sistema correcto.",
+      "MissingScope": "Abra una conexión nueva que pueda enviar valores de sensores.",
+      "MissingSite": "Abra una conexión nueva que incluya este sitio.",
+      "NoSample": "Inicie la fuente y compare el nombre en el sistema con este canal.",
+      "Silent": "Compruebe en el sitio la corriente y la red de la fuente.",
+      "Working": "No hay nada que hacer. Los valores llegan a tiempo."
+    }
   },
   "procedures": {
     "title": "Procedimientos",

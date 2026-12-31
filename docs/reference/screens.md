@@ -2130,8 +2130,11 @@ connection shows.
 - **Choice:** another channel counts only after a question and a reason. The question says that two channels of one meter never
   count twice.
 - **Reset:** a counter that shows less than its last reading leads to the entry of a reset at the meter.
-- **Who:** `ViewAssets` reads. Changes need `ManageWorkOrders`.
-- **Tests:** `channels.test.tsx`, `screens.spec.ts`.
+- **Test of the connection:** a button asks for the state. Eight states stand in words, each with the next step. The page says that
+  the connection only reads and never sends a command to a machine.
+- **Example:** a person enters values as the source would send them, and reads what would happen with each. Nothing is stored.
+- **Who:** `ViewAssets` reads. The choice, the test and the example need `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
 
 ## `/security/patrols` Patrols
 
