@@ -962,8 +962,6 @@ The state changes to Passed with the first green run.
 
 ## WB6, operation views
 
-The server part. The screens follow.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
 | WB6-T: four works in two hours are two works an hour, and without time there is no rate | `OperationViewTests.FourWorksInTwoHoursAreTwoWorksAnHour`, `OperationViewTests.WithoutTimeThereIsNoRateAndTheReasonStandsInItsPlace`, `OperationTimeTests` | Written, not run yet |
@@ -973,6 +971,13 @@ The server part. The screens follow.
 | WB6-T: the views are saved views of the reports in the catalogue | `OperationViewTests.TheElevenViewsStandOnReportsOfTheCatalogue` | Written, not run yet |
 | A23-T: two people for twenty minutes are forty minutes of labour and twenty of elapsed time, and the waiting is named | `OperationViewTests.TwoPeopleForTwentyMinutesAreFortyMinutesOfLabourAndTwentyOfElapsedTime` | Written, not run yet |
 | A23: only like work is compared, and the split by person is no ranking | `OperationViewTests.OnlyLikeWorkIsComparedAndTheMiddleValueCounts`, `OperationViewTests.ThePersonalSplitIsInTheOrderOfTheNamesAndComparesNobodyWithThePlan` | Written, not run yet |
+| WB6-T, screens: the list names the views, what each answers, its reports and what is missing | `operationViews.test.tsx`, `screens.spec.ts` | Written, not run yet |
+| WB6-T, screens: days, times and every choice stand in the address, and a refused filter is named | `filter.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
+| WB6-T, screens: 4 works in 2 hours are 2 an hour, a missing value has its reason, and currencies are not added | `table.test.tsx` | Written, not run yet |
+| WB6-T, screens: the drawing and the table of the productivity show the same numbers from one answer | `pivot.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
+| WB6-T, screens: a count leads to as many works with the same filter, and back | `works.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
+| A23-T, screens: the times stand apart with their explanation, and the split by person is off at first | `times.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
+| WB6, screens: the file has the filter of the page and its own language, and one that is too large is refused | `file.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
 
 ## S6, reports and own dashboards
 
@@ -1038,7 +1043,7 @@ The state changes to Passed with the first green run.
 | D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
 | S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Tests are written and not run yet, see the table of S5. A28 waits for S2 and S3 |
 | S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | The server part and the screens are written, not run yet |
-| WB6 (F3) | Operation reports | WB6-T, A23-T | Planned |
+| WB6 (F3) | Operation reports | WB6-T, A23-T | Written |
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
 | S7 (F3) | Own roles, states and rules | S7-T | Written |
 | G10 (F3) | Automatic translation of content | G10-T | Written |
