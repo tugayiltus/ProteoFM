@@ -79,16 +79,23 @@ test('a qualification is removed after a question', async () => {
 
 test('after the last qualification is removed, the focus stays inside the dialog', async () => {
   let items = [ELECTRICAL_PROOF];
+  let letGo = () => {};
+  // The dialog moves the focus when it stops waiting, so it has to wait first.
+  const gate = new Promise<void>((resolve) => { letGo = resolve; });
   const { user, dialog } = await openQualifications({
     [`GET ${PROOFS}`]: () => items,
-    [`DELETE ${PROOFS}/${ELECTRICAL_PROOF.id}`]: () => {
+    [`DELETE ${PROOFS}/${ELECTRICAL_PROOF.id}`]: async () => {
+      await gate;
       items = [];
       return items;
     },
   });
   const name = `Remove ${ELECTRICAL.name} from Jan 15, 2026`;
   await user.click(dialog.getByRole('button', { name }));
-  await user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name }));
+  const confirm = within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name });
+  await user.click(confirm);
+  await waitFor(() => expect(confirm).toHaveAttribute('aria-busy', 'true'));
+  letGo();
   expect(await dialog.findByText('No qualification')).toBeInTheDocument();
   await waitFor(() => expect(dialog.getByRole('group', { name: 'Qualifications' })).toHaveFocus());
 });
