@@ -213,9 +213,87 @@ public sealed class WebhookTests(DatabaseFixture database) : WebhookTestBase(dat
         await DeliverAsync();
 
         Assert.Empty(Receiver.Messages);
-        Assert.Equal("NoAddress", TextOf(await OnlyDeliveryAsync(), "error"));
+        var failed = await OnlyDeliveryAsync();
+        Assert.Equal(("Failed", "ConnectorEnded"), (TextOf(failed, "state"), TextOf(failed, "error")));
+        Assert.Equal((HttpStatusCode.Conflict, "integration.revoked"), (await ReplayAsync(failed)).Refusal);
         Assert.Equal((HttpStatusCode.Conflict, "integration.revoked"), (await TestAsync(connection)).Refusal);
     }
+
+    [Fact]
+    public async Task AConnectionWhoseTimeIsOverIsToldNothingMore()
+    {
+        var connection = await ConnectAsync();
+        await ListenAsync(connection, OrderSent);
+        Receiver.Answer = (HttpStatusCode.InternalServerError, "broken");
+        await TestAsync(connection, HttpStatusCode.Created);
+        await DeliverAsync();
+        await SendOrderAsync(LineOf(4));
+        Assert.Single(Receiver.Messages);
+
+        // One message waits for its next try and one for its first when the time ends.
+        await Organization.ExecuteAsync(
+            "UPDATE org.connectors SET valid_until = $2 WHERE tenant_id = $1", Organization.Id,
+            Api.Clock.GetUtcNow() + TimeSpan.FromMinutes(1));
+        Api.Clock.Advance(TimeSpan.FromMinutes(5));
+        await SweepAsync();
+        await DeliverAsync();
+        await SweepAsync();
+        await DeliverAsync();
+
+        Assert.Single(Receiver.Messages);
+        var ended = ItemsOf(await Admin.ReadAsync(Deliveries));
+        Assert.Equal(2, ended.Count);
+        Assert.All(ended, row =>
+        {
+            Assert.Equal(("Failed", "ConnectorEnded"), (TextOf(row, "state"), TextOf(row, "error")));
+            Assert.Equal(JsonValueKind.Null, row.GetProperty("nextTryAt").ValueKind);
+        });
+        Assert.Equal((HttpStatusCode.Conflict, "integration.expired"), (await TestAsync(connection)).Refusal);
+        Assert.Equal((HttpStatusCode.Conflict, "integration.expired"), (await ReplayAsync(ended[0])).Refusal);
+
+        await SendOrderAsync(LineOf(4));
+        Assert.Equal(2, ItemsOf(await Admin.ReadAsync(Deliveries)).Count);
+    }
+
+    [Fact]
+    public async Task ACancelledOrderIsToldAsItWasSentAndNotAsItWasRevised()
+    {
+        await ListenAsync(await ConnectAsync(), "OrderCancelled");
+        var order = await SendOrderAsync(LineOf(4));
+        await SucceedAsync(MoveOrderAsync(Buyer.Client, order, "revise"));
+        await SucceedAsync(Buyer.Client.PutAsync($"{Orders}/{order}", new
+        {
+            version = await VersionOfAsync("purchase_orders", order),
+            currency = "EUR",
+            deliveryAddress = "Gate 2",
+            invoiceAddress = "Office 1",
+            lines = new[] { LineOf(9) },
+        }));
+
+        await SucceedAsync(MoveOrderAsync(Admin, order, "cancel", "Not needed"));
+        await DeliverAsync();
+
+        var told = JsonDocument.Parse(Assert.Single(Receiver.Messages).Text).RootElement.GetProperty("order");
+        Assert.Equal(1, told.GetProperty("version").GetInt32());
+        var line = Assert.Single(told.GetProperty("lines").EnumerateArray());
+        Assert.Equal(4m, line.GetProperty("quantity").GetDecimal());
+    }
+
+    [Fact]
+    public async Task AnOrderThatWasNeverSentIsToldToNobody()
+    {
+        await ListenAsync(await ConnectAsync(), "OrderSent", "OrderCancelled");
+        var order = await DraftOrderAsync(LineOf(4));
+
+        await SucceedAsync(MoveOrderAsync(Admin, order, "cancel", "Not needed"));
+        await DeliverAsync();
+
+        Assert.Empty(Receiver.Messages);
+        Assert.Empty(ItemsOf(await Admin.ReadAsync(Deliveries)));
+    }
+
+    private Task<Answer> ReplayAsync(JsonElement delivery) => Admin.PostAsync(
+        $"{Deliveries}/{IdOf(delivery)}/replay", new { version = delivery.GetProperty("version").GetInt32() });
 
     private Task<Answer> TestAsync(Connection connection) =>
         Admin.PostAsync("integrations/test", new { connectorId = connection.Id });

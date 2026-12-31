@@ -18,8 +18,11 @@ public sealed partial class WebhookDelivery(
 {
     public const string RequestedEvent = "delivery.requested";
 
-    /// <summary>Said in place of the kind of an error when the connection was closed or has no address any more.</summary>
+    /// <summary>Said in place of the kind of an error when the connection has no address any more.</summary>
     public const string NoAddress = "NoAddress";
+
+    /// <summary>Said in place of the kind of an error when the connection was closed or its time is over.</summary>
+    public const string ConnectorEnded = "ConnectorEnded";
 
     internal const int MostAttempts = 6;
     private const int GrowingWait = 4;
@@ -56,7 +59,13 @@ public sealed partial class WebhookDelivery(
         delivery.Attempts++;
         delivery.Version++;
         (delivery.AnswerStatus, delivery.Answer) = (null, null);
-        if (connector is not { RevokedAt: null, WebhookAddress: { } address, WebhookSecret: { } kept })
+        if (!connector.IsOpenAt(clock.GetUtcNow()))
+        {
+            (delivery.State, delivery.LastError) = (DeliveryState.Failed, ConnectorEnded);
+            return;
+        }
+
+        if (connector is not { WebhookAddress: { } address, WebhookSecret: { } kept })
         {
             (delivery.State, delivery.LastError) = (DeliveryState.Failed, NoAddress);
             return;

@@ -1317,7 +1317,8 @@
     "integration_source_taken": "Dieses System hat bereits eine offene Verbindung. Schließen Sie diese zuerst.",
     "integration_busy": "Zu viele Einträge dieses Systems sind fehlgeschlagen. Bearbeiten Sie diese zuerst.",
     "integration_not_failed": "Dieser Eintrag ist nicht mehr in der Fehlerliste.",
-    "integration_no_address": "Diese Verbindung hat noch keine Adresse für Nachrichten."
+    "integration_no_address": "Diese Verbindung hat noch keine Adresse für Nachrichten.",
+    "integration_expired": "Diese Verbindung ist abgelaufen. Geben Sie ihr zuerst einen neuen Schlüssel."
   },
   "assets": {
     "title": "Anlagen",

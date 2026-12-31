@@ -79,6 +79,9 @@ public sealed class WebhookWriter(ProteoDbContext context, EventRecorder events,
     private async Task<WebhookOrder> DescribeAsync(
         string sourceSystem, PurchaseOrder order, CancellationToken cancellationToken)
     {
+        // A later version can be a draft that nobody approved. Outside only the version counts that the supplier got.
+        var version = order.SentVersion
+            ?? throw new InvalidOperationException($"The order {order.Id} was not sent, so nobody outside is told about it.");
         var warehouse = await context.Warehouses.Where(row => row.Id == order.WarehouseId).Select(row => row.Code)
             .SingleAsync(cancellationToken);
         var supplier = await context.Vendors.Where(row => row.Id == order.VendorId).Select(row => row.ExternalCode)
@@ -87,10 +90,10 @@ public sealed class WebhookWriter(ProteoDbContext context, EventRecorder events,
             .Where(row => row.SourceSystem == sourceSystem && row.PurchaseOrderId == order.Id)
             .Select(row => row.ExternalKey).FirstOrDefaultAsync(cancellationToken);
         var lines = await context.PurchaseOrderLines
-            .Where(row => row.OrderId == order.Id && row.VersionNumber == order.CurrentVersion).OrderBy(row => row.Position)
+            .Where(row => row.OrderId == order.Id && row.VersionNumber == version).OrderBy(row => row.Position)
             .Select(row => new WebhookOrderLine(row.Position, row.Sku, row.VendorCode, row.Quantity, row.Unit))
             .ToListAsync(cancellationToken);
         return new WebhookOrder(
-            order.Id, order.Number, order.CurrentVersion, key, order.FacilityId, warehouse, supplier, lines);
+            order.Id, order.Number, version, key, order.FacilityId, warehouse, supplier, lines);
     }
 }

@@ -34,7 +34,7 @@ public sealed record IntegrationTest(Guid ConnectorId);
 /// <summary>Shows the administrator what went out, sends a test and repeats what failed.</summary>
 public sealed class DeliveryService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, WebhookWriter queue,
-    EventRecorder events)
+    EventRecorder events, TimeProvider clock)
 {
     public Task<Page<DeliveryItem>> ListAsync(
         ActiveSession active, DeliveryState? state, Guid? connectorId, PageRequest page, CancellationToken cancellationToken)
@@ -69,16 +69,7 @@ public sealed class DeliveryService(
             await idempotency.EnterAsync(key, token);
             await access.LockAsync(active, Permission.ManageIntegrations, token);
             var connector = await context.FindConnectorAsync(input.ConnectorId, token);
-            if (connector.RevokedAt is not null)
-            {
-                throw new RejectedException(RejectionKind.Conflict, "integration.revoked");
-            }
-
-            if (connector.WebhookAddress is null)
-            {
-                throw new RejectedException(RejectionKind.Conflict, "integration.no_address");
-            }
-
+            RequireReceiver(connector);
             var delivery = queue.Add(connector, WebhookEvent.Test, null);
             events.Audit("connector.tested", Connector.Subject, connector.Id, active.UserId);
             idempotency.Complete(key, $"{collection}/{delivery.Id}");
@@ -104,12 +95,29 @@ public sealed class DeliveryService(
                 throw new RejectedException(RejectionKind.Conflict, "integration.not_failed");
             }
 
+            RequireReceiver(await context.FindConnectorAsync(row.ConnectorId, token));
             WebhookWriter.Repeat(events, row);
             events.Audit("delivery.replayed", Delivery.Subject, id, active.UserId);
             idempotency.Complete(key, location);
             await context.SaveChangesAsync(token);
             return (await DescribeAsync([row], token))[0];
         }, cancellationToken);
+
+    /// <summary>Nothing goes to a connection that has ended or that names no address.</summary>
+    private void RequireReceiver(Connector connector)
+    {
+        var refusal = connector switch
+        {
+            { RevokedAt: not null } => "integration.revoked",
+            _ when !connector.IsOpenAt(clock.GetUtcNow()) => "integration.expired",
+            { WebhookAddress: null } or { WebhookSecret: null } => "integration.no_address",
+            _ => null,
+        };
+        if (refusal is not null)
+        {
+            throw new RejectedException(RejectionKind.Conflict, refusal);
+        }
+    }
 
     /// <summary>The lock keeps the sweep and a person from repeating the same message.</summary>
     private async Task<Delivery> FindAsync(Guid id, CancellationToken cancellationToken) =>
