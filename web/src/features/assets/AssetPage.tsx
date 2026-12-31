@@ -30,6 +30,8 @@ import { AssetMaintenance } from '../maintenance/AssetMaintenance';
 import { AssetManuals } from '../manuals/AssetManuals';
 import { MeasurementsHere } from '../measurements/MeasurementsHere';
 import { partsOfAssetAddress } from '../parts/parts';
+import { healthAddress } from '../reliability/health';
+import { productionAddress } from '../reliability/production';
 import { downtimeAddress } from '../reliability/reliability';
 import { newRequestAddress } from '../requests/requests';
 import { newWorkOrderAddress } from '../workOrders/workOrders';
@@ -167,6 +169,8 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
           {canManage && <Button label={t('assets.copy')} href={copyAddress(id)} />}
           <Button label={t('labels.label')} href={labelAddress(id)} />
           <Button label={t('reliability.downtimes')} href={downtimeAddress(id)} />
+          <Button label={t('health.title')} href={healthAddress(id)} />
+          <Button label={t('production.title')} href={productionAddress(id)} />
           <Button label={t('machines.signals')} href={signalsAddress(id)} />
           {isActive && isAllowedIn(account, 'CreateRequests', asset.facilityId) && (
             <Button label={t('requests.report')} href={newRequestAddress(id)} />

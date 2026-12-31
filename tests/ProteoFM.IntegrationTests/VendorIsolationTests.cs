@@ -174,6 +174,82 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
     }
 
     [Fact]
+    public async Task TheDatabaseKeepsRisksProposalsAnalysesAndProductionFromEveryVendor()
+    {
+        var own = await HireAsync("Alpha");
+        await Organization.ExecuteAsync(
+            """
+            WITH category AS (
+                INSERT INTO org.asset_categories (tenant_id, id, code, name, is_active, created_at, version)
+                VALUES ($1, gen_random_uuid(), 'RISK', 'Pumps with sensors', true, now(), 1) RETURNING id),
+            asset AS (
+                INSERT INTO org.assets (tenant_id, id, facility_id, category_id, code, name, criticality, operating_status,
+                    is_active, created_at, version)
+                SELECT $1, gen_random_uuid(), $2, id, 'RISK', 'Pump', 'Low', 'NotTracked', true, now(), 1
+                FROM category RETURNING id),
+            plan AS (
+                INSERT INTO org.maintenance_plans (tenant_id, id, asset_id, next_at, created_by, created_at, version)
+                SELECT $1, gen_random_uuid(), id, '2099-01-01Z', gen_random_uuid(), now(), 1 FROM asset RETURNING id),
+            mode AS (
+                INSERT INTO org.failure_modes (tenant_id, id, name, is_active, created_at, version)
+                VALUES ($1, gen_random_uuid(), 'Seal leak', true, now(), 1) RETURNING id),
+            looked AS (
+                INSERT INTO org.asset_risk_checks (tenant_id, asset_id, checked_at) SELECT $1, id, now() FROM asset),
+            risk AS (
+                INSERT INTO org.asset_risks (tenant_id, id, asset_id, kind, method, method_version, confidence, reason,
+                    horizon_days, action, factors, sources, counts_work, observed_at, checked_at, version)
+                SELECT $1, gen_random_uuid(), id, 'FailureTrend', 'm', 1, 'Low', 'SmallSample', 30, 'ReviewMaintenance', '[]',
+                    '[]', false, now(), now(), 1 FROM asset),
+            record AS (
+                INSERT INTO org.production_records (tenant_id, id, asset_id, started_at, ended_at, unit, recorded_by,
+                    recorded_at, version)
+                SELECT $1, gen_random_uuid(), id, now() - interval '1 hour', now(), 'piece', gen_random_uuid(), now(), 1
+                FROM asset),
+            proposal AS (
+                INSERT INTO org.interval_proposals (tenant_id, id, plan_id, plan_version, method, method_version, confidence,
+                    reason, present_unit, present_every, proposed_unit, proposed_every, from_at, until_at, failures,
+                    present_work_minutes, proposed_work_minutes, present_downtime_minutes, proposed_downtime_minutes,
+                    planned_work_ids, repair_ids, created_by, created_at, state, version)
+                SELECT $1, gen_random_uuid(), id, 1, 'm', 1, 'Low', 'SmallSample', 'Day', 60, 'Day', 30, now(), now(), 3, 1, 2,
+                    2, 1, '{}', '{}', gen_random_uuid(), now(), 'Open', 1 FROM plan),
+            analysis AS (
+                INSERT INTO org.failure_analyses (tenant_id, id, asset_id, failure_mode_id, effect, cause, severity, occurrence,
+                    detection, is_active, created_by, created_at, version)
+                SELECT $1, gen_random_uuid(), asset.id, mode.id, 'E', 'C', 1, 1, 1, true, gen_random_uuid(), now(), 1
+                FROM asset, mode RETURNING id)
+            INSERT INTO org.failure_analysis_changes (tenant_id, id, analysis_id, effect, cause, severity, occurrence, detection,
+                is_active, reason, changed_by, changed_at)
+            SELECT $1, gen_random_uuid(), id, 'E', 'C', 1, 1, 1, true, 'R', gen_random_uuid(), now() FROM analysis
+            """,
+            Organization.Id, Organization.FacilityId);
+        await using var connection = await DatabaseFixture.OpenAsync(Database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        string[] tables =
+        [
+            "org.asset_risks", "org.interval_proposals", "org.failure_analyses", "org.failure_analysis_changes",
+            "org.production_records",
+        ];
+
+        // Nobody of a vendor: the rows are there, so that the empty answers below come from the policy.
+        await EnterAsync(connection, null);
+        foreach (var table in tables)
+        {
+            Assert.Equal([Organization.Id], await IdsAsync(connection, $"SELECT tenant_id FROM {table}"));
+        }
+
+        await EnterAsync(connection, own.Vendor);
+        foreach (var table in tables)
+        {
+            Assert.Empty(await IdsAsync(connection, $"SELECT tenant_id FROM {table}"));
+        }
+
+        // Only the worker keeps the times of its checks. The connection of the portal has no right to them, whoever asks.
+        var refused = await Assert.ThrowsAsync<PostgresException>(
+            () => IdsAsync(connection, "SELECT tenant_id FROM org.asset_risk_checks"));
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+    }
+
+    [Fact]
     public async Task TheDatabaseKeepsManualsAndTheirStepsFromEveryVendor()
     {
         var own = await HireAsync("Alpha");

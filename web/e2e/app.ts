@@ -19,6 +19,7 @@ import { onFindings } from '../test/findings';
 import { galleryServer } from '../test/gallery';
 import { GUEST_LINKS, GUEST_PLACE, GUEST_STATUS } from '../test/guests';
 import { importAnswers } from '../test/imports';
+import { onInsights } from '../test/insights';
 import { answered, evidence, EVIDENCE_IDS, FAILED, INSPECTIONS, inspectionServer, LATE, LEAKING, OPEN, signature, SIGNED } from '../test/inspections';
 import { onIntegrations } from '../test/integrations';
 import { INVITATIONS, PHONE } from '../test/invitations';
@@ -50,6 +51,7 @@ import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { onResults } from '../test/results';
+import { riskAnswers } from '../test/risks';
 import { inspectionRounds } from '../test/rounds';
 import { onSecurity } from '../test/security';
 import { onSharing } from '../test/sharing';
@@ -130,6 +132,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/field-rules/conflicts`]: () => [conflictOf(CLEANING)],
     ...importAnswers(),
     ...reliabilityAnswers(),
+    ...riskAnswers(),
     [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: true }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
     'GET /profile/data-requests': { items: OWN_REQUESTS, total: 60 },
@@ -250,9 +253,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onManuals(onAssistance(onMachines(onChannels(onIntegrations(onOperationViews(onSharing(onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+  return onManuals(onInsights(onAssistance(onMachines(onChannels(onIntegrations(onOperationViews(onSharing(onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
     onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  ))))))))))))))))));
+  )))))))))))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

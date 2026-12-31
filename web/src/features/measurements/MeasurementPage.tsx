@@ -17,6 +17,7 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress } from '../assets/assets';
 import { MeterSeries } from '../channels/MeterSeries';
+import { InsightNotes } from '../insights/InsightNotes';
 import { WorkLink } from '../meters/MeterRules';
 import { ReadingEntry } from '../meters/ReadingDialogs';
 import { useAmounts } from '../meters/useAmounts';
@@ -99,6 +100,7 @@ function Details({ details, canManage }: { details: MeasurementDetails; canManag
       </MetadataList>
       <MeasurementCourse details={details} />
       <MeterSeries meterId={measurement.id} />
+      <InsightNotes source={{ meterId: measurement.id }} />
       <MeasurementReadings measurement={measurement} canManage={canManage} />
       <MeasurementAlarms measurement={measurement} />
       <MeasurementLimits details={details} canManage={canManage} />
