@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
 /** The methods of the server that have a name in the languages of the product. */
-const METHODS = { comparison_with_own_past: 'ownPast', half_time_between_failures: 'halfTime' } as const;
+const METHODS = {
+  comparison_with_own_past: 'ownPast', half_time_between_failures: 'halfTime', day_before_failure_against_normal_days: 'dayBefore',
+} as const;
 
 const isKnown = (method: string): method is keyof typeof METHODS => method in METHODS;
 

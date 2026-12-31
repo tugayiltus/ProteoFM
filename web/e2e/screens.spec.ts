@@ -31,6 +31,7 @@ import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
 import { CATALOG, DISMISSED, MAIN_STORE, PROPOSAL, SMALL_SEAL } from '../test/parts';
 import { administrator, NORTH } from '../test/people';
 import { DRAFT_PERMIT, HOT_WORK, OWN_PERMIT, REVIEWED_PERMIT, SUSPENDED_PERMIT } from '../test/permits';
+import { ALL_PILOTS } from '../test/pilots';
 import { PUMP_ROUND } from '../test/procedures';
 import { APPROVING, DRAFT, onPurchases } from '../test/purchasing';
 import { HOLD_LIST } from '../test/quality';
@@ -74,7 +75,7 @@ const PRIVATE = [
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}?tab=service`, `/assets/${BOOSTER.id}?tab=parts`,
   `/assets/${BOOSTER.id}?tab=files`, `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
   `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${MOTOR.id}/downtime`, `/assets/${BOOSTER.id}/health`, `/assets/${BOOSTER.id}/production`, `/assets/${MOTOR.id}/health`,
-  ...['', '?page=2', '/new'].map((part) => `/assets/${MOTOR.id}/condition-pilots${part}`), `/assets/${BOOSTER.id}/condition-pilots`,
+  ...['', '?page=2', '/new', ...ALL_PILOTS.map(({ id }) => `/${id}`)].map((part) => `/assets/${MOTOR.id}/condition-pilots${part}`), `/assets/${BOOSTER.id}/condition-pilots`,
   `/assets/${BOOSTER.id}/signals`, '/reports/critical-assets', '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/request-catalog', '/admin/request-catalog?search=pos&state=active&page=2', '/admin/request-catalog?tab=categories',

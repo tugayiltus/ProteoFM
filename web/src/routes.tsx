@@ -75,6 +75,7 @@ export const routes: RouteObject[] = [
           { path: '/assets/:id/health', lazy: page(() => import('./features/reliability/AssetHealthPage')) },
           { path: '/assets/:id/condition-pilots', lazy: page(() => import('./features/reliability/PilotsPage')) },
           { path: '/assets/:id/condition-pilots/new', lazy: page(() => import('./features/reliability/NewPilotPage')) },
+          { path: '/assets/:id/condition-pilots/:pilotId', lazy: page(() => import('./features/reliability/PilotPage')) },
           { path: '/assets/:id/production', lazy: page(() => import('./features/reliability/AssetProductionPage')) },
           { path: '/assets/:id/signals', lazy: page(() => import('./features/machines/AssetSignalsPage')) },
           { path: '/parts', lazy: page(() => import('./features/parts/PartsPage')) },

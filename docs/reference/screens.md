@@ -425,6 +425,21 @@ connection shows.
 - **After the start:** the page of the run opens. A second try after a lost answer makes no second run and opens the list.
 - **Tests:** `pilots.test.tsx`, `screens.spec.ts`.
 
+## `/assets/:id/condition-pilots/:pilotId` One pilot run
+
+- **Who:** as for the list. Anybody else reads why the page is empty, and no request is sent.
+- **First what was looked at:** the days, the sensor, the learning part and the test part, the method with its version, who started the run and
+  when. When repairs did not enter because of the rights of that person, the page says so.
+- **The signal:** the hours with values in all days and in the test part, the hours without values and the longest gaps. Hours without values are
+  called unknown, never normal.
+- **Without a result:** a table of what a run needs and what was found. No figure and no chart stands in the place of a result.
+- **With a result:** a table with the false alarms, also for 30 days, the missed failures, those that were found, those without values before
+  them, the alarms that are not decided yet and the shortest and the median time from an alarm to its failure. The limit alarm of the channel
+  has a column of its own that is named a comparison.
+- **Limits:** the page says that a run is a pilot, forecasts no remaining life and changes no plan and no work. The interval proposals of the asset
+  are the only way to a plan, and a link leads to them.
+- **Tests:** `pilots.test.tsx`, `screens.spec.ts`.
+
 ## `/assets/:id/production` Production and effectiveness of an asset
 
 - **Who:** `ViewAssets` for the records, `ViewReports` for the effectiveness; without it the page says why the figures are missing. Recording and
