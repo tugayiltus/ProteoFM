@@ -284,6 +284,18 @@ erDiagram
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
   identity_sample_sets ||--o{ org_locations : ""
+  org_downtimes ||--o{ org_machine_alarms : ""
+  org_machine_codes ||--o{ org_machine_alarms : ""
+  org_machine_devices ||--o{ org_machine_alarms : ""
+  org_work_orders ||--o{ org_machine_alarms : ""
+  org_request_categories ||--o{ org_machine_codes : ""
+  platform_tenants ||--o{ org_machine_codes : ""
+  org_work_types ||--o{ org_machine_codes : ""
+  org_assets ||--o{ org_machine_devices : ""
+  org_connectors ||--o{ org_machine_events : ""
+  org_machine_alarms ||--o{ org_machine_events : ""
+  org_machine_codes ||--o{ org_machine_events : ""
+  org_machine_devices ||--o{ org_machine_events : ""
   org_maintenance_occurrences ||--o{ org_maintenance_moves : ""
   platform_tenants ||--o{ org_maintenance_moves : ""
   org_maintenance_plan_revisions ||--o{ org_maintenance_occurrences : ""
@@ -3288,6 +3300,117 @@ API: read, add, change, delete. Worker: read.
 `tenant_id, facility_id, parent_id` refers to `org.locations`.
 
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
+
+## org.machine_alarms
+
+The time from the start to the end of an alarm. The same alarm of a machine is open once.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `device_id` | uuid | no |  |
+| `code_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `opened_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes |  |
+| `ended_by` | uuid | yes |  |
+| `end_reason` | character varying(1000) | yes |  |
+| `downtime_id` | uuid | yes | The downtime that the alarm belongs to. It can be one that a person recorded. |
+| `opened_downtime` | boolean | no | True when this alarm recorded the downtime, so a machine may end it. |
+| `work_order_id` | uuid | yes | The follow-up work. The end of the alarm changes nothing in it. |
+| `version` | integer | no |  |
+
+`tenant_id, downtime_id` refers to `org.downtimes`.
+
+`tenant_id, code_id` refers to `org.machine_codes`.
+
+`tenant_id, device_id` refers to `org.machine_devices`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.machine_codes
+
+What the codes of an outside system mean. A code that nobody named has no meaning and opens nothing (ADR-0083).
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `code` | character varying(50) | no |  |
+| `meaning` | character varying(200) | yes |  |
+| `is_downtime` | boolean | no | An alarm with this code is a confirmed downtime. It opens a downtime and one follow-up work. |
+| `work_type_id` | uuid | yes |  |
+| `category_id` | uuid | yes |  |
+| `priority` | character varying(50) | yes |  |
+| `changed_by` | uuid | yes | The planner who decided last. Null until somebody named the code. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.machine_devices
+
+Which asset a machine of an outside system is.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `key` | character varying(200) | no | What the outside system calls the machine. Only one device in use has it. |
+| `asset_id` | uuid | no |  |
+| `is_active` | boolean | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+## org.machine_events
+
+The messages of machines as they arrived, once for each id. Nothing goes back to a machine.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_system` | character varying(50) | no |  |
+| `message_id` | character varying(200) | no |  |
+| `device_id` | uuid | no |  |
+| `code_id` | uuid | no | The code of the message, also when nobody named it yet. |
+| `kind` | character varying(50) | no |  |
+| `state` | character varying(50) | no |  |
+| `occurred_at` | timestamp with time zone | no | The time of the machine. It decides the order, not the arrival. |
+| `received_at` | timestamp with time zone | no |  |
+| `connector_id` | uuid | no |  |
+| `alarm_id` | uuid | yes |  |
+| `review` | character varying(50) | yes | Why the message changed nothing and a person has to look at it. |
+| `reviewed_by` | uuid | yes |  |
+| `reviewed_at` | timestamp with time zone | yes |  |
+| `review_note` | character varying(1000) | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, connector_id` refers to `org.connectors`.
+
+`tenant_id, alarm_id` refers to `org.machine_alarms`.
+
+`tenant_id, code_id` refers to `org.machine_codes`.
+
+`tenant_id, device_id` refers to `org.machine_devices`.
 
 ## org.maintenance_moves
 

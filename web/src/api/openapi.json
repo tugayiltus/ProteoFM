@@ -1178,6 +1178,45 @@
         }
       }
     },
+    "/api/v1/integrations/machine-events": {
+      "post": {
+        "tags": [
+          "OutsideSystemEndpoints"
+        ],
+        "operationId": "SendMachineEvents",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMachineEvents"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineEventAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analytics/datasets": {
       "get": {
         "tags": [
@@ -8887,6 +8926,216 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EnergyReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/machine-events": {
+      "get": {
+        "tags": [
+          "MachineEndpoints"
+        ],
+        "operationId": "ListMachineEvents",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "needsReview",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfMachineEventItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/machine-events/{id}/review": {
+      "post": {
+        "tags": [
+          "MachineEndpoints"
+        ],
+        "operationId": "ReviewMachineEvent",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineEventReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineEventItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/machine-alarms/{id}/end": {
+      "post": {
+        "tags": [
+          "MachineEndpoints"
+        ],
+        "operationId": "EndMachineAlarm",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineAlarmEnd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineAlarmItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{id}/signals": {
+      "get": {
+        "tags": [
+          "MachineEndpoints"
+        ],
+        "operationId": "GetAssetSignals",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetSignals"
                 }
               }
             }
@@ -41393,6 +41642,308 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/machine-codes": {
+      "get": {
+        "tags": [
+          "MachineEndpoints"
+        ],
+        "operationId": "ListMachineCodes",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sourceSystem",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isNamed",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfMachineCodeItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MachineEndpoints"
+        ],
+        "operationId": "CreateMachineCode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMachineCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineCodeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/machine-codes/{id}": {
+      "put": {
+        "tags": [
+          "MachineEndpoints"
+        ],
+        "operationId": "ChangeMachineCode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineCodeChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineCodeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/machine-devices": {
+      "get": {
+        "tags": [
+          "MachineEndpoints"
+        ],
+        "operationId": "ListMachineDevices",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfMachineDeviceItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MachineEndpoints"
+        ],
+        "operationId": "CreateMachineDevice",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMachineDevice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineDeviceItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/machine-devices/{id}": {
+      "put": {
+        "tags": [
+          "MachineEndpoints"
+        ],
+        "operationId": "ChangeMachineDevice",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineDeviceChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineDeviceItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
       "get": {
         "tags": [
@@ -44660,6 +45211,32 @@
           },
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "AssetSignals": {
+        "required": [
+          "channels",
+          "openAlarms",
+          "openAlarmCount"
+        ],
+        "type": "object",
+        "properties": {
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalChannel"
+            }
+          },
+          "openAlarms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MachineAlarmItem"
+            }
+          },
+          "openAlarmCount": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -50684,7 +51261,8 @@
           "recordedAt",
           "endedByName",
           "isCorrected",
-          "version"
+          "version",
+          "machine"
         ],
         "type": "object",
         "properties": {
@@ -50721,6 +51299,35 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "machine": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DowntimeMachine"
+              }
+            ]
+          }
+        }
+      },
+      "DowntimeMachine": {
+        "required": [
+          "sourceSystem",
+          "device",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceSystem": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
           }
         }
       },
@@ -56114,7 +56721,8 @@
           "ReadCosts",
           "SendOrders",
           "SendParts",
-          "SendSamples"
+          "SendSamples",
+          "SendMachineEvents"
         ]
       },
       "IntegrationTest": {
@@ -57751,6 +58359,533 @@
             "type": "string"
           }
         }
+      },
+      "MachineAlarmEnd": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "MachineAlarmItem": {
+        "required": [
+          "id",
+          "sourceSystem",
+          "device",
+          "code",
+          "meaning",
+          "kind",
+          "openedAt",
+          "endedAt",
+          "downtimeId",
+          "work",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MachineEventKind"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "downtimeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "work": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DowntimeWork"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MachineCodeChange": {
+        "required": [
+          "version",
+          "terms"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/MachineCodeTerms"
+          }
+        }
+      },
+      "MachineCodeItem": {
+        "required": [
+          "id",
+          "sourceSystem",
+          "code",
+          "meaning",
+          "isDowntime",
+          "workType",
+          "category",
+          "priority",
+          "changedByName",
+          "createdAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isDowntime": {
+            "type": "boolean"
+          },
+          "workType": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkTypeReference"
+              }
+            ]
+          },
+          "category": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "priority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkPriority"
+              }
+            ]
+          },
+          "changedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MachineCodeTerms": {
+        "required": [
+          "meaning",
+          "isDowntime"
+        ],
+        "type": "object",
+        "properties": {
+          "meaning": {
+            "type": "string"
+          },
+          "isDowntime": {
+            "type": "boolean"
+          },
+          "workTypeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "priority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkPriority"
+              }
+            ]
+          }
+        }
+      },
+      "MachineDeviceChange": {
+        "required": [
+          "version",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MachineDeviceItem": {
+        "required": [
+          "id",
+          "sourceSystem",
+          "key",
+          "asset",
+          "facilityId",
+          "isActive",
+          "createdAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/AssetReference"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MachineEventAnswer": {
+        "required": [
+          "stored",
+          "repeated",
+          "conflicts",
+          "refused",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "stored": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "repeated": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "conflicts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "refused": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MachineEventResult"
+            }
+          }
+        }
+      },
+      "MachineEventItem": {
+        "required": [
+          "id",
+          "messageId",
+          "sourceSystem",
+          "device",
+          "asset",
+          "facilityId",
+          "code",
+          "meaning",
+          "kind",
+          "state",
+          "occurredAt",
+          "receivedAt",
+          "alarmId",
+          "review",
+          "reviewedByName",
+          "reviewedAt",
+          "reviewNote",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": "string"
+          },
+          "sourceSystem": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/AssetReference"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MachineEventKind"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MachineEventState"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "alarmId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "review": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MachineReview"
+              }
+            ]
+          },
+          "reviewedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "reviewNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MachineEventKind": {
+        "enum": [
+          "Fault",
+          "Warning",
+          "Downtime"
+        ]
+      },
+      "MachineEventOutcome": {
+        "enum": [
+          "Stored",
+          "Repeated",
+          "Conflict",
+          "Refused"
+        ]
+      },
+      "MachineEventRefusal": {
+        "enum": [
+          "WrongField",
+          "UnknownDevice",
+          "Future",
+          "TooOld",
+          null
+        ]
+      },
+      "MachineEventResult": {
+        "required": [
+          "index",
+          "messageId",
+          "outcome",
+          "reason",
+          "review"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "messageId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/MachineEventOutcome"
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MachineEventRefusal"
+              }
+            ]
+          },
+          "review": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MachineReview"
+              }
+            ]
+          }
+        }
+      },
+      "MachineEventReview": {
+        "required": [
+          "version",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "MachineEventState": {
+        "enum": [
+          "Opened",
+          "Ended"
+        ]
+      },
+      "MachineReview": {
+        "enum": [
+          "OutOfOrder",
+          "EndWithoutStart",
+          "EndBeforeStart",
+          "Overlap",
+          "AssetOutOfUse",
+          "HeldByPerson",
+          null
+        ]
       },
       "MailPreferences": {
         "required": [
@@ -61624,6 +62759,91 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "NewMachineCode": {
+        "required": [
+          "sourceSystem",
+          "code",
+          "terms"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceSystem": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/MachineCodeTerms"
+          }
+        }
+      },
+      "NewMachineDevice": {
+        "required": [
+          "sourceSystem",
+          "key",
+          "assetId"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceSystem": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "NewMachineEvent": {
+        "required": [
+          "messageId",
+          "device",
+          "code",
+          "kind",
+          "state",
+          "occurredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MachineEventKind"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MachineEventState"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NewMachineEvents": {
+        "required": [
+          "events"
+        ],
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewMachineEvent"
+            }
           }
         }
       },
@@ -66258,6 +67478,63 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LocationItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfMachineCodeItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MachineCodeItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfMachineDeviceItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MachineDeviceItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfMachineEventItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MachineEventItem"
             }
           },
           "total": {
@@ -80170,6 +81447,40 @@
           }
         }
       },
+      "SignalChannel": {
+        "required": [
+          "channel",
+          "lastValue",
+          "unit",
+          "lastQuality"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ChannelItem"
+          },
+          "lastValue": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "lastQuality": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SampleQuality"
+              }
+            ]
+          }
+        }
+      },
       "SimilarWork": {
         "required": [
           "id",
@@ -87126,6 +88437,9 @@
     },
     {
       "name": "ChannelEndpoints"
+    },
+    {
+      "name": "MachineEndpoints"
     },
     {
       "name": "FileEndpoints"

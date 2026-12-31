@@ -628,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/integrations/machine-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SendMachineEvents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/datasets": {
         parameters: {
             query?: never;
@@ -2668,6 +2684,70 @@ export interface paths {
             cookie?: never;
         };
         get: operations["GetEnergyUse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/machine-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMachineEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/machine-events/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewMachineEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/machine-alarms/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EndMachineAlarm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{id}/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssetSignals"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11029,6 +11109,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/machine-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMachineCodes"];
+        put?: never;
+        post: operations["CreateMachineCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/machine-codes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeMachineCode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/machine-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMachineDevices"];
+        put?: never;
+        post: operations["CreateMachineDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/machine-devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeMachineDevice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -11850,6 +11994,12 @@ export interface components {
             /** Format: int32 */
             version: number;
             reason: string;
+        };
+        AssetSignals: {
+            channels: components["schemas"]["SignalChannel"][];
+            openAlarms: components["schemas"]["MachineAlarmItem"][];
+            /** Format: int32 */
+            openAlarmCount: number;
         };
         AssetTransferItem: {
             /** Format: uuid */
@@ -13458,6 +13608,12 @@ export interface components {
             isCorrected: boolean;
             /** Format: int32 */
             version: number;
+            machine: null | components["schemas"]["DowntimeMachine"];
+        };
+        DowntimeMachine: {
+            sourceSystem: string;
+            device: string;
+            code: string;
         };
         DowntimeValues: {
             isPlanned: boolean;
@@ -14848,7 +15004,7 @@ export interface components {
             notApplicable: components["schemas"]["NotApplicableQuestion"][];
         };
         /** @enum {unknown} */
-        IntegrationScope: "ReadDatasets" | "ReadCosts" | "SendOrders" | "SendParts" | "SendSamples";
+        IntegrationScope: "ReadDatasets" | "ReadCosts" | "SendOrders" | "SendParts" | "SendSamples" | "SendMachineEvents";
         IntegrationTest: {
             /** Format: uuid */
             connectorId: string;
@@ -15295,6 +15451,139 @@ export interface components {
             id: string;
             name: string;
         };
+        MachineAlarmEnd: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        MachineAlarmItem: {
+            /** Format: uuid */
+            id: string;
+            sourceSystem: string;
+            device: string;
+            code: string;
+            meaning: null | string;
+            kind: components["schemas"]["MachineEventKind"];
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
+            /** Format: uuid */
+            downtimeId: null | string;
+            work: null | components["schemas"]["DowntimeWork"];
+            /** Format: int32 */
+            version: number;
+        };
+        MachineCodeChange: {
+            /** Format: int32 */
+            version: number;
+            terms: components["schemas"]["MachineCodeTerms"];
+        };
+        MachineCodeItem: {
+            /** Format: uuid */
+            id: string;
+            sourceSystem: string;
+            code: string;
+            meaning: null | string;
+            isDowntime: boolean;
+            workType: null | components["schemas"]["WorkTypeReference"];
+            category: null | components["schemas"]["NamedReference"];
+            priority: null | components["schemas"]["WorkPriority"];
+            changedByName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        MachineCodeTerms: {
+            meaning: string;
+            isDowntime: boolean;
+            /** Format: uuid */
+            workTypeId?: null | string;
+            /** Format: uuid */
+            categoryId?: null | string;
+            priority?: null | components["schemas"]["WorkPriority"];
+        };
+        MachineDeviceChange: {
+            /** Format: int32 */
+            version: number;
+            isActive: boolean;
+        };
+        MachineDeviceItem: {
+            /** Format: uuid */
+            id: string;
+            sourceSystem: string;
+            key: string;
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            isActive: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        MachineEventAnswer: {
+            /** Format: int32 */
+            stored: number;
+            /** Format: int32 */
+            repeated: number;
+            /** Format: int32 */
+            conflicts: number;
+            /** Format: int32 */
+            refused: number;
+            items: components["schemas"]["MachineEventResult"][];
+        };
+        MachineEventItem: {
+            /** Format: uuid */
+            id: string;
+            messageId: string;
+            sourceSystem: string;
+            device: string;
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            code: string;
+            meaning: null | string;
+            kind: components["schemas"]["MachineEventKind"];
+            state: components["schemas"]["MachineEventState"];
+            /** Format: date-time */
+            occurredAt: string;
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: uuid */
+            alarmId: null | string;
+            review: null | components["schemas"]["MachineReview"];
+            reviewedByName: null | string;
+            /** Format: date-time */
+            reviewedAt: null | string;
+            reviewNote: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        MachineEventKind: "Fault" | "Warning" | "Downtime";
+        /** @enum {unknown} */
+        MachineEventOutcome: "Stored" | "Repeated" | "Conflict" | "Refused";
+        /** @enum {unknown} */
+        MachineEventRefusal: "WrongField" | "UnknownDevice" | "Future" | "TooOld" | null;
+        MachineEventResult: {
+            /** Format: int32 */
+            index: number;
+            messageId: null | string;
+            outcome: components["schemas"]["MachineEventOutcome"];
+            reason: null | components["schemas"]["MachineEventRefusal"];
+            review: null | components["schemas"]["MachineReview"];
+        };
+        MachineEventReview: {
+            /** Format: int32 */
+            version: number;
+            note: string;
+        };
+        /** @enum {unknown} */
+        MachineEventState: "Opened" | "Ended";
+        /** @enum {unknown} */
+        MachineReview: "OutOfOrder" | "EndWithoutStart" | "EndBeforeStart" | "Overlap" | "AssetOutOfUse" | "HeldByPerson" | null;
         MailPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -16317,6 +16606,29 @@ export interface components {
             code: string;
             name: string;
             timeZone: null | string;
+        };
+        NewMachineCode: {
+            sourceSystem: string;
+            code: string;
+            terms: components["schemas"]["MachineCodeTerms"];
+        };
+        NewMachineDevice: {
+            sourceSystem: string;
+            key: string;
+            /** Format: uuid */
+            assetId: string;
+        };
+        NewMachineEvent: {
+            messageId: string;
+            device: string;
+            code: string;
+            kind: components["schemas"]["MachineEventKind"];
+            state: components["schemas"]["MachineEventState"];
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        NewMachineEvents: {
+            events: components["schemas"]["NewMachineEvent"][];
         };
         NewMaintenancePlan: {
             /** Format: uuid */
@@ -17456,6 +17768,21 @@ export interface components {
         };
         PageOfLocationItem: {
             items: components["schemas"]["LocationItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMachineCodeItem: {
+            items: components["schemas"]["MachineCodeItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMachineDeviceItem: {
+            items: components["schemas"]["MachineDeviceItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMachineEventItem: {
+            items: components["schemas"]["MachineEventItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -20949,6 +21276,13 @@ export interface components {
             /** Format: int32 */
             leftMinutes: number;
         };
+        SignalChannel: {
+            channel: components["schemas"]["ChannelItem"];
+            /** Format: double */
+            lastValue: null | number;
+            unit: string;
+            lastQuality: null | components["schemas"]["SampleQuality"];
+        };
         SimilarWork: {
             /** Format: uuid */
             id: string;
@@ -23664,6 +23998,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SampleAnswer"];
+                };
+            };
+        };
+    };
+    SendMachineEvents: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Integration-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMachineEvents"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineEventAnswer"];
                 };
             };
         };
@@ -27605,6 +27965,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnergyReport"];
+                };
+            };
+        };
+    };
+    ListMachineEvents: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                assetId?: string;
+                needsReview?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMachineEventItem"];
+                };
+            };
+        };
+    };
+    ReviewMachineEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineEventReview"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineEventItem"];
+                };
+            };
+        };
+    };
+    EndMachineAlarm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineAlarmEnd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineAlarmItem"];
+                };
+            };
+        };
+    };
+    GetAssetSignals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSignals"];
                 };
             };
         };
@@ -44218,6 +44683,166 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Series"];
+                };
+            };
+        };
+    };
+    ListMachineCodes: {
+        parameters: {
+            query?: {
+                sourceSystem?: string;
+                isNamed?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMachineCodeItem"];
+                };
+            };
+        };
+    };
+    CreateMachineCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMachineCode"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineCodeItem"];
+                };
+            };
+        };
+    };
+    ChangeMachineCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineCodeChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineCodeItem"];
+                };
+            };
+        };
+    };
+    ListMachineDevices: {
+        parameters: {
+            query?: {
+                assetId?: string;
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMachineDeviceItem"];
+                };
+            };
+        };
+    };
+    CreateMachineDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMachineDevice"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineDeviceItem"];
+                };
+            };
+        };
+    };
+    ChangeMachineDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineDeviceChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineDeviceItem"];
                 };
             };
         };
