@@ -8,6 +8,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.WorkPermits;
 using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.WorkOrders;
@@ -43,7 +44,7 @@ public sealed record WorkOrderSubmission(int Version, string Solution, Guid? Clo
 public sealed class ExecutionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     WorkOrderReader reader, WorkTimer timer, CostRecorder costs, EvidenceCheck evidence, SlaClock slaClock, Notifier notifier,
-    BookingKeeper bookings, FieldRuleGate fieldRules, LastControls lastControls, TimeProvider clock)
+    BookingKeeper bookings, FieldRuleGate fieldRules, PermitGate permits, LastControls lastControls, TimeProvider clock)
 {
     private const int LongestMinutes = 24 * 60;
 
@@ -68,6 +69,7 @@ public sealed class ExecutionService(
         ArgumentNullException.ThrowIfNull(step);
         return MoveAsync(active, id, step.Version, WorkOrderAction.Start, key, location, async (row, token) =>
         {
+            await permits.RequireAsync(row, active.UserId, token);
             await fieldRules.RequireAsync(row, FieldStage.Start, active.UserId, solution: null, token);
             row.Status = WorkOrderStatus.InProgress;
             var entry = timer.Start(row, active.UserId);
@@ -98,14 +100,14 @@ public sealed class ExecutionService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(step);
-        return MoveAsync(active, id, step.Version, WorkOrderAction.Resume, key, location, (row, _) =>
+        return MoveAsync(active, id, step.Version, WorkOrderAction.Resume, key, location, async (row, token) =>
         {
+            await permits.RequireAsync(row, active.UserId, token);
             row.Status = WorkOrderStatus.InProgress;
             row.HoldReason = null;
             row.HoldNote = null;
             timer.Start(row, active.UserId);
             events.Audit("work_order.resumed", WorkOrder.Subject, id, active.UserId);
-            return Task.CompletedTask;
         }, cancellationToken);
     }
 
@@ -121,6 +123,7 @@ public sealed class ExecutionService(
         return MoveAsync(active, id, submission.Version, WorkOrderAction.Submit, key, location, async (row, token) =>
         {
             await timer.StopAsync(id, token);
+            await permits.RequireHandedBackAsync(id, token);
             await evidence.RequireAsync(row, active.UserId, submission.ClosureCodeId, token);
             await fieldRules.RequireAsync(row, FieldStage.HandIn, active.UserId, submission.Solution, token);
             row.Status = WorkOrderStatus.PendingReview;

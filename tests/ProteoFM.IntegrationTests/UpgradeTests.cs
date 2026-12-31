@@ -1142,6 +1142,9 @@ public sealed class UpgradeTests(DatabaseFixture database)
     public Task TheSecurityMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Translations", "Security");
 
     [Fact]
+    public Task TheWorkPermitMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Security", "WorkPermits");
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

@@ -670,6 +670,29 @@ internal static class IsolationSeed
         SELECT $1, id, 'schedule.no_time', now() FROM work
         """,
         $$"""
+        WITH permit_type AS (
+            INSERT INTO org.work_permit_types (tenant_id, id, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'P', true, now(), 1) RETURNING id),
+        version AS (
+            INSERT INTO org.work_permit_type_versions (tenant_id, id, permit_type_id, number, terms, published_by,
+                published_at)
+            SELECT $1, gen_random_uuid(), id, 1, '{}', {{Person}}, now() FROM permit_type RETURNING id),
+        work AS (
+            SELECT id, work_type_id FROM org.work_orders WHERE tenant_id = $1 AND status = 'Postponed'
+            ORDER BY sequence LIMIT 1),
+        requirement AS (
+            INSERT INTO org.work_permit_requirements (tenant_id, id, permit_type_id, work_order_id, created_by,
+                created_at)
+            SELECT $1, gen_random_uuid(), permit_type.id, work.id, {{Person}}, now() FROM permit_type, work),
+        permit AS (
+            INSERT INTO org.work_permits (tenant_id, id, work_order_id, permit_type_id, type_version_id, state,
+                scope_work_type_id, valid_from, valid_until, applicant_id, created_at, decided_by, started_at, version)
+            SELECT $1, gen_random_uuid(), work.id, permit_type.id, version.id, 'Active',
+                work.work_type_id, now(), '2099-01-01Z', gen_random_uuid(), now(), {{Person}}, now(), 1
+            FROM work, permit_type, version RETURNING id)
+        INSERT INTO org.work_permit_crew (tenant_id, permit_id, membership_id) SELECT $1, id, {{Member}} FROM permit
+        """,
+        $$"""
         WITH part AS (
             INSERT INTO org.parts (tenant_id, id, sku, normalized_sku, name, unit, properties, is_active, created_at,
                 version)

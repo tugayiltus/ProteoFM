@@ -133,7 +133,8 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
     private static readonly string[] OpenSteps =
     [
         "ApprovePersonalDataRequest", "CancelVendorJob", "ClearVendorContact", "CreateSavedFilter", "DeactivateMember",
-        "DeactivateVendor", "DeleteFile", "DeleteSavedFilter", "DisableAuthProvider", "EndAuthProviderSessions",
+        "DeactivateVendor", "DeleteFile", "DeleteSavedFilter", "DeleteVisitor", "DisableAuthProvider",
+        "EndAuthProviderSessions",
         "EndVendorAccess", "EndVendorContract", "HandOverAdministration", "MarkAllNotificationsRead",
         "MarkConversationRead", "MarkNotificationRead", "MuteConversation", "ReadTranslations", "RejectJoinRequest",
         "RejectLinkRequest", "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity",

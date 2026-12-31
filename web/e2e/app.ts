@@ -29,6 +29,7 @@ import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
 import { onParts, STOCK_RIGHTS } from '../test/parts';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
+import { onPermits } from '../test/permits';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { LEAKS, procedureServer } from '../test/procedures';
@@ -81,8 +82,9 @@ export const picture = () => new Response(
 /** An organization with data on every page. */
 export function server(locale = 'en') {
   const person = administrator({ organizations: [NORTH, SOUTH], permissions: [
-    ...WHOLE_ORGANIZATION, ...STOCK_RIGHTS,
-    ...(['ViewReports', 'HandleIncidents', 'ManageVisitors'] as const).map((permission) => ({ permission, facilityIds: null })),
+    ...WHOLE_ORGANIZATION, ...STOCK_RIGHTS, ...([
+      'ViewReports', 'HandleIncidents', 'ManageVisitors', 'RequestWorkPermits', 'ApproveWorkPermits', 'StartWorkPermits',
+    ] as const).map((permission) => ({ permission, facilityIds: null })),
   ] });
   const api = new FakeApi({
     'GET /me': { ...person, user: { ...person.user, locale } },
@@ -236,9 +238,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+  return onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
     onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  ))))));
+  )))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

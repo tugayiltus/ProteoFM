@@ -5988,6 +5988,342 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-permit-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkPermitTypes"];
+        put?: never;
+        post: operations["CreateWorkPermitType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permit-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkPermitType"];
+        put: operations["UpdateWorkPermitType"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permit-types/{id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SaveWorkPermitTypeDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permit-types/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublishWorkPermitType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permit-types/{id}/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetWorkPermitTypeRequirements"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permit-types/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkPermitTypeVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkPermits"];
+        put?: never;
+        post: operations["CreateWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkPermit"];
+        put: operations["UpdateWorkPermit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SubmitWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApproveWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RefuseWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WithdrawWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SuspendWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RenewWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}/hand-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HandBackWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-permits/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CloseWorkPermit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{workOrderId}/permits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderPermits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{workOrderId}/permit-requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetWorkOrderPermitRequirements"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{workOrderId}/permit-crew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkPermitCrew"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/findings": {
         parameters: {
             query?: never;
@@ -14097,6 +14433,21 @@ export interface components {
             procedureId?: null | string;
             followUps?: null | components["schemas"]["FollowUpChoice"][];
         };
+        NewWorkPermit: {
+            /** Format: uuid */
+            workOrderId: string;
+            /** Format: uuid */
+            permitTypeId: string;
+            /** Format: date-time */
+            validFrom: string;
+            /** Format: date-time */
+            validUntil: string;
+            extraMeasures: null | string;
+            crewIds: string[];
+        };
+        NewWorkPermitType: {
+            name: string;
+        };
         NewWorkType: {
             name: string;
         };
@@ -14141,7 +14492,7 @@ export interface components {
             incidentId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided" | "VendorDocumentEnding" | "VendorContractEnding" | "VendorReplied" | "RuleNotice" | "PatrolPointMissed" | "IncidentReported" | "IncidentUnanswered" | "IncidentReturned";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided" | "VendorDocumentEnding" | "VendorContractEnding" | "VendorReplied" | "RuleNotice" | "PatrolPointMissed" | "IncidentReported" | "IncidentUnanswered" | "IncidentReturned" | "WorkPermitSubmitted" | "WorkPermitDecided" | "WorkPermitEnded";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -14817,6 +15168,21 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfWorkPermitItem: {
+            items: components["schemas"]["WorkPermitItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfWorkPermitTypeItem: {
+            items: components["schemas"]["WorkPermitTypeItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfWorkPermitTypeVersionItem: {
+            items: components["schemas"]["WorkPermitTypeVersionItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfWorkTypeItem: {
             items: components["schemas"]["WorkTypeItem"][];
             /** Format: int32 */
@@ -15013,10 +15379,104 @@ export interface components {
             recipientIds: string[];
         };
         /** @enum {unknown} */
-        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts" | "HandleIncidents" | "ManageVisitors";
+        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts" | "HandleIncidents" | "ManageVisitors" | "RequestWorkPermits" | "ApproveWorkPermits" | "StartWorkPermits";
         PermissionScope: {
             permission: components["schemas"]["Permission"];
             facilityIds: null | string[];
+        };
+        /** @enum {unknown} */
+        PermitAction: "Edit" | "Submit" | "Review" | "Approve" | "Refuse" | "Withdraw" | "Start" | "Suspend" | "Renew" | "HandBack" | "Close";
+        PermitCrewPerson: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            isActive: boolean;
+            isQualified: boolean;
+        };
+        /** @enum {unknown} */
+        PermitGap: "Missing" | "NotStarted" | "OutsidePeriod" | "ScopeChanged" | "MeasuresChanged" | "NotInCrew" | "CrewUnqualified" | null;
+        PermitLiftItem: {
+            type: components["schemas"]["PermitTypeReference"];
+            liftedByName: null | string;
+            /** Format: date-time */
+            liftedAt: string;
+            reason: string;
+        };
+        PermitNeedItem: {
+            type: components["schemas"]["PermitTypeReference"];
+            gap: null | components["schemas"]["PermitGap"];
+            isOwn: boolean;
+        };
+        PermitRenewal: {
+            /** Format: date-time */
+            validFrom: string;
+            /** Format: date-time */
+            validUntil: string;
+        };
+        PermitRequirementChange: {
+            /** Format: int32 */
+            version: number;
+            workTypeIds: string[];
+            categoryIds: string[];
+        };
+        PermitRequirementItem: {
+            /** Format: uuid */
+            id: string;
+            workType: null | components["schemas"]["WorkTypeReference"];
+            category: null | components["schemas"]["NamedReference"];
+        };
+        PermitSignature: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            fileId: string;
+            note: null | string;
+        };
+        PermitStart: {
+            /** Format: int32 */
+            version: number;
+            confirmed: number[];
+        };
+        PermitStep: {
+            /** Format: int32 */
+            version: number;
+        };
+        PermitStepItem: {
+            action: components["schemas"]["PermitAction"];
+            actorName: null | string;
+            /** Format: date-time */
+            at: string;
+            note: null | string;
+        };
+        PermitStepWithReason: {
+            /** Format: int32 */
+            version: number;
+            note: string;
+        };
+        /** @enum {unknown} */
+        PermitStop: "ByPerson" | "ScopeChanged" | null;
+        PermitTerms: {
+            risks: string[];
+            preconditions: string[];
+            measures: string[];
+            skillIds: string[];
+            /** Format: int32 */
+            longestHours: number;
+        };
+        PermitTermsDraft: {
+            /** Format: int32 */
+            version: number;
+            terms: components["schemas"]["PermitTerms"];
+        };
+        PermitTermsPublication: {
+            /** Format: int32 */
+            version: number;
+        };
+        PermitTypeReference: {
+            /** Format: uuid */
+            id: string;
+            key: null | string;
+            name: null | string;
         };
         PersonalDataDecision: {
             reason: null | string;
@@ -18407,6 +18867,18 @@ export interface components {
             version: number;
             isSample: boolean;
         };
+        WorkOrderPermits: {
+            needs: components["schemas"]["PermitNeedItem"][];
+            lifted: components["schemas"]["PermitLiftItem"][];
+            permits: components["schemas"]["WorkPermitItem"][];
+            canRequest: boolean;
+            canRequire: boolean;
+            canLift: boolean;
+        };
+        WorkOrderPermitTypes: {
+            permitTypeIds: string[];
+            reason: null | string;
+        };
         WorkOrderPostponement: {
             /** Format: int32 */
             version: number;
@@ -18593,6 +19065,87 @@ export interface components {
             parts: components["schemas"]["WorkPartItem"][];
             reservations: components["schemas"]["ReservationItem"][];
             canPlan: boolean;
+        };
+        WorkPermitChange: {
+            /** Format: int32 */
+            version: number;
+            /** Format: date-time */
+            validFrom: string;
+            /** Format: date-time */
+            validUntil: string;
+            extraMeasures: null | string;
+            crewIds: string[];
+        };
+        WorkPermitDetails: {
+            item: components["schemas"]["WorkPermitItem"];
+            /** Format: int32 */
+            typeVersion: number;
+            terms: components["schemas"]["PermitTerms"];
+            extraMeasures: null | string;
+            crew: components["schemas"]["PermitCrewPerson"][];
+            gap: null | components["schemas"]["PermitGap"];
+            stopReason: null | components["schemas"]["PermitStop"];
+            steps: components["schemas"]["PermitStepItem"][];
+            /** Format: uuid */
+            approvalFileId: null | string;
+            /** Format: uuid */
+            handBackFileId: null | string;
+            /** Format: uuid */
+            renewedFromId: null | string;
+            actions: components["schemas"]["PermitAction"][];
+            isOwn: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        WorkPermitItem: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["PermitTypeReference"];
+            state: components["schemas"]["WorkPermitState"];
+            /** Format: uuid */
+            workOrderId: string;
+            workOrderNumber: string;
+            workOrderTitle: string;
+            place: string[];
+            /** Format: date-time */
+            validFrom: string;
+            /** Format: date-time */
+            validUntil: string;
+            timeZone: string;
+            applicantName: null | string;
+        };
+        /** @enum {unknown} */
+        WorkPermitState: "Draft" | "Submitted" | "Reviewed" | "Approved" | "Active" | "HandedBack" | "Closed" | "Refused" | "Withdrawn" | "Suspended" | "Expired" | "Renewed";
+        WorkPermitTypeChange: {
+            /** Format: int32 */
+            version: number;
+            name: null | string;
+            isActive: boolean;
+        };
+        WorkPermitTypeDetails: {
+            item: components["schemas"]["WorkPermitTypeItem"];
+            draft: components["schemas"]["PermitTerms"];
+            published: null | components["schemas"]["PermitTerms"];
+            requirements: components["schemas"]["PermitRequirementItem"][];
+        };
+        WorkPermitTypeItem: {
+            /** Format: uuid */
+            id: string;
+            key: null | string;
+            name: null | string;
+            isActive: boolean;
+            /** Format: int32 */
+            publishedNumber: null | number;
+            /** Format: int32 */
+            version: number;
+        };
+        WorkPermitTypeVersionItem: {
+            /** Format: int32 */
+            number: number;
+            /** Format: date-time */
+            publishedAt: string;
+            publishedByName: null | string;
+            terms: components["schemas"]["PermitTerms"];
         };
         /** @enum {unknown} */
         WorkPriority: "None" | "Low" | "Medium" | "High" | "VeryHigh";
@@ -30193,6 +30746,665 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ListWorkPermitTypes: {
+        parameters: {
+            query?: {
+                isActive?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWorkPermitTypeItem"];
+                };
+            };
+        };
+    };
+    CreateWorkPermitType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewWorkPermitType"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitTypeDetails"];
+                };
+            };
+        };
+    };
+    GetWorkPermitType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitTypeDetails"];
+                };
+            };
+        };
+    };
+    UpdateWorkPermitType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkPermitTypeChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitTypeDetails"];
+                };
+            };
+        };
+    };
+    SaveWorkPermitTypeDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitTermsDraft"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitTypeDetails"];
+                };
+            };
+        };
+    };
+    PublishWorkPermitType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitTermsPublication"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitTypeDetails"];
+                };
+            };
+        };
+    };
+    SetWorkPermitTypeRequirements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitRequirementChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitTypeDetails"];
+                };
+            };
+        };
+    };
+    ListWorkPermitTypeVersions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWorkPermitTypeVersionItem"];
+                };
+            };
+        };
+    };
+    ListWorkPermits: {
+        parameters: {
+            query?: {
+                search?: string;
+                state?: components["schemas"]["WorkPermitState"];
+                permitTypeId?: string;
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWorkPermitItem"];
+                };
+            };
+        };
+    };
+    CreateWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewWorkPermit"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    GetWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    UpdateWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkPermitChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    SubmitWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    ReviewWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    ApproveWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitSignature"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    RefuseWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitStepWithReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    WithdrawWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    StartWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitStart"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    SuspendWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitStepWithReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    RenewWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitRenewal"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    HandBackWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitSignature"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    CloseWorkPermit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermitStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkPermitDetails"];
+                };
+            };
+        };
+    };
+    GetWorkOrderPermits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                workOrderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderPermits"];
+                };
+            };
+        };
+    };
+    SetWorkOrderPermitRequirements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                workOrderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderPermitTypes"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderPermits"];
+                };
+            };
+        };
+    };
+    ListWorkPermitCrew: {
+        parameters: {
+            query: {
+                permitTypeId: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                workOrderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermitCrewPerson"][];
+                };
             };
         };
     };

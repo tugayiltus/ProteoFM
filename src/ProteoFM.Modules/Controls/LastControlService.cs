@@ -105,10 +105,6 @@ public sealed class LastControlService(
             return true;
         }
 
-        // Who had it before stands only in the history. The first person is where the first move starts.
-        var history = await context.AuditEvents
-            .Where(row => row.SubjectType == WorkOrder.Subject && works.Any(owner => owner.Id == row.SubjectId))
-            .Select(row => row.Details).ToListAsync(cancellationToken);
-        return history.Select(AssignmentRecord.Read).Any(move => move.FromId == memberId || move.ToId == memberId);
+        return await AssignmentRecord.NamesAsync(context, works, memberId, cancellationToken);
     }
 }

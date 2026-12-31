@@ -9,6 +9,7 @@ using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.WorkPermits;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -78,7 +79,7 @@ public sealed class ApprovalService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, LocationReader locations,
     IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock, Notifier notifier,
     RequestRouter router, ApprovalSteps steps, WorkOrderAccess people, ApprovalStepReader stepReader, RequestForms forms,
-    FieldRuleGate fieldRules, TimeProvider clock)
+    FieldRuleGate fieldRules, PermitGate permits, TimeProvider clock)
 {
     private const int MostSimilar = 5;
 
@@ -129,6 +130,7 @@ public sealed class ApprovalService(
             row.EstimateMinutes = route?.EstimateMinutes ?? row.EstimateMinutes;
             row.Status = WorkOrderRules.StatusFor(assignment.AssigneeId);
             row.Priority = approval.Priority;
+            await permits.KeepNeedsAsync(row, approval.WorkTypeId, row.CategoryId, active.UserId, token);
             row.FieldRuleVersionId = await fieldRules.ChangeTypeAsync(row, approval.WorkTypeId, active.UserId, token);
             row.WorkTypeId = approval.WorkTypeId;
             row.AssigneeId = assignment.AssigneeId;

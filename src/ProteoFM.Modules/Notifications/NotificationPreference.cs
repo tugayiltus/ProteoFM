@@ -27,7 +27,10 @@ public sealed record NotificationPreferences(
             or NotificationKind.PatrolPointMissed => Overdue,
 
         // Nobody else does this work, so it is not one of the messages that can be turned off.
-        NotificationKind.ApprovalRequested => true,
+        NotificationKind.ApprovalRequested or NotificationKind.WorkPermitSubmitted => true,
+
+        // Whoever works on without knowing it is in danger.
+        NotificationKind.WorkPermitEnded => true,
         NotificationKind.StockLow => Stock,
 
         // They have a choice of their own, which also depends on the conversation.

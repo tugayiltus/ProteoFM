@@ -27,6 +27,19 @@ internal sealed record AssignmentRecord(Guid? FromId, Guid? ToId)
 {
     public static AssignmentRecord Read(string details) =>
         JsonSerializer.Deserialize<AssignmentRecord>(details, JsonSerializerOptions.Web) ?? new(null, null);
+
+    /// <summary>
+    /// Whether somebody ever had one of these work orders before. That stands only in the history. The first person is where
+    /// the first move starts.
+    /// </summary>
+    public static async Task<bool> NamesAsync(
+        ProteoDbContext context, IQueryable<WorkOrder> works, Guid memberId, CancellationToken cancellationToken)
+    {
+        var history = await context.AuditEvents
+            .Where(row => row.SubjectType == WorkOrder.Subject && works.Any(owner => owner.Id == row.SubjectId))
+            .Select(row => row.Details).ToListAsync(cancellationToken);
+        return history.Select(Read).Any(move => move.FromId == memberId || move.ToId == memberId);
+    }
 }
 
 /// <summary>Decides who does the work.</summary>

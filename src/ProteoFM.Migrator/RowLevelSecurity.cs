@@ -3342,4 +3342,102 @@ internal static class RowLevelSecurity
         ALTER TABLE identity.role_assignments FORCE ROW LEVEL SECURITY;
         ALTER TABLE identity.invitation_grants FORCE ROW LEVEL SECURITY;
         """;
+
+    /// <summary>
+    /// The permits for dangerous work. The three types of the system go in before the policies are forced. A new permit is a
+    /// draft, so nobody writes one that was never approved. The worker ends permits whose period is over, lets their work rest,
+    /// and takes the name of a refused file out of them.
+    /// </summary>
+    public const string WorkPermits =
+        """
+        INSERT INTO org.work_permit_types (tenant_id, id, key, is_active, created_at, version)
+            SELECT tenants.id, gen_random_uuid(), keys.key, true, now(), 1
+            FROM platform.tenants, unnest(ARRAY['hot_work', 'work_at_height', 'confined_space']) AS keys(key);
+
+        ALTER TABLE org.work_permit_types ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_permit_types FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_permit_types USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, is_active, draft, version) ON org.work_permit_types TO proteofm_api;
+
+        ALTER TABLE org.work_permit_type_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_permit_type_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_permit_type_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.work_permit_type_versions TO proteofm_api;
+        GRANT SELECT ON org.work_permit_type_versions TO proteofm_worker;
+
+        ALTER TABLE org.work_permit_requirements ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_permit_requirements FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_permit_requirements USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY needs_of_work_stay ON org.work_permit_requirements AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (work_order_id IS NULL);
+        GRANT SELECT, INSERT, DELETE, UPDATE (lifted_at, lifted_by, lift_reason) ON org.work_permit_requirements
+            TO proteofm_api;
+        GRANT SELECT ON org.work_permit_requirements TO proteofm_worker;
+
+        ALTER TABLE org.work_permits ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_permits FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_permits USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.work_permits FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND state IN ('Approved', 'Active'));
+        CREATE POLICY new_ones_are_drafts ON org.work_permits AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Draft' AND reviewed_by IS NULL AND decided_by IS NULL AND started_at IS NULL);
+        GRANT SELECT, INSERT, UPDATE (type_version_id, state, scope_location_id, scope_asset_id, scope_work_type_id,
+            scope_category_id, valid_from, valid_until, extra_measures, submitted_at, reviewed_at, reviewed_by, decided_at,
+            decided_by, decision_note, approval_file_id, started_at, started_by, stopped_at, stopped_by, stop_reason,
+            stop_note, handed_back_at, handed_back_by, hand_back_note, hand_back_file_id, closed_at, closed_by, version)
+            ON org.work_permits TO proteofm_api;
+        GRANT SELECT, UPDATE (state, stopped_at, approval_file_id, hand_back_file_id, version)
+            ON org.work_permits TO proteofm_worker;
+
+        ALTER TABLE org.work_permit_crew ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_permit_crew FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_permit_crew USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.work_permit_crew TO proteofm_api;
+        GRANT SELECT ON org.work_permit_crew TO proteofm_worker;
+
+        GRANT UPDATE (hold_reason, hold_note) ON org.work_orders TO proteofm_worker;
+
+        -- A vendor learns nothing about permits, only whether its job may begin.
+        CREATE POLICY not_for_vendors ON org.work_permit_types AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permit_type_versions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permit_requirements AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permits AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.work_permit_crew AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE FUNCTION org.needs_work_permit(target uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+            SET search_path = pg_catalog, pg_temp AS $$
+            SELECT EXISTS (SELECT 1 FROM org.work_orders w
+                JOIN org.work_permit_requirements r ON r.tenant_id = w.tenant_id AND r.lifted_at IS NULL
+                    AND (r.work_type_id = w.work_type_id OR r.category_id = w.category_id OR r.work_order_id = w.id)
+                WHERE w.tenant_id = platform.current_tenant_id() AND w.id = target AND w.sample_set_id IS NULL);
+        $$;
+        REVOKE ALL ON FUNCTION org.needs_work_permit(uuid) FROM PUBLIC;
+        GRANT EXECUTE ON FUNCTION org.needs_work_permit(uuid) TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before would let work begin that needs a permit, so the way back stops while there is a need or a permit.
+    /// </summary>
+    public const string WorkPermitsDown =
+        """
+        ALTER TABLE org.work_permit_requirements NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_permits NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.work_permit_requirements) OR EXISTS (SELECT 1 FROM org.work_permits) THEN
+                RAISE EXCEPTION 'There is work that needs a permit. The version before would let it begin without one.';
+            END IF;
+        END $$;
+        DROP FUNCTION org.needs_work_permit(uuid);
+        REVOKE UPDATE (hold_reason, hold_note) ON org.work_orders FROM proteofm_worker;
+        """;
 }

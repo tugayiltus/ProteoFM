@@ -68,6 +68,15 @@ public enum Permission
 
     /// <summary>Writes down who visits a facility.</summary>
     ManageVisitors,
+
+    /// <summary>Asks for a permit for dangerous work (ADR-0069).</summary>
+    RequestWorkPermits,
+
+    /// <summary>Reviews, approves, refuses and closes the permits of others.</summary>
+    ApproveWorkPermits,
+
+    /// <summary>Opens the place for the crew under an approved permit, and gives it back.</summary>
+    StartWorkPermits,
 }
 
 /// <summary>Something that gives permissions at one facility, or in the whole organization without a facility.</summary>
@@ -107,6 +116,7 @@ public static class AccessRules
             Permission.ViewVendors, Permission.ManageVendors, Permission.RequestPurchases, Permission.ManagePurchases,
             Permission.ApprovePurchases, Permission.ManageCosts,
             Permission.ManageVisitors,
+            Permission.RequestWorkPermits, Permission.ApproveWorkPermits, Permission.StartWorkPermits,
         ],
         [Role.Planner] =
         [
@@ -115,11 +125,13 @@ public static class AccessRules
             Permission.ViewWorkOrders, Permission.ManageWorkOrders, Permission.ViewReports,
             Permission.ViewStock, Permission.ViewStockCosts, Permission.ViewVendors,
             Permission.RequestPurchases,
+            Permission.RequestWorkPermits, Permission.StartWorkPermits,
         ],
         [Role.Technician] =
         [
             Permission.ViewLocations, Permission.ViewAssets, Permission.ViewAssetNames, Permission.CreateRequests,
             Permission.ViewWorkOrders, Permission.ViewStock, Permission.RequestPurchases,
+            Permission.RequestWorkPermits, Permission.StartWorkPermits,
         ],
         [Role.Requester] = [Permission.ViewAssetNames, Permission.CreateRequests],
         [Role.StoreKeeper] =

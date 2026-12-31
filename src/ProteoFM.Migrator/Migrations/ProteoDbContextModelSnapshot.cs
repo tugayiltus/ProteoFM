@@ -13293,6 +13293,430 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("work_type_grants", "org");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.WorkPermits.WorkPermit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ApplicantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("applicant_id");
+
+                    b.Property<Guid?>("ApprovalFileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("approval_file_id");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<Guid?>("ClosedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("closed_by");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("DecisionNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("decision_note");
+
+                    b.Property<string>("ExtraMeasures")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("extra_measures");
+
+                    b.Property<Guid?>("HandBackFileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hand_back_file_id");
+
+                    b.Property<string>("HandBackNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("hand_back_note");
+
+                    b.Property<DateTimeOffset?>("HandedBackAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("handed_back_at");
+
+                    b.Property<Guid?>("HandedBackBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("handed_back_by");
+
+                    b.Property<Guid>("PermitTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("permit_type_id");
+
+                    b.Property<Guid?>("RenewedFromId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("renewed_from_id");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewed_by");
+
+                    b.Property<Guid?>("ScopeAssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("scope_asset_id");
+
+                    b.Property<Guid?>("ScopeCategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("scope_category_id");
+
+                    b.Property<Guid?>("ScopeLocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("scope_location_id");
+
+                    b.Property<Guid>("ScopeWorkTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("scope_work_type_id");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid?>("StartedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("started_by");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("state");
+
+                    b.Property<string>("StopNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("stop_note");
+
+                    b.Property<string>("StopReason")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("stop_reason");
+
+                    b.Property<DateTimeOffset?>("StoppedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stopped_at");
+
+                    b.Property<Guid?>("StoppedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stopped_by");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("TypeVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("type_version_id");
+
+                    b.Property<DateTimeOffset>("ValidFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_from");
+
+                    b.Property<DateTimeOffset>("ValidUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_until");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_permits");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_work_permits_tenant_id_id");
+
+                    b.HasIndex("ValidUntil")
+                        .HasDatabaseName("ix_work_permits_due")
+                        .HasFilter("state IN ('Approved', 'Active')");
+
+                    b.HasIndex("TenantId", "ApprovalFileId")
+                        .HasDatabaseName("ix_work_permits_tenant_id_approval_file_id");
+
+                    b.HasIndex("TenantId", "HandBackFileId")
+                        .HasDatabaseName("ix_work_permits_tenant_id_hand_back_file_id");
+
+                    b.HasIndex("TenantId", "RenewedFromId")
+                        .HasDatabaseName("ix_work_permits_tenant_id_renewed_from_id");
+
+                    b.HasIndex("TenantId", "ScopeAssetId")
+                        .HasDatabaseName("ix_work_permits_tenant_id_scope_asset_id");
+
+                    b.HasIndex("TenantId", "ScopeCategoryId")
+                        .HasDatabaseName("ix_work_permits_tenant_id_scope_category_id");
+
+                    b.HasIndex("TenantId", "ScopeLocationId")
+                        .HasDatabaseName("ix_work_permits_tenant_id_scope_location_id");
+
+                    b.HasIndex("TenantId", "ScopeWorkTypeId")
+                        .HasDatabaseName("ix_work_permits_tenant_id_scope_work_type_id");
+
+                    b.HasIndex("TenantId", "ValidUntil")
+                        .HasDatabaseName("ix_work_permits_tenant_id_valid_until");
+
+                    b.HasIndex("TenantId", "PermitTypeId", "TypeVersionId")
+                        .HasDatabaseName("ix_work_permits_tenant_id_permit_type_id_type_version_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "CreatedAt")
+                        .HasDatabaseName("ix_work_permits_tenant_id_work_order_id_created_at");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "PermitTypeId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_work_permits_active")
+                        .HasFilter("state = 'Active'");
+
+                    b.ToTable("work_permits", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_work_permits_approval", "state NOT IN ('Approved', 'Active', 'HandedBack', 'Closed', 'Renewed') OR decided_by IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_work_permits_close", "closed_by <> applicant_id AND closed_by <> handed_back_by");
+
+                            t.HasCheckConstraint("ck_work_permits_decision", "reviewed_by <> applicant_id AND decided_by <> applicant_id");
+
+                            t.HasCheckConstraint("ck_work_permits_period", "valid_from < valid_until");
+
+                            t.HasCheckConstraint("ck_work_permits_start", "state NOT IN ('Active', 'HandedBack', 'Closed') OR started_at IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkPermits.WorkPermitCrewMember", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("PermitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("permit_id");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("membership_id");
+
+                    b.HasKey("TenantId", "PermitId", "MembershipId")
+                        .HasName("pk_work_permit_crew");
+
+                    b.HasIndex("TenantId", "MembershipId")
+                        .HasDatabaseName("ix_work_permit_crew_tenant_id_membership_id");
+
+                    b.ToTable("work_permit_crew", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkPermits.WorkPermitRequirement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("LiftReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("lift_reason");
+
+                    b.Property<DateTimeOffset?>("LiftedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lifted_at");
+
+                    b.Property<Guid?>("LiftedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lifted_by");
+
+                    b.Property<Guid>("PermitTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("permit_type_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.Property<Guid?>("WorkTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_type_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_permit_requirements");
+
+                    b.HasIndex("TenantId", "CategoryId")
+                        .HasDatabaseName("ix_work_permit_requirements_tenant_id_category_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId")
+                        .HasDatabaseName("ix_work_permit_requirements_tenant_id_work_order_id");
+
+                    b.HasIndex("TenantId", "WorkTypeId")
+                        .HasDatabaseName("ix_work_permit_requirements_tenant_id_work_type_id");
+
+                    b.HasIndex("TenantId", "PermitTypeId", "CategoryId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_permit_requirements_tenant_id_permit_type_id_category_");
+
+                    b.HasIndex("TenantId", "PermitTypeId", "WorkOrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_permit_requirements_tenant_id_permit_type_id_work_orde")
+                        .HasFilter("lifted_at IS NULL");
+
+                    b.HasIndex("TenantId", "PermitTypeId", "WorkTypeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_permit_requirements_tenant_id_permit_type_id_work_type");
+
+                    b.ToTable("work_permit_requirements", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_work_permit_requirements_lift", "num_nonnulls(lifted_at, lifted_by, lift_reason) = 0 OR (work_order_id IS NOT NULL AND num_nonnulls(lifted_at, lifted_by, lift_reason) = 3)");
+
+                            t.HasCheckConstraint("ck_work_permit_requirements_target", "num_nonnulls(work_type_id, category_id, work_order_id) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkPermits.WorkPermitType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Draft")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("draft");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_permit_types");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_work_permit_types_tenant_id_id");
+
+                    b.HasIndex("TenantId", "Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_permit_types_tenant_id_key");
+
+                    b.HasIndex("TenantId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_permit_types_tenant_id_name");
+
+                    b.ToTable("work_permit_types", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_work_permit_types_key", "(key IS NULL) <> (name IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkPermits.WorkPermitTypeVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<Guid>("PermitTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("permit_type_id");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<Guid>("PublishedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_by");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Terms")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("terms");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_permit_type_versions");
+
+                    b.HasAlternateKey("TenantId", "PermitTypeId", "Id")
+                        .HasName("ak_work_permit_type_versions_tenant_id_permit_type_id_id");
+
+                    b.HasIndex("TenantId", "PermitTypeId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_permit_type_versions_tenant_id_permit_type_id_number");
+
+                    b.ToTable("work_permit_type_versions", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_work_permit_type_versions_number", "number > 0");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Workforce.Absence", b =>
                 {
                     b.Property<Guid>("Id")
@@ -18602,6 +19026,175 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_work_type_grants_work_types_tenant_id_work_type_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkPermits.WorkPermit", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permits_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ApprovalFileId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_permits_files_tenant_id_approval_file_id");
+
+                    b.HasOne("ProteoFM.Modules.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "HandBackFileId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_permits_files_tenant_id_hand_back_file_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkPermits.WorkPermit", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "RenewedFromId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_permits_work_permits_tenant_id_renewed_from_id");
+
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ScopeAssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_permits_assets_tenant_id_scope_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.RequestCategory", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ScopeCategoryId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_permits_request_categories_tenant_id_scope_category_id");
+
+                    b.HasOne("ProteoFM.Modules.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ScopeLocationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_permits_locations_tenant_id_scope_location_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkType", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ScopeWorkTypeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permits_work_types_tenant_id_scope_work_type_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permits_work_orders_tenant_id_work_order_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkPermits.WorkPermitTypeVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PermitTypeId", "TypeVersionId")
+                        .HasPrincipalKey("TenantId", "PermitTypeId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permits_work_permit_type_versions_tenant_id_permit_typ");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkPermits.WorkPermitCrewMember", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permit_crew_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permit_crew_memberships_tenant_id_membership_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkPermits.WorkPermit", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PermitId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permit_crew_work_permits_tenant_id_permit_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkPermits.WorkPermitRequirement", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permit_requirements_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.RequestCategory", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CategoryId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_permit_requirements_request_categories_tenant_id_categ");
+
+                    b.HasOne("ProteoFM.Modules.WorkPermits.WorkPermitType", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PermitTypeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permit_requirements_work_permit_types_tenant_id_permit");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_permit_requirements_work_orders_tenant_id_work_order_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkType", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkTypeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_permit_requirements_work_types_tenant_id_work_type_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkPermits.WorkPermitType", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permit_types_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkPermits.WorkPermitTypeVersion", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permit_type_versions_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkPermits.WorkPermitType", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PermitTypeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_permit_type_versions_work_permit_types_tenant_id_permi");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Workforce.Absence", b =>

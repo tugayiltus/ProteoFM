@@ -111,6 +111,15 @@ public enum NotificationKind
 
     /// <summary>The review of a security incident sent it back.</summary>
     IncidentReturned,
+
+    /// <summary>A permit for dangerous work waits for somebody who may approve it.</summary>
+    WorkPermitSubmitted,
+
+    /// <summary>The permit that this person asked for was approved or refused.</summary>
+    WorkPermitDecided,
+
+    /// <summary>A permit counts no more, so the work under it rests.</summary>
+    WorkPermitEnded,
 }
 
 /// <summary>

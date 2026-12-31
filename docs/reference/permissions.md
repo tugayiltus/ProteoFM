@@ -42,3 +42,6 @@ A role is given for one facility or for the whole organization. Everything that 
 | `ManageCosts` | yes | yes | – | – | – | – | – | – |
 | `HandleIncidents` | yes | – | – | – | – | – | – | yes |
 | `ManageVisitors` | yes | yes | – | – | – | – | – | yes |
+| `RequestWorkPermits` | yes | yes | yes | yes | – | – | – | – |
+| `ApproveWorkPermits` | yes | yes | – | – | – | – | – | – |
+| `StartWorkPermits` | yes | yes | yes | yes | – | – | – | – |

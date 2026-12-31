@@ -4,13 +4,14 @@ using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.WorkPermits;
 
 namespace ProteoFM.Modules.Inspections;
 
 /// <summary>The one way in which the person who fills an inspection changes something in it.</summary>
 public sealed class InspectionWriter(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, InspectionReader reader,
-    FieldRuleGate fieldRules)
+    FieldRuleGate fieldRules, PermitGate permits)
 {
     /// <summary>
     /// Holds the work or the round, and the inspection, until the change is stored, so that everything the change looks at stays as it is.
@@ -75,6 +76,7 @@ public sealed class InspectionWriter(
             throw InspectionRefusals.WrongStatus();
         }
 
+        await permits.RequireStepAsync(row.WorkOrderId, active.UserId, cancellationToken);
         await fieldRules.RequireStepAsync(row.WorkOrderId, active.UserId, cancellationToken);
         return row;
     }

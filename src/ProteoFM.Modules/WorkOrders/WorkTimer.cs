@@ -57,6 +57,14 @@ public sealed class WorkTimer(ProteoDbContext context, CostRecorder costs, TimeP
         await StopAsync(running, cancellationToken);
     }
 
+    /// <summary>The same for work that lost its permit at an earlier moment. No minute after that moment is counted.</summary>
+    internal async Task StopAsync(Guid workOrderId, DateTimeOffset endedAt, CancellationToken cancellationToken)
+    {
+        var running = await context.TimeEntries
+            .Where(entry => entry.WorkOrderId == workOrderId && entry.EndedAt == null).ToListAsync(cancellationToken);
+        await StopAsync(running, endedAt, cancellationToken);
+    }
+
     /// <summary>Stops the timers on this sensitive work of everybody who is in none of the teams that handle it.</summary>
     internal async Task StopForeignAsync(IQueryable<WorkOrder> sensitive, CancellationToken cancellationToken)
     {
@@ -70,11 +78,16 @@ public sealed class WorkTimer(ProteoDbContext context, CostRecorder costs, TimeP
         await StopAsync(running, cancellationToken);
     }
 
-    private async Task StopAsync(List<TimeEntry> entries, CancellationToken cancellationToken)
+    private Task StopAsync(List<TimeEntry> entries, CancellationToken cancellationToken) =>
+        StopAsync(entries, clock.GetUtcNow(), cancellationToken);
+
+    /// <summary>An entry never ends before it began.</summary>
+    private async Task StopAsync(
+        List<TimeEntry> entries, DateTimeOffset endedAt, CancellationToken cancellationToken)
     {
         foreach (var entry in entries)
         {
-            entry.EndedAt = clock.GetUtcNow();
+            entry.EndedAt = endedAt > entry.StartedAt ? endedAt : entry.StartedAt;
             entry.Minutes = MinutesBetween(entry.StartedAt, entry.EndedAt.Value);
         }
 

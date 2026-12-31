@@ -3,6 +3,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.WorkPermits;
 
 namespace ProteoFM.Modules.Inspections;
 
@@ -10,7 +11,7 @@ namespace ProteoFM.Modules.Inspections;
 public sealed class InspectionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     InspectionReader reader, WorkOrderReader workOrders, PlaceRules places, AssignmentRules assignments,
-    ProcedureVersions versions, TimeProvider clock)
+    ProcedureVersions versions, PermitGate permits, TimeProvider clock)
 {
     private const string AssigneeField = "assigneeId";
 
@@ -181,6 +182,7 @@ public sealed class InspectionService(
             throw InspectionRefusals.WrongStatus();
         }
 
+        await permits.RequireAsync(work, active.UserId, cancellationToken);
         if (await context.Inspections.AnyAsync(
             row => row.WorkOrderId == workId && row.Status == InspectionStatus.Open, cancellationToken))
         {

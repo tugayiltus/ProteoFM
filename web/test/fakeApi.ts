@@ -14,8 +14,8 @@ const API = '/api/v1';
 export const problem = (status: number, code: string, more: object = {}, headers: Record<string, string> = {}) =>
   Response.json({ status, code, ...more }, { status, headers });
 
-/** What a server answers when nobody wrote a field rule, no place has a center, no work needs a last control or support, none went to a vendor,
- * nothing has cost anything and translation has nothing to say. */
+/** What a server answers when nobody wrote a field rule, no place has a center, no work needs a last control, support or a permit, none went to a
+ * vendor, nothing has cost anything and translation has nothing to say. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
@@ -24,6 +24,10 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/vendor-jobs$/, []],
   [/^GET \/orgs\/[^/]+\/costs$/, { items: [], total: 0, isWithoutLabour: false }],
   [/^GET \/orgs\/[^/]+\/costs\/summary$/, { totals: [], uncountedMinutes: 0, unpricedMovements: 0, isWithoutLabour: false }],
+  [
+    /^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/permits$/,
+    { needs: [], lifted: [], permits: [], canRequest: false, canRequire: false, canLift: false },
+  ],
   [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
   [/^POST \/orgs\/[^/]+\/translations\/read$/, []],
 ];

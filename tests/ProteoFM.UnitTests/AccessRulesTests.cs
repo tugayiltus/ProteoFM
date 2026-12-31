@@ -47,6 +47,9 @@ public sealed class AccessRulesTests
         { Permission.ManageCosts, "OrgAdmin FacilityAdmin" },
         { Permission.HandleIncidents, "OrgAdmin SecurityGuard" },
         { Permission.ManageVisitors, "OrgAdmin FacilityAdmin SecurityGuard" },
+        { Permission.RequestWorkPermits, "OrgAdmin FacilityAdmin Planner Technician" },
+        { Permission.ApproveWorkPermits, "OrgAdmin FacilityAdmin" },
+        { Permission.StartWorkPermits, "OrgAdmin FacilityAdmin Planner Technician" },
     };
 
     [Fact]

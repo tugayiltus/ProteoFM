@@ -26,6 +26,7 @@ import { FieldConditions } from '../fieldRules/FieldConditions';
 import { WorkFindings } from '../findings/WorkFindings';
 import { WorkInspection } from '../inspections/WorkInspection';
 import { WorkParts } from '../parts/WorkParts';
+import { WorkPermits } from '../permits/WorkPermits';
 import { PurchaseNeeds } from '../purchasing/PurchaseNeeds';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { ApprovalSteps } from '../requests/ApprovalSteps';
@@ -122,6 +123,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
     <VStack gap={6}>
       <SupportRequests workOrder={workOrder} />
       <FieldConditions workOrder={workOrder} />
+      <WorkPermits workOrder={workOrder} />
       <SettingsGroup title={t('requests.status')}>
         <HStack gap={1} wrap="wrap">
           <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />

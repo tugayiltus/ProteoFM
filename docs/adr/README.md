@@ -72,4 +72,5 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0066](0066-physical-security-with-a-permission-of-its-own.md) | Physical security with a permission of its own | accepted | 2026-12-27 |
 | [0067](0067-versions-of-an-order-and-one-booking.md) | Versions of an order and one booking for each receipt | accepted | 2026-12-27 |
 | [0068](0068-cost-is-counted-once-and-an-asset-moves-by-two-yes.md) | Cost is counted once and an asset moves when both sites accept | accepted | 2026-12-27 |
+| [0069](0069-dangerous-work-begins-only-under-a-started-permit.md) | Dangerous work begins only under a started permit | accepted | 2026-12-27 |
 | [0070](0070-translations-are-a-cache-beside-the-source.md) | Translations are a cache beside the source, and critical texts need a person | accepted | 2026-12-27 |

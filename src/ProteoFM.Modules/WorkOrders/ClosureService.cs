@@ -9,6 +9,7 @@ using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.WorkPermits;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -21,7 +22,7 @@ public sealed record WorkOrderReturn([property: JsonRequired] int Version, strin
 public sealed class ClosureService(
     WorkOrderService workOrders, WorkOrderReader reader, AssignmentRules rules, ComplianceRecorder records,
     EventRecorder events, SlaClock slaClock, Notifier notifier, LastControls lastControls, StockLedger stock,
-    TimeProvider clock)
+    PermitGate permits, TimeProvider clock)
 {
     public Task<WorkOrderDetails> CloseAsync(
         ActiveSession active, Guid id, WorkOrderStep step, WriteKey? key, string location,
@@ -47,7 +48,10 @@ public sealed class ClosureService(
         return ReviewAsync(active, id, request.Version, WorkOrderAction.Return, key, location, async (row, token) =>
         {
             // Nobody has the work when its person lost the access to a sensitive category while it waited.
-            row.Status = row.AssigneeId is null ? WorkOrderStatus.Open : WorkOrderStatus.InProgress;
+            // Work that needs a permit waits for the next start, because the old permit was handed back.
+            row.Status = row.AssigneeId is null ? WorkOrderStatus.Open
+                : await permits.HasGapAsync(row, userId: null, token) ? WorkOrderStatus.Assigned
+                : WorkOrderStatus.InProgress;
             row.ReviewNote = reason;
             row.RoundStartedAt = clock.GetUtcNow();
             await lastControls.CancelForWorkAsync(row, reason, active.UserId, token);

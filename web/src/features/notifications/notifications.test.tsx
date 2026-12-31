@@ -5,10 +5,11 @@ import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
   APPROVED, ASKED_LEAVE, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, GRANTED_LEAVE, HIDDEN, LATE_CLEANING, LATE_CORRECTION,
-  LOW_STOCK, MISSED_POINT, NEW_INCIDENT, NEW_MESSAGE, NOTIFICATIONS, PREFERENCES, REFUSED_FILE,
+  LOW_STOCK, MISSED_POINT, NEW_INCIDENT, NEW_MESSAGE, NOTIFICATIONS, PREFERENCES, REFUSED_FILE, WAITING_PERMIT,
 } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
+import { PUMP_CHECK } from '../../../test/workOrders';
 
 const LIST = `GET /orgs/${NORTH.id}/notifications`;
 const READ = `POST /orgs/${NORTH.id}/notifications/${COMMENTED.id}/read`;
@@ -104,6 +105,13 @@ test('a notice about an incident leads there and names nothing of it', async () 
   // Without the right the server sends no id, and there is nowhere to go.
   const closed = await row('A security incident still waits for an answer');
   expect(closed.queryByRole('link')).not.toBeInTheDocument();
+});
+
+test('a notice about a work permit leads to its work', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [WAITING_PERMIT], total: 1 } }));
+
+  const waiting = await row('A work permit waits for your decision');
+  expect(waiting.getByRole('link', { name: new RegExp(PUMP_CHECK.title) })).toHaveAttribute('href', `/work-orders/${PUMP_CHECK.id}`);
 });
 
 test('work that the person may not see any more has no link', async () => {
