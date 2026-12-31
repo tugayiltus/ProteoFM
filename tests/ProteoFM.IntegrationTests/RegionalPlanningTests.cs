@@ -52,12 +52,14 @@ public sealed class RegionalPlanningTests(DatabaseFixture database) : PlanningTe
         var row = Assert.Single(await ReadPoolAsync(), row => WorkOf(row) == work);
         Assert.Equal("schedule.not_qualified", TextOf(row, "checkCode"));
 
-        await AddQualificationAsync(Member, skill, Today.AddDays(1));
+        // Taken once: two minutes later it can be the next day.
+        var next = Tomorrow;
+        await AddQualificationAsync(Member, skill, next);
         Api.Clock.Advance(TimeSpan.FromMinutes(2));
         await AssignAutomaticallyAsync();
 
         Assert.Equal(Member, AssigneeOf(await ReadWorkAsync(work)));
-        Assert.Equal((Length, Four - Eight - Length), await LoadAsync(Member, Today.AddDays(1)));
+        Assert.Equal((Length, Four - Eight - Length), await LoadAsync(Member, next));
     }
 
     [Fact]
