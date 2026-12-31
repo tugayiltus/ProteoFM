@@ -102,7 +102,7 @@ public sealed class SuggestionReader(
         {
             var row = await FindAsync(grants, active.UserId, id, token);
             var view = await ViewAsync(row, token);
-            var assetId = view.Fields.IdOf(SuggestionFields.Asset);
+            var asset = await AssetOfAsync(row, view, token);
             var teamId = await FindTeamAsync(row, token);
             // Sensitive work has a team and never a department, and other work has one of the two.
             var departmentId = teamId is null ? view.Fields.IdOf(SuggestionFields.Department) : null;
@@ -117,13 +117,26 @@ public sealed class SuggestionReader(
                     .SingleOrDefaultAsync(token)
                 : null;
             return new SuggestionPreview(
-                view.Assets.Found.FirstOrDefault(match => match.Id == assetId), view.NeedsChoice, view.Missing,
+                asset, view.NeedsChoice, view.Missing,
                 await context.Teams.Where(team => team.Id == teamId)
                     .Select(team => new NamedReference(team.Id, team.Name)).SingleOrDefaultAsync(token),
                 await context.Departments.Where(department => department.Id == departmentId)
                     .Select(department => new NamedReference(department.Id, department.Name)).SingleOrDefaultAsync(token),
                 person, proposal?.Time?.StartsAt, proposal?.Time?.EndsAt, proposal?.Refusal);
         }, cancellationToken);
+
+    /// <summary>The asset of the work. A person or the source can have chosen one that the words do not name.</summary>
+    private async Task<AssetMatch?> AssetOfAsync(Suggestion row, SuggestionView view, CancellationToken cancellationToken)
+    {
+        if (view.Fields.FirstOrDefault(found => found.Name == SuggestionFields.Asset) is not { } field
+            || !Guid.TryParse(field.Value, out var assetId))
+        {
+            return null;
+        }
+
+        return view.Assets.Found.FirstOrDefault(match => match.Id == assetId)
+            ?? await matcher.ReadAsync(row.FacilityId, assetId, field.Confidence, cancellationToken);
+    }
 
     /// <summary>The suggestion, when this person sees it.</summary>
     internal async Task<Suggestion> FindAsync(

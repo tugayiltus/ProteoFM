@@ -92,6 +92,23 @@ public sealed partial class AssetMatcher(ProteoDbContext context, LocationReader
         return new AssetMatches(found, certain.Count == 1 ? certain[0] : null);
     }
 
+    /// <summary>One asset of the site that was chosen without a search.</summary>
+    internal async Task<AssetMatch?> ReadAsync(
+        Guid facilityId, Guid assetId, double confidence, CancellationToken cancellationToken)
+    {
+        var asset = await context.Assets.AsNoTracking()
+            .Where(found => found.Id == assetId && found.FacilityId == facilityId)
+            .Select(found => new { found.Code, found.Name, found.LocationId }).SingleOrDefaultAsync(cancellationToken);
+        if (asset is null)
+        {
+            return null;
+        }
+
+        var placeId = asset.LocationId ?? facilityId;
+        var places = await locations.PathAsync([placeId], cancellationToken);
+        return new AssetMatch(assetId, asset.Code, asset.Name, places.GetValueOrDefault(placeId) ?? [], confidence);
+    }
+
     /// <summary>How well the words fit one asset. A name inside a longer word or number is only a hint.</summary>
     public static double Score(string code, string name, string text, string? label, double labelConfidence)
     {

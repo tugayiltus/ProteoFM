@@ -223,6 +223,26 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
     }
 
     [Fact]
+    public async Task ThePreviewNamesAnAssetThatTheWordsDoNotName()
+    {
+        var lift = await AddAssetAsync("LX-100", "Lift");
+        var id = await SuggestAsync(Words);
+        await ChangeAsync(id, ("assetId", lift));
+        Assert.Empty((await ReadAsync(id)).GetProperty("assets").EnumerateArray());
+
+        var asset = (await Planner.Client.ReadAsync($"{Suggestions}/{id}/preview")).GetProperty("asset");
+
+        Assert.Equal(lift, asset.GetProperty("id").GetGuid());
+        Assert.Equal(("LX-100", "Lift"), (TextOf(asset, "code"), TextOf(asset, "name")));
+        Assert.NotEmpty(asset.GetProperty("place").EnumerateArray());
+
+        // The source can have chosen it too, before anybody looked at the suggestion.
+        var chosen = await SuggestAsync(Words, asset: lift);
+        var preview = await Planner.Client.ReadAsync($"{Suggestions}/{chosen}/preview");
+        Assert.Equal(lift, preview.GetProperty("asset").GetProperty("id").GetGuid());
+    }
+
+    [Fact]
     public async Task ABookedPersonAndAnotherAssigneeDoNotGoTogether()
     {
         var id = await SuggestAsync();
