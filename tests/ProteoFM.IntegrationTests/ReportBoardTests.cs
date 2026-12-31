@@ -98,11 +98,11 @@ public sealed class ReportBoardTests(DatabaseFixture database) : ReportTestBase(
             DateOnly.Parse(filter.GetProperty("to").GetString()!, null).DayNumber
                 - DateOnly.Parse(filter.GetProperty("from").GetString()!, null).DayNumber);
         Assert.Equal(ValueOf(card), detail.Value);
-        Assert.Equal(["Near"], detail.Names);
+        Assert.Equal(["Near"], detail.Titles);
         Assert.Equal(0, Assert.Single(card.GetProperty("before").EnumerateArray()).GetProperty("value").GetDecimal());
         // The choice of the reader for the whole dashboard wins over the card.
         Assert.Equal(far, other.GetProperty("filter").GetProperty("facilityId").GetGuid());
-        Assert.Equal(["Far"], NamesOf(other));
+        Assert.Equal(["Far"], NamesOf(other).Select(ReadReport.TitleOf));
     }
 
     [Fact]

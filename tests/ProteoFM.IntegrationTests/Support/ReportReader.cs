@@ -19,6 +19,15 @@ internal sealed record ReadReport(JsonElement Body, IReadOnlyList<JsonElement> T
 
     public IEnumerable<string?> Names => Rows.Select(row => row.GetProperty("name").GetString());
 
+    /// <summary>The titles of work, whose names begin with its number.</summary>
+    public IEnumerable<string> Titles => Names.Select(TitleOf);
+
+    public static string TitleOf(string? name)
+    {
+        Assert.Matches(@"^\d{4}-\d{5} ", name);
+        return name![(name!.IndexOf(' ', StringComparison.Ordinal) + 1)..];
+    }
+
     public static decimal? NumberOf(JsonElement row, string name) =>
         row.GetProperty(name) is { ValueKind: not JsonValueKind.Null } value ? value.GetDecimal() : null;
 }
