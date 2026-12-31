@@ -203,3 +203,28 @@ test('the number of signatures is for everybody, the way to them only for whoeve
   expect(within(table).getByRole('link', { name: 'Fire doors' })).toHaveAttribute('href', `/inspections/${INSPECTION_ID}`);
   expect(within(table).queryByRole('link', { name: 'Pump room' })).not.toBeInTheDocument();
 });
+
+test('a paused work shows its reason, the age of the pause, all its waiting, the last action and the person', async () => {
+  await openApp('/reports/operations/A13', interventionServer());
+  const table = await screen.findByRole('table', { name: 'Paused work' });
+  const [paused] = cellsOf(table);
+  expect(within(table).getByRole('link', { name: PUMP_CHECK.number })).toBeInTheDocument();
+  // The clock of the service level stands since the pause began, and the age of the pause goes on.
+  expect(paused?.slice(5, 14)).toEqual([
+    'Waiting for parts', 'The seal is on its way.', 'Jan 2, 2027, 12:00 PM', '4,320 minutes', '4,500 minutes', 'Comment written',
+    'Jan 4, 2027, 9:00 AM', NIGHT.name, CAN.name,
+  ]);
+  expect(screen.getByText('The age of a pause goes on, also while the clock of the service level stands.')).toBeInTheDocument();
+});
+
+test('the use of a part is compared for each running hour, and without hours the reason stands there and no rate', async () => {
+  await openApp('/reports/operations/A21', interventionServer());
+  const table = await screen.findByRole('table', { name: 'Use of parts by running hour' });
+  const [pumps, fans, boilers] = cellsOf(table);
+  // The pumps used twice as many filters as the fans, but each of their hours needs far less.
+  expect(pumps?.slice(6)).toEqual(['Uncertain, no batch', '10', '10', '4', '240,000 minutes', '0.0025', '€12.50', '6', '30']);
+  expect(fans?.slice(8)).toEqual(['5', '2', '6,000 minutes', '0.05', '€12.50', '3', '12']);
+  expect(boilers?.slice(8)).toEqual(['2', '1', '0 minutes', 'No running hours', 'No purchase recorded', '0', 'Nothing to compare with']);
+  expect(screen.getByText('Compare the use for each running hour, not the use alone. Assets that run longer use more parts.')).toBeInTheDocument();
+  expect(screen.getByText('The numbers do not judge a vendor, and nothing is blocked because of them.')).toBeInTheDocument();
+});

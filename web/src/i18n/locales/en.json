@@ -7869,7 +7869,12 @@
       "fewBefore": "The number of works before stands beside the change. Few works move a share a lot.",
       "noJudgement": "The numbers do not judge a vendor, and nothing is blocked because of them.",
       "noBatch": "Nobody records which delivery a used part came from. So use and faults stand for the part, and the link to the vendor is uncertain.",
-      "signatures": "Only the number of signatures stands here. The signatures themselves stand with the inspection, for whoever may read it."
+      "signatures": "Only the number of signatures stands here. The signatures themselves stand with the inspection, for whoever may read it.",
+      "pauseAge": "The age of a pause goes on, also while the clock of the service level stands.",
+      "waitingInAll": "“Waiting in all” adds up every pause of the work, not only this one. A work that goes on leaves this list.",
+      "useByHour": "Compare the use for each running hour, not the use alone. Assets that run longer use more parts.",
+      "noHours": "Without running hours there is no use for each hour. The reason stands in its place.",
+      "middleInterval": "“Days between two changes” is the middle value of the intervals measured. With few intervals it says little."
     },
     "repeatWindow_one": "A fault counts as a repeated one when the last of its kind is no more than {{count}} day old.",
     "repeatWindow_other": "A fault counts as a repeated one when the last of its kind is no more than {{count}} days old.",

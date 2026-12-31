@@ -7869,7 +7869,12 @@
       "fewBefore": "Neben der Änderung steht die Zahl der Arbeiten davor. Wenige Arbeiten bewegen einen Anteil stark.",
       "noJudgement": "Die Zahlen bewerten keinen Lieferanten, und ihretwegen wird nichts gesperrt.",
       "noBatch": "Niemand erfasst, aus welcher Lieferung ein verbrauchtes Teil kam. Verbrauch und Störungen gelten daher für das Teil, und der Bezug zum Lieferanten ist unsicher.",
-      "signatures": "Hier steht nur die Zahl der Unterschriften. Die Unterschriften selbst stehen bei der Prüfung, für alle, die sie lesen dürfen."
+      "signatures": "Hier steht nur die Zahl der Unterschriften. Die Unterschriften selbst stehen bei der Prüfung, für alle, die sie lesen dürfen.",
+      "pauseAge": "Die Dauer einer Pause läuft weiter, auch wenn die Uhr des Servicelevels steht.",
+      "waitingInAll": "„Wartezeit insgesamt“ zählt alle Pausen des Auftrags zusammen, nicht nur diese. Ein Auftrag, der weitergeht, verlässt diese Liste.",
+      "useByHour": "Vergleichen Sie den Verbrauch je Betriebsstunde, nicht den Verbrauch allein. Anlagen, die länger laufen, brauchen mehr Teile.",
+      "noHours": "Ohne Betriebsstunden gibt es keinen Verbrauch je Stunde. An seiner Stelle steht der Grund.",
+      "middleInterval": "„Tage zwischen zwei Wechseln“ ist der mittlere Wert der gemessenen Abstände. Bei wenigen Abständen sagt er wenig aus."
     },
     "repeatWindow_one": "Eine Störung gilt als wiederholt, wenn die letzte ihrer Art höchstens {{count}} Tag her ist.",
     "repeatWindow_other": "Eine Störung gilt als wiederholt, wenn die letzte ihrer Art höchstens {{count}} Tage her ist.",

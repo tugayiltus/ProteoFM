@@ -7975,7 +7975,12 @@
       "fewBefore": "Junto al cambio figura el número de trabajos anteriores. Con pocos trabajos, un porcentaje cambia mucho.",
       "noJudgement": "Las cifras no juzgan a ningún proveedor y no se bloquea nada por ellas.",
       "noBatch": "Nadie registra de qué entrega salió una pieza usada. Por eso el consumo y las averías son de la pieza, y la relación con el proveedor es incierta.",
-      "signatures": "Aquí solo figura el número de firmas. Las firmas están en la inspección, para quien puede leerla."
+      "signatures": "Aquí solo figura el número de firmas. Las firmas están en la inspección, para quien puede leerla.",
+      "pauseAge": "La duración de una pausa sigue contando, también cuando el reloj del nivel de servicio está parado.",
+      "waitingInAll": "«Espera total» suma todas las pausas del trabajo, no solo esta. Un trabajo que continúa sale de esta lista.",
+      "useByHour": "Compare el consumo por hora de marcha, no el consumo solo. Los activos que funcionan más tiempo usan más piezas.",
+      "noHours": "Sin horas de marcha no hay consumo por hora. En su lugar aparece el motivo.",
+      "middleInterval": "«Días entre dos cambios» es el valor central de los intervalos medidos. Con pocos intervalos dice poco."
     },
     "repeatWindow_one": "Una avería cuenta como repetida si la última de su tipo fue hace {{count}} día como máximo.",
     "repeatWindow_other": "Una avería cuenta como repetida si la última de su tipo fue hace {{count}} días como máximo.",

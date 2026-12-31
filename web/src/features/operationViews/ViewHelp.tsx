@@ -14,6 +14,8 @@ const LINES = {
   V06: ['sharesLate', 'fewBefore'],
   V07: ['noBatch', 'noJudgement'],
   V08: ['signatures'],
+  A13: ['pauseAge', 'waitingInAll'],
+  A21: ['useByHour', 'noHours', 'middleInterval', 'noBatch', 'noJudgement'],
 } as const;
 const VIEWS = Object.keys(LINES) as (keyof typeof LINES)[];
 

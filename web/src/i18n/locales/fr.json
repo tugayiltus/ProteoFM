@@ -7975,7 +7975,12 @@
       "fewBefore": "Le nombre de travaux d’avant figure à côté de l’évolution. Avec peu de travaux, une part bouge beaucoup.",
       "noJudgement": "Les chiffres ne jugent aucun fournisseur, et rien n’est bloqué à cause d’eux.",
       "noBatch": "Personne ne note de quelle livraison vient une pièce utilisée. La consommation et les pannes concernent donc la pièce, et le lien avec le fournisseur est incertain.",
-      "signatures": "Seul le nombre de signatures figure ici. Les signatures elles-mêmes se trouvent dans l’inspection, pour qui peut la lire."
+      "signatures": "Seul le nombre de signatures figure ici. Les signatures elles-mêmes se trouvent dans l’inspection, pour qui peut la lire.",
+      "pauseAge": "La durée d’une pause continue de courir, même quand l’horloge du niveau de service est arrêtée.",
+      "waitingInAll": "« Attente totale » additionne toutes les pauses du travail, pas seulement celle-ci. Un travail qui reprend quitte cette liste.",
+      "useByHour": "Comparez la consommation par heure de marche, et non la consommation seule. Les équipements qui tournent plus longtemps utilisent plus de pièces.",
+      "noHours": "Sans heures de marche, il n’y a pas de consommation par heure. Le motif est écrit à sa place.",
+      "middleInterval": "« Jours entre deux remplacements » est la valeur du milieu des intervalles mesurés. Avec peu d’intervalles, elle dit peu de chose."
     },
     "repeatWindow_one": "Une panne compte comme répétée si la dernière du même type date de {{count}} jour au plus.",
     "repeatWindow_other": "Une panne compte comme répétée si la dernière du même type date de {{count}} jours au plus.",

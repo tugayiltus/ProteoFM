@@ -21,6 +21,9 @@ const HOLD_REASONS = {
 } as const;
 const isHoldReason = (term: Term): term is keyof typeof HOLD_REASONS => term in HOLD_REASONS;
 
+/** The use of a part in one running hour is so small that the usual two digits would write it as zero. */
+const USE_DIGITS = 4;
+
 /** Whether a cell says anything. The columns that a total cannot have are empty and give no reason. */
 export const isEmptyCell = (cell: OperationCell) => Object.values(cell).every((part) => part === null || part === undefined);
 
@@ -44,8 +47,8 @@ export function useCellText() {
       case 'MaintenanceStatus': return cell.maintenanceStatus ? t(`maintenance.status.${cell.maintenanceStatus}`) : null;
       case 'Priority': return cell.priority ? t(`priority.${cell.priority}`) : null;
       case 'Works':
-      case 'Number':
-      case 'Rate': return value === null ? null : number(value);
+      case 'Number': return value === null ? null : number(value);
+      case 'Rate': return value === null ? null : number(value, id === 'UsePerHour' ? { maximumFractionDigits: USE_DIGITS } : {});
       case 'Minutes':
         if (value === null) {
           return null;
