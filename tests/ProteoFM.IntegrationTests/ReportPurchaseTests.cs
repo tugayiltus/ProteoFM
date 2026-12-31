@@ -31,9 +31,9 @@ public sealed class ReportPurchaseTests(DatabaseFixture database) : PurchaseTest
     [Fact]
     public async Task R41ComparesOffersOfOneCurrencyOnly()
     {
-        await AddOfferAsync(Supplier, PriceOf(5));
-        await AddOfferAsync(await AddSupplierAsync("Beta", "V-2"), PriceOf(7));
-        await AddOfferAsync(await AddSupplierAsync("Gamma", "V-3"), PriceOf(90), "TRY");
+        await AddOfferAsync(Supplier, PriceOf(5, vendorCode: "A-1"));
+        await AddOfferAsync(await AddSupplierAsync("Beta", "V-2"), PriceOf(7, vendorCode: "B-1"));
+        await AddOfferAsync(await AddSupplierAsync("Gamma", "V-3"), PriceOf(90, vendorCode: "C-1"), "TRY");
 
         var report = await Admin.ReportAsync("R41");
 
