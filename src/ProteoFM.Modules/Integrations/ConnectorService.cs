@@ -283,6 +283,16 @@ internal static class ConnectorQueries
         await context.Connectors.SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
         ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
 
+    /// <summary>Nothing goes to a connection that was closed or whose time is over, and nothing is fetched for it.</summary>
+    public static void RequireOpen(this Connector connector, DateTimeOffset now)
+    {
+        if (!connector.IsOpenAt(now))
+        {
+            throw new RejectedException(
+                RejectionKind.Conflict, connector.RevokedAt is null ? "integration.expired" : "integration.revoked");
+        }
+    }
+
     /// <summary>Comes after the lock of the organization.</summary>
     public static async Task<Connector> FindOpenConnectorAsync(
         this ProteoDbContext context, Guid id, int version, CancellationToken cancellationToken)

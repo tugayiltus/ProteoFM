@@ -1318,7 +1318,9 @@
     "integration_busy": "Bu sistemin çok fazla kaydı hatalı bekliyor. Önce onları ele alın.",
     "integration_not_failed": "Bu kayıt artık hata kuyruğunda değil.",
     "integration_no_address": "Bu bağlantının henüz ileti adresi yok.",
-    "integration_expired": "Bu bağlantının süresi doldu. Önce yeni bir anahtar verin."
+    "integration_expired": "Bu bağlantının süresi doldu. Önce yeni bir anahtar verin.",
+    "integration_no_adapter": "Kayıt istenebilecek bir sistem ayarlanmamış. Bu kurulumun işletmecisine başvurun.",
+    "integration_source_failed": "Diğer sistem yanıt vermeyi kesti. Gelenler saklandı. Daha sonra tekrar deneyin."
   },
   "assets": {
     "title": "Varlıklar",

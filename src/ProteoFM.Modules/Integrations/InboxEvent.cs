@@ -7,6 +7,12 @@ public enum InboxKind
 {
     /// <summary>A purchase order that was written there.</summary>
     Order,
+
+    /// <summary>What a store can order from one supplier, with the numbers of the outside system.</summary>
+    Catalog,
+
+    /// <summary>What the outside system has in stock.</summary>
+    Stock,
 }
 
 public enum InboxState

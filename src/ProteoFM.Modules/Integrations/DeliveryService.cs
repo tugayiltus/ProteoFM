@@ -106,16 +106,10 @@ public sealed class DeliveryService(
     /// <summary>Nothing goes to a connection that has ended or that names no address.</summary>
     private void RequireReceiver(Connector connector)
     {
-        var refusal = connector switch
+        connector.RequireOpen(clock.GetUtcNow());
+        if (connector.WebhookAddress is null)
         {
-            { RevokedAt: not null } => "integration.revoked",
-            _ when !connector.IsOpenAt(clock.GetUtcNow()) => "integration.expired",
-            { WebhookAddress: null } or { WebhookSecret: null } => "integration.no_address",
-            _ => null,
-        };
-        if (refusal is not null)
-        {
-            throw new RejectedException(RejectionKind.Conflict, refusal);
+            throw new RejectedException(RejectionKind.Conflict, "integration.no_address");
         }
     }
 

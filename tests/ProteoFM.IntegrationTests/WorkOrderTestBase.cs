@@ -28,6 +28,9 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
     protected Guid WorkType { get; private set; }
 
     /// <summary>More settings of the server, for a test that needs another service.</summary>
+    /// <summary>Is deleted with everything in it when the test ends.</summary>
+    protected string TemporaryFolder => keys;
+
     protected virtual IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>();
 
     public virtual async ValueTask InitializeAsync()

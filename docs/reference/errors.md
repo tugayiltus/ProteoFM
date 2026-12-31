@@ -400,10 +400,12 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `integration.expired` | 409 | The time of this connection is over. Give it a new key first. | The time of the connection is over, so no message goes to its system. A new key gives it a new end. |
 | `integration.key_invalid` | 401 | This key opens nothing. | An outside system sent no key, a wrong one, one that ended or one that was withdrawn. The answer is always the same. |
 | `integration.limit` | 429 | This key has sent too many requests. Try again in a minute. | One key sent more requests in this minute than allowed. `Retry-After` says when the next one can come. |
+| `integration.no_adapter` | 409 | No system is set that can be asked for records. Ask the operator of this installation. | The operator has set no system that can be asked for records. |
 | `integration.no_address` | 409 | This connection has no address for messages yet. | The connection has no address for messages, so there is nothing to test. |
 | `integration.not_failed` | 409 | This entry is no longer in the queue of errors. | Only an entry or a delivery in the queue of errors is repeated or dismissed. |
 | `integration.revoked` | 409 | This connection was closed. Make a new one. | A closed connection does not change and gets no new key. |
 | `integration.scope_missing` | 403 | This key is not allowed to do that. | The key of an outside system does not have the scope for this address. |
+| `integration.source_failed` | 503 | The other system stopped answering. What already came is kept. Try again later. | The outside system stopped in the middle of its records. What came before stays, and a new run repeats nothing. |
 | `integration.source_taken` | 409 | This system already has an open connection. Close it first. | An outside system has one open connection. |
 | `security.handover_changed` | 409 | The open incidents changed meanwhile. Load the list again and look at it once more. | The receiver has to name exactly the incidents that are open now. One was recorded or closed meanwhile. |
 | `security.handover_open` | 409 | A handover of this site already waits to be accepted. | One handover of a site waits at a time. |

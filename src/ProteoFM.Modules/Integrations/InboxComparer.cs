@@ -37,12 +37,12 @@ public sealed record InboxDifferences(int Compared, IReadOnlyList<InboxDifferenc
 /// <summary>Compares the list of an outside system with the entries that came from it at the sites of its connection.</summary>
 public sealed class InboxComparer(ProteoDbContext context)
 {
-    private const int MostRecords = 500;
+    internal const int MostRecords = 500;
 
     internal async Task<InboxDifferences> CompareAsync(
         Connector connector, InboxComparison input, CancellationToken cancellationToken)
     {
-        if (input.Items is not { Count: <= MostRecords } || input.Items.Any(item => item?.Key is null)
+        if (input.Items is null || input.Items.Any(item => item?.Key is null)
             || input.Items.DistinctBy(item => item.Key, StringComparer.Ordinal).Count() != input.Items.Count)
         {
             throw FieldChecks.NotSupported("items");

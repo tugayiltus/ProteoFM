@@ -1326,7 +1326,9 @@
     "integration_busy": "Demasiadas entradas de este sistema han fallado. Resuélvalas primero.",
     "integration_not_failed": "Esta entrada ya no está en la cola de errores.",
     "integration_no_address": "Esta conexión todavía no tiene una dirección para los mensajes.",
-    "integration_expired": "Esta conexión ha caducado. Asígnele primero una clave nueva."
+    "integration_expired": "Esta conexión ha caducado. Asígnele primero una clave nueva.",
+    "integration_no_adapter": "No hay ningún sistema configurado al que pedir registros. Consulte al operador de esta instalación.",
+    "integration_source_failed": "El otro sistema ha dejado de responder. Lo que ya llegó se conserva. Inténtelo de nuevo más tarde."
   },
   "assets": {
     "title": "Activos",

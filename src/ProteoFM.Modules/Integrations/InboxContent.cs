@@ -14,11 +14,14 @@ namespace ProteoFM.Modules.Integrations;
 /// <param name="Version">From 1 on. A higher number replaces a lower one.</param>
 /// <param name="FacilityId">One of the sites of the connection.</param>
 /// <param name="Order">For the kind <c>Order</c>.</param>
+/// <param name="Catalog">For the kind <c>Catalog</c>.</param>
+/// <param name="Stock">For the kind <c>Stock</c>.</param>
 public sealed record NewInboxEvent(
     [property: JsonRequired] InboxKind Kind, [property: JsonRequired] string Key, [property: JsonRequired] long Version,
-    [property: JsonRequired] Guid FacilityId, OutsideOrder? Order = null)
+    [property: JsonRequired] Guid FacilityId, OutsideOrder? Order = null, OutsideCatalog? Catalog = null,
+    OutsideStock? Stock = null)
 {
-    private static readonly JsonSerializerOptions Format =
+    internal static readonly JsonSerializerOptions Format =
         new(JsonSerializerOptions.Web) { Converters = { new JsonStringEnumConverter() } };
 
     internal IntegrationScope Scope => ScopeOf(Kind);
@@ -26,6 +29,7 @@ public sealed record NewInboxEvent(
     internal static IntegrationScope ScopeOf(InboxKind kind) => kind switch
     {
         InboxKind.Order => IntegrationScope.SendOrders,
+        InboxKind.Catalog or InboxKind.Stock => IntegrationScope.SendParts,
         _ => throw FieldChecks.NotSupported("kind"),
     };
 
@@ -48,6 +52,8 @@ public sealed record NewInboxEvent(
         object? content = Kind switch
         {
             InboxKind.Order => Order,
+            InboxKind.Catalog => Catalog,
+            InboxKind.Stock => Stock,
             _ => null,
         };
         if (content is null)
@@ -75,8 +81,8 @@ public sealed record OutsideOrder(
     string? Note = null);
 
 /// <param name="Quantity">In the unit of the part, always whole packs.</param>
-/// <param name="Sku">Our number of the part.</param>
-/// <param name="Price">What was agreed.</param>
+/// <param name="Sku">Our number of the part. Can be left out when the code is there.</param>
+/// <param name="Price">What was agreed. Without it the price of the catalogue of the store counts.</param>
+/// <param name="Code">The number of the outside system, from the catalogue of the store.</param>
 public sealed record OutsideOrderLine(
-    [property: JsonRequired] decimal Quantity, [property: JsonRequired] string Sku,
-    [property: JsonRequired] PurchasePrice Price);
+    [property: JsonRequired] decimal Quantity, string? Sku = null, PurchasePrice? Price = null, string? Code = null);

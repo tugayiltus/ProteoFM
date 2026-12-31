@@ -25,7 +25,7 @@ internal static class ApiContract
     /// itself that it can be empty.
     /// </summary>
     private static readonly string[] AlwaysPresent =
-        [nameof(DeliveryState), nameof(InboxState), nameof(WorkOrderStatus), nameof(WorkPriority)];
+        [nameof(DeliveryState), nameof(InboxState), nameof(SkuReviewState), nameof(WorkOrderStatus), nameof(WorkPriority)];
 
     public static void Configure(OpenApiOptions options) =>
         options.AddDocumentTransformer((document, _, _) =>

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Purchasing;
 
 namespace ProteoFM.Modules.Data;
@@ -89,5 +90,53 @@ internal sealed class DeliveryConfiguration : IEntityTypeConfiguration<Delivery>
         builder.HasIndex(row => row.NextTryAt).HasFilter("next_try_at IS NOT NULL");
         builder.HasOne<Connector>().WithMany().HasForeignKey(row => new { row.TenantId, row.ConnectorId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class QuickPartConfiguration : IEntityTypeConfiguration<QuickPart>
+{
+    public void Configure(EntityTypeBuilder<QuickPart> builder)
+    {
+        builder.ToTable("quick_parts", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint(
+                "ck_quick_parts_stock", "(stock_quantity IS NULL) = (stock_at IS NULL) AND stock_quantity >= 0");
+        });
+        builder.Property(row => row.SourceSystem).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.OutsideCode).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.MakerCode).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Variant).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.StockQuantity).IsQuantity();
+
+        // At one store a code of a supplier means one part, and a part has one code.
+        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.WarehouseId, row.VendorId, row.OutsideCode })
+            .IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.WarehouseId, row.VendorId, row.PartId }).IsUnique();
+        builder.BelongsToVendor(row => new { row.TenantId, row.VendorId });
+        builder.BelongsToPart(row => new { row.TenantId, row.PartId });
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.WarehouseId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<QuoteLine>().WithMany().HasForeignKey(row => new { row.TenantId, row.PartId, row.QuoteLineId })
+            .HasPrincipalKey(row => new { row.TenantId, row.PartId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class SkuReviewConfiguration : IEntityTypeConfiguration<SkuReview>
+{
+    public void Configure(EntityTypeBuilder<SkuReview> builder)
+    {
+        builder.ToTable("sku_reviews", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_sku_reviews_mapped", "state <> 'Mapped' OR part_id IS NOT NULL"));
+        builder.Property(row => row.SourceSystem).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.OutsideCode).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Sku).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Reason).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.OutsideCode }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.State, row.SeenAt });
+        builder.BelongsToTenant();
+        builder.BelongsToPart(row => new { row.TenantId, row.PartId });
     }
 }

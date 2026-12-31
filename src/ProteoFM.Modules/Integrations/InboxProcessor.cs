@@ -9,7 +9,7 @@ namespace ProteoFM.Modules.Integrations;
 /// the entry waits in the queue of errors. The caller holds the lock of the organization.
 /// </summary>
 public sealed class InboxProcessor(
-    ProteoDbContext context, OrderInbox orders, EventRecorder events, TimeProvider clock)
+    ProteoDbContext context, OrderInbox orders, PartInbox parts, EventRecorder events, TimeProvider clock)
 {
     private const string Savepoint = "inbox";
 
@@ -91,6 +91,8 @@ public sealed class InboxProcessor(
         return entry.Kind switch
         {
             InboxKind.Order => orders.ApplyAsync(entry, madeBy, content.Order!, cancellationToken),
+            InboxKind.Catalog => parts.ApplyCatalogAsync(entry, madeBy, content.Catalog!, cancellationToken),
+            InboxKind.Stock => parts.ApplyStockAsync(entry, content.Stock!, cancellationToken),
             _ => throw new InvalidOperationException($"No rules for entries of the kind {entry.Kind}."),
         };
     }

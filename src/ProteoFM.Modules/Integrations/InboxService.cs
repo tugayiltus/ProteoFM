@@ -52,6 +52,11 @@ public sealed class InboxService(
     public Task<InboxDifferences> CompareAsync(string? key, InboxComparison input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
+        if (input.Items is { Count: > InboxComparer.MostRecords })
+        {
+            throw FieldChecks.NotSupported("items");
+        }
+
         return access.ReadAsync(key, NewInboxEvent.ScopeOf(input.Kind), (connector, token) =>
             comparer.CompareAsync(connector, input, token), cancellationToken);
     }

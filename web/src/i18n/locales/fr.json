@@ -1326,7 +1326,9 @@
     "integration_busy": "Trop d’entrées de ce système ont échoué. Traitez-les d’abord.",
     "integration_not_failed": "Cette entrée n’est plus dans la file des erreurs.",
     "integration_no_address": "Cette connexion n’a pas encore d’adresse pour les messages.",
-    "integration_expired": "Cette connexion a expiré. Donnez-lui d’abord une nouvelle clé."
+    "integration_expired": "Cette connexion a expiré. Donnez-lui d’abord une nouvelle clé.",
+    "integration_no_adapter": "Aucun système n’est configuré pour fournir des enregistrements. Adressez-vous à l’exploitant de cette installation.",
+    "integration_source_failed": "L’autre système ne répond plus. Ce qui est déjà arrivé est conservé. Réessayez plus tard."
   },
   "assets": {
     "title": "Équipements",

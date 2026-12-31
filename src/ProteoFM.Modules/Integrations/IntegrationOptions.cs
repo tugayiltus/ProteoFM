@@ -14,4 +14,11 @@ public sealed class IntegrationOptions
     /// <summary>How many failed entries of one system may wait before new ones are held back.</summary>
     [Range(1, int.MaxValue)]
     public int MostFailedEvents { get; set; } = 100;
+
+    /// <summary>After so many hours a stock figure of an outside system is shown as old.</summary>
+    [Range(1, int.MaxValue)]
+    public int StockIsOldAfterHours { get; set; } = 24;
+
+    /// <summary>A file with made up records in place of a real system, one JSON object in each line. Without it nothing is asked.</summary>
+    public string? FakeErpFile { get; set; }
 }

@@ -1318,7 +1318,9 @@
     "integration_busy": "Too many entries of this system have failed. Work through them first.",
     "integration_not_failed": "This entry is no longer in the queue of errors.",
     "integration_no_address": "This connection has no address for messages yet.",
-    "integration_expired": "The time of this connection is over. Give it a new key first."
+    "integration_expired": "The time of this connection is over. Give it a new key first.",
+    "integration_no_adapter": "No system is set that can be asked for records. Ask the operator of this installation.",
+    "integration_source_failed": "The other system stopped answering. What already came is kept. Try again later."
   },
   "assets": {
     "title": "Assets",
