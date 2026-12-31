@@ -322,8 +322,12 @@ public sealed class JoinTests(DatabaseFixture database, MailFixture mail) : IDis
         client.PostAsync(
             $"join-requests/{Id(request)}/{decision}", new { version = request.GetProperty("version").GetInt32() });
 
-    private async Task<string> ReadCodeAsync(string email, int count) =>
-        (await mail.WaitAsync(email, count))[0].ReadLink("/join/request")["code"];
+    private async Task<string> ReadCodeAsync(string email, int count)
+    {
+        var code = (await mail.WaitAsync(email, count))[0].ReadLink("/join/request")["code"];
+        await database.WaitForCodeAsync("identity.join_proofs", code);
+        return code;
+    }
 
     private async Task<IHost> StartWorkerAsync()
     {
