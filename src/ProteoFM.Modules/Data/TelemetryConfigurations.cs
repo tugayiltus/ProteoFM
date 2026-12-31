@@ -23,6 +23,7 @@ internal sealed class ChannelConfiguration : IEntityTypeConfiguration<Channel>
             table.HasCheckConstraint(
                 "ck_channels_removal",
                 "num_nonnulls(removed_at, removed_by, removal_reason) IN (0, 3) AND (removed_at IS NULL OR NOT is_active)");
+            table.HasCheckConstraint("ck_channels_off", "deactivated_at IS NULL OR NOT is_active");
             table.HasCheckConstraint("ck_channels_time", "removed_at > installed_at");
             table.HasCheckConstraint(
                 "ck_channels_sensor", "source <> 'Manual' OR num_nonnulls(installed_at, removed_at) = 0");

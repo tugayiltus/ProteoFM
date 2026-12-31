@@ -68,6 +68,25 @@ public sealed class ConnectionEventTests(DatabaseFixture database) : ChannelTest
     }
 
     [Fact]
+    public async Task TheTimeInWhichAChannelWasOffIsNoBreakOfItsConnection()
+    {
+        var channel = await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Main));
+        await StoreAsync(await ConnectAsync(), SampleOf(Main, Now, 500));
+        Assert.Equal(HttpStatusCode.OK, (await UseChannelAsync(channel, isActive: false)).Status);
+
+        await GoToAsync(Now.AddHours(5));
+        await SweepAsync();
+        Assert.Equal(HttpStatusCode.OK, (await UseChannelAsync(channel, isActive: true)).Status);
+        await SweepAsync();
+        Assert.Empty(await EventsAsync(channel));
+
+        // Now values are expected again, so their absence is a break.
+        await GoToAsync(Now.AddHours(1));
+        await SweepAsync();
+        Assert.Single(await EventsAsync(channel));
+    }
+
+    [Fact]
     public async Task TwoWorkersOpenOneEventAndOnlyPeopleOfTheSiteSeeIt()
     {
         var channel = await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Main));

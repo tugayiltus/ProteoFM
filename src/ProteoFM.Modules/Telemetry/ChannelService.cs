@@ -81,7 +81,7 @@ public sealed class ChannelService(
             channel.Name = change.Name.Trim();
             channel.ExpectedSeconds = change.ExpectedSeconds;
             channel.IsSubmeter = change.IsSubmeter;
-            channel.IsActive = change.IsActive;
+            channel.Turn(change.IsActive, clock.GetUtcNow());
             events.Audit("channel.changed", Channel.Subject, id, active.UserId, new { isActive = change.IsActive });
             return Task.CompletedTask;
         }, cancellationToken);
@@ -114,10 +114,7 @@ public sealed class ChannelService(
                 RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["removedAt"] = ["invalid"] });
             }
 
-            channel.RemovedAt = request.RemovedAt.ToUniversalTime();
-            channel.RemovedBy = active.UserId;
-            channel.RemovalReason = request.Reason.Trim();
-            channel.IsActive = false;
+            channel.Remove(request.RemovedAt.ToUniversalTime(), active.UserId, request.Reason.Trim());
             events.Audit("channel.removed", Channel.Subject, id, active.UserId, new { removedAt = channel.RemovedAt });
             return Task.CompletedTask;
         }, cancellationToken);

@@ -31,7 +31,7 @@ public sealed class SeriesReader(
             var zone = await context.FindZoneAsync(place.Meter.FacilityId, token);
             var (start, end) = period.In(zone.Id, clock.GetUtcNow());
             return await ReadAsync(
-                place.Meter, zone, period, step, [new ChannelSpan(channel, place.Meter, place.IntervalDays, start, end)], token);
+                place.Meter, zone, period, step, [ChannelSpan.Of(channel, place.Meter, place.IntervalDays, start, end)], token);
         }, cancellationToken);
 
     /// <summary>The meter with the channel that counted at each time. Another channel never adds something (A25).</summary>
@@ -163,7 +163,7 @@ public sealed class SeriesReader(
             var until = index + 1 < choices.Count && choices[index + 1].ValidFrom < end ? choices[index + 1].ValidFrom : end;
             if (from < until)
             {
-                spans.Add(new ChannelSpan(choices[index].Channel, meter, intervalDays, from, until));
+                spans.Add(ChannelSpan.Of(choices[index].Channel, meter, intervalDays, from, until));
             }
         }
 
@@ -228,7 +228,7 @@ public sealed class SeriesReader(
     /// <param name="Use">Empty when nothing is known.</param>
     /// <param name="UseInGaps">What the counters went on during gaps.</param>
     /// <param name="GapSeconds">The longest gap of one of them, because the gaps of two meters are the same hours.</param>
-    /// <param name="IsComplete">Something is known, and there is no gap.</param>
+    /// <param name="IsComplete">Something is known, there is no gap, and no channel was off.</param>
     private sealed record Totals(decimal? Use, decimal UseInGaps, long GapSeconds, bool IsComplete)
     {
         public static Totals Of(IEnumerable<SeriesSum> sums)
@@ -238,7 +238,7 @@ public sealed class SeriesReader(
             var gap = rows.Sum(row => row.GapSeconds);
             return new Totals(
                 known.Count == 0 ? null : SeriesSum.Rounded(known.Sum()),
-                SeriesSum.Rounded(rows.Sum(row => row.UseInGaps))!.Value, gap, known.Count > 0 && gap == 0);
+                SeriesSum.Rounded(rows.Sum(row => row.UseInGaps))!.Value, gap, known.Count > 0 && gap == 0 && !rows.Exists(row => row.IsPartlyOff));
         }
 
         public static Totals Of(IEnumerable<EnergyOfMeter> meters)

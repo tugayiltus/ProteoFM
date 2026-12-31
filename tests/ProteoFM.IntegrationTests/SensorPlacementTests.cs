@@ -121,6 +121,69 @@ public sealed class SensorPlacementTests(DatabaseFixture database) : ChannelTest
         Assert.Equal((HttpStatusCode.Conflict, "channel.no_sensor"), (await RemoveSensorAsync(byHand, Now)).Refusal);
     }
 
+    [Theory]
+    [InlineData(true, "Stored")]
+    [InlineData(false, "UnknownChannel")]
+    public async Task ASensorThatLeftOpensNoTimeInWhichItsChannelWasOff(bool isMomentKnown, string before)
+    {
+        var channel = await AddSensorAsync(Pump);
+        var key = await ConnectAsync();
+        var off = Now;
+        Assert.Equal(HttpStatusCode.OK, (await UseChannelAsync(channel, isActive: false)).Status);
+        if (!isMomentKnown)
+        {
+            // Channels that were off before the moment was kept have none.
+            await Organization.ExecuteAsync("UPDATE org.channels SET deactivated_at = NULL WHERE id = $1", channel);
+        }
+
+        await GoToAsync(off.AddHours(3));
+        NewValue[] late = [new(off.AddMinutes(-1), before), new(off, "UnknownChannel"), new(off.AddHours(1), "UnknownChannel")];
+        Assert.Equal(["UnknownChannel", "UnknownChannel", "UnknownChannel"], await PushLateAsync(key, late));
+
+        await MoveAsync(channel, Now);
+
+        Assert.Equal(late.Select(row => row.Outcome), await PushLateAsync(key, late));
+    }
+
+    [Fact]
+    public async Task ASensorThatWasOnUntilItLeftStillBringsItsLateValues()
+    {
+        var channel = await AddSensorAsync(Pump);
+        var key = await ConnectAsync();
+        Assert.Equal(HttpStatusCode.OK, (await UseChannelAsync(channel, isActive: false)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await UseChannelAsync(channel, isActive: true)).Status);
+        await GoToAsync(Now.AddHours(3));
+        await MoveAsync(channel, Now);
+
+        NewValue[] late = [new(Now.AddMinutes(-1), "Stored"), new(Now, "UnknownChannel")];
+        Assert.Equal(late.Select(row => row.Outcome), await PushLateAsync(key, late));
+    }
+
+    [Fact]
+    public async Task ATimeInWhichTheChannelWasOffIsNoGapButTheSumIsNotComplete()
+    {
+        var channel = await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Sensor));
+        var (off, today) = (Now, Today);
+        await StoreAsync(
+            await ConnectAsync(), SampleOf(Sensor, off.AddMinutes(-15), 500), SampleOf(Sensor, off, 510));
+        Assert.Equal(HttpStatusCode.OK, (await UseChannelAsync(channel, isActive: false)).Status);
+        var before = await SeriesAsync($"channels/{channel}", today.AddDays(-1), today.AddDays(1));
+
+        await GoToAsync(off.AddHours(5));
+        var after = await SeriesAsync($"channels/{channel}", today.AddDays(-1), today.AddDays(1));
+
+        Assert.Equal(10m, NumberOf(after, "use"));
+        Assert.Equal(before.GetProperty("gapSeconds").GetInt64(), after.GetProperty("gapSeconds").GetInt64());
+        Assert.Equal(off, Assert.Single(after.GetProperty("sources").EnumerateArray()).GetProperty("endAt").GetDateTimeOffset());
+
+        // A day that lies wholly in that time has no gap and no figure.
+        await GoToAsync(off.AddDays(3));
+        var later = await SeriesAsync($"channels/{channel}", today.AddDays(2));
+        Assert.Null(NumberOf(later, "use"));
+        Assert.Equal(0, later.GetProperty("gapSeconds").GetInt64());
+        Assert.False(later.GetProperty("isComplete").GetBoolean());
+    }
+
     [Fact]
     public async Task OnlyAPlannerOfTheSiteRemovesASensorAndAHiddenMachineIsSaid()
     {
@@ -156,6 +219,13 @@ public sealed class SensorPlacementTests(DatabaseFixture database) : ChannelTest
         var answer = await RemoveSensorAsync(channel, at);
         Assert.True(answer.Status == HttpStatusCode.OK, $"{answer.Status} {answer.Body}");
     }
+
+    private async Task<string?[]> PushLateAsync(string key, NewValue[] values) =>
+        OutcomesOf(await PushAsync(key, [.. values.Select(row => SampleOf(Sensor, row.At, 20, Celsius))]));
+
+    /// <param name="At">The time of the value.</param>
+    /// <param name="Outcome">What has to become of it.</param>
+    private sealed record NewValue(DateTimeOffset At, string Outcome);
 
     /// <summary>The oldest first.</summary>
     private async Task<IReadOnlyList<string>> ValuesAsync(Guid channel) =>

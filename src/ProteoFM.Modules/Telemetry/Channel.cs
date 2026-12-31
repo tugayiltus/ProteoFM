@@ -27,6 +27,12 @@ public sealed class Channel : ITenantOwned
     /// <summary>Between two samples may lie one and a half of the expected interval. A longer time is a gap.</summary>
     internal const double Tolerance = 1.5;
 
+    /// <summary>
+    /// The moment of a channel of which only is known that it was off when its sensor left. It lies before every value that
+    /// is taken.
+    /// </summary>
+    private static readonly DateTimeOffset OffForAllTimes = DateTimeOffset.UnixEpoch;
+
     public required Guid Id { get; init; }
 
     public required Guid TenantId { get; init; }
@@ -54,7 +60,7 @@ public sealed class Channel : ITenantOwned
     /// <summary>Another meter counts this use too, so the sum of the site leaves it out.</summary>
     public bool IsSubmeter { get; set; }
 
-    public bool IsActive { get; set; } = true;
+    public bool IsActive { get; private set; } = true;
 
     public int Version { get; set; } = 1;
 
@@ -66,19 +72,53 @@ public sealed class Channel : ITenantOwned
     public DateTimeOffset? InstalledAt { get; init; }
 
     /// <summary>When the sensor left this machine. It never comes back to this channel.</summary>
-    public DateTimeOffset? RemovedAt { get; set; }
+    public DateTimeOffset? RemovedAt { get; private set; }
 
     /// <summary>Set exactly when the sensor left.</summary>
-    public Guid? RemovedBy { get; set; }
+    public Guid? RemovedBy { get; private set; }
 
     /// <summary>Set exactly when the sensor left.</summary>
-    public string? RemovalReason { get; set; }
+    public string? RemovalReason { get; private set; }
 
     /// <summary>
-    /// Whether a value of a moment belongs to this machine. A late value of the time before the removal still does.
+    /// When somebody turned the channel off. Empty while it is on, and for a sensor that was on until it left. A removal does
+    /// not change it, because a channel takes nothing of the time in which it was off.
+    /// </summary>
+    public DateTimeOffset? DeactivatedAt { get; private set; }
+
+    /// <summary>When somebody turned the channel on again. Empty when it was never off.</summary>
+    public DateTimeOffset? ReactivatedAt { get; private set; }
+
+    /// <summary>From when the channel measured nothing more. Empty while it is on, and when nobody knows the moment.</summary>
+    internal DateTimeOffset? EndsAt =>
+        DeactivatedAt is { } off && off != OffForAllTimes && !(off > RemovedAt) ? off : RemovedAt;
+
+    internal void Turn(bool isActive, DateTimeOffset now)
+    {
+        if (isActive != IsActive)
+        {
+            IsActive = isActive;
+            DeactivatedAt = isActive ? null : now;
+            ReactivatedAt = isActive ? now : ReactivatedAt;
+        }
+    }
+
+    internal void Remove(DateTimeOffset removedAt, Guid removedBy, string reason)
+    {
+        if (!IsActive)
+        {
+            DeactivatedAt ??= OffForAllTimes;
+        }
+
+        (RemovedAt, RemovedBy, RemovalReason, IsActive) = (removedAt, removedBy, reason, false);
+    }
+
+    /// <summary>
+    /// Whether a value of a moment belongs to this machine. A late value of the time before the removal still does, but none
+    /// of the time in which the channel was off.
     /// </summary>
     internal bool TakesAt(DateTimeOffset at) =>
-        (IsActive || RemovedAt is not null) && !(at < InstalledAt) && !(at >= RemovedAt);
+        (IsActive || RemovedAt is not null) && !(at < InstalledAt) && !(at >= DeactivatedAt) && !(at >= RemovedAt);
 
     /// <summary>The longest time between two values that is no gap.</summary>
     /// <param name="intervalDays">The days between two readings of the meter by hand.</param>

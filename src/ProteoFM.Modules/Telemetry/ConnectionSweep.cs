@@ -34,13 +34,14 @@ public sealed partial class ConnectionSweep(
             CROSS JOIN LATERAL (
                 SELECT max(sample.observed_at) AS observed_at FROM org.samples AS sample
                 WHERE sample.tenant_id = channel.tenant_id AND sample.channel_id = channel.id) AS newest
+            CROSS JOIN LATERAL (
+                SELECT {clock.GetUtcNow()} - make_interval(secs => channel.expected_seconds * {Channel.Tolerance}) AS at) AS line
             WHERE channel.source <> 'Manual' AND channel.id <> ALL ({passed.ToArray()})
                 AND EXISTS (
                     SELECT 1 FROM org.channel_outages AS outage
                     WHERE outage.tenant_id = channel.tenant_id AND outage.channel_id = channel.id
                         AND outage.ended_at IS NULL)
-                <> (channel.is_active AND newest.observed_at
-                    < {clock.GetUtcNow()} - make_interval(secs => channel.expected_seconds * {Channel.Tolerance}))
+                <> (channel.is_active AND newest.observed_at < line.at AND coalesce(channel.reactivated_at < line.at, true))
             ORDER BY channel.id
             LIMIT {DueRecords.BatchSize}
             """).ToListAsync(cancellationToken);
@@ -67,7 +68,10 @@ public sealed partial class ConnectionSweep(
                 var channel = await context.Channels.AsNoTracking().SingleAsync(row => row.Id == due.Id, token);
                 var samples = context.Samples.Where(row => row.ChannelId == due.Id);
                 var newest = await samples.MaxAsync(row => (DateTimeOffset?)row.ObservedAt, token);
-                var isSilent = channel.IsActive && now - newest > channel.LongestPause(intervalDays: 0);
+                var pause = channel.LongestPause(intervalDays: 0);
+
+                // The time in which the channel was off is no break of its connection.
+                var isSilent = channel.IsActive && now - newest > pause && !(now - channel.ReactivatedAt <= pause);
                 var open = await context.ChannelOutages
                     .SingleOrDefaultAsync(row => row.ChannelId == due.Id && row.EndedAt == null, token);
                 if (isSilent == open is not null)

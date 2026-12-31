@@ -10,9 +10,19 @@ namespace ProteoFM.Modules.Telemetry;
 /// <param name="IntervalDays">The days between two readings of the meter by hand.</param>
 /// <param name="FromAt">The first moment.</param>
 /// <param name="UntilAt">The first moment after it.</param>
+/// <param name="OffUntil">The channel was chosen until this moment. From the end of the span until then it was off.</param>
 internal sealed record ChannelSpan(
-    Channel Channel, ChannelMeter Meter, int IntervalDays, DateTimeOffset FromAt, DateTimeOffset UntilAt)
+    Channel Channel, ChannelMeter Meter, int IntervalDays, DateTimeOffset FromAt, DateTimeOffset UntilAt,
+    DateTimeOffset OffUntil)
 {
+    /// <summary>A channel that was turned off or removed is no gap from then on, because nobody expects a value.</summary>
+    public static ChannelSpan Of(
+        Channel channel, ChannelMeter meter, int intervalDays, DateTimeOffset from, DateTimeOffset until)
+    {
+        var end = channel.EndsAt is { } off && off < until ? off : until;
+        return new ChannelSpan(channel, meter, intervalDays, from, end < from ? from : end, until);
+    }
+
     public TimeSpan Pause => Channel.LongestPause(IntervalDays);
 
     public bool IsCounter => Meter.Kind is MeterKind.Counter;
@@ -124,6 +134,12 @@ public sealed class SeriesCalculator(ProteoDbContext context, TimeProvider clock
                 }
 
                 before = row;
+            }
+
+            for (var index = 0; index < _parts.Length; index++)
+            {
+                _parts[index].IsPartlyOff = span.UntilAt < starts[index + 1] && starts[index] < span.OffUntil
+                    && span.UntilAt < span.OffUntil;
             }
 
             // The time since the last value is a gap only when the next one should be here already.

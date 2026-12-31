@@ -38,7 +38,7 @@ public sealed record SeriesSource(Guid ChannelId, string Name, DateTimeOffset St
 /// <param name="Use">The known use of the whole period. Empty for a gauge, and when nothing is known.</param>
 /// <param name="UseInGaps">What the counter went on during gaps. It is in no part, because nobody knows when it was.</param>
 /// <param name="GapSeconds">For how long no value is known.</param>
-/// <param name="IsComplete">False when the period has a gap or nothing is known, so the use is not all of it.</param>
+/// <param name="IsComplete">False when the period has a gap, a channel was off or nothing is known, so the use is not all of it.</param>
 /// <param name="Sources">The channels of the values, one after the other.</param>
 /// <param name="Parts">The hours or the days.</param>
 public sealed record Series(
@@ -51,7 +51,7 @@ public sealed record Series(
 /// <param name="Use">The known use of the meters that no other meter counts too. Empty when nothing is known.</param>
 /// <param name="UseInGaps">What these meters went on during gaps.</param>
 /// <param name="GapSeconds">The longest time for which one of them has no value.</param>
-/// <param name="IsComplete">False when one of them has a gap or knows nothing.</param>
+/// <param name="IsComplete">False when one of them has a gap, was off or knows nothing.</param>
 public sealed record EnergyOfFacility(
     Guid Id, string Name, string TimeZone, decimal? Use, decimal UseInGaps, long GapSeconds, bool IsComplete);
 
