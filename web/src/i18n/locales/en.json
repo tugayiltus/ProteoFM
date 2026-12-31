@@ -253,7 +253,8 @@
     "operationViews": "Operation reports",
     "integrations": "Integrations",
     "quickParts": "Quick parts",
-    "channels": "Sensor channels"
+    "channels": "Sensor channels",
+    "energy": "Energy use"
   },
   "home": {
     "title": "Overview",
@@ -3430,6 +3431,19 @@
     "bad_other": "{{count}} bad values left out",
     "lower_one": "{{count}} lower value left out",
     "lower_other": "{{count}} lower values left out"
+  },
+  "energy": {
+    "none": "No energy values in this period.",
+    "sites": "By site",
+    "sitesHelp": "Submeters are not in these totals, because the main meter of the site counts their use already.",
+    "assets": "By asset",
+    "noAssets": "No meter of an asset has energy values here.",
+    "submeter": "Submeter, not in the total of the site",
+    "inGaps": "Used inside gaps",
+    "nothing": "Nothing",
+    "values": "Values",
+    "complete": "Complete",
+    "incomplete": "Incomplete"
   },
   "procedures": {
     "title": "Procedures",

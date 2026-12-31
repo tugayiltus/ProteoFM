@@ -157,6 +157,7 @@ export const routePaths = [
   '/measurements/new',
   '/measurements/:id',
   '/measurements/:id/edit',
+  '/energy',
   '/channels',
   '/channels/new',
   '/channels/:id',

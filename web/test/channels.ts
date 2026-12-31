@@ -1,5 +1,6 @@
 import type { components } from '../src/api/schema';
 import type { FakeApi } from './fakeApi';
+import { OTHER_SITE, SITE } from './locations';
 import { COLD_STORE } from './measurements';
 import { BORA } from './members';
 import { CYCLES, HEAT, METERS } from './meters';
@@ -100,6 +101,19 @@ export const COLD_SERIES: Schemas['Series'] = {
   ],
 };
 
+/** A submeter of the pump, and a second site whose values are incomplete. */
+export const ENERGY: Schemas['EnergyReport'] = {
+  from: '2026-12-01', to: '2026-12-07', unit: 'kWh',
+  facilities: [
+    { id: SITE.id, name: SITE.name, timeZone: 'Europe/Istanbul', use: 1200, useInGaps: 0, gapSeconds: 0, isComplete: true },
+    { id: OTHER_SITE.id, name: OTHER_SITE.name, timeZone: 'Europe/Istanbul', use: 300, useInGaps: 50, gapSeconds: 7200, isComplete: false },
+  ],
+  assets: [
+    { facilityId: SITE.id, asset: CYCLES.meter.asset, isSubmeter: true, use: 400, useInGaps: 0, gapSeconds: 0, isComplete: true },
+    { facilityId: OTHER_SITE.id, asset: HEAT.meter.asset, isSubmeter: false, use: 300, useInGaps: 50, gapSeconds: 7200, isComplete: false },
+  ],
+};
+
 /** Answers for the list and for every channel. */
 export function onChannels(api: FakeApi) {
   api.on({
@@ -109,6 +123,7 @@ export function onChannels(api: FakeApi) {
       return { items, total: items.length };
     },
     [`GET ${CHANNELS}/units`]: () => UNITS,
+    [`GET /orgs/${NORTH.id}/energy`]: () => ENERGY,
     [`GET ${METERS}/${CYCLES.meter.id}/series`]: () => CYCLES_SERIES,
     [`GET ${METERS}/${COLD_STORE.measurement.id}/series`]: () => COLD_SERIES,
   });

@@ -253,7 +253,8 @@
     "operationViews": "Rapports d’exploitation",
     "integrations": "Intégrations",
     "quickParts": "Pièces rapides",
-    "channels": "Canaux de capteurs"
+    "channels": "Canaux de capteurs",
+    "energy": "Consommation d’énergie"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -3471,6 +3472,19 @@
     "lower_one": "{{count}} valeur plus basse écartée",
     "lower_many": "{{count}} de valeurs plus basses écartées",
     "lower_other": "{{count}} valeurs plus basses écartées"
+  },
+  "energy": {
+    "none": "Aucune valeur d’énergie sur cette période.",
+    "sites": "Par site",
+    "sitesHelp": "Les sous-compteurs ne sont pas dans ces totaux, car le compteur principal du site compte déjà leur consommation.",
+    "assets": "Par équipement",
+    "noAssets": "Aucun compteur d’équipement n’a de valeurs d’énergie ici.",
+    "submeter": "Sous-compteur, hors du total du site",
+    "inGaps": "Consommé pendant les lacunes",
+    "nothing": "Rien",
+    "values": "Valeurs",
+    "complete": "Complètes",
+    "incomplete": "Incomplètes"
   },
   "procedures": {
     "title": "Procédures",

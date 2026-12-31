@@ -22,6 +22,7 @@ export type Quality = ChannelSample['quality'];
 
 export type Series = Schemas['Series'];
 export type SeriesPart = Schemas['SeriesPart'];
+export type EnergyReport = Schemas['EnergyReport'];
 
 export const STEPS = ['Hour', 'Day'] as const satisfies readonly Series['step'][];
 export const QUALITIES = ['Good', 'Uncertain', 'Bad'] as const satisfies readonly Quality[];
@@ -72,6 +73,17 @@ export function useSeries(meterId: string, query: { from: string; to: string; st
     queryFn: ({ signal }) => (
       unwrap(api.GET('/api/v1/orgs/{orgId}/meters/{id}/series', { params: { path: { orgId, id: meterId }, query }, signal }))
     ),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** The energy of the sites and assets that a person may see. The last day counts. */
+export function useEnergy({ from, to, site }: { from: string; to: string; site: string | null }) {
+  const orgId = useOrgId();
+  const query = { from, to, facilityId: site ?? undefined };
+  return useQuery({
+    queryKey: [...root(orgId), 'energy', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/energy', { params: { path: { orgId }, query }, signal })),
     placeholderData: (previous) => previous,
   });
 }

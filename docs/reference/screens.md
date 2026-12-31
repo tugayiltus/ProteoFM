@@ -2114,6 +2114,14 @@ connection shows.
 - **Not there yet:** the page of a work order has no link to its measurement.
 - **Tests:** `measurements.test.tsx`, `series.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
 
+## `/energy` Energy use
+
+- **Shows:** the energy by site and by asset for a period, in one unit. A submeter is named and is not in the total of its site.
+  Incomplete values are named as incomplete, and the use inside gaps stands apart.
+- **Filters:** the site and the period, at most 31 days. They stand in the address.
+- **Who:** `ViewAssets`. Vendors see nothing.
+- **Tests:** `series.test.tsx`, `energy.spec.ts`, `screens.spec.ts`.
+
 ## `/channels` Sensor channels
 
 - **Shows:** name and what is measured, the meter or the measurement with the word whether the channel counts for it, the place,

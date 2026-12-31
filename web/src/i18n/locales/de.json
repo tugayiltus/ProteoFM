@@ -253,7 +253,8 @@
     "operationViews": "Betriebsberichte",
     "integrations": "Integrationen",
     "quickParts": "Schnelle Teileliste",
-    "channels": "Sensorkanäle"
+    "channels": "Sensorkanäle",
+    "energy": "Energieverbrauch"
   },
   "home": {
     "title": "Übersicht",
@@ -3430,6 +3431,19 @@
     "bad_other": "{{count}} schlechte Werte nicht gezählt",
     "lower_one": "{{count}} kleinerer Wert nicht gezählt",
     "lower_other": "{{count}} kleinere Werte nicht gezählt"
+  },
+  "energy": {
+    "none": "In diesem Zeitraum gibt es keine Energiewerte.",
+    "sites": "Nach Standort",
+    "sitesHelp": "Unterzähler sind nicht in diesen Summen, weil der Hauptzähler des Standorts ihren Verbrauch schon zählt.",
+    "assets": "Nach Anlage",
+    "noAssets": "Hier hat kein Zähler einer Anlage Energiewerte.",
+    "submeter": "Unterzähler, nicht in der Summe des Standorts",
+    "inGaps": "In Lücken verbraucht",
+    "nothing": "Nichts",
+    "values": "Werte",
+    "complete": "Vollständig",
+    "incomplete": "Unvollständig"
   },
   "procedures": {
     "title": "Verfahren",

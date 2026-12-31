@@ -2,9 +2,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
-import { CHANNELS, COLD_SERIES, CYCLES_SERIES, onChannels, SILENT } from '../../../test/channels';
+import { CHANNELS, COLD_SERIES, COUNTING, CYCLES_SERIES, ENERGY, onChannels, SILENT } from '../../../test/channels';
 import { FakeApi, problem } from '../../../test/fakeApi';
-import { TREE } from '../../../test/locations';
+import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { COLD_STORE, onMeasurements } from '../../../test/measurements';
 import { CYCLES, METERS, onMeters } from '../../../test/meters';
 import { openApp } from '../../../test/openApp';
@@ -15,6 +15,7 @@ import en from '../../i18n/locales/en.json';
 const TECHNICIAN = ['ViewLocations', 'ViewAssets'] as const;
 const PERIOD = 'from=2026-12-11&to=2026-12-13';
 const SERIES = `GET ${METERS}/${CYCLES.meter.id}/series`;
+const ENERGY_ROUTE = `GET /orgs/${NORTH.id}/energy`;
 
 const serverFor = (permissions: readonly (typeof TECHNICIAN)[number][] = TECHNICIAN) => onChannels(onMeasurements(onMeters(new FakeApi({
   'GET /me': account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) }),
@@ -90,6 +91,36 @@ test('a period that is too long is refused in words, and the days stay', async (
   await expectAlert(en.problem.channel_range);
   expect(screen.queryByRole('table', { name: 'Values of the chart' })).not.toBeInTheDocument();
   expect(app.address()).toContain('from=2025-01-01');
+});
+
+test('energy names submeters and says that they are not in the total of the site', async () => {
+  const server = serverFor().on({ [ENERGY_ROUTE]: () => ENERGY });
+  await openApp('/energy?from=2026-12-01&to=2026-12-07', server);
+  const sites = within(await screen.findByRole('table', { name: 'By site' }));
+  const [, main, other] = sites.getAllByRole('row');
+  expect(main).toHaveTextContent(SITE.name);
+  expect(main).toHaveTextContent('1,200 kWh');
+  expect(main).toHaveTextContent('Complete');
+  expect(other).toHaveTextContent('50 kWh');
+  expect(other).toHaveTextContent('Incomplete');
+  expect(other).toHaveTextContent('Gap of 2 hours');
+  expect(screen.getByText(/^Submeters are not in these totals/)).toBeInTheDocument();
+  const submeter = within(screen.getByRole('table', { name: 'By asset' })).getAllByRole('row')[1];
+  expect(submeter).toHaveTextContent(COUNTING.channel.meter.asset?.name ?? 'no asset');
+  expect(submeter).toHaveTextContent('Submeter, not in the total of the site');
+  expect(server.asked(ENERGY_ROUTE).at(-1)).toContain('from=2026-12-01&to=2026-12-07');
+});
+
+test('the site of the address limits the energy, and nothing says so', async () => {
+  const server = serverFor().on({ [ENERGY_ROUTE]: () => ({ ...ENERGY, facilities: [], assets: [] }) });
+  await openApp(`/energy?site=${OTHER_SITE.id}`, server);
+  expect(await screen.findByText('No energy values in this period.')).toBeInTheDocument();
+  expect(server.asked(ENERGY_ROUTE).at(-1)).toContain(`facilityId=${OTHER_SITE.id}`);
+});
+
+test('energy without the right says so', async () => {
+  await openApp('/energy', serverFor().on({ [ENERGY_ROUTE]: () => problem(403, 'forbidden') }));
+  await expectAlert('You are not allowed to do this.');
 });
 
 test('a chart drops no day: the row of a gap is there for the chart too', async () => {

@@ -253,7 +253,8 @@
     "operationViews": "İşletme raporları",
     "integrations": "Entegrasyonlar",
     "quickParts": "Hızlı parça listesi",
-    "channels": "Sensör kanalları"
+    "channels": "Sensör kanalları",
+    "energy": "Enerji kullanımı"
   },
   "home": {
     "title": "Genel bakış",
@@ -3430,6 +3431,19 @@
     "bad_other": "{{count}} kötü değer sayılmadı",
     "lower_one": "{{count}} düşük değer sayılmadı",
     "lower_other": "{{count}} düşük değer sayılmadı"
+  },
+  "energy": {
+    "none": "Bu dönemde enerji değeri yok.",
+    "sites": "Tesise göre",
+    "sitesHelp": "Alt sayaçlar bu toplamlarda yoktur, çünkü tesisin ana sayacı onların kullanımını zaten sayar.",
+    "assets": "Varlığa göre",
+    "noAssets": "Burada hiçbir varlık sayacının enerji değeri yok.",
+    "submeter": "Alt sayaç, tesis toplamında yok",
+    "inGaps": "Boşluklarda kullanılan",
+    "nothing": "Yok",
+    "values": "Değerler",
+    "complete": "Tam",
+    "incomplete": "Eksik"
   },
   "procedures": {
     "title": "Prosedürler",

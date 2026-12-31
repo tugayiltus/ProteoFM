@@ -253,7 +253,8 @@
     "operationViews": "Informes de operación",
     "integrations": "Integraciones",
     "quickParts": "Piezas rápidas",
-    "channels": "Canales de sensores"
+    "channels": "Canales de sensores",
+    "energy": "Consumo de energía"
   },
   "home": {
     "title": "Resumen",
@@ -3471,6 +3472,19 @@
     "lower_one": "{{count}} valor más bajo descartado",
     "lower_many": "{{count}} de valores más bajos descartados",
     "lower_other": "{{count}} valores más bajos descartados"
+  },
+  "energy": {
+    "none": "No hay valores de energía en este periodo.",
+    "sites": "Por sitio",
+    "sitesHelp": "Los submedidores no están en estos totales, porque el medidor principal del sitio ya cuenta su consumo.",
+    "assets": "Por activo",
+    "noAssets": "Ningún medidor de un activo tiene valores de energía aquí.",
+    "submeter": "Submedidor, fuera del total del sitio",
+    "inGaps": "Consumido en huecos",
+    "nothing": "Nada",
+    "values": "Valores",
+    "complete": "Completos",
+    "incomplete": "Incompletos"
   },
   "procedures": {
     "title": "Procedimientos",
