@@ -34,7 +34,7 @@ const PAGES = [
   `/admin/work-types/${INSPECTION.id}/rules`,
   '/dashboard', '/reports', '/reports/schedules', '/reports/schedules?tab=deliveries', '/reports/operations', '/reports/operations/OP01', '/reports/operations/OP01/works?figure=Completed', `/reports/${COMPLETED_WORK.id}`, '/dashboards', '/dashboards/new', `/dashboards/${MORNING_VIEW.id}`, `/dashboards/${MORNING_VIEW.id}/edit`, '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
   '/notifications', '/profile/notifications', '/messages', '/admin/location-sharing', '/profile/location-sharing', '/dispatch/live',
-  '/settings/translations', '/settings/translations?tab=glossary', '/settings/translations?tab=review', '/settings/assistance',
+  '/settings/translations', '/settings/translations?tab=glossary', '/settings/translations?tab=review', '/settings/assistance', '/suggestions', '/suggestions/new',
   '/checks', '/checks?view=certificates', '/checks?view=measurements', '/checks?view=lastControls', `/checks/controls/${YEARLY.id}`,
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,

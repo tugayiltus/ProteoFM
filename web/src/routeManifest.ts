@@ -88,6 +88,8 @@ export const routePaths = [
   '/portal/requests/new',
   '/portal/requests/:id',
   '/operations/approvals',
+  '/suggestions',
+  '/suggestions/new',
   '/findings',
   '/findings/:id',
   '/quality-holds',

@@ -756,6 +756,18 @@ connection shows.
   with `POST /orgs/{orgId}/translations/{id}/retry`. After an error or a change of the original only the original stands there.
 - **Tests:** `translations.test.tsx`, `reviewTranslations.test.tsx`, `translatedText.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `TranslationSettingsTests`.
 
+## `/suggestions` Suggestions for work, `/suggestions/new` New suggestion
+
+- **Who:** `ManageWorkOrders`. A suggestion shows only to those who may plan work at its site. A category with sensitive content
+  shows it only to the team that handles it.
+- **List:** title, state, how far the machine came, source, site and time. The address keeps the filter for the state.
+- **Start:** from text, from a recording or from a picture. The last two need `CreateRequests` as well, because the files belong to
+  requests. The machine never guesses the site. The words of a recording are corrected first, and the corrected ones are the source.
+- **Also started from:** a finding without work and an alarm of a measurement without work. When there is work by then, the way leads
+  to that work.
+- **API:** `GET` and `POST /orgs/{orgId}/suggestions`, `/orgs/{orgId}/transcripts`, `/orgs/{orgId}/request-catalog/files`.
+- **Tests:** `suggestions.test.tsx`, `assistance.spec.ts`, `screens.spec.ts`, `problems.test.tsx`, `SuggestionTests`.
+
 ## `/settings/assistance` Machine help
 
 - **Who:** `ManageOrgSettings` for the whole organization.

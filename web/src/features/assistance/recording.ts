@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
+import { isConflict } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { LOCALES } from '../../i18n';
 import { useOrgId } from '../assets/assets';
@@ -50,6 +51,8 @@ export function useRecordedWords() {
   const [sound, setSound] = useState<File | null>(null);
   const [id, setId] = useState<string | null>(null);
   const [takenId, setTakenId] = useState<string | null>(null);
+  // Without an answer nobody knows whether the request has arrived. The next try is the same one then, with the same version.
+  const sentVersion = useRef<number | null>(null);
   const transcript = useQuery({
     queryKey: transcriptKey(orgId, id),
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/transcripts/{id}', { params: { path: { orgId, id: id ?? '' } }, signal })),
@@ -80,6 +83,7 @@ export function useRecordedWords() {
       }
 
       upload.reset();
+      sentVersion.current = null;
       setSound(null);
       setId(null);
     },
@@ -113,11 +117,23 @@ export function useRecordedWords() {
     /** Sends the request. With a recording it also confirms the words that stand in it. */
     send: async (request: NewRequest, draftId: string | null, headers: Record<string, string>) => {
       const params = { path: { orgId } };
-      return draftId === null
-        ? unwrap(api.POST('/api/v1/orgs/{orgId}/requests', { params, headers, body: request }))
-        : unwrap(api.POST('/api/v1/orgs/{orgId}/transcripts/{id}/confirm', {
-          params: { path: { orgId, id: draftId } }, headers, body: { version: await readVersion(draftId), request },
+      if (draftId === null) {
+        return unwrap(api.POST('/api/v1/orgs/{orgId}/requests', { params, headers, body: request }));
+      }
+
+      const version = sentVersion.current ?? await readVersion(draftId);
+      sentVersion.current = version;
+      try {
+        return await unwrap(api.POST('/api/v1/orgs/{orgId}/transcripts/{id}/confirm', {
+          params: { path: { orgId, id: draftId } }, headers, body: { version, request },
         }));
+      } catch (error) {
+        if (isConflict(error)) {
+          sentVersion.current = null;
+        }
+
+        throw error;
+      }
     },
   };
 }
