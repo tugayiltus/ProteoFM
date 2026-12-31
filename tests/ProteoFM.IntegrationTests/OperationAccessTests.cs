@@ -190,4 +190,87 @@ public sealed class OperationAccessTests(DatabaseFixture database) : OperationTe
         Assert.Equal(["figure"], (await Admin.TryWorksAsync("OP01", "99")).Fields);
         Assert.Equal(Refused("report.range"), (await Admin.TryOperationAsync("OP01", "&from=2025-01-01&to=2026-03-01")).Refusal);
     }
+
+    /// <summary>The work stays at the former site of its asset, so whoever has only the new site knows nothing of it.</summary>
+    [Fact]
+    public async Task WorkAtTheFormerSiteOfAnAssetIsInNoViewListOrFileOfTheNewSite()
+    {
+        var (site, period, team, number) = await MoveAssetWithOpenWorkAsync();
+        var reader = await ReadAtAsync("north", (site, Role.FacilityAdmin));
+
+        var waiting = (await reader.OperationAsync("OP05")).Rows;
+        Assert.NotEmpty(waiting);
+        Assert.DoesNotContain(waiting, row => row.At("FirstDueAt") == At(period));
+        Assert.Empty((await reader.OperationAsync("OP06")).Rows);
+        Assert.Equal(0, await CountWorksAsync(reader));
+        await CheckFilesAsync(reader, isThere: false);
+
+        var known = (await Admin.OperationAsync("OP05")).Rows.Single(row => row.At("FirstDueAt") == At(period));
+        Assert.Equal((EmailOf("night"), team, number), (known.Text("Person"), known.Text("Team"), known.Text("Number")));
+        Assert.Equal(team, Assert.Single((await Admin.OperationAsync("OP06")).Rows).Text("Team"));
+        Assert.Equal(1, await CountWorksAsync(Admin));
+        await CheckFilesAsync(Admin, isThere: true);
+
+        async Task CheckFilesAsync(OrganizationClient person, bool isThere)
+        {
+            foreach (var (view, values) in new[] { ("OP05", new[] { EmailOf("night"), team, number }), ("OP06", [team, number]) })
+            {
+                var file = Encoding.UTF8.GetString(
+                    await person.ReadBytesAsync($"reports/operations/{view}/export?format=Csv&language=en"));
+                Assert.All(values, value => Assert.Equal(isThere, file.Contains(value, StringComparison.Ordinal)));
+            }
+        }
+
+        static async Task<int> CountWorksAsync(OrganizationClient person)
+        {
+            var works = await person.TryWorksAsync("OP06", "Works");
+            Assert.Equal(HttpStatusCode.OK, works.Status);
+            return works.Body.GetProperty("total").GetInt32();
+        }
+    }
+
+    [Fact]
+    public async Task ThePersonOfAWorkNeedsTheRightAtTheSiteOfTheWork()
+    {
+        var (site, period, team, _) = await MoveAssetWithOpenWorkAsync();
+        var reader = await ReadAtAsync("both", (site, Role.FacilityAdmin), (Organization.FacilityId, Role.Planner));
+
+        var row = (await reader.OperationAsync("OP05")).Rows.Single(row => row.At("FirstDueAt") == At(period));
+
+        Assert.Equal((team, "NoRight"), (row.Text("Team"), row.Gap("Person")));
+    }
+
+    /// <summary>The pump goes to another site, while a team of the first one still has the work of a moved period.</summary>
+    private async Task<(Guid Site, DateOnly Period, string Team, string Number)> MoveAssetWithOpenWorkAsync()
+    {
+        var plan = await PlanAsync(Daily() with { StartsOn = Text(Today.AddDays(2)), WarningDays = 1 });
+        await GoToAsync(At(Today.AddDays(1), Noon));
+        await SweepAsync();
+        var work = Assert.Single(await WorkOfAsync(plan));
+        var period = Today.AddDays(1);
+        await SucceedAsync(MoveAsync(plan, period, period, Noon));
+
+        var night = await SignInAsync("night", Role.Technician);
+        var team = await CreateTeamAsync(night.Member);
+        await Organization.ExecuteAsync(
+            "UPDATE org.work_orders SET status = 'Assigned', assignee_id = $2, team_id = $3, department_id = NULL WHERE id = $1",
+            work, night.Member, team);
+        var site = await Admin.AddFacilityAsync("NORTH");
+        await Organization.ExecuteAsync("UPDATE org.assets SET facility_id = $1 WHERE id = $2", site, Pump);
+        return (site, period,
+            (string)(await Organization.ExecuteAsync("SELECT name FROM org.teams WHERE id = $1", team))!,
+            (await Admin.ReadAsync($"work-orders/{work}")).GetProperty("number").GetString()!);
+    }
+
+    private async Task<OrganizationClient> ReadAtAsync(string name, params (Guid Site, Role Role)[] roles)
+    {
+        var person = await SignInAsync(name, Role.Planner);
+        await Organization.ExecuteAsync("DELETE FROM identity.role_assignments WHERE membership_id = $1", person.Member);
+        foreach (var (site, role) in roles)
+        {
+            await Organization.GrantAsync(person.Member, site, role);
+        }
+
+        return new OrganizationClient(await Api.SignInAsync(Organization, person.Email), Organization);
+    }
 }

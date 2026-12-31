@@ -20,8 +20,9 @@ internal sealed record PlannedPeriod(
     MaintenanceStatus Status, bool IsFirstDueBroken);
 
 /// <summary>One period with whoever has it now: the plan, or the work that was made from it.</summary>
+/// <param name="FacilityId">The site of the work, or the one of the asset. After an asset moved they can differ.</param>
 internal sealed record AssignedPeriod(
-    MaintenanceOccurrenceItem Item, Guid WorkTypeId, Guid? AssigneeId, Guid? TeamId, Guid? DepartmentId);
+    MaintenanceOccurrenceItem Item, Guid FacilityId, Guid WorkTypeId, Guid? AssigneeId, Guid? TeamId, Guid? DepartmentId);
 
 /// <summary>One change of the date of a period.</summary>
 internal sealed record MovedPeriod(MaintenanceMove Move, AssignedPeriod Period);
@@ -169,7 +170,8 @@ public sealed class MaintenanceCalendar(
 
     /// <summary>
     /// The periods of the calendar whose target lies on one of the days or on the day before or after them, because a plan
-    /// can have another time zone than its site. The periods of hidden work are left out.
+    /// can have another time zone than its site. The periods of hidden work are left out, and those whose work lies at a site
+    /// outside the scope, because the asset moved.
     /// </summary>
     internal async Task<List<AssignedPeriod>> ReadAssignedAsync(
         AccessScope scope, Guid userId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
@@ -178,10 +180,13 @@ public sealed class MaintenanceCalendar(
         Check(filter);
         var rows = await ReadAsync(
             scope, userId, filter with { From = from.AddDays(-1), To = to.AddDays(1) }, cancellationToken);
-        return await AssignAsync(scope, rows.FindAll(row => !row.IsHidden), cancellationToken);
+        return await AssignAsync(scope, rows.FindAll(row => !row.IsHidden && row.IsWorkWithin(scope)), cancellationToken);
     }
 
-    /// <summary>Who moved a period is not part of it. The periods of hidden work are left out.</summary>
+    /// <summary>
+    /// Who moved a period is not part of it. The periods of hidden work are left out, and those whose work lies at a site
+    /// outside the scope.
+    /// </summary>
     internal async Task<List<MovedPeriod>> ReadMovesAsync(
         AccessScope scope, Guid userId, DateTimeOffset since, DateTimeOffset until, int most, CancellationToken cancellationToken)
     {
@@ -203,7 +208,7 @@ public sealed class MaintenanceCalendar(
         var shown = stored.Where(row => !row.IsHidden)
             .Select(row => (row.Occurrence.Id, Row: Row.Of(
                 found[row.Occurrence.PlanId], revisions[row.Occurrence.RevisionId], row.Occurrence, row.Work, false, now)))
-            .Where(row => row.Row.IsWithin(limits)).ToList();
+            .Where(row => row.Row.IsWithin(limits) && row.Row.IsWorkWithin(scope)).ToList();
         var periods = shown.Zip(await AssignAsync(scope, shown.ConvertAll(row => row.Row), cancellationToken))
             .ToDictionary(pair => pair.First.Id, pair => pair.Second);
         return
@@ -213,13 +218,15 @@ public sealed class MaintenanceCalendar(
         ];
     }
 
+    /// <param name="rows">Without those whose work lies outside the scope.</param>
     private async Task<List<AssignedPeriod>> AssignAsync(
         AccessScope scope, List<Row> rows, CancellationToken cancellationToken) =>
     [
-        .. (await ToItemsAsync(scope, rows, cancellationToken)).Zip(rows, (item, row) => row.Work is { } work
-            ? new AssignedPeriod(item, work.WorkTypeId, work.AssigneeId, work.TeamId, work.DepartmentId)
+        .. (await ToItemsAsync(scope, rows, cancellationToken)).Zip(rows, (item, row) => row.WorkIn(scope) is { } work
+            ? new AssignedPeriod(item, work.FacilityId, work.WorkTypeId, work.AssigneeId, work.TeamId, work.DepartmentId)
             : new AssignedPeriod(
-                item, row.Revision.WorkTypeId, row.Revision.AssigneeId, row.Revision.TeamId, row.Revision.DepartmentId)),
+                item, item.FacilityId, row.Revision.WorkTypeId, row.Revision.AssigneeId, row.Revision.TeamId,
+                row.Revision.DepartmentId)),
     ];
 
     /// <summary>
@@ -435,7 +442,7 @@ public sealed class MaintenanceCalendar(
         var places = await names.ReadAssetsAsync([.. rows.Select(row => row.Plan.AssetId).Distinct()], cancellationToken);
         return rows.ConvertAll(row =>
         {
-            var work = row.Work is { } made && scope.Includes(made.FacilityId) ? made : null;
+            var work = row.WorkIn(scope);
             var asset = places[row.Plan.AssetId];
             return new MaintenanceOccurrenceItem(
                 row.Plan.Id, row.PeriodOn, row.Revision.Title, asset.Reference, asset.FacilityId,
@@ -463,6 +470,12 @@ public sealed class MaintenanceCalendar(
         /// <summary>The type of the work, or the one that the plan promises. Planners see only the types of their limit.</summary>
         public bool IsWithin(IReadOnlySet<Guid>? workTypeIds) =>
             workTypeIds is null || workTypeIds.Contains(Work?.WorkTypeId ?? Revision.WorkTypeId);
+
+        /// <summary>The work, only for a reader of its site. It stays at the former site when the asset moves.</summary>
+        public WorkOrder? WorkIn(AccessScope scope) => Work is { } made && scope.Includes(made.FacilityId) ? made : null;
+
+        /// <summary>Also true for a period without work.</summary>
+        public bool IsWorkWithin(AccessScope scope) => Work is null || WorkIn(scope) is not null;
 
         public static Row Of(
             MaintenancePlan plan, MaintenancePlanRevision revision, MaintenanceOccurrence row, WorkOrder? work,

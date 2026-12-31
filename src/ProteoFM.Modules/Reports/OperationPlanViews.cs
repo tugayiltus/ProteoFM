@@ -30,7 +30,7 @@ public sealed class OperationPlanViews(
                 [.. found.Select(row => row.AssigneeId).OfType<Guid>().Distinct()], cancellationToken))
             .ToDictionary(person => person.Id, person => person.Name);
 
-        OperationFigure PersonOf(AssignedPeriod row) => question.Sites[row.Item.FacilityId].ShowsPersons
+        OperationFigure PersonOf(AssignedPeriod row) => question.Sites[row.FacilityId].ShowsPersons
             ? OperationFigure.Of(row.AssigneeId is { } id ? persons.GetValueOrDefault(id) : null)
             : OperationFigure.Missing(OperationGap.NoRight);
 
