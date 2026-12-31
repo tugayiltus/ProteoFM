@@ -389,7 +389,7 @@ public sealed class ReportScheduleTests(DatabaseFixture database, MailFixture ma
     }
 
     private async Task<string?> NameAsync(string email) => (string?)await Organization.ExecuteAsync(
-        "SELECT display_name FROM identity.member_profiles WHERE tenant_id = $1 AND email = $2", Organization.Id, email);
+        "SELECT display_name FROM identity.users WHERE email = $1", email);
 
     private Task<Answer> StepAsync(JsonElement run, string step) =>
         Admin.PostAsync($"{Runs}/{IdOf(run)}/{step}", new { version = VersionOf(run) });
