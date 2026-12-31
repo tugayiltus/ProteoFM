@@ -7530,6 +7530,14 @@
     "pivot": "İş türüne göre karşılaştırma",
     "pivotTable": "İş türüne göre {{figure}}",
     "noWork": "İş yok",
-    "thisPage": "Karşılaştırma bu sayfadaki satırları gösterir."
+    "thisPage": "Karşılaştırma bu sayfadaki satırları gösterir.",
+    "timeHidden": "Süre gösterilmiyor",
+    "count_one": "{{count}} iş",
+    "count_other": "{{count}} iş",
+    "ofRow": "Bir satırdaki bu sayının arkasındaki işler.",
+    "ofTotals": "Bu toplamın arkasındaki işler.",
+    "noList": "Bu sayı için iş listesi yok.",
+    "back": "Rapora dön",
+    "personHidden": "Kişi gösterilmiyor"
   }
 }

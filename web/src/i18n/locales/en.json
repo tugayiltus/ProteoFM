@@ -7530,6 +7530,14 @@
     "pivot": "Compared by kind of work",
     "pivotTable": "{{figure}} by kind of work",
     "noWork": "No work",
-    "thisPage": "The comparison shows the rows of this page."
+    "thisPage": "The comparison shows the rows of this page.",
+    "timeHidden": "Time left out",
+    "count_one": "{{count}} work",
+    "count_other": "{{count}} works",
+    "ofRow": "The works behind this count of one row.",
+    "ofTotals": "The works behind this total.",
+    "noList": "There is no list of works for this count.",
+    "back": "Back to the report",
+    "personHidden": "Person left out"
   }
 }

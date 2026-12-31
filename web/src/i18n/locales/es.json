@@ -7633,6 +7633,15 @@
     "pivot": "Comparación por tipo de trabajo",
     "pivotTable": "{{figure}} por tipo de trabajo",
     "noWork": "Sin trabajo",
-    "thisPage": "La comparación muestra las filas de esta página."
+    "thisPage": "La comparación muestra las filas de esta página.",
+    "timeHidden": "Tiempo omitido",
+    "count_one": "{{count}} trabajo",
+    "count_other": "{{count}} trabajos",
+    "count_many": "{{count}} de trabajos",
+    "ofRow": "Los trabajos detrás de este número de una fila.",
+    "ofTotals": "Los trabajos detrás de este total.",
+    "noList": "No hay una lista de trabajos para este número.",
+    "back": "Volver al informe",
+    "personHidden": "Persona omitida"
   }
 }

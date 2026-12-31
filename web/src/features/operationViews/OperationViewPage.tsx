@@ -36,11 +36,11 @@ function Result({ view }: { view: OperationViewItem }) {
         <Text type="supporting" color="secondary">{`${spanText(data) ?? ''}. ${t('reports.asOf', { time: dateTime(data.asOf) })}`}</Text>
       )}
       {data?.hidesPersons && <Banner status="info" container="card" title={t('operationViews.hidesPersons')} />}
-      {data && <OperationTotals view={data} />}
+      {data && <OperationTotals view={data} address={address} />}
       {data?.pivot && data.rows.items.length > 0 && <OperationPivot view={data} pivot={data.pivot} address={address} />}
       {data && (
         <ListFrame address={address} none={t('operationViews.none')} error={null} data={data.rows}>
-          <OperationTable name={known ? t(`operationViews.name.${known}`) : view.id} view={data} />
+          <OperationTable name={known ? t(`operationViews.name.${known}`) : view.id} view={data} address={address} />
         </ListFrame>
       )}
     </VStack>

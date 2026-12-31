@@ -7530,6 +7530,14 @@
     "pivot": "Vergleich nach Art der Arbeit",
     "pivotTable": "{{figure}} nach Art der Arbeit",
     "noWork": "Keine Arbeit",
-    "thisPage": "Der Vergleich zeigt die Zeilen dieser Seite."
+    "thisPage": "Der Vergleich zeigt die Zeilen dieser Seite.",
+    "timeHidden": "Zeit ausgelassen",
+    "count_one": "{{count}} Arbeit",
+    "count_other": "{{count}} Arbeiten",
+    "ofRow": "Die Arbeiten hinter dieser Zahl einer Zeile.",
+    "ofTotals": "Die Arbeiten hinter dieser Summe.",
+    "noList": "Zu dieser Zahl gibt es keine Liste von Arbeiten.",
+    "back": "Zurück zum Bericht",
+    "personHidden": "Person ausgelassen"
   }
 }

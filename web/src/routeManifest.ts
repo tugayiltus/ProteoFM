@@ -30,6 +30,7 @@ export const routePaths = [
   '/reports/work-orders',
   '/reports/operations',
   '/reports/operations/:viewId',
+  '/reports/operations/:viewId/works',
   '/reports/cleaning',
   '/reports/patrols',
   '/reports/incidents',

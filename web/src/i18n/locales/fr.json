@@ -7633,6 +7633,15 @@
     "pivot": "Comparaison par type de travail",
     "pivotTable": "{{figure}} par type de travail",
     "noWork": "Aucun travail",
-    "thisPage": "La comparaison montre les lignes de cette page."
+    "thisPage": "La comparaison montre les lignes de cette page.",
+    "timeHidden": "Temps omis",
+    "count_one": "{{count}} travail",
+    "count_other": "{{count}} travaux",
+    "count_many": "{{count}} de travaux",
+    "ofRow": "Les travaux derrière ce nombre d’une ligne.",
+    "ofTotals": "Les travaux derrière ce total.",
+    "noList": "Il n’y a pas de liste de travaux pour ce nombre.",
+    "back": "Retour au rapport",
+    "personHidden": "Personne omise"
   }
 }

@@ -1580,7 +1580,7 @@ connection shows.
   those of each site, and the time at the end no longer counts. The view of the waiting maintenance has no state of work.
   The totals of the whole selection stand above the rows. The view of the productivity compares
   site, department and team by kind of work, one figure at a time, as chart and as table from the same rows. What is
-  missing is said with its reason, never as zero. Amounts
+  missing is said with its reason, never as zero. A count leads to the works behind it. Amounts
   of several currencies stand beside each other. The times are those of the site, and what is left out about people is
   explained once.
 - **Address:** `from`, `fromTime`, `to`, `toTime`, `site`, `status`, `team`, `department`, `type`, `measure` and `page`, so a
@@ -1588,6 +1588,16 @@ connection shows.
 - **Refusals:** a refused filter is named, and the field shows the reason where it stands. A period that is too long says so.
 - **No data:** the page says that no work matches.
 - **Tests:** `filter.test.tsx`, `table.test.tsx`, `pivot.test.tsx`, `screens.spec.ts`.
+
+## `/reports/operations/:viewId/works` The works behind a count of an operation report
+
+- **Who:** as the report, from a count of a row or of the totals. A count that opens no list says so.
+- **Content:** how many works there are, which is the number that was pressed, and the works by page, each with a link to
+  the work. The times are those of the site. A person or a work time that is left out is named as left out.
+- **Address:** the filter of the report with `figure`, `row` and `page`. The way back restores the filter and the page of
+  the report, which stands in `viewPage`.
+- **No data:** the page says that no work matches.
+- **Tests:** `works.test.tsx`, `screens.spec.ts`.
 
 ## `/reports/schedules` Planned reports
 

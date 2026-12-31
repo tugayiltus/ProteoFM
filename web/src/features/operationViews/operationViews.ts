@@ -15,6 +15,7 @@ export type OperationCell = components['schemas']['OperationCell'];
 
 export const OPERATIONS_ADDRESS = '/reports/operations';
 export const viewAddress = (id: string) => `${OPERATIONS_ADDRESS}/${id}`;
+export const worksAddress = (id: string) => `${viewAddress(id)}/works`;
 
 /** The views that have a name in every language. */
 const VIEW_IDS = ['OP01', 'OP02', 'OP03', 'OP04', 'OP05', 'OP06', 'OP07', 'OP08', 'OP09', 'OP10', 'OP11'] as const;
@@ -43,6 +44,23 @@ export function useOperationView(id: string, question: OperationQuestion, page: 
       params: { path: { orgId, viewId: id }, query: { ...query, page, pageSize: PAGE_SIZE } }, signal,
     })),
     // Another page has the same totals. Old numbers never stand under another filter.
+    placeholderData: (previous, last) => (last && hashKey(last.queryKey.slice(0, -1)) === hashKey(allPages) ? previous : undefined),
+  });
+}
+
+/** Which works a list holds: those behind one count of a row, or behind the total when there is no row. */
+interface WorksQuestion { question: OperationQuestion; figure: OperationColumn['id']; row: string | null }
+
+/** One page of the works behind a count. The filter is the one of the view, so the count and the list agree. */
+export function useOperationWorks(id: string, { question, figure, row }: WorksQuestion, page: number) {
+  const orgId = useOrgId();
+  const query = { ...questionQuery(question), figure, ...(row && { row }) };
+  const allPages = [...operationRoot(orgId), 'works', id, query];
+  return useQuery({
+    queryKey: [...allPages, page],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/reports/operations/{viewId}/work-orders', {
+      params: { path: { orgId, viewId: id }, query: { ...query, page, pageSize: PAGE_SIZE } }, signal,
+    })),
     placeholderData: (previous, last) => (last && hashKey(last.queryKey.slice(0, -1)) === hashKey(allPages) ? previous : undefined),
   });
 }

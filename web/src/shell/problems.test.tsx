@@ -31,7 +31,7 @@ const PAGES = [
   `/inspection-programs/${MORNING.id}/edit`, '/reports/inspections',
   `/inspections/${FAILED.id}/result`, '/quality-holds', `/quality-holds/${HELD.id}`, `/procedures/${PUMP_ROUND.id}/hold-rule`,
   `/admin/work-types/${INSPECTION.id}/rules`,
-  '/dashboard', '/reports', '/reports/schedules', '/reports/schedules?tab=deliveries', '/reports/operations', '/reports/operations/OP01', `/reports/${COMPLETED_WORK.id}`, '/dashboards', '/dashboards/new', `/dashboards/${MORNING_VIEW.id}`, `/dashboards/${MORNING_VIEW.id}/edit`, '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
+  '/dashboard', '/reports', '/reports/schedules', '/reports/schedules?tab=deliveries', '/reports/operations', '/reports/operations/OP01', '/reports/operations/OP01/works?figure=Completed', `/reports/${COMPLETED_WORK.id}`, '/dashboards', '/dashboards/new', `/dashboards/${MORNING_VIEW.id}`, `/dashboards/${MORNING_VIEW.id}/edit`, '/reports/work-orders', '/reports/cleaning', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
   '/notifications', '/profile/notifications', '/messages', '/admin/location-sharing', '/profile/location-sharing', '/dispatch/live',
   '/settings/translations', '/settings/translations?tab=glossary', '/settings/translations?tab=review',
   '/checks', '/checks?view=certificates', '/checks?view=measurements', '/checks?view=lastControls', `/checks/controls/${YEARLY.id}`,

@@ -148,6 +148,24 @@ const ANSWERS: Readonly<Record<string, (query: URLSearchParams | undefined) => O
   [TASKS.id]: () => TASKS_ANSWER,
 };
 
+type OperationWork = components['schemas']['OperationWork'];
+
+/** Work that a count opens. The second one hides who did it. */
+export const COUNTED_WORKS: OperationWork[] = [PUMP_CHECK, DRIP].map(({ id, number: name, title, priority }, position) => ({
+  id, number: name, title, priority, status: 'Closed', workType: { id: INSPECTION.id, key: INSPECTION.key, name: INSPECTION.name },
+  facilityName: SITE.name, queueName: NIGHT.name, assigneeName: position === 0 ? CAN.name : null, timeZone: ISTANBUL, createdAt: '2026-12-24T09:00:00Z',
+  dueAt: null, submittedAt: null, closedAt: '2026-12-24T21:30:00Z', cancelledAt: null, workMinutes: position === 0 ? 30 : null, hidesPerson: position === 1,
+}));
+
+/** The works behind a count: as many as the count says, although one page shows fewer. */
+function worksOf(id: string, query: URLSearchParams | undefined) {
+  const answer = ANSWERS[id]?.(query);
+  const row = query?.get('row');
+  const cells = row ? answer?.rows.items.find(({ key }) => key === row)?.cells : answer?.totals;
+  const total = cells?.[answer?.columns.findIndex((column) => column.id === query?.get('figure')) ?? -1]?.value ?? 0;
+  return { items: COUNTED_WORKS.slice(0, total), total };
+}
+
 /** The question of the view, as the server gives it back. */
 const asAsked = (query: URLSearchParams | undefined) => Object.fromEntries(
   ['from', 'fromTime', 'to', 'toTime'].flatMap((name) => {
@@ -164,6 +182,7 @@ export function onOperationViews(api: FakeApi): FakeApi {
       [`GET ${OPERATION_ROUTE}/${id}`]: (_body, _path, query) => (
         { ...(ANSWERS[id]?.(query) ?? answerOf(VIEWS.find((one) => one.id === id) ?? TREND, {}, [])), ...asAsked(query) }
       ),
+      [`GET ${OPERATION_ROUTE}/${id}/work-orders`]: (_body, _path, query) => worksOf(id, query),
     });
   }
 
