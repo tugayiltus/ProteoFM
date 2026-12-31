@@ -930,5 +930,18 @@
   "org.sku_reviews.confirmed_sku": "The number that stood in the review when a person named the part. Only this one passes.",
   "org.sku_reviews.vendor_id": "The supplier whose code it is. Null when a report of stock brought it.",
   "org.dataset_snapshots": "Frozen readings of datasets, so that pages fit together. The worker deletes them without a right to read the content.",
-  "org.dataset_snapshots.expires_at": "The end of the reading and of its cursors."
+  "org.dataset_snapshots.expires_at": "The end of the reading and of its cursors.",
+  "org.channels": "What brings the values of one meter: the machine, a gateway or a person. Nothing goes back through it (ADR-0079).",
+  "org.channels.expected_seconds": "The time between two values. A pause of more than one and a half times this is a gap. Null for readings by hand, where the interval of the meter counts.",
+  "org.channels.is_submeter": "Another meter counts this use too, so the sum of the site leaves it out.",
+  "org.channels.key": "What the outside system calls the channel. With the source system it finds the channel for a sample.",
+  "org.channel_choices": "From when a channel is the one that counts for its meter, with who and why. Rows are only added.",
+  "org.samples": "The values of channels as they arrived, once for each channel and time. The worker sums and deletes old ones.",
+  "org.samples.quality": "A bad value is kept and shown, and never counts.",
+  "org.samples.received_at": "When the value arrived. A late one makes no alarm and no work.",
+  "org.sample_sums": "Quarters of an hour of a channel, made of samples before they are deleted.",
+  "org.sample_sums.epoch": "The number of resets of the meter before this value. A counter that began again has a new row.",
+  "org.sample_sums.gap_seconds": "The part of the quarter of an hour whose use is unknown.",
+  "org.sample_sums.lower": "Values of a counter below an earlier one. They count for nothing until somebody enters a reset.",
+  "org.sample_sums.used_in_gaps": "The use of steps over a gap. Its sum is known, its course is not."
 }
