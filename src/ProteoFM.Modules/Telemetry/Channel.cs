@@ -17,14 +17,15 @@ public enum ChannelSource
 
 /// <summary>
 /// One stream of values for a meter or a measurement. The asset, the place and the site are those of the meter. Values only
-/// come in: a channel has nothing with which a machine could be told to do something (ADR-0079).
+/// come in: a channel has nothing with which a machine could be told to do something (ADR-0079). A channel is also the time
+/// that a sensor spent at one machine: the same sensor at the next machine is a new channel with the same key (ADR-0087).
 /// </summary>
 public sealed class Channel : ITenantOwned
 {
     internal const string Subject = "channel";
 
     /// <summary>Between two samples may lie one and a half of the expected interval. A longer time is a gap.</summary>
-    private const double Tolerance = 1.5;
+    internal const double Tolerance = 1.5;
 
     public required Guid Id { get; init; }
 
@@ -60,6 +61,24 @@ public sealed class Channel : ITenantOwned
     public required Guid CreatedBy { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>From when the sensor is at this machine. Empty when it was there from the beginning.</summary>
+    public DateTimeOffset? InstalledAt { get; init; }
+
+    /// <summary>When the sensor left this machine. It never comes back to this channel.</summary>
+    public DateTimeOffset? RemovedAt { get; set; }
+
+    /// <summary>Set exactly when the sensor left.</summary>
+    public Guid? RemovedBy { get; set; }
+
+    /// <summary>Set exactly when the sensor left.</summary>
+    public string? RemovalReason { get; set; }
+
+    /// <summary>
+    /// Whether a value of a moment belongs to this machine. A late value of the time before the removal still does.
+    /// </summary>
+    internal bool TakesAt(DateTimeOffset at) =>
+        (IsActive || RemovedAt is not null) && !(at < InstalledAt) && !(at >= RemovedAt);
 
     /// <summary>The longest time between two values that is no gap.</summary>
     /// <param name="intervalDays">The days between two readings of the meter by hand.</param>

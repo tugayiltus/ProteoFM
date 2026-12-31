@@ -19,13 +19,21 @@ public sealed class ChannelService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
-        request.Check();
+        request.Check(clock.GetUtcNow());
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
             var scope = await HoldScopeAsync(active, token);
             var meter = await HoldMeterAsync(scope, request.MeterId, token);
             RequireUnits(meter, request.Quantity, request.Unit.Trim());
+            if (request.Key is not null)
+            {
+                // Two people can record the same sensor at two machines. The second one waits and is refused.
+                var sensor = $"sensor:{active.TenantId}:{request.SourceSystem?.Trim()}:{request.Key.Trim()}";
+                await context.Database.ExecuteSqlAsync(
+                    $"SELECT pg_advisory_xact_lock(hashtextextended({sensor}, 0))", token);
+            }
+
             var now = clock.GetUtcNow();
             var channel = new Channel
             {
@@ -40,6 +48,7 @@ public sealed class ChannelService(
                 Key = request.Key?.Trim(),
                 ExpectedSeconds = request.ExpectedSeconds,
                 IsSubmeter = request.IsSubmeter,
+                InstalledAt = request.InstalledAt?.ToUniversalTime(),
                 CreatedBy = active.UserId,
                 CreatedAt = now,
             };
@@ -52,7 +61,7 @@ public sealed class ChannelService(
             events.Audit("channel.created", Channel.Subject, channel.Id, active.UserId, new { meterId = meter.Id });
             idempotency.Complete(key, $"{collection}/{channel.Id}");
             await context.SaveOrRejectAsync(Taken, token);
-            return await reader.DescribeAsync(channel, token);
+            return await reader.DescribeAsync(scope, channel, token);
         }, cancellationToken);
     }
 
@@ -64,11 +73,52 @@ public sealed class ChannelService(
         return HoldAsync(active, id, change.Version, key, location, (channel, _) =>
         {
             change.Check(channel);
+            if (change.IsActive && channel.RemovedAt is not null)
+            {
+                throw new RejectedException(RejectionKind.Conflict, "channel.removed");
+            }
+
             channel.Name = change.Name.Trim();
             channel.ExpectedSeconds = change.ExpectedSeconds;
             channel.IsSubmeter = change.IsSubmeter;
             channel.IsActive = change.IsActive;
             events.Audit("channel.changed", Channel.Subject, id, active.UserId, new { isActive = change.IsActive });
+            return Task.CompletedTask;
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Ends the time of a sensor at a machine. Its samples stay with this channel, and the same key can go on at another
+    /// machine from that moment (ADR-0087).
+    /// </summary>
+    public Task<ChannelDetails> RemoveAsync(
+        ActiveSession active, Guid id, SensorRemoval request, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        request.Check(clock.GetUtcNow());
+        return HoldAsync(active, id, request.Version, key, location, (channel, _) =>
+        {
+            if (channel.Source is ChannelSource.Manual)
+            {
+                throw new RejectedException(RejectionKind.Conflict, "channel.no_sensor");
+            }
+
+            if (channel.RemovedAt is not null)
+            {
+                throw new RejectedException(RejectionKind.Conflict, "channel.removed");
+            }
+
+            if (request.RemovedAt <= channel.InstalledAt)
+            {
+                RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["removedAt"] = ["invalid"] });
+            }
+
+            channel.RemovedAt = request.RemovedAt.ToUniversalTime();
+            channel.RemovedBy = active.UserId;
+            channel.RemovalReason = request.Reason.Trim();
+            channel.IsActive = false;
+            events.Audit("channel.removed", Channel.Subject, id, active.UserId, new { removedAt = channel.RemovedAt });
             return Task.CompletedTask;
         }, cancellationToken);
     }
@@ -124,7 +174,7 @@ public sealed class ChannelService(
             channel.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
-            return await reader.DescribeAsync(channel, token);
+            return await reader.DescribeAsync(scope, channel, token);
         }, cancellationToken);
 
     private async Task<AccessScope> HoldScopeAsync(ActiveSession active, CancellationToken cancellationToken) =>

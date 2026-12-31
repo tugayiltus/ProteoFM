@@ -576,7 +576,7 @@ public static class ModuleServices
             .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>()
             .AddScoped<SharingFactReader>().AddSingleton<SharingSweep>()
             .AddSingleton<ReportSweep>()
-            .AddSingleton<IntegrationSweep>().AddSingleton<SampleSweep>()
+            .AddSingleton<IntegrationSweep>().AddSingleton<SampleSweep>().AddSingleton<ConnectionSweep>()
             .AddScoped<RiskHistory>().AddSingleton<RiskSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>

@@ -7,6 +7,9 @@ namespace ProteoFM.Modules.Data;
 
 internal sealed class ChannelConfiguration : IEntityTypeConfiguration<Channel>
 {
+    /// <summary>A sensor is at one machine at a time. The migration adds this rule by hand (ADR-0087).</summary>
+    internal const string OneMachineAtATime = "ex_channels_sensor";
+
     public void Configure(EntityTypeBuilder<Channel> builder)
     {
         builder.ToTable("channels", Schemas.Organization, table =>
@@ -17,6 +20,12 @@ internal sealed class ChannelConfiguration : IEntityTypeConfiguration<Channel>
             table.HasCheckConstraint(
                 "ck_channels_interval",
                 $"expected_seconds BETWEEN {ChannelChange.ShortestInterval} AND {ChannelChange.LongestInterval}");
+            table.HasCheckConstraint(
+                "ck_channels_removal",
+                "num_nonnulls(removed_at, removed_by, removal_reason) IN (0, 3) AND (removed_at IS NULL OR NOT is_active)");
+            table.HasCheckConstraint("ck_channels_time", "removed_at > installed_at");
+            table.HasCheckConstraint(
+                "ck_channels_sensor", "source <> 'Manual' OR num_nonnulls(installed_at, removed_at) = 0");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.HasAlternateKey(row => new { row.TenantId, row.MeterId, row.Id });
@@ -26,10 +35,11 @@ internal sealed class ChannelConfiguration : IEntityTypeConfiguration<Channel>
         builder.Property(row => row.Source).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.SourceSystem).HasMaxLength(Lengths.Code);
         builder.Property(row => row.Key).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.RemovalReason).HasMaxLength(Lengths.Reason);
         builder.Property(row => row.Version).IsConcurrencyToken();
 
         // The name of a system stays when its connection gets a new key, so the channel belongs to the name.
-        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.Key }).IsUnique().HasFilter("key IS NOT NULL");
+        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.Key }).HasFilter("key IS NOT NULL");
 
         // The readings by hand are those of the meter, so there is one such channel.
         builder.HasIndex(row => new { row.TenantId, row.MeterId }).IsUnique().HasFilter("source = 'Manual'");
@@ -47,6 +57,22 @@ internal sealed class ChannelChoiceConfiguration : IEntityTypeConfiguration<Chan
         builder.HasIndex(row => new { row.TenantId, row.MeterId, row.ValidFrom });
         builder.HasOne<Channel>().WithMany().HasForeignKey(row => new { row.TenantId, row.MeterId, row.ChannelId })
             .HasPrincipalKey(row => new { row.TenantId, row.MeterId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ChannelOutageConfiguration : IEntityTypeConfiguration<ChannelOutage>
+{
+    public void Configure(EntityTypeBuilder<ChannelOutage> builder)
+    {
+        builder.ToTable("channel_outages", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_channel_outages_time",
+            "opened_at > last_sample_at AND ended_at >= opened_at AND next_sample_at > last_sample_at"
+            + " AND (next_sample_at IS NULL OR ended_at IS NOT NULL)"));
+        builder.HasIndex(row => new { row.TenantId, row.ChannelId }).IsUnique().HasFilter("ended_at IS NULL")
+            .HasDatabaseName("ix_channel_outages_open");
+        builder.HasIndex(row => new { row.TenantId, row.ChannelId, row.OpenedAt });
+        builder.HasOne<Channel>().WithMany().HasForeignKey(row => new { row.TenantId, row.ChannelId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

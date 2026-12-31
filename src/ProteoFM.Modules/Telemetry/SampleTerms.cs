@@ -47,7 +47,10 @@ public enum SampleOutcome
 
 public enum SampleRefusal
 {
-    /// <summary>The system has no channel in use with this key at a site of the connection.</summary>
+    /// <summary>
+    /// The system has no channel in use with this key at a site of the connection, or its sensor was at no machine at the
+    /// time of the sample.
+    /// </summary>
     UnknownChannel,
 
     WrongUnit,

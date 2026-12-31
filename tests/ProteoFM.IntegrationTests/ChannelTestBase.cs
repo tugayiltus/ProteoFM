@@ -38,7 +38,8 @@ public abstract class ChannelTestBase(DatabaseFixture database) : MeasurementTes
 
     protected static object ChannelOf(
         Guid meter, string key, string quantity = "Energy", string unit = KilowattHour, string source = "Gateway",
-        int? expected = Expected, bool isSubmeter = false, string system = Building) => new
+        int? expected = Expected, bool isSubmeter = false, string system = Building,
+        DateTimeOffset? installedAt = null) => new
         {
             meterId = meter,
             name = $"Channel {key}",
@@ -49,6 +50,7 @@ public abstract class ChannelTestBase(DatabaseFixture database) : MeasurementTes
             key,
             expectedSeconds = expected,
             isSubmeter,
+            installedAt,
         };
 
     protected static object ManualOf(Guid meter, string quantity = "Energy", string unit = KilowattHour) => new
@@ -96,6 +98,16 @@ public abstract class ChannelTestBase(DatabaseFixture database) : MeasurementTes
             isActive,
         });
     }
+
+    /// <summary>Records that the sensor of a channel left its machine.</summary>
+    protected async Task<Answer> RemoveSensorAsync(
+        Guid id, DateTimeOffset at, string reason = "It is needed at the other pump.") =>
+        await Planner.PostAsync($"channels/{id}/remove", new
+        {
+            version = (await ReadChannelAsync(id)).GetProperty("version").GetInt32(),
+            removedAt = at,
+            reason,
+        });
 
     /// <summary>Connects a system for some sites, and returns its key.</summary>
     protected async Task<string> ConnectAsync(string system = Building, string scope = "SendSamples", params Guid[] sites)

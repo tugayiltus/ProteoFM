@@ -32,7 +32,7 @@ internal sealed partial class SweepWorker(
     VendorDocumentSweep vendorDocuments, VendorContractSweep vendorContracts,
     PatrolSweep patrols, IncidentNoticeSweep incidents, VisitorSweep visitors, PermitSweep permits,
     EnvironmentSweep environment, SharingSweep sharing, ReportSweep reports, IntegrationSweep integrations,
-    SampleSweep samples, RiskSweep risks, TimeProvider clock, ILogger<SweepWorker> logger) : BackgroundService
+    SampleSweep samples, ConnectionSweep connections, RiskSweep risks, TimeProvider clock, ILogger<SweepWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
 
@@ -49,7 +49,7 @@ internal sealed partial class SweepWorker(
                          vendorDocuments.RunAsync, vendorContracts.RunAsync,
                          patrols.RunAsync, incidents.RunAsync, visitors.RunAsync, permits.RunAsync,
                          environment.RunAsync, sharing.RunAsync, reports.RunAsync, integrations.RunAsync,
-                         samples.RunAsync, risks.RunAsync,
+                         samples.RunAsync, connections.RunAsync, risks.RunAsync,
                      ])
             {
                 try

@@ -21,7 +21,7 @@ public sealed class SampleService(ProteoDbContext context, IntegrationAccess acc
             var (channels, judged) = await JudgeAsync(connector, request, token);
             context.AddRange(judged.Added);
             await context.SaveChangesAsync(token);
-            await feed.FeedAsync(connector, channels.Values, judged.Added, token);
+            await feed.FeedAsync(connector, channels.SelectMany(rows => rows), judged.Added, token);
             return judged.Answer;
         }, cancellationToken);
     }
@@ -35,7 +35,7 @@ public sealed class SampleService(ProteoDbContext context, IntegrationAccess acc
             async (connector, token) => (await JudgeAsync(connector, request, token)).Judged.Answer, cancellationToken);
     }
 
-    private async Task<(IReadOnlyDictionary<string, KnownChannel> Channels, JudgedSamples Judged)> JudgeAsync(
+    private async Task<(ILookup<string, KnownChannel> Channels, JudgedSamples Judged)> JudgeAsync(
         Connector connector, NewSamples request, CancellationToken cancellationToken)
     {
         request.Check();

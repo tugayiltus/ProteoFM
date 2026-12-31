@@ -560,6 +560,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<ChannelChoice> ChannelChoices => Set<ChannelChoice>();
 
+    public DbSet<ChannelOutage> ChannelOutages => Set<ChannelOutage>();
+
     public DbSet<Sample> Samples => Set<Sample>();
 
     public DbSet<SampleSum> SampleSums => Set<SampleSum>();
@@ -887,6 +889,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<DatasetSnapshot>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Channel>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ChannelChoice>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ChannelOutage>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Sample>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SampleSum>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MachineCode>().HasQueryFilter(row => row.TenantId == TenantId);
