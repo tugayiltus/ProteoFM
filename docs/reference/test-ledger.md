@@ -33,7 +33,7 @@ that the card covers.
 | Accessible in light and dark, 360 px, 200% text | `screens.spec.ts` | Passed in Chromium and WebKit. No screen reader was used. |
 | Brand name from one manifest | `brand.test.ts` | Passed |
 | Clean installation, restart, outage and recovery, limits | `tools/test-deployment.sh`, `journey.spec.ts`, `restart.spec.ts`, `leave.spec.ts` | Passed on macOS with Colima |
-| F0-T: clean installation twice on empty databases | `tools/test-clean-install.sh`, on GitHub the part `clean-install` | Passed on macOS, 2026-12-25, commit `679c8bf`. On GitHub not run yet |
+| F0-T: clean installation twice on empty databases | `tools/test-clean-install.sh`, on GitHub the part `clean-install` | Passed on macOS, 2026-12-25, commit `679c8bf`, and on GitHub with every pull request, last with 73 |
 
 ## K1, identity and master data
 
@@ -233,8 +233,6 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 
 ## M1, maintenance plans
 
-`Written` means that the tests are written and wait for their first green run.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
 | 31 January, a short month, a leap year and the change to summer time | `MaintenanceScheduleTests`, `MaintenanceSweepTests.ThirtyFirstOfJanuaryAndTheShortMonthAfterItGiveOnePieceOfWorkEach` | Passed |
@@ -265,8 +263,6 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | Pages: accessible, and usable on a screen of 320 px | `maintenance.spec.ts`, `screens.spec.ts` | Passed |
 
 ## WB1, request catalog
-
-`Written` means that the tests are written and wait for their first green run.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -427,25 +423,25 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | M5-T: no record of a last control promises official conformity | `LastControlTests.EachAnswerSaysThatItIsNoGuarantee` | Passed |
 | A16-T: the failed control, what prevents it and the repeated control stand together on the page of the work | `connections.test.tsx`, `controls.spec.ts` | Passed |
 | A16: the form of the last control is chosen in the draft, and a conflict about it is shown | `procedureEditor.test.tsx`, `procedureDraft.test.ts` | Passed |
-| G6-T: a missed point is raised once, also when the sweep runs twice | `PatrolSweepTests.AMissedPointIsRaisedOnceAlsoWhenTheSweepRunsTwice`, `PatrolSweepTests.APatrolThatNobodyBeganRaisesEachPointWithOneMessage`, `PatrolSweepTests.APointThatWasLeftOutIsRaisedWhenThePatrolEndsAndNotAgainLater`, `PatrolSweepTests.AVisitAfterTheTimeKeepsTheMiss`, `SecurityIsolationTests.NothingIsRaisedTwice`, `patrols.test.tsx` | Written, not run yet |
-| G6-T: an open incident is not lost at the handover of a shift | `SecurityHandoverTests.EachOpenIncidentGoesOverAndIsAccepted`, `SecurityHandoverTests.AnIncidentThatCameMeanwhileIsNotLost`, `SecurityHandoverTests.RecordingAndAcceptingAtTheSameTimeLosesNothing`, `handovers.test.tsx`, `security.spec.ts` | Written, not run yet |
-| G6-T: somebody without the right finds no incident through search, files, exports, notices, history or counts | `IncidentAccessTests.WithoutTheRightNothingShowsTheIncident`, `IncidentAccessTests.AGuardOfAnotherSiteFindsNothing`, `IncidentAccessTests.TheLogKeepsNoWordOfTheIncident`, `IncidentAccessTests.TheRightEndsWithTheRole`, `IncidentNoticeTests.ANoticeNamesNoContent`, `incidents.test.tsx`, `reports.test.tsx`, `closedPages.test.tsx` | Written, not run yet |
-| G6-T: a point is confirmed by its label while the location is off | `PatrolTests.APointIsConfirmedByItsLabelWhileTheLocationIsOff`, `PatrolTests.TheLabelOfAnotherPlaceConfirmsNothing`, `PatrolTests.TheAddressesOfTheRoundsDoNotGetAroundTheLabel`, `patrols.test.tsx`, `security.spec.ts` | Written, not run yet |
-| G6: an incident without an answer is told level by level, and the first answer ends it | `IncidentNoticeTests.WithoutAnAnswerTheNoticeClimbsLevelByLevel`, `IncidentNoticeTests.TheFirstAnswerEndsTheChain`, `IncidentNoticeTests.ALevelWithoutAnybodyTellsTheAdministrators`, `IncidentNoticeTests.WhoLostTheRightIsNotToldAndNotLedThere`, `NotificationPreferencesTests.OnlyDecisionsAndIncidentsCannotBeTurnedOff` | Written, not run yet |
-| G6: an incident has a severity, evidence and a response, and a supervisor who had no part in it reviews it | `IncidentTests.AnIncidentIsAnsweredResolvedAndClosedByTheSupervisor`, `IncidentTests.TheReviewSendsAnIncidentBackWithItsReason`, `IncidentTests.NobodyReviewsWhatTheyRecordedOrAnswered`, `IncidentTests.EvidenceIsKeptWithTheIncident`, `incidents.test.tsx`, `security.spec.ts` | Written, not run yet |
-| G6: only somebody who sees incidents gives the role that opens them | `MemberTests.OnlySomebodyWhoSeesIncidentsMakesAGuard`, `AccessRulesTests`, `members.test.tsx` | Written, not run yet |
-| G6: a visitor has only the necessary fields, and is deleted after the retention time | `VisitorTests.OnlyTheNecessaryFieldsAreKept`, `VisitorTests.AVisitorIsDeletedAfterTheRetentionTime`, `VisitorTests.EarlierDeletionTakesTheRightToHandlePersonalData`, `PersonalDataTests.ClearingTakesTheHostOfVisitorsAndTheNotesOfTheShifts`, `visitors.test.tsx` | Written, not run yet |
-| G6: the reports show patrol compliance and the time to the first answer, with the same limits | `PatrolSweepTests.TheReportCountsWhatWasInTimeAndWhatWasMissed`, `IncidentTests.TheReportShowsHowFastIncidentsWereAnswered`, `reports.test.tsx`, `security.spec.ts` | Written, not run yet |
-| G6: the tables of security stay inside their organization, and the API cannot rewrite what happened | `SecurityIsolationTests`, `IsolationCatalogTests` | Written, not run yet |
-| G7-T: work that needs a permit begins on no way without a valid one | `WorkPermitGateTests.WorkStartsOnlyUnderAStartedPermit`, `WorkPermitGateTests.RestingWorkGoesOnOnlyUnderAPermit`, `WorkPermitFieldTests.TheDispatcherDoesNotContinueWithoutAPermit`, `WorkPermitFieldTests.NobodyArrivesWithoutAPermit`, `WorkPermitGateTests.AnInspectionOfTheWorkNeedsThePermitToo`, `WorkPermitGateTests.NoStepOfAnInspectionIsTakenWithoutThePermit`, `WorkPermitGateTests.ReturnedWorkWaitsForANewPermit`, `WorkPermitGateTests.OnlyTheCrewWorksUnderThePermit`, `permits.test.tsx` | Written, not run yet |
-| G7-T: an expired permit, or a change of the place, the period, the crew, the kind of work or the measures, needs a new validation, and running work stops | `WorkPermitExpiryTests.TheEndOfThePeriodStopsTheWork`, `WorkPermitExpiryTests.APermitInItsPeriodGoesOn`, `WorkPermitGateTests.AnExpiredPermitCountsNoMore`, `WorkPermitGateTests.AnotherPlaceNeedsANewApproval`, `WorkPermitGateTests.AnotherPlaceEndsAnApprovalThatWasNotUsed`, `WorkPermitGateTests.NewMeasuresNeedANewApproval`, `WorkPermitGateTests.ASuspendedPermitStopsTheWorkAndItsTimer`, `WorkPermitTests.ARenewalIsValidatedLikeTheFirstPermit` | Written, not run yet |
-| G7-T: nobody approves their own permit, also not with a second role or as a member of the crew | `WorkPermitTests.NobodyApprovesTheirOwnPermit`, `WorkPermitTests.NobodyOfTheCrewOrOfTheWorkDecides`, `WorkPermitTests.WhoeverHandedThePlaceBackDoesNotClose`, `WorkPermitTests.NobodyWithAPartInTheWorkCloses`, `permits.test.tsx` | Written, not run yet |
-| G7-T: without a connection no step is offered and nothing is kept to be sent later | `permits.test.tsx`, `work-permits.spec.ts` | Written, not run yet |
-| G7: a change of the kind or the category does not drop a needed permit, and whoever lifts it never does the work | `WorkPermitNeedTests.ANewKindKeepsTheNeed`, `WorkPermitNeedTests.ANewCategoryKeepsTheNeed`, `WorkPermitNeedTests.TheApprovalOfARequestKeepsTheNeed`, `WorkPermitNeedTests.ANewKindBringsItsNeedAtOnce`, `WorkPermitNeedTests.ANeedIsLiftedWithAReasonThatStays`, `WorkPermitNeedTests.WhoeverLiftedANeedNeverDoesTheWork`, `WorkPermitNeedTests.ALaterPermitDoesNotLetTheLifterWork`, `permits.test.tsx` | Written, not run yet |
-| G7: approval and start are two actions with two rights, and the approval and the hand-back are signed | `WorkPermitTests.APermitGoesFromTheDraftToTheClosing`, `WorkPermitTests.TheApprovalDoesNotStartThePermit`, `WorkPermitTests.TheStartConfirmsEveryPrecondition`, `WorkPermitTests.ASignatureIsAnOwnNewPictureOfTheWork`, `WorkPermitTests.ASignatureStandsForOneStep`, `permits.test.tsx`, `work-permits.spec.ts` | Written, not run yet |
-| G7: a type has versions, and a published one never changes | `WorkPermitTypeTests.AnOrganizationWritesItsOwnType`, `WorkPermitTypeTests.APublishedVersionNeverChanges`, `WorkPermitTypeTests.OnlyAPublishedTypeIsRequiredAndARequiredTypeStaysActive`, `WorkPermitTypeTests.OnlyAdministratorsOfTheOrganizationChangeTypes`, `permitTypes.test.tsx` | Written, not run yet |
-| G7: hidden work shows none of its permits, and a notice names no content | `WorkPermitVisibilityTests.ThePermitsOfAnotherFacilityAreNotFound`, `WorkPermitVisibilityTests.TheListIsFilteredByStateAndSearch`, `WorkPermitExpiryTests.EveryNoticeReachesItsPerson` | Written, not run yet |
-| G7: the database keeps the organizations apart and the core of the rules | `WorkPermitIsolationTests.APermitBeginsAsADraft`, `WorkPermitIsolationTests.WorkHasOneStartedPermitOfAType`, `WorkPermitIsolationTests.TheNeedOfAWorkOrderIsNotDeleted`, `IsolationCatalogTests` | Written, not run yet |
+| G6-T: a missed point is raised once, also when the sweep runs twice | `PatrolSweepTests.AMissedPointIsRaisedOnceAlsoWhenTheSweepRunsTwice`, `PatrolSweepTests.APatrolThatNobodyBeganRaisesEachPointWithOneMessage`, `PatrolSweepTests.APointThatWasLeftOutIsRaisedWhenThePatrolEndsAndNotAgainLater`, `PatrolSweepTests.AVisitAfterTheTimeKeepsTheMiss`, `SecurityIsolationTests.NothingIsRaisedTwice`, `patrols.test.tsx` | Passed |
+| G6-T: an open incident is not lost at the handover of a shift | `SecurityHandoverTests.EachOpenIncidentGoesOverAndIsAccepted`, `SecurityHandoverTests.AnIncidentThatCameMeanwhileIsNotLost`, `SecurityHandoverTests.RecordingAndAcceptingAtTheSameTimeLosesNothing`, `handovers.test.tsx`, `security.spec.ts` | Passed |
+| G6-T: somebody without the right finds no incident through search, files, exports, notices, history or counts | `IncidentAccessTests.WithoutTheRightNothingShowsTheIncident`, `IncidentAccessTests.AGuardOfAnotherSiteFindsNothing`, `IncidentAccessTests.TheLogKeepsNoWordOfTheIncident`, `IncidentAccessTests.TheRightEndsWithTheRole`, `IncidentNoticeTests.ANoticeNamesNoContent`, `incidents.test.tsx`, `reports.test.tsx`, `closedPages.test.tsx` | Passed |
+| G6-T: a point is confirmed by its label while the location is off | `PatrolTests.APointIsConfirmedByItsLabelWhileTheLocationIsOff`, `PatrolTests.TheLabelOfAnotherPlaceConfirmsNothing`, `PatrolTests.TheAddressesOfTheRoundsDoNotGetAroundTheLabel`, `patrols.test.tsx`, `security.spec.ts` | Passed |
+| G6: an incident without an answer is told level by level, and the first answer ends it | `IncidentNoticeTests.WithoutAnAnswerTheNoticeClimbsLevelByLevel`, `IncidentNoticeTests.TheFirstAnswerEndsTheChain`, `IncidentNoticeTests.ALevelWithoutAnybodyTellsTheAdministrators`, `IncidentNoticeTests.WhoLostTheRightIsNotToldAndNotLedThere`, `NotificationPreferencesTests.OnlyWhatWaitsForSomebodyAndMessagesStayWhenEverythingIsOff` | Passed |
+| G6: an incident has a severity, evidence and a response, and a supervisor who had no part in it reviews it | `IncidentTests.AnIncidentIsAnsweredResolvedAndClosedByTheSupervisor`, `IncidentTests.TheReviewSendsAnIncidentBackWithItsReason`, `IncidentTests.NobodyReviewsWhatTheyRecordedOrAnswered`, `IncidentTests.EvidenceIsKeptWithTheIncident`, `incidents.test.tsx`, `security.spec.ts` | Passed |
+| G6: only somebody who sees incidents gives the role that opens them | `MemberTests.OnlySomebodyWhoSeesIncidentsMakesAGuard`, `AccessRulesTests`, `members.test.tsx` | Passed |
+| G6: a visitor has only the necessary fields, and is deleted after the retention time | `VisitorTests.OnlyTheNecessaryFieldsAreKept`, `VisitorTests.AVisitorIsDeletedAfterTheRetentionTime`, `VisitorTests.EarlierDeletionTakesTheRightToHandlePersonalData`, `PersonalDataTests.ClearingTakesTheHostOfVisitorsAndTheNotesOfTheShifts`, `visitors.test.tsx` | Passed |
+| G6: the reports show patrol compliance and the time to the first answer, with the same limits | `PatrolSweepTests.TheReportCountsWhatWasInTimeAndWhatWasMissed`, `IncidentTests.TheReportShowsHowFastIncidentsWereAnswered`, `reports.test.tsx`, `security.spec.ts` | Passed |
+| G6: the tables of security stay inside their organization, and the API cannot rewrite what happened | `SecurityIsolationTests`, `IsolationCatalogTests` | Passed |
+| G7-T: work that needs a permit begins on no way without a valid one | `WorkPermitGateTests.WorkStartsOnlyUnderAStartedPermit`, `WorkPermitGateTests.RestingWorkGoesOnOnlyUnderAPermit`, `WorkPermitFieldTests.TheDispatcherDoesNotContinueWithoutAPermit`, `WorkPermitFieldTests.NobodyArrivesWithoutAPermit`, `WorkPermitGateTests.AnInspectionOfTheWorkNeedsThePermitToo`, `WorkPermitGateTests.NoStepOfAnInspectionIsTakenWithoutThePermit`, `WorkPermitGateTests.ReturnedWorkWaitsForANewPermit`, `WorkPermitGateTests.OnlyTheCrewWorksUnderThePermit`, `permits.test.tsx` | Passed |
+| G7-T: an expired permit, or a change of the place, the period, the crew, the kind of work or the measures, needs a new validation, and running work stops | `WorkPermitExpiryTests.TheEndOfThePeriodStopsTheWork`, `WorkPermitExpiryTests.APermitInItsPeriodGoesOn`, `WorkPermitGateTests.AnExpiredPermitCountsNoMore`, `WorkPermitGateTests.AnotherPlaceNeedsANewApproval`, `WorkPermitGateTests.AnotherPlaceEndsAnApprovalThatWasNotUsed`, `WorkPermitGateTests.NewMeasuresNeedANewApproval`, `WorkPermitGateTests.ASuspendedPermitStopsTheWorkAndItsTimer`, `WorkPermitTests.ARenewalIsValidatedLikeTheFirstPermit` | Passed |
+| G7-T: nobody approves their own permit, also not with a second role or as a member of the crew | `WorkPermitTests.NobodyApprovesTheirOwnPermit`, `WorkPermitTests.NobodyOfTheCrewOrOfTheWorkDecides`, `WorkPermitTests.WhoeverHandedThePlaceBackDoesNotClose`, `WorkPermitTests.NobodyWithAPartInTheWorkCloses`, `permits.test.tsx` | Passed |
+| G7-T: without a connection no step is offered and nothing is kept to be sent later | `permits.test.tsx`, `work-permits.spec.ts` | Passed |
+| G7: a change of the kind or the category does not drop a needed permit, and whoever lifts it never does the work | `WorkPermitNeedTests.ANewKindKeepsTheNeed`, `WorkPermitNeedTests.ANewCategoryKeepsTheNeed`, `WorkPermitNeedTests.TheApprovalOfARequestKeepsTheNeed`, `WorkPermitNeedTests.ANewKindBringsItsNeedAtOnce`, `WorkPermitNeedTests.ANeedIsLiftedWithAReasonThatStays`, `WorkPermitNeedTests.WhoeverLiftedANeedNeverDoesTheWork`, `WorkPermitNeedTests.ALaterPermitDoesNotLetTheLifterWork`, `permits.test.tsx` | Passed |
+| G7: approval and start are two actions with two rights, and the approval and the hand-back are signed | `WorkPermitTests.APermitGoesFromTheDraftToTheClosing`, `WorkPermitTests.TheApprovalDoesNotStartThePermit`, `WorkPermitTests.TheStartConfirmsEveryPrecondition`, `WorkPermitTests.ASignatureIsAnOwnNewPictureOfTheWork`, `WorkPermitTests.ASignatureStandsForOneStep`, `permits.test.tsx`, `work-permits.spec.ts` | Passed |
+| G7: a type has versions, and a published one never changes | `WorkPermitTypeTests.AnOrganizationWritesItsOwnType`, `WorkPermitTypeTests.APublishedVersionNeverChanges`, `WorkPermitTypeTests.OnlyAPublishedTypeIsRequiredAndARequiredTypeStaysActive`, `WorkPermitTypeTests.OnlyAdministratorsOfTheOrganizationChangeTypes`, `permitTypes.test.tsx` | Passed |
+| G7: hidden work shows none of its permits, and a notice names no content | `WorkPermitVisibilityTests.ThePermitsOfAnotherFacilityAreNotFound`, `WorkPermitVisibilityTests.TheListIsFilteredByStateAndSearch`, `WorkPermitExpiryTests.EveryNoticeReachesItsPerson` | Passed |
+| G7: the database keeps the organizations apart and the core of the rules | `WorkPermitIsolationTests.APermitBeginsAsADraft`, `WorkPermitIsolationTests.WorkHasOneStartedPermitOfAType`, `WorkPermitIsolationTests.TheNeedOfAWorkOrderIsNotDeleted`, `IsolationCatalogTests` | Passed |
 
 ## D1, work by location
 
@@ -468,8 +464,6 @@ M2), and the last measurements (M6). `screens.md` says so for the page of a loca
 | The page of a location shows only what the person may see | `LocationLabelTests.ATechnicianSeesAtALocationOnlyTheOwnWorkAndNoDescription`, `LocationLabelTests.ALocationListsItsAssetsAndThoseBelow`, `locations.test.tsx`, `screens.spec.ts` | Passed |
 
 ## N3, free trial and samples
-
-The state changes to Passed with the first green run.
 
 The server says for every record whether it is a sample, and the pages show it as a word.
 
@@ -499,8 +493,6 @@ The server says for every record whether it is a sample, and the pages show it a
 | Isolation and upgrade | `TrialIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheTrialMigrationLeavesNothingBehindAndRunsAgain` | Passed |
 
 ## M2, gallery of ready forms
-
-`Written` means that the tests are written and wait for their first green run.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -563,8 +555,6 @@ The server says for every record whether it is a sample, and the pages show it a
 
 ## WB3, field rules by type of work
 
-`Written` means that the tests are written and wait for their first green run.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
 | WB3-T: at a border of 300 m, 100 m is accepted, 450 m refused, and 295 m with ±20 m uncertain | `PlaceDistanceTests.TheCircleOfAccuracyDecidesAtTheBorder`, `FieldRulePlaceTests.TheServerDecidesAboutTheBorder`, `conditions.test.tsx`, `fieldRules.spec.ts` | Passed |
@@ -584,7 +574,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | The place is measured only at the action, and work without a rule asks for none | `FieldRulePlaceTests.NobodyAsksForAPositionWithoutARule`, `conditions.test.tsx`, `requests.test.tsx`, `workOrders.test.tsx`, `fieldRules.spec.ts` | Passed |
 | An uncertain place is measured again or reviewed | `FieldRulePlaceTests.APlannerDecidesAboutAnUncertainPlace`, `FieldRulePlaceTests.ARefusedReviewLeavesOnlyAnotherMeasurement`, `conditions.test.tsx` | Passed |
 | A condition is left out only with an exception, a right and a reason, and never by the person who does the work | `FieldRuleExceptionTests`, `FieldRulePlaceTests.NobodyReviewsTheOwnPlaceAndNobodyReviewsAnOutsideOne`, `conditions.test.tsx` | Passed |
-| An exceeded limit opens one follow-up | `FieldRuleMeasurementTests.AnExceededLimitOpensOneFollowUpAndNotASecond`, `FieldRuleMeasurementTests.MeasurementsAtTheSameTimeOpenOneFollowUp` | Written. The compliance card takes the work from here. |
+| An exceeded limit opens one follow-up | `FieldRuleMeasurementTests.AnExceededLimitOpensOneFollowUpAndNotASecond`, `FieldRuleMeasurementTests.MeasurementsAtTheSameTimeOpenOneFollowUp` | Passed. The compliance card takes the work from here. |
 | Rules that contradict a category are not published | `FieldRuleSetTests.AConflictWithACategoryStopsPublishingAndNamesBoth`, `FieldRuleSetTests.ACategoryThatChangesAfterPublishingIsNamed`, `fieldRules.test.tsx` | Passed |
 | Draft, versions and the center of a site or an asset | `FieldRuleSetTests`, `FieldRulePlaceTests.ManagersKeepTheCenter`, `fieldRules.test.tsx` | Passed |
 | Measured places go away after their days | `FieldRulePlaceTests.TheMeasurementGoesAwayAfterItsDaysAndTheOutcomeStays` | Passed |
@@ -592,8 +582,6 @@ The server says for every record whether it is a sample, and the pages show it a
 | Camera, microphone and place only for the own address | `tools/test-deployment.sh` | Passed |
 
 ## M7, downtime and reliability
-
-`Written` means that the tests are written and wait for their first green run.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -619,66 +607,61 @@ has no record yet (ADR-0051).
 
 ## S7, own roles, names of states and rules
 
-`Written` means that the tests are written and wait for their first green run.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
-| S7-T: nobody gives a permission that they do not have, also not through a role that is widened later | `RoleProfileTests.NobodyGivesAPermissionThatTheyDoNotHave`, `RoleProfileTests.NobodyWidensARoleThatOthersHave`, `AccessRulesTests` | Written |
-| S7-T: an own name of a state changes neither the promise nor the closing rules | `StatusNameTests.AnOwnNameChangesNeitherThePromiseNorTheClosing`, `StatusNameTests.TheExportAndTheFilterKeepTheState` | Written |
-| S7-T: the same event and version of a rule run once | `AutomationTests.TheSameEventAndVersionRunOnce` | Written |
-| The last administrator stays, and the roles of the app stay as they were | `RoleProfileTests.TheLastAdministratorStays`, `RoleProfileTests.TheRolesOfTheAppStayAsTheyWere` | Written |
-| What a rule does starts no other rule | `AutomationTests.WhatARuleDoesStartsNoOtherRule` | Written |
-| An action passes the same checks as one of a person, and a refused one stands in the history | `AutomationTests.ARefusedActionStandsInTheHistory`, `AutomationTests.ARuleKeepsToTheTeamsOfASensitiveCategory`, `AutomationTests.ARuleEndsWithTheRightsOfItsPublisher` | Written |
-| Assign, tell people and follow-up work | `AutomationTests.ARuleGivesNewWorkToATechnician`, `AutomationTests.AChangeOfTheStateTellsThePlannersOnce`, `AutomationTests.AFollowUpStandsInTheSamePlaceAndNamesItsSource` | Written |
-| A trial writes nothing, a published version never changes, and a stopped rule does nothing | `AutomationTests.ATrialAnswersAndWritesNothing`, `AutomationTests.APublishedVersionNeverChanges`, `AutomationTests.AStoppedRuleDoesNothingAndAnOldVersionEnds` | Written |
-| Rules, trial, versions, history, own roles and names of states in the web app | `workflows.test.tsx`, `ownRoles.test.tsx`, `workflows.spec.ts`, `screens.spec.ts` | Written |
-| Isolation, and a trial that is over is read-only | `IsolationCatalogTests`, `TrialReadOnlyTests` | Written |
-| G9-T: a refused permission of the device does not stop an assignment by hand | `LiveBoardTests.ARefusedDevicePermissionDoesNotStopAnAssignmentByHand` | Written, not run yet |
-| G9-T: no sample is taken in a break, after the membership or after the shift | `SharingSessionTests.NoSampleIsTakenInABreak`, `SharingSessionTests.NoSampleIsTakenAfterTheMembershipEnded`, `SharingSessionTests.NoSampleIsTakenAfterThePersonLeftTheSite`, `SharingSessionTests.NoSampleIsTakenAfterTheShift`, `SharingRulesTests` | Written, not run yet |
-| G9-T: a late point from outside the session is refused | `SharingSessionTests.ALatePointFromOutsideTheSessionIsRefused` | Written, not run yet |
-| G9-T: nobody without the right at the site gets the live stream, also not after the right is lost | `LiveBoardTests.OnlyTheOwnPermissionAtTheSiteOpensTheBoardAndTheStream`, `LiveBoardTests.ALostRightEndsTheStream` | Written, not run yet |
-| G9-T: a track goes after its retention | `SharingSweepTests.ATrackGoesAfterItsRetention` | Written, not run yet |
-| G9: the person sees who looked, personal data is cleared, and a vendor reads nothing | `LiveBoardTests.ThePersonSeesWhoHasLooked`, `PersonalDataTests.ClearingDeletesTheSharedPositionsOfThePerson`, `LocationSharingIsolationTests` | Written, not run yet |
-| G9: the organization decides about purpose, audience, sampling and retention in the web app, and withdraws the decision | `sharingPolicy.test.tsx`, `screens.spec.ts` | Written, not run yet |
-| G9: a person starts, pauses and stops sharing the own position, with the rules before the button and a sign above every page | `locationSharing.test.tsx`, `screens.spec.ts` | Written, not run yet |
-| G9: this browser sends at the pace of the organization, only while the page is visible, keeps nothing and ends at once | `sender.test.tsx` | Written, not run yet |
-| G9: a person sees the own sessions, the own track and who looked at it | `history.test.tsx` | Written, not run yet |
-| G9: the live board of one site takes the positions off the screen with the connection, the right or the page | `liveBoard.test.tsx`, `liveLocation.spec.ts`, `screens.spec.ts` | Written, not run yet |
+| S7-T: nobody gives a permission that they do not have, also not through a role that is widened later | `RoleProfileTests.NobodyGivesAPermissionThatTheyDoNotHave`, `RoleProfileTests.NobodyWidensARoleThatOthersHave`, `AccessRulesTests` | Passed |
+| S7-T: an own name of a state changes neither the promise nor the closing rules | `StatusNameTests.AnOwnNameChangesNeitherThePromiseNorTheClosing`, `StatusNameTests.TheExportAndTheFilterKeepTheState` | Passed |
+| S7-T: the same event and version of a rule run once | `AutomationTests.TheSameEventAndVersionRunOnce` | Passed |
+| The last administrator stays, and the roles of the app stay as they were | `RoleProfileTests.TheLastAdministratorStays`, `RoleProfileTests.TheRolesOfTheAppStayAsTheyWere` | Passed |
+| What a rule does starts no other rule | `AutomationTests.WhatARuleDoesStartsNoOtherRule` | Passed |
+| An action passes the same checks as one of a person, and a refused one stands in the history | `AutomationTests.ARefusedActionStandsInTheHistory`, `AutomationTests.ARuleKeepsToTheTeamsOfASensitiveCategory`, `AutomationTests.ARuleEndsWithTheRightsOfItsPublisher` | Passed |
+| Assign, tell people and follow-up work | `AutomationTests.ARuleGivesNewWorkToATechnician`, `AutomationTests.AChangeOfTheStateTellsThePlannersOnce`, `AutomationTests.AFollowUpStandsInTheSamePlaceAndNamesItsSource` | Passed |
+| A trial writes nothing, a published version never changes, and a stopped rule does nothing | `AutomationTests.ATrialAnswersAndWritesNothing`, `AutomationTests.APublishedVersionNeverChanges`, `AutomationTests.AStoppedRuleDoesNothingAndAnOldVersionEnds` | Passed |
+| Rules, trial, versions, history, own roles and names of states in the web app | `workflows.test.tsx`, `ownRoles.test.tsx`, `workflows.spec.ts`, `screens.spec.ts` | Passed |
+| Isolation, and a trial that is over is read-only | `IsolationCatalogTests`, `TrialReadOnlyTests` | Passed |
+| G9-T: a refused permission of the device does not stop an assignment by hand | `LiveBoardTests.ARefusedDevicePermissionDoesNotStopAnAssignmentByHand` | Passed |
+| G9-T: no sample is taken in a break, after the membership or after the shift | `SharingSessionTests.NoSampleIsTakenInABreak`, `SharingSessionTests.NoSampleIsTakenAfterTheMembershipEnded`, `SharingSessionTests.NoSampleIsTakenAfterThePersonLeftTheSite`, `SharingSessionTests.NoSampleIsTakenAfterTheShift`, `SharingRulesTests` | Passed |
+| G9-T: a late point from outside the session is refused | `SharingSessionTests.ALatePointFromOutsideTheSessionIsRefused` | Passed |
+| G9-T: nobody without the right at the site gets the live stream, also not after the right is lost | `LiveBoardTests.OnlyTheOwnPermissionAtTheSiteOpensTheBoardAndTheStream`, `LiveBoardTests.ALostRightEndsTheStream` | Passed |
+| G9-T: a track goes after its retention | `SharingSweepTests.ATrackGoesAfterItsRetention` | Passed |
+| G9: the person sees who looked, personal data is cleared, and a vendor reads nothing | `LiveBoardTests.ThePersonSeesWhoHasLooked`, `PersonalDataTests.ClearingDeletesTheSharedPositionsOfThePerson`, `LocationSharingIsolationTests` | Passed |
+| G9: the organization decides about purpose, audience, sampling and retention in the web app, and withdraws the decision | `sharingPolicy.test.tsx`, `screens.spec.ts` | Passed |
+| G9: a person starts, pauses and stops sharing the own position, with the rules before the button and a sign above every page | `locationSharing.test.tsx`, `screens.spec.ts` | Passed |
+| G9: this browser sends at the pace of the organization, only while the page is visible, keeps nothing and ends at once | `sender.test.tsx` | Passed |
+| G9: a person sees the own sessions, the own track and who looked at it | `history.test.tsx` | Passed |
+| G9: the live board of one site takes the positions off the screen with the connection, the right or the page | `liveBoard.test.tsx`, `liveLocation.spec.ts`, `screens.spec.ts` | Passed |
 
 ## G10, translation of content
 
-`Written` means that the tests are written and wait for their first green run. Messages (S5) and work permits (G7)
-are not translated yet.
+Messages (S5) and work permits (G7) are not translated yet.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| G10-T: work written in Turkish appears in English to an English reader, and the original stays | `TranslationTests.WorkWrittenInTurkishIsReadInEnglish` | Written |
-| G10-T: a changed source or glossary makes the old translation invalid | `TranslationTests.AChangedSourceMakesTheOldTranslationInvalid`, `TranslationTests.ANewGlossaryVersionTranslatesAgain` | Written |
-| G10-T: part codes, names, units and numbers stay as they are | `ProtectedTextTests`, `TranslationTests.CodesNamesUnitsAndNumbersStayAndDoNotLeave`, `TranslationTests.ATranslationThatLostANumberIsRefused`, `TranslationTests.ASignThatTheServerPutsBeforeANumberIsRefused` | Written |
-| No person of a vendor reaches a translation, a glossary or the settings, also not past the API | `VendorIsolationTests.TheDatabaseKeepsTranslationsFromEveryVendor`, `VendorEndpointTests.EveryOtherEndpointRefusesAPersonOfAVendor` | Written |
-| G10-T: who loses the right to the source loses the translation | `TranslationTests.ALostRightClosesTheStoredTranslationToo` | Written |
-| G10-T: a safety instruction in translation counts only after a person approved exactly that version | `TranslationSafetyTests.ASafetyInstructionCountsOnlyAfterAPersonApprovedIt`, `TranslationSafetyTests.AnApprovalIsForExactlyOneSourceVersion` | Written |
-| Sensitive categories, incidents and hidden work are not sent without a permission | `TranslationSafetyTests.ASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnIncidentIsSentOnlyWithThePermission`, `TranslationSafetyTests.WorkThatALimitHidesIsSentOnlyWithThePermission` | Written |
-| A failure keeps the original, ends after three calls and can be tried again | `TranslationTests.AFailureKeepsTheOriginalAndCanBeTriedAgain` | Written |
-| The address passes the guard for outbound calls, and the key never comes back | `TranslationSettingsTests.TheAddressPassesTheGuardForOutboundCalls`, `TranslationSettingsTests.TheKeyIsEncryptedAndNeverComesBack`, `LibreTranslateProviderTests` | Written |
-| Clearing a person and removing samples also remove the translations | `PersonalDataTests.ClearingRemovesTheTranslationsOfWhatThePersonWrote`, `PersonalDataTests.ClearingRemovesTheTranslationsOfAnEarlierRound`, `TranslationSafetyTests.RemovedSamplesLeaveNoTranslation` | Written |
-| After a trial that leaves people reading only, stored translations are read and no text is sent | `TranslationTrialTests` | Written |
-| A person approves or corrects a translation beside its original, and a changed number is refused at its field | `reviewTranslations.test.tsx` | Written |
-| Requests, work, reports and comments show the translation with its label and the original, and hide it after an error, a lost connection or a change | `translatedText.test.tsx` | Written |
-| A refused retry says why, and a review keeps the typed text through a lost connection | `translatedText.test.tsx`, `reviewTranslations.test.tsx` | Written |
-| The list of templates shows their names in the language of the reader | `templates.test.tsx` | Written |
-| The questions of a published procedure are shown in translation only after an approval, and the page says so | `translatedProcedure.test.tsx` | Written |
-| Who fills in an inspection reads questions, help texts, choices and follow-up questions in the approved translation, and answers are sent by key | `translatedInspection.test.tsx` | Written, not run yet |
-| Who reads an inspection before its start or after its hand-in, or its result, sees the approved translation, and what a person recorded stays original | `translatedInspection.test.tsx` | Written, not run yet |
-| The form of an inspection never waits for a translation, and one that arrives keeps what is typed | `translatedInspection.test.tsx` | Written, not run yet |
-| The phone preview shows a published version in its approved translation, and a draft as it is written | `procedurePreview.test.tsx` | Written, not run yet |
+| G10-T: work written in Turkish appears in English to an English reader, and the original stays | `TranslationTests.WorkWrittenInTurkishIsReadInEnglish` | Passed |
+| G10-T: a changed source or glossary makes the old translation invalid | `TranslationTests.AChangedSourceMakesTheOldTranslationInvalid`, `TranslationTests.ANewGlossaryVersionTranslatesAgain` | Passed |
+| G10-T: part codes, names, units and numbers stay as they are | `ProtectedTextTests`, `TranslationTests.CodesNamesUnitsAndNumbersStayAndDoNotLeave`, `TranslationTests.ATranslationThatLostANumberIsRefused`, `TranslationTests.ASignThatTheServerPutsBeforeANumberIsRefused` | Passed |
+| No person of a vendor reaches a translation, a glossary or the settings, also not past the API | `VendorIsolationTests.TheDatabaseKeepsTranslationsFromEveryVendor`, `VendorEndpointTests.EveryOtherEndpointRefusesAPersonOfAVendor` | Passed |
+| G10-T: who loses the right to the source loses the translation | `TranslationTests.ALostRightClosesTheStoredTranslationToo` | Passed |
+| G10-T: a safety instruction in translation counts only after a person approved exactly that version | `TranslationSafetyTests.ASafetyInstructionCountsOnlyAfterAPersonApprovedIt`, `TranslationSafetyTests.AnApprovalIsForExactlyOneSourceVersion` | Passed |
+| Sensitive categories, incidents and hidden work are not sent without a permission | `TranslationSafetyTests.ASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnIncidentIsSentOnlyWithThePermission`, `TranslationSafetyTests.WorkThatALimitHidesIsSentOnlyWithThePermission` | Passed |
+| A failure keeps the original, ends after three calls and can be tried again | `TranslationTests.AFailureKeepsTheOriginalAndCanBeTriedAgain` | Passed |
+| The address passes the guard for outbound calls, and the key never comes back | `TranslationSettingsTests.TheAddressPassesTheGuardForOutboundCalls`, `TranslationSettingsTests.TheKeyIsEncryptedAndNeverComesBack`, `LibreTranslateProviderTests` | Passed |
+| Clearing a person and removing samples also remove the translations | `PersonalDataTests.ClearingRemovesTheTranslationsOfWhatThePersonWrote`, `PersonalDataTests.ClearingRemovesTheTranslationsOfAnEarlierRound`, `TranslationSafetyTests.RemovedSamplesLeaveNoTranslation` | Passed |
+| After a trial that leaves people reading only, stored translations are read and no text is sent | `TranslationTrialTests` | Passed |
+| A person approves or corrects a translation beside its original, and a changed number is refused at its field | `reviewTranslations.test.tsx` | Passed |
+| Requests, work, reports and comments show the translation with its label and the original, and hide it after an error, a lost connection or a change | `translatedText.test.tsx` | Passed |
+| A refused retry says why, and a review keeps the typed text through a lost connection | `translatedText.test.tsx`, `reviewTranslations.test.tsx` | Passed |
+| The list of templates shows their names in the language of the reader | `templates.test.tsx` | Passed |
+| The questions of a published procedure are shown in translation only after an approval, and the page says so | `translatedProcedure.test.tsx` | Passed |
+| Who fills in an inspection reads questions, help texts, choices and follow-up questions in the approved translation, and answers are sent by key | `translatedInspection.test.tsx` | Passed |
+| Who reads an inspection before its start or after its hand-in, or its result, sees the approved translation, and what a person recorded stays original | `translatedInspection.test.tsx` | Passed |
+| The form of an inspection never waits for a translation, and one that arrives keeps what is typed | `translatedInspection.test.tsx` | Passed |
+| The phone preview shows a published version in its approved translation, and a draft as it is written | `procedurePreview.test.tsx` | Passed |
 | Open: procedures in an inspection that is only read, translations of messages (S5) and of work permits (G7) | None yet | Planned |
-| What is deleted or changed during the call is not stored | `TranslationTests.WhatChangesDuringTheCallIsNotStored`, `TranslationTests.ADeletedTranslationIsNotSent` | Written |
-| One sensitive use keeps an instruction or a template inside | `TranslationSafetyTests.AnInstructionOfASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnInstructionThatBecomesSensitiveWhileItWaitsIsNotSent`, `TranslationSafetyTests.EachUseForAnIncidentKeepsTheInstruction`, `TranslationSafetyTests.ALastControlIsAsSensitiveAsTheWorkThatAsksForIt`, `TranslationSafetyTests.ATemplateOfSensitiveWorkIsSentOnlyWithThePermission` | Written |
+| What is deleted or changed during the call is not stored | `TranslationTests.WhatChangesDuringTheCallIsNotStored`, `TranslationTests.ADeletedTranslationIsNotSent` | Passed |
+| One sensitive use keeps an instruction or a template inside | `TranslationSafetyTests.AnInstructionOfASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnInstructionThatBecomesSensitiveWhileItWaitsIsNotSent`, `TranslationSafetyTests.EachUseForAnIncidentKeepsTheInstruction`, `TranslationSafetyTests.ALastControlIsAsSensitiveAsTheWorkThatAsksForIt`, `TranslationSafetyTests.ATemplateOfSensitiveWorkIsSentOnlyWithThePermission` | Passed |
 
 ## M8, workforce and work schedule
-
-The state changes to Passed with the first green run.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -703,8 +686,6 @@ The state changes to Passed with the first green run.
 
 ## M9, field service
 
-The state changes to Passed with the first green run.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
 | M9-T: a refused place does not block the record of the service | `VisitTests.AVisitWithoutAPositionArrivesAndFinishes`, `visits.test.tsx`, `fieldService.spec.ts` | Passed |
@@ -721,12 +702,12 @@ The state changes to Passed with the first green run.
 
 ## Gate of F2, one day of work
 
-The state changes to Passed with the first green run. The browser cannot move the clock of an installation. A round that
+The browser cannot move the clock of an installation. A round that
 is late and the make-up round for a place that was left out are therefore only in the integration test.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| Gate of F2: a plan, a request, an inspection with corrective work and a cleaning round go through one day, and at the end nothing is open or counted twice | `OperationsDayTests`, `day.spec.ts` in `web/live` | Written, not run yet |
+| Gate of F2: a plan, a request, an inspection with corrective work and a cleaning round go through one day, and at the end nothing is open or counted twice | `OperationsDayTests`, `day.spec.ts` in `web/live` | Passed |
 
 ## Gate of F3, from a missing part to the figures
 
@@ -762,49 +743,47 @@ The screens are shown by the browser tests of the cards, so there is no test of 
 
 ## M10, operation screens and rights
 
-The tests are written and have not run yet.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
-| M10-T: a narrower right narrows list, search, counters, files, PDF and export together | `WorkTypeGrantTests.ALimitNarrowsEverythingTogether` | Written, not run yet |
-| M10-T: the schedule, calls, their export, visits and the day show hidden work only as busy time, and nobody takes, plans or begins it | `WorkTypeFieldTests` | Written, not run yet |
-| M10-T: meters, downtimes, planned maintenance, last controls and cleaning rounds follow the limit | `MeterAccessTests.WorkOutsideTheLimitOfAPersonIsNoWorkOfTheMeterForThem`, `DowntimeTests.ADowntimeDoesNotNameWorkOutsideTheLimit`, `ReliabilityTests.ThePlannedMaintenanceLeavesOutTypesOutsideTheLimit`, `LastControlTests.TheControlFollowsTheLimitOfItsWork`, `LastControlTests.NobodyOutsideTheLimitGetsAControl`, `CleaningFollowUpTests.AFollowUpOutsideTheLimitOfTheReaderIsHidden` | Written, not run yet |
-| M10-T: measurements, held batches, results and their links follow the limit | `MeasurementAlarmTests.WorkOutsideTheLimitOfAPersonIsNotShownWithItsMeasurement`, `QualityHoldTests.ACaseDoesNotNameWorkOutsideTheLimitOfTheReader`, `QualityHoldTests.ACaseOfWorkOutsideTheLimitIsHidden`, `QualityHoldTests.NobodyConfirmsAnIsolationWhoseWorkANewLimitHides`, `WorkTypeGrantTests.AFormAndAFindingFollowTheirWork` | Written, not run yet |
-| M10-T: a move on the board uses the present transitions, also with the keyboard only | `board.test.tsx`, `workOrders.spec.ts` | Written, not run yet |
-| M10-E: work in two groups does not raise the total | `WorkOverviewTests.WorkInTwoGroupsCountsOnce` | Written, not run yet |
-| M10-E: priority and delay are not told by colour alone | `board.test.tsx` | Written, not run yet |
-| M10-E: a card opens exactly the records that it counted | `WorkOverviewTests.EachFigureOpensItsRecords`, `dashboard.test.tsx` | Written, not run yet |
-| A11-T: notification after the first hour, handover after the second, once with two workers | `EscalationHandoverTests.TheFirstLevelTellsAndTheSecondHandsOverOnce`, `escalations.test.tsx` | Written, not run yet |
-| A11-T: work finished in between is not handed over | `EscalationHandoverTests.WorkThatWasHandedInStaysWhereItIs` | Written, not run yet |
-| E01-T: each of the 22 labels, corrective work counts once, and a safety incident opens no other module | `WorkLabelTests`, `WorkLabelsTests` | Written, not run yet |
-| E02-T: a look at a list marks nothing as read, and the first reading of the assigned person is recorded once | `WorkListTests.ALookAtTheListMarksNothingAsRead`, `WorkListTests.TheFirstReadingIsRecordedOnce` | Written, not run yet |
-| E03-T: another first day changes the view and leaves the due time | `UserPreferenceTests.AnotherFirstDayLeavesTheDueTimeOfTheSite`, `week.test.ts`, `weekStrip.test.tsx` | Written, not run yet |
-| E03-T: without data a target is not reached | `RepairTargetTests.WithoutDataNoTargetIsReached`, `dashboard.test.tsx` | Written, not run yet |
-| The week shows what is due and what was finished, and a number opens its records | `WorkOverviewTests.TheWeekShowsWhatIsDueAndWhatWasFinished`, `weekStrip.test.tsx` | Written, not run yet |
-| A person keeps, opens, changes and deletes filters, and nobody else sees them | `SavedFilterTests`, `savedFilters.test.tsx`, `workOrders.spec.ts` | Written, not run yet |
-| A location is copied with everything below it under new codes, without labels, assets, work and history | `LocationCopyTests`, `LocationCodesTests`, `locations.test.tsx`, `locations.spec.ts` | Written, not run yet |
-| Pages: limits by work type | `workTypeLimits.test.tsx`, `members.spec.ts` | Written, not run yet |
+| M10-T: a narrower right narrows list, search, counters, files, PDF and export together | `WorkTypeGrantTests.ALimitNarrowsEverythingTogether` | Passed |
+| M10-T: the schedule, calls, their export, visits and the day show hidden work only as busy time, and nobody takes, plans or begins it | `WorkTypeFieldTests` | Passed |
+| M10-T: meters, downtimes, planned maintenance, last controls and cleaning rounds follow the limit | `MeterAccessTests.WorkOutsideTheLimitOfAPersonIsNoWorkOfTheMeterForThem`, `DowntimeTests.ADowntimeDoesNotNameWorkOutsideTheLimit`, `ReliabilityTests.ThePlannedMaintenanceLeavesOutTypesOutsideTheLimit`, `LastControlTests.TheControlFollowsTheLimitOfItsWork`, `LastControlTests.NobodyOutsideTheLimitGetsAControl`, `CleaningFollowUpTests.AFollowUpOutsideTheLimitOfTheReaderIsHidden` | Passed |
+| M10-T: measurements, held batches, results and their links follow the limit | `MeasurementAlarmTests.WorkOutsideTheLimitOfAPersonIsNotShownWithItsMeasurement`, `QualityHoldTests.ACaseDoesNotNameWorkOutsideTheLimitOfTheReader`, `QualityHoldTests.ACaseOfWorkOutsideTheLimitIsHidden`, `QualityHoldTests.NobodyConfirmsAnIsolationWhoseWorkANewLimitHides`, `WorkTypeGrantTests.AFormAndAFindingFollowTheirWork` | Passed |
+| M10-T: a move on the board uses the present transitions, also with the keyboard only | `board.test.tsx`, `workOrders.spec.ts` | Passed |
+| M10-E: work in two groups does not raise the total | `WorkOverviewTests.WorkInTwoGroupsCountsOnce` | Passed |
+| M10-E: priority and delay are not told by colour alone | `board.test.tsx` | Passed |
+| M10-E: a card opens exactly the records that it counted | `WorkOverviewTests.EachFigureOpensItsRecords`, `dashboard.test.tsx` | Passed |
+| A11-T: notification after the first hour, handover after the second, once with two workers | `EscalationHandoverTests.TheFirstLevelTellsAndTheSecondHandsOverOnce`, `escalations.test.tsx` | Passed |
+| A11-T: work finished in between is not handed over | `EscalationHandoverTests.WorkThatWasHandedInStaysWhereItIs` | Passed |
+| E01-T: each of the 22 labels, corrective work counts once, and a safety incident opens no other module | `WorkLabelTests`, `WorkLabelsTests` | Passed |
+| E02-T: a look at a list marks nothing as read, and the first reading of the assigned person is recorded once | `WorkListTests.ALookAtTheListMarksNothingAsRead`, `WorkListTests.TheFirstReadingIsRecordedOnce` | Passed |
+| E03-T: another first day changes the view and leaves the due time | `UserPreferenceTests.AnotherFirstDayLeavesTheDueTimeOfTheSite`, `week.test.ts`, `weekStrip.test.tsx` | Passed |
+| E03-T: without data a target is not reached | `RepairTargetTests.WithoutDataNoTargetIsReached`, `dashboard.test.tsx` | Passed |
+| The week shows what is due and what was finished, and a number opens its records | `WorkOverviewTests.TheWeekShowsWhatIsDueAndWhatWasFinished`, `weekStrip.test.tsx` | Passed |
+| A person keeps, opens, changes and deletes filters, and nobody else sees them | `SavedFilterTests`, `savedFilters.test.tsx`, `workOrders.spec.ts` | Passed |
+| A location is copied with everything below it under new codes, without labels, assets, work and history | `LocationCopyTests`, `LocationCodesTests`, `locations.test.tsx`, `locations.spec.ts` | Passed |
+| Pages: limits by work type | `workTypeLimits.test.tsx`, `members.spec.ts` | Passed |
 
 ## S1, parts and stores
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| S1-T: only one of two requests gets the last unit | `WorkPartTests.OnlyOneOfTwoReservationsHoldsTheLastUnit`, `StockLedgerTests.OnlyOneOfTwoTransfersTakesTheLastUnit` | Written, not run yet |
-| S1-T: a transfer whose second line fails undoes the first | `StockLedgerTests.ATransferWhoseSecondLineFailsLeavesNothing` | Written, not run yet |
-| S1-T: a repeated return does not raise the stock | `WorkPartTests.ARepeatedReturnCountsOnce`, `WorkPartTests.TwoReturnsAtTheSameMomentNeverExceedTheIssue` | Written, not run yet |
-| S1-E: a repeated low stock makes one open proposal | `StockProposalTests.ALowStockIsProposedOnceHoweverOftenItIsReported`, `StockProposalTests.TwoWorkersAtTheSameMomentProposeOnce` | Written, not run yet |
-| S1-E: an open order that meets the target leaves no second draft | `StockProposalTests.AnOpenOrderThatCoversTheTargetLeavesNothingToPropose` | Written, not run yet |
-| U17: transfer between stores | `StockLedgerTests.ATransferWritesTwoLinesWithOneNumber`, `stock.test.tsx`, `parts.spec.ts` | Written, not run yet |
-| U18: a proposed order is decided by a person, and nothing is sent | `StockProposalTests.AProposalIsAcceptedOnce`, `StockProposalTests.OnlyWhoeverReceivesGoodsThereDecides`, `stock.test.tsx`, `parts.spec.ts` | Written, not run yet |
-| U19: needed, reserved and used belong to the work | `WorkPartTests.NeededReservedAndUsedAreThreeFacts`, `workParts.test.tsx`, `parts.spec.ts` | Written, not run yet |
-| E10-T: two parts that look alike can be told apart | `PartCatalogTests.TwoPartsThatLookAlikeCanBeToldApart`, `parts.test.tsx`, `parts.spec.ts` | Written, not run yet |
-| E10-T: a scan alone moves nothing | `StockLedgerTests.AScanNeverMovesStock`, `parts.test.tsx`, `parts.spec.ts` | Written, not run yet |
-| E10-T: whoever may only look changes no quantity | `StockLedgerTests.EachRoleMovesOnlyWhatItMay`, `parts.test.tsx`, `stock.test.tsx` | Written, not run yet |
-| A count that differs needs a reason | `StockLedgerTests.ACountWithADifferenceNeedsAReason`, `stock.test.tsx` | Written, not run yet |
-| The stock never tells of hidden sensitive work | `WorkPartTests.TheStockNeverTellsOfHiddenSensitiveWork`, `StockReportTests.TheLedgerInAFileNeverTellsOfHiddenSensitiveWork`, `StockReportTests.SlowPartsNeverTellOfHiddenSensitiveWork`, `stock.test.tsx` | Written, not run yet |
-| The stock never tells of work outside a limit by type | `WorkPartTests.TheStockNeverTellsOfWorkOutsideALimitByType`, `StockReportTests.ReportsNeverTellOfWorkOutsideALimitByType` | Written, not run yet |
-| Clearing a person keeps the movements of stock without the name | `PersonalDataTests.ClearingKeepsTheMovementsOfStockWithoutTheName` | Written, not run yet |
-| A store that fails does not hold up the comparison of the others | `FailingRecordTests.AStoreIsComparedBehindStoresThatFail` | Written, not run yet |
+| S1-T: only one of two requests gets the last unit | `WorkPartTests.OnlyOneOfTwoReservationsHoldsTheLastUnit`, `StockLedgerTests.OnlyOneOfTwoTransfersTakesTheLastUnit` | Passed |
+| S1-T: a transfer whose second line fails undoes the first | `StockLedgerTests.ATransferWhoseSecondLineFailsLeavesNothing` | Passed |
+| S1-T: a repeated return does not raise the stock | `WorkPartTests.ARepeatedReturnCountsOnce`, `WorkPartTests.TwoReturnsAtTheSameMomentNeverExceedTheIssue` | Passed |
+| S1-E: a repeated low stock makes one open proposal | `StockProposalTests.ALowStockIsProposedOnceHoweverOftenItIsReported`, `StockProposalTests.TwoWorkersAtTheSameMomentProposeOnce` | Passed |
+| S1-E: an open order that meets the target leaves no second draft | `StockProposalTests.AnOpenOrderThatCoversTheTargetLeavesNothingToPropose` | Passed |
+| U17: transfer between stores | `StockLedgerTests.ATransferWritesTwoLinesWithOneNumber`, `stock.test.tsx`, `parts.spec.ts` | Passed |
+| U18: a proposed order is decided by a person, and nothing is sent | `StockProposalTests.AProposalIsAcceptedOnce`, `StockProposalTests.OnlyWhoeverReceivesGoodsThereDecides`, `stock.test.tsx`, `parts.spec.ts` | Passed |
+| U19: needed, reserved and used belong to the work | `WorkPartTests.NeededReservedAndUsedAreThreeFacts`, `workParts.test.tsx`, `parts.spec.ts` | Passed |
+| E10-T: two parts that look alike can be told apart | `PartCatalogTests.TwoPartsThatLookAlikeCanBeToldApart`, `parts.test.tsx`, `parts.spec.ts` | Passed |
+| E10-T: a scan alone moves nothing | `StockLedgerTests.AScanNeverMovesStock`, `parts.test.tsx`, `parts.spec.ts` | Passed |
+| E10-T: whoever may only look changes no quantity | `StockLedgerTests.EachRoleMovesOnlyWhatItMay`, `parts.test.tsx`, `stock.test.tsx` | Passed |
+| A count that differs needs a reason | `StockLedgerTests.ACountWithADifferenceNeedsAReason`, `stock.test.tsx` | Passed |
+| The stock never tells of hidden sensitive work | `WorkPartTests.TheStockNeverTellsOfHiddenSensitiveWork`, `StockReportTests.TheLedgerInAFileNeverTellsOfHiddenSensitiveWork`, `StockReportTests.SlowPartsNeverTellOfHiddenSensitiveWork`, `stock.test.tsx` | Passed |
+| The stock never tells of work outside a limit by type | `WorkPartTests.TheStockNeverTellsOfWorkOutsideALimitByType`, `StockReportTests.ReportsNeverTellOfWorkOutsideALimitByType` | Passed |
+| Clearing a person keeps the movements of stock without the name | `PersonalDataTests.ClearingKeepsTheMovementsOfStockWithoutTheName` | Passed |
+| A store that fails does not hold up the comparison of the others | `FailingRecordTests.AStoreIsComparedBehindStoresThatFail` | Passed |
 
 ## S2, vendors and outside service
 
@@ -812,24 +791,24 @@ The amounts come from the orders of S3; S4 adds the expenses. Without an order t
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| S2-T: a vendor sees only its own valid job | `VendorPortalTests.APersonSeesOnlyTheJobsOfTheInvitation`, `VendorPortalTests.AJobShowsOnlyWhatAVendorNeeds`, `VendorEndpointTests.EveryOtherEndpointRefusesAPersonOfAVendor`, `vendorPortal.test.tsx`, `vendors.spec.ts` | Written, not run yet |
-| S2-T: a vendor sees only a file that was shared on purpose | `VendorPortalTests.OnlyASharedAttachmentGoesOut`, `workVendor.test.tsx` | Written, not run yet |
-| S2-T: a cancelled job closes the old address | `VendorClosingTests.ACancelledJobCloses`, `vendorPortal.test.tsx` | Written, not run yet |
-| S2-E: two vendors at one site cannot see each other | `VendorIsolationTests.TwoVendorsAtOneSiteDoNotSeeEachOther`, `VendorIsolationTests.TheDatabaseKeepsTheVendorsApartWithoutTheQueries`, `vendors.spec.ts` | Written, not run yet |
-| S2-E: nobody writes under a contract that is over | `VendorClosingTests.AContractWhoseLastDayIsOverCloses`, `VendorClosingTests.AContractThatIsEndedCloses`, `vendors.spec.ts` | Written, not run yet |
-| S2-E: a vendor cannot change its own rating | `VendorRecordTests.OnlyTheOrganizationRatesAFinishedJobOnce`, `VendorRecordTests.TheDatabaseLetsNobodyChangeARating`, `vendorPortal.test.tsx` | Written, not run yet |
-| E11-T: only the amount of an allowed site shows | `VendorRecordTests.TheAmountOfASiteIsAskedOnlyForThoseWhoMaySeeIt`, with a stand-in for the amounts of S3 and S4, `vendors.test.tsx` | Written, not run yet |
-| E11-T: a document that ends gives a notice apart from the contract | `VendorNoticeTests.ADocumentAndAContractRemindApartFromEachOther`, `vendors.test.tsx`, `vendorRecords.test.tsx` | Written, not run yet |
-| U21: targets of the contract | `VendorRecordTests.TheOverviewCountsJobsAndTargetsOfTheOwnSites`, `vendors.test.tsx`, `vendorRecords.test.tsx` | Written, not run yet |
-| U23: a rating belongs to a finished job | `VendorRecordTests.OnlyTheOrganizationRatesAFinishedJobOnce`, `VendorRecordTests.ACancelledJobIsNeverRated`, `workVendor.test.tsx` | Written, not run yet |
-| U24: portal for people from outside | `VendorPortalTests.TheVendorTakesAJobThroughAllSteps`, `VendorPortalTests.EvidenceWaitsForTheScanner`, `vendorPortal.test.tsx`, `vendors.spec.ts` | Written, not run yet |
-| An ended access or a removed person is out at once | `VendorClosingTests.AnAccessThatIsEndedCloses`, `VendorClosingTests.AnAccessClosesAtItsTime`, `VendorClosingTests.ARemovedMemberIsOut`, `vendorPortal.test.tsx` | Written, not run yet |
-| Hidden sensitive work never goes to a vendor | `VendorPortalTests.HiddenWorkIsNeverGivenAway`, `VendorClosingTests.WorkThatBecomesSensitiveCloses` | Written, not run yet |
-| M10: the internal note stays out of the portal, and the organization records a service itself | `VendorRecordTests.ANoteOfTheOrganizationStaysOutOfThePortal`, `VendorRecordTests.AJobWithoutThePortalIsRecordedAndCompletedByTheOrganization`, `workVendor.test.tsx` | Written, not run yet |
-| Personal data of vendors can be cleared | `VendorRecordTests.TheContactOfAVendorCanBeCleared`, `VendorRecordTests.APersonOfAVendorIsClearedEverywhere`, `vendors.test.tsx` | Written, not run yet |
-| Contracts are added, changed and ended early | `vendorRecords.test.tsx`, `vendors.test.tsx` | Written, not run yet |
-| Documents are added, renewed and withdrawn, and their file is sent, refused or sent again | `vendorRecords.test.tsx` | Written, not run yet |
-| A person is invited for chosen jobs and a limited time, and the access is changed, sent again and ended | `vendors.test.tsx`, `vendorRecords.test.tsx` | Written, not run yet |
+| S2-T: a vendor sees only its own valid job | `VendorPortalTests.APersonSeesOnlyTheJobsOfTheInvitation`, `VendorPortalTests.AJobShowsOnlyWhatAVendorNeeds`, `VendorEndpointTests.EveryOtherEndpointRefusesAPersonOfAVendor`, `vendorPortal.test.tsx`, `vendors.spec.ts` | Passed |
+| S2-T: a vendor sees only a file that was shared on purpose | `VendorPortalTests.OnlyASharedAttachmentGoesOut`, `workVendor.test.tsx` | Passed |
+| S2-T: a cancelled job closes the old address | `VendorClosingTests.ACancelledJobCloses`, `vendorPortal.test.tsx` | Passed |
+| S2-E: two vendors at one site cannot see each other | `VendorIsolationTests.TwoVendorsAtOneSiteDoNotSeeEachOther`, `VendorIsolationTests.TheDatabaseKeepsTheVendorsApartWithoutTheQueries`, `vendors.spec.ts` | Passed |
+| S2-E: nobody writes under a contract that is over | `VendorClosingTests.AContractWhoseLastDayIsOverCloses`, `VendorClosingTests.AContractThatIsEndedCloses`, `vendors.spec.ts` | Passed |
+| S2-E: a vendor cannot change its own rating | `VendorRecordTests.OnlyTheOrganizationRatesAFinishedJobOnce`, `VendorRecordTests.TheDatabaseLetsNobodyChangeARating`, `vendorPortal.test.tsx` | Passed |
+| E11-T: only the amount of an allowed site shows | `VendorRecordTests.TheAmountOfASiteIsAskedOnlyForThoseWhoMaySeeIt`, with a stand-in for the amounts of S3 and S4, `vendors.test.tsx` | Passed |
+| E11-T: a document that ends gives a notice apart from the contract | `VendorNoticeTests.ADocumentAndAContractRemindApartFromEachOther`, `vendors.test.tsx`, `vendorRecords.test.tsx` | Passed |
+| U21: targets of the contract | `VendorRecordTests.TheOverviewCountsJobsAndTargetsOfTheOwnSites`, `vendors.test.tsx`, `vendorRecords.test.tsx` | Passed |
+| U23: a rating belongs to a finished job | `VendorRecordTests.OnlyTheOrganizationRatesAFinishedJobOnce`, `VendorRecordTests.ACancelledJobIsNeverRated`, `workVendor.test.tsx` | Passed |
+| U24: portal for people from outside | `VendorPortalTests.TheVendorTakesAJobThroughAllSteps`, `VendorPortalTests.EvidenceWaitsForTheScanner`, `vendorPortal.test.tsx`, `vendors.spec.ts` | Passed |
+| An ended access or a removed person is out at once | `VendorClosingTests.AnAccessThatIsEndedCloses`, `VendorClosingTests.AnAccessClosesAtItsTime`, `VendorClosingTests.ARemovedMemberIsOut`, `vendorPortal.test.tsx` | Passed |
+| Hidden sensitive work never goes to a vendor | `VendorPortalTests.HiddenWorkIsNeverGivenAway`, `VendorClosingTests.WorkThatBecomesSensitiveCloses` | Passed |
+| M10: the internal note stays out of the portal, and the organization records a service itself | `VendorRecordTests.ANoteOfTheOrganizationStaysOutOfThePortal`, `VendorRecordTests.AJobWithoutThePortalIsRecordedAndCompletedByTheOrganization`, `workVendor.test.tsx` | Passed |
+| Personal data of vendors can be cleared | `VendorRecordTests.TheContactOfAVendorCanBeCleared`, `VendorRecordTests.APersonOfAVendorIsClearedEverywhere`, `vendors.test.tsx` | Passed |
+| Contracts are added, changed and ended early | `vendorRecords.test.tsx`, `vendors.test.tsx` | Passed |
+| Documents are added, renewed and withdrawn, and their file is sent, refused or sent again | `vendorRecords.test.tsx` | Passed |
+| A person is invited for chosen jobs and a limited time, and the access is changed, sent again and ended | `vendors.test.tsx`, `vendorRecords.test.tsx` | Passed |
 
 ## S3, purchasing
 
@@ -838,203 +817,193 @@ answer of the vendor.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| S3-T: an order of ten is received with four and six | `PurchaseReceiptTests.FourAndSixFillAnOrderOfTen`, `receipts.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
-| S3-T: a repeat of the first receipt leaves four in stock | `PurchaseReceiptTests.ARepeatedReceiptBooksOnce`, `PurchaseReceiptTests.TwoReceiptsAtTheSameMomentBookOnce`, `receipts.test.tsx` | Written, not run yet |
-| S3-T: more than ordered and the own approval are refused | `PurchaseReceiptTests.MoreThanOrderedIsRefused`, `receipts.test.tsx`, `PurchaseOrderTests.NobodyApprovesTheOwnOrder`, `orders.test.tsx` | Written, not run yet |
-| S3-T: the rest is cancelled for a reason | `PurchaseReceiptTests.TheRestIsCancelledForAReason`, `orders.test.tsx` | Written, not run yet |
-| S3-E: a pack of ten for 900 and a single one for 95 show 90 and 95 | `PurchaseOfferTests.PacksAndSinglesAreComparedByTheUnit`, `offers.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
-| S3-E: an expired offer cannot be chosen | `PurchaseOfferTests.AnExpiredOfferCannotBeChosen`, `offers.test.tsx` | Written, not run yet |
-| S3-E: without a rate, different currencies are not ranked | `PurchaseOfferTests.DifferentCurrenciesAreNotRanked`, `offers.test.tsx` | Written, not run yet |
-| A10-T: a technician with the right to request cannot publish an order | `PurchaseRequestTests.ATechnicianRequestsButPublishesNoOrder` | Written, not run yet |
-| A10-T: the purchaser of maintenance sees only the own queue | `PurchaseRequestTests.APurchaserSeesOnlyTheOwnQueue`, `requests.test.tsx` | Written, not run yet |
-| A10-T: the same shortage is not bought twice | `PurchaseRequestTests.TheSameShortageIsNotBoughtTwice`, `PurchaseRequestTests.TwoRequestsAtTheSameMomentBuyOnce`, `PurchaseRequestTests.OneOrderTakesARequest`, `requests.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
-| E12-T: a corrected order keeps the old decision | `PurchaseOrderTests.ARejectedVersionAndItsDecisionStay`, `orders.test.tsx` | Written, not run yet |
-| E12-T: an old version receives nothing | `PurchaseReceiptTests.AnOldVersionReceivesNothing` | Written, not run yet |
-| E12-T: totals with and without tax agree to the cent | `PurchaseMoneyTests.TotalsWithAndWithoutTaxAgreeToTheCent`, `PurchaseOrderTests.TheTotalsOfAnOrderAreTheSumOfItsLines`, `orders.test.tsx` | Written, not run yet |
-| A technician asks for a missing part from the work order, and an accepted proposal leads to its request | `requests.test.tsx`, `stock.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
-| A purchaser adds an offer with several prices, and an imported price list leads to the offers | `offers.test.tsx`, `imports.test.tsx` | Written, not run yet |
-| An offer or a request becomes a draft, which is submitted, decided, sent and answered on the screen | `orders.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
-| A vendor accepts, ships and follows a partial delivery, and reads only what was sent to it | `PurchasePortalTests.AVendorFollowsItsOrder`, `PurchasePortalTests.AVendorSeesNothingOfTheInside`, `PurchasePortalTests.AVendorReadsOnlyWhatWasSentToIt`, `portalOrders.test.tsx`, `purchasing.spec.ts` | Written, not run yet |
-| The page of a vendor shows what was really bought, by currency, and no zero when nothing was bought | `PurchaseReceiptTests.TheSpendingCountsWhatStayed`, `vendors.test.tsx` | Written, not run yet |
-| The role of the purchaser can be given and tried in the preview of a service | `members.test.tsx`, `requestCatalog.test.tsx` | Written, not run yet |
-| A purchase request tells nothing of hidden sensitive work, and a person of a vendor buys for no queue | `PurchaseRequestTests.ARequestNeverTellsOfHiddenSensitiveWork`, `PurchaseIsolationTests.APersonOfAVendorBuysForNoQueue` | Written, not run yet |
-| No form of the purchases is sent while a day or a quantity in it cannot be read | `offers.test.tsx`, `requests.test.tsx`, `orders.test.tsx`, `receipts.test.tsx`, `portalOrders.test.tsx` | Written, not run yet |
-| S2 and ADR-0054: jobs of other types of work are neither listed, counted nor given away | `VendorRecordTests.TheRecordLeavesOutJobsOfOtherTypesOfWork`, `VendorPortalTests.WorkOfAnotherTypeIsNeverGivenAway`, `VendorPortalTests.AnAccessGetsNoJobOfAnotherType`, `VendorPortalTests.AClosedAccessOpensNoJobOfAnotherTypeAgain` | Written, not run yet |
-| S2: a person of a vendor is no candidate in the lists of the organization | `VendorIsolationTests.APersonOfAVendorStandsInNoListAndGetsNothing`, `VendorIsolationTests.ARuleOrAProcedureNamesNobodyOfAVendor` | Written, not run yet |
+| S3-T: an order of ten is received with four and six | `PurchaseReceiptTests.FourAndSixFillAnOrderOfTen`, `receipts.test.tsx`, `purchasing.spec.ts` | Passed |
+| S3-T: a repeat of the first receipt leaves four in stock | `PurchaseReceiptTests.ARepeatedReceiptBooksOnce`, `PurchaseReceiptTests.TwoReceiptsAtTheSameMomentBookOnce`, `receipts.test.tsx` | Passed |
+| S3-T: more than ordered and the own approval are refused | `PurchaseReceiptTests.MoreThanOrderedIsRefused`, `receipts.test.tsx`, `PurchaseOrderTests.NobodyApprovesTheOwnOrder`, `orders.test.tsx` | Passed |
+| S3-T: the rest is cancelled for a reason | `PurchaseReceiptTests.TheRestIsCancelledForAReason`, `orders.test.tsx` | Passed |
+| S3-E: a pack of ten for 900 and a single one for 95 show 90 and 95 | `PurchaseOfferTests.PacksAndSinglesAreComparedByTheUnit`, `offers.test.tsx`, `purchasing.spec.ts` | Passed |
+| S3-E: an expired offer cannot be chosen | `PurchaseOfferTests.AnExpiredOfferCannotBeChosen`, `offers.test.tsx` | Passed |
+| S3-E: without a rate, different currencies are not ranked | `PurchaseOfferTests.DifferentCurrenciesAreNotRanked`, `offers.test.tsx` | Passed |
+| A10-T: a technician with the right to request cannot publish an order | `PurchaseRequestTests.ATechnicianRequestsButPublishesNoOrder` | Passed |
+| A10-T: the purchaser of maintenance sees only the own queue | `PurchaseRequestTests.APurchaserSeesOnlyTheOwnQueue`, `requests.test.tsx` | Passed |
+| A10-T: the same shortage is not bought twice | `PurchaseRequestTests.TheSameShortageIsNotBoughtTwice`, `PurchaseRequestTests.TwoRequestsAtTheSameMomentBuyOnce`, `PurchaseRequestTests.OneOrderTakesARequest`, `requests.test.tsx`, `purchasing.spec.ts` | Passed |
+| E12-T: a corrected order keeps the old decision | `PurchaseOrderTests.ARejectedVersionAndItsDecisionStay`, `orders.test.tsx` | Passed |
+| E12-T: an old version receives nothing | `PurchaseReceiptTests.AnOldVersionReceivesNothing` | Passed |
+| E12-T: totals with and without tax agree to the cent | `PurchaseMoneyTests.TotalsWithAndWithoutTaxAgreeToTheCent`, `PurchaseOrderTests.TheTotalsOfAnOrderAreTheSumOfItsLines`, `orders.test.tsx` | Passed |
+| A technician asks for a missing part from the work order, and an accepted proposal leads to its request | `requests.test.tsx`, `stock.test.tsx`, `purchasing.spec.ts` | Passed |
+| A purchaser adds an offer with several prices, and an imported price list leads to the offers | `offers.test.tsx`, `imports.test.tsx` | Passed |
+| An offer or a request becomes a draft, which is submitted, decided, sent and answered on the screen | `orders.test.tsx`, `purchasing.spec.ts` | Passed |
+| A vendor accepts, ships and follows a partial delivery, and reads only what was sent to it | `PurchasePortalTests.AVendorFollowsItsOrder`, `PurchasePortalTests.AVendorSeesNothingOfTheInside`, `PurchasePortalTests.AVendorReadsOnlyWhatWasSentToIt`, `portalOrders.test.tsx`, `purchasing.spec.ts` | Passed |
+| The page of a vendor shows what was really bought, by currency, and no zero when nothing was bought | `PurchaseReceiptTests.TheSpendingCountsWhatStayed`, `vendors.test.tsx` | Passed |
+| The role of the purchaser can be given and tried in the preview of a service | `members.test.tsx`, `requestCatalog.test.tsx` | Passed |
+| A purchase request tells nothing of hidden sensitive work, and a person of a vendor buys for no queue | `PurchaseRequestTests.ARequestNeverTellsOfHiddenSensitiveWork`, `PurchaseIsolationTests.APersonOfAVendorBuysForNoQueue` | Passed |
+| No form of the purchases is sent while a day or a quantity in it cannot be read | `offers.test.tsx`, `requests.test.tsx`, `orders.test.tsx`, `receipts.test.tsx`, `portalOrders.test.tsx` | Passed |
+| S2 and ADR-0054: jobs of other types of work are neither listed, counted nor given away | `VendorRecordTests.TheRecordLeavesOutJobsOfOtherTypesOfWork`, `VendorPortalTests.WorkOfAnotherTypeIsNeverGivenAway`, `VendorPortalTests.AnAccessGetsNoJobOfAnotherType`, `VendorPortalTests.AClosedAccessOpensNoJobOfAnotherTypeAgain` | Passed |
+| S2: a person of a vendor is no candidate in the lists of the organization | `VendorIsolationTests.APersonOfAVendorStandsInNoListAndGetsNothing`, `VendorIsolationTests.ARuleOrAProcedureNamesNobodyOfAVendor` | Passed |
 
 ## D4, regional planning, qualifications and leave
 
-The state changes to Passed with the first green run.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
-| D4-T: the nearest technician whose qualification ends before the work is not assigned automatically | `RegionalPlanningTests.WhoseQualificationEndsBeforeTheWorkIsNotAssignedAutomatically`, `RegionalPlanningTests.AQualificationThatEndsBeforeTheNextFreeTimeDoesNotCount`, `FieldDayTests.TheNearestPersonWithoutAValidQualificationIsNotProposed`, `QualificationTests.TheQualificationHasToBeValidForTheWholeBooking` | Written, not run yet |
-| D4-T: a booking of a person who is busy at the same time conflicts | `QualificationTests.APersonWhoIsBusyAtTheSameTimeGetsNoSecondBooking` | Written, not run yet |
-| D4-T: a changed right or leave gives no work to somebody else unseen | `AffectedWorkTests.AChangeLeavesTheWorkWithThePersonAndNamesIt`, `AffectedWorkTests.WorkOfAPersonWithoutTheRightWaitsForThePlanner`, `RegionalPlanningTests.WorkOfAPersonWhoLostTheQualificationIsNotHandedOver` | Written, not run yet |
-| D4-T: the planner gets the list of affected work and can assign it again | `AffectedWorkTests.AChangeLeavesTheWorkWithThePersonAndNamesIt`, `AffectedWorkTests.OnlyAPlannerOfTheSiteReadsTheList`, `leave.test.tsx`, `leave.spec.ts` | Written, not run yet |
-| D4: only the people of a zone get its work | `ServiceZoneTests`, `zones.test.tsx`, `RegionalPlanningTests.TheFreerPersonOfAnotherZoneIsNotChosen`, `RegionalPlanningTests.WorkInAZoneWithoutPeopleStaysAndSaysWhy` | Written, not run yet |
-| D4: a distance names its source and its time | `FieldDayTests.TheDistanceSortsPeopleWhoAreFreeAtTheSameTime`, `calls.test.tsx` | Written, not run yet |
-| D4: the document of a qualification is open to the person and the planners only | `QualificationDocumentTests`, `QualificationTests.ATechnicianReadsOnlyTheOwnQualifications`, `qualifications.test.tsx` | Written, not run yet |
-| A04-T: the leave of the only qualified person shows the critical work | `LeaveRequestTests.WhenTheOnlyQualifiedPersonAsksTheCriticalWorkIsVisible`, `LeaveRequestTests.ADeputyIsFreeQualifiedAndNotAwayAtTheTime`, `leave.test.tsx`, `leave.spec.ts` | Written, not run yet |
-| A04: the look at a leave shows the coming maintenance, without the name of a plan of another site | `LeaveMaintenanceTests` | Written, not run yet |
-| A04: planners hear of a request and the person of the decision, without a reason or the work | `LeaveNotificationTests`, `notifications.test.tsx` | Written, not run yet |
-| A04: another planner decides about the leave of a planner, while there is one | `LeaveRequestTests.APlannerDecidesAboutTheOwnLeaveOnlyWhenNobodyElseCan` | Written, not run yet |
-| A04: a planner cannot go around that with their own absence | `LeaveRequestTests.APlannerWritesTheOwnAbsenceOnlyWhenNobodyElseCan`, `APlannerTakesBackTheOwnApprovedLeaveWithoutAnother`, `leave.test.tsx` | Written, not run yet |
-| A04: a look at a year of many plans is limited and says so | `LeaveMaintenanceTests.ALongLeaveReadsTheMostUrgentAndTheFirstPeriodsAndSaysSo`, `ManyRecordsEndTheLookEarlierAndPromiseNothingWrong`, `leave.test.tsx` | Written, not run yet |
-| A04-T: a waiting leave does not change the shift | `LeaveRequestTests.AWaitingRequestDoesNotChangeTheShift` | Written, not run yet |
-| A04-T: the approval looks at the assigned work again | `LeaveRequestTests.TheApprovalLooksAtTheWorkAgainAndMovesNothing`, `leave.test.tsx`, `leave.spec.ts` | Written, not run yet |
-| A04-T: cancelling gives the time back | `LeaveRequestTests.CancellingGivesTheTimeBack`, `leave.test.tsx` | Written, not run yet |
-| A04: clearing a person removes the leave, the zones and the qualifications | `PersonalDataTests.ClearingForgetsTheLeaveTheZonesAndTheQualifications` | Written, not run yet |
-| D4 with M10: a limit by work type and a zone hold together for a booking and for the candidates | `ServiceZoneTests.ALimitByWorkTypeAndAZoneHoldTogether` | Written |
-| D4 with M10: affected work and deputies follow the type, and a planner reads only the own types | `AffectedWorkTests.ALaterLimitByWorkTypeAffectsOnlyTheWorkOfOtherTypes`, `LeaveRequestTests.ADeputyWithALimitTakesOnlyWorkOfItsTypes` | Written |
-| A04 with M10: work and maintenance outside the limit of the planner are a time without a name | `LeaveRequestTests.APlannerWithALimitReadsOtherWorkAsATimeWithoutAContent`, `LeaveMaintenanceTests.MaintenanceOutsideTheLimitOfThePlannerIsATimeWithoutAName` | Written |
+| D4-T: the nearest technician whose qualification ends before the work is not assigned automatically | `RegionalPlanningTests.WhoseQualificationEndsBeforeTheWorkIsNotAssignedAutomatically`, `RegionalPlanningTests.AQualificationThatEndsBeforeTheNextFreeTimeDoesNotCount`, `FieldDayTests.TheNearestPersonWithoutAValidQualificationIsNotProposed`, `QualificationTests.TheQualificationHasToBeValidForTheWholeBooking` | Passed |
+| D4-T: a booking of a person who is busy at the same time conflicts | `QualificationTests.APersonWhoIsBusyAtTheSameTimeGetsNoSecondBooking` | Passed |
+| D4-T: a changed right or leave gives no work to somebody else unseen | `AffectedWorkTests.AChangeLeavesTheWorkWithThePersonAndNamesIt`, `AffectedWorkTests.WorkOfAPersonWithoutTheRightWaitsForThePlanner`, `RegionalPlanningTests.WorkOfAPersonWhoLostTheQualificationIsNotHandedOver` | Passed |
+| D4-T: the planner gets the list of affected work and can assign it again | `AffectedWorkTests.AChangeLeavesTheWorkWithThePersonAndNamesIt`, `AffectedWorkTests.OnlyAPlannerOfTheSiteReadsTheList`, `leave.test.tsx`, `leave.spec.ts` | Passed |
+| D4: only the people of a zone get its work | `ServiceZoneTests`, `zones.test.tsx`, `RegionalPlanningTests.TheFreerPersonOfAnotherZoneIsNotChosen`, `RegionalPlanningTests.WorkInAZoneWithoutPeopleStaysAndSaysWhy` | Passed |
+| D4: a distance names its source and its time | `FieldDayTests.TheDistanceSortsPeopleWhoAreFreeAtTheSameTime`, `calls.test.tsx` | Passed |
+| D4: the document of a qualification is open to the person and the planners only | `QualificationDocumentTests`, `QualificationTests.ATechnicianReadsOnlyTheOwnQualifications`, `qualifications.test.tsx` | Passed |
+| A04-T: the leave of the only qualified person shows the critical work | `LeaveRequestTests.WhenTheOnlyQualifiedPersonAsksTheCriticalWorkIsVisible`, `LeaveRequestTests.ADeputyIsFreeQualifiedAndNotAwayAtTheTime`, `leave.test.tsx`, `leave.spec.ts` | Passed |
+| A04: the look at a leave shows the coming maintenance, without the name of a plan of another site | `LeaveMaintenanceTests` | Passed |
+| A04: planners hear of a request and the person of the decision, without a reason or the work | `LeaveNotificationTests`, `notifications.test.tsx` | Passed |
+| A04: another planner decides about the leave of a planner, while there is one | `LeaveRequestTests.APlannerDecidesAboutTheOwnLeaveOnlyWhenNobodyElseCan` | Passed |
+| A04: a planner cannot go around that with their own absence | `LeaveRequestTests.APlannerWritesTheOwnAbsenceOnlyWhenNobodyElseCan`, `APlannerTakesBackTheOwnApprovedLeaveWithoutAnother`, `leave.test.tsx` | Passed |
+| A04: a look at a year of many plans is limited and says so | `LeaveMaintenanceTests.ALongLeaveReadsTheMostUrgentAndTheFirstPeriodsAndSaysSo`, `ManyRecordsEndTheLookEarlierAndPromiseNothingWrong`, `leave.test.tsx` | Passed |
+| A04-T: a waiting leave does not change the shift | `LeaveRequestTests.AWaitingRequestDoesNotChangeTheShift` | Passed |
+| A04-T: the approval looks at the assigned work again | `LeaveRequestTests.TheApprovalLooksAtTheWorkAgainAndMovesNothing`, `leave.test.tsx`, `leave.spec.ts` | Passed |
+| A04-T: cancelling gives the time back | `LeaveRequestTests.CancellingGivesTheTimeBack`, `leave.test.tsx` | Passed |
+| A04: clearing a person removes the leave, the zones and the qualifications | `PersonalDataTests.ClearingForgetsTheLeaveTheZonesAndTheQualifications` | Passed |
+| D4 with M10: a limit by work type and a zone hold together for a booking and for the candidates | `ServiceZoneTests.ALimitByWorkTypeAndAZoneHoldTogether` | Passed |
+| D4 with M10: affected work and deputies follow the type, and a planner reads only the own types | `AffectedWorkTests.ALaterLimitByWorkTypeAffectsOnlyTheWorkOfOtherTypes`, `LeaveRequestTests.ADeputyWithALimitTakesOnlyWorkOfItsTypes` | Passed |
+| A04 with M10: work and maintenance outside the limit of the planner are a time without a name | `LeaveRequestTests.APlannerWithALimitReadsOtherWorkAsATimeWithoutAContent`, `LeaveMaintenanceTests.MaintenanceOutsideTheLimitOfThePlannerIsATimeWithoutAName` | Passed |
 
 ## S5, messages
 
-The state changes to Passed with the first green run.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
-| S5-T: the end of a membership or of a department closes the history, the live connection and the files at once | `MessageEndTests` | Written, not run yet |
-| S5-T: a repeated send makes no second message | `MessageTests.ARepeatWithTheSameKeyMakesNoSecondMessage`, `MessageTests.TwoRepeatsAtTheSameMomentMakeOneMessage` | Written, not run yet |
-| S5-T: after a lost connection the client gets exactly what it has missed | `MessageTests.WhatFollowsANumberIsExactlyWhatWasMissed`, `MessageTests.MessagesOfTheSameMomentLeaveNoGap`, `MessageLiveTests.ANewConnectionBeginsWithEveryPosition` | Written, not run yet |
-| S5-T: the comments of work stay separate | `MessageTests.CommentsAndMessagesStayApart` | Written, not run yet |
-| A28-T: nobody outside of the organization reaches the internal conversation | `MessageTests.OnlyTheTwoPeopleSeeTheirConversation`, `MessageTests.WhoOnlyAsksHasNoMessages`, `MessageIsolationTests`. The part about prices and orders waits for S2 and S3 | Written, not run yet |
-| A31-T: whoever joins a department reads nothing of restricted work, also not in a notification | `MessageTests.ALinkToWorkGivesNoAccess`, `MessageTests.ALimitToKindsOfWorkHidesLinkedWorkAndStopsNoMessage`, `MessageNotificationTests.ANotificationSaysNothingAboutTheMessageOrTheWork` | Written, not run yet |
-| A31-T: the live connection of somebody who left is cut | `MessageEndTests.TheEndOfTheMembershipEndsAnOpenConnection`, `MessageEndTests.LeavingTheDepartmentClosesItsConversationOnAnOpenConnection` | Written, not run yet |
-| E13-T: a mention in a direct conversation makes one notification | `MessageNotificationTests.AMentionInADirectConversationMakesOneNotification` | Written, not run yet |
-| E13-T: without a connection the presence gets old | `MessageLiveTests.WithoutANewSignAPersonIsNotOnlineAnyMore` | Written, not run yet |
-| E13-T: without mail the history in the application stays | `MessageNotificationTests.WithoutMailTheNotificationStaysInTheApp` | Written, not run yet |
-| E13: the duty comes from shifts and absences, not from the connection | `MessageLiveTests.TheDutyDoesNotFollowTheConnection` | Written, not run yet |
-| S5: the text stands in no mail, no event and no log | `MessageNotificationTests.TheTextStandsInNoMailNoEventAndNoLog` | Written, not run yet |
-| S5: a photo, a sound or a document goes with a message and opens after the scan, only for the conversation | `MessageFileTests` | Written, not run yet |
-| S5: every person chooses which messages they hear of, and mutes a conversation | `MessageNotificationTests.ThePersonChoosesWhichMessagesTheyHearOf`, `MessageNotificationTests.AMutedConversationIsSilent` | Written, not run yet |
-| S5: messages stay without the name after personal data was cleared | `MessagePersonalDataTests` | Written, not run yet |
-| S5: the list shows what is unread and what is muted, and can be searched; the navigation counts what is unread | `web/src/features/messages/messages.test.tsx` | Written, not run yet |
-| S5: a message says whether it is on its way, sent or not sent, and a second try has the same key | `web/src/features/messages/messages.test.tsx` | Written, not run yet |
-| S5: mentions, pictures, files and a sound go with a message; the microphone is asked only when a recording begins, and without one the rest works | `web/src/features/messages/messages.test.tsx` | Written, not run yet |
-| S5: what the live connection says appears by itself and is read out politely, and a missing connection is said and caught up | `web/src/features/messages/live.test.tsx` | Written, not run yet |
-| S5-T: the end of a membership or of a department takes the conversation off the open page | `web/src/features/messages/live.test.tsx`, `web/live/messages.spec.ts` | Written, not run yet |
-| A31-T: a link to work that the reader may not see says nothing about it | `web/src/features/messages/messages.test.tsx` | Written, not run yet |
-| E13: being online and being on duty are two facts, and the presence is read only while somebody is at the screen | `web/src/features/messages/messages.test.tsx`, `web/src/features/messages/live.test.tsx` | Written, not run yet |
-| E13: the choice between all, direct, mentions and nothing, and email apart from it | `web/src/features/notifications/notifications.test.tsx` | Written, not run yet |
-| S5: two people exchange messages and a picture on a fresh installation | `web/live/messages.spec.ts` | Written, not run yet |
-| S5: the pages fit a narrow screen and are accessible | `web/e2e/screens.spec.ts` | Written, not run yet |
-| S5: the gateway allows the microphone and the live connection only for its own pages | `GatewayTests.TheGatewayAllowsTheMicrophoneAndTheLiveConnectionOnlyForItsOwnPages` | Written, not run yet |
+| S5-T: the end of a membership or of a department closes the history, the live connection and the files at once | `MessageEndTests` | Passed |
+| S5-T: a repeated send makes no second message | `MessageTests.ARepeatWithTheSameKeyMakesNoSecondMessage`, `MessageTests.TwoRepeatsAtTheSameMomentMakeOneMessage` | Passed |
+| S5-T: after a lost connection the client gets exactly what it has missed | `MessageTests.WhatFollowsANumberIsExactlyWhatWasMissed`, `MessageTests.MessagesOfTheSameMomentLeaveNoGap`, `MessageLiveTests.ANewConnectionBeginsWithEveryPosition` | Passed |
+| S5-T: the comments of work stay separate | `MessageTests.CommentsAndMessagesStayApart` | Passed |
+| A28-T: nobody outside of the organization reaches the internal conversation | `MessageTests.OnlyTheTwoPeopleSeeTheirConversation`, `MessageTests.WhoOnlyAsksHasNoMessages`, `MessageIsolationTests`, `VendorIsolationTests.APersonOfAVendorStandsInNoListAndGetsNothing`. The prices of others: `PurchasePortalTests.AVendorReadsOnlyWhatWasSentToIt` | Passed |
+| A31-T: whoever joins a department reads nothing of restricted work, also not in a notification | `MessageTests.ALinkToWorkGivesNoAccess`, `MessageTests.ALimitToKindsOfWorkHidesLinkedWorkAndStopsNoMessage`, `MessageNotificationTests.ANotificationSaysNothingAboutTheMessageOrTheWork` | Passed |
+| A31-T: the live connection of somebody who left is cut | `MessageEndTests.TheEndOfTheMembershipEndsAnOpenConnection`, `MessageEndTests.LeavingTheDepartmentClosesItsConversationOnAnOpenConnection` | Passed |
+| E13-T: a mention in a direct conversation makes one notification | `MessageNotificationTests.AMentionInADirectConversationMakesOneNotification` | Passed |
+| E13-T: without a connection the presence gets old | `MessageLiveTests.WithoutANewSignAPersonIsNotOnlineAnyMore` | Passed |
+| E13-T: without mail the history in the application stays | `MessageNotificationTests.WithoutMailTheNotificationStaysInTheApp` | Passed |
+| E13: the duty comes from shifts and absences, not from the connection | `MessageLiveTests.TheDutyDoesNotFollowTheConnection` | Passed |
+| S5: the text stands in no mail, no event and no log | `MessageNotificationTests.TheTextStandsInNoMailNoEventAndNoLog` | Passed |
+| S5: a photo, a sound or a document goes with a message and opens after the scan, only for the conversation | `MessageFileTests` | Passed |
+| S5: every person chooses which messages they hear of, and mutes a conversation | `MessageNotificationTests.ThePersonChoosesWhichMessagesTheyHearOf`, `MessageNotificationTests.AMutedConversationIsSilent` | Passed |
+| S5: messages stay without the name after personal data was cleared | `MessagePersonalDataTests` | Passed |
+| S5: the list shows what is unread and what is muted, and can be searched; the navigation counts what is unread | `web/src/features/messages/messages.test.tsx` | Passed |
+| S5: a message says whether it is on its way, sent or not sent, and a second try has the same key | `web/src/features/messages/messages.test.tsx` | Passed |
+| S5: mentions, pictures, files and a sound go with a message; the microphone is asked only when a recording begins, and without one the rest works | `web/src/features/messages/messages.test.tsx` | Passed |
+| S5: what the live connection says appears by itself and is read out politely, and a missing connection is said and caught up | `web/src/features/messages/live.test.tsx` | Passed |
+| S5-T: the end of a membership or of a department takes the conversation off the open page | `web/src/features/messages/live.test.tsx`, `web/live/messages.spec.ts` | Passed |
+| A31-T: a link to work that the reader may not see says nothing about it | `web/src/features/messages/messages.test.tsx` | Passed |
+| E13: being online and being on duty are two facts, and the presence is read only while somebody is at the screen | `web/src/features/messages/messages.test.tsx`, `web/src/features/messages/live.test.tsx` | Passed |
+| E13: the choice between all, direct, mentions and nothing, and email apart from it | `web/src/features/notifications/notifications.test.tsx` | Passed |
+| S5: two people exchange messages and a picture on a fresh installation | `web/live/messages.spec.ts` | Passed |
+| S5: the pages fit a narrow screen and are accessible | `web/e2e/screens.spec.ts` | Passed |
+| S5: the gateway allows the microphone and the live connection only for its own pages | `GatewayTests.TheGatewayAllowsTheMicrophoneAndTheLiveConnectionOnlyForItsOwnPages` | Passed |
 
 ## WB4, operation panel
 
-The state changes to Passed with the first green run.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
-| WB4-T: the cards, the list and the people show the same number for the same filters | `WorkDistributionTests.TheCardsTheListAndThePeopleAgree`, `workBoard.test.tsx` | Written, not run yet |
-| WB4-T: a limit by type hides the work and its requests, also in the numbers | `WorkDistributionTests.ALimitByWorkTypeHidesTheWorkFromTheBoard`, `SupportRequestTests.ALimitByWorkTypeHidesTheRequest` | Written, not run yet |
-| WB4-T: a card moves with the mouse and with the keyboard through the same dialog, and an old version is refused | `workBoard.test.tsx`, `workforce.spec.ts` | Written, not run yet |
-| WB4-T: a request changes nothing, and only an approved handover gives the work to somebody else, once | `SupportRequestTests.TheRequestAloneChangesNothing`, `SupportRequestTests.TwoApprovalsAtTheSameMomentGiveOneResult`, `support.test.tsx` | Written, not run yet |
-| WB4-T: a handover keeps the zone, the type of work, the skill, the leave and the limit of the next person | `SupportRequestTests.AHandoverKeepsTheConditionsOfTheWork`, `SupportRequestTests.AHandoverGoesToNobodyWhoseLimitHidesTheWork` | Written, not run yet |
-| WB4-T: a page that the menu does not have is closed | `closedPages.test.tsx`, `workforce.spec.ts` | Written, not run yet |
+| WB4-T: the cards, the list and the people show the same number for the same filters | `WorkDistributionTests.TheCardsTheListAndThePeopleAgree`, `workBoard.test.tsx` | Passed |
+| WB4-T: a limit by type hides the work and its requests, also in the numbers | `WorkDistributionTests.ALimitByWorkTypeHidesTheWorkFromTheBoard`, `SupportRequestTests.ALimitByWorkTypeHidesTheRequest` | Passed |
+| WB4-T: a card moves with the mouse and with the keyboard through the same dialog, and an old version is refused | `workBoard.test.tsx`, `workforce.spec.ts` | Passed |
+| WB4-T: a request changes nothing, and only an approved handover gives the work to somebody else, once | `SupportRequestTests.TheRequestAloneChangesNothing`, `SupportRequestTests.TwoApprovalsAtTheSameMomentGiveOneResult`, `support.test.tsx` | Passed |
+| WB4-T: a handover keeps the zone, the type of work, the skill, the leave and the limit of the next person | `SupportRequestTests.AHandoverKeepsTheConditionsOfTheWork`, `SupportRequestTests.AHandoverGoesToNobodyWhoseLimitHidesTheWork` | Passed |
+| WB4-T: a page that the menu does not have is closed | `closedPages.test.tsx`, `workforce.spec.ts` | Passed |
 
 ## S4, costs and the life of assets
 
-The state changes to Passed with the first green run.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
-| S4-T: two filters, one returned, and two hours cost 1,100 | `CostTests.TwoFiltersOneReturnedAndTwoHoursAreElevenHundred` | Written, not run yet |
-| S4-T: a new rate does not change the past | `CostTests.ANewRateNeverChangesCountedTime`, `budgets.test.tsx` | Written, not run yet |
-| S4-T: nothing moves before both sites accepted | `AssetTransferTests.NothingMovesBeforeBothSitesAccepted`, `AssetTransferTests.TwoDifferentPeopleAcceptEachAtTheirOwnSite`, `transfers.test.tsx` | Written, not run yet |
-| S4-E: cost before the move stays at the old site | `AssetTransferTests.CostBeforeTheMoveStaysAtTheOldSite` | Written, not run yet |
-| S4-E: a person chooses on a clash of the serial number | `AssetTransferTests.APersonChoosesOnAClashOfTheSerialNumber`, `AssetTransferTests.AClashThatCameAfterTheNewSiteAcceptedStopsTheMove`, `transfers.test.tsx`, `costs.spec.ts` | Written, not run yet |
-| S4-E: a calculated value writes no accounting entry | `AssetValueTests.TheCalculationWritesNothing` | Written, not run yet |
-| S4: time that ends while a rate is added is counted with it | `CostTests.TimeThatEndsWhileARateIsAddedIsCountedWithIt` | Written, not run yet |
-| S4: time that a new limit by type ends is counted | `CostTests.TimeThatANewLimitEndsIsCounted` | Written, not run yet |
-| S4: a limit by type hides the cost of other work | `CostAccessTests.ALimitByTypeHidesTheCostOfOtherWork` | Written, not run yet |
-| S4: a person of a vendor sees no costs, rates, budgets or moves | `CostAccessTests.APersonOfAVendorSeesNothingOfCostsAndMoves` | Written, not run yet |
-| S4: a date or number that cannot be read is not saved | `costs.test.tsx`, `budgets.test.tsx`, `assetLife.test.tsx` | Written, not run yet |
-| S4: a sum without labour is never shown as complete | `costs.test.tsx`, `costs.spec.ts` | Written, not run yet |
-| S4: an own cost is taken back for a reason | `costs.test.tsx`, `costs.spec.ts` | Written, not run yet |
-| S4: a plan of the loss of value is marked as a calculation | `assetLife.test.tsx`, `costs.spec.ts` | Written, not run yet |
-| S4: an asset out of use comes back for a reason | `AssetLifeTests`, `assetLife.test.tsx` | Written, not run yet |
-| S4: a work order shows time, parts and extra costs as lines of their own | `workCosts.test.tsx` | Written, not run yet |
-| S4: a scan of a label leads to history and to new work | `labels.test.tsx` | Written, not run yet |
-| S4: planned stands against actual | `BudgetTests.PlannedStandsAgainstActualInItsOwnCurrency`, `budgets.test.tsx`, `costs.spec.ts` | Written, not run yet |
-| S4: labour is hidden from whoever may not read its rate | `CostAccessTests.ACostReaderFindsNoLabourInAnyForm`, `CostAccessTests.OneLineThatIsLeftOutMarksTheSum`, `CostAccessTests.ARateOfTheOwnSiteShowsTheLabour` | Written, not run yet |
-| S4: a sum tells nothing of hidden work | `CostAccessTests.NoSumTellsOfHiddenWork` | Written, not run yet |
-| S4: the vendor of an event needs its own right | `AssetLifeTests.TheVendorNeedsTheRightToSeeVendors`, `AssetLifeTests.AHiddenVendorIsRefusedLikeAnUnknownOne` | Written, not run yet |
+| S4-T: two filters, one returned, and two hours cost 1,100 | `CostTests.TwoFiltersOneReturnedAndTwoHoursAreElevenHundred` | Passed |
+| S4-T: a new rate does not change the past | `CostTests.ANewRateNeverChangesCountedTime`, `budgets.test.tsx` | Passed |
+| S4-T: nothing moves before both sites accepted | `AssetTransferTests.NothingMovesBeforeBothSitesAccepted`, `AssetTransferTests.TwoDifferentPeopleAcceptEachAtTheirOwnSite`, `transfers.test.tsx` | Passed |
+| S4-E: cost before the move stays at the old site | `AssetTransferTests.CostBeforeTheMoveStaysAtTheOldSite` | Passed |
+| S4-E: a person chooses on a clash of the serial number | `AssetTransferTests.APersonChoosesOnAClashOfTheSerialNumber`, `AssetTransferTests.AClashThatCameAfterTheNewSiteAcceptedStopsTheMove`, `transfers.test.tsx`, `costs.spec.ts` | Passed |
+| S4-E: a calculated value writes no accounting entry | `AssetValueTests.TheCalculationWritesNothing` | Passed |
+| S4: time that ends while a rate is added is counted with it | `CostTests.TimeThatEndsWhileARateIsAddedIsCountedWithIt` | Passed |
+| S4: time that a new limit by type ends is counted | `CostTests.TimeThatANewLimitEndsIsCounted` | Passed |
+| S4: a limit by type hides the cost of other work | `CostAccessTests.ALimitByTypeHidesTheCostOfOtherWork` | Passed |
+| S4: a person of a vendor sees no costs, rates, budgets or moves | `CostAccessTests.APersonOfAVendorSeesNothingOfCostsAndMoves` | Passed |
+| S4: a date or number that cannot be read is not saved | `costs.test.tsx`, `budgets.test.tsx`, `assetLife.test.tsx` | Passed |
+| S4: a sum without labour is never shown as complete | `costs.test.tsx`, `costs.spec.ts` | Passed |
+| S4: an own cost is taken back for a reason | `costs.test.tsx`, `costs.spec.ts` | Passed |
+| S4: a plan of the loss of value is marked as a calculation | `assetLife.test.tsx`, `costs.spec.ts` | Passed |
+| S4: an asset out of use comes back for a reason | `AssetLifeTests`, `assetLife.test.tsx` | Passed |
+| S4: a work order shows time, parts and extra costs as lines of their own | `workCosts.test.tsx` | Passed |
+| S4: a scan of a label leads to history and to new work | `labels.test.tsx` | Passed |
+| S4: planned stands against actual | `BudgetTests.PlannedStandsAgainstActualInItsOwnCurrency`, `budgets.test.tsx`, `costs.spec.ts` | Passed |
+| S4: labour is hidden from whoever may not read its rate | `CostAccessTests.ACostReaderFindsNoLabourInAnyForm`, `CostAccessTests.OneLineThatIsLeftOutMarksTheSum`, `CostAccessTests.ARateOfTheOwnSiteShowsTheLabour` | Passed |
+| S4: a sum tells nothing of hidden work | `CostAccessTests.NoSumTellsOfHiddenWork` | Passed |
+| S4: the vendor of an event needs its own right | `AssetLifeTests.TheVendorNeedsTheRightToSeeVendors`, `AssetLifeTests.AHiddenVendorIsRefusedLikeAnUnknownOne` | Passed |
 
 ## WB5, material and labour before work
 
 | Scenario | Test | State |
 | --- | --- | --- |
-| WB5-T: the same serial number is not used in two open works | `ScannedPartTests.TheSameSerialIsNotUsedInTwoOpenWorks`, `ScannedPartTests.OfTwoIssuesAtTheSameMomentOneGetsTheSerial` | Written, not run yet |
-| WB5-T: an hour and a half at 300 for an hour is 450 | `TimeEntryTests.AnHourAndAHalfAtThreeHundredIsFourHundredFifty` | Written, not run yet |
-| WB5-T: time by hand that the timer measured is not written twice | `TimeEntryTests.TimeThatTheTimerMeasuresIsNotWrittenTwice` | Written, not run yet |
-| WB5-T: nothing is bought while new work waits for its approval | `WorkMaterialTests.NothingIsBoughtWhileTheApprovalIsPending` | Written, not run yet |
-| WB5: a template carries parts, cost, document and vendor into the work | `WorkMaterialTests.ATemplateCarriesPartsCostDocumentAndVendorIntoTheWork`, `WorkMaterialTests.ALaterChangeOfTheTemplateChangesNoWork` | Written, not run yet |
-| WB5: the missing quantity is shown, and the start can wait for the parts | `WorkMaterialTests.TheMissingQuantityIsShownAndOnlyOfferedForPurchase`, `WorkMaterialTests.WorkThatAsksForItsPartsStartsOnlyWhenTheyAreThere` | Written, not run yet |
-| WB5: an expected cost is never counted | `WorkMaterialTests.AnExpectedCostIsNeverCountedAsACost` | Written, not run yet |
-| WB5: a rate is shown only to whoever may read it | `TimeEntryTests.WhoMayNotReadTheRateSeesOnlyTheTime`, `WorkMaterialTests.WhoSeesNoCostsSeesNoExpectedOnes` | Written, not run yet |
-| WB5: a scanned code belongs to the reserved part, and a piece comes back once | `ScannedPartTests.OnlyTheCodeOfTheReservedPartTakesIt`, `ScannedPartTests.OnlyAPieceOfTheIssueComesBackAndOnlyOnce` | Written, not run yet |
-| WB5: a refusal of a serial number tells nothing of the other use | `ScannedPartTests.WithoutTheRightAUsedSerialAnswersLikeAFreeOne`, `ScannedPartTests.ASerialInUseAtAnUnseenSiteIsRefusedWithoutDetails` | Written, not run yet |
-| A07-T: a later rate changes no closed amount | `CostTests.ANewRateNeverChangesCountedTime` | Written, not run yet |
-| A07-T: outside hours and their invoice are counted once | `CostTests.OutsideHoursAndTheirInvoiceAreCountedOnce` | Written, not run yet |
-| A18-T: two works that need 4 and 6 of 7 miss 3 | `WindowNeedTests.TwoWorksInOneWindowMissTogetherWhatNeitherMissesAlone` | Written, not run yet |
-| A18-T: a late delivery is not stock | `WindowNeedTests.ALateDeliveryIsNotStock` | Written, not run yet |
-| A33-T: outside the limit only one work follows | `FollowUpWorkTests.OutsideTheLimitOneWorkFollows` | Written, not run yet |
-| A33-T: a wrong serial number is refused | `FollowUpWorkTests.AWrongSerialIsRefused` | Written, not run yet |
-| A33-T: the need for a service orders nothing | `FollowUpWorkTests.TheNeedForAServiceOrdersNothing` | Written, not run yet |
-| A33: a step is confirmed with the document and video of its version, and proves no qualification | `ProcedureReviewTests.TheConfirmationNamesTheDocumentAndTheVideoOfItsVersion`, `ProcedureReviewTests.LookingAtAVideoGivesNoQualification` | Written, not run yet |
-| A33: the work that follows tells nothing of a hidden finding or a hidden origin | `FollowUpWorkTests.WhoSeesTheWorkButNotTheFindingLearnsNothingOfIt`, `FollowUpWorkTests.TheAssigneeReadsTheFindingAndNoNumberOfAHiddenWork` | Written, not run yet |
-| WB5, screens: a template says what new work needs, and the work shows what is there and what is missing | `templateMaterials.test.tsx`, `workMaterials.test.tsx`, `materials.spec.ts` | Written, not run yet |
-| WB5, screens: a part is handed out and comes back with its code and its serial numbers, and its history names the work | `workParts.test.tsx`, `serials.test.tsx`, `materials.spec.ts` | Written, not run yet |
-| WB5, screens: the page of a window shows what works need together, and sends no request by itself | `windowNeeds.test.tsx`, `materials.spec.ts` | Written, not run yet |
-| WB5, screens: time shows its activity and its cost only with the right, and hours of a vendor are entered once | `field.test.tsx`, `workCosts.test.tsx`, `materials.spec.ts` | Written, not run yet |
-| WB5, screens: the look at a manual is confirmed for oneself, and a value outside the range takes a serial number along | `handIn.test.tsx`, `procedureFiles.test.tsx`, `findings.test.tsx`, `inspections.spec.ts` | Written, not run yet |
+| WB5-T: the same serial number is not used in two open works | `ScannedPartTests.TheSameSerialIsNotUsedInTwoOpenWorks`, `ScannedPartTests.OfTwoIssuesAtTheSameMomentOneGetsTheSerial` | Passed |
+| WB5-T: an hour and a half at 300 for an hour is 450 | `TimeEntryTests.AnHourAndAHalfAtThreeHundredIsFourHundredFifty` | Passed |
+| WB5-T: time by hand that the timer measured is not written twice | `TimeEntryTests.TimeThatTheTimerMeasuresIsNotWrittenTwice` | Passed |
+| WB5-T: nothing is bought while new work waits for its approval | `WorkMaterialTests.NothingIsBoughtWhileTheApprovalIsPending` | Passed |
+| WB5: a template carries parts, cost, document and vendor into the work | `WorkMaterialTests.ATemplateCarriesPartsCostDocumentAndVendorIntoTheWork`, `WorkMaterialTests.ALaterChangeOfTheTemplateChangesNoWork` | Passed |
+| WB5: the missing quantity is shown, and the start can wait for the parts | `WorkMaterialTests.TheMissingQuantityIsShownAndOnlyOfferedForPurchase`, `WorkMaterialTests.WorkThatAsksForItsPartsStartsOnlyWhenTheyAreThere` | Passed |
+| WB5: an expected cost is never counted | `WorkMaterialTests.AnExpectedCostIsNeverCountedAsACost` | Passed |
+| WB5: a rate is shown only to whoever may read it | `TimeEntryTests.WhoMayNotReadTheRateSeesOnlyTheTime`, `WorkMaterialTests.WhoSeesNoCostsSeesNoExpectedOnes` | Passed |
+| WB5: a scanned code belongs to the reserved part, and a piece comes back once | `ScannedPartTests.OnlyTheCodeOfTheReservedPartTakesIt`, `ScannedPartTests.OnlyAPieceOfTheIssueComesBackAndOnlyOnce` | Passed |
+| WB5: a refusal of a serial number tells nothing of the other use | `ScannedPartTests.WithoutTheRightAUsedSerialAnswersLikeAFreeOne`, `ScannedPartTests.ASerialInUseAtAnUnseenSiteIsRefusedWithoutDetails` | Passed |
+| A07-T: a later rate changes no closed amount | `CostTests.ANewRateNeverChangesCountedTime` | Passed |
+| A07-T: outside hours and their invoice are counted once | `CostTests.OutsideHoursAndTheirInvoiceAreCountedOnce` | Passed |
+| A18-T: two works that need 4 and 6 of 7 miss 3 | `WindowNeedTests.TwoWorksInOneWindowMissTogetherWhatNeitherMissesAlone` | Passed |
+| A18-T: a late delivery is not stock | `WindowNeedTests.ALateDeliveryIsNotStock` | Passed |
+| A33-T: outside the limit only one work follows | `FollowUpWorkTests.OutsideTheLimitOneWorkFollows` | Passed |
+| A33-T: a wrong serial number is refused | `FollowUpWorkTests.AWrongSerialIsRefused` | Passed |
+| A33-T: the need for a service orders nothing | `FollowUpWorkTests.TheNeedForAServiceOrdersNothing` | Passed |
+| A33: a step is confirmed with the document and video of its version, and proves no qualification | `ProcedureReviewTests.TheConfirmationNamesTheDocumentAndTheVideoOfItsVersion`, `ProcedureReviewTests.LookingAtAVideoGivesNoQualification` | Passed |
+| A33: the work that follows tells nothing of a hidden finding or a hidden origin | `FollowUpWorkTests.WhoSeesTheWorkButNotTheFindingLearnsNothingOfIt`, `FollowUpWorkTests.TheAssigneeReadsTheFindingAndNoNumberOfAHiddenWork` | Passed |
+| WB5, screens: a template says what new work needs, and the work shows what is there and what is missing | `templateMaterials.test.tsx`, `workMaterials.test.tsx`, `materials.spec.ts` | Passed |
+| WB5, screens: a part is handed out and comes back with its code and its serial numbers, and its history names the work | `workParts.test.tsx`, `serials.test.tsx`, `materials.spec.ts` | Passed |
+| WB5, screens: the page of a window shows what works need together, and sends no request by itself | `windowNeeds.test.tsx`, `materials.spec.ts` | Passed |
+| WB5, screens: time shows its activity and its cost only with the right, and hours of a vendor are entered once | `field.test.tsx`, `workCosts.test.tsx`, `materials.spec.ts` | Passed |
+| WB5, screens: the look at a manual is confirmed for oneself, and a value outside the range takes a serial number along | `handIn.test.tsx`, `procedureFiles.test.tsx`, `findings.test.tsx`, `inspections.spec.ts` | Passed |
 
 ## WB6, operation views
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| WB6-T: four works in two hours are two works an hour, and without time there is no rate | `OperationViewTests.FourWorksInTwoHoursAreTwoWorksAnHour`, `OperationViewTests.WithoutTimeThereIsNoRateAndTheReasonStandsInItsPlace`, `OperationTimeTests` | Written, not run yet |
-| WB6-T: a count opens the works behind it, and the list has the same number for the same reader | `OperationAccessTests.EveryCountOpensAsManyWorksForTheSameReader` | Written, not run yet |
-| WB6-T: the first and the last day have a time by the clock of the site, and a wrong filter is refused | `OperationViewTests.TheTimeOfDayBelongsToTheSite`, `OperationViewTests.ADayWithAChangeOfTheClockHasAllItsHours`, `OperationAccessTests.AWrongFilterIsRefusedAndNamed`, `WorkPeriodTests` | Written, not run yet |
-| WB6-T: costs and persons are checked each on its own | `OperationAccessTests.CostsVendorsPlacesAndPlansEachNeedTheirOwnRight`, `OperationAccessTests.WithoutTheRightToSeePersonsNobodyIsNamedAndNobodyCanBeGuessed`, `OperationAccessTests.WithoutTheRightToSeePersonsAServiceJobShowsNeitherItsArrivalNorItsStart` | Written, not run yet |
+| WB6-T: four works in two hours are two works an hour, and without time there is no rate | `OperationViewTests.FourWorksInTwoHoursAreTwoWorksAnHour`, `OperationViewTests.WithoutTimeThereIsNoRateAndTheReasonStandsInItsPlace`, `OperationTimeTests` | Passed |
+| WB6-T: a count opens the works behind it, and the list has the same number for the same reader | `OperationAccessTests.EveryCountOpensAsManyWorksForTheSameReader` | Passed |
+| WB6-T: the first and the last day have a time by the clock of the site, and a wrong filter is refused | `OperationViewTests.TheTimeOfDayBelongsToTheSite`, `OperationViewTests.ADayWithAChangeOfTheClockHasAllItsHours`, `OperationAccessTests.AWrongFilterIsRefusedAndNamed`, `WorkPeriodTests` | Passed |
+| WB6-T: costs and persons are checked each on its own | `OperationAccessTests.CostsVendorsPlacesAndPlansEachNeedTheirOwnRight`, `OperationAccessTests.WithoutTheRightToSeePersonsNobodyIsNamedAndNobodyCanBeGuessed`, `OperationAccessTests.WithoutTheRightToSeePersonsAServiceJobShowsNeitherItsArrivalNorItsStart` | Passed |
 | WB6-T: the views are saved views of the reports in the catalogue | `OperationViewTests.TheViewsStandOnReportsOfTheCatalogue` | Written, not run yet |
-| A23-T: two people for twenty minutes are forty minutes of labour and twenty of elapsed time, and the waiting is named | `OperationViewTests.TwoPeopleForTwentyMinutesAreFortyMinutesOfLabourAndTwentyOfElapsedTime` | Written, not run yet |
-| A23: only like work is compared, and the split by person is no ranking | `OperationViewTests.OnlyLikeWorkIsComparedAndTheMiddleValueCounts`, `OperationViewTests.ThePersonalSplitIsInTheOrderOfTheNamesAndComparesNobodyWithThePlan` | Written, not run yet |
-| WB6-T, screens: the list names the views, what each answers, its reports and what is missing | `operationViews.test.tsx`, `screens.spec.ts` | Written, not run yet |
-| WB6-T, screens: days, times and every choice stand in the address, and a refused filter is named | `filter.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
-| WB6-T, screens: 4 works in 2 hours are 2 an hour, a missing value has its reason, and currencies are not added | `table.test.tsx` | Written, not run yet |
-| WB6-T, screens: the drawing and the table of the productivity show the same numbers from one answer | `pivot.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
-| WB6-T, screens: a count leads to as many works with the same filter, and back | `works.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
-| A23-T, screens: the times stand apart with their explanation, and the split by person is off at first | `times.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
-| WB6, screens: the file has the filter of the page and its own language, and one that is too large is refused | `file.test.tsx`, `operationViews.spec.ts` | Written, not run yet |
+| A23-T: two people for twenty minutes are forty minutes of labour and twenty of elapsed time, and the waiting is named | `OperationViewTests.TwoPeopleForTwentyMinutesAreFortyMinutesOfLabourAndTwentyOfElapsedTime` | Passed |
+| A23: only like work is compared, and the split by person is no ranking | `OperationViewTests.OnlyLikeWorkIsComparedAndTheMiddleValueCounts`, `OperationViewTests.ThePersonalSplitIsInTheOrderOfTheNamesAndComparesNobodyWithThePlan` | Passed |
+| WB6-T, screens: the list names the views, what each answers, its reports and what is missing | `operationViews.test.tsx`, `screens.spec.ts` | Passed |
+| WB6-T, screens: days, times and every choice stand in the address, and a refused filter is named | `filter.test.tsx`, `operationViews.spec.ts` | Passed |
+| WB6-T, screens: 4 works in 2 hours are 2 an hour, a missing value has its reason, and currencies are not added | `table.test.tsx` | Passed |
+| WB6-T, screens: the drawing and the table of the productivity show the same numbers from one answer | `pivot.test.tsx`, `operationViews.spec.ts` | Passed |
+| WB6-T, screens: a count leads to as many works with the same filter, and back | `works.test.tsx`, `operationViews.spec.ts` | Passed |
+| A23-T, screens: the times stand apart with their explanation, and the split by person is off at first | `times.test.tsx`, `operationViews.spec.ts` | Passed |
+| WB6, screens: the file has the filter of the page and its own language, and one that is too large is refused | `file.test.tsx`, `operationViews.spec.ts` | Passed |
 
 ## S6, reports and own dashboards
 
-The state changes to Passed with the first green run.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
-| U32 to U35: 44 reports have the known result | `ReportOperationsTests`, `ReportScheduleFigureTests`, `ReportMaintenanceTests`, `ReportReliabilityTests`, `ReportMeterTests`, `ReportRoundTests`, `ReportFindingTests`, `ReportVendorTests`, `ReportStockTests`, `ReportPurchaseTests`, `ReportCostTests` | Written, not run yet |
-| S6-T: an own dashboard widens no access | `ReportBoardTests.ASharedDashboardDoesNotWidenWhatItsReaderSees`, `ReportBoardTests.ACardOfASharedDashboardDoesNotNameATeamThatItsReaderMayNotSee` | Written, not run yet |
-| S6-T: the right is asked again at the sending and at the download | `ReportScheduleTests.TheRightOfARecipientIsCheckedAgainAtTheSending`, `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |
-| S6-T: a share of nothing says that there is no data | `ReportCatalogueTests.EveryReportWithoutDataSaysSoAndNeverGivesAShareOfZero` | Written, not run yet |
-| S6-T: one delivery for each recipient and period | `ReportScheduleTests.OnePeriodGivesOneDeliveryToEachRecipient` | Written, not run yet |
-| S6-E: a lost right closes the cards and the link | `ReportBoardTests.ALostRightClosesTheCardsOfAnOwnDashboardAtOnce`, `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |
-| S6-E: PDF, CSV, XLSX, card and detail agree | `ReportConsistencyTests.TheSameFilterGivesTheSameRowsAndTotalInTheDetailTheCardAndEveryFile` | Written, not run yet |
-| S6: the catalogue shows every report and says why one cannot be opened | `catalogue.test.tsx` | Written, not run yet |
-| S6: a report opens from its address, offers only its own filters and never shows no data as zero | `result.test.tsx`, `catalogue-reports.spec.ts` | Written, not run yet |
-| S6: a lost right takes the figures of a card from the page and from the memory of the browser | `dashboards.test.tsx` | Written, not run yet |
-| S6: a dashboard is put together with the mouse or the keyboard, and a conflict loses nothing | `editor.test.tsx`, `draft.test.ts`, `dashboard-editor.spec.ts` | Written, not run yet |
-| S6-E: a dashboard can be read on a phone | `screens.spec.ts`, `dashboard-editor.spec.ts` | Written, not run yet |
-| E14: a report is planned, stopped and started again, and each delivery tells its result | `schedules.test.tsx`, `screens.spec.ts` | Written, not run yet |
-| E14: the link in the mail gives the file only after a press, and a closed link does not tell what it held | `reportRun.test.tsx`, `report-run.spec.ts` | Written, not run yet |
-| E14-T: two people with different rights get different rows | `ReportScheduleTests.TwoRecipientsWithDifferentRightsGetDifferentRows` | Written, not run yet |
-| E14-T: a change of the clock gives one delivery | `ReportScheduleTests.AChangeOfTheClockGivesOneDeliveryForThePeriod`, `ReportCalendarTests.AChangeOfTheClockGivesOneRunForEachDay` | Written, not run yet |
-| E14-T: an old link is closed for a recipient without the right | `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Written, not run yet |
-| A file names no team that its reader may not see | `ReportFilterNameTests.AFileDoesNotNameATeamOfASiteThatItsReaderMayNotSee`, `ReportScheduleTests.NoAnswerNamesTheTeamOfTheFilter` | Written, not run yet |
+| U32 to U35: 44 reports have the known result | `ReportOperationsTests`, `ReportScheduleFigureTests`, `ReportMaintenanceTests`, `ReportReliabilityTests`, `ReportMeterTests`, `ReportRoundTests`, `ReportFindingTests`, `ReportVendorTests`, `ReportStockTests`, `ReportPurchaseTests`, `ReportCostTests` | Passed |
+| S6-T: an own dashboard widens no access | `ReportBoardTests.ASharedDashboardDoesNotWidenWhatItsReaderSees`, `ReportBoardTests.ACardOfASharedDashboardDoesNotNameATeamThatItsReaderMayNotSee` | Passed |
+| S6-T: the right is asked again at the sending and at the download | `ReportScheduleTests.TheRightOfARecipientIsCheckedAgainAtTheSending`, `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Passed |
+| S6-T: a share of nothing says that there is no data | `ReportCatalogueTests.EveryReportWithoutDataSaysSoAndNeverGivesAShareOfZero` | Passed |
+| S6-T: one delivery for each recipient and period | `ReportScheduleTests.OnePeriodGivesOneDeliveryToEachRecipient` | Passed |
+| S6-E: a lost right closes the cards and the link | `ReportBoardTests.ALostRightClosesTheCardsOfAnOwnDashboardAtOnce`, `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Passed |
+| S6-E: PDF, CSV, XLSX, card and detail agree | `ReportConsistencyTests.TheSameFilterGivesTheSameRowsAndTotalInTheDetailTheCardAndEveryFile` | Passed |
+| S6: the catalogue shows every report and says why one cannot be opened | `catalogue.test.tsx` | Passed |
+| S6: a report opens from its address, offers only its own filters and never shows no data as zero | `result.test.tsx`, `catalogue-reports.spec.ts` | Passed |
+| S6: a lost right takes the figures of a card from the page and from the memory of the browser | `dashboards.test.tsx` | Passed |
+| S6: a dashboard is put together with the mouse or the keyboard, and a conflict loses nothing | `editor.test.tsx`, `draft.test.ts`, `dashboard-editor.spec.ts` | Passed |
+| S6-E: a dashboard can be read on a phone | `screens.spec.ts`, `dashboard-editor.spec.ts` | Passed |
+| E14: a report is planned, stopped and started again, and each delivery tells its result | `schedules.test.tsx`, `screens.spec.ts` | Passed |
+| E14: the link in the mail gives the file only after a press, and a closed link does not tell what it held | `reportRun.test.tsx`, `report-run.spec.ts` | Passed |
+| E14-T: two people with different rights get different rows | `ReportScheduleTests.TwoRecipientsWithDifferentRightsGetDifferentRows` | Passed |
+| E14-T: a change of the clock gives one delivery | `ReportScheduleTests.AChangeOfTheClockGivesOneDeliveryForThePeriod`, `ReportCalendarTests.AChangeOfTheClockGivesOneRunForEachDay` | Passed |
+| E14-T: an old link is closed for a recipient without the right | `ReportScheduleTests.ARecipientWhoLostTheRightCannotUseTheOldLink` | Passed |
+| A file names no team that its reader may not see | `ReportFilterNameTests.AFileDoesNotNameATeamOfASiteThatItsReaderMayNotSee`, `ReportScheduleTests.NoAnswerNamesTheTeamOfTheFilter` | Passed |
 
 ## D5, budget of a year and supply of parts
 
@@ -1042,30 +1011,30 @@ The screens stand in the same table.
 
 | Scenario | Test | State |
 | --- | --- | --- |
-| D5-T: of 100,000 planned, 30,000 spent and 20,000 ordered leave 50,000 | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce` | Written, not run yet |
-| D5-T: as 5,000 of the order are used, what is left stays the same | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce` | Written, not run yet |
-| D5-T: an order, its use and its invoice are one expense | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce`, `BudgetFigureTests.TheInvoiceOfAnOrderIsNoSecondExpense` | Written, not run yet |
-| D5-T: every three and every four months are compared over the same days | `BudgetScenarioTests.ThreeAndFourMonthsAreComparedOverTheSameDays` | Written, not run yet |
-| D5: an approved version never changes | `AnnualBudgetTests.AChangeOfAnApprovedPlanIsANewVersion`, `AnnualBudgetTests.TheDatabaseKeepsAnApprovedVersion` | Written, not run yet |
-| D5: a year is spread over its months without losing a cent | `BudgetMathTests.AYearIsSpreadWithoutLosingACent` | Written, not run yet |
-| D5: a version tells nothing of sites that the person does not see | `AnnualBudgetTests.AVersionWithoutAnOwnLineIsNotThere`, `AnnualBudgetTests.APersonSeesThePlanOfTheirSites` | Written, not run yet |
-| D5: goods that move to another site are bound there, and no transfer changes the total | `BudgetFigureTests.GoodsThatMoveToAnotherSiteAreBoundThere`, `BudgetFigureTests.GoodsOfAHiddenOrderOfAnotherSiteAreNotTold`, `BudgetMathTests.NoTransferChangesTheSum` | Written, not run yet |
-| D5: goods that came at the same moment have one order | `BudgetMathTests.GoodsOfTheSameMomentHaveOneOrder` | Written, not run yet |
-| D5: a transfer is offered before a purchase | `PartSupplyTests.ATransferIsOfferedBeforeAPurchase`, `PartSupplyTests.WhatAnotherStoreHasIsNotBought` | Written, not run yet |
-| D5: imported stock has one source and the time of its last list | `StockSourceTests.OnlyTheNamedSystemChangesTheQuantities`, `StockSourceTests.AListSetsTheBinsAndTheTimeOfTheReconciliation`, `StockSourceTests.AListOfAnotherSystemIsRefused` | Written, not run yet |
-| D5, screens: the budgets of the departments stay, and the plans of a year stand beside them | `plans.test.tsx`, `screens.spec.ts` | Written, not run yet |
-| D5, screens: a new plan names a month only where one was chosen, and says that other amounts are spread over the year | `plans.test.tsx` | Written, not run yet |
-| D5, screens: of 100,000 planned, 30,000 are spent and 20,000 ordered, so 50,000 are available | `figures.test.tsx`, `budgets.spec.ts` | Written, not run yet |
-| D5, screens: the drawing and the table show the same numbers by month, kind and site | `figures.test.tsx` | Written, not run yet |
-| D5, screens: what the person may not see is not shown with its reason, never as zero, and other currencies are never added | `figures.test.tsx` | Written, not run yet |
-| D5, screens: each open commitment leads to its order, page by page | `figures.test.tsx`, `budgets.spec.ts` | Written, not run yet |
-| D5, screens: each version can be read with its reason, its dates and its amounts | `versions.test.tsx` | Written, not run yet |
-| D5, screens: a draft is changed, a new version asks for its reason, and a draft counts only after a confirmation | `versions.test.tsx` | Written, not run yet |
-| D5, screens: when somebody else was faster, nothing that was typed is lost | `versions.test.tsx` | Written, not run yet |
-| D5, screens: three and four months between the works of a plan are compared over the same days, and no plan changes | `scenario.test.tsx`, `budgets.spec.ts` | Written, not run yet |
-| D5, screens: a part names its stores, vendors, last purchase and movements, and a missing quantity is offered as a transfer before a purchase | `supply.test.tsx`, `parts.spec.ts` | Written, not run yet |
-| D5, screens: stock that another system keeps names its source and the time of its last list, and changes only with a list | `sources.test.tsx`, `parts.spec.ts` | Written, not run yet |
-| D5, screens: an expense of an order is not entered a second time, and the costs are narrowed to one currency | `costs.test.tsx` | Written, not run yet |
+| D5-T: of 100,000 planned, 30,000 spent and 20,000 ordered leave 50,000 | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce` | Passed |
+| D5-T: as 5,000 of the order are used, what is left stays the same | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce` | Passed |
+| D5-T: an order, its use and its invoice are one expense | `BudgetFigureTests.WhatWasOrderedAndIsUsedIsCountedOnce`, `BudgetFigureTests.TheInvoiceOfAnOrderIsNoSecondExpense` | Passed |
+| D5-T: every three and every four months are compared over the same days | `BudgetScenarioTests.ThreeAndFourMonthsAreComparedOverTheSameDays` | Passed |
+| D5: an approved version never changes | `AnnualBudgetTests.AChangeOfAnApprovedPlanIsANewVersion`, `AnnualBudgetTests.TheDatabaseKeepsAnApprovedVersion` | Passed |
+| D5: a year is spread over its months without losing a cent | `BudgetMathTests.AYearIsSpreadWithoutLosingACent` | Passed |
+| D5: a version tells nothing of sites that the person does not see | `AnnualBudgetTests.AVersionWithoutAnOwnLineIsNotThere`, `AnnualBudgetTests.APersonSeesThePlanOfTheirSites` | Passed |
+| D5: goods that move to another site are bound there, and no transfer changes the total | `BudgetFigureTests.GoodsThatMoveToAnotherSiteAreBoundThere`, `BudgetFigureTests.GoodsOfAHiddenOrderOfAnotherSiteAreNotTold`, `BudgetMathTests.NoTransferChangesTheSum` | Passed |
+| D5: goods that came at the same moment have one order | `BudgetMathTests.GoodsOfTheSameMomentHaveOneOrder` | Passed |
+| D5: a transfer is offered before a purchase | `PartSupplyTests.ATransferIsOfferedBeforeAPurchase`, `PartSupplyTests.WhatAnotherStoreHasIsNotBought` | Passed |
+| D5: imported stock has one source and the time of its last list | `StockSourceTests.OnlyTheNamedSystemChangesTheQuantities`, `StockSourceTests.AListSetsTheBinsAndTheTimeOfTheReconciliation`, `StockSourceTests.AListOfAnotherSystemIsRefused` | Passed |
+| D5, screens: the budgets of the departments stay, and the plans of a year stand beside them | `plans.test.tsx`, `screens.spec.ts` | Passed |
+| D5, screens: a new plan names a month only where one was chosen, and says that other amounts are spread over the year | `plans.test.tsx` | Passed |
+| D5, screens: of 100,000 planned, 30,000 are spent and 20,000 ordered, so 50,000 are available | `figures.test.tsx`, `budgets.spec.ts` | Passed |
+| D5, screens: the drawing and the table show the same numbers by month, kind and site | `figures.test.tsx` | Passed |
+| D5, screens: what the person may not see is not shown with its reason, never as zero, and other currencies are never added | `figures.test.tsx` | Passed |
+| D5, screens: each open commitment leads to its order, page by page | `figures.test.tsx`, `budgets.spec.ts` | Passed |
+| D5, screens: each version can be read with its reason, its dates and its amounts | `versions.test.tsx` | Passed |
+| D5, screens: a draft is changed, a new version asks for its reason, and a draft counts only after a confirmation | `versions.test.tsx` | Passed |
+| D5, screens: when somebody else was faster, nothing that was typed is lost | `versions.test.tsx` | Passed |
+| D5, screens: three and four months between the works of a plan are compared over the same days, and no plan changes | `scenario.test.tsx`, `budgets.spec.ts` | Passed |
+| D5, screens: a part names its stores, vendors, last purchase and movements, and a missing quantity is offered as a transfer before a purchase | `supply.test.tsx`, `parts.spec.ts` | Passed |
+| D5, screens: stock that another system keeps names its source and the time of its last list, and changes only with a list | `sources.test.tsx`, `parts.spec.ts` | Passed |
+| D5, screens: an expense of an order is not entered a second time, and the costs are narrowed to one currency | `costs.test.tsx` | Passed |
 
 ## D6, views from which a manager steps in
 
@@ -1153,30 +1122,30 @@ screens are not built yet.
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Passed |
 | M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Passed |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Passed |
-| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Tests are written and not run yet |
-| D4 (F2) | Regional planning and skills | D4-T, A04-T | Tests are written and not run yet, see the table of D4 |
-| WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Written |
-| G6 (F2) | Physical security | G6-T | Tests are written and not run yet, see the rows of G6 |
-| G7 (F2) | Work permits | G7-T | Tests are written and not run yet, see the rows of G7 |
-| G7: a vendor does not begin work that needs a permit, and reads nothing about permits | `VendorPermitTests.AVendorDoesNotBeginWorkThatNeedsAPermit`, `VendorPermitTests.ReturnedWorkOfAVendorDoesNotGoOnWithoutAPermit`, `VendorPermitTests.TheDatabaseHidesEveryPermitFromAVendor` | Written, not run yet |
-| G7: the time up to the end of a permit is a cost of labour, and an own role that approves permits is asked | `WorkPermitExpiryTests.TheTimeUpToTheEndOfThePeriodIsACost`, `WorkPermitExpiryTests.AnOwnRoleThatApprovesPermitsIsAsked` | Written, not run yet |
-| G8 (F2) | Environmental duties | G8-T: `EnvironmentPeriodTests`, `EnvironmentThresholdTests`, `EnvironmentBreachTests`, `EnvironmentEvidenceTests`; web: `environment.test.tsx`, `obligationSteps.test.tsx`, `evidence.test.tsx`, `notifications.test.tsx`, `environment.spec.ts` | Server part and pages written, not run yet |
-| G8: a vendor reads nothing of the environment, own roles decide on limits and hear of a breach, and the worker opens corrective work by the rule | `EnvironmentBreachTests.TheDatabaseHidesTheEnvironmentFromAVendor`, `EnvironmentBreachTests.AnOwnRoleThatPlansHearsOfABreach`, `EnvironmentBreachTests.TheWorkerOpensCorrectiveWorkByTheRule`, `EnvironmentThresholdTests.AnOwnRoleDecidesOnLimitsOnlyWithThePermission` | Written, not run yet |
-| G9 (F2) | Continuous location during a shift | G9-T | Server part written, not run yet, see the rows of G9. The pages are open |
-| S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Written |
-| S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Written |
-| S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Written, not run yet |
-| S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Written, not run yet |
-| WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Written |
-| D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
-| S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Tests are written and not run yet, see the table of S5. A28 waits for S2 and S3 |
-| S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | The server part and the screens are written, not run yet |
-| WB6 (F3) | Operation reports | WB6-T, A23-T | Written |
-| D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
-| S7 (F3) | Own roles, states and rules | S7-T | Written |
-| G10 (F3) | Automatic translation of content | G10-T | Written |
+| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Passed |
+| D4 (F2) | Regional planning and skills | D4-T, A04-T | Passed |
+| WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Passed |
+| G6 (F2) | Physical security | G6-T | Passed |
+| G7 (F2) | Work permits | G7-T | Passed |
+| G7: a vendor does not begin work that needs a permit, and reads nothing about permits | `VendorPermitTests.AVendorDoesNotBeginWorkThatNeedsAPermit`, `VendorPermitTests.ReturnedWorkOfAVendorDoesNotGoOnWithoutAPermit`, `VendorPermitTests.TheDatabaseHidesEveryPermitFromAVendor` | Passed |
+| G7: the time up to the end of a permit is a cost of labour, and an own role that approves permits is asked | `WorkPermitExpiryTests.TheTimeUpToTheEndOfThePeriodIsACost`, `WorkPermitExpiryTests.AnOwnRoleThatApprovesPermitsIsAsked` | Passed |
+| G8 (F2) | Environmental duties | G8-T: `EnvironmentPeriodTests`, `EnvironmentThresholdTests`, `EnvironmentBreachTests`, `EnvironmentEvidenceTests`; web: `environment.test.tsx`, `obligationSteps.test.tsx`, `evidence.test.tsx`, `notifications.test.tsx`, `environment.spec.ts` | Passed |
+| G8: a vendor reads nothing of the environment, own roles decide on limits and hear of a breach, and the worker opens corrective work by the rule | `EnvironmentBreachTests.TheDatabaseHidesTheEnvironmentFromAVendor`, `EnvironmentBreachTests.AnOwnRoleThatPlansHearsOfABreach`, `EnvironmentBreachTests.TheWorkerOpensCorrectiveWorkByTheRule`, `EnvironmentThresholdTests.AnOwnRoleDecidesOnLimitsOnlyWithThePermission` | Passed |
+| G9 (F2) | Continuous location during a shift | G9-T | Passed |
+| S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Passed |
+| S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Passed |
+| S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Passed |
+| S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Passed |
+| WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Passed |
+| D5 (F3) | Maintenance budget, supply and availability | D5-T | Passed |
+| S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Passed. Open in A28: a message to a vendor that begins at an asset, and that a cancelled one makes no order, has no row and no test yet |
+| S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | Passed |
+| WB6 (F3) | Operation reports | WB6-T, A23-T | Passed |
+| D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Written, not run yet |
+| S7 (F3) | Own roles, states and rules | S7-T | Passed |
+| G10 (F3) | Automatic translation of content | G10-T | Passed |
 | N3 (F3) | Free trial | N3-T | Passed |
-| I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | The server part is written, not run yet. The screens are planned |
+| I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | The server part and the screens are written, not run yet |
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | The server part and the screens are written, not run yet |
 | I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | The server part and the screens are written, not run yet. I3-T: `SuggestionTests`, `SuggestionSourceTests`, `SuggestionIsolationTests`, `settings.test.tsx`, `suggestions.test.tsx`, `suggestionDecision.test.tsx`. I3-E and U14: `SuggestionOriginTests`, `suggestion.test.tsx`, `suggestions.test.tsx`, `assistance.spec.ts`. A01-T: `TranscriptTests`, `recording.test.tsx`, `assistance.spec.ts`. A22-T: `SuggestionDraftTests`, `SuggestionAssetTests`, `suggestion.test.tsx`. A29-T: `SuggestionAssetTests`, `suggestion.test.tsx`, `suggestionDecision.test.tsx` |
 | WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | WB7-T: the server part and the screens of the events of machines are written, not run yet. The tests of the server are `MachineEventTests` (order, repeats, a start from before an end that a person gave, spaces around codes and keys), `MachineAlarmTests` (new work for a new stop when the work before is finished or waits for its review, a mark while the alarm is open), `MachineSettingsTests` and `AssetSignalTests` (use of the submeters in 7 days, with their gaps). The tests of the screens are `codes.test.tsx`, `devices.test.tsx`, `events.test.tsx`, `signals.test.tsx`, `reliability.test.tsx`, `connections.test.tsx`, `machines.spec.ts` and `screens.spec.ts`. The server and the screens of A02 and A27 are written, not run yet. The server and the screens of A30 are written, not run yet. The tests of its screens are `manuals.test.tsx`, `manualSteps.test.tsx`, `manualReview.test.tsx`, `suggestion.test.tsx` and `manuals.spec.ts` |

@@ -11,7 +11,8 @@ scrolling at 320 px and at 200% text, in Chromium and WebKit.
 - A form names every wrong field and moves the focus to the first one. A saved change is announced to screen readers.
 - After a move inside the app the focus is on the heading of the new page.
 - Paths below stand under `/api/v1`. Screens for signed-in people send others to `/sign-in?next=…` and back.
-- Lists have no filter or sorting yet, because none of them is long.
+- Filters, sorting and the page of a list stand in the address where a list has them, so a link and the way back show the
+  same rows. The section of a screen names its filters.
 - Every page has a choice of the language: at the head of the side navigation, or below the form before the sign-in. The
   order is the open choice, the saved choice, the browser, the organization, Turkish (ADR-0032). A change keeps the
   address and what is typed. For signed-in people it is saved with `PUT /profile/language`; if that fails, the choice stays

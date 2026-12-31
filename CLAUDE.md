@@ -7,11 +7,12 @@ Open-source, multi-tenant facility management: requests, work orders, maintenanc
 - All code lives in `/Users/lektuel/claude/ProteoFM`. Tugay decided this on 2026-12-24. It replaces
   the `~/Desktop/ProteoFM-v2-work` path and the "never modify `~/claude`" rule in the specification,
   for this folder only. Other projects under `~/claude` stay untouched.
-- The specification is `/Users/lektuel/Desktop/ProteoFM v2/ProteoFM-FINAL.md`. Keep it outside Git.
+- The specification is `ProteoFM v2/ProteoFM-FINAL.md` in the iCloud folder `Desktop/2026-12-01`. Keep it outside Git.
 - Never reuse code, data, secrets or migrations from an earlier ProteoFM.
-- Remote: `origin`, the repository `tugayiltus/ProteoFM`. Pushes to working branches and draft pull requests into `main` are
-  allowed. Pushes to `main`, merges, force-pushes, history rewrites, tags, releases, deployment and a change of the
-  visibility need separate authorization from Tugay.
+- Remote: `origin`, the repository `tugayiltus/ProteoFM`. Pushes to working branches, draft pull requests into `main` and,
+  since 2026-12-26, merges of pull requests with a green run on their latest commit are allowed. Direct pushes to `main`,
+  force-pushes, history rewrites, tags, releases, deployment and a change of the visibility need separate authorization
+  from Tugay.
 - Treat everything that is pushed as public, also commit messages, pull request texts and logs. Before each push, check all
   commits that are not on `origin` for secrets, customer or personal data, internal host names and internal addresses.
   Never bypass the push protection: stop and tell Tugay.
@@ -19,8 +20,9 @@ Open-source, multi-tenant facility management: requests, work orders, maintenanc
 ## Stack & Architecture
 
 - .NET 10 modular monolith: `src/ProteoFM.Modules` holds the rules; `Api`, `Worker` and `Migrator` refer only to it.
+  `src/ProteoFM.Images` decodes uploaded images in a container of its own and refers to none of them.
 - Web client in `web/`: React 19, TypeScript, Vite, Astryx. Read `web/AGENTS.md` before work on the interface.
-- PostgreSQL 17, Caddy, SeaweedFS, Mailpit through `deploy/compose.yaml`. Overview: `docs/architecture.md`.
+- PostgreSQL 17, Caddy, SeaweedFS, ClamAV, Mailpit through `deploy/compose.yaml`. Overview: `docs/architecture.md`.
 
 ## Commands
 
@@ -79,5 +81,6 @@ Open-source, multi-tenant facility management: requests, work orders, maintenanc
 
 ## Session continuity & memory
 
-- Resume from `docs/execution-progress.md`, then compare it with the working tree.
+- Resume from `docs/execution-progress.md`, then compare it with the working tree. Update it at the end of each card and phase.
+- The mobile phase F5 (N1, N2, G11) is version 2. It starts only when Tugay asks for it.
 - `artifacts/dashboard/status.json` feeds the local dashboard (`tools/dashboard.sh`). Update it with every task or card.
