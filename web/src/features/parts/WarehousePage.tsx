@@ -21,8 +21,8 @@ import { oneOf } from '../assets/assets';
 import { MovementList } from './MovementList';
 import { ReservationTable } from './ReservationTable';
 import { EntryDialog } from './StockDialogs';
-import { StockSource } from './StockSource';
 import { StockList } from './StockList';
+import { StockSource } from './StockSource';
 import { BinDialog, WarehouseDialog } from './WarehousePlaceDialogs';
 import { useAllWarehouses, useBins, useReservations, WAREHOUSES_ADDRESS, type BinItem, type WarehouseItem } from './parts';
 

@@ -10,10 +10,10 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { oneOf } from '../assets/assets';
 import { SiteFilter } from '../reports/SiteFilter';
-import { useAnnualFigures, useMonthName, type AnnualFigures, type BudgetCell, type BudgetFigure } from './annual';
 import { FigureChart } from './FigureChart';
-import { GROUPS, hiddenFrom, hiddenOf, SERIES, type Group, type Slice } from './figures';
 import { FigureValue } from './FigureValue';
+import { useAnnualFigures, useMonthName, type AnnualFigures, type BudgetCell, type BudgetFigure } from './annual';
+import { GROUPS, hiddenFrom, hiddenOf, SERIES, type Group, type Slice } from './figures';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 140;

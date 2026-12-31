@@ -23,9 +23,8 @@ import { askForPartAddress, orderAddress } from '../purchasing/purchasing';
 import { useMoney } from '../purchasing/useMoney';
 import { vendorAddress } from '../vendors/vendors';
 import { TransferDialog } from './StockDialogs';
-import { warehouseOption } from './StockFields';
 import { StockSource } from './StockSource';
-import { binLabel, freeOf, partAddress, useAllWarehouses, useStock, warehouseAddress, type PartItem, type StockItem, type WarehouseItem } from './parts';
+import { binLabel, freeOf, partAddress, useAllWarehouses, useStock, warehouseAddress, warehouseOption, type PartItem, type StockItem, type WarehouseItem } from './parts';
 import { usePartSupply, type PartStore, type PartSupply, type SupplyNeed, type SupplyOption } from './supply';
 import { useAmounts } from './useAmounts';
 

@@ -13,9 +13,9 @@ import { useForm } from '../../shell/useForm';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
 import { useLines } from '../purchasing/useLines';
+import { PlanLineFields } from './PlanLineFields';
 import { ANNUAL_PLANS_ADDRESS, annualPlanAddress, useAnnualChanges } from './annual';
 import { contentOf, requiredOf, sendPlan } from './planContent';
-import { PlanLineFields } from './PlanLineFields';
 
 /** A plan starts as a draft. It counts only after somebody has approved it. */
 export default function NewPlanPage() {

@@ -54,6 +54,7 @@ export const WINDOW_NEEDS_ADDRESS = '/stock/window-needs';
 /** Two parts can have the same name. The SKU is there once only, so it always stands with the name. */
 export const partLabel = ({ sku, name }: { sku: string; name: string }) => `${sku} · ${name}`;
 export const binLabel = ({ warehouseName, binCode }: { warehouseName: string; binCode: string }) => `${warehouseName} · ${binCode}`;
+export const warehouseOption = ({ id, code, name, facilityName }: WarehouseItem) => ({ value: id, label: `${code} · ${name}, ${facilityName}` });
 /** What nobody has reserved. */
 export const freeOf = ({ onHand, reserved }: { onHand: number; reserved: number }) => onHand - reserved;
 

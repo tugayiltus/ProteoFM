@@ -16,9 +16,9 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useNumbers } from '../parts/useNumbers';
 import { useLines } from '../purchasing/useLines';
+import { PlanLineFields } from './PlanLineFields';
 import { annualPlanAddress, draftOf, newestOf, useAnnualBudget, useAnnualChanges, useAnnualVersion, type AnnualBudget, type AnnualMonth } from './annual';
 import { contentOf, foldedOf, lineValues, requiredOf, sendPlan } from './planContent';
-import { PlanLineFields } from './PlanLineFields';
 
 const versionsAddress = (id: string) => `${annualPlanAddress(id)}?tab=versions`;
 

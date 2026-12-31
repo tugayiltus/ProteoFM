@@ -7,10 +7,10 @@ import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { oneOf } from '../assets/assets';
-import { ANNUAL_PLANS_ADDRESS, useAnnualFigures } from './annual';
 import { CommitmentsTab } from './CommitmentsTab';
 import { FiguresTab } from './FiguresTab';
 import { VersionsTab } from './VersionsTab';
+import { ANNUAL_PLANS_ADDRESS, useAnnualFigures } from './annual';
 
 const TABS = ['figures', 'commitments', 'versions'] as const;
 
