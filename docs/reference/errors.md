@@ -447,3 +447,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_permit_type.not_published` | 409 | This type has no published version or is not in use. | Nobody could ask for the permit, so work is not made to need it. |
 | `work_permit_type.required` | 409 | Work still needs this type. Take it out of the requirements first. | A kind of work, a category or a work order still needs the type. |
 | `work_permit_type.system` | 409 | The name of this type is given and cannot change. | The name of a type of the system is translated by the client. |
+| `failure_analysis.one_target` | 400 | Choose an asset or a category, not both. | An analysis belongs to one asset or to one class of assets. |
+| `interval_proposal.already_open` | 409 | This plan has an open proposal. Decide about it first. | A plan has one open proposal at most. Reject one that is out of date. |
+| `interval_proposal.decided` | 409 | This proposal is already decided. | A proposal is accepted or rejected once. Both stay in the list. |
+| `interval_proposal.insufficient_data` | 409 | There is too little data for a proposal. | The present interval has to be in force for 180 days, and the asset needs three unplanned downtimes in that time. |
+| `interval_proposal.no_change` | 409 | The present interval fits the failures. There is nothing to propose. | A step below a tenth of the interval is not proposed. |
+| `production.overlaps` | 409 | Another record of this asset covers a part of this time. | Withdraw the other record first. Its amounts would count twice. |

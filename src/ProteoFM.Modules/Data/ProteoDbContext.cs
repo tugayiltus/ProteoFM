@@ -562,6 +562,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<MachineEvent> MachineEvents => Set<MachineEvent>();
 
+    public DbSet<AssetRisk> AssetRisks => Set<AssetRisk>();
+
+    public DbSet<AssetRiskCheck> AssetRiskChecks => Set<AssetRiskCheck>();
+
+    public DbSet<IntervalProposal> IntervalProposals => Set<IntervalProposal>();
+
+    public DbSet<FailureAnalysis> FailureAnalyses => Set<FailureAnalysis>();
+
+    public DbSet<FailureAnalysisChange> FailureAnalysisChanges => Set<FailureAnalysisChange>();
+
+    public DbSet<ProductionRecord> ProductionRecords => Set<ProductionRecord>();
+
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
@@ -866,5 +878,11 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<MachineDevice>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MachineAlarm>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MachineEvent>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssetRisk>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssetRiskCheck>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<IntervalProposal>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FailureAnalysis>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FailureAnalysisChange>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ProductionRecord>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }
