@@ -40,11 +40,11 @@ async function plan(app: App) {
   const dialog = await openNew(app);
   await app.user.type(dialog.getByLabelText(/^Runs until/), '2027-06-30{Enter}');
   await app.user.type(dialog.getByRole('textbox', { name: /^Name/ }), ' Work of the week ');
-  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Report/ }), COMPLETED_WORK.name);
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Report/ }), COMPLETED_WORK.name);
   expect(dialog.getByText('Each report covers the seven days before it is sent.')).toBeInTheDocument();
-  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Site whose clock counts/ }), SITE.name);
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Site whose clock counts/ }), SITE.name);
   expect(dialog.getByText('Time zone: Europe/Istanbul')).toBeInTheDocument();
-  const people = await dialog.findByRole('combobox', { name: /^Recipients/ });
+  const people = await dialog.findByRole('button', { name: /^Recipients/ });
   await app.user.click(people);
   await app.user.click(await listOf(people).findByRole('option', { name: ADA.displayName, hidden: true }));
   return dialog;
@@ -112,7 +112,7 @@ test('a stopped plan starts again through its entries, without a person who left
   await chooseAction(app.user, STOPPED_PLAN.name, 'Change and start again');
   const dialog = await dialogOf('Change and start again');
   expect(dialog.getByText('This report looks ahead. Each one covers a month from the day on which it is sent.')).toBeInTheDocument();
-  const people = await dialog.findByRole('combobox', { name: /^Recipients/ });
+  const people = await dialog.findByRole('button', { name: /^Recipients/ });
   await app.user.click(people);
   await app.user.click(await listOf(people).findByRole('option', { name: 'Bora Kaya (cannot open this report)', hidden: true }));
   await save(app, dialog, 'Save and start again');
