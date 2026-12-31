@@ -6113,7 +6113,6 @@
     "serviceMinutes": "Working time",
     "serviceAmount": "Amount: {{amount}}",
     "anyCurrency": "All currencies",
-    "exportCurrencies": "The file holds the lines in all currencies, not only in the chosen one.",
     "order": "Order that it belongs to",
     "orderHelp": "What arrives on an order becomes a cost by itself. If you name an order here, the entry is refused, so that nothing counts twice."
   },

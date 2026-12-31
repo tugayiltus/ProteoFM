@@ -6197,7 +6197,6 @@
     "serviceMinutes": "Tiempo de trabajo",
     "serviceAmount": "Importe: {{amount}}",
     "anyCurrency": "Todas las monedas",
-    "exportCurrencies": "El archivo contiene las líneas en todas las monedas, no solo en la elegida.",
     "order": "Pedido al que pertenece",
     "orderHelp": "Lo que llega con un pedido se convierte solo en coste. Si indica aquí un pedido, la entrada se rechaza para que nada cuente dos veces."
   },

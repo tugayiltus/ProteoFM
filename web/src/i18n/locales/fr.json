@@ -6197,7 +6197,6 @@
     "serviceMinutes": "Temps de travail",
     "serviceAmount": "Montant : {{amount}}",
     "anyCurrency": "Toutes les devises",
-    "exportCurrencies": "Le fichier contient les lignes dans toutes les devises, pas seulement dans celle choisie.",
     "order": "Commande concernée",
     "orderHelp": "Ce qui arrive avec une commande devient un coût tout seul. Si vous indiquez une commande ici, la saisie est refusée pour que rien ne compte deux fois."
   },

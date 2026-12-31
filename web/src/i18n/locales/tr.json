@@ -6113,7 +6113,6 @@
     "serviceMinutes": "Çalışma süresi",
     "serviceAmount": "Tutar: {{amount}}",
     "anyCurrency": "Tüm para birimleri",
-    "exportCurrencies": "Dosyada yalnızca seçilen değil, tüm para birimlerindeki satırlar vardır.",
     "order": "Ait olduğu sipariş",
     "orderHelp": "Siparişle gelen her şey kendiliğinden maliyet olur. Burada bir sipariş seçerseniz kayıt reddedilir; böylece hiçbir şey iki kez sayılmaz."
   },

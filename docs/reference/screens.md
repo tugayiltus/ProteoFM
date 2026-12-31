@@ -1874,7 +1874,7 @@ connection shows.
   "Left out" or "Only a part of it", and the sum is called "Sum without all labour".
 - **Not counted:** minutes without a rate and movements of parts without a price are named above the sums.
 - **Filter:** site, kind, currency, department and days stand in the address, `asset` and `work` come from other pages. The filter
-  counts for the lines, the sums and the file. Only the file holds all currencies, and the page says so when one is chosen.
+  counts for the lines, the sums and the file, so the file keeps to the chosen currency. Without one it holds all currencies.
 - **Own cost:** only an outside service or another expense. Labour comes from the recorded time and parts from the stock.
 - **Order:** what arrives on an order is already a cost. An own cost that names an order is refused with
   `cost.order_already_counted`. The field shows to whoever sees orders of the site.
