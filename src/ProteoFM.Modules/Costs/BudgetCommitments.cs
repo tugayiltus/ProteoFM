@@ -9,6 +9,7 @@ namespace ProteoFM.Modules.Costs;
 
 /// <summary>What one order line will still cost, on its way or in the store.</summary>
 /// <param name="ExpectedOn">The day at the site that decides the month. Never before today.</param>
+/// <param name="FacilityId">The site that bears it: the one of the order, or the one where received goods lie.</param>
 /// <param name="IsReceived">The goods lie in the store and no work used them.</param>
 /// <param name="Quantity">In the unit of the part.</param>
 public sealed record OpenCommitment(
@@ -60,7 +61,7 @@ public sealed class BudgetCommitments(ProteoDbContext context, TimeProvider cloc
         var unused = await UnusedAsync(sites, cancellationToken);
 
         // Goods of an earlier version of an order lie in the store like all others, so their lines are read apart.
-        var stored = await ReadStoredAsync(unused, seen, cancellationToken);
+        var stored = await ReadStoredAsync(sites, unused, seen, cancellationToken);
         var today = await TodayAsync(sites, cancellationToken);
         var lines = stored.Where(row => row.IsSeen).Select(row => row.Line with { ExpectedOn = today[row.Line.FacilityId].Day })
             .ToList();
@@ -94,7 +95,7 @@ public sealed class BudgetCommitments(ProteoDbContext context, TimeProvider cloc
             [
                 .. lines.Where(line => line.Amount > 0).OrderBy(line => line.ExpectedOn)
                     .ThenBy(line => line.OrderNumber, StringComparer.Ordinal).ThenBy(line => line.OrderLineId)
-                    .ThenBy(line => line.IsReceived),
+                    .ThenBy(line => line.IsReceived).ThenBy(line => line.FacilityId),
             ], hiddenAt);
     }
 
@@ -112,35 +113,50 @@ public sealed class BudgetCommitments(ProteoDbContext context, TimeProvider cloc
             });
     }
 
-    /// <summary>What lies in the stores of the sites and came by an order, for each line of an order.</summary>
-    private async Task<Dictionary<Guid, decimal>> UnusedAsync(Guid[] sites, CancellationToken cancellationToken)
+    /// <summary>
+    /// What lies in the stores and came by an order, for each site and line of an order. A part that one of the sites has is
+    /// read at all sites, because its goods can have come from another one.
+    /// </summary>
+    private async Task<Dictionary<(Guid FacilityId, Guid OrderLineId), decimal>> UnusedAsync(
+        Guid[] sites, CancellationToken cancellationToken)
     {
-        var ordered = context.PurchaseReceiptLines.Where(row => sites.Contains(row.FacilityId));
-        var stock = await context.StockBalances
+        var parts = await context.StockBalances
             .Where(row => sites.Contains(row.FacilityId) && row.OnHand > 0
-                && ordered.Any(line => line.PartId == row.PartId && line.FacilityId == row.FacilityId))
-            .GroupBy(row => new { row.FacilityId, row.PartId })
-            .Select(group => new { group.Key, OnHand = group.Sum(row => row.OnHand) }).ToListAsync(cancellationToken);
-        if (stock.Count == 0)
+                && context.PurchaseReceiptLines.Any(line => line.PartId == row.PartId))
+            .Select(row => row.PartId).Distinct().ToArrayAsync(cancellationToken);
+        if (parts.Length == 0)
         {
             return [];
         }
 
-        var parts = stock.Select(row => row.Key.PartId).Distinct().ToArray();
-        var gone = context.PurchaseReceiptLines.Where(row => row.SourceLineId != null);
+        var stock = await context.StockBalances.Where(row => parts.Contains(row.PartId) && row.OnHand > 0)
+            .GroupBy(row => new { row.PartId, row.FacilityId })
+            .Select(group => new { group.Key, OnHand = group.Sum(row => row.OnHand) }).ToListAsync(cancellationToken);
+        var movements = await ReadMovementsAsync(parts, cancellationToken);
+        return stock.GroupBy(row => row.Key.PartId)
+            .SelectMany(part => BudgetMath.Unused(
+                part.ToDictionary(row => row.Key.FacilityId, row => row.OnHand), movements[part.Key]))
+            .ToDictionary(row => row.Key, row => row.Value);
+    }
 
-        // A shelf that gives to another one of the same site brings nothing new to the site.
-        var arrivals = await context.StockMovements
-            .Where(row => sites.Contains(row.FacilityId) && parts.Contains(row.PartId) && row.Quantity > 0
+    /// <summary>The movements that tell which goods lie at which site, for each part.</summary>
+    private async Task<ILookup<Guid, GoodsMovement>> ReadMovementsAsync(Guid[] parts, CancellationToken cancellationToken)
+    {
+        // Goods that went back to the vendor count as if they never came, so the lines that take them away are left out.
+        var gone = context.PurchaseReceiptLines.Where(row => row.SourceLineId != null);
+        var rows = await context.StockMovements
+            .Where(row => parts.Contains(row.PartId)
                 && (row.Kind == StockMovementKind.Receipt || row.Kind == StockMovementKind.Count
-                    || (row.Kind == StockMovementKind.TransferIn && !context.StockMovements.Any(other =>
-                        other.TransferId == row.TransferId && other.Kind == StockMovementKind.TransferOut
-                        && other.FacilityId == row.FacilityId))))
+                    || row.Kind == StockMovementKind.TransferIn || row.Kind == StockMovementKind.TransferOut))
             .Select(row => new
             {
-                Site = new { row.FacilityId, row.PartId },
+                row.Id,
+                row.PartId,
+                row.FacilityId,
+                row.Kind,
                 row.Quantity,
                 row.MovedAt,
+                row.TransferId,
                 Line = context.PurchaseReceiptLines.Where(line => line.MovementId == row.Id)
                     .Select(line => new
                     {
@@ -148,16 +164,38 @@ public sealed class BudgetCommitments(ProteoDbContext context, TimeProvider cloc
                         Gone = gone.Where(back => back.SourceLineId == line.Id).Sum(back => back.Quantity),
                     }).FirstOrDefault(),
             }).ToListAsync(cancellationToken);
-        var bySite = arrivals.ToLookup(
-            row => row.Site, row => new GoodsArrival(row.Line?.OrderLineId, row.Quantity + (row.Line?.Gone ?? 0), row.MovedAt));
-        return stock.SelectMany(row => BudgetMath.Unused(row.OnHand, bySite[new { row.Key.FacilityId, row.Key.PartId }]))
-            .ToDictionary(row => row.Key, row => row.Value);
+        var givers = rows.Where(row => row.Kind == StockMovementKind.TransferOut)
+            .ToDictionary(row => row.TransferId!.Value, row => row.FacilityId);
+
+        // A shelf that gives to another one of the same site brings nothing new to the site.
+        var transfers = rows.Where(row => row.Kind == StockMovementKind.TransferIn)
+            .Select(row => (Row: row, Giver: givers[row.TransferId!.Value]))
+            .Where(transfer => transfer.Giver != transfer.Row.FacilityId).ToList();
+        var given = transfers.Select(transfer => transfer.Row.PartId).Distinct().ToArray();
+
+        // Which goods a site gave away depends on what it had used until then.
+        var used = await context.StockMovements
+            .Where(row => given.Contains(row.PartId)
+                && (row.Kind == StockMovementKind.Issue || row.Kind == StockMovementKind.Return))
+            .Select(row => new { row.Id, row.PartId, row.FacilityId, row.Quantity, row.MovedAt }).ToListAsync(cancellationToken);
+        return rows.Where(row => row.Kind is StockMovementKind.Receipt or StockMovementKind.Count)
+            .Select(row => (row.PartId, Movement: new GoodsMovement(
+                row.Id, row.MovedAt, row.FacilityId, row.Quantity + (row.Line?.Gone ?? 0), IsArrival: row.Quantity > 0,
+                row.Line?.OrderLineId)))
+            .Concat(transfers.Select(transfer => (transfer.Row.PartId, Movement: new GoodsMovement(
+                transfer.Row.Id, transfer.Row.MovedAt, transfer.Row.FacilityId, transfer.Row.Quantity, IsArrival: true,
+                FromFacilityId: transfer.Giver))))
+            .Concat(used.Select(row => (row.PartId, Movement: new GoodsMovement(
+                row.Id, row.MovedAt, row.FacilityId, row.Quantity, IsArrival: false))))
+            .ToLookup(row => row.PartId, row => row.Movement);
     }
 
     private async Task<List<(OpenCommitment Line, bool IsSeen)>> ReadStoredAsync(
-        Dictionary<Guid, decimal> unused, IQueryable<PurchaseOrder> seen, CancellationToken cancellationToken)
+        Guid[] sites, Dictionary<(Guid FacilityId, Guid OrderLineId), decimal> unused, IQueryable<PurchaseOrder> seen,
+        CancellationToken cancellationToken)
     {
-        var ids = unused.Keys.ToArray();
+        var ids = unused.Keys.Where(key => sites.Contains(key.FacilityId)).Select(key => key.OrderLineId).Distinct().ToArray();
+        var places = unused.ToLookup(row => row.Key.OrderLineId, row => (row.Key.FacilityId, Quantity: row.Value));
         var found = await (
             from line in context.PurchaseOrderLines
             where ids.Contains(line.Id)
@@ -174,15 +212,29 @@ public sealed class BudgetCommitments(ProteoDbContext context, TimeProvider cloc
                 PartCurrency = part.Currency,
                 IsSeen = seen.Any(one => one.Id == order.Id),
             }).AsNoTracking().ToListAsync(cancellationToken);
-        return found.ConvertAll(row =>
+        var stored = new List<(OpenCommitment Line, bool IsSeen)>();
+        foreach (var row in found)
         {
-            var quantity = unused[row.Line.Id];
-            var (amount, currency) = row is { UnitCost: { } price, PartCurrency: { } own }
-                ? (PurchaseMoney.Round(price * quantity), own)
-                : (PurchaseMoney.Share(row.Line.Net, quantity, row.Line.Quantity), row.Currency);
-            return (new OpenCommitment(
-                row.Order.Id, row.Order.Number, row.Line.Id, row.Order.FacilityId, row.Line.PartId, row.Line.PartName,
-                IsReceived: true, quantity, amount, currency, default), row.IsSeen);
-        });
+            // Each site gets the step of a rounded sum, so goods that move between sites change no total by a cent.
+            var before = 0m;
+            foreach (var (facilityId, quantity) in places[row.Line.Id].OrderBy(place => place.FacilityId))
+            {
+                var amount = Worth(before + quantity) - Worth(before);
+                before += quantity;
+                if (sites.Contains(facilityId))
+                {
+                    stored.Add((new OpenCommitment(
+                        row.Order.Id, row.Order.Number, row.Line.Id, facilityId, row.Line.PartId, row.Line.PartName,
+                        IsReceived: true, quantity, amount,
+                        row is { UnitCost: not null, PartCurrency: { } own } ? own : row.Currency, default), row.IsSeen));
+                }
+            }
+
+            decimal Worth(decimal quantity) => row is { UnitCost: { } price, PartCurrency: not null }
+                ? PurchaseMoney.Round(price * quantity)
+                : PurchaseMoney.Share(row.Line.Net, quantity, row.Line.Quantity);
+        }
+
+        return stored;
     }
 }
