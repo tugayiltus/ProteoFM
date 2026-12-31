@@ -129,7 +129,7 @@ test('a recording that never went to the machine goes along with the request, an
   await app.user.type(screen.getByRole('textbox', { name: /^Subject/ }), 'Leak');
   await app.user.type(description(), 'It drips.');
   await press(app, 'Send the request');
-  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  await expectAlert('The request has failed. Try again.');
   await press(app, 'Send the request');
   await waitFor(() => expect(app.address()).toBe(`/portal/requests/${LEAK.id}`));
   expect(server.sent(KEEP)).toHaveLength(1);
@@ -152,7 +152,7 @@ test('after a refusal the next try takes the version of that moment', async () =
   const app = await listen(server, 'It drips.');
   await app.user.type(screen.getByRole('textbox', { name: /^Subject/ }), 'Leak');
   await press(app, 'Send the request');
-  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  await expectAlert('Add a file as evidence first.');
   await press(app, 'Send the request');
   await waitFor(() => expect(app.address()).toBe(`/portal/requests/${LEAK.id}`));
   expect(server.sent(CONFIRM)).toMatchObject([{ version: 1 }, { version: 2 }]);
