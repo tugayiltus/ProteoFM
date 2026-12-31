@@ -186,7 +186,7 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_assistance_settings_drafting",
                 schema: "org",
                 table: "assistance_settings",
-                sql: "(drafting_address IS NOT NULL OR (NOT drafts AND NOT suggests_steps AND drafting_key IS NULL))");
+                sql: "(drafting_address IS NOT NULL OR (NOT drafts AND NOT explains AND NOT suggests_steps AND drafting_key IS NULL))");
 
             migrationBuilder.CreateIndex(
                 name: "ix_manual_suggestions_tenant_id_asset_id",
@@ -274,7 +274,7 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_assistance_settings_drafting",
                 schema: "org",
                 table: "assistance_settings",
-                sql: "(drafting_address IS NOT NULL OR (NOT drafts AND drafting_key IS NULL))");
+                sql: "(drafting_address IS NOT NULL OR (NOT drafts AND NOT explains AND drafting_key IS NULL))");
         }
     }
 }
