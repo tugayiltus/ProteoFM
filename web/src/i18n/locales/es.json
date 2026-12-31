@@ -8178,7 +8178,7 @@
     "contentHelp": "El texto aparece aquí tal como se envió. Las direcciones que contiene no se abren.",
     "inbox": {
       "title": "Lo que llegó",
-      "help": "Pedidos, listas de precios y existencias que enviaron los sistemas externos. Si la misma versión llega otra vez, cuenta una vez y no crea otra fila.",
+      "help": "Lo que enviaron los sistemas externos: pedidos, listas de precios, existencias, ausencias y certificados de las personas. Si la misma versión llega otra vez, cuenta una vez y no crea otra fila.",
       "none": "Ningún registro coincide con estos filtros.",
       "entry": "Registro externo",
       "versionOf": "{{kind}}, versión {{version}}",

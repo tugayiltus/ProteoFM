@@ -884,15 +884,16 @@ connection shows.
   person who may not see places reads how many sites there are. Each row also leads to its failed entries.
 - **Sections:** links at the top lead to what came in, what went out and the part numbers.
 - **New connection:** name, system, what it may do, sites and days. The dialog says that sites and rights never change afterwards.
-  "Read costs" can only be chosen together with "Read data sets". The key is shown once, and Escape does not close that dialog.
+  "Read costs" can only be chosen together with "Read data sets". Booking costs in a ledger and sending availability and certificates each
+  say in words what leaves or comes in. The key is shown once, and Escape does not close that dialog.
 - **API:** `GET` and `POST /integrations/connectors`, `GET /integrations/events` for the number of failed entries.
 - **Tests:** `connections.test.tsx`, `screens.spec.ts`.
 
 ## `/integrations/events` What came in
 
 - **Who:** as above.
-- **List:** orders, price lists and stock of the outside systems. The filters by state and connection stand in the address. A version that
-  comes again counts once and gets no row of its own; an older one that comes late is marked "Out of order".
+- **List:** orders, price lists, stock, availability and certificates of the outside systems. The filters by state and connection stand in
+  the address. A version that comes again counts once and gets no row of its own; an older one that comes late is marked "Out of order".
 - **One entry:** opens in a dialog with its state in words, the reason of a failure and the fields that did not fit. The content is plain
   text: never HTML, and no address in it can be opened.
 - **Failed:** "Replay" tries it again, "Dismiss" asks first and closes it without applying it. Somebody else was faster: the dialog says

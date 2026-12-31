@@ -32,7 +32,7 @@ export const NIGHT_SHIFT: Schemas['ShiftItem'] = {
   id: id('f202'), facilityId: SITE.id, name: 'Night', startMinute: 1320, endMinute: 360, weekdays: [3], members: [ECE], isActive: true, version: 5,
 };
 
-export const ABSENCE: Schemas['AbsenceItem'] = { id: id('f301'), startsAt: '2027-01-22T05:00:00Z', endsAt: '2027-01-22T14:00:00Z' };
+export const ABSENCE: Schemas['AbsenceItem'] = { id: id('f301'), startsAt: '2027-01-22T05:00:00Z', endsAt: '2027-01-22T14:00:00Z', isOutside: false };
 export const CAN_AT_WORK: Schemas['WorkforcePerson'] = {
   id: CAN.id, name: CAN.name, skillIds: [ELECTRICAL.id], workTypeIds: [], absences: [ABSENCE], version: 4,
 };

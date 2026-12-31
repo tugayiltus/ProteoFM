@@ -8178,7 +8178,7 @@
     "contentHelp": "Le texte figure ici tel qu’il a été envoyé. Les adresses qu’il contient ne s’ouvrent pas.",
     "inbox": {
       "title": "Ce qui est arrivé",
-      "help": "Les commandes, listes de prix et stocks envoyés par les systèmes externes. Si la même version arrive à nouveau, elle compte une fois et ne crée pas de ligne.",
+      "help": "Ce que les systèmes externes ont envoyé : commandes, listes de prix, stocks, absences et certificats des personnes. Si la même version arrive à nouveau, elle compte une fois et ne crée pas de ligne.",
       "none": "Aucune entrée ne correspond à ces filtres.",
       "entry": "Entrée externe",
       "versionOf": "{{kind}}, version {{version}}",

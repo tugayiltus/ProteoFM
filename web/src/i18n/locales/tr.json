@@ -8068,7 +8068,7 @@
     "contentHelp": "Dış sistemin gönderdiği metin olduğu gibi durur. İçindeki adresler açılmaz.",
     "inbox": {
       "title": "Gelen kayıtlar",
-      "help": "Dış sistemlerin gönderdiği siparişler, fiyat listeleri ve stoklar. Aynı sürüm yeniden gelirse bir kez sayılır ve yeni satır açmaz.",
+      "help": "Dış sistemlerin gönderdikleri: siparişler, fiyat listeleri, stoklar, kişilerin izinleri ve belgeleri. Aynı sürüm yeniden gelirse bir kez sayılır ve yeni satır açmaz.",
       "none": "Bu filtrelerle kayıt yok.",
       "entry": "Gelen kayıt",
       "versionOf": "{{kind}}, sürüm {{version}}",

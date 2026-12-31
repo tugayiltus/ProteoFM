@@ -47,11 +47,13 @@ export const REVIEW_TONES: Readonly<Record<SkuReviewItem['state'], BadgeProps['v
 };
 export const REVIEW_STATES: readonly SkuReviewItem['state'][] = ['Open', 'Mapped', 'Dismissed', 'Resolved'];
 
-/** In the order of the form: what a system reads, then what it sends. */
-export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts'];
+/** In the order of the form: what a system reads, then what it sends, then what it gets booked. */
+export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts', 'SendPeople', 'BookCosts'];
 
 /** The records that a connection may send, by its scopes. */
-const SENT_KINDS: Readonly<Partial<Record<IntegrationScope, readonly InboxKind[]>>> = { SendOrders: ['Order'], SendParts: ['Catalog', 'Stock'] };
+const SENT_KINDS: Readonly<Partial<Record<IntegrationScope, readonly InboxKind[]>>> = {
+  SendOrders: ['Order'], SendParts: ['Catalog', 'Stock'], SendPeople: ['Availability', 'Certificate'],
+};
 export const kindsOf = (scopes: readonly IntegrationScope[]) => scopes.flatMap((scope) => SENT_KINDS[scope] ?? []);
 
 /** The events that a person can choose. The test message has a button of its own. */

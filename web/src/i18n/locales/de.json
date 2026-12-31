@@ -8068,7 +8068,7 @@
     "contentHelp": "Der Text steht hier, wie er gesendet wurde. Adressen darin lassen sich nicht öffnen.",
     "inbox": {
       "title": "Eingegangenes",
-      "help": "Bestellungen, Preislisten und Bestände, die fremde Systeme gesendet haben. Kommt dieselbe Fassung noch einmal, zählt sie einmal und macht keine neue Zeile.",
+      "help": "Was fremde Systeme gesendet haben: Bestellungen, Preislisten, Bestände, Abwesenheiten und Nachweise von Personen. Kommt dieselbe Fassung noch einmal, zählt sie einmal und macht keine neue Zeile.",
       "none": "Kein Eintrag passt zu diesen Filtern.",
       "entry": "Eintrag von außen",
       "versionOf": "{{kind}}, Fassung {{version}}",

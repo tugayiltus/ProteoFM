@@ -8068,7 +8068,7 @@
     "contentHelp": "The text stands here as it was sent. Addresses in it cannot be opened.",
     "inbox": {
       "title": "What came in",
-      "help": "Orders, price lists and stock that outside systems sent. When the same version comes again, it counts once and makes no new row.",
+      "help": "What outside systems sent: orders, price lists, stock, and when people are away or which certificates they hold. When the same version comes again, it counts once and makes no new row.",
       "none": "No entry matches these filters.",
       "entry": "Entry from outside",
       "versionOf": "{{kind}}, version {{version}}",
