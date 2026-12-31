@@ -188,7 +188,9 @@ public sealed class OperationAccessTests(DatabaseFixture database) : OperationTe
         Assert.Equal(NotFound, (await Admin.TryWorksAsync("OP01", "Completed", "nothing")).Refusal);
         Assert.Equal(["figure"], (await Admin.TryWorksAsync("OP01", "NetMinutes")).Fields);
         Assert.Equal(["figure"], (await Admin.TryWorksAsync("OP01", "99")).Fields);
-        Assert.Equal(Refused("report.range"), (await Admin.TryOperationAsync("OP01", "&from=2025-01-01&to=2026-03-01")).Refusal);
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "report.range"),
+            (await Admin.TryOperationAsync("OP01", "&from=2025-01-01&to=2026-03-01")).Refusal);
     }
 
     /// <summary>The work stays at the former site of its asset, so whoever has only the new site knows nothing of it.</summary>
