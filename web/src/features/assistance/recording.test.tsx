@@ -135,6 +135,29 @@ test('a recording that never went to the machine goes along with the request, an
   expect(server.sent(KEEP)).toHaveLength(1);
 });
 
+test('after a refusal the next try takes the version of that moment', async () => {
+  let version = 1;
+  const server = portal({
+    [`GET ${TRANSCRIPTS}/${HEARD.id}`]: () => ({ ...notHeard('Off'), version }),
+    [CONFIRM]: () => {
+      if (version > 1) {
+        return Response.json(LEAK, { status: 201 });
+      }
+
+      // The machine finishes right after the refusal.
+      version = 2;
+      return problem(422, 'field_rule.evidence_required');
+    },
+  }, notHeard('Off'));
+  const app = await listen(server, 'It drips.');
+  await app.user.type(screen.getByRole('textbox', { name: /^Subject/ }), 'Leak');
+  await press(app, 'Send the request');
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  await press(app, 'Send the request');
+  await waitFor(() => expect(app.address()).toBe(`/portal/requests/${LEAK.id}`));
+  expect(server.sent(CONFIRM)).toMatchObject([{ version: 1 }, { version: 2 }]);
+});
+
 test('without a category the machine is not asked, and the page says why', async () => {
   const app = await openApp(PAGE, portal());
   await chooseSound(app);
