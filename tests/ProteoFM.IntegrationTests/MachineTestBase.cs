@@ -82,6 +82,8 @@ public abstract class MachineTestBase(DatabaseFixture database) : ChannelTestBas
 
     protected Task<long> CountDowntimesAsync() => CountAsync("SELECT count(*) FROM org.downtimes WHERE tenant_id = $1");
 
+    protected Task<long> CountAlarmsAsync() => CountAsync("SELECT count(*) FROM org.machine_alarms WHERE tenant_id = $1");
+
     protected Task<long> CountEventsAsync() => CountAsync("SELECT count(*) FROM org.machine_events WHERE tenant_id = $1");
 
     protected async Task<IReadOnlyList<JsonElement>> DowntimeListAsync(Guid? asset = null) =>
@@ -100,6 +102,14 @@ public abstract class MachineTestBase(DatabaseFixture database) : ChannelTestBas
     /// <summary>The state of a work and its version, which every change of the work raises.</summary>
     protected async Task<string> StateOfWorkAsync(Guid work) => (string)(await Organization.ExecuteAsync(
         "SELECT status || ' ' || version FROM org.work_orders WHERE id = $1", work))!;
+
+    /// <summary>Work of a machine has no team, so a planner gives it to the technician, who does it and delivers it.</summary>
+    protected async Task AssignAndDeliverAsync(Guid work)
+    {
+        await AssignAsync(work, Member);
+        await ActAsync(Technician, work, "start");
+        await ActAsync(Technician, work, "submit", version => new { version, solution = "New motor." });
+    }
 
     protected async Task<IReadOnlyList<JsonElement>> EventsAsync(string filter = "") =>
         ItemsOf(await Planner.ReadAsync($"machine-events?pageSize=100{filter}"));
