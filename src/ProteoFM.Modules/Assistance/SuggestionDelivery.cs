@@ -78,6 +78,11 @@ public sealed partial class SuggestionDelivery(
         {
             now.Fields = DraftReading.Merge(now.Fields, drafted);
             now.CitedGrounds = cited;
+
+            // Whoever named the asset had not heard what the picture shows. When it shows that asset, nobody is asked.
+            now.IsAssetDecided = now.IsAssetDecided
+                && (now.Kind != SuggestionKind.Picture || now.Fields.IdOf(SuggestionFields.Asset) is null
+                    || drafted.All(field => field.Name != SuggestionFields.AssetLabel));
             now.CategoryId = now.Fields.IdOf(SuggestionFields.Category);
             now.WorkTypeId = now.Fields.IdOf(SuggestionFields.WorkType);
             now.Version++;

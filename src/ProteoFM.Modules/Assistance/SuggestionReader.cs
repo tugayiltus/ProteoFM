@@ -60,9 +60,11 @@ public sealed record SuggestionPreview(
     NamedReference? Person, DateTimeOffset? StartsAt, DateTimeOffset? EndsAt, string? Refusal);
 
 /// <summary>The fields with the asset that the words name, as long as no person decided about it.</summary>
-internal sealed record SuggestionView(IReadOnlyList<SuggestedField> Fields, AssetMatches Assets, bool IsAssetDecided)
+/// <param name="IsOther">The picture shows something else than the asset that the report names.</param>
+internal sealed record SuggestionView(
+    IReadOnlyList<SuggestedField> Fields, AssetMatches Assets, bool IsAssetDecided, bool IsOther = false)
 {
-    public bool NeedsChoice => !IsAssetDecided && Assets.NeedsChoice;
+    public bool NeedsChoice => !IsAssetDecided && (IsOther || Assets.NeedsChoice);
 
     public IReadOnlyList<string> Missing =>
         [.. SuggestionFields.Required.Where(name => string.IsNullOrWhiteSpace(Fields.ValueOf(name)))];
@@ -155,6 +157,19 @@ public sealed class SuggestionReader(
         var assets = row.State == SuggestionState.Open
             ? await matcher.FindAsync(row.FacilityId, row.SourceText, label?.Value, label?.Confidence ?? 0, cancellationToken)
             : AssetMatches.None;
+        if (row is { IsAssetDecided: false, State: SuggestionState.Open, Kind: SuggestionKind.Picture }
+            && label?.Value is { } shown
+            && (row.Fields.IdOf(SuggestionFields.Asset) ?? assets.Certain?.Id) is { } reported)
+        {
+            var fits = await matcher.FitsAsync(reported, shown, cancellationToken);
+            if (!fits || row.Fields.IdOf(SuggestionFields.Asset) is not null)
+            {
+                return new SuggestionView(
+                    row.Fields, fits ? assets : await matcher.WithAsync(assets, row.FacilityId, reported, cancellationToken),
+                    IsAssetDecided: fits, IsOther: !fits);
+            }
+        }
+
         if (row.IsAssetDecided || assets.Certain is not { } certain)
         {
             return new SuggestionView(row.Fields, assets, row.IsAssetDecided);
@@ -189,7 +204,7 @@ public sealed class SuggestionReader(
                     field.Name, field.Value, LabelOf(field, labels), field.Proposed, field.SourceField, field.By,
                     field.Confidence, field.IsChanged)),
             ],
-            row.IsAssetDecided, view.Assets.Found, view.NeedsChoice, isOpen ? view.Missing : [],
+            view.IsAssetDecided, view.Assets.Found, view.NeedsChoice, isOpen ? view.Missing : [],
             [
                 .. known.Select(ground => new SuggestionGround(
                     ground.Kind, ground.Id, ground.Number, ground.Title, ground.Text, row.CitedGrounds.Contains(ground.Id))),

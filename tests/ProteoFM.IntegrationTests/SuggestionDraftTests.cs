@@ -202,6 +202,54 @@ public sealed class SuggestionDraftTests(DatabaseFixture database, StorageFixtur
         Assert.Equal("Broken pipe", ValueOf(await ReadAsync(id), SuggestionFields.Title));
     }
 
+    /// <summary>WB7-T: the picture shows something else than the report says, so a person has to say what is meant.</summary>
+    [Theory]
+    [InlineData("Lift", 0.95, true, false)]
+    [InlineData("Lift", 0.95, false, false)]
+    [InlineData("Lift", 0.4, true, false)]
+    [InlineData("Dishwasher", 0.4, false, false)]
+    [InlineData("Dishwasher", 0.95, true, false)]
+    [InlineData("press", 0.4, true, true)]
+    [InlineData("press", 0.95, false, true)]
+    [InlineData("PR-100", 0.4, true, true)]
+    public async Task AnObjectThatDiffersFromTheReportNeedsTheWordOfAPerson(
+        string shown, double confidence, bool isNamedBefore, bool isSame)
+    {
+        await TurnOnAsync();
+        var works = await CountAsync(Works);
+        var press = await AddAssetAsync("PR-100", "Hydraulic press");
+        await AddAssetAsync("LX-100", "Lift");
+        var picture = await UploadPhotoAsync(Planner.Client);
+        Drafter.Answer = _ => new DraftAnswer([new DraftedField(SuggestionFields.AssetLabel, shown, confidence)], []);
+        var id = Made(await Planner.Client.PostAsync(Suggestions, new
+        {
+            kind = "Picture",
+            language = "en",
+            facilityId = Organization.FacilityId,
+            categoryId = Category,
+            assetId = isNamedBefore ? press : (Guid?)null,
+            sourceId = picture,
+            text = "The hydraulic press loses oil.",
+        })).Id;
+        await SetScanAsync("Clean");
+        await DeliverAsync();
+        await CompleteAsync(id);
+
+        var read = await ReadAsync(id);
+        Assert.Equal("Done", TextOf(read, "draft"));
+        Assert.Equal(!isSame, read.GetProperty("needsChoice").GetBoolean());
+        if (!isSame)
+        {
+            Assert.Contains(press, read.GetProperty("assets").EnumerateArray().Select(asset => asset.GetProperty("id").GetGuid()));
+            Assert.Equal(ChoiceNeeded, (await ApproveAsync(id)).Refusal);
+            Assert.Equal(works, await CountAsync(Works));
+            await ChangeAsync(id, ("assetId", press), ("isAssetDecided", true));
+        }
+
+        var work = WorkOf(await ApproveAsync(id));
+        Assert.Equal(press, await Organization.ExecuteAsync("SELECT asset_id FROM org.work_orders WHERE id = $1", work));
+    }
+
     [Theory]
     [InlineData(true, "Done", 1)]
     [InlineData(false, "Failed", 0)]
