@@ -190,8 +190,9 @@ public sealed class WorkPermitNeedTests(DatabaseFixture database, StorageFixture
         var person = await SignInWithBothAsync("both");
         await NeedAsync(person.Client, work, Reason);
         Assert.Equal(HttpStatusCode.OK, (await NeedAsync(Admin, work, null, type)).Status);
-        await AssignAsync(work, person.Member);
+        // The applicant sees the work only as long as it is theirs.
         await Office.OpenAsync(Technician.Client, Approver.Client, work, type, person.Member);
+        await AssignAsync(work, person.Member);
 
         Assert.Equal(LiftedByWorker, (await StartAsync(work, person.Client)).Refusal);
     }
