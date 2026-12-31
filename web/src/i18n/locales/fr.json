@@ -1568,7 +1568,11 @@
     "Assets": "Ajouter les équipements",
     "dataNote": "Données personnelles",
     "dataNoteHelp": "Les personnes lisent ce texte avant de faire une demande sur leurs données.",
-    "dataNoteLabel": "Combien de temps et pourquoi cette organisation garde des données personnelles"
+    "dataNoteLabel": "Combien de temps et pourquoi cette organisation garde des données personnelles",
+    "reports": "Rapports",
+    "reportsHelp": "Comment les vues opérationnelles comptent.",
+    "repeatDays": "Jours pendant lesquels une panne se répète",
+    "repeatDaysHelp": "Une deuxième panne du même type sur le même équipement pendant ces jours compte comme répétée. De 1 à 365."
   },
   "labels": {
     "label": "Étiquette",

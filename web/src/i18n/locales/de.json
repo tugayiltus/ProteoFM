@@ -1556,7 +1556,11 @@
     "Assets": "Anlagen hinzufügen",
     "dataNote": "Persönliche Daten",
     "dataNoteHelp": "Personen lesen diesen Text, bevor sie etwas zu ihren Daten beantragen.",
-    "dataNoteLabel": "Wie lange und warum diese Organisation persönliche Daten aufbewahrt"
+    "dataNoteLabel": "Wie lange und warum diese Organisation persönliche Daten aufbewahrt",
+    "reports": "Berichte",
+    "reportsHelp": "Wie die Betriebsansichten zählen.",
+    "repeatDays": "Tage, in denen sich eine Störung wiederholt",
+    "repeatDaysHelp": "Eine zweite Störung derselben Art an derselben Anlage in diesen Tagen zählt als wiederholt. 1 bis 365."
   },
   "labels": {
     "label": "Etikett",

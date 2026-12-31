@@ -1058,6 +1058,7 @@ The screens stand in the same table.
 | D6: a step from the row keeps filter and page, and a work that no longer belongs leaves the list | `steps.test.tsx`, `interventions.spec.ts` | Written, not run yet |
 | D6: when somebody else was first the row is read again, and a lost answer sends the same change once | `steps.test.tsx` | Written, not run yet |
 | D6: a card opens the view with its filter, the way back brings the same page, and lost filters are named | `ways.test.tsx`, `interventions.spec.ts` | Written, not run yet |
+| D6: the days of a repeated fault are set by the organization, and an unreadable number is not saved | `organization.test.tsx` | Written, not run yet |
 | A13-T: a paused work goes on from its row and leaves the list, on a phone too | `steps.test.tsx`, `interventions.spec.ts` | Written, not run yet |
 
 ## Planned cards

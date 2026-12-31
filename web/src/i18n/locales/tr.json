@@ -1556,7 +1556,11 @@
     "Assets": "Varlıkları ekleyin",
     "dataNote": "Kişisel veriler",
     "dataNoteHelp": "Kişiler verileriyle ilgili bir istekte bulunmadan önce bu metni okur.",
-    "dataNoteLabel": "Bu kuruluş kişisel verileri ne kadar süre ve neden saklıyor"
+    "dataNoteLabel": "Bu kuruluş kişisel verileri ne kadar süre ve neden saklıyor",
+    "reports": "Raporlar",
+    "reportsHelp": "Operasyon görünümlerinin nasıl saydığı.",
+    "repeatDays": "Bir arızanın tekrar sayıldığı gün",
+    "repeatDaysHelp": "Aynı varlıkta bu günler içinde aynı türden ikinci arıza tekrar sayılır. 1 ile 365 arası."
   },
   "labels": {
     "label": "Etiket",

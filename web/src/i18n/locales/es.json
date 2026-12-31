@@ -1568,7 +1568,11 @@
     "Assets": "Añadir los activos",
     "dataNote": "Datos personales",
     "dataNoteHelp": "Las personas leen este texto antes de pedir algo sobre sus datos.",
-    "dataNoteLabel": "Cuánto tiempo y por qué esta organización conserva datos personales"
+    "dataNoteLabel": "Cuánto tiempo y por qué esta organización conserva datos personales",
+    "reports": "Informes",
+    "reportsHelp": "Cómo cuentan las vistas operativas.",
+    "repeatDays": "Días en los que se repite una avería",
+    "repeatDaysHelp": "Una segunda avería del mismo tipo en el mismo activo dentro de estos días cuenta como repetida. De 1 a 365."
   },
   "labels": {
     "label": "Etiqueta",

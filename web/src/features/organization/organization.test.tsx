@@ -5,6 +5,7 @@ import { FakeApi, problem } from '../../../test/fakeApi';
 import { chosenFile, PHOTO, SETTINGS, STEPS } from '../../../test/files';
 import { openApp } from '../../../test/openApp';
 import { administrator, NORTH } from '../../../test/people';
+import { typeOverAndLeave } from '../../../test/queries';
 
 const ROOT = `/orgs/${NORTH.id}/settings`;
 const PAGE = '/admin/organization';
@@ -35,8 +36,25 @@ test('the settings are saved with the version that was read, and the frame shows
   await user.click(screen.getByRole('button', { name: 'Save' }));
 
   expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
-  expect(api.sent(`PUT ${ROOT}`)).toEqual([{ name: 'North Hospital', defaultLocale: 'en', timeZone: 'Europe/Istanbul', personalDataNote: '', version: 3 }]);
+  expect(api.sent(`PUT ${ROOT}`)).toEqual([{ name: 'North Hospital', defaultLocale: 'en', timeZone: 'Europe/Istanbul', personalDataNote: '', repeatDays: 30, version: 3 }]);
   expect(await screen.findByRole('link', { name: /North Hospital/ })).toBeInTheDocument();
+});
+
+test('the days of a repeated fault are kept with the settings, and a number that cannot be read is not saved', async () => {
+  const api = server({ [`PUT ${ROOT}`]: () => ({ ...SETTINGS, repeatDays: 14, version: SETTINGS.version + 1 }) });
+  const { user } = await openApp(PAGE, api);
+  const days = await screen.findByRole<HTMLInputElement>('spinbutton', { name: /^Days in which a fault repeats/ });
+  expect(days).toHaveDisplayValue('30');
+  // A number above the limit becomes the limit.
+  await typeOverAndLeave(user, days, '366');
+  expect(days).toHaveDisplayValue('365');
+  await typeOverAndLeave(user, days, '1.5');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(days).toBeInvalid());
+  expect(api.sent(`PUT ${ROOT}`)).toEqual([]);
+  await typeOverAndLeave(user, days, '14');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(api.sent(`PUT ${ROOT}`)).toMatchObject([{ repeatDays: 14, version: SETTINGS.version }]));
 });
 
 test('a change by somebody else is not overwritten', async () => {

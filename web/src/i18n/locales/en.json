@@ -1556,7 +1556,11 @@
     "Assets": "Add the assets",
     "dataNote": "Personal data",
     "dataNoteHelp": "People read this text before they ask for something about their data.",
-    "dataNoteLabel": "How long this organization keeps personal data, and why"
+    "dataNoteLabel": "How long this organization keeps personal data, and why",
+    "reports": "Reports",
+    "reportsHelp": "How the operation views count.",
+    "repeatDays": "Days in which a fault repeats",
+    "repeatDaysHelp": "A second fault of the same kind at the same asset within these days counts as repeated. 1 to 365."
   },
   "labels": {
     "label": "Label",

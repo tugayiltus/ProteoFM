@@ -733,6 +733,7 @@ connection shows.
 - **Who:** `ManageOrgSettings`. Every member sees the name and the logo in the navigation.
 - **Settings:** name, language and time zone. The language and the time zone apply to people who have not chosen their
   own. The short name cannot change. A change by somebody else in the meantime is not overwritten.
+- **Reports:** the days in which a second fault of the same kind at the same asset counts as repeated, from 1 to 365.
 - **Logo:** JPEG, PNG or WebP up to 20 MB. A new one replaces the one before.
 - **Personal data:** a text of up to 2,000 characters about how long and why the organization keeps data. Everybody reads
   it in `/profile/data`. The product itself promises no period.
