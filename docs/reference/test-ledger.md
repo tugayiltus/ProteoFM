@@ -728,6 +728,21 @@ is late and the make-up round for a place that was left out are therefore only i
 | --- | --- | --- |
 | Gate of F2: a plan, a request, an inspection with corrective work and a cleaning round go through one day, and at the end nothing is open or counted twice | `OperationsDayTests`, `day.spec.ts` in `web/live` | Written, not run yet |
 
+## Gate of F3, from a missing part to the figures
+
+The state changes to Passed with the first green run. An installation has no translation provider, its clock cannot be moved
+and its consumers cannot be told to run twice. The translation, the planned delivery of a report, the end of a trial and the
+second run are therefore only in the integration tests. In the browser the administrator writes and sends the order and
+reserves the parts through the API.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| Gate of F3: a part that is short is asked for, ordered, approved, delivered in two parts, used and given back, and stock, costs, budget, views, a saved report and its delivery count each amount once, also after a second run | `SupplyStoryTests.AShortPartIsBoughtUsedAndCountedOnceInEveryPlace`, `supply.spec.ts` in `web/live` | Written, not run yet |
+| Gate of F3: a translated text keeps its original and is marked as a translation | `SupplyStoryTests.AShortPartIsBoughtUsedAndCountedOnceInEveryPlace` | Written, not run yet |
+| Gate of F3: whoever may not see costs finds no amount on any of these ways | `SupplyStoryTests.WhoMayNotSeeCostsFindsNoAmountOnAnyWay`, `supply.spec.ts` in `web/live` | Written, not run yet |
+| Gate of F3: another organization sees nothing of it | `SupplyStoryTests.AnotherOrganizationSeesNothingOfTheStory` | Written, not run yet |
+| Gate of F3: what a trial bought and spent stays readable after its end, and nothing is added until it continues | `TrialSupplyTests.WhatATrialBoughtAndSpentIsReadableAfterItsEndAndNothingIsAdded` | Written, not run yet |
+
 ## M10, operation screens and rights
 
 The tests are written and have not run yet.
