@@ -135,13 +135,24 @@ public sealed class OperationAccessTests(DatabaseFixture database) : OperationTe
         await HireAsync("Lift");
         var person = await SignInAsync("reader", Role.Requester);
         await GiveOwnRoleAsync(person, "Reader", "ViewReports", "ViewWorkOrders");
+        // Without the right to plan somebody sees only the own work, so all of it is given to the reader.
+        await Organization.ExecuteAsync(
+            """
+            UPDATE org.work_orders SET assignee_id = $2, status = CASE status WHEN 'Open' THEN 'Assigned' ELSE status END
+            WHERE tenant_id = $1
+            """,
+            Organization.Id, person.Member);
         var reader = person.Client;
 
-        var task = (await reader.OperationAsync("OP11")).Rows.Single(row => row.Key == work.ToString());
+        var tasks = (await reader.OperationAsync("OP11")).Rows;
 
-        Assert.Equal("NoRight", task.Gap("Cost"));
+        Assert.Equal(2, tasks.Count);
+        Assert.Equal("NoRight", tasks.Single(row => row.Key == work.ToString()).Gap("Cost"));
+        Assert.Single((await Admin.OperationAsync("OP02")).Rows);
         Assert.Empty((await reader.OperationAsync("OP02")).Rows);
-        Assert.All((await reader.OperationAsync("OP08")).Rows, row => Assert.Equal("NoRight", row.Gap("Building")));
+        var places = (await reader.OperationAsync("OP08")).Rows;
+        Assert.NotEmpty(places);
+        Assert.All(places, row => Assert.Equal("NoRight", row.Gap("Building")));
         Assert.Equal(Forbidden, (await reader.TryOperationAsync("OP05")).Refusal);
         Assert.Equal(["OP05", "OP06"], (await reader.ReadAsync("reports/operations")).EnumerateArray()
             .Where(view => TextOf(view, "obstacle") == "NoRight").Select(view => TextOf(view, "id")));
