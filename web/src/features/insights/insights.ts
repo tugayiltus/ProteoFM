@@ -15,8 +15,7 @@ export type InsightNote = Schemas['InsightNote'];
 export type InsightOrder = Schemas['InsightOrder'];
 type InsightKind = Schemas['InsightKind'];
 
-export const INSIGHTS_ADDRESS = '/insights';
-export const insightAddress = (id: string) => `${INSIGHTS_ADDRESS}/${id}`;
+export const insightAddress = (id: string) => `/insights/${id}`;
 
 /** What is explained: one measurement or one report with its filter, or one inspection. */
 export type InsightSubject = Pick<InsightOrder, 'meterId' | 'inspectionId' | 'reportId' | 'from' | 'to' | 'facilityId' | 'teamId' | 'assetId'>;
@@ -26,7 +25,7 @@ export function newInsightAddress({ meterId, inspectionId, reportId, from, to, f
   const named = Object.entries({
     measurement: meterId, inspection: inspectionId, report: reportId, from, to, site: facilityId, team: teamId, asset: assetId,
   }).filter((entry): entry is [string, string] => Boolean(entry[1]));
-  return `${INSIGHTS_ADDRESS}/new?${new URLSearchParams(named)}`;
+  return `/insights/new?${new URLSearchParams(named)}`;
 }
 
 /** The server also names each question without an answer as a fact. The pages list those apart. */
