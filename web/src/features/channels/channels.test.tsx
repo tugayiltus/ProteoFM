@@ -202,6 +202,7 @@ test('another channel counts only after a reason, and the dialog says that two c
   expect(chosen.getByText(BORA.displayName)).toBeInTheDocument();
   expect((await rowOf('Pump controller')).getByText('First channel of the meter')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Let this channel count' })).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
 });
 
 test('a refusal of the choice stands in the dialog', async () => {
@@ -260,6 +261,7 @@ test('an example is checked in words, a wrong unit too, and nothing is stored', 
   });
   await app.user.click(screen.getByRole('button', { name: 'Start again' }));
   expect(screen.queryByText('The value would be refused')).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Check the value' })).toHaveFocus());
 });
 
 test.each([

@@ -6,10 +6,11 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
 import { oneOf } from '../assets/assets';
 import { NumberField, TimeField } from '../meters/MeterInputs';
@@ -67,6 +68,9 @@ export function SampleCheck({ channel }: { channel: ChannelItem }) {
   const fields = useMeterFields();
   const { check } = useChannelChanges(channel.id);
   const [checked, setChecked] = useState<Checked[]>([]);
+  const checkButton = useRef<HTMLButtonElement>(null);
+  // The button to start again goes away with the outcomes.
+  useFocusAfter(checked.length > 0, checkButton);
   const form = useForm({
     initial: { channel: channel.key ?? '', observedAt: fields.now, value: '', unit: channel.unit, quality: 'Good' },
     required: ['channel', 'observedAt', 'value', 'unit', 'quality'],
@@ -101,7 +105,7 @@ export function SampleCheck({ channel }: { channel: ChannelItem }) {
             options={QUALITIES.map((value) => ({ value, label: t(`channels.qualities.${value}`) }))}
           />
           <HStack gap={2} wrap="wrap">
-            <Button type="submit" label={t('channels.checkValue')} isLoading={form.isPending} />
+            <Button ref={checkButton} type="submit" label={t('channels.checkValue')} isLoading={form.isPending} />
             {checked.length > 0 && <Button label={t('channels.startAgain')} variant="ghost" onClick={() => setChecked([])} />}
           </HStack>
         </VStack>

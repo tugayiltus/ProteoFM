@@ -7,6 +7,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { CountDialog } from './CountDialog';
 import { channelAddress, type ChannelDetails } from './channels';
 
@@ -18,6 +19,8 @@ export function ChannelChoices({ details, canManage }: { details: ChannelDetails
   const { dateTime } = useDates();
   const [isOpen, setIsOpen] = useState(false);
   const { channel: { isActive, counts }, choices } = details;
+  // A channel that counts has no button for it any more.
+  useFocusAfter(isOpen);
   return (
     <VStack gap={3}>
       <HStack gap={3} justify="between" wrap="wrap">
