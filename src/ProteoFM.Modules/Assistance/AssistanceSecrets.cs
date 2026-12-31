@@ -8,6 +8,9 @@ public enum AssistanceService
 {
     Transcription,
     Drafting,
+
+    /// <summary>Finds the steps in a manual (ADR-0086). It is the server for drafts with its address and its key.</summary>
+    ManualSteps,
 }
 
 /// <summary>Encrypts the access keys of the servers. Nothing returns one to an administrator.</summary>

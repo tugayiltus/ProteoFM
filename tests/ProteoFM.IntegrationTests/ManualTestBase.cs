@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Assistance;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -10,6 +11,7 @@ public abstract class ManualTestBase(DatabaseFixture database, StorageFixture st
     : SuggestionTestBase(database, storage, mail)
 {
     protected const string Manuals = "manuals";
+    protected const string StepSuggestions = "manual-suggestions";
     protected const string Maker = "Pumpworks";
     protected const string Model = "PX-200";
 
@@ -113,6 +115,26 @@ public abstract class ManualTestBase(DatabaseFixture database, StorageFixture st
 
     protected async Task<int> ManualVersionAsync(Guid manual) =>
         (int)(await Organization.ExecuteAsync("SELECT version FROM org.manuals WHERE id = $1", manual))!;
+
+    /// <summary>The organization lets the server for drafts read manuals.</summary>
+    protected Task<Answer> TurnStepsOnAsync() => TurnOnAsync(("suggestsSteps", true));
+
+    protected static DraftAnswer Steps(params DraftedStep?[] steps) => new(null, null, steps);
+
+    protected static DraftedStep Step(string label = "Check the seal", int? page = 3, string? quote = "Check the seal.") =>
+        new(label, "Look below the pump.", page, quote);
+
+    protected Task<Answer> TryAskAsync(Guid asset, OrganizationClient? person = null, Guid? manual = null) =>
+        (person ?? Admin).PostAsync(StepSuggestions, new { assetId = asset, manualId = manual, language = "en" });
+
+    /// <summary>Asks for steps and lets the worker bring the answer.</summary>
+    protected async Task<JsonElement> AskAsync(Guid asset, OrganizationClient? person = null)
+    {
+        var asked = await TryAskAsync(asset, person);
+        Assert.True(asked.Status == HttpStatusCode.Created, $"steps: {asked.Status} {asked.Body}");
+        await DeliverAsync();
+        return await Admin.ReadAsync($"{StepSuggestions}/{asked.Id}");
+    }
 
     protected static IReadOnlyList<Guid> IdsOf(JsonElement rows) =>
         [.. rows.EnumerateArray().Select(row => row.GetProperty("id").GetGuid())];

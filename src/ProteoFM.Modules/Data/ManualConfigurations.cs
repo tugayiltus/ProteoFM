@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Manuals;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Procedures;
 
 namespace ProteoFM.Modules.Data;
 
@@ -39,6 +41,33 @@ internal sealed class ManualConfiguration : IEntityTypeConfiguration<Manual>
         builder.HasOne<Manual>().WithMany().HasForeignKey(row => new { row.TenantId, row.SeriesId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Manual>().WithMany().HasForeignKey(row => new { row.TenantId, row.ReplacedById })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ManualSuggestionConfiguration : IEntityTypeConfiguration<ManualSuggestion>
+{
+    public void Configure(EntityTypeBuilder<ManualSuggestion> builder)
+    {
+        builder.ToTable("manual_suggestions", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint(
+                "ck_manual_suggestions_steps", "(jsonb_typeof(steps) = 'array' AND (state = 'Done' OR steps = '[]'::jsonb))");
+            table.HasCheckConstraint(
+                "ck_manual_suggestions_copy",
+                "((procedure_id IS NULL) = (copied_at IS NULL) AND (procedure_id IS NULL OR state = 'Done'))");
+        });
+        builder.HasKey(row => row.Id);
+        builder.Property(row => row.Language).HasMaxLength(Lengths.Locale);
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Steps).IsJsonList();
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Manual>().WithMany().HasForeignKey(row => new { row.TenantId, row.ManualId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Procedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }

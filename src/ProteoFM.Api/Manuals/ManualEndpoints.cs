@@ -22,6 +22,10 @@ internal static class ManualEndpoints
         manuals.MapPost("/{id:guid}/files", AddFileAsync).WithName("AddManualFile")
             .Accepts<Stream>(FileEndpoints.EveryType);
         organization.MapGet("/assets/{id:guid}/manuals", ListForAssetAsync).WithName("ListAssetManuals");
+
+        var suggestions = organization.MapGroup("/manual-suggestions");
+        suggestions.MapPost("", SuggestAsync).WithName("CreateManualSuggestion");
+        suggestions.MapGet("/{id:guid}", GetSuggestionAsync).WithName("GetManualSuggestion");
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/manuals";
@@ -65,6 +69,21 @@ internal static class ManualEndpoints
         TypedResults.Ok(await manuals.WithdrawAsync(
             http.GetSession(), id, request, WriteKeys.Read(http.Request, $"WithdrawManual:{id}", request),
             Collection(http), cancellationToken));
+
+    private static async Task<Created<ManualSuggestionItem>> SuggestAsync(
+        NewManualSuggestion request, HttpContext http, ManualSuggestionService suggestions,
+        CancellationToken cancellationToken)
+    {
+        var collection = $"/api/v1/orgs/{http.GetSession().TenantId}/manual-suggestions";
+        var created = await suggestions.CreateAsync(
+            http.GetSession(), request, WriteKeys.Read(http.Request, "CreateManualSuggestion", request), collection,
+            cancellationToken);
+        return TypedResults.Created($"{collection}/{created.Id}", created);
+    }
+
+    private static async Task<Ok<ManualSuggestionItem>> GetSuggestionAsync(
+        Guid id, HttpContext http, ManualSuggestionService suggestions, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await suggestions.GetAsync(http.GetSession(), id, cancellationToken));
 
     private static async Task<Created<FileItem>> AddFileAsync(
         Guid id, string name, HttpContext http, ManualService manuals, CancellationToken cancellationToken)

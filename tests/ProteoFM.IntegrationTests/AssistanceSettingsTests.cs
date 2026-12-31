@@ -34,6 +34,23 @@ public sealed class AssistanceSettingsTests(DatabaseFixture database, MailFixtur
     }
 
     [Fact]
+    public async Task StepsFromManualsAreADecisionOfTheirOwnAndNeedTheServerForDrafts()
+    {
+        var refused = await Admin.PutAsync(
+            SettingsPath, Change(0, ("suggestsSteps", true), ("drafting", Server(isOn: false, address: null))));
+        Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), refused.Refusal);
+        Assert.Equal(["drafting.address"], refused.Fields);
+
+        Assert.False((await TurnOnAsync()).Body.GetProperty("suggestsSteps").GetBoolean());
+        var on = await TurnOnAsync(("suggestsSteps", true), ("drafting", Server(isOn: false)));
+        Assert.True(on.Body.GetProperty("suggestsSteps").GetBoolean());
+
+        // Whoever knows nothing of the switch does not turn it off or on.
+        Assert.True((await TurnOnAsync()).Body.GetProperty("suggestsSteps").GetBoolean());
+        Assert.False((await TurnOnAsync(("suggestsSteps", false))).Body.GetProperty("suggestsSteps").GetBoolean());
+    }
+
+    [Fact]
     public async Task AKeyIsEncryptedAndNeverComesBack()
     {
         var saved = await TurnOnAsync(("drafting", Server(key: Key)));

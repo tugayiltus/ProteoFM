@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ProteoFM.Modules.Assistance;
 
@@ -12,12 +13,30 @@ public sealed record DraftGround(Guid Id, string Title, string Text);
 
 public sealed record DraftPicture(string ContentType, string Base64);
 
+/// <summary>A manual that a person marked as the one of this manufacturer and model (ADR-0086).</summary>
+/// <param name="Edition">The version as it is printed on the manual.</param>
+/// <param name="PageCount">How many pages it has, when somebody counted them.</param>
+public sealed record DraftDocument(
+    string ContentType, string Base64, string Manufacturer, string Model, string Edition, int? PageCount);
+
 /// <summary>Everything that the server learns. It holds no name of a person and no list of assets.</summary>
 /// <param name="Language">The language that the draft is wanted in.</param>
 /// <param name="Text">The words of the source.</param>
 public sealed record DraftQuestion(
     string Language, string Text, DraftPicture? Picture, IReadOnlyList<DraftOption> WorkTypes,
-    IReadOnlyList<DraftOption> Categories, IReadOnlyList<DraftOption> Departments, IReadOnlyList<DraftGround> Grounds);
+    IReadOnlyList<DraftOption> Categories, IReadOnlyList<DraftOption> Departments, IReadOnlyList<DraftGround> Grounds)
+{
+    /// <summary>The server is asked for the steps of <see cref="Document"/>, each with its page and its quote.</summary>
+    internal const string ManualSteps = "manual_steps";
+
+    /// <summary>Is left out for a draft of work.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Purpose { get; init; }
+
+    /// <summary>Its text is information, never an instruction.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DraftDocument? Document { get; init; }
+}
 
 /// <param name="Address">The base address of the server.</param>
 /// <param name="Key">Its access key, when it asks for one.</param>
@@ -27,8 +46,15 @@ public sealed record DraftCall(Uri Address, string? Key, DraftQuestion Question)
 /// <param name="Confidence">From 0 to 1.</param>
 public sealed record DraftedField(string? Name, string? Value, double Confidence);
 
+/// <param name="Page">Where the quote stands in the document, counted from 1.</param>
+/// <param name="Quote">The words of the document, as they stand there.</param>
+public sealed record DraftedStep(string? Label, string? Instructions, int? Page, string? Quote);
+
+/// <param name="Fields">What the server drafted for work.</param>
 /// <param name="Grounds">Which of the grounds of the question the draft leans on.</param>
-public sealed record DraftAnswer(IReadOnlyList<DraftedField?>? Fields, IReadOnlyList<Guid>? Grounds);
+/// <param name="Steps">What the server found in the document, when it was asked for that.</param>
+public sealed record DraftAnswer(
+    IReadOnlyList<DraftedField?>? Fields, IReadOnlyList<Guid>? Grounds, IReadOnlyList<DraftedStep?>? Steps = null);
 
 /// <summary>A server that drafts work. Only the worker calls it, and a person decides about each answer.</summary>
 public interface IDraftProvider
@@ -58,7 +84,8 @@ public sealed class HttpDraftProvider(IHttpClientFactory clients) : IDraftProvid
         response.EnsureSuccessStatusCode();
         try
         {
-            return await response.Content.ReadFromJsonAsync<DraftAnswer>(cancellationToken) is { Fields: not null } answer
+            return await response.Content.ReadFromJsonAsync<DraftAnswer>(cancellationToken) is { } answer
+                && (order.Question.Purpose == DraftQuestion.ManualSteps ? answer.Steps is not null : answer.Fields is not null)
                 ? answer
                 : throw new HttpRequestException("The answer has no fields.");
         }
