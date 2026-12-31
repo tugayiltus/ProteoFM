@@ -58,7 +58,7 @@ test('on a phone a planner starts a suggestion, chooses the asset, corrects a fi
     }),
   });
   await open(page, '/suggestions/new', api);
-  await page.getByRole('combobox', { name: /^Site/ }).click();
+  await page.getByRole('button', { name: /^Site/ }).click();
   await page.getByRole('option', { name: SITE.name }).click();
   await page.getByRole('textbox', { name: /^What has to be done/ }).fill(LEAK_DRAFT.source.text);
   await expectUsable(page);

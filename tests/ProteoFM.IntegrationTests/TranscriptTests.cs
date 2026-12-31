@@ -65,7 +65,7 @@ public sealed class TranscriptTests(DatabaseFixture database, StorageFixture sto
         var id = await SpokenAsync(requester);
         var version = (await CorrectAsync(requester, id, Spoken)).Version;
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await ConfirmAsync(requester, id, version, " ")).Status);
+        Assert.Equal(HttpStatusCode.BadRequest, (await ConfirmAsync(requester, id, version, " ")).Status);
 
         var draft = await TranscriptAsync(requester, id);
         Assert.Equal((Spoken, version), (TextOf(draft, "text"), draft.GetProperty("version").GetInt32()));

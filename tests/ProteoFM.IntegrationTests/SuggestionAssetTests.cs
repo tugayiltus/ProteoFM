@@ -210,7 +210,7 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
             id, assignment: new { assigneeId = Planner.Member },
             start: new { membershipId = Planner.Member, startsAt = Api.Clock.GetUtcNow() });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Status);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
         Assert.Equal(["assignment.assigneeId"], refused.Fields);
     }
 

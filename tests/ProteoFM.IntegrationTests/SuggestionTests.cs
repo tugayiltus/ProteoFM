@@ -100,7 +100,7 @@ public sealed class SuggestionTests(DatabaseFixture database, StorageFixture sto
 
         var refused = await ApproveAsync(id);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Status);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
         Assert.Equal(
             [SuggestionFields.Priority, SuggestionFields.WorkType], refused.Fields.Order(StringComparer.Ordinal));
         Assert.Equal("Open", TextOf(await ReadAsync(id), "state"));
@@ -271,7 +271,7 @@ public sealed class SuggestionTests(DatabaseFixture database, StorageFixture sto
 
         var refused = await TryChangeAsync(id, Planner.Client, (field, new string('a', length)));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Status);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
         Assert.Equal(code, refused.Body.GetProperty("errors").GetProperty(field)[0].GetString());
     }
 
