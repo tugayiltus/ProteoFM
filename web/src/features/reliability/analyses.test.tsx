@@ -61,7 +61,7 @@ async function choose(user: UserEvent, dialog: ReturnType<typeof within>, field:
 }
 
 async function fill(user: UserEvent, dialog: ReturnType<typeof within>) {
-  await choose(user, dialog, /^Failure mode/, SEAL_LEAK.name);
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Failure mode/ }), SEAL_LEAK.name);
   await user.type(dialog.getByRole('textbox', { name: /^Effect/ }), 'Water on the floor');
   await user.type(dialog.getByRole('textbox', { name: /^Cause/ }), 'The seal is worn');
   await choose(user, dialog, /^Severity/, '6');
@@ -122,7 +122,7 @@ test('a person for the whole organization can rate a category', async () => {
   const { user } = await openApp(PAGE, server);
   await user.click(await screen.findByRole('button', { name: 'Add an analysis' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Add an analysis' }));
-  const target = dialog.getByRole('button', { name: /^Applies to/ });
+  const target = dialog.getByRole('combobox', { name: /^Applies to/ });
   await user.click(target);
   await user.click(await listOf(target).findByRole('option', { name: 'All assets of a category', hidden: true }));
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Category/ }), PUMP.name);
@@ -169,7 +169,7 @@ test('a person for one site is offered only the assets of that site', async () =
   const { user } = await openApp(PAGE, server);
   await user.click(await screen.findByRole('button', { name: 'Add an analysis' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Add an analysis' }));
-  expect(dialog.queryByRole('button', { name: /^Applies to/ })).toBeNull();
+  expect(dialog.queryByRole('combobox', { name: /^Applies to/ })).toBeNull();
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
 
   const asked = server.asked(`GET /orgs/${NORTH.id}/assets`);
