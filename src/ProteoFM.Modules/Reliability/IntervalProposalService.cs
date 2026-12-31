@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Controls;
+using ProteoFM.Modules.Costs;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Maintenance;
@@ -20,23 +22,29 @@ public sealed record IntervalProposalFilter(Guid? FacilityId, Guid? AssetId, Gui
 /// <summary>A plan as it is or as it would be. The figures are those of a year.</summary>
 public sealed record IntervalSide(RecurrenceUnit Unit, int Every, int WorkMinutes, int DowntimeMinutes);
 
+/// <summary>The cost of a year in one currency.</summary>
+public sealed record ProposalCost(string Currency, decimal Present, decimal Proposed);
+
 /// <param name="PlanVersion">The version of the plan that the figures rest on.</param>
 /// <param name="Reason">Why the confidence is what it is.</param>
 /// <param name="From">The start of the period that was looked at.</param>
 /// <param name="Until">Its end.</param>
 /// <param name="Failures">The unplanned downtimes that began in the period.</param>
-/// <param name="Costs">Null for a person who may not see costs.</param>
+/// <param name="Costs">
+/// Worked out for the person who reads, so two people can get different sums. Null for a person who may not see costs.
+/// </param>
+/// <param name="IsWithoutLabour">Labour was left out of the costs, because the person may not read its rate.</param>
 public sealed record IntervalProposalItem(
     Guid Id, Guid PlanId, int PlanVersion, AssetReference Asset, Guid FacilityId, string Method, int MethodVersion,
     RiskConfidence Confidence, RiskReason Reason, DateTimeOffset From, DateTimeOffset Until, int Failures,
-    IntervalSide Present, IntervalSide Proposed, IReadOnlyList<ProposalCost>? Costs, IntervalProposalState State,
-    string? DecisionReason, string? DecidedBy, DateTimeOffset? DecidedAt, string? CreatedBy,
+    IntervalSide Present, IntervalSide Proposed, IReadOnlyList<ProposalCost>? Costs, bool IsWithoutLabour,
+    IntervalProposalState State, string? DecisionReason, string? DecidedBy, DateTimeOffset? DecidedAt, string? CreatedBy,
     DateTimeOffset CreatedAt, int Version);
 
 /// <summary>Proposes other intervals for plans. Only a person with the right to change the plan can take one over.</summary>
 public sealed class IntervalProposalService(
     ProteoDbContext context, OrganizationAccess access, MaintenanceReader plans, MaintenancePlanService planning,
-    MaintenanceNames names, RiskHistory history, IdempotencyGuard idempotency, EventRecorder events,
+    MaintenanceNames names, RiskHistory history, CostReader costs, IdempotencyGuard idempotency, EventRecorder events,
     TimeProvider clock)
 {
     private const double DaysOfYear = 365;
@@ -48,7 +56,7 @@ public sealed class IntervalProposalService(
     {
         ArgumentNullException.ThrowIfNull(filter);
         ArgumentNullException.ThrowIfNull(page);
-        return ReadAsync(active, async (scope, costs, token) =>
+        return ReadAsync(active, async (scope, grants, token) =>
         {
             var seen = plans.Within(scope, filter.FacilityId, filter.AssetId);
             var rows = context.IntervalProposals.AsNoTracking().Where(row => seen.Any(plan => plan.Id == row.PlanId)
@@ -57,18 +65,18 @@ public sealed class IntervalProposalService(
             var found = await rows.OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<IntervalProposalItem>(
-                await DescribeAsync(found, costs, token), await rows.CountAsync(token));
+                await DescribeAsync(found, active, grants, token), await rows.CountAsync(token));
         }, cancellationToken);
     }
 
     public Task<IntervalProposalItem> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
-        ReadAsync(active, async (scope, costs, token) =>
+        ReadAsync(active, async (scope, grants, token) =>
         {
             var seen = plans.Within(scope);
             var row = await context.IntervalProposals.AsNoTracking()
                 .SingleOrDefaultAsync(row => row.Id == id && seen.Any(plan => plan.Id == row.PlanId), token)
                 ?? throw NotFound();
-            return (await DescribeAsync([row], costs, token))[0];
+            return (await DescribeAsync([row], active, grants, token))[0];
         }, cancellationToken);
 
     public async Task<IntervalProposalItem> CreateAsync(
@@ -246,7 +254,9 @@ public sealed class IntervalProposalService(
             ProposedDowntimeMinutes = (int)Math.Round(
                 IntervalMethod.WithEachMaintenance(planned, present, proposed)
                 + IntervalMethod.WithEachFailure(unplanned, present, proposed)),
-            Costs = await ReadCostsAsync(plan, works, from, days, present, proposed, cancellationToken),
+            PlannedWorkIds = works,
+            RepairIds = await history.Repairs(plan.AssetId).Where(row => !works.Contains(row.Id)).Select(row => row.Id)
+                .ToListAsync(cancellationToken),
             CreatedBy = active.UserId,
             CreatedAt = now,
         };
@@ -258,50 +268,76 @@ public sealed class IntervalProposalService(
     private static RejectedException TooLittle() =>
         new(RejectionKind.Conflict, "interval_proposal.insufficient_data");
 
-    /// <summary>The booked cost of the work of the plan and of the repairs, each currency for itself.</summary>
-    private async Task<List<ProposalCost>> ReadCostsAsync(
-        MaintenancePlan plan, List<Guid> works, DateTimeOffset from, double days, PlanInterval present,
-        PlanInterval proposed, CancellationToken cancellationToken)
+    /// <summary>
+    /// The booked cost of the work of the plan and of the repairs, each currency for itself. Only lines that the person may see
+    /// count, so nothing of it is stored in the proposal (ADR-0068).
+    /// </summary>
+    private async Task<Dictionary<Guid, ProposalCosts>> ReadCostsAsync(
+        List<IntervalProposal> rows, Dictionary<Guid, Guid> assetOf, Dictionary<Guid, string> zoneOf, ActiveSession active,
+        IReadOnlyCollection<AccessGrant> grants, CancellationToken cancellationToken)
     {
-        var first = DateOnly.FromDateTime(from.UtcDateTime);
-        var repairs = history.Repairs(plan.AssetId).Select(row => row.Id);
-        var rows = await context.CostEntries.AsNoTracking()
-            .Where(row => row.AssetId == plan.AssetId && row.CostOn >= first && row.WorkOrderId != null
-                && (works.Contains(row.WorkOrderId.Value) || repairs.Contains(row.WorkOrderId.Value)))
-            .GroupBy(row => new { row.Currency, IsPlanned = works.Contains(row.WorkOrderId!.Value) })
-            .Select(rows => new { rows.Key.Currency, rows.Key.IsPlanned, Amount = rows.Sum(row => row.Amount) })
-            .ToListAsync(cancellationToken);
-        return [.. rows.GroupBy(row => row.Currency).OrderBy(group => group.Key, StringComparer.Ordinal).Select(group =>
+        if (rows.Count == 0 || AccessRules.ScopeOf(grants, Permission.ViewStockCosts) is null)
         {
-            var maintenance = YearOf(group.Where(row => row.IsPlanned).Sum(row => row.Amount));
-            var repair = YearOf(group.Where(row => !row.IsPlanned).Sum(row => row.Amount));
+            return [];
+        }
+
+        var works = rows.SelectMany(row => row.PlannedWorkIds.Concat(row.RepairIds)).Distinct().ToList();
+        var visible = costs.Visible(grants, active.UserId);
+        var shown = await SumAsync(visible.Shown);
+        var leftOut = await SumAsync(visible.LeftOut);
+        return rows.ToDictionary(row => row.Id, row => new ProposalCosts(
+            CostsOf(row, Within(row, shown)), Within(row, leftOut).Any()));
+
+        Task<List<WorkCost>> SumAsync(IQueryable<CostEntry> lines) => lines.AsNoTracking()
+            .Where(line => line.WorkOrderId != null && works.Contains(line.WorkOrderId.Value))
+            .GroupBy(line => new { line.WorkOrderId, line.AssetId, line.CostOn, line.Currency })
+            .Select(group => new WorkCost(
+                group.Key.WorkOrderId!.Value, group.Key.AssetId, group.Key.CostOn, group.Key.Currency,
+                group.Sum(line => line.Amount)))
+            .ToListAsync(cancellationToken);
+
+        IEnumerable<WorkCost> Within(IntervalProposal row, List<WorkCost> lines)
+        {
+            var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneOf[assetOf[row.PlanId]]);
+            var (first, last) = (zone.DayOf(row.FromAt), zone.DayOf(row.UntilAt));
+            var ids = row.PlannedWorkIds.Concat(row.RepairIds).ToHashSet();
+            return lines.Where(line => ids.Contains(line.WorkOrderId) && line.AssetId == assetOf[row.PlanId]
+                && line.CostOn >= first && line.CostOn <= last);
+        }
+    }
+
+    private static List<ProposalCost> CostsOf(IntervalProposal row, IEnumerable<WorkCost> lines)
+    {
+        var present = new PlanInterval(row.PresentUnit, row.PresentEvery);
+        var proposed = new PlanInterval(row.ProposedUnit, row.ProposedEvery);
+        var days = (row.UntilAt - row.FromAt).TotalDays;
+        return [.. lines.GroupBy(line => line.Currency).OrderBy(group => group.Key, StringComparer.Ordinal).Select(group =>
+        {
+            var maintenance = YearOf(group.Where(line => row.PlannedWorkIds.Contains(line.WorkOrderId)));
+            var repair = YearOf(group.Where(line => !row.PlannedWorkIds.Contains(line.WorkOrderId)));
             return new ProposalCost(
                 group.Key, Money(maintenance + repair),
                 Money(IntervalMethod.WithEachMaintenance(maintenance, present, proposed)
                     + IntervalMethod.WithEachFailure(repair, present, proposed)));
         })];
 
-        double YearOf(decimal amount) => (double)amount * DaysOfYear / days;
+        double YearOf(IEnumerable<WorkCost> part) => (double)part.Sum(line => line.Amount) * DaysOfYear / days;
         static decimal Money(double amount) => Math.Round((decimal)amount, DecimalsOfMoney);
     }
 
     private Task<T> ReadAsync<T>(
-        ActiveSession active, Func<AccessScope, AccessScope?, CancellationToken, Task<T>> read,
+        ActiveSession active, Func<AccessScope, IReadOnlyCollection<AccessGrant>, CancellationToken, Task<T>> read,
         CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var scope = AccessRules.ScopeOf(grants, Permission.ManageWorkOrders)
                 ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
-
-            // A sum over all repairs would tell a person with limits about work that is hidden.
-            var costs = await context.ReadLimitsAsync(active.UserId, token) is null
-                ? AccessRules.ScopeOf(grants, Permission.ViewStockCosts)
-                : null;
-            return await read(scope, costs, token);
+            return await read(scope, grants, token);
         }, cancellationToken);
 
     private async Task<List<IntervalProposalItem>> DescribeAsync(
-        List<IntervalProposal> rows, AccessScope? costs, CancellationToken cancellationToken)
+        List<IntervalProposal> rows, ActiveSession active, IReadOnlyCollection<AccessGrant> grants,
+        CancellationToken cancellationToken)
     {
         var ids = rows.Select(row => row.PlanId).Distinct().ToList();
         var assetOf = await context.MaintenancePlans.AsNoTracking().Where(row => ids.Contains(row.Id))
@@ -309,17 +345,28 @@ public sealed class IntervalProposalService(
         var known = await names.ReadAssetsAsync([.. assetOf.Values.Distinct()], cancellationToken);
         var users = await names.ReadUsersAsync(
             rows.SelectMany(row => new[] { row.CreatedBy, row.DecidedBy }), cancellationToken);
+        var assets = assetOf.Values.Distinct().ToList();
+        var zoneOf = await context.Assets.AsNoTracking().Where(row => assets.Contains(row.Id))
+            .Join(context.Facilities, row => row.FacilityId, site => site.Id, (row, site) => new { row.Id, site.TimeZone })
+            .ToDictionaryAsync(row => row.Id, row => row.TimeZone, cancellationToken);
+        var sums = await ReadCostsAsync(rows, assetOf, zoneOf, active, grants, cancellationToken);
+        var sites = AccessRules.ScopeOf(grants, Permission.ViewStockCosts);
         return rows.ConvertAll(row =>
         {
             var asset = known[assetOf[row.PlanId]];
+            var cost = sites?.Includes(asset.FacilityId) == true ? sums[row.Id] : null;
             return new IntervalProposalItem(
                 row.Id, row.PlanId, row.PlanVersion, asset.Reference, asset.FacilityId, row.Method, row.MethodVersion,
                 row.Confidence, row.Reason, row.FromAt, row.UntilAt, row.Failures,
                 new(row.PresentUnit, row.PresentEvery, row.PresentWorkMinutes, row.PresentDowntimeMinutes),
                 new(row.ProposedUnit, row.ProposedEvery, row.ProposedWorkMinutes, row.ProposedDowntimeMinutes),
-                costs?.Includes(asset.FacilityId) == true ? row.Costs : null, row.State, row.DecisionReason,
+                cost?.Sums, cost?.IsWithoutLabour == true, row.State, row.DecisionReason,
                 row.DecidedBy is { } decider ? users.GetValueOrDefault(decider) : null, row.DecidedAt,
                 users.GetValueOrDefault(row.CreatedBy), row.CreatedAt, row.Version);
         });
     }
+
+    private sealed record WorkCost(Guid WorkOrderId, Guid? AssetId, DateOnly CostOn, string Currency, decimal Amount);
+
+    private sealed record ProposalCosts(List<ProposalCost> Sums, bool IsWithoutLabour);
 }

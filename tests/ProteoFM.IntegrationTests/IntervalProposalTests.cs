@@ -26,12 +26,7 @@ public sealed class IntervalProposalTests(DatabaseFixture database) : DowntimeTe
     public async Task AProposalShowsBothPlansWithTheirGroundsAndChangesNothing()
     {
         var plan = await FailingPlanAsync();
-        var work = await AddWorkOnAsync(Pump);
-        await Organization.ExecuteAsync(
-            """
-            UPDATE org.work_orders
-            SET work_type_id = (SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'corrective') WHERE id = $2
-            """, Organization.Id, work);
+        var work = await AddRepairAsync();
         await CostAsync(work, 200, "TRY");
         await CostAsync(work, 20, "EUR");
         var before = (await ReadPlanAsync(plan)).GetRawText();
@@ -46,11 +41,7 @@ public sealed class IntervalProposalTests(DatabaseFixture database) : DowntimeTe
         Assert.Equal("Medium", proposal.GetProperty("confidence").GetString());
         Assert.Equal((60, 274, 876), SideOf(proposal, "present"));
         Assert.Equal((30, 548, 438), SideOf(proposal, "proposed"));
-        Assert.Equal(
-            [("EUR", 36.5m, 18.25m), ("TRY", 365m, 182.5m)],
-            proposal.GetProperty("costs").EnumerateArray().Select(row => (
-                row.GetProperty("currency").GetString(), row.GetProperty("present").GetDecimal(),
-                row.GetProperty("proposed").GetDecimal())));
+        Assert.Equal([("EUR", 36.5m, 18.25m), ("TRY", 365m, 182.5m)], CostsOf(proposal));
         Assert.DoesNotContain("robabilit", proposal.ToString(), StringComparison.Ordinal);
         Assert.Equal(before, (await ReadPlanAsync(plan)).GetRawText());
         Assert.Equal(
@@ -169,18 +160,97 @@ public sealed class IntervalProposalTests(DatabaseFixture database) : DowntimeTe
     }
 
     [Fact]
-    public async Task APersonWithALimitSeesNoCosts()
+    public async Task ALimitByTypeHidesTheCostOfHiddenWork()
     {
         var plan = await FailingPlanAsync();
-        var proposal = await ProposeAsync(plan);
-        Assert.Equal(JsonValueKind.Array, proposal.Body.GetProperty("costs").ValueKind);
+        await CostAsync(await AddRepairAsync(), 200, "TRY");
+        var other = await AddRepairAsync();
         var person = await SignInAsync("limited", Role.Planner);
+        await CostAsync(other, 100, "TRY");
+        var proposal = await ProposeAsync(plan);
+        Assert.Equal([("TRY", 547.5m, 273.75m)], CostsOf(proposal.Body));
+        await Organization.ExecuteAsync(
+            "UPDATE org.work_orders SET work_type_id = $1 WHERE id = $2", WorkType, other);
+
         await LimitToAsync(person.Member, (string)(await Organization.ExecuteAsync(
             "SELECT key FROM org.work_types WHERE id = $1", WorkType))!);
-
         var seen = await person.Client.ReadAsync($"{Proposals}/{proposal.Id}");
 
-        Assert.Equal(JsonValueKind.Null, seen.GetProperty("costs").ValueKind);
+        Assert.Equal([("TRY", 182.5m, 91.25m)], CostsOf(seen));
+        Assert.False(seen.GetProperty("isWithoutLabour").GetBoolean());
+        Assert.Equal([("TRY", 547.5m, 273.75m)], CostsOf(await Planner.ReadAsync($"{Proposals}/{proposal.Id}")));
+    }
+
+    /// <summary>With the list of time, a sum with labour would tell what a colleague earns.</summary>
+    [Fact]
+    public async Task LabourIsOnlyInTheCostsOfAPersonWhoMayManageThem()
+    {
+        var plan = await FailingPlanAsync();
+        var rate = await Admin.PostAsync("cost-rates", new
+        {
+            hourlyRate = 100,
+            currency = "TRY",
+            startsOn = "2020-01-01",
+            facilityId = (Guid?)Organization.FacilityId,
+        });
+        Assert.True(rate.Status == HttpStatusCode.Created, $"{rate.Status} {rate.Body}");
+        var work = await AddWorkOnAsync(Pump, Member);
+        await ActAsync(Technician, work, "start");
+        var time = await Technician.PostAsync(
+            $"work-orders/{work}/time-entries",
+            new { startedAt = Now.AddHours(-1), endedAt = Now, note = "Changed it." });
+        Assert.True(time.Status == HttpStatusCode.Created, $"{time.Status} {time.Body}");
+        await MakeRepairAsync(work);
+        await CostAsync(work, 200, "TRY");
+        var reader = await SignInAsync("reader", Role.Planner);
+
+        // The person who may not see labour makes the proposal, and the other one still finds it.
+        var proposal = await ProposeAsync(plan, reader.Client);
+        var all = await Admin.ReadAsync($"{Proposals}/{proposal.Id}");
+        var listed = (await reader.Client.ReadAsync(Proposals)).GetProperty("items")[0];
+
+        Assert.Equal([("TRY", 365m, 182.5m)], CostsOf(proposal.Body));
+        Assert.True(proposal.Body.GetProperty("isWithoutLabour").GetBoolean());
+        Assert.Equal([("TRY", 365m, 182.5m)], CostsOf(listed));
+        Assert.True(listed.GetProperty("isWithoutLabour").GetBoolean());
+        Assert.Equal([("TRY", 547.5m, 273.75m)], CostsOf(all));
+        Assert.False(all.GetProperty("isWithoutLabour").GetBoolean());
+    }
+
+    /// <summary>A repair stays at its site when the asset moves, and so does its cost.</summary>
+    [Fact]
+    public async Task ACostOfAnotherSiteIsOnlyForWhoeverSeesCostsThere()
+    {
+        var plan = await FailingPlanAsync();
+        var north = await Admin.AddFacilityAsync("NORTH");
+        await Organization.ExecuteAsync("UPDATE org.assets SET facility_id = $1 WHERE id = $2", north, Pump);
+        var there = await AddRepairAsync(north);
+        await Organization.ExecuteAsync(
+            "UPDATE org.assets SET facility_id = $1 WHERE id = $2", Organization.FacilityId, Pump);
+        await CostAsync(there, 100, "TRY", north);
+        await CostAsync(await AddRepairAsync(), 200, "TRY");
+        var person = await SignInAsync("here", Role.Requester);
+        await Organization.GrantAsync(person.Member, Organization.FacilityId, Role.Planner);
+
+        var proposal = await ProposeAsync(plan);
+        var seen = await person.Client.ReadAsync($"{Proposals}/{proposal.Id}");
+
+        Assert.Equal([("TRY", 547.5m, 273.75m)], CostsOf(proposal.Body));
+        Assert.Equal([("TRY", 365m, 182.5m)], CostsOf(seen));
+    }
+
+    [Fact]
+    public async Task ALaterCostIsNotInTheProposal()
+    {
+        var plan = await FailingPlanAsync();
+        var work = await AddRepairAsync();
+        await CostAsync(work, 200, "TRY");
+        var proposal = await ProposeAsync(plan);
+
+        await GoToAsync(Now.AddDays(2));
+        await CostAsync(work, 100, "TRY");
+
+        Assert.Equal([("TRY", 365m, 182.5m)], CostsOf(await Planner.ReadAsync($"{Proposals}/{proposal.Id}")));
     }
 
     private static (int Every, int Work, int Downtime) SideOf(JsonElement proposal, string side)
@@ -189,6 +259,11 @@ public sealed class IntervalProposalTests(DatabaseFixture database) : DowntimeTe
         return (values.GetProperty("every").GetInt32(), values.GetProperty("workMinutes").GetInt32(),
             values.GetProperty("downtimeMinutes").GetInt32());
     }
+
+    private static IEnumerable<(string?, decimal, decimal)> CostsOf(JsonElement proposal) =>
+        proposal.GetProperty("costs").EnumerateArray().Select(row => (
+            row.GetProperty("currency").GetString(), row.GetProperty("present").GetDecimal(),
+            row.GetProperty("proposed").GetDecimal()));
 
     private static int EveryOf(JsonElement plan) =>
         plan.GetProperty("current").GetProperty("terms").GetProperty("every").GetInt32();
@@ -214,11 +289,33 @@ public sealed class IntervalProposalTests(DatabaseFixture database) : DowntimeTe
     private async Task<Guid> AddTeamAsync() =>
         (await Admin.PostAsync("teams", new { facilityId = Organization.FacilityId, name = "Night" })).Id;
 
-    private async Task CostAsync(Guid work, decimal amount, string currency)
+    private async Task<Guid> AddRepairAsync(Guid? facility = null)
+    {
+        var created = await Admin.PostAsync("work-orders", new
+        {
+            facilityId = facility ?? Organization.FacilityId,
+            workTypeId = WorkType,
+            priority = "Medium",
+            title = "Pump leaks",
+            description = "Water below the pump.",
+            assetId = Pump,
+        });
+        Assert.True(created.Status == HttpStatusCode.Created, $"{created.Status} {created.Body}");
+        await MakeRepairAsync(created.Id);
+        return created.Id;
+    }
+
+    private Task<object?> MakeRepairAsync(Guid work) => Organization.ExecuteAsync(
+        """
+        UPDATE org.work_orders
+        SET work_type_id = (SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'corrective') WHERE id = $2
+        """, Organization.Id, work);
+
+    private async Task CostAsync(Guid work, decimal amount, string currency, Guid? facility = null)
     {
         var created = await Admin.PostAsync("costs", new
         {
-            facilityId = Organization.FacilityId,
+            facilityId = facility ?? Organization.FacilityId,
             kind = "Other",
             costOn = Text(Today),
             amount,
@@ -229,7 +326,8 @@ public sealed class IntervalProposalTests(DatabaseFixture database) : DowntimeTe
         Assert.True(created.Status == HttpStatusCode.Created, $"{created.Status} {created.Body}");
     }
 
-    private Task<Answer> ProposeAsync(Guid plan) => Planner.PostAsync(Proposals, new { planId = plan });
+    private Task<Answer> ProposeAsync(Guid plan, OrganizationClient? person = null) =>
+        (person ?? Planner).PostAsync(Proposals, new { planId = plan });
 
     private Task<Answer> DecideAsync(
         Answer proposal, string step, string reason = "It fits.", OrganizationClient? person = null) =>

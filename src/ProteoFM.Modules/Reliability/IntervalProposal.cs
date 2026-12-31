@@ -10,9 +10,6 @@ public enum IntervalProposalState
     Rejected,
 }
 
-/// <summary>The cost of a year in one currency.</summary>
-public sealed record ProposalCost(string Currency, decimal Present, decimal Proposed);
-
 /// <summary>
 /// Another interval for one maintenance plan, with its grounds. It never changes the plan: a person accepts or rejects it
 /// with a reason, and both are kept (ADR-0084).
@@ -64,7 +61,11 @@ public sealed class IntervalProposal : ITenantOwned
 
     public required int ProposedDowntimeMinutes { get; init; }
 
-    public required List<ProposalCost> Costs { get; init; }
+    /// <summary>The work of the plan that the figures rest on.</summary>
+    public required List<Guid> PlannedWorkIds { get; init; }
+
+    /// <summary>The repairs of the asset that the figures rest on. Later their type or category can be another.</summary>
+    public required List<Guid> RepairIds { get; init; }
 
     public required Guid CreatedBy { get; init; }
 

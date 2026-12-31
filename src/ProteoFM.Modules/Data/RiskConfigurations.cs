@@ -60,7 +60,6 @@ internal sealed class IntervalProposalConfiguration : IEntityTypeConfiguration<I
         builder.Property(row => row.ProposedUnit).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.DecisionReason).HasMaxLength(Lengths.Reason);
-        builder.Property(row => row.Costs).IsJsonList();
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.PlanId }).IsUnique().HasFilter("state = 'Open'");
         builder.HasIndex(row => new { row.TenantId, row.CreatedAt });

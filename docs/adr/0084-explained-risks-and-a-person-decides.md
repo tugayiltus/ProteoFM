@@ -41,7 +41,13 @@ of maintenances. Downtime and cost of failures are taken as proportional to the 
 
 **A person decides.** The proposal shows both plans side by side. Accepting needs the right to change the plan and a reason,
 compares the version of the plan again, and goes through the same service as every other change of a plan. A rejection is kept
-with its reason. Costs are shown by currency, and only to a person who may see them.
+with its reason.
+
+**Costs belong to the reader.** The proposal stores its period and the ids of its works, but no sum of money. The costs are
+worked out at each reading from the lines that this person may see (ADR-0068), by currency. Lines of hidden work and of other
+sites are missing. Labour is only for a person who may manage costs at the site and read its rate; for everybody else it is left
+out and the answer says so. Without the right to see costs there are none. So two people can see different sums for one
+proposal.
 
 **Failure modes and effectiveness stay entries of people.** The product of severity, occurrence and detection is shown as a
 product. Effectiveness needs planned time, produced amount, good amount and ideal rate. When a part is missing, the answer names it
