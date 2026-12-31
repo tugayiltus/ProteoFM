@@ -85,4 +85,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0079](0079-one-channel-counts-and-a-gap-is-not-zero.md) | One channel of a meter counts, and a gap in its values is never a use of zero | accepted | 2026-12-31 |
 | [0080](0080-suggestions-that-a-person-decides.md) | Suggestions that a person decides | accepted | 2026-12-31 |
 | [0083](0083-only-a-confirmed-alarm-opens-a-downtime.md) | Only a code that a planner confirmed opens a downtime, and its end approves no work | accepted | 2026-12-31 |
-| [0084](0084-a-risk-is-explained-and-a-person-decides.md) | A risk is explained by its factors, and only a person changes an interval | accepted | 2026-12-31 |
+| [0084](0084-explained-risks-and-a-person-decides.md) | A risk is explained by its factors, and only a person changes an interval | accepted | 2026-12-31 |
