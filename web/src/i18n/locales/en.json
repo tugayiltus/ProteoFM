@@ -258,7 +258,8 @@
     "channels": "Sensor channels",
     "energy": "Energy use",
     "machineCodes": "Codes of machines",
-    "machineDevices": "Connected machines"
+    "machineDevices": "Connected machines",
+    "machineEvents": "Machine messages"
   },
   "home": {
     "title": "Overview",
@@ -8400,6 +8401,43 @@
     "takeOut": "Take out of use",
     "takeOutAsk": "No more messages of this machine are taken. The messages and the alarms that are there stay.",
     "takeBack": "Take back into use",
-    "takeBackAsk": "Messages of this machine are taken again from now on."
+    "takeBackAsk": "Messages of this machine are taken again from now on.",
+    "noEvents": "No messages found",
+    "siteTimes": "All times are the times of the clocks at the site of the asset.",
+    "message": "Message",
+    "kinds": {
+      "Fault": "Fault",
+      "Warning": "Warning",
+      "Downtime": "Downtime"
+    },
+    "states": {
+      "Opened": "Start",
+      "Ended": "End"
+    },
+    "occurredAt": "Happened",
+    "receivedAt": "Received",
+    "review": "Check",
+    "anyReview": "All messages",
+    "needsReview": "Needs a look",
+    "clear": "Nothing to do",
+    "reviews": {
+      "OutOfOrder": "The message is older than one that was there already, so it changed nothing.",
+      "EndWithoutStart": "The machine reports an end, but there was no open alarm for it.",
+      "EndBeforeStart": "The end lies before the start, so it ended nothing.",
+      "Overlap": "The start lies inside a downtime that is over already, so no second downtime was opened.",
+      "AssetOutOfUse": "The asset or its place is out of use, or it is only a sample. No downtime and no work was opened.",
+      "HeldByPerson": "The machine runs again, but a person recorded or corrected the downtime. So the downtime goes on."
+    },
+    "next": {
+      "OutOfOrder": "Compare the times. When the downtime has a wrong time, correct it on the page of the asset.",
+      "EndWithoutStart": "Find out whether the start is missing. When the machine stood still, record the downtime by hand.",
+      "EndBeforeStart": "Check the clock of the machine. When the alarm or the downtime is over, end it by hand.",
+      "Overlap": "Find out whether the machine still stands still. Then record a new downtime, or correct the end of the old one.",
+      "AssetOutOfUse": "When the machine runs elsewhere, take it out of use here and connect it to the right asset.",
+      "HeldByPerson": "When the machine really runs, end the downtime by hand on the page of the asset."
+    },
+    "reviewedBy": "Checked by {{name}}, {{time}}",
+    "markReviewed": "Mark as checked",
+    "reviewHelp": "Write what you found or did. The note stays with the message. It changes neither the alarm nor the downtime."
   }
 }

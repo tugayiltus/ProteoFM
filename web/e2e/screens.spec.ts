@@ -126,6 +126,7 @@ const PRIVATE = [
   '/checks?view=measurements&outside=true', '/checks?view=lastControls', ...[YEARLY, OUTSIDE, RESTING].map(({ id }) => `/checks/controls/${id}`),
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
   '/machine-codes', '/machine-codes?named=no', '/machine-devices', `/machine-devices?site=${SITE.id}`,
+  '/machine-events', '/machine-events?review=open',
   '/energy', '/channels', '/channels/new', ...[COUNTING, BY_HAND, SILENT].map(({ channel }) => `/channels/${channel.id}`),
   `/channels/${COUNTING.channel.id}/edit`,
   '/measurements', '/measurements?search=cold&alarm=yes&from=2026-12-01', '/measurements/new', `/measurements/new?location=${BUILDING.id}`,

@@ -258,7 +258,8 @@
     "channels": "Canaux de capteurs",
     "energy": "Consommation d’énergie",
     "machineCodes": "Codes des machines",
-    "machineDevices": "Machines reliées"
+    "machineDevices": "Machines reliées",
+    "machineEvents": "Messages des machines"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -8513,6 +8514,43 @@
     "takeOut": "Mettre hors service",
     "takeOutAsk": "Les messages de cette machine ne sont plus acceptés. Les messages et les alarmes déjà présents restent.",
     "takeBack": "Remettre en service",
-    "takeBackAsk": "Les messages de cette machine sont de nouveau acceptés à partir de maintenant."
+    "takeBackAsk": "Les messages de cette machine sont de nouveau acceptés à partir de maintenant.",
+    "noEvents": "Aucun message trouvé",
+    "siteTimes": "Toutes les heures sont celles des horloges du site de l’équipement.",
+    "message": "Message",
+    "kinds": {
+      "Fault": "Panne",
+      "Warning": "Avertissement",
+      "Downtime": "Arrêt"
+    },
+    "states": {
+      "Opened": "Début",
+      "Ended": "Fin"
+    },
+    "occurredAt": "Survenu",
+    "receivedAt": "Reçu",
+    "review": "Contrôle",
+    "anyReview": "Tous les messages",
+    "needsReview": "À examiner",
+    "clear": "Rien à faire",
+    "reviews": {
+      "OutOfOrder": "Le message est plus ancien que celui qui était déjà là, il n’a donc rien changé.",
+      "EndWithoutStart": "La machine annonce une fin, mais il n’y avait pas d’alarme ouverte.",
+      "EndBeforeStart": "La fin est avant le début, elle n’a donc rien terminé.",
+      "Overlap": "Le début est dans un arrêt déjà terminé, un deuxième arrêt n’a donc pas été ouvert.",
+      "AssetOutOfUse": "L’équipement ou son lieu est hors service, ou c’est seulement un exemple. Aucun arrêt et aucun travail n’a été ouvert.",
+      "HeldByPerson": "La machine tourne de nouveau, mais une personne a enregistré ou corrigé l’arrêt. L’arrêt continue donc."
+    },
+    "next": {
+      "OutOfOrder": "Comparez les heures. Si l’arrêt a une heure fausse, corrigez-la sur la page de l’équipement.",
+      "EndWithoutStart": "Cherchez si le début manque. Si la machine était arrêtée, enregistrez l’arrêt à la main.",
+      "EndBeforeStart": "Vérifiez l’horloge de la machine. Si l’alarme ou l’arrêt est fini, terminez-le à la main.",
+      "Overlap": "Cherchez si la machine est toujours arrêtée. Enregistrez ensuite un nouvel arrêt ou corrigez la fin de l’ancien.",
+      "AssetOutOfUse": "Si la machine tourne ailleurs, mettez-la hors service ici et reliez-la au bon équipement.",
+      "HeldByPerson": "Si la machine tourne vraiment, terminez l’arrêt à la main sur la page de l’équipement."
+    },
+    "reviewedBy": "Examiné par {{name}}, {{time}}",
+    "markReviewed": "Marquer comme examiné",
+    "reviewHelp": "Écrivez ce que vous avez trouvé ou fait. La note reste avec le message. Elle ne change ni l’alarme ni l’arrêt."
   }
 }

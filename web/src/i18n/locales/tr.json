@@ -258,7 +258,8 @@
     "channels": "Sensör kanalları",
     "energy": "Enerji kullanımı",
     "machineCodes": "Makine kodları",
-    "machineDevices": "Bağlı makineler"
+    "machineDevices": "Bağlı makineler",
+    "machineEvents": "Makine mesajları"
   },
   "home": {
     "title": "Genel bakış",
@@ -8400,6 +8401,43 @@
     "takeOut": "Kullanım dışı bırak",
     "takeOutAsk": "Bu makinenin mesajları artık alınmaz. Var olan mesajlar ve alarmlar kalır.",
     "takeBack": "Yeniden kullanıma al",
-    "takeBackAsk": "Bundan sonra bu makinenin mesajları yeniden alınır."
+    "takeBackAsk": "Bundan sonra bu makinenin mesajları yeniden alınır.",
+    "noEvents": "Mesaj bulunamadı",
+    "siteTimes": "Bütün saatler, varlığın bulunduğu tesisteki saate göredir.",
+    "message": "Mesaj",
+    "kinds": {
+      "Fault": "Arıza",
+      "Warning": "Uyarı",
+      "Downtime": "Duruş"
+    },
+    "states": {
+      "Opened": "Başlangıç",
+      "Ended": "Bitiş"
+    },
+    "occurredAt": "Olduğu saat",
+    "receivedAt": "Geldiği saat",
+    "review": "Kontrol",
+    "anyReview": "Bütün mesajlar",
+    "needsReview": "Bakılması gerekiyor",
+    "clear": "Yapılacak bir şey yok",
+    "reviews": {
+      "OutOfOrder": "Mesaj, daha önce gelmiş bir mesajdan eski, bu yüzden hiçbir şeyi değiştirmedi.",
+      "EndWithoutStart": "Makine bir bitiş bildiriyor, ama buna ait açık alarm yoktu.",
+      "EndBeforeStart": "Bitiş, başlangıçtan önce görünüyor, bu yüzden hiçbir şeyi bitirmedi.",
+      "Overlap": "Başlangıç, bitmiş bir duruşun içinde kalıyor, bu yüzden ikinci bir duruş açılmadı.",
+      "AssetOutOfUse": "Varlık veya yeri kullanım dışı ya da yalnızca bir örnek. Duruş ve iş emri açılmadı.",
+      "HeldByPerson": "Makine yeniden çalışıyor, ama duruşu bir kişi kaydetti veya düzeltti. Bu yüzden duruş sürüyor."
+    },
+    "next": {
+      "OutOfOrder": "Saatleri karşılaştırın. Duruşun saati yanlışsa bunu varlığın sayfasında düzeltin.",
+      "EndWithoutStart": "Başlangıç mesajının eksik olup olmadığına bakın. Makine durduysa duruşu elle kaydedin.",
+      "EndBeforeStart": "Makinenin saatini kontrol edin. Alarm veya duruş bittiyse elle bitirin.",
+      "Overlap": "Makinenin hâlâ durup durmadığına bakın. Sonra yeni bir duruş kaydedin veya eskisinin bitişini düzeltin.",
+      "AssetOutOfUse": "Makine başka bir yerde çalışıyorsa burada kullanım dışı bırakın ve doğru varlığa bağlayın.",
+      "HeldByPerson": "Makine gerçekten çalışıyorsa duruşu varlığın sayfasında elle bitirin."
+    },
+    "reviewedBy": "Kontrol eden: {{name}}, {{time}}",
+    "markReviewed": "Kontrol edildi olarak işaretle",
+    "reviewHelp": "Ne bulduğunuzu veya ne yaptığınızı yazın. Not mesajda kalır. Alarmı ve duruşu değiştirmez."
   }
 }

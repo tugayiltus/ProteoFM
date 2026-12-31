@@ -9,6 +9,7 @@ type Schemas = components['schemas'];
 
 export type MachineCodeItem = Schemas['MachineCodeItem'];
 export type MachineDeviceItem = Schemas['MachineDeviceItem'];
+export type MachineEventItem = Schemas['MachineEventItem'];
 export type MachineCodeTerms = Schemas['MachineCodeTerms'];
 
 export const CODES_ADDRESS = '/machine-codes';
@@ -90,6 +91,26 @@ export function useDeviceChanges() {
     ))),
     change: (id: string, body: Schemas['MachineDeviceChange']) => send(`device ${id}`, body, (headers) => (
       unwrap(api.PUT('/api/v1/orgs/{orgId}/machine-devices/{id}', { params: { path: { orgId, id } }, headers, body }))
+    )),
+    refresh,
+  };
+}
+
+export function useMachineEvents({ facilityId, needsReview, page }: { facilityId: string | null; needsReview: boolean; page: number }) {
+  const orgId = useOrgId();
+  const query = { ...(facilityId && { facilityId }), ...(needsReview && { needsReview }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'events', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/machine-events', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useReviewEvent(id: string) {
+  const { orgId, refresh, send } = useSendMachine();
+  return {
+    review: (body: Schemas['MachineEventReview']) => send(`review ${id}`, body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/machine-events/{id}/review', { params: { path: { orgId, id } }, headers, body }))
     )),
     refresh,
   };

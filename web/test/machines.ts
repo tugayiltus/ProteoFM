@@ -37,12 +37,35 @@ export const RETIRED: Schemas['MachineDeviceItem'] = {
   ...LINE, id: id('eb02'), key: 'line-1', asset: { id: MOTOR.id, code: MOTOR.code, name: MOTOR.name, isSample: MOTOR.isSample }, isActive: false, version: 2,
 };
 
+export const EVENTS = `/orgs/${NORTH.id}/machine-events`;
+
+/** The motor stopped, and everything went its usual way. */
+export const STOPPED: Schemas['MachineEventItem'] = {
+  id: id('ec01'), messageId: 'm-100', sourceSystem: LINE.sourceSystem, device: LINE.key, asset: LINE.asset, facilityId: LINE.facilityId,
+  code: OVERLOAD.code, meaning: OVERLOAD.meaning, kind: 'Downtime', state: 'Opened',
+  occurredAt: '2027-01-04T06:00:00Z', receivedAt: '2027-01-04T06:02:00Z', alarmId: id('ed01'), review: null,
+  reviewedByName: null, reviewedAt: null, reviewNote: null, version: 1,
+};
+/** The machine says that something is over, but nothing was open. */
+export const LOST_START: Schemas['MachineEventItem'] = {
+  ...STOPPED, id: id('ec02'), messageId: 'm-101', code: UNNAMED.code, meaning: null, kind: 'Fault', state: 'Ended',
+  occurredAt: '2027-01-04T07:00:00Z', receivedAt: '2027-01-04T07:01:00Z', alarmId: null, review: 'EndWithoutStart', version: 2,
+};
+export const CHECKED: Schemas['MachineEventItem'] = {
+  ...LOST_START, id: id('ec03'), messageId: 'm-102', code: WARM.code, meaning: WARM.meaning, kind: 'Warning', review: 'OutOfOrder',
+  reviewedByName: 'Bora Kaya', reviewedAt: '2027-01-04T08:00:00Z', reviewNote: 'The network was down', version: 3,
+};
+
 /** Answers for every page about machines. */
 export function onMachines(api: FakeApi) {
   return api.on({
     [`GET ${CODES}`]: (_body, _path, query) => {
       const isNamed = query?.get('isNamed');
       const items = ALL_CODES.filter(({ meaning }) => !isNamed || String(meaning !== null) === isNamed);
+      return { items, total: items.length };
+    },
+    [`GET ${EVENTS}`]: (_body, _path, query) => {
+      const items = query?.get('needsReview') === 'true' ? [LOST_START] : [LOST_START, CHECKED, STOPPED];
       return { items, total: items.length };
     },
     [`GET ${DEVICES}`]: () => ({ items: [LINE, RETIRED], total: 60 }),

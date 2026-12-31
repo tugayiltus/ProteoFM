@@ -2147,6 +2147,18 @@ connection shows.
 - **API:** `GET` and `POST /machine-devices`, `PUT /machine-devices/{id}`.
 - **Tests:** `devices.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
 
+## `/machine-events` Machine messages
+
+- **Shows:** code with its meaning, asset with the key of the machine, start or end and the kind, when it happened and when it was received.
+  Both times are those of the site, and the page says so. The newest message stands first.
+- **Needs a look:** each reason stands in words together with what to do next. A message that was checked names the person, the time and the
+  note.
+- **Filters:** site, and "Needs a look". Both stand in the address.
+- **Mark as checked:** a dialog that needs a note. It changes neither the alarm nor the downtime, and says so.
+- **Who:** `ViewAssets` in the site of the asset. The check needs `ManageWorkOrders` there.
+- **API:** `GET /machine-events`, `POST /machine-events/{id}/review`.
+- **Tests:** `events.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
+
 ## `/channels` Sensor channels
 
 - **Shows:** name and what is measured, the meter or the measurement with the word whether the channel counts for it, the place,

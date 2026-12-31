@@ -258,7 +258,8 @@
     "channels": "Sensorkanäle",
     "energy": "Energieverbrauch",
     "machineCodes": "Maschinencodes",
-    "machineDevices": "Verbundene Maschinen"
+    "machineDevices": "Verbundene Maschinen",
+    "machineEvents": "Maschinenmeldungen"
   },
   "home": {
     "title": "Übersicht",
@@ -8400,6 +8401,43 @@
     "takeOut": "Außer Betrieb nehmen",
     "takeOutAsk": "Von dieser Maschine werden keine Meldungen mehr angenommen. Die Meldungen und Alarme, die da sind, bleiben.",
     "takeBack": "Wieder in Betrieb nehmen",
-    "takeBackAsk": "Ab jetzt werden Meldungen dieser Maschine wieder angenommen."
+    "takeBackAsk": "Ab jetzt werden Meldungen dieser Maschine wieder angenommen.",
+    "noEvents": "Keine Meldungen gefunden",
+    "siteTimes": "Alle Zeiten sind die Uhrzeiten am Standort der Anlage.",
+    "message": "Meldung",
+    "kinds": {
+      "Fault": "Störung",
+      "Warning": "Warnung",
+      "Downtime": "Stillstand"
+    },
+    "states": {
+      "Opened": "Beginn",
+      "Ended": "Ende"
+    },
+    "occurredAt": "Geschehen",
+    "receivedAt": "Empfangen",
+    "review": "Prüfung",
+    "anyReview": "Alle Meldungen",
+    "needsReview": "Muss angesehen werden",
+    "clear": "Nichts zu tun",
+    "reviews": {
+      "OutOfOrder": "Die Meldung ist älter als eine, die schon da war. Darum hat sie nichts geändert.",
+      "EndWithoutStart": "Die Maschine meldet ein Ende, aber es gab dafür keinen offenen Alarm.",
+      "EndBeforeStart": "Das Ende liegt vor dem Beginn. Darum hat es nichts beendet.",
+      "Overlap": "Der Beginn liegt in einem Stillstand, der schon vorbei ist. Darum wurde kein zweiter geöffnet.",
+      "AssetOutOfUse": "Die Anlage oder ihr Ort ist außer Betrieb, oder sie ist nur ein Beispiel. Es wurde kein Stillstand und keine Arbeit geöffnet.",
+      "HeldByPerson": "Die Maschine läuft wieder, aber ein Mensch hat den Stillstand erfasst oder berichtigt. Darum geht der Stillstand weiter."
+    },
+    "next": {
+      "OutOfOrder": "Vergleichen Sie die Zeiten. Hat der Stillstand eine falsche Zeit, berichtigen Sie sie auf der Seite der Anlage.",
+      "EndWithoutStart": "Klären Sie, ob der Beginn fehlt. Hat die Maschine gestanden, erfassen Sie den Stillstand von Hand.",
+      "EndBeforeStart": "Prüfen Sie die Uhr der Maschine. Ist der Alarm oder der Stillstand vorbei, beenden Sie ihn von Hand.",
+      "Overlap": "Klären Sie, ob die Maschine noch steht. Erfassen Sie dann einen neuen Stillstand, oder berichtigen Sie das Ende des alten.",
+      "AssetOutOfUse": "Läuft die Maschine an einem anderen Ort, nehmen Sie sie hier außer Betrieb und verbinden Sie sie mit der richtigen Anlage.",
+      "HeldByPerson": "Läuft die Maschine wirklich, beenden Sie den Stillstand von Hand auf der Seite der Anlage."
+    },
+    "reviewedBy": "Geprüft von {{name}}, {{time}}",
+    "markReviewed": "Als geprüft markieren",
+    "reviewHelp": "Schreiben Sie, was Sie gefunden oder getan haben. Die Notiz bleibt bei der Meldung. Sie ändert weder den Alarm noch den Stillstand."
   }
 }

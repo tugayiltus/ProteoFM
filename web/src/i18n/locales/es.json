@@ -258,7 +258,8 @@
     "channels": "Canales de sensores",
     "energy": "Consumo de energía",
     "machineCodes": "Códigos de máquinas",
-    "machineDevices": "Máquinas conectadas"
+    "machineDevices": "Máquinas conectadas",
+    "machineEvents": "Mensajes de máquinas"
   },
   "home": {
     "title": "Resumen",
@@ -8513,6 +8514,43 @@
     "takeOut": "Poner fuera de uso",
     "takeOutAsk": "Ya no se aceptan mensajes de esta máquina. Los mensajes y las alarmas que hay se quedan.",
     "takeBack": "Volver a poner en uso",
-    "takeBackAsk": "Desde ahora se aceptan de nuevo los mensajes de esta máquina."
+    "takeBackAsk": "Desde ahora se aceptan de nuevo los mensajes de esta máquina.",
+    "noEvents": "No se encontraron mensajes",
+    "siteTimes": "Todas las horas son las de los relojes del sitio del activo.",
+    "message": "Mensaje",
+    "kinds": {
+      "Fault": "Avería",
+      "Warning": "Aviso",
+      "Downtime": "Parada"
+    },
+    "states": {
+      "Opened": "Inicio",
+      "Ended": "Fin"
+    },
+    "occurredAt": "Ocurrió",
+    "receivedAt": "Recibido",
+    "review": "Revisión",
+    "anyReview": "Todos los mensajes",
+    "needsReview": "Hay que revisarlo",
+    "clear": "Nada que hacer",
+    "reviews": {
+      "OutOfOrder": "El mensaje es más antiguo que otro que ya estaba, por eso no cambió nada.",
+      "EndWithoutStart": "La máquina comunica un final, pero no había una alarma abierta.",
+      "EndBeforeStart": "El final está antes del inicio, por eso no terminó nada.",
+      "Overlap": "El inicio está dentro de una parada ya terminada, por eso no se abrió una segunda.",
+      "AssetOutOfUse": "El activo o su lugar está fuera de uso, o es solo un ejemplo. No se abrió ninguna parada ni ningún trabajo.",
+      "HeldByPerson": "La máquina funciona de nuevo, pero una persona registró o corrigió la parada. Por eso la parada continúa."
+    },
+    "next": {
+      "OutOfOrder": "Compare las horas. Si la parada tiene una hora incorrecta, corríjala en la página del activo.",
+      "EndWithoutStart": "Averigüe si falta el inicio. Si la máquina estuvo parada, registre la parada a mano.",
+      "EndBeforeStart": "Compruebe el reloj de la máquina. Si la alarma o la parada ya pasó, termínela a mano.",
+      "Overlap": "Averigüe si la máquina sigue parada. Después registre una parada nueva o corrija el final de la anterior.",
+      "AssetOutOfUse": "Si la máquina funciona en otro lugar, póngala fuera de uso aquí y conéctela al activo correcto.",
+      "HeldByPerson": "Si la máquina funciona de verdad, termine la parada a mano en la página del activo."
+    },
+    "reviewedBy": "Revisado por {{name}}, {{time}}",
+    "markReviewed": "Marcar como revisado",
+    "reviewHelp": "Escriba lo que encontró o hizo. La nota se queda con el mensaje. No cambia ni la alarma ni la parada."
   }
 }
