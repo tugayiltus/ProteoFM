@@ -523,6 +523,7 @@ public static class ModuleServices
             .AddScoped<InboxAdministration>()
             .AddScoped<ChannelReader>()
             .AddScoped<ChannelService>().AddScoped<SampleIntake>().AddScoped<SampleService>()
+            .AddScoped<SampleReader>().AddScoped<ChannelCheckService>()
             .AddSingleton<WebhookSecrets>()
             .AddScoped<WebhookWriter>()
             .AddScoped<DeliveryService>();

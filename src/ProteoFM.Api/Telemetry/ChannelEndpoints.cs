@@ -20,6 +20,9 @@ internal static class ChannelEndpoints
         channels.MapGet("/{id:guid}", ReadAsync).WithName("GetChannel");
         channels.MapPut("/{id:guid}", ChangeAsync).WithName("ChangeChannel");
         channels.MapPost("/{id:guid}/count", CountAsync).WithName("CountChannel");
+        channels.MapGet("/{id:guid}/samples", ListSamplesAsync).WithName("ListChannelSamples");
+        channels.MapPost("/{id:guid}/samples/check", CheckSamplesAsync).WithName("CheckChannelSamples");
+        channels.MapGet("/{id:guid}/connection", TestConnectionAsync).WithName("GetChannelConnection");
     }
 
     private static async Task<Ok<Page<ChannelItem>>> ListAsync(
@@ -54,6 +57,20 @@ internal static class ChannelEndpoints
         TypedResults.Ok(await service.CountAsync(
             http.GetSession(), id, request, WriteKeys.Read(http.Request, $"CountChannel:{id}", request), Address(http, id),
             cancellationToken));
+
+    private static async Task<Ok<Page<ChannelSample>>> ListSamplesAsync(
+        Guid id, HttpContext http, SampleReader reader, CancellationToken cancellationToken, SampleQuality? quality = null,
+        int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await reader.ListAsync(
+            http.GetSession(), id, quality, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<SampleAnswer>> CheckSamplesAsync(
+        Guid id, NewSamples input, HttpContext http, ChannelCheckService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.CheckAsync(http.GetSession(), id, input, cancellationToken));
+
+    private static async Task<Ok<ChannelConnection>> TestConnectionAsync(
+        Guid id, HttpContext http, ChannelCheckService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.TestAsync(http.GetSession(), id, cancellationToken));
 
     private static string Address(HttpContext http, Guid id) => $"{Collection(http)}/{id}";
 
