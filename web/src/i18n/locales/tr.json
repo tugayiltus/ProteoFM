@@ -160,7 +160,8 @@
     "budget_year": "2000 ile 2999 arasında bir yıl girin.",
     "budget_month_twice": "Bu tesisin bu tür için bu ayda zaten bir tutarı var. Bütün yılın tutarı her ay için sayılır.",
     "channel_unit_mismatch": "Bu birim, seçilen büyüklüğe ve sayacın birimine uymuyor.",
-    "channel_range": "En çok 366 gün seçin. Saatlik görünüm ve enerji tüketimi için en çok 31 gün seçin."
+    "channel_range": "En çok 366 gün seçin. Saatlik görünüm ve enerji tüketimi için en çok 31 gün seçin.",
+    "machine_code_exists": "Bu kod zaten tabloda var."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -254,7 +255,8 @@
     "integrations": "Entegrasyonlar",
     "quickParts": "Hızlı parça listesi",
     "channels": "Sensör kanalları",
-    "energy": "Enerji kullanımı"
+    "energy": "Enerji kullanımı",
+    "machineCodes": "Makine kodları"
   },
   "home": {
     "title": "Genel bakış",
@@ -8365,5 +8367,26 @@
     "Unknown": "Bilinmiyor: dış sistem hiç bildirmedi.",
     "order": "{{sku}} için sipariş aç",
     "actions": "Satın alma"
+  },
+  "machines": {
+    "codesIntro": "Bir makinenin ilk kez gönderdiği kod buraya anlamı olmadan gelir. Bir anlamı olana kadar yalnızca alarm gösterir.",
+    "wholeOrganization": "Kodlar bütün tesisler için geçerlidir. Bunları yalnızca tüm kuruluşta iş planlayan bir kişi değiştirebilir.",
+    "noCodes": "Kod bulunamadı",
+    "newCode": "Yeni kod",
+    "changeCode": "Kodu değiştir",
+    "system": "Sistem",
+    "systemHelp": "Dış sistemin kısa adı, bağlantısındaki adla aynıdır, örneğin plant-control.",
+    "code": "Kod",
+    "codeHelp": "Tam olarak makinenin gönderdiği gibi, örneğin F-12.",
+    "meaning": "Anlam",
+    "meaningHelp": "Kodun sözle ne dediği. Duruşta bu aynı zamanda iş emrinin başlığıdır.",
+    "noMeaning": "Anlamı yok",
+    "withMeaning": "Anlamı var",
+    "anyMeaning": "Bütün kodlar",
+    "opens": "Ne açar",
+    "opensDowntime": "Duruş ve iş emri",
+    "opensAlarm": "Yalnızca alarm",
+    "isDowntime": "Duruş: makine duruyor",
+    "isDowntimeHelp": "Yalnızca bu işaret bir duruş ve bir iş emri açar. İş kimseye atanmaz. İşaret olmadan kod yalnızca alarm gösterir."
   }
 }

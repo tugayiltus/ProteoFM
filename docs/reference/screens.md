@@ -2122,6 +2122,18 @@ connection shows.
 - **Who:** `ViewAssets`. Vendors see nothing.
 - **Tests:** `series.test.tsx`, `energy.spec.ts`, `screens.spec.ts`.
 
+## `/machine-codes` Codes of machines
+
+- **Shows:** code with its system, meaning, what it opens, work type, category and priority. "Without a meaning" is a word. The page says
+  that a code which a machine sends for the first time comes here by itself.
+- **Filters:** with or without a meaning. It stands in the address.
+- **New and change:** a dialog. System and code never change. It says that only the mark "Downtime" opens a downtime and one work order,
+  and that the work is not assigned to anybody. Work type, category and priority are asked only with this mark.
+- **Refused:** a code of the same system that is in the table already. The reason stands at the field.
+- **Who:** `ManageWorkOrders` in any site reads. New and change need it in the whole organization, and the page says so.
+- **API:** `GET` and `POST /machine-codes`, `PUT /machine-codes/{id}`.
+- **Tests:** `codes.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
+
 ## `/channels` Sensor channels
 
 - **Shows:** name and what is measured, the meter or the measurement with the word whether the channel counts for it, the place,

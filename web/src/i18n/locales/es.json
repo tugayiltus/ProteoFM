@@ -160,7 +160,8 @@
     "budget_year": "Introduzca un año entre 2000 y 2999.",
     "budget_month_twice": "Este sitio ya tiene un importe para este tipo de coste en este mes. Un importe para todo el año cuenta en cada mes.",
     "channel_unit_mismatch": "Esta unidad no corresponde a la magnitud ni a la unidad del medidor.",
-    "channel_range": "Elija como máximo 366 días, y como máximo 31 días para las horas o el consumo de energía."
+    "channel_range": "Elija como máximo 366 días, y como máximo 31 días para las horas o el consumo de energía.",
+    "machine_code_exists": "Este código ya está en la tabla."
   },
   "nav": {
     "main": "Navegación principal",
@@ -254,7 +255,8 @@
     "integrations": "Integraciones",
     "quickParts": "Piezas rápidas",
     "channels": "Canales de sensores",
-    "energy": "Consumo de energía"
+    "energy": "Consumo de energía",
+    "machineCodes": "Códigos de máquinas"
   },
   "home": {
     "title": "Resumen",
@@ -8478,5 +8480,26 @@
     "Unknown": "No se conoce: el sistema externo nunca lo indicó.",
     "order": "Pedir {{sku}}",
     "actions": "Compra"
+  },
+  "machines": {
+    "codesIntro": "Un código que una máquina envía por primera vez llega aquí sin significado. Mientras no tenga uno, solo muestra una alarma.",
+    "wholeOrganization": "Los códigos valen para todos los sitios. Solo una persona que planifica el trabajo en toda la organización puede cambiarlos.",
+    "noCodes": "No se encontraron códigos",
+    "newCode": "Código nuevo",
+    "changeCode": "Cambiar el código",
+    "system": "Sistema",
+    "systemHelp": "El nombre corto del sistema externo, el mismo que en su conexión, por ejemplo plant-control.",
+    "code": "Código",
+    "codeHelp": "Exactamente como lo envía la máquina, por ejemplo F-12.",
+    "meaning": "Significado",
+    "meaningHelp": "Lo que dice el código con palabras. Con una parada es también el título de la orden de trabajo.",
+    "noMeaning": "Sin significado",
+    "withMeaning": "Con significado",
+    "anyMeaning": "Todos los códigos",
+    "opens": "Qué abre",
+    "opensDowntime": "Parada y orden de trabajo",
+    "opensAlarm": "Solo una alarma",
+    "isDowntime": "Parada: la máquina no funciona",
+    "isDowntimeHelp": "Solo esta marca abre una parada y una orden de trabajo. El trabajo no se asigna a nadie. Sin la marca, el código solo muestra una alarma."
   }
 }

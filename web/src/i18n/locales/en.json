@@ -160,7 +160,8 @@
     "budget_year": "Enter a year from 2000 to 2999.",
     "budget_month_twice": "This site already has an amount for this kind in this month. An amount for the whole year counts in every month.",
     "channel_unit_mismatch": "This unit does not fit the quantity and the unit of the meter.",
-    "channel_range": "Choose at most 366 days, and at most 31 days for hours or for the energy use."
+    "channel_range": "Choose at most 366 days, and at most 31 days for hours or for the energy use.",
+    "machine_code_exists": "This code is in the table already."
   },
   "nav": {
     "main": "Main navigation",
@@ -254,7 +255,8 @@
     "integrations": "Integrations",
     "quickParts": "Quick parts",
     "channels": "Sensor channels",
-    "energy": "Energy use"
+    "energy": "Energy use",
+    "machineCodes": "Codes of machines"
   },
   "home": {
     "title": "Overview",
@@ -8365,5 +8367,26 @@
     "Unknown": "Not known: the outside system never said.",
     "order": "Order {{sku}}",
     "actions": "Purchase"
+  },
+  "machines": {
+    "codesIntro": "A code that a machine sends for the first time comes here without a meaning. Until it has one, it only shows an alarm.",
+    "wholeOrganization": "The codes count for all sites. Only a person who plans work in the whole organization can change them.",
+    "noCodes": "No codes found",
+    "newCode": "New code",
+    "changeCode": "Change the code",
+    "system": "System",
+    "systemHelp": "The short name of the outside system, the same as in its connection, for example plant-control.",
+    "code": "Code",
+    "codeHelp": "Exactly as the machine sends it, for example F-12.",
+    "meaning": "Meaning",
+    "meaningHelp": "What the code says in words. With a downtime this is also the title of the work order.",
+    "noMeaning": "Without a meaning",
+    "withMeaning": "With a meaning",
+    "anyMeaning": "All codes",
+    "opens": "What it opens",
+    "opensDowntime": "Downtime and work order",
+    "opensAlarm": "Only an alarm",
+    "isDowntime": "Downtime: the machine stands still",
+    "isDowntimeHelp": "Only this mark opens a downtime and one work order. The work is not assigned to anybody. Without the mark the code only shows an alarm."
   }
 }

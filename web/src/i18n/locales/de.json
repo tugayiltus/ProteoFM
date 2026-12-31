@@ -160,7 +160,8 @@
     "budget_year": "Geben Sie ein Jahr von 2000 bis 2999 ein.",
     "budget_month_twice": "Dieser Standort hat für diese Kostenart in diesem Monat schon einen Betrag. Ein Betrag für das ganze Jahr zählt in jedem Monat.",
     "channel_unit_mismatch": "Diese Einheit passt nicht zur Messgröße und zur Einheit des Zählers.",
-    "channel_range": "Wählen Sie höchstens 366 Tage, und höchstens 31 Tage für Stunden oder für den Energieverbrauch."
+    "channel_range": "Wählen Sie höchstens 366 Tage, und höchstens 31 Tage für Stunden oder für den Energieverbrauch.",
+    "machine_code_exists": "Dieser Code steht schon in der Tabelle."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -254,7 +255,8 @@
     "integrations": "Integrationen",
     "quickParts": "Schnelle Teileliste",
     "channels": "Sensorkanäle",
-    "energy": "Energieverbrauch"
+    "energy": "Energieverbrauch",
+    "machineCodes": "Maschinencodes"
   },
   "home": {
     "title": "Übersicht",
@@ -8365,5 +8367,26 @@
     "Unknown": "Nicht bekannt: Das fremde System hat nie etwas gemeldet.",
     "order": "{{sku}} bestellen",
     "actions": "Einkauf"
+  },
+  "machines": {
+    "codesIntro": "Ein Code, den eine Maschine zum ersten Mal sendet, kommt ohne Bedeutung hierher. Bis er eine hat, zeigt er nur einen Alarm.",
+    "wholeOrganization": "Die Codes gelten an allen Standorten. Nur wer in der ganzen Organisation Arbeit plant, kann sie ändern.",
+    "noCodes": "Keine Codes gefunden",
+    "newCode": "Neuer Code",
+    "changeCode": "Code ändern",
+    "system": "System",
+    "systemHelp": "Der kurze Name des fremden Systems, derselbe wie in seiner Verbindung, zum Beispiel plant-control.",
+    "code": "Code",
+    "codeHelp": "Genau so, wie die Maschine ihn sendet, zum Beispiel F-12.",
+    "meaning": "Bedeutung",
+    "meaningHelp": "Was der Code in Worten sagt. Bei einem Stillstand ist das auch der Titel des Arbeitsauftrags.",
+    "noMeaning": "Ohne Bedeutung",
+    "withMeaning": "Mit Bedeutung",
+    "anyMeaning": "Alle Codes",
+    "opens": "Was er öffnet",
+    "opensDowntime": "Stillstand und Arbeitsauftrag",
+    "opensAlarm": "Nur ein Alarm",
+    "isDowntime": "Stillstand: die Maschine steht",
+    "isDowntimeHelp": "Nur dieses Zeichen öffnet einen Stillstand und einen Arbeitsauftrag. Die Arbeit wird niemandem zugewiesen. Ohne das Zeichen zeigt der Code nur einen Alarm."
   }
 }

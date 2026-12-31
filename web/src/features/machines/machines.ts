@@ -1,0 +1,72 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, ApiError, unwrap } from '../../api/client';
+import type { components } from '../../api/schema';
+import { sendOnce } from '../../api/sendOnce';
+import { PAGE_SIZE } from '../../shell/useAddressFilter';
+import { useOrgId } from '../assets/assets';
+
+type Schemas = components['schemas'];
+
+export type MachineCodeItem = Schemas['MachineCodeItem'];
+export type MachineCodeTerms = Schemas['MachineCodeTerms'];
+
+export const CODES_ADDRESS = '/machine-codes';
+
+const root = (orgId: string) => ['orgs', orgId, 'machines'] as const;
+
+/** Reads everything again that tells about machines, and the downtimes, because an alarm belongs to one of them. */
+function useRefreshMachines() {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  return () => Promise.all([
+    client.invalidateQueries({ queryKey: root(orgId) }),
+    client.invalidateQueries({ queryKey: ['orgs', orgId, 'reliability'] }),
+  ]);
+}
+
+/** Sends a change that counts once, also when it is sent again after a lost connection, and then reads the pages about machines again. */
+function useSendMachine() {
+  const orgId = useOrgId();
+  const refresh = useRefreshMachines();
+  const send = async (what: string, body: object, request: (headers: Record<string, string>) => Promise<unknown>) => {
+    await sendOnce(['machines', orgId, what, body], request);
+    await refresh();
+  };
+  return { orgId, refresh, send };
+}
+
+/** Puts a refusal without a field at the field that it is about. */
+export async function refusedAt<T>(field: string, code: string, action: () => Promise<T>): Promise<T> {
+  try {
+    return await action();
+  } catch (error) {
+    if (error instanceof ApiError && error.code === code) {
+      throw new ApiError(error.status, error.code, { [field]: [code] }, error.retryAfter, { cause: error });
+    }
+
+    throw error;
+  }
+}
+
+export function useMachineCodes({ isNamed, page }: { isNamed: boolean | null; page: number }) {
+  const orgId = useOrgId();
+  const query = { ...(isNamed !== null && { isNamed }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'codes', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/machine-codes', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useCodeChanges() {
+  const { orgId, refresh, send } = useSendMachine();
+  return {
+    add: (body: Schemas['NewMachineCode']) => refusedAt('code', 'machine_code.exists', () => send('newCode', body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/machine-codes', { params: { path: { orgId } }, headers, body }))
+    ))),
+    change: (id: string, body: Schemas['MachineCodeChange']) => send(`code ${id}`, body, (headers) => (
+      unwrap(api.PUT('/api/v1/orgs/{orgId}/machine-codes/{id}', { params: { path: { orgId, id } }, headers, body }))
+    )),
+    refresh,
+  };
+}
