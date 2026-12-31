@@ -8452,6 +8452,7 @@
     "endAlarm": "Alarm beenden",
     "endAlarmHelp": "Das beendet nur den Alarm. Es beendet weder den Stillstand noch die Arbeit. Tun Sie es, wenn die Maschine das Ende nicht selbst meldet.",
     "lastValues": "Letzte Werte",
+    "submeters": "Unterzähler: Verbrauch der letzten 7 Tage",
     "noChannels": "Keine Kanäle verbunden",
     "openedByMachine": "Von einer Maschine geöffnet",
     "openedBy": "Die Maschine {{device}} von {{system}} hat diesen Stillstand mit dem Code {{code}} geöffnet, {{time}}.",

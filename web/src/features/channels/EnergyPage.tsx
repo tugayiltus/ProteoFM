@@ -10,49 +10,20 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { assetAddress } from '../assets/assets';
-import { useAmounts } from '../meters/useAmounts';
 import { SiteFilter } from '../reports/SiteFilter';
 import { DaysOf } from './DaysOf';
 import { useEnergy, type EnergyReport } from './channels';
-import { useSpans } from './spans';
 import { useDaysOf } from './useDaysOf';
+import { useUseColumns } from './useUseColumns';
 
 const NAME_WIDTH = 200;
-const CELL_WIDTH = 150;
 
 type Site = EnergyReport['facilities'][number] & Record<string, unknown>;
 type Asset = EnergyReport['assets'][number] & { id: string; site: string } & Record<string, unknown>;
-type Amount = Pick<Site, 'use' | 'useInGaps' | 'gapSeconds' | 'isComplete'>;
-
-/** The columns that both tables share: the use, the use inside gaps apart from it, and whether values are missing. */
-function useEnergyColumns(unit: string) {
-  const { t } = useTranslation();
-  const amount = useAmounts();
-  const span = useSpans();
-  return [
-    {
-      key: 'use', header: t('series.use'), width: proportional(1, { minWidth: CELL_WIDTH }),
-      renderCell: ({ use }: Amount) => <Text>{use === null ? t('series.noValue') : amount(use, unit)}</Text>,
-    },
-    {
-      key: 'useInGaps', header: t('energy.inGaps'), width: proportional(1, { minWidth: CELL_WIDTH }),
-      renderCell: ({ useInGaps }: Amount) => <Text>{useInGaps > 0 ? amount(useInGaps, unit) : t('energy.nothing')}</Text>,
-    },
-    {
-      key: 'isComplete', header: t('energy.values'), width: proportional(1, { minWidth: CELL_WIDTH }),
-      renderCell: ({ isComplete, gapSeconds }: Amount) => (
-        <VStack gap={0}>
-          <Text>{t(isComplete ? 'energy.complete' : 'energy.incomplete')}</Text>
-          {gapSeconds > 0 && <Text type="supporting" color="secondary">{t('series.gap', { time: span(gapSeconds) })}</Text>}
-        </VStack>
-      ),
-    },
-  ];
-}
 
 function Report({ report: { unit, facilities, assets } }: { report: EnergyReport }) {
   const { t } = useTranslation();
-  const columns = useEnergyColumns(unit);
+  const columns = useUseColumns(() => unit);
   const sites = new Map(facilities.map(({ id, name }) => [id, name]));
   const rows = assets.map((one): Asset => ({ ...one, id: `${one.asset.id} ${one.isSubmeter}`, site: sites.get(one.facilityId) ?? '' }));
   if (facilities.length === 0 && assets.length === 0) {

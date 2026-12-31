@@ -8565,6 +8565,7 @@
     "endAlarm": "Terminar la alarma",
     "endAlarmHelp": "Esto termina solo la alarma. No termina ni la parada ni el trabajo. Hágalo cuando la máquina no comunica el final por sí misma.",
     "lastValues": "Últimos valores",
+    "submeters": "Submedidores: consumo de los últimos 7 días",
     "noChannels": "No hay canales conectados",
     "openedByMachine": "Abierta por una máquina",
     "openedBy": "La máquina {{device}} de {{system}} abrió esta parada con el código {{code}}, {{time}}.",
