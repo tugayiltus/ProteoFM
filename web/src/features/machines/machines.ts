@@ -14,7 +14,6 @@ export type MachineAlarmItem = Schemas['MachineAlarmItem'];
 export type SignalChannel = Schemas['SignalChannel'];
 export type MachineCodeTerms = Schemas['MachineCodeTerms'];
 
-export const CODES_ADDRESS = '/machine-codes';
 
 export const signalsAddress = (assetId: string) => `${assetAddress(assetId)}/signals`;
 

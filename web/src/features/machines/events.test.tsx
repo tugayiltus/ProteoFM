@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
-import { CHECKED, EVENTS, LOST_START, onMachines, STOPPED } from '../../../test/machines';
+import { EVENTS, LOST_START, onMachines, STOPPED } from '../../../test/machines';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { listOf, rowOf } from '../../../test/queries';
