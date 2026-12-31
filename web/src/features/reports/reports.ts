@@ -19,7 +19,7 @@ export type WorkShare = components['schemas']['WorkShare'];
 export type WorkOrderReport = components['schemas']['WorkOrderReport'];
 
 /** The figures count work, so they stand under the work orders and are read again with them. */
-const reportRoot = (orgId: string) => ['orgs', orgId, 'work-orders', 'reports'] as const;
+export const reportRoot = (orgId: string) => ['orgs', orgId, 'work-orders', 'reports'] as const;
 
 /** Old figures never stand under a new period, so nothing is shown until the new ones are there. */
 export function useDashboard({ site, period }: { site: string | null; period: Period }) {

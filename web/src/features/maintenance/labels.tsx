@@ -20,7 +20,7 @@ export function PeriodState({ period }: { period: Period }) {
   return (
     <VStack gap={1}>
       <HStack gap={1} wrap="wrap">
-        <Badge variant={PERIOD_COLORS[status]} label={t(`maintenance.status.${status}`)} />
+        {status && <Badge variant={PERIOD_COLORS[status]} label={t(`maintenance.status.${status}`)} />}
         {isMoved(period) && <Badge variant="neutral" label={t('maintenance.moved')} />}
       </HStack>
       {isMoved(period) && (

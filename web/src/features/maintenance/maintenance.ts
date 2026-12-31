@@ -16,7 +16,7 @@ export type PlanTerms = Schemas['MaintenanceTerms'];
 export type PlanPreview = Schemas['MaintenancePreview'];
 export type PlanConflict = Schemas['MaintenanceConflict'];
 export type Period = Schemas['MaintenanceOccurrenceItem'];
-export type PeriodStatus = Schemas['MaintenanceStatus'];
+export type PeriodStatus = NonNullable<Schemas['MaintenanceStatus']>;
 export type PeriodCount = Schemas['MaintenanceCount'];
 export type AssetMaintenance = Schemas['AssetMaintenance'];
 

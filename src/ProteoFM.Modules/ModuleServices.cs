@@ -299,6 +299,8 @@ public static class ModuleServices
             .AddScoped<OperationsReports>().AddScoped<MaintenanceReports>().AddScoped<InspectionReports>()
             .AddScoped<MaterialReports>().AddScoped<ReportSources>().AddScoped<ReportService>().AddScoped<ReportFileService>()
             .AddScoped<ReportBoardService>().AddScoped<ReportScheduleService>().AddScoped<ReportRunService>()
+            .AddScoped<OperationWorks>().AddScoped<OperationWorkViews>().AddScoped<OperationTimeViews>()
+            .AddScoped<OperationPlanViews>().AddScoped<OperationViewService>()
             .AddScoped<StockExportService>()
             .AddScoped<CostRecorder>().AddScoped<CostReader>().AddScoped<CostService>().AddScoped<RateService>()
             .AddScoped<BudgetService>().AddScoped<AnnualBudgetService>()

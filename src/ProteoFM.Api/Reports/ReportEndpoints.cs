@@ -27,6 +27,11 @@ internal static class ReportEndpoints
         organization.MapGet("/report-catalogue/{reportId}/export", ExportReportAsync).WithName("ExportReport")
             .Produces<Stream>(
                 StatusCodes.Status200OK, ReportExportService.CsvType, ReportExportService.XlsxType, WorkOrderPdf.ContentType);
+        organization.MapGet("/reports/operations", ListViewsAsync).WithName("ListOperationViews");
+        organization.MapGet("/reports/operations/{viewId}", ReadViewAsync).WithName("GetOperationView");
+        organization.MapGet("/reports/operations/{viewId}/work-orders", ListViewWorksAsync).WithName("ListOperationWorks");
+        organization.MapGet("/reports/operations/{viewId}/export", ExportViewAsync).WithName("ExportOperationView")
+            .Produces<Stream>(StatusCodes.Status200OK, ReportExportService.CsvType, ReportExportService.XlsxType);
     }
 
     private static async Task<Ok<WorkOrderSummary>> ReadSummaryAsync(
@@ -146,6 +151,58 @@ internal static class ReportEndpoints
         return http.Download(await service.ExportAsync(
             http.GetSession(), reportId, new ReportFilter(from, to, facilityId, teamId, assetId), format, language,
             cancellationToken));
+    }
+
+    private static async Task<Ok<IReadOnlyList<OperationViewItem>>> ListViewsAsync(
+        HttpContext http, OperationViewService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ListAsync(http.GetSession(), cancellationToken));
+
+    private static async Task<Ok<OperationView>> ReadViewAsync(
+        string viewId, HttpContext http, OperationViewService service, CancellationToken cancellationToken,
+        DateOnly? from = null, TimeOnly? fromTime = null, DateOnly? to = null, TimeOnly? toTime = null,
+        Guid? facilityId = null, Guid? workTypeId = null, WorkOrderStatus? status = null, Guid? departmentId = null,
+        Guid? teamId = null, bool byPerson = false, int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await service.ReadAsync(
+            http.GetSession(), viewId,
+            FilterOf(from, fromTime, to, toTime, facilityId, workTypeId, status, departmentId, teamId, byPerson),
+            new PageRequest(page, pageSize), cancellationToken));
+
+    /// <summary>The works behind one count of a view. Without a row it is a count of the totals.</summary>
+    private static async Task<Ok<Page<OperationWork>>> ListViewWorksAsync(
+        string viewId, OperationColumnId figure, HttpContext http, OperationViewService service,
+        CancellationToken cancellationToken, string? row = null, DateOnly? from = null, TimeOnly? fromTime = null,
+        DateOnly? to = null, TimeOnly? toTime = null, Guid? facilityId = null, Guid? workTypeId = null,
+        WorkOrderStatus? status = null, Guid? departmentId = null, Guid? teamId = null, bool byPerson = false,
+        int? page = null, int? pageSize = null)
+    {
+        QueryValues.Check(("figure", figure));
+        return TypedResults.Ok(await service.ListWorksAsync(
+            http.GetSession(), viewId,
+            FilterOf(from, fromTime, to, toTime, facilityId, workTypeId, status, departmentId, teamId, byPerson), row, figure,
+            new PageRequest(page, pageSize), cancellationToken));
+    }
+
+    private static async Task<FileContentHttpResult> ExportViewAsync(
+        string viewId, ExportFormat format, HttpContext http, OperationViewService service,
+        CancellationToken cancellationToken, string? language = null, DateOnly? from = null, TimeOnly? fromTime = null,
+        DateOnly? to = null, TimeOnly? toTime = null, Guid? facilityId = null, Guid? workTypeId = null,
+        WorkOrderStatus? status = null, Guid? departmentId = null, Guid? teamId = null, bool byPerson = false)
+    {
+        QueryValues.Check(("format", format));
+        return http.Download(await service.ExportAsync(
+            http.GetSession(), viewId,
+            FilterOf(from, fromTime, to, toTime, facilityId, workTypeId, status, departmentId, teamId, byPerson), format,
+            language, cancellationToken));
+    }
+
+    private static OperationFilter FilterOf(
+        DateOnly? from, TimeOnly? fromTime, DateOnly? to, TimeOnly? toTime, Guid? facilityId, Guid? workTypeId,
+        WorkOrderStatus? status, Guid? departmentId, Guid? teamId, bool byPerson)
+    {
+        QueryValues.Check(("status", status));
+        return new OperationFilter(
+            WorkPeriod.Read(false, from, to, fromTime, toTime), facilityId, workTypeId, status, departmentId, teamId,
+            byPerson);
     }
 
     private static WorkOrderFilter FilterOf(

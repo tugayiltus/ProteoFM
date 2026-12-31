@@ -20,7 +20,7 @@ public sealed class OperationsReports(
     /// <summary>What the schedule shows at most.</summary>
     internal const int LongestCapacity = 42;
     private const int PageSize = 100;
-    private const string Postponed = "work_order.postponed";
+    private const string Postponed = PostponedWork.Action;
     private const string Held = "work_order.held";
     private const string Assigned = "work_order.assigned";
     private const string PermitStopped = "work_order.permit_stopped";

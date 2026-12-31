@@ -1,0 +1,208 @@
+using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Modules.Reports;
+
+/// <summary>What a column shows. The names stay the same in every language.</summary>
+public enum OperationColumnId
+{
+    Site,
+    Building,
+    Floor,
+    Area,
+    WorkType,
+    Template,
+
+    /// <summary>The number of the published procedure that the work was made with.</summary>
+    ProcedureVersion,
+    AssetGroup,
+    Asset,
+    Department,
+    Team,
+    Person,
+    Priority,
+    Status,
+    MaintenanceStatus,
+    Number,
+    Title,
+    OpenedBy,
+    Vendor,
+    Reason,
+    Day,
+
+    /// <summary>The Monday with which the week begins.</summary>
+    Week,
+
+    /// <summary>All the work of the row.</summary>
+    Works,
+    Opened,
+    Completed,
+    Cancelled,
+    Open,
+
+    /// <summary>What was open when the day or the period ended, or is open now when it has not ended.</summary>
+    OpenAtEnd,
+    Late,
+    Unassigned,
+
+    /// <summary>Completed work for which nobody entered net time.</summary>
+    WithoutTime,
+
+    /// <summary>The works behind the medians of the time.</summary>
+    Samples,
+
+    /// <summary>The works behind the median of the planned time.</summary>
+    EstimateSamples,
+
+    /// <summary>The works behind the median of the promised time.</summary>
+    TargetSamples,
+
+    /// <summary>The works that have both a planned and a net time.</summary>
+    DeviationSamples,
+    Periods,
+    Evidence,
+
+    /// <summary>The minutes of everybody added up, only those of the work itself: no way, no preparation, no documents.</summary>
+    NetMinutes,
+    WorksPerHour,
+
+    /// <summary>The planned time.</summary>
+    EstimateMinutes,
+
+    /// <summary>From the first start to the last end of the work itself.</summary>
+    ElapsedMinutes,
+
+    /// <summary>The part of the elapsed time in which nobody worked.</summary>
+    WaitingMinutes,
+
+    /// <summary>The net minutes less the planned ones.</summary>
+    DeviationMinutes,
+
+    /// <summary>What the first promise of the service level allows from its start to the solution.</summary>
+    TargetMinutes,
+
+    /// <summary>From the previous target to the new one.</summary>
+    MovedMinutes,
+    CreatedAt,
+    CalledAt,
+    PlannedArrivalAt,
+    ArrivedAt,
+    StartedAt,
+    DeliveredAt,
+    ClosedAt,
+    FirstDueAt,
+    PreviousDueAt,
+    DueAt,
+    ChangedAt,
+    Cost,
+}
+
+public enum OperationColumnKind
+{
+    Text,
+    WorkType,
+    Status,
+    MaintenanceStatus,
+    Priority,
+
+    /// <summary>A number of works. It can be followed to the list of them.</summary>
+    Works,
+
+    /// <summary>A number of something else.</summary>
+    Number,
+    Minutes,
+    Rate,
+    Day,
+    Time,
+    Money,
+}
+
+/// <summary>Why a cell has no value, or not all of it. A missing value is never shown as zero.</summary>
+public enum OperationGap
+{
+    /// <summary>Nobody entered net time.</summary>
+    NoTime,
+    NoEstimate,
+
+    /// <summary>There is no promise, or no target before this one.</summary>
+    NoTarget,
+    NoCost,
+
+    /// <summary>It was not written down when it happened.</summary>
+    NotKept,
+
+    /// <summary>The reader lacks the right for this value at the site.</summary>
+    NoRight,
+
+    /// <summary>So few people worked on it that the value would tell about one of them.</summary>
+    FewPersons,
+
+    /// <summary>Labour is left out of the amounts, because the reader may not see it.</summary>
+    WithoutLabour,
+
+    /// <summary>The rows are about unlike work, so there is no value for all of them.</summary>
+    NotComparable,
+}
+
+public sealed record OperationColumn(OperationColumnId Id, OperationColumnKind Kind)
+{
+    /// <summary>The number of a cell is the length of its list of works.</summary>
+    public bool OpensWorks => Kind is OperationColumnKind.Works;
+}
+
+public sealed record OperationAmount(string Currency, decimal Amount);
+
+/// <summary>One value. Which field holds it follows from the kind of the column; the others are empty.</summary>
+/// <param name="Value">A number, minutes or a rate.</param>
+/// <param name="Amounts">One for each currency. They are never added up.</param>
+/// <param name="Gap">Why the value is missing. With amounts: what they leave out.</param>
+public sealed record OperationCell(
+    string? Text = null, WorkTypeReference? WorkType = null, WorkOrderStatus? Status = null,
+    MaintenanceStatus? MaintenanceStatus = null, WorkPriority? Priority = null, decimal? Value = null, DateOnly? Day = null,
+    DateTimeOffset? At = null, IReadOnlyList<OperationAmount>? Amounts = null, OperationGap? Gap = null);
+
+/// <param name="Key">Names the row in the question for its works.</param>
+/// <param name="TimeZone">The zone of the site, in which the times are shown. Empty for a row without times.</param>
+/// <param name="WorkOrderId">The work that the row opens, when it is about one and the reader sees it.</param>
+/// <param name="Cells">In the order of the columns.</param>
+public sealed record OperationRow(string Key, string? TimeZone, Guid? WorkOrderId, IReadOnlyList<OperationCell> Cells);
+
+/// <summary>Which columns of the same rows make the pivot and its chart. There is no second answer for them.</summary>
+public sealed record OperationPivot(
+    IReadOnlyList<OperationColumnId> Rows, OperationColumnId Split, IReadOnlyList<OperationColumnId> Values);
+
+/// <param name="Id">OP01 to OP11. It stays the same for ever.</param>
+/// <param name="Reports">The reports of the catalogue that the view is a saved view of.</param>
+/// <param name="HasStatus">Whether the state of the work can be a filter.</param>
+/// <param name="CanSplitByPerson">Whether the view has this split and the reader may see persons at every site of it.</param>
+/// <param name="Obstacle">Null when this person can open the view.</param>
+public sealed record OperationViewItem(
+    string Id, IReadOnlyList<string> Reports, IReadOnlyList<OperationColumn> Columns, OperationPivot? Pivot, bool HasStatus,
+    bool CanSplitByPerson, ReportObstacle? Obstacle);
+
+/// <param name="From">The first day that counts, also when the question named none.</param>
+/// <param name="FromTime">When the first day begins to count, at each site by its own clock. Empty for the whole day.</param>
+/// <param name="ToTime">The first moment of the last day that does not count.</param>
+/// <param name="HidesPersons">At one site at least the reader sees neither names nor times of a few people.</param>
+/// <param name="Totals">One cell for each column, for all rows and not only for this page.</param>
+public sealed record OperationView(
+    string Id, DateTimeOffset AsOf, DateOnly From, TimeOnly? FromTime, DateOnly To, TimeOnly? ToTime, bool HidesPersons,
+    IReadOnlyList<OperationColumn> Columns, IReadOnlyList<OperationCell> Totals, OperationPivot? Pivot,
+    Page<OperationRow> Rows);
+
+/// <summary>One work behind a count.</summary>
+/// <param name="WorkMinutes">All the time that was entered, or null when the reader may not see persons.</param>
+/// <param name="HidesPerson">Whether the name and the time are left out for that reason.</param>
+public sealed record OperationWork(
+    Guid Id, string Number, WorkOrderStatus Status, WorkPriority Priority, WorkTypeReference WorkType, string Title,
+    string FacilityName, string? QueueName, string? AssigneeName, string TimeZone, DateTimeOffset CreatedAt,
+    DateTimeOffset? DueAt, DateTimeOffset? SubmittedAt, DateTimeOffset? ClosedAt, DateTimeOffset? CancelledAt,
+    int? WorkMinutes, bool HidesPerson);
+
+/// <summary>The one set of filters of all operation views, of the works behind their counts and of their files.</summary>
+/// <param name="Period">The days with the time of day, at each site by its own clock.</param>
+/// <param name="ByPerson">Splits the view by person, where it has this split.</param>
+public sealed record OperationFilter(
+    WorkPeriod? Period = null, Guid? FacilityId = null, Guid? WorkTypeId = null, WorkOrderStatus? Status = null,
+    Guid? DepartmentId = null, Guid? TeamId = null, bool ByPerson = false);

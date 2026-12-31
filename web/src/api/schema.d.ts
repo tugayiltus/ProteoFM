@@ -1940,6 +1940,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/reports/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListOperationViews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/operations/{viewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetOperationView"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/operations/{viewId}/work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListOperationWorks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/operations/{viewId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExportOperationView"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/dashboards": {
         parameters: {
             query?: never;
@@ -14488,7 +14552,7 @@ export interface components {
             createdAt: string;
         };
         /** @enum {unknown} */
-        MaintenanceStatus: "Coming" | "Late" | "Done" | "Missed" | "Suspended" | "Cancelled";
+        MaintenanceStatus: "Coming" | "Late" | "Done" | "Missed" | "Suspended" | "Cancelled" | null;
         MaintenanceTerms: {
             title: string;
             description: string;
@@ -15896,6 +15960,102 @@ export interface components {
         };
         /** @enum {unknown} */
         OperatingStatusSource: "Observed" | "Reported" | "Measured" | null;
+        OperationAmount: {
+            currency: string;
+            /** Format: double */
+            amount: number;
+        };
+        OperationCell: {
+            text?: null | string;
+            workType?: null | components["schemas"]["WorkTypeReference"];
+            status?: null | components["schemas"]["WorkOrderStatus"];
+            maintenanceStatus?: null | components["schemas"]["MaintenanceStatus"];
+            priority?: null | components["schemas"]["WorkPriority"];
+            /** Format: double */
+            value?: null | number;
+            /** Format: date */
+            day?: null | string;
+            /** Format: date-time */
+            at?: null | string;
+            amounts?: null | components["schemas"]["OperationAmount"][];
+            gap?: null | components["schemas"]["OperationGap"];
+        };
+        OperationColumn: {
+            id: components["schemas"]["OperationColumnId"];
+            kind: components["schemas"]["OperationColumnKind"];
+            opensWorks?: boolean;
+        };
+        /** @enum {unknown} */
+        OperationColumnId: "Site" | "Building" | "Floor" | "Area" | "WorkType" | "Template" | "ProcedureVersion" | "AssetGroup" | "Asset" | "Department" | "Team" | "Person" | "Priority" | "Status" | "MaintenanceStatus" | "Number" | "Title" | "OpenedBy" | "Vendor" | "Reason" | "Day" | "Week" | "Works" | "Opened" | "Completed" | "Cancelled" | "Open" | "OpenAtEnd" | "Late" | "Unassigned" | "WithoutTime" | "Samples" | "EstimateSamples" | "TargetSamples" | "DeviationSamples" | "Periods" | "Evidence" | "NetMinutes" | "WorksPerHour" | "EstimateMinutes" | "ElapsedMinutes" | "WaitingMinutes" | "DeviationMinutes" | "TargetMinutes" | "MovedMinutes" | "CreatedAt" | "CalledAt" | "PlannedArrivalAt" | "ArrivedAt" | "StartedAt" | "DeliveredAt" | "ClosedAt" | "FirstDueAt" | "PreviousDueAt" | "DueAt" | "ChangedAt" | "Cost";
+        /** @enum {unknown} */
+        OperationColumnKind: "Text" | "WorkType" | "Status" | "MaintenanceStatus" | "Priority" | "Works" | "Number" | "Minutes" | "Rate" | "Day" | "Time" | "Money";
+        /** @enum {unknown} */
+        OperationGap: "NoTime" | "NoEstimate" | "NoTarget" | "NoCost" | "NotKept" | "NoRight" | "FewPersons" | "WithoutLabour" | "NotComparable" | null;
+        OperationPivot: {
+            rows: components["schemas"]["OperationColumnId"][];
+            split: components["schemas"]["OperationColumnId"];
+            values: components["schemas"]["OperationColumnId"][];
+        };
+        OperationRow: {
+            key: string;
+            timeZone: null | string;
+            /** Format: uuid */
+            workOrderId: null | string;
+            cells: components["schemas"]["OperationCell"][];
+        };
+        OperationView: {
+            id: string;
+            /** Format: date-time */
+            asOf: string;
+            /** Format: date */
+            from: string;
+            /** Format: time */
+            fromTime: null | string;
+            /** Format: date */
+            to: string;
+            /** Format: time */
+            toTime: null | string;
+            hidesPersons: boolean;
+            columns: components["schemas"]["OperationColumn"][];
+            totals: components["schemas"]["OperationCell"][];
+            pivot: null | components["schemas"]["OperationPivot"];
+            rows: components["schemas"]["PageOfOperationRow"];
+        };
+        OperationViewItem: {
+            id: string;
+            reports: string[];
+            columns: components["schemas"]["OperationColumn"][];
+            pivot: null | components["schemas"]["OperationPivot"];
+            hasStatus: boolean;
+            canSplitByPerson: boolean;
+            obstacle: null | components["schemas"]["ReportObstacle"];
+        };
+        OperationWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["WorkOrderStatus"];
+            priority: components["schemas"]["WorkPriority"];
+            workType: components["schemas"]["WorkTypeReference"];
+            title: string;
+            facilityName: string;
+            queueName: null | string;
+            assigneeName: null | string;
+            timeZone: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: date-time */
+            submittedAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: date-time */
+            cancelledAt: null | string;
+            /** Format: int32 */
+            workMinutes: null | number;
+            hidesPerson: boolean;
+        };
         OrganizationSettings: {
             name: string;
             slug: string;
@@ -16282,6 +16442,16 @@ export interface components {
         };
         PageOfNotificationItem: {
             items: components["schemas"]["NotificationItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfOperationRow: {
+            items: components["schemas"]["OperationRow"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfOperationWork: {
+            items: components["schemas"]["OperationWork"][];
             /** Format: int32 */
             total: number;
         };
@@ -24702,6 +24872,139 @@ export interface operations {
                     "text/csv": components["schemas"]["Stream"];
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
                     "application/pdf": components["schemas"]["Stream"];
+                };
+            };
+        };
+    };
+    ListOperationViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationViewItem"][];
+                };
+            };
+        };
+    };
+    GetOperationView: {
+        parameters: {
+            query?: {
+                from?: string;
+                fromTime?: string;
+                to?: string;
+                toTime?: string;
+                facilityId?: string;
+                workTypeId?: string;
+                status?: components["schemas"]["WorkOrderStatus"];
+                departmentId?: string;
+                teamId?: string;
+                byPerson?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                viewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationView"];
+                };
+            };
+        };
+    };
+    ListOperationWorks: {
+        parameters: {
+            query: {
+                figure: components["schemas"]["OperationColumnId"];
+                row?: string;
+                from?: string;
+                fromTime?: string;
+                to?: string;
+                toTime?: string;
+                facilityId?: string;
+                workTypeId?: string;
+                status?: components["schemas"]["WorkOrderStatus"];
+                departmentId?: string;
+                teamId?: string;
+                byPerson?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                viewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfOperationWork"];
+                };
+            };
+        };
+    };
+    ExportOperationView: {
+        parameters: {
+            query: {
+                format: components["schemas"]["ExportFormat"];
+                language?: string;
+                from?: string;
+                fromTime?: string;
+                to?: string;
+                toTime?: string;
+                facilityId?: string;
+                workTypeId?: string;
+                status?: components["schemas"]["WorkOrderStatus"];
+                departmentId?: string;
+                teamId?: string;
+                byPerson?: boolean;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                viewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["Stream"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
                 };
             };
         };
