@@ -3957,4 +3957,7 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>The owner may change the language. The worker copies it into each run, and nobody changes it there.</summary>
+    public const string ReportLanguage = "GRANT UPDATE (language) ON org.report_schedules TO proteofm_api;";
 }
