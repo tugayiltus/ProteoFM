@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
@@ -237,13 +238,29 @@ public sealed class EnvironmentBreachTests(DatabaseFixture database) : Environme
         var id = await ObligationAsync();
         await PassAsync(TimeSpan.FromDays(Week + Grace));
         await LookAsync();
-        Assert.Single(await ToldAsync(Planner.Client, Breached));
 
-        await Organization.ExecuteAsync(
-            "UPDATE identity.role_assignments SET role = 'Requester' WHERE membership_id = $1", Planner.Member);
+        // The right goes between the breach and its delivery.
+        await TakePlanningFromPlannerAsync();
 
         Assert.Empty(await ToldAsync(Planner.Client, Breached));
         Assert.Single(await BreachesAsync(id));
+    }
+
+    [Fact]
+    public async Task AnOldNoticeNoLongerNamesTheObligationWithoutTheRight()
+    {
+        var id = await ObligationAsync();
+        await PassAsync(TimeSpan.FromDays(Week + Grace));
+        await LookAsync();
+        var before = Assert.Single(await ToldAsync(Planner.Client, Breached));
+        Assert.Equal(id, before.GetProperty("environmentObligationId").GetGuid());
+        Assert.NotNull(TextOf(before, "title"));
+
+        await TakePlanningFromPlannerAsync();
+
+        var after = Assert.Single(await ToldAsync(Planner.Client, Breached));
+        Assert.Equal(JsonValueKind.Null, after.GetProperty("environmentObligationId").ValueKind);
+        Assert.Null(TextOf(after, "title"));
     }
 
     /// <summary>The rule of the organization holds for a case of the worker as well, with the rights of the worker.</summary>
@@ -264,7 +281,7 @@ public sealed class EnvironmentBreachTests(DatabaseFixture database) : Environme
             breach.GetProperty("findingId").GetGuid()));
     }
 
-    /// <summary>Whoever plans by an own role is told like a planner.</summary>
+    /// <summary>Where nobody has the role of a planner, whoever plans by an own role is told.</summary>
     [Fact]
     public async Task AnOwnRoleThatPlansHearsOfABreach()
     {
@@ -272,6 +289,7 @@ public sealed class EnvironmentBreachTests(DatabaseFixture database) : Environme
         var guest = await SignInAsync("guest", Role.Requester);
         await GiveOwnRoleAsync(clerk, "Environment", nameof(Permission.ViewWorkOrders), nameof(Permission.ManageWorkOrders));
         await ObligationAsync();
+        await TakePlanningFromPlannerAsync();
 
         await PassAsync(TimeSpan.FromDays(Week + Grace));
         await LookAsync();
@@ -321,4 +339,7 @@ public sealed class EnvironmentBreachTests(DatabaseFixture database) : Environme
 
     private async Task<object?> CasesAsync() => await Organization.ExecuteAsync(
         "SELECT count(*) FROM org.findings WHERE tenant_id = $1", Organization.Id);
+
+    private async Task TakePlanningFromPlannerAsync() => await Organization.ExecuteAsync(
+        "UPDATE identity.role_assignments SET role = 'Requester' WHERE membership_id = $1", Planner.Member);
 }
