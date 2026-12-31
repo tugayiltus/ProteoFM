@@ -54,7 +54,7 @@ for (const timezoneId of ['Pacific/Kiritimati', 'America/Los_Angeles']) {
 
 test('a new page takes the focus to its heading', async ({ page }) => {
   await open(page, '/menu', server());
-  await page.getByRole('main').getByRole('link', { name: /security/i }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Security', exact: true }).click();
   await expect(page).toHaveURL(/\/profile\/security$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
