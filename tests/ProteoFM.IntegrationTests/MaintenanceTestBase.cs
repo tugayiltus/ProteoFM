@@ -166,9 +166,9 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
     /// Delivers the waiting events, as the worker does beside its sweeps. Only then people have their notifications.
     /// The events of every organization are taken, so the class of the test runs alone.
     /// </summary>
-    protected async Task DeliverAsync()
+    protected async Task DeliverAsync(Action<IServiceCollection>? replace = null)
     {
-        await using var worker = CreateWorker();
+        await using var worker = CreateWorker(replace);
         while (await worker.GetRequiredService<OutboxProcessor>().ProcessBatchAsync(Token) > 0)
         {
         }
@@ -236,14 +236,19 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
         int LocalMinute, string TimeZone, IReadOnlyList<int> Months, IReadOnlyList<string> SkippedDays, int WarningDays,
         Guid? ProcedureId = null);
 
-    protected ServiceProvider CreateWorker() => new ServiceCollection()
-        .AddSingleton<IConfiguration>(
-            new ConfigurationBuilder().AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(Settings).Build())
-        .AddLogging()
-        .AddSingleton<TimeProvider>(Api.Clock)
-        .AddProteoModules()
-        .AddFileStorage()
-        .AddDueSweep()
-        .AddOutboxProcessing()
-        .BuildServiceProvider(validateScopes: true);
+    /// <param name="replace">Puts fakes in the place of outside services.</param>
+    protected ServiceProvider CreateWorker(Action<IServiceCollection>? replace = null)
+    {
+        var services = new ServiceCollection()
+            .AddSingleton<IConfiguration>(
+                new ConfigurationBuilder().AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(Settings).Build())
+            .AddLogging()
+            .AddSingleton<TimeProvider>(Api.Clock)
+            .AddProteoModules()
+            .AddFileStorage()
+            .AddDueSweep()
+            .AddOutboxProcessing();
+        replace?.Invoke(services);
+        return services.BuildServiceProvider(validateScopes: true);
+    }
 }
