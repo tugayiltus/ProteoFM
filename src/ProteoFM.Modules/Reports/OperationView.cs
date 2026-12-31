@@ -197,6 +197,24 @@ public enum OperationColumnId
 
     /// <summary>The middle of the days between two changes on the same asset.</summary>
     ChangeDays,
+    HandedInAt,
+    Score,
+    Conformity,
+
+    /// <summary>How many of the questions that applied have an answer.</summary>
+    Answered,
+    AnsweredRate,
+    CriticalFailures,
+    FindingCount,
+
+    /// <summary>The findings whose correction somebody checked and accepted.</summary>
+    Corrected,
+
+    /// <summary>The middle time from a finding to its accepted correction.</summary>
+    CorrectionMinutes,
+
+    /// <summary>How many signatures count. Who signed is read at the inspection itself.</summary>
+    Signatures,
 }
 
 public enum OperationColumnKind
@@ -297,6 +315,10 @@ public enum OperationTerm
 
     /// <summary>No batch leads from the delivery to the use.</summary>
     LinkUncertain,
+    InspectionConforming,
+
+    /// <summary>A critical question failed. A finding that was closed later does not change it.</summary>
+    InspectionNonconforming,
 }
 
 public sealed record OperationColumn(OperationColumnId Id, OperationColumnKind Kind)
@@ -320,8 +342,9 @@ public sealed record OperationCell(
 /// <param name="Key">Names the row in the question for its works.</param>
 /// <param name="TimeZone">The zone of the site, in which the times are shown. Empty for a row without times.</param>
 /// <param name="WorkOrderId">The work that the row opens, when it is about one and the reader sees it.</param>
+/// <param name="InspectionId">The inspection that the row opens. Its answers and signatures are read there.</param>
 /// <param name="Cells">In the order of the columns.</param>
-public sealed record OperationRow(string Key, string? TimeZone, Guid? WorkOrderId, IReadOnlyList<OperationCell> Cells);
+public sealed record OperationRow(string Key, string? TimeZone, Guid? WorkOrderId, Guid? InspectionId, IReadOnlyList<OperationCell> Cells);
 
 /// <summary>Which columns of the same rows make the pivot and its chart. There is no second answer for them.</summary>
 public sealed record OperationPivot(

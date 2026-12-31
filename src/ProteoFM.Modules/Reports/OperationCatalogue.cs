@@ -106,6 +106,14 @@ internal static class OperationCatalogue
         {
             Filters = [],
         },
+        new("V08", ["R24", "R25", "R26", "R28"], Work,
+            Columns(
+                HandedInAt, Title, Site, Asset, Number, Conformity, Score, Answered, AnsweredRate, CriticalFailures, FindingCount,
+                Corrected, CorrectionMinutes, Signatures, Works),
+            (all, question, token) => all.Inspections.AnswersAsync(question, token))
+        {
+            Filters = [],
+        },
         new("A21", ["R19", "R37"], [Permission.ViewWorkOrders, Permission.ViewStock, Permission.ViewAssets],
             Columns(
                 Site, AssetGroup, AssetCount, Part, Unit, Vendor, SupplierLink, Uses, Used, AssetsWithHours, RunningMinutes,
@@ -132,18 +140,19 @@ internal static class OperationCatalogue
         Works or Opened or Completed or Cancelled or Open or OpenAtEnd or Late or Unassigned or WithoutTime or Samples
             or EstimateSamples or TargetSamples or DeviationSamples or Requests or Worked or WithTarget or PreviousWorks
             or Faults or RepeatedFaults or PlannedRepeats or Reopened or Uses => OperationColumnKind.Works,
-        Periods or Evidence or Reopenings or Received or Used or AssetCount or AssetsWithHours or Intervals
-            or ChangeDays => OperationColumnKind.Number,
+        Periods or Evidence or Reopenings or Received or Used or AssetCount or AssetsWithHours or Intervals or ChangeDays
+            or Score or Answered or CriticalFailures or FindingCount or Corrected
+            or Signatures => OperationColumnKind.Number,
         NetMinutes or EstimateMinutes or ElapsedMinutes or WaitingMinutes or DeviationMinutes or TargetMinutes
             or MovedMinutes or CapacityMinutes or LeftMinutes or RunningMinutes or PlannedStopMinutes
-            or UnplannedStopMinutes or UnknownMinutes => OperationColumnKind.Minutes,
+            or UnplannedStopMinutes or UnknownMinutes or CorrectionMinutes => OperationColumnKind.Minutes,
         WorksPerHour or UsePerHour => OperationColumnKind.Rate,
         CreatedAt or CalledAt or PlannedArrivalAt or ArrivedAt or StartedAt or DeliveredAt or ClosedAt or FirstDueAt
-            or PreviousDueAt or DueAt or ChangedAt or FromAt or UntilAt => OperationColumnKind.Time,
+            or PreviousDueAt or DueAt or ChangedAt or FromAt or UntilAt or HandedInAt => OperationColumnKind.Time,
         Cost or UnitPrice or PaidAmount or CostPerUse => OperationColumnKind.Money,
         Hour => OperationColumnKind.Hour,
-        WorkGroup or Condition or SupplierLink => OperationColumnKind.Term,
-        LateRate or PreviousLateRate or RateDifference => OperationColumnKind.Percent,
+        WorkGroup or Condition or SupplierLink or Conformity => OperationColumnKind.Term,
+        LateRate or PreviousLateRate or RateDifference or AnsweredRate => OperationColumnKind.Percent,
         Unit => OperationColumnKind.Unit,
         _ => OperationColumnKind.Text,
     };

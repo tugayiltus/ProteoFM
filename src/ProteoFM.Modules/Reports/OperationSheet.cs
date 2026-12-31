@@ -87,6 +87,8 @@ internal sealed record OperationLine(string Key, IReadOnlyDictionary<OperationCo
 
     public Guid? WorkOrderId { get; init; }
 
+    public Guid? InspectionId { get; init; }
+
     public IReadOnlyList<OperationCell> CellsOf(IReadOnlyList<OperationColumn> columns) =>
         [.. columns.Select(column => Figures.GetValueOrDefault(column.Id)?.Cell ?? Empty)];
 }
@@ -100,7 +102,7 @@ internal sealed record OperationSheet(IReadOnlyList<OperationLine> Lines, Operat
 
 internal sealed record OperationSources(
     OperationWorkViews Works, OperationTimeViews Times, OperationPlanViews Plans, OperationInterventionViews Interventions,
-    OperationAssetViews Assets, OperationSupplyViews Supply);
+    OperationAssetViews Assets, OperationSupplyViews Supply, OperationInspectionViews Inspections);
 
 internal delegate Task<OperationSheet> BuildOperation(
     OperationSources sources, OperationQuestion question, CancellationToken cancellationToken);

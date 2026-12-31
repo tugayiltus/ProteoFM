@@ -229,7 +229,8 @@
         "V06": "Late works against before",
         "V03": "Repeated faults",
         "V07": "Suppliers and parts",
-        "A21": "Parts on equal assets"
+        "A21": "Parts on equal assets",
+        "V08": "Results of inspections"
       },
       "columns": {
         "Site": "Site",
@@ -328,7 +329,17 @@
         "UsePerHour": "Use per running hour",
         "CostPerUse": "Cost of one use",
         "Intervals": "Intervals",
-        "ChangeDays": "Days between changes"
+        "ChangeDays": "Days between changes",
+        "HandedInAt": "Handed in",
+        "Score": "Score",
+        "Conformity": "Result",
+        "Answered": "Answered questions",
+        "AnsweredRate": "Answered (%)",
+        "CriticalFailures": "Failed critical questions",
+        "FindingCount": "Findings",
+        "Corrected": "Corrected findings",
+        "CorrectionMinutes": "Time to correct (min)",
+        "Signatures": "Signatures"
       },
       "timeZone": "Time zone",
       "gaps": {
@@ -378,7 +389,9 @@
         "AssetPlannedStop": "Planned stop",
         "AssetUnplannedStop": "Unplanned stop",
         "AssetUnknown": "Unknown",
-        "LinkUncertain": "Uncertain, no batch"
+        "LinkUncertain": "Uncertain, no batch",
+        "InspectionConforming": "Conforming",
+        "InspectionNonconforming": "Not conforming"
       }
     }
   },
@@ -612,7 +625,8 @@
         "V06": "Überfällig im Vergleich",
         "V03": "Wiederholte Störungen",
         "V07": "Lieferanten und Teile",
-        "A21": "Teile an gleichen Anlagen"
+        "A21": "Teile an gleichen Anlagen",
+        "V08": "Ergebnisse der Prüfungen"
       },
       "columns": {
         "Site": "Standort",
@@ -711,7 +725,17 @@
         "UsePerHour": "Verbrauch je Laufstunde",
         "CostPerUse": "Kosten je Einsatz",
         "Intervals": "Abstände",
-        "ChangeDays": "Tage zwischen Wechseln"
+        "ChangeDays": "Tage zwischen Wechseln",
+        "HandedInAt": "Abgegeben",
+        "Score": "Punktzahl",
+        "Conformity": "Ergebnis",
+        "Answered": "Beantwortete Fragen",
+        "AnsweredRate": "Beantwortet (%)",
+        "CriticalFailures": "Kritische Fragen, nicht bestanden",
+        "FindingCount": "Befunde",
+        "Corrected": "Behobene Befunde",
+        "CorrectionMinutes": "Zeit bis zur Behebung (Min.)",
+        "Signatures": "Unterschriften"
       },
       "timeZone": "Zeitzone",
       "gaps": {
@@ -761,7 +785,9 @@
         "AssetPlannedStop": "Geplanter Stillstand",
         "AssetUnplannedStop": "Ungeplanter Stillstand",
         "AssetUnknown": "Unbekannt",
-        "LinkUncertain": "Unsicher, keine Charge"
+        "LinkUncertain": "Unsicher, keine Charge",
+        "InspectionConforming": "Konform",
+        "InspectionNonconforming": "Nicht konform"
       }
     }
   },
@@ -995,7 +1021,8 @@
         "V06": "Atrasadas frente a antes",
         "V03": "Averías repetidas",
         "V07": "Proveedores y piezas",
-        "A21": "Piezas en activos iguales"
+        "A21": "Piezas en activos iguales",
+        "V08": "Resultados de inspecciones"
       },
       "columns": {
         "Site": "Sede",
@@ -1094,7 +1121,17 @@
         "UsePerHour": "Consumo por hora de marcha",
         "CostPerUse": "Coste por uso",
         "Intervals": "Intervalos",
-        "ChangeDays": "Días entre cambios"
+        "ChangeDays": "Días entre cambios",
+        "HandedInAt": "Entregada",
+        "Score": "Puntuación",
+        "Conformity": "Resultado",
+        "Answered": "Preguntas contestadas",
+        "AnsweredRate": "Contestadas (%)",
+        "CriticalFailures": "Preguntas críticas falladas",
+        "FindingCount": "Hallazgos",
+        "Corrected": "Hallazgos corregidos",
+        "CorrectionMinutes": "Tiempo hasta corregir (min)",
+        "Signatures": "Firmas"
       },
       "timeZone": "Zona horaria",
       "gaps": {
@@ -1144,7 +1181,9 @@
         "AssetPlannedStop": "Parada planificada",
         "AssetUnplannedStop": "Parada no planificada",
         "AssetUnknown": "Desconocido",
-        "LinkUncertain": "Incierto, sin lote"
+        "LinkUncertain": "Incierto, sin lote",
+        "InspectionConforming": "Conforme",
+        "InspectionNonconforming": "No conforme"
       }
     }
   },
@@ -1378,7 +1417,8 @@
         "V06": "Retards et période passée",
         "V03": "Pannes répétées",
         "V07": "Fournisseurs et pièces",
-        "A21": "Pièces sur équipements égaux"
+        "A21": "Pièces sur équipements égaux",
+        "V08": "Résultats des inspections"
       },
       "columns": {
         "Site": "Site",
@@ -1477,7 +1517,17 @@
         "UsePerHour": "Consommation par heure de marche",
         "CostPerUse": "Coût par utilisation",
         "Intervals": "Intervalles",
-        "ChangeDays": "Jours entre changements"
+        "ChangeDays": "Jours entre changements",
+        "HandedInAt": "Rendu le",
+        "Score": "Note",
+        "Conformity": "Résultat",
+        "Answered": "Questions répondues",
+        "AnsweredRate": "Répondues (%)",
+        "CriticalFailures": "Questions critiques en échec",
+        "FindingCount": "Constats",
+        "Corrected": "Constats corrigés",
+        "CorrectionMinutes": "Délai de correction (min)",
+        "Signatures": "Signatures"
       },
       "timeZone": "Fuseau horaire",
       "gaps": {
@@ -1527,7 +1577,9 @@
         "AssetPlannedStop": "Arrêt planifié",
         "AssetUnplannedStop": "Arrêt non planifié",
         "AssetUnknown": "Inconnu",
-        "LinkUncertain": "Incertain, sans lot"
+        "LinkUncertain": "Incertain, sans lot",
+        "InspectionConforming": "Conforme",
+        "InspectionNonconforming": "Non conforme"
       }
     }
   },
@@ -1761,7 +1813,8 @@
         "V06": "Gecikme ve önceki dönem",
         "V03": "Tekrar eden arızalar",
         "V07": "Tedarikçiler ve parçalar",
-        "A21": "Eş varlıklarda parça"
+        "A21": "Eş varlıklarda parça",
+        "V08": "Denetim sonuçları"
       },
       "columns": {
         "Site": "Tesis",
@@ -1860,7 +1913,17 @@
         "UsePerHour": "Çalışma saati başına kullanım",
         "CostPerUse": "Kullanım başına maliyet",
         "Intervals": "Aralık sayısı",
-        "ChangeDays": "Değişimler arası gün"
+        "ChangeDays": "Değişimler arası gün",
+        "HandedInAt": "Teslim edildi",
+        "Score": "Puan",
+        "Conformity": "Sonuç",
+        "Answered": "Cevaplanan soru",
+        "AnsweredRate": "Cevaplanan (%)",
+        "CriticalFailures": "Kalan kritik soru",
+        "FindingCount": "Bulgular",
+        "Corrected": "Giderilen bulgu",
+        "CorrectionMinutes": "Giderme süresi (dk)",
+        "Signatures": "İmzalar"
       },
       "timeZone": "Saat dilimi",
       "gaps": {
@@ -1910,7 +1973,9 @@
         "AssetPlannedStop": "Planlı duruş",
         "AssetUnplannedStop": "Plansız duruş",
         "AssetUnknown": "Bilinmiyor",
-        "LinkUncertain": "Belirsiz, parti yok"
+        "LinkUncertain": "Belirsiz, parti yok",
+        "InspectionConforming": "Uygun",
+        "InspectionNonconforming": "Uygun değil"
       }
     }
   }
