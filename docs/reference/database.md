@@ -6687,3 +6687,4 @@ API: read, add, change. Worker: read.
 | `personal_data_note` | character varying(2000) | yes | What the organization tells people about keeping and deleting their data. |
 | `is_tour_open` | boolean | no | Whether the start page shows the next steps to the administrators. |
 | `sector` | character varying(50) | yes | The field of work that the founder chose. Empty for an organization of the operator. |
+| `repeat_days` | integer | no | The days in which a second fault of the same kind at the same asset counts as a repeated one. |

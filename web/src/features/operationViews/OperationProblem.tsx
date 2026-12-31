@@ -14,6 +14,10 @@ const FIELDS = {
   status: 'requests.status',
   departmentId: 'departments.department',
   teamId: 'approvals.team',
+  priority: 'requestCategories.priority',
+  assigneeId: 'workOrders.responsible',
+  shiftId: 'operationViews.column.Shift',
+  hour: 'operationViews.column.Hour',
   byPerson: 'operationViews.byPerson',
 } as const;
 const isField = (name: string): name is keyof typeof FIELDS => name in FIELDS;

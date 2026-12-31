@@ -69,13 +69,17 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
     public void Configure(EntityTypeBuilder<Tenant> builder)
     {
         builder.ToTable("tenants", Schemas.Platform, table =>
-            table.HasCheckConstraint("ck_tenants_slug", "slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"));
+        {
+            table.HasCheckConstraint("ck_tenants_slug", "slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'");
+            table.HasCheckConstraint("ck_tenants_repeat_days", $"repeat_days BETWEEN 1 AND {Tenant.MostRepeatDays}");
+        });
         builder.Property(row => row.Slug).HasMaxLength(Lengths.Code);
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.DefaultLocale).HasMaxLength(Lengths.Locale);
         builder.Property(row => row.TimeZone).HasMaxLength(Lengths.TimeZone);
         builder.Property(row => row.Sector).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.PersonalDataNote).HasMaxLength(Lengths.Comment);
+        builder.Property(row => row.RepeatDays).HasDefaultValue(Tenant.DefaultRepeatDays);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => row.Slug).IsUnique();
     }

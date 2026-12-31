@@ -39,6 +39,8 @@ public sealed record OperationSheetRow(string? Key, IReadOnlyDictionary<string, 
 
     public string? Gap(string column) => Cells[column].GetProperty("gap").GetString();
 
+    public string? Term(string column) => Cells[column].GetProperty("term").GetString();
+
     public DateTimeOffset At(string column) => Cells[column].GetProperty("at").GetDateTimeOffset();
 }
 
@@ -46,8 +48,11 @@ public static class OperationViews
 {
     private const string Path = "reports/operations";
 
-    /// <summary>The names of the views, from OP01 to OP11.</summary>
-    public static IReadOnlyList<string> Ids { get; } = [.. Enumerable.Range(1, 11).Select(number => $"OP{number:00}")];
+    private static readonly string[] Interventions = ["V01", "V02", "V03", "V04", "V05", "V06", "V07", "V08", "A13", "A21"];
+
+    /// <summary>The names of the views, in the order of the server.</summary>
+    public static IReadOnlyList<string> Ids { get; } =
+        [.. Enumerable.Range(1, 11).Select(number => $"OP{number:00}"), .. Interventions];
 
     public static async Task<OperationSheet> OperationAsync(this OrganizationClient person, string id, string query = "")
     {

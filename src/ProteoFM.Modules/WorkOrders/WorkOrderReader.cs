@@ -392,10 +392,9 @@ public sealed class WorkOrderReader(
             await versions.DescribeAsync(row.ProcedureVersionId, cancellationToken),
             plans && WorkOrderRules.MayBindProcedure(row),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
-            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),
-            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign),
+            MayPlan(row, grants, WorkOrderAction.Cancel), MayPlan(row, grants, WorkOrderAction.Assign),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Escalate),
-            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Postpone), claims,
+            MayPlan(row, grants, WorkOrderAction.Postpone), claims,
             await IsWorkerAsync(row, grants, userId, cancellationToken), reviews, row.Version,
             row.SampleSetId != null,
             row.IsRequest && await context.GuestRequests.AnyAsync(guest => guest.WorkOrderId == row.Id, cancellationToken));
@@ -417,6 +416,11 @@ public sealed class WorkOrderReader(
             period.EndedAt, SlaPeriod.IsLate(period.ResponseDueAt, period.RespondedAt ?? until),
             SlaPeriod.IsLate(period.ResolutionDueAt, until));
     }
+
+    /// <summary>True when this person plans the work of the facility and the state of the work allows the action.</summary>
+    internal static bool MayPlan(WorkOrder row, IReadOnlyCollection<AccessGrant> grants, WorkOrderAction action) =>
+        AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId)
+        && WorkOrderRules.Allows(row.Status, action);
 
     /// <summary>True for the assigned person, as long as they are a technician of the facility.</summary>
     internal async Task<bool> IsWorkerAsync(

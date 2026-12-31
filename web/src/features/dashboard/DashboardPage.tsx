@@ -10,6 +10,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { inSite, useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { ViewLinks } from '../operationViews/ViewLinks';
 import { PeriodFilter } from '../reports/PeriodFilter';
 import { SiteFilter } from '../reports/SiteFilter';
 import { isEmpty, periodOf } from '../reports/period';
@@ -65,6 +66,7 @@ export default function DashboardPage() {
           </HStack>
         </VStack>
       )}
+      {data && <ViewLinks address={address} />}
       {data && overview && <DailySections overview={overview} site={site} period={period} />}
       {data && isAllowedSomewhere(account, 'ViewWorkOrders') && <DepartmentSection address={address} site={site} period={period} />}
       {data?.summary && <WorkSections dashboard={data} summary={data.summary} site={site} period={period} />}

@@ -9,8 +9,15 @@ import { useAllTeams } from '../teams/teams';
 import { useAllDepartments } from './schedule';
 import { useTypeOptions } from './useTypeOptions';
 
+const FIELDS = ['Team', 'Department', 'WorkType'] as const;
+interface Props {
+  address: ReturnType<typeof useAddressFilter>;
+  /** The filters that the page takes. Without this it takes all three. */
+  fields?: readonly string[];
+}
+
 /** The team, the department and the type of the work. The choices stand in the address. */
-export function QueueFilters({ address }: { address: ReturnType<typeof useAddressFilter> }) {
+export function QueueFilters({ address, fields = FIELDS }: Props) {
   const { t } = useTranslation();
   // One right shows teams and departments.
   const canSeeTeams = isAllowedSomewhere(useSignedIn(), 'ViewTeams');
@@ -20,7 +27,7 @@ export function QueueFilters({ address }: { address: ReturnType<typeof useAddres
   return (
     <>
       <ProblemBanner error={teamsError ?? departmentsError ?? typesError} />
-      {canSeeTeams && (
+      {canSeeTeams && fields.includes('Team') && (
         <Selector
           label={t('approvals.team')}
           value={address.id('team')}
@@ -31,7 +38,7 @@ export function QueueFilters({ address }: { address: ReturnType<typeof useAddres
           hasSearch
         />
       )}
-      {canSeeTeams && (
+      {canSeeTeams && fields.includes('Department') && (
         <Selector
           label={t('departments.department')}
           value={address.id('department')}
@@ -42,15 +49,17 @@ export function QueueFilters({ address }: { address: ReturnType<typeof useAddres
           hasSearch
         />
       )}
-      <Selector
-        label={t('approvals.workType')}
-        value={address.id('type')}
-        placeholder={t('procedures.anyWorkType')}
-        options={types}
-        onChange={(value) => address.change('type', value)}
-        hasClear
-        hasSearch
-      />
+      {fields.includes('WorkType') && (
+        <Selector
+          label={t('approvals.workType')}
+          value={address.id('type')}
+          placeholder={t('procedures.anyWorkType')}
+          options={types}
+          onChange={(value) => address.change('type', value)}
+          hasClear
+          hasSearch
+        />
+      )}
     </>
   );
 }

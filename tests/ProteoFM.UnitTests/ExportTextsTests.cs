@@ -17,6 +17,7 @@ public sealed class ExportTextsTests
     private const int CostColumnCount = 13;
     private const int LongestSheetName = 31;
     private const int OperationViewCount = 11;
+    private const int InterventionViewCount = 8;
 
     public static TheoryData<string> Languages => ["en", "tr", "de", "fr", "es"];
 
@@ -88,15 +89,17 @@ public sealed class ExportTextsTests
         var texts = ExportTexts.Languages[language].Operations;
 
         Assert.Equal(
-            Enumerable.Range(1, OperationViewCount).Select(number => $"OP{number:00}"),
+            Enumerable.Range(1, OperationViewCount).Select(number => $"OP{number:00}").Prepend("A21").Prepend("A13")
+                .Concat(Enumerable.Range(1, InterventionViewCount).Select(number => $"V{number:00}")),
             texts.Views.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(Enum.GetValues<OperationColumnId>(), texts.Columns.Keys.Order());
         Assert.Equal(Enum.GetValues<OperationGap>(), texts.Gaps.Keys.Order());
         Assert.Equal(Enum.GetValues<MaintenanceStatus>(), texts.MaintenanceStatuses.Keys.Order());
+        Assert.Equal(Enum.GetValues<OperationTerm>(), texts.Terms.Keys.Order());
         Assert.Equal(Enum.GetValues<OperationFilterLine>(), texts.Filters.Keys.Order());
         Assert.All(
-            [.. texts.Columns.Values, .. texts.Gaps.Values, .. texts.MaintenanceStatuses.Values, .. texts.Filters.Values,
-                texts.TimeZone, texts.Yes, texts.No],
+            [.. texts.Columns.Values, .. texts.Gaps.Values, .. texts.MaintenanceStatuses.Values, .. texts.Terms.Values,
+                .. texts.Filters.Values, texts.TimeZone, texts.Yes, texts.No],
             text => Assert.False(string.IsNullOrWhiteSpace(text)));
         Assert.All(texts.Views.Values, name => Assert.InRange(name.Length, 1, LongestSheetName));
     }

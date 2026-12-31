@@ -33,6 +33,11 @@ public abstract class OperationTestBase(DatabaseFixture database) : CostTestBase
         return work;
     }
 
+    /// <summary>A second site, with a clock of its own.</summary>
+    protected async Task<Guid> AddSiteAsync(string timeZone, string code = "FAR") =>
+        (await SucceedAsync(
+            Admin.PostAsync("locations", new { kind = "Facility", code, name = code, timeZone }), HttpStatusCode.Created)).Id;
+
     protected Task PlaceAsync(Guid work, DateTimeOffset createdAt) =>
         Organization.ExecuteAsync("UPDATE org.work_orders SET created_at = $2 WHERE id = $1", work, createdAt);
 

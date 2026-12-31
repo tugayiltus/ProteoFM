@@ -10,7 +10,12 @@ namespace ProteoFM.Modules.Reports;
 internal static class OperationCatalogue
 {
     private static readonly Permission[] Work = [Permission.ViewWorkOrders];
+    private static readonly Permission[] Assets = [Permission.ViewAssets];
     private static readonly Permission[] Planning = [Permission.ViewWorkOrders, Permission.ManageWorkOrders];
+
+    /// <summary>What a period of a plan can be asked by. It may have no work yet, so nobody entered it at some hour.</summary>
+    private static readonly OperationFilterField[] OfPlans =
+        [OperationFilterField.WorkType, OperationFilterField.Department, OperationFilterField.Team];
 
     public static IReadOnlyList<OperationDefinition> All { get; } =
     [
@@ -40,13 +45,16 @@ internal static class OperationCatalogue
             Columns(Title, Asset, Site, MaintenanceStatus, FirstDueAt, DueAt, Department, Team, Person, Number, Periods),
             (all, question, token) => all.Plans.WaitingAsync(question, token))
         {
-            HasStatus = false,
+            Filters = OfPlans,
             LooksBothWays = true,
         },
         new("OP06", ["R09"], Planning,
             Columns(
                 Number, Title, Site, WorkType, ChangedAt, PreviousDueAt, DueAt, MovedMinutes, Reason, Department, Team, Works),
-            (all, question, token) => all.Plans.PostponedAsync(question, token)),
+            (all, question, token) => all.Plans.PostponedAsync(question, token))
+        {
+            Filters = [.. OfPlans, OperationFilterField.Status],
+        },
         new("OP07", ["R02", "R03", "R04"], Work, Columns(Department, Week, Works, Completed, Late),
             (all, question, token) => all.Works.DepartmentsAsync(question, token)),
         new("OP08", ["R01", "R03"], Work, Columns(Site, Building, Floor, Area, Works, Open, Completed),
@@ -60,6 +68,68 @@ internal static class OperationCatalogue
                 Number, Title, Site, WorkType, Priority, Status, Department, Team, OpenedBy, CreatedAt, ClosedAt, NetMinutes,
                 Cost, Works),
             (all, question, token) => all.Works.TasksAsync(question, token)),
+        new("V01", ["R01", "R07", "R10"], Work,
+            Columns(Site, Hour, Shift, Requests, Opened, Worked, NetMinutes, CapacityMinutes),
+            (all, question, token) => all.Interventions.HoursAsync(question, token))
+        {
+            Pivot = new OperationPivot([Hour], Site, [Requests, Opened, Worked, NetMinutes, CapacityMinutes]),
+        },
+        new("V02", ["R01", "R02"], Work,
+            Columns(WorkGroup, WorkType, Site, Building, Floor, Area, Works, Open, Completed),
+            (all, question, token) => all.Interventions.GroupsAsync(question, token))
+        {
+            Pivot = new OperationPivot([Site, Building], WorkGroup, [Works, Open, Completed]),
+        },
+        new("V03", ["R20", "R42"], [Permission.ViewWorkOrders, Permission.ViewAssets],
+            Columns(Site, Asset, FaultKind, Faults, RepeatedFaults, PlannedRepeats, Reopened, Reopenings),
+            (all, question, token) => all.Interventions.FaultsAsync(question, token)),
+        new("V04", ["R03", "R05", "R42"], Work,
+            Columns(
+                Number, Title, Site, WorkType, Priority, Status, FirstDueAt, DueAt, LeftMinutes, Person, Late, Unassigned, Works),
+            (all, question, token) => all.Interventions.AgeingAsync(question, token)),
+        new("V05", ["R19"], Assets,
+            Columns(
+                Asset, Site, Condition, FromAt, UntilAt, RunningMinutes, PlannedStopMinutes, UnplannedStopMinutes,
+                UnknownMinutes),
+            (all, question, token) => all.Assets.ConditionsAsync(question, token))
+        {
+            Filters = [],
+        },
+        new("V06", ["R03", "R05"], Work,
+            Columns(
+                Site, Building, Department, Works, WithTarget, Late, LateRate, PreviousWorks, PreviousLateRate, RateDifference),
+            (all, question, token) => all.Interventions.TrendAsync(question, token)),
+        new("V07", ["R20", "R37", "R40"], [Permission.ViewWorkOrders, Permission.ViewStock, Permission.ViewVendors],
+            Columns(
+                Site, Vendor, Part, Unit, Month, Received, UnitPrice, PaidAmount, Used, Faults, SupplierLink),
+            (all, question, token) => all.Supply.SuppliersAsync(question, token))
+        {
+            Filters = [],
+        },
+        new("V08", ["R24", "R25", "R26", "R28"], Work,
+            Columns(
+                HandedInAt, Title, Site, Asset, Number, Conformity, Score, Answered, AnsweredRate, CriticalFailures, FindingCount,
+                Corrected, CorrectionMinutes, Signatures, Works),
+            (all, question, token) => all.Inspections.AnswersAsync(question, token))
+        {
+            Filters = [],
+        },
+        new("A13", ["R09"], Work,
+            Columns(
+                Number, Title, Site, WorkType, Priority, HoldReason, Reason, PausedAt, PausedMinutes, TotalWaitingMinutes,
+                LastAction, LastActionAt, Team, Person, DueAt, Works),
+            (all, question, token) => all.Pauses.PausedAsync(question, token))
+        {
+            Filters = [.. Enum.GetValues<OperationFilterField>().Where(field => field is not OperationFilterField.Status)],
+        },
+        new("A21", ["R19", "R37"], [Permission.ViewWorkOrders, Permission.ViewStock, Permission.ViewAssets],
+            Columns(
+                Site, AssetGroup, AssetCount, Part, Unit, Vendor, SupplierLink, Uses, Used, AssetsWithHours, RunningMinutes,
+                UsePerHour, CostPerUse, Intervals, ChangeDays),
+            (all, question, token) => all.Supply.EqualAssetsAsync(question, token))
+        {
+            Filters = [],
+        },
     ];
 
     public static OperationDefinition? Find(string id) =>
@@ -74,16 +144,26 @@ internal static class OperationCatalogue
         Priority => OperationColumnKind.Priority,
         Status => OperationColumnKind.Status,
         MaintenanceStatus => OperationColumnKind.MaintenanceStatus,
-        Day or Week => OperationColumnKind.Day,
+        Day or Week or Month => OperationColumnKind.Day,
         Works or Opened or Completed or Cancelled or Open or OpenAtEnd or Late or Unassigned or WithoutTime or Samples
-            or EstimateSamples or TargetSamples or DeviationSamples => OperationColumnKind.Works,
-        Periods or Evidence => OperationColumnKind.Number,
+            or EstimateSamples or TargetSamples or DeviationSamples or Requests or Worked or WithTarget or PreviousWorks
+            or Faults or RepeatedFaults or PlannedRepeats or Reopened or Uses => OperationColumnKind.Works,
+        Periods or Evidence or Reopenings or Received or Used or AssetCount or AssetsWithHours or Intervals or ChangeDays
+            or Score or Answered or CriticalFailures or FindingCount or Corrected
+            or Signatures => OperationColumnKind.Number,
         NetMinutes or EstimateMinutes or ElapsedMinutes or WaitingMinutes or DeviationMinutes or TargetMinutes
-            or MovedMinutes => OperationColumnKind.Minutes,
-        WorksPerHour => OperationColumnKind.Rate,
+            or MovedMinutes or CapacityMinutes or LeftMinutes or RunningMinutes or PlannedStopMinutes
+            or UnplannedStopMinutes or UnknownMinutes or CorrectionMinutes or PausedMinutes
+            or TotalWaitingMinutes => OperationColumnKind.Minutes,
+        WorksPerHour or UsePerHour => OperationColumnKind.Rate,
         CreatedAt or CalledAt or PlannedArrivalAt or ArrivedAt or StartedAt or DeliveredAt or ClosedAt or FirstDueAt
-            or PreviousDueAt or DueAt or ChangedAt => OperationColumnKind.Time,
-        Cost => OperationColumnKind.Money,
+            or PreviousDueAt or DueAt or ChangedAt or FromAt or UntilAt or HandedInAt or PausedAt
+            or LastActionAt => OperationColumnKind.Time,
+        Cost or UnitPrice or PaidAmount or CostPerUse => OperationColumnKind.Money,
+        Hour => OperationColumnKind.Hour,
+        WorkGroup or Condition or SupplierLink or Conformity or HoldReason or LastAction => OperationColumnKind.Term,
+        LateRate or PreviousLateRate or RateDifference or AnsweredRate => OperationColumnKind.Percent,
+        Unit => OperationColumnKind.Unit,
         _ => OperationColumnKind.Text,
     };
 }
