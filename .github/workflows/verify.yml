@@ -21,7 +21,8 @@ jobs:
         # The numbered parts share the integration tests and the browser tests. tools/test-parts.mjs checks that no part is
         # missing here.
         part: [code, integration-1, integration-2, integration-3, integration-4, integration-5, integration-6,
-               integration-7, integration-8, integration-9, integration-10, integration-11, integration-12, web,
+               integration-7, integration-8, integration-9, integration-10, integration-11, integration-12,
+               integration-13, integration-14, integration-15, integration-16, integration-17, integration-18, web,
                pages-1, pages-2, deployment, recovery, clean-install]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
