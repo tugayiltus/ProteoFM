@@ -12,6 +12,7 @@ const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
 
 export const PARTS = `/orgs/${NORTH.id}/parts`;
 export const WAREHOUSES = `/orgs/${NORTH.id}/warehouses`;
+export const QUICK_PARTS = `/orgs/${NORTH.id}/quick-parts`;
 export const STOCK = `/orgs/${NORTH.id}/stock`;
 export const NEEDS = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/parts`;
 
@@ -46,6 +47,22 @@ export const SHELF: Schemas['BinItem'] = { id: id('b301'), warehouseId: MAIN_STO
 export const DRAWER: Schemas['BinItem'] = { ...SHELF, id: id('b302'), code: 'A-02' };
 export const OLD_SHELF: Schemas['BinItem'] = { ...SHELF, id: id('b303'), code: 'A-03', isActive: false };
 export const VAN_BOX: Schemas['BinItem'] = { ...SHELF, id: id('b304'), warehouseId: VAN.id, code: 'BOX' };
+
+/** What an outside system offers for the store: a fresh figure, an old one and none. */
+export const QUICK_SEAL: Schemas['QuickPartItem'] = {
+  id: id('b801'), sourceSystem: 'purchasing.test', facilityId: SITE.id, warehouseId: MAIN_STORE.id, warehouseName: MAIN_STORE.name, partId: SMALL_SEAL.id,
+  sku: SMALL_SEAL.sku, partName: SMALL_SEAL.name, unit: SMALL_SEAL.unit, outsideCode: 'HS-2500', makerCode: 'NW-25', variant: 'Rubber', stockQuantity: 12,
+  stockAt: '2027-01-15T06:00:00Z', stockState: 'Fresh', catalogAt: '2027-01-14T05:00:00Z',
+  assets: [{ id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name }],
+};
+export const OLD_QUICK_SEAL: Schemas['QuickPartItem'] = {
+  ...QUICK_SEAL, id: id('b802'), partId: LARGE_SEAL.id, sku: LARGE_SEAL.sku, partName: LARGE_SEAL.name, outsideCode: 'HS-4000', makerCode: null, variant: null,
+  stockQuantity: 5, stockAt: '2026-11-02T06:00:00Z', stockState: 'Old', assets: [],
+};
+export const UNKNOWN_QUICK_GREASE: Schemas['QuickPartItem'] = {
+  ...OLD_QUICK_SEAL, id: id('b803'), partId: GREASE.id, sku: GREASE.sku, partName: GREASE.name, unit: GREASE.unit, outsideCode: 'HS-7000',
+  stockQuantity: null, stockAt: null, stockState: 'Unknown',
+};
 
 /** Four seals lie on the shelf, and work holds three of them. */
 export const ON_SHELF: Schemas['StockItem'] = {
@@ -156,6 +173,7 @@ export function onParts(api: FakeApi) {
     [`GET ${STOCK}/movements`]: (_body, _path, query) => page(LEDGER.filter(({ kind }) => !query?.has('kind') || query.get('kind') === kind)),
     [`GET ${STOCK}/reservations`]: () => page([HELD]),
     [`GET ${STOCK}/window-needs`]: () => [WINDOW_NEED],
+    [`GET ${QUICK_PARTS}`]: () => page([QUICK_SEAL, OLD_QUICK_SEAL, UNKNOWN_QUICK_GREASE]),
     [`GET ${STOCK}/slow`]: () => page([
       { ...LARGE_ON_SHELF, lastIssuedAt: null }, { ...ON_SHELF, lastIssuedAt: '2026-03-02T09:00:00Z' },
     ]),

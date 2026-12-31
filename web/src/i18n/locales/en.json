@@ -249,7 +249,8 @@
     "dashboards": "Dashboards",
     "reportSchedules": "Planned reports",
     "operationViews": "Operation reports",
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "quickParts": "Quick parts"
   },
   "home": {
     "title": "Overview",
@@ -7983,5 +7984,23 @@
       "dismissQuestion": "The number is closed and no part is linked to it. It can still be linked to a part later.",
       "stale": "This number changed after you opened it. Your decision was not carried out. Look at the new state and decide again."
     }
+  },
+  "quickParts": {
+    "help": "The short list of parts of each store, from the price lists of outside systems. Their stock is only information: it holds nothing back and it is not certain.",
+    "search": "Search by name or number",
+    "none": "No part matches this selection.",
+    "anyAsset": "Any asset",
+    "outsideCode": "Number for the order",
+    "makerCode": "Maker code",
+    "variant": "Variant",
+    "assets": "Fits these assets",
+    "source": "Source",
+    "listed": "Price list of {{time}}",
+    "stock": "Stock there",
+    "Fresh": "{{amount}}, counted {{time}}",
+    "Old": "Old figure: {{amount}} on {{time}}. Ask before you count on it.",
+    "Unknown": "Not known: the outside system never said.",
+    "order": "Order {{sku}}",
+    "actions": "Purchase"
   }
 }

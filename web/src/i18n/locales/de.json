@@ -249,7 +249,8 @@
     "dashboards": "Dashboards",
     "reportSchedules": "Geplante Berichte",
     "operationViews": "Betriebsberichte",
-    "integrations": "Integrationen"
+    "integrations": "Integrationen",
+    "quickParts": "Schnelle Teileliste"
   },
   "home": {
     "title": "Übersicht",
@@ -7983,5 +7984,23 @@
       "dismissQuestion": "Die Nummer wird geschlossen und kein Teil ist mit ihr verknüpft. Sie kann später noch mit einem Teil verknüpft werden.",
       "stale": "Diese Nummer hat sich geändert, nachdem Sie sie geöffnet haben. Ihre Entscheidung wurde nicht ausgeführt. Sehen Sie sich den neuen Stand an und entscheiden Sie neu."
     }
+  },
+  "quickParts": {
+    "help": "Die kurze Teileliste jedes Lagers aus den Preislisten fremder Systeme. Deren Bestand ist nur eine Information: Er hält nichts zurück und ist nicht sicher.",
+    "search": "Nach Name oder Nummer suchen",
+    "none": "Kein Teil passt zu dieser Auswahl.",
+    "anyAsset": "Jede Anlage",
+    "outsideCode": "Nummer für die Bestellung",
+    "makerCode": "Herstellernummer",
+    "variant": "Variante",
+    "assets": "Passt zu diesen Anlagen",
+    "source": "Quelle",
+    "listed": "Preisliste vom {{time}}",
+    "stock": "Bestand dort",
+    "Fresh": "{{amount}}, gezählt {{time}}",
+    "Old": "Alte Angabe: {{amount}} am {{time}}. Fragen Sie nach, bevor Sie damit rechnen.",
+    "Unknown": "Nicht bekannt: Das fremde System hat nie etwas gemeldet.",
+    "order": "{{sku}} bestellen",
+    "actions": "Einkauf"
   }
 }

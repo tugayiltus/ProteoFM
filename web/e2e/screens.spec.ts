@@ -131,7 +131,7 @@ const PRIVATE = [
   `/parts/${SMALL_SEAL.id}?tab=supply&store=${MAIN_STORE.id}&quantity=10`, ...['supply', 'stock', 'movements', 'serials', 'files'].map((tab) => `/parts/${SMALL_SEAL.id}?tab=${tab}`), `/parts/${SMALL_SEAL.id}/edit`,
   '/warehouses', ...['stock', 'movements', 'reservations', 'bins', 'source'].map((tab) => `/warehouses/${MAIN_STORE.id}?tab=${tab}`),
   '/stock/proposals', '/stock/proposals?decision=Open', ...[PROPOSAL, DISMISSED].map(({ id }) => `/stock/proposals/${id}`), '/stock/slow?days=365',
-  '/stock/window-needs', `/stock/window-needs?site=${SITE.id}&from=2027-01-04&to=2027-01-10`,
+  '/quick-parts', '/stock/window-needs', `/stock/window-needs?site=${SITE.id}&from=2027-01-04&to=2027-01-10`,
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/cleaning', `/reports/cleaning?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/cleaning?from=2027-01-17&to=2027-01-04',
   '/reports', '/reports?search=no-such-report', `/reports/${COMPLETED_WORK.id}?dimension=Site`, `/reports/${COMPLETED_WORK.id}?dimension=Day`,

@@ -249,7 +249,8 @@
     "dashboards": "Paneles",
     "reportSchedules": "Informes programados",
     "operationViews": "Informes de operación",
-    "integrations": "Integraciones"
+    "integrations": "Integraciones",
+    "quickParts": "Piezas rápidas"
   },
   "home": {
     "title": "Resumen",
@@ -8092,5 +8093,23 @@
       "dismissQuestion": "El número se cierra y ninguna pieza queda vinculada. Más adelante aún se puede vincular a una pieza.",
       "stale": "Este número cambió después de abrirlo. Su decisión no se aplicó. Mire el nuevo estado y decida de nuevo."
     }
+  },
+  "quickParts": {
+    "help": "La lista corta de piezas de cada almacén, según las listas de precios de sistemas externos. Sus existencias son solo información: no apartan nada y no son seguras.",
+    "search": "Buscar por nombre o número",
+    "none": "Ninguna pieza coincide con esta selección.",
+    "anyAsset": "Cualquier activo",
+    "outsideCode": "Número para el pedido",
+    "makerCode": "Código del fabricante",
+    "variant": "Variante",
+    "assets": "Sirve para estos activos",
+    "source": "Origen",
+    "listed": "Lista de precios del {{time}}",
+    "stock": "Existencias allí",
+    "Fresh": "{{amount}}, contado el {{time}}",
+    "Old": "Dato antiguo: {{amount}} el {{time}}. Pregunte antes de contar con ello.",
+    "Unknown": "No se conoce: el sistema externo nunca lo indicó.",
+    "order": "Pedir {{sku}}",
+    "actions": "Compra"
   }
 }

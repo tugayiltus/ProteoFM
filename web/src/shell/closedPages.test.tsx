@@ -11,7 +11,7 @@ import { isClosedPage } from './closedPages';
 const may = (...permissions: Permission[]) => account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) });
 const TECHNICIAN = may('ViewWorkOrders');
 
-test.each(['/maintenance/plans', '/work-schedule', '/admin/members', '/operations/approvals', '/parts', '/vendors', '/purchasing', '/costs', '/security/incidents', '/security/visitors'])('%s opens for nobody whose menu has no entry for it', async (path) => {
+test.each(['/maintenance/plans', '/work-schedule', '/admin/members', '/operations/approvals', '/parts', '/quick-parts', '/vendors', '/purchasing', '/costs', '/security/incidents', '/security/visitors'])('%s opens for nobody whose menu has no entry for it', async (path) => {
   const server = new FakeApi({ 'GET /me': TECHNICIAN });
   await openApp(path, server);
   expect(await screen.findByRole('heading', { level: 1, name: 'This page is not open to you' })).toBeInTheDocument();

@@ -53,6 +53,7 @@ import {
   QrCodeIcon,
   QueueListIcon,
   RectangleGroupIcon,
+  RectangleStackIcon,
   ScaleIcon,
   ServerStackIcon,
   ShieldCheckIcon,
@@ -81,7 +82,7 @@ import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
 import { INTEGRATIONS_ADDRESS } from '../features/integrations/integrations';
 import { canUseMessages, MESSAGES_ADDRESS } from '../features/messages/messages';
 import { OPERATIONS_ADDRESS } from '../features/operationViews/operationViews';
-import { PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
+import { PARTS_ADDRESS, QUICK_PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import { canSeeRequests, ORDERS_ADDRESS, PURCHASING_ADDRESS } from '../features/purchasing/purchasing';
 import { HOLDS_ADDRESS } from '../features/quality/holds';
@@ -166,6 +167,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   if (isAllowedSomewhere(account, 'ViewStock')) {
     groups[0]?.items.push({ href: PARTS_ADDRESS, text: 'parts', icon: ArchiveBoxIcon });
     groups[0]?.items.push({ href: WAREHOUSES_ADDRESS, text: 'warehouses', icon: BuildingStorefrontIcon });
+    groups[0]?.items.push({ href: QUICK_PARTS_ADDRESS, text: 'quickParts', icon: RectangleStackIcon });
   }
 
   if (canSeeRequests(account)) {

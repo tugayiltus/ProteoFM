@@ -44,6 +44,7 @@ export const NEW_PART_ADDRESS = `${PARTS_ADDRESS}/new`;
 export const partAddress = (id: string) => `${PARTS_ADDRESS}/${id}`;
 export const editPartAddress = (id: string) => `${partAddress(id)}/edit`;
 export const partsOfAssetAddress = (assetId: string) => `${PARTS_ADDRESS}?asset=${assetId}`;
+export const QUICK_PARTS_ADDRESS = '/quick-parts';
 export const WAREHOUSES_ADDRESS = '/warehouses';
 export const warehouseAddress = (id: string) => `${WAREHOUSES_ADDRESS}/${id}`;
 export const PROPOSALS_ADDRESS = '/stock/proposals';
@@ -253,6 +254,18 @@ export function useReservations(warehouseId: string, page: number) {
   return useQuery({
     queryKey: [...root(orgId), 'reservations', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/stock/reservations', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** The short list of each store that came from the price lists of outside systems. It names no prices. */
+export function useQuickParts(filter: { warehouseId: string | null; assetId: string | null; search: string }, page: number) {
+  const orgId = useOrgId();
+  const { search, ...ids } = filter;
+  const query = { ...given({ ...ids, search: search || null }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'quick', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/quick-parts', { params: { path: { orgId }, query }, signal })),
     placeholderData: (previous) => previous,
   });
 }

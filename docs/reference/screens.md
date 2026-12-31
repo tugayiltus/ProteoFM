@@ -682,6 +682,20 @@ connection shows.
 - **API:** `GET /stock/window-needs`.
 - **Tests:** `windowNeeds.test.tsx`, `materials.spec.ts`, `screens.spec.ts`, `WindowNeedTests`.
 
+## `/quick-parts` Quick parts
+
+- **Who:** `ViewStock`, only the stores of the own sites. The assets that a part fits need `ViewAssetNames`, and the choice of an asset
+  needs `ViewAssets`.
+- **List:** the short list of each store from the price lists of outside systems: part, number for the order, maker code, variant,
+  fitting assets, store, source with the time of its price list, and the stock that the outside system reported with its time. Search,
+  store and asset stand in the address. The page names no prices.
+- **Stock there:** only information. An old figure says that it is old, and a missing one says that it is not known. Neither is shown as
+  reserved or certain.
+- **Way to an order:** with `ManagePurchases` a link opens the new order with site and part, with `RequestPurchases` the purchase request.
+  Nothing is sent by itself.
+- **API:** `GET /quick-parts`.
+- **Tests:** `quickParts.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/finding-rule` Rule for findings
 
 - **Who:** `ManageOrgSettings` for the whole organization.

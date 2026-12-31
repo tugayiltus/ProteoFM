@@ -249,7 +249,8 @@
     "dashboards": "Tableaux de bord",
     "reportSchedules": "Rapports planifiés",
     "operationViews": "Rapports d’exploitation",
-    "integrations": "Intégrations"
+    "integrations": "Intégrations",
+    "quickParts": "Pièces rapides"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -8092,5 +8093,23 @@
       "dismissQuestion": "La référence est close et aucune pièce n’y est liée. Elle pourra encore être liée à une pièce plus tard.",
       "stale": "Cette référence a changé après son ouverture. Votre décision n’a pas été appliquée. Regardez le nouvel état et décidez à nouveau."
     }
+  },
+  "quickParts": {
+    "help": "La courte liste de pièces de chaque magasin, d’après les tarifs de systèmes externes. Leur stock n’est qu’une information : il ne retient rien et n’est pas certain.",
+    "search": "Chercher par nom ou référence",
+    "none": "Aucune pièce ne correspond à cette sélection.",
+    "anyAsset": "Tous les équipements",
+    "outsideCode": "Référence de commande",
+    "makerCode": "Référence du fabricant",
+    "variant": "Variante",
+    "assets": "Convient à ces équipements",
+    "source": "Source",
+    "listed": "Tarif du {{time}}",
+    "stock": "Stock là-bas",
+    "Fresh": "{{amount}}, compté le {{time}}",
+    "Old": "Donnée ancienne : {{amount}} le {{time}}. Vérifiez avant de compter dessus.",
+    "Unknown": "Inconnu : le système externe n’a jamais rien indiqué.",
+    "order": "Commander {{sku}}",
+    "actions": "Achat"
   }
 }
