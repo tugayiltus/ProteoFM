@@ -414,7 +414,7 @@ connection shows.
 - **Each run:** its sensor, its days, whether the data was enough, when it was started and by whom. The page of the list stands in the address.
 - **Limits:** the page says that a run is a pilot, forecasts no remaining life and changes no plan and no work.
 - **Sample asset:** the page says that its values and failures are made up, and offers no new run.
-- **Tests:** `pilots.test.tsx`, `screens.spec.ts`.
+- **Tests:** `pilots.test.tsx`, `pilots.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/condition-pilots/new` New pilot run
 
@@ -424,7 +424,7 @@ connection shows.
 - **Days:** whole days in UTC, at most 730, and the last one before today. The server checks them, and the refusal stands at the day.
 - **Refused:** a run that is there already leads to the list. A channel without sensor values is refused at the field of the sensor.
 - **After the start:** the page of the run opens. A second try after a lost answer makes no second run and opens the list.
-- **Tests:** `pilots.test.tsx`, `screens.spec.ts`.
+- **Tests:** `pilots.test.tsx`, `pilots.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/condition-pilots/:pilotId` One pilot run
 
@@ -439,7 +439,7 @@ connection shows.
   has a column of its own that is named a comparison.
 - **Limits:** the page says that a run is a pilot, forecasts no remaining life and changes no plan and no work. The interval proposals of the asset
   are the only way to a plan, and a link leads to them.
-- **Tests:** `pilots.test.tsx`, `screens.spec.ts`.
+- **Tests:** `pilots.test.tsx`, `pilots.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/production` Production and effectiveness of an asset
 
@@ -2423,7 +2423,7 @@ connection shows.
 - **Later:** meter, source and unit stay as they are after the first save. A channel can be put out of use, and its values stay.
   A channel whose sensor was removed stays out of use, and the form says so in place of the choice.
 - **Who:** `ManageWorkOrders`.
-- **Tests:** `channels.test.tsx`, `sensors.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
+- **Tests:** `channels.test.tsx`, `sensors.test.tsx`, `channels.spec.ts`, `pilots.spec.ts`, `screens.spec.ts`.
 
 ## `/channels/:id` Channel
 
@@ -2446,7 +2446,7 @@ connection shows.
 - **Values:** the values of the source by page, the newest first, with their quality in words. Single values are kept for 90 days.
 - **Filters:** the quality. It stands in the address.
 - **Who:** `ViewAssets` reads. The choice, the removal, the test and the example need `ManageWorkOrders`.
-- **Tests:** `channels.test.tsx`, `sensors.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
+- **Tests:** `channels.test.tsx`, `sensors.test.tsx`, `channels.spec.ts`, `pilots.spec.ts`, `screens.spec.ts`.
 
 ## `/security/patrols` Patrols
 
