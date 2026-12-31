@@ -7995,6 +7995,66 @@
         "NotApplied": "Arrivée, mais pas appliquée",
         "Unknown": "Présente ici, le système externe ne la nomme pas"
       }
+    },
+    "sections": "Sections",
+    "any": "Toutes les connexions",
+    "chosen": "La connexion choisie",
+    "show": "Afficher",
+    "showOne": "Afficher {{name}}",
+    "failedCount_one": "{{count}} entrée en erreur",
+    "failedCount_many": "{{count}} d’entrées en erreur",
+    "failedCount_other": "{{count}} entrées en erreur",
+    "attempts": "Tentatives",
+    "content": "Contenu",
+    "contentHelp": "Le texte figure ici tel qu’il a été envoyé. Les adresses qu’il contient ne s’ouvrent pas.",
+    "inbox": {
+      "title": "Ce qui est arrivé",
+      "help": "Les commandes, listes de prix et stocks envoyés par les systèmes externes. Si la même version arrive à nouveau, elle compte une fois et ne crée pas de ligne.",
+      "none": "Aucune entrée ne correspond à ces filtres.",
+      "entry": "Entrée externe",
+      "versionOf": "{{kind}}, version {{version}}",
+      "received": "Arrivée le",
+      "applied": "Appliquée le",
+      "order": "Commande créée",
+      "openOrder": "Ouvrir la commande",
+      "error": "Erreur",
+      "unexpected": "Une erreur inattendue s’est produite. Essayez à nouveau.",
+      "fields": "Ces champs ne convenaient pas :",
+      "means": {
+        "Applied": "Cette entrée a compté une fois. Une répétition ne change rien.",
+        "OutOfOrder": "Une version plus récente était déjà arrivée. Celle-ci, plus ancienne, n’a donc pas été appliquée.",
+        "Failed": "Cette entrée attend une décision. Rejouez-la quand la cause a disparu, ou écartez-la si personne n’en a besoin.",
+        "Dismissed": "Une personne a écarté cette entrée. Elle n’a pas été appliquée."
+      },
+      "replay": "Rejouer",
+      "dismiss": "Écarter",
+      "dismissQuestion": "L’entrée est fermée sans être appliquée, et on ne peut plus la rejouer.",
+      "changed": "La décision a été appliquée.",
+      "stillFailed": "Un nouvel essai a eu lieu et a encore échoué."
+    },
+    "outbox": {
+      "title": "Ce qui est parti",
+      "help": "Les messages aux adresses des systèmes externes. Un message en échec est réessayé quelques fois tout seul.",
+      "none": "Aucun message ne correspond à ces filtres.",
+      "message": "Message",
+      "created": "Écrit le",
+      "sent": "Envoyé le",
+      "states": {
+        "Waiting": "En attente",
+        "Sent": "Envoyé",
+        "Failed": "En échec"
+      },
+      "next": "Nouvel essai : {{time}}",
+      "ended": "Il n’y a plus d’essai automatique. Renvoyez le message à la main.",
+      "noAddress": "La connexion n’a pas d’adresse pour les messages.",
+      "noConnection": "La connexion est fermée ou expirée.",
+      "refused": "L’autre système n’a pas accepté le message. Code de réponse : {{status}}",
+      "noAnswer": "L’autre système était injoignable.",
+      "answerStatus": "Code de réponse",
+      "answer": "Réponse de l’autre système",
+      "again": "Renvoyer",
+      "queued": "Le message est de nouveau dans la file. Il part dans un instant.",
+      "showAll": "Afficher les messages"
     }
   }
 }

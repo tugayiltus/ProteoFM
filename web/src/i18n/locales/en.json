@@ -7887,6 +7887,65 @@
         "NotApplied": "It came but was not applied",
         "Unknown": "It is here, but the outside system does not name it"
       }
+    },
+    "sections": "Sections",
+    "any": "All connections",
+    "chosen": "The chosen connection",
+    "show": "Show",
+    "showOne": "Show {{name}}",
+    "failedCount_one": "{{count}} failed entry",
+    "failedCount_other": "{{count}} failed entries",
+    "attempts": "Attempts",
+    "content": "Content",
+    "contentHelp": "The text stands here as it was sent. Addresses in it cannot be opened.",
+    "inbox": {
+      "title": "What came in",
+      "help": "Orders, price lists and stock that outside systems sent. When the same version comes again, it counts once and makes no new row.",
+      "none": "No entry matches these filters.",
+      "entry": "Entry from outside",
+      "versionOf": "{{kind}}, version {{version}}",
+      "received": "Came in",
+      "applied": "Applied at",
+      "order": "Order that came from it",
+      "openOrder": "Open the order",
+      "error": "Error",
+      "unexpected": "Something unexpected went wrong. Try it again.",
+      "fields": "These fields did not fit:",
+      "means": {
+        "Applied": "This entry counted once. A repeat of it changes nothing.",
+        "OutOfOrder": "A newer version had already come. So this older one was not applied.",
+        "Failed": "This entry waits for a decision. Replay it when the cause is gone, or dismiss it when nobody needs it.",
+        "Dismissed": "A person dismissed this entry. It was not applied."
+      },
+      "replay": "Replay",
+      "dismiss": "Dismiss",
+      "dismissQuestion": "The entry is closed without being applied, and it cannot be replayed any more.",
+      "changed": "The decision was carried out.",
+      "stillFailed": "It was tried again and failed again."
+    },
+    "outbox": {
+      "title": "What went out",
+      "help": "Messages to the addresses of the outside systems. A message that fails is tried again by itself a few times.",
+      "none": "No message matches these filters.",
+      "message": "Message",
+      "created": "Written at",
+      "sent": "Sent at",
+      "states": {
+        "Waiting": "Waiting",
+        "Sent": "Sent",
+        "Failed": "Failed"
+      },
+      "next": "Tried again at {{time}}",
+      "ended": "It is not tried by itself any more. Send it again by hand.",
+      "noAddress": "The connection has no address for messages.",
+      "noConnection": "The connection is closed or its time is over.",
+      "refused": "The other system did not accept the message. Answer code: {{status}}",
+      "noAnswer": "The other system could not be reached.",
+      "answerStatus": "Answer code",
+      "answer": "Answer of the other system",
+      "again": "Send again",
+      "queued": "The message is in the queue again. It goes out in a moment.",
+      "showAll": "Show the messages"
     }
   }
 }

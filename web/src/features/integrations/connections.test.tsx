@@ -67,7 +67,9 @@ test('the list says how many entries of a connection failed', async () => {
   const api = server();
   await openApp('/integrations', api);
 
-  expect(await (await rowOf(PURCHASING_LINK.name)).findByText('3')).toBeInTheDocument();
+  expect(await (await rowOf(PURCHASING_LINK.name)).findByRole('link', { name: '3 failed entries' })).toHaveAttribute(
+    'href', `/integrations/events?state=Failed&connection=${PURCHASING_LINK.id}`,
+  );
   expect(await (await rowOf(STORE_LINK.name)).findByText('None')).toBeInTheDocument();
   const asked = api.asked(`GET ${INBOX}`).map((query) => new URLSearchParams(query).get('state'));
   expect(new Set(asked)).toEqual(new Set(['Failed']));

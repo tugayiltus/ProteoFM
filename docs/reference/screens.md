@@ -866,11 +866,34 @@ connection shows.
 
 - **Who:** people with `ManageIntegrations`, which counts for the whole organization only.
 - **List:** each connection with the outside system, its sites, what it may do, and its state in words with the day of the end. A
-  person who may not see places reads how many sites there are. Each row also says how many entries failed.
+  person who may not see places reads how many sites there are. Each row also leads to its failed entries.
+- **Sections:** links at the top lead to what came in and what went out.
 - **New connection:** name, system, what it may do, sites and days. The dialog says that sites and rights never change afterwards.
   "Read costs" can only be chosen together with "Read data sets". The key is shown once, and Escape does not close that dialog.
 - **API:** `GET` and `POST /integrations/connectors`, `GET /integrations/events` for the number of failed entries.
 - **Tests:** `connections.test.tsx`, `screens.spec.ts`.
+
+## `/integrations/events` What came in
+
+- **Who:** as above.
+- **List:** orders, price lists and stock of the outside systems. The filters by state and connection stand in the address. A version that
+  comes again counts once and gets no row of its own; an older one that comes late is marked "Out of order".
+- **One entry:** opens in a dialog with its state in words, the reason of a failure and the fields that did not fit. The content is plain
+  text: never HTML, and no address in it can be opened.
+- **Failed:** "Replay" tries it again, "Dismiss" asks first and closes it without applying it. Somebody else was faster: the dialog says
+  so and shows the new state.
+- **API:** `GET /integrations/events`, `GET …/{id}`, `POST …/{id}/replay`, `POST …/{id}/dismiss`.
+- **Tests:** `events.test.tsx`, `screens.spec.ts`.
+
+## `/integrations/deliveries` What went out
+
+- **Who:** as above.
+- **List:** the messages to the outside systems, with filters by state and connection in the address. A failed message says when it is
+  tried again, or that a person has to send it.
+- **One message:** its content, the reason of a failure and the answer of the other system, all as plain text. "Send again" puts a failed
+  message into the queue.
+- **API:** `GET /integrations/deliveries`, `GET …/{id}`, `POST …/{id}/replay`.
+- **Tests:** `deliveries.test.tsx`, `screens.spec.ts`.
 
 ## `/integrations/:connectorId` Connection
 

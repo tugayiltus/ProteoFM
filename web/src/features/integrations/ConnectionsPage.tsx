@@ -10,6 +10,7 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { ConnectionState } from './ConnectionState';
 import { FailedCount } from './FailedCount';
+import { IntegrationTabs } from './IntegrationTabs';
 import { NewConnectionDialog } from './NewConnectionDialog';
 import { SecretDialog } from './SecretDialog';
 import { connectionAddress, useConnections, type ConnectorItem } from './integrations';
@@ -36,6 +37,7 @@ export default function ConnectionsPage() {
       title={t('nav.integrations')}
       actions={<Button label={t('integrations.create')} variant="primary" onClick={() => setIsCreating(true)} />}
     >
+      <IntegrationTabs current="connections" />
       <Text>{t('integrations.help')}</Text>
       <ListFrame address={address} none={t('integrations.none')} error={error} data={data}>
         <Table<ConnectionRow>

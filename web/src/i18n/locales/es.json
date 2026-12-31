@@ -7995,6 +7995,66 @@
         "NotApplied": "Llegó, pero no se aplicó",
         "Unknown": "Está aquí, el sistema externo no lo nombra"
       }
+    },
+    "sections": "Secciones",
+    "any": "Todas las conexiones",
+    "chosen": "La conexión elegida",
+    "show": "Mostrar",
+    "showOne": "Mostrar {{name}}",
+    "failedCount_one": "{{count}} registro con error",
+    "failedCount_many": "{{count}} de registros con error",
+    "failedCount_other": "{{count}} registros con error",
+    "attempts": "Intentos",
+    "content": "Contenido",
+    "contentHelp": "El texto aparece aquí tal como se envió. Las direcciones que contiene no se abren.",
+    "inbox": {
+      "title": "Lo que llegó",
+      "help": "Pedidos, listas de precios y existencias que enviaron los sistemas externos. Si la misma versión llega otra vez, cuenta una vez y no crea otra fila.",
+      "none": "Ningún registro coincide con estos filtros.",
+      "entry": "Registro externo",
+      "versionOf": "{{kind}}, versión {{version}}",
+      "received": "Llegada",
+      "applied": "Aplicación",
+      "order": "Pedido creado",
+      "openOrder": "Abrir el pedido",
+      "error": "Error",
+      "unexpected": "Ocurrió algo inesperado. Inténtelo de nuevo.",
+      "fields": "Estos campos no encajaban:",
+      "means": {
+        "Applied": "Este registro contó una vez. Una repetición no cambia nada.",
+        "OutOfOrder": "Ya había llegado una versión más nueva. Por eso no se aplicó esta, más antigua.",
+        "Failed": "Este registro espera una decisión. Repítalo cuando la causa haya desaparecido o descártelo si nadie lo necesita.",
+        "Dismissed": "Alguien descartó este registro. No se aplicó."
+      },
+      "replay": "Repetir",
+      "dismiss": "Descartar",
+      "dismissQuestion": "El registro se cierra sin aplicarse y ya no se puede repetir.",
+      "changed": "La decisión se llevó a cabo.",
+      "stillFailed": "Se intentó de nuevo y volvió a fallar."
+    },
+    "outbox": {
+      "title": "Lo que salió",
+      "help": "Mensajes a las direcciones de los sistemas externos. Un mensaje que falla se reintenta solo algunas veces.",
+      "none": "Ningún mensaje coincide con estos filtros.",
+      "message": "Mensaje",
+      "created": "Creación",
+      "sent": "Envío",
+      "states": {
+        "Waiting": "En espera",
+        "Sent": "Enviado",
+        "Failed": "Con error"
+      },
+      "next": "Nuevo intento: {{time}}",
+      "ended": "Ya no se reintenta solo. Envíe el mensaje de nuevo a mano.",
+      "noAddress": "La conexión no tiene dirección para los mensajes.",
+      "noConnection": "La conexión está cerrada o vencida.",
+      "refused": "El otro sistema no aceptó el mensaje. Código de respuesta: {{status}}",
+      "noAnswer": "No se pudo contactar con el otro sistema.",
+      "answerStatus": "Código de respuesta",
+      "answer": "Respuesta del otro sistema",
+      "again": "Enviar de nuevo",
+      "queued": "El mensaje está otra vez en la cola. Sale en un momento.",
+      "showAll": "Mostrar los mensajes"
     }
   }
 }

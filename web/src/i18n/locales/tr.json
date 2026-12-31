@@ -7887,6 +7887,65 @@
         "NotApplied": "Geldi ama işlenmedi",
         "Unknown": "Burada var, dış sistem bilmiyor"
       }
+    },
+    "sections": "Bölümler",
+    "any": "Bütün bağlantılar",
+    "chosen": "Seçilen bağlantı",
+    "show": "Göster",
+    "showOne": "Göster: {{name}}",
+    "failedCount_one": "{{count}} hatalı kayıt",
+    "failedCount_other": "{{count}} hatalı kayıt",
+    "attempts": "Deneme sayısı",
+    "content": "İçerik",
+    "contentHelp": "Dış sistemin gönderdiği metin olduğu gibi durur. İçindeki adresler açılmaz.",
+    "inbox": {
+      "title": "Gelen kayıtlar",
+      "help": "Dış sistemlerin gönderdiği siparişler, fiyat listeleri ve stoklar. Aynı sürüm yeniden gelirse bir kez sayılır ve yeni satır açmaz.",
+      "none": "Bu filtrelerle kayıt yok.",
+      "entry": "Gelen kayıt",
+      "versionOf": "{{kind}}, sürüm {{version}}",
+      "received": "Geliş zamanı",
+      "applied": "İşlenme zamanı",
+      "order": "Oluşan sipariş",
+      "openOrder": "Siparişi aç",
+      "error": "Hata",
+      "unexpected": "Beklenmeyen bir hata oldu. Yeniden deneyin.",
+      "fields": "Bu alanlar uymadı:",
+      "means": {
+        "Applied": "Bu kayıt bir kez sayıldı. Tekrarı hiçbir şeyi değiştirmez.",
+        "OutOfOrder": "Daha yeni bir sürüm önce gelmişti. Bu yüzden bu eski sürüm işlenmedi.",
+        "Failed": "Bu kayıt bir karar bekliyor. Nedeni giderildiyse yeniden deneyin, artık gerekmiyorsa kapatın.",
+        "Dismissed": "Biri bu kaydı kapattı. İşlenmedi."
+      },
+      "replay": "Yeniden dene",
+      "dismiss": "Kapat",
+      "dismissQuestion": "Kayıt işlenmeden kapanır ve bir daha denenemez.",
+      "changed": "Kayıt karara bağlandı.",
+      "stillFailed": "Yeniden denendi, yine olmadı."
+    },
+    "outbox": {
+      "title": "Giden mesajlar",
+      "help": "Dış sistemlerin adreslerine giden mesajlar. Başarısız olan bir mesaj birkaç kez kendiliğinden yeniden denenir.",
+      "none": "Bu filtrelerle mesaj yok.",
+      "message": "Mesaj",
+      "created": "Oluşturma zamanı",
+      "sent": "Gönderme zamanı",
+      "states": {
+        "Waiting": "Bekliyor",
+        "Sent": "Gönderildi",
+        "Failed": "Başarısız"
+      },
+      "next": "Yeni deneme: {{time}}",
+      "ended": "Artık kendiliğinden denenmez. Elle yeniden gönderin.",
+      "noAddress": "Bağlantının mesaj adresi yok.",
+      "noConnection": "Bağlantı kapanmış ya da süresi dolmuş.",
+      "refused": "Karşı sistem mesajı kabul etmedi. Yanıt kodu: {{status}}",
+      "noAnswer": "Karşı sisteme ulaşılamadı.",
+      "answerStatus": "Yanıt kodu",
+      "answer": "Karşı sistemin yanıtı",
+      "again": "Yeniden gönder",
+      "queued": "Mesaj yeniden sırada. Birazdan gönderilir.",
+      "showAll": "Giden mesajları göster"
     }
   }
 }

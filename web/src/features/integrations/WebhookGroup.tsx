@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button';
+import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -14,7 +15,7 @@ import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
 import { SecretDialog } from './SecretDialog';
 import { WebhookDialog } from './WebhookDialog';
-import { useChangeWebhook, useRefreshIntegrations, type ConnectorItem } from './integrations';
+import { messagesOfAddress, useChangeWebhook, useRefreshIntegrations, type ConnectorItem } from './integrations';
 
 const WRITTEN = { overflowWrap: 'anywhere' } as const;
 
@@ -56,6 +57,7 @@ export function WebhookGroup({ connection }: { connection: ConnectorItem }) {
       )}
       <ProblemBanner error={test.error} />
       {test.isSuccess && <Done text={t('integrations.webhook.tested')} />}
+      {webhookAddress !== null && <Link href={messagesOfAddress(id)}>{t('integrations.outbox.showAll')}</Link>}
       <HStack gap={2} wrap="wrap">
         <Button
           label={t(webhookAddress === null ? 'integrations.webhook.set' : 'integrations.webhook.change')}

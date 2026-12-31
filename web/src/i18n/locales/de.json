@@ -7887,6 +7887,65 @@
         "NotApplied": "Angekommen, aber nicht übernommen",
         "Unknown": "Hier vorhanden, das fremde System nennt ihn nicht"
       }
+    },
+    "sections": "Bereiche",
+    "any": "Alle Verbindungen",
+    "chosen": "Die gewählte Verbindung",
+    "show": "Anzeigen",
+    "showOne": "Anzeigen: {{name}}",
+    "failedCount_one": "{{count}} fehlerhafter Eintrag",
+    "failedCount_other": "{{count}} fehlerhafte Einträge",
+    "attempts": "Versuche",
+    "content": "Inhalt",
+    "contentHelp": "Der Text steht hier, wie er gesendet wurde. Adressen darin lassen sich nicht öffnen.",
+    "inbox": {
+      "title": "Eingegangenes",
+      "help": "Bestellungen, Preislisten und Bestände, die fremde Systeme gesendet haben. Kommt dieselbe Fassung noch einmal, zählt sie einmal und macht keine neue Zeile.",
+      "none": "Kein Eintrag passt zu diesen Filtern.",
+      "entry": "Eintrag von außen",
+      "versionOf": "{{kind}}, Fassung {{version}}",
+      "received": "Eingegangen am",
+      "applied": "Übernommen am",
+      "order": "Daraus entstandene Bestellung",
+      "openOrder": "Bestellung öffnen",
+      "error": "Fehler",
+      "unexpected": "Es ist etwas Unerwartetes passiert. Versuchen Sie es noch einmal.",
+      "fields": "Diese Felder passten nicht:",
+      "means": {
+        "Applied": "Dieser Eintrag zählte einmal. Eine Wiederholung ändert nichts.",
+        "OutOfOrder": "Eine neuere Fassung war schon da. Darum wurde diese ältere nicht übernommen.",
+        "Failed": "Dieser Eintrag wartet auf eine Entscheidung. Wiederholen Sie ihn, wenn die Ursache behoben ist, oder verwerfen Sie ihn, wenn ihn niemand braucht.",
+        "Dismissed": "Jemand hat diesen Eintrag verworfen. Er wurde nicht übernommen."
+      },
+      "replay": "Wiederholen",
+      "dismiss": "Verwerfen",
+      "dismissQuestion": "Der Eintrag wird geschlossen, ohne übernommen zu werden, und lässt sich nicht mehr wiederholen.",
+      "changed": "Die Entscheidung wurde ausgeführt.",
+      "stillFailed": "Es wurde noch einmal versucht und schlug wieder fehl."
+    },
+    "outbox": {
+      "title": "Ausgegangenes",
+      "help": "Nachrichten an die Adressen der fremden Systeme. Eine fehlgeschlagene Nachricht wird einige Male von selbst wiederholt.",
+      "none": "Keine Nachricht passt zu diesen Filtern.",
+      "message": "Nachricht",
+      "created": "Geschrieben am",
+      "sent": "Gesendet am",
+      "states": {
+        "Waiting": "Wartet",
+        "Sent": "Gesendet",
+        "Failed": "Fehlgeschlagen"
+      },
+      "next": "Neuer Versuch: {{time}}",
+      "ended": "Es gibt keinen Versuch mehr von selbst. Senden Sie die Nachricht von Hand.",
+      "noAddress": "Die Verbindung hat keine Adresse für Nachrichten.",
+      "noConnection": "Die Verbindung ist geschlossen oder abgelaufen.",
+      "refused": "Das andere System hat die Nachricht nicht angenommen. Antwortcode: {{status}}",
+      "noAnswer": "Das andere System war nicht erreichbar.",
+      "answerStatus": "Antwortcode",
+      "answer": "Antwort des anderen Systems",
+      "again": "Noch einmal senden",
+      "queued": "Die Nachricht ist wieder in der Warteschlange. Sie geht gleich hinaus.",
+      "showAll": "Nachrichten anzeigen"
     }
   }
 }

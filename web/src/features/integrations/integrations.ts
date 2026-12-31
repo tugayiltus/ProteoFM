@@ -1,6 +1,6 @@
 import type { BadgeProps } from '@astryxdesign/core/Badge';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap } from '../../api/client';
+import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
@@ -12,9 +12,30 @@ export type IssuedKey = Schemas['IssuedKey'];
 export type InboxKind = Schemas['InboxKind'];
 export type InboxDifferences = Schemas['InboxDifferences'];
 export type InboxDifference = Schemas['InboxDifference'];
+export type InboxItem = Schemas['InboxItem'];
+export type DeliveryItem = Schemas['DeliveryItem'];
+/** What a person can do with an entry in the queue of errors. */
+export type EntryDecision = 'replay' | 'dismiss';
 
 export const INTEGRATIONS_ADDRESS = '/integrations';
+export const INBOX_ADDRESS = '/integrations/events';
+export const DELIVERIES_ADDRESS = '/integrations/deliveries';
 export const connectionAddress = (id: string) => `/integrations/${id}`;
+
+/** The name of the filter in the address of the lists. */
+export const CONNECTION_FILTER = 'connection';
+/** The entries of a connection that wait for a decision. */
+export const failedEntriesAddress = (id: string) => `${INBOX_ADDRESS}?${new URLSearchParams({ state: 'Failed', [CONNECTION_FILTER]: id })}`;
+export const messagesOfAddress = (id: string) => `${DELIVERIES_ADDRESS}?${new URLSearchParams({ [CONNECTION_FILTER]: id })}`;
+
+export const INBOX_TONES: Readonly<Record<InboxItem['state'], BadgeProps['variant']>> = {
+  Failed: 'error', OutOfOrder: 'neutral', Applied: 'success', Dismissed: 'neutral',
+};
+export const INBOX_STATES: readonly InboxItem['state'][] = ['Failed', 'OutOfOrder', 'Applied', 'Dismissed'];
+export const DELIVERY_TONES: Readonly<Record<DeliveryItem['state'], BadgeProps['variant']>> = {
+  Failed: 'error', Waiting: 'info', Sent: 'success',
+};
+export const DELIVERY_STATES: readonly DeliveryItem['state'][] = ['Failed', 'Waiting', 'Sent'];
 
 /** In the order of the form: what a system reads, then what it sends. */
 export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts'];
@@ -58,6 +79,86 @@ export function useConnection(id: string) {
     queryKey: [...integrationRoot(orgId), 'connection', id],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/connectors/{id}', { params: { path: { orgId, id } }, signal })),
   });
+}
+
+/** Every connection, for a filter by name. */
+export function useAllConnections() {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...integrationRoot(orgId), 'all connections'],
+    queryFn: ({ signal }) => readAll((query) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/connectors', { params: { path: { orgId }, query }, signal }))
+    )),
+  });
+}
+
+interface RecordFilter<S> { state: S | null; connectorId: string | null; page: number }
+
+const queryOf = <S>({ state, connectorId, page }: RecordFilter<S>) => ({
+  ...(state && { state }), ...(connectorId && { connectorId }), page, pageSize: PAGE_SIZE,
+});
+
+export function useEntries(filter: RecordFilter<InboxItem['state']>) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...integrationRoot(orgId), 'entries', filter],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/events', { params: { path: { orgId }, query: queryOf(filter) }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useEntry(id: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...integrationRoot(orgId), 'entry', id],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/events/{id}', { params: { path: { orgId, id } }, signal })),
+  });
+}
+
+/** Replays or dismisses an entry. Whatever the answer is, the page reads it again, so a next decision knows the new state. */
+export function useDecideEntry(id: string) {
+  const orgId = useOrgId();
+  const refresh = useRefreshIntegrations();
+  return async (decision: EntryDecision, version: number) => {
+    const request = { params: { path: { orgId, id } }, body: { version } };
+    try {
+      return await unwrap(decision === 'replay'
+        ? api.POST('/api/v1/orgs/{orgId}/integrations/events/{id}/replay', request)
+        : api.POST('/api/v1/orgs/{orgId}/integrations/events/{id}/dismiss', request));
+    } finally {
+      await refresh();
+    }
+  };
+}
+
+export function useDeliveries(filter: RecordFilter<DeliveryItem['state']>) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...integrationRoot(orgId), 'deliveries', filter],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/deliveries', { params: { path: { orgId }, query: queryOf(filter) }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useDelivery(id: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...integrationRoot(orgId), 'delivery', id],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/deliveries/{id}', { params: { path: { orgId, id } }, signal })),
+  });
+}
+
+/** Puts a failed message into the queue again. */
+export function useSendAgain(id: string) {
+  const orgId = useOrgId();
+  const refresh = useRefreshIntegrations();
+  return async (version: number) => {
+    try {
+      return await unwrap(api.POST('/api/v1/orgs/{orgId}/integrations/deliveries/{id}/replay', { params: { path: { orgId, id } }, body: { version } }));
+    } finally {
+      await refresh();
+    }
+  };
 }
 
 /** Closes a connection for good. Whatever the answer is, the page reads the connection again. */
