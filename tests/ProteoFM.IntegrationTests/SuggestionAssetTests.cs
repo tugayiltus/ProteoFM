@@ -101,6 +101,20 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
         Assert.False(read.GetProperty("needsChoice").GetBoolean());
     }
 
+    /// <summary>The database compares the name itself, and Turkish writes a capital i with a dot.</summary>
+    [Theory]
+    [InlineData("The itfaiye is blocked.")]
+    [InlineData("The \u0130TFA\u0130YE is blocked.")]
+    public async Task ANameWithACapitalDottedIIsFound(string text)
+    {
+        var asset = await AddAssetAsync("IT-100", "\u0130tfaiye");
+
+        var read = await ReadAsync(await SuggestAsync(text));
+
+        Assert.Equal($"{asset}", ValueOf(read, SuggestionFields.Asset));
+        Assert.False(read.GetProperty("needsChoice").GetBoolean());
+    }
+
     [Fact]
     public async Task ThePrintedLabelNamesItsAssetInEveryWayOfWritingIt()
     {
