@@ -7886,6 +7886,10 @@
       "mark": "{{state}}: {{from}} bis {{to}}"
     },
     "goOnHelp": "Die Pause endet jetzt, und die Arbeit kann weitergehen.",
-    "stepSaved": "{{number}} ist gespeichert, und die Liste wurde neu geladen."
+    "stepSaved": "{{number}} ist gespeichert, und die Liste wurde neu geladen.",
+    "stepIn": "Wo ein Eingriff hilft",
+    "standOnReport": "Betriebsansichten zu diesen Zahlen",
+    "backTo": "Zurück: {{page}}",
+    "leftOut": "Diese Ansicht übernimmt diese Filter nicht: {{filters}}."
   }
 }

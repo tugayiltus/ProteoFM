@@ -18,6 +18,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, useAsset } from '../assets/assets';
+import { ViewLinks } from '../operationViews/ViewLinks';
 import { SiteFilter } from '../reports/SiteFilter';
 import { periodAddress, periodOf, withDay } from '../reports/period';
 import { usePeriodText } from '../reports/usePeriodText';
@@ -110,6 +111,7 @@ function Result({ report }: { report: ReportItem }) {
     <VStack gap={6}>
       <Text>{report.description}</Text>
       <Filters report={report} address={address} />
+      <ViewLinks address={address} report={report.id} />
       <HStack gap={2} wrap="wrap">
         {REPORT_FORMATS.map((format) => (
           <Button

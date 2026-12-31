@@ -7993,6 +7993,10 @@
       "mark": "{{state}} : de {{from}} à {{to}}"
     },
     "goOnHelp": "La pause se termine maintenant et le travail peut continuer.",
-    "stepSaved": "{{number}} est enregistré et la liste a été rechargée."
+    "stepSaved": "{{number}} est enregistré et la liste a été rechargée.",
+    "stepIn": "Où intervenir",
+    "standOnReport": "Vues opérationnelles sur ces chiffres",
+    "backTo": "Retour : {{page}}",
+    "leftOut": "Cette vue ne reprend pas ces filtres : {{filters}}."
   }
 }

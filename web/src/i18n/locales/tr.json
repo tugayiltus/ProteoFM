@@ -7886,6 +7886,10 @@
       "mark": "{{state}}: {{from}} ile {{to}} arası"
     },
     "goOnHelp": "Duraklama şimdi biter ve iş devam edebilir.",
-    "stepSaved": "{{number}} kaydedildi ve liste yenilendi."
+    "stepSaved": "{{number}} kaydedildi ve liste yenilendi.",
+    "stepIn": "Nerede müdahale etmeli",
+    "standOnReport": "Bu sayılara dayanan operasyon görünümleri",
+    "backTo": "Geri dön: {{page}}",
+    "leftOut": "Bu görünüm şu filtreleri kullanmaz: {{filters}}."
   }
 }

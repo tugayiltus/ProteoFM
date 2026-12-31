@@ -24,6 +24,7 @@ import { WorkSteps } from './WorkSteps';
 import { questionOf } from './filter';
 import { knownView, OPERATIONS_ADDRESS, useOperationView, useOperationViews, type OperationViewItem } from './operationViews';
 import { useSpanText } from './useSpanText';
+import { leftOut, originOf } from './ways';
 
 function Result({ view }: { view: OperationViewItem }) {
   const { t } = useTranslation();
@@ -33,10 +34,12 @@ function Result({ view }: { view: OperationViewItem }) {
   const question = questionOf(address, view);
   const { data, error } = useOperationView(view.id, question, address.page);
   const known = knownView(view.id);
+  const lost = leftOut(t, address.text);
   return (
     <VStack gap={6}>
       {known && <Text>{t(`operationViews.help.${known}`)}</Text>}
       <OperationFilters view={view} address={address} error={error} />
+      {lost.length > 0 && <Banner status="info" container="card" title={t('operationViews.leftOut', { filters: lost.join(', ') })} />}
       <OperationProblem error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
@@ -67,13 +70,19 @@ function Result({ view }: { view: OperationViewItem }) {
 export default function OperationViewPage() {
   const { t } = useTranslation();
   const { viewId = '' } = useParams();
+  const origin = originOf(t, useAddressFilter().text);
   const { data: views, error } = useOperationViews();
   const view = views?.find(({ id }) => id === viewId);
   const known = view && knownView(view.id);
   return (
     <Page
       title={known ? t(`operationViews.name.${known}`) : view?.id ?? t('operationViews.view')}
-      actions={<Button label={t('operationViews.title')} href={OPERATIONS_ADDRESS} />}
+      actions={(
+        <>
+          {origin && <Button label={t('operationViews.backTo', { page: origin.name })} href={origin.href} />}
+          <Button label={t('operationViews.title')} href={OPERATIONS_ADDRESS} />
+        </>
+      )}
     >
       <ProblemBanner error={error} />
       {!views && !error && <Spinner label={t('common.loading')} />}

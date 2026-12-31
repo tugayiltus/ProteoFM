@@ -7886,6 +7886,10 @@
       "mark": "{{state}}: {{from}} to {{to}}"
     },
     "goOnHelp": "The pause ends now, and the work can go on.",
-    "stepSaved": "{{number}} is saved, and the list has been read again."
+    "stepSaved": "{{number}} is saved, and the list has been read again.",
+    "stepIn": "Where to step in",
+    "standOnReport": "Operation views on these numbers",
+    "backTo": "Back to {{page}}",
+    "leftOut": "This view does not take over these filters: {{filters}}."
   }
 }

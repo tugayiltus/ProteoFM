@@ -1054,6 +1054,11 @@ The screens stand in the same table.
 | A13-T: the age of a pause grows while the clock of the service level stands | `SlaTests.ThePauseInTheViewGrowsWhileTheClockOfTheServiceLevelStands` | Written, not run yet |
 | A13-T: a work that goes on leaves the list | `OperationActionTests.OnlyWhoeverDoesTheWorkGoesOnWithItAndNotBesideAnotherOne`, `OperationInterventionTests.WorkThatGoesToSomebodyElseIsNoLongerPaused` | Written, not run yet |
 | A21-T: a machine that runs longer is not taken for a worse one, and zero hours give no rate | `OperationSupplyViewTests.AnAssetThatRunsLongerIsNotTakenForAWorseOne` | Written, not run yet |
+| D6: the views show their numbers on the page, and a colour never stands alone | `interventions.test.tsx` | Written, not run yet |
+| D6: a step from the row keeps filter and page, and a work that no longer belongs leaves the list | `steps.test.tsx`, `interventions.spec.ts` | Written, not run yet |
+| D6: when somebody else was first the row is read again, and a lost answer sends the same change once | `steps.test.tsx` | Written, not run yet |
+| D6: a card opens the view with its filter, the way back brings the same page, and lost filters are named | `ways.test.tsx`, `interventions.spec.ts` | Written, not run yet |
+| A13-T: a paused work goes on from its row and leaves the list, on a phone too | `steps.test.tsx`, `interventions.spec.ts` | Written, not run yet |
 
 ## Planned cards
 

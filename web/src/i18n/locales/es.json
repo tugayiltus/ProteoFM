@@ -7993,6 +7993,10 @@
       "mark": "{{state}}: de {{from}} a {{to}}"
     },
     "goOnHelp": "La pausa termina ahora y el trabajo puede continuar.",
-    "stepSaved": "{{number}} está guardado y la lista se ha vuelto a cargar."
+    "stepSaved": "{{number}} está guardado y la lista se ha vuelto a cargar.",
+    "stepIn": "Dónde intervenir",
+    "standOnReport": "Vistas operativas sobre estas cifras",
+    "backTo": "Volver: {{page}}",
+    "leftOut": "Esta vista no aplica estos filtros: {{filters}}."
   }
 }
