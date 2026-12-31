@@ -6448,6 +6448,194 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/location-sharing-policy": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "GetSharingPolicy",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingPolicyItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "PublishSharingPolicy",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharingPolicyChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingPolicyItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "WithdrawSharingPolicy",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "number",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingPolicyItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/dispatch/live": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "GetLiveBoard",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveBoard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/dispatch/live/stream": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "FollowLiveBoard",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/SseItemOfSharingSignal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/assets/{id}/labels": {
       "post": {
         "tags": [
@@ -35659,6 +35847,403 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/profile/location-sharing": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "GetMySharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/start": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "StartSharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharingStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/pause": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "PauseSharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/resume": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "ResumeSharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/consent": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "ConsentToSharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharingConsent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/stop": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "StopSharing",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/points": {
+      "post": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "SharePosition",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Position"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingReceipt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/sessions": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "ListMySharingSessions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSharingSessionItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/sessions/{id}/points": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "ListMySharedPositions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSharingPointItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/profile/location-sharing/looks": {
+      "get": {
+        "tags": [
+          "LocationSharingEndpoints"
+        ],
+        "operationId": "ListMySharingLooks",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSharingLookItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/measurements": {
       "get": {
         "tags": [
@@ -50045,6 +50630,108 @@
           }
         }
       },
+      "LiveBoard": {
+        "required": [
+          "isCollecting",
+          "samplingSeconds",
+          "at",
+          "people"
+        ],
+        "type": "object",
+        "properties": {
+          "isCollecting": {
+            "type": "boolean"
+          },
+          "samplingSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LivePerson"
+            }
+          }
+        }
+      },
+      "LivePerson": {
+        "required": [
+          "sessionId",
+          "person",
+          "isPaused",
+          "endsAt",
+          "point"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonItem"
+          },
+          "isPaused": {
+            "type": "boolean"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "point": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LivePoint"
+              }
+            ]
+          }
+        }
+      },
+      "LivePoint": {
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracyMeters",
+          "measuredAt",
+          "isOld",
+          "isInaccurate"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "type": "number",
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isOld": {
+            "type": "boolean"
+          },
+          "isInaccurate": {
+            "type": "boolean"
+          }
+        }
+      },
       "LiveSignal": {
         "required": [
           "kind"
@@ -56394,6 +57081,56 @@
           }
         }
       },
+      "OwnSharing": {
+        "required": [
+          "id",
+          "shiftName",
+          "facilityName",
+          "startedAt",
+          "endsAt",
+          "isPaused",
+          "needsConsent",
+          "isThisDevice",
+          "lastPointAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftName": {
+            "type": "string"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isPaused": {
+            "type": "boolean"
+          },
+          "needsConsent": {
+            "type": "boolean"
+          },
+          "isThisDevice": {
+            "type": "boolean"
+          },
+          "lastPointAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "PageOfActivityItem": {
         "required": [
           "items",
@@ -58180,6 +58917,63 @@
           }
         }
       },
+      "PageOfSharingLookItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharingLookItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfSharingPointItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharingPointItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfSharingSessionItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharingSessionItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfShiftItem": {
         "required": [
           "items",
@@ -59468,7 +60262,8 @@
           "RequestWorkPermits",
           "ApproveWorkPermits",
           "StartWorkPermits",
-          "ApproveEnvironmentLimits"
+          "ApproveEnvironmentLimits",
+          "ViewLiveLocations"
         ]
       },
       "PermissionScope": {
@@ -68792,6 +69587,361 @@
           }
         }
       },
+      "SharingAudience": {
+        "enum": [
+          "Site",
+          "Organization"
+        ]
+      },
+      "SharingConsent": {
+        "required": [
+          "policyNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "policyNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SharingEndReason": {
+        "enum": [
+          "Stopped",
+          "ShiftOver",
+          "Absent",
+          "MembershipEnded",
+          "SignedOut",
+          "PolicyWithdrawn",
+          null
+        ]
+      },
+      "SharingLookItem": {
+        "required": [
+          "sessionId",
+          "viewer",
+          "firstAt",
+          "lastAt",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "viewer": {
+            "$ref": "#/components/schemas/PersonItem"
+          },
+          "firstAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SharingPointItem": {
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracyMeters",
+          "measuredAt",
+          "receivedAt",
+          "keepUntil",
+          "isOld",
+          "isInaccurate"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "type": "number",
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "keepUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isOld": {
+            "type": "boolean"
+          },
+          "isInaccurate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SharingPolicyChange": {
+        "required": [
+          "number",
+          "purpose",
+          "audience",
+          "samplingSeconds",
+          "retentionHours"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SharingAudience"
+          },
+          "samplingSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "retentionHours": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SharingPolicyItem": {
+        "required": [
+          "number",
+          "terms",
+          "decidedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terms": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SharingTerms"
+              }
+            ]
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "SharingReceipt": {
+        "required": [
+          "isStored"
+        ],
+        "type": "object",
+        "properties": {
+          "isStored": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SharingSessionItem": {
+        "required": [
+          "id",
+          "shiftName",
+          "facilityName",
+          "startedAt",
+          "endedAt",
+          "endReason",
+          "policyNumber",
+          "pointCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftName": {
+            "type": "string"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "endReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SharingEndReason"
+              }
+            ]
+          },
+          "policyNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pointCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SharingShift": {
+        "required": [
+          "shiftId",
+          "shiftName",
+          "facilityId",
+          "facilityName",
+          "startsAt",
+          "endsAt"
+        ],
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftName": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SharingSignal": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SharingSignalKind"
+          }
+        }
+      },
+      "SharingSignalKind": {
+        "enum": [
+          "Changed",
+          "Alive",
+          "Ended"
+        ]
+      },
+      "SharingStart": {
+        "required": [
+          "shiftId",
+          "policyNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SharingState": {
+        "required": [
+          "policy",
+          "session",
+          "shifts"
+        ],
+        "type": "object",
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/SharingPolicyItem"
+          },
+          "session": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OwnSharing"
+              }
+            ]
+          },
+          "shifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharingShift"
+            }
+          }
+        }
+      },
+      "SharingTerms": {
+        "required": [
+          "purpose",
+          "audience",
+          "samplingSeconds",
+          "retentionHours"
+        ],
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SharingAudience"
+          },
+          "samplingSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "retentionHours": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ShiftChange": {
         "required": [
           "version",
@@ -69267,6 +70417,33 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/LiveSignal"
+          },
+          "eventType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reconnectionInterval": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SseItemOfSharingSignal": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SharingSignal"
           },
           "eventType": {
             "type": [
@@ -74914,6 +76091,9 @@
     },
     {
       "name": "FieldServiceEndpoints"
+    },
+    {
+      "name": "LocationSharingEndpoints"
     },
     {
       "name": "FileEndpoints"

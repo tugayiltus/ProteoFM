@@ -55,6 +55,7 @@ import {
   ShieldCheckIcon,
   ShieldExclamationIcon,
   ShoppingCartIcon,
+  SignalIcon,
   SparklesIcon,
   TableCellsIcon,
   TagIcon,
@@ -102,6 +103,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
         { href: '/profile', text: 'profile', icon: UserCircleIcon },
         { href: '/profile/security', text: 'security', icon: ShieldCheckIcon },
         { href: '/profile/data', text: 'personalData', icon: LockClosedIcon },
+        { href: '/profile/location-sharing', text: 'locationSharing', icon: MapPinIcon },
         { href: '/profile/notifications', text: 'preferences', icon: BellAlertIcon },
       ],
     },
@@ -137,6 +139,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   if (isAllowedSomewhere(account, 'HandleIncidents')) {
     groups[0]?.items.push({ href: INCIDENTS_ADDRESS, text: 'incidents', icon: ShieldExclamationIcon });
     groups[0]?.items.push({ href: HANDOVERS_ADDRESS, text: 'handovers', icon: HandRaisedIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewLiveLocations')) {
+    groups[0]?.items.push({ href: '/dispatch/live', text: 'liveBoard', icon: SignalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageVisitors')) {
@@ -267,6 +273,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   if (isAllowed(account, 'ManageOrgSettings')) {
     administration.push({ href: '/admin/workflows', text: 'workflows', icon: BoltIcon });
     administration.push({ href: '/admin/finding-rule', text: 'findingRule', icon: ExclamationTriangleIcon });
+    administration.push({ href: '/admin/location-sharing', text: 'sharingPolicy', icon: MapPinIcon });
     administration.push({ href: '/settings/translations', text: 'translations', icon: LanguageIcon });
     administration.push({ href: '/admin/organization', text: 'organization', icon: Cog6ToothIcon });
     administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });

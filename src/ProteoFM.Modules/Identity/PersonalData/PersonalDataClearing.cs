@@ -144,6 +144,7 @@ public sealed class PersonalDataClearing(
             .ExecuteDeleteAsync(cancellationToken);
         await visitCloser.CloseClearedAsync(member.Id, actorId, cancellationToken);
         await ClearFieldServiceAsync(member, phones, neutral, cancellationToken);
+        await ClearSharedPositionsAsync(member.Id, cancellationToken);
         foreach (var own in await context.PersonalDataRequests
             .Where(row => row.UserId == member.UserId && row.Details != null).ToListAsync(cancellationToken))
         {
@@ -192,6 +193,20 @@ public sealed class PersonalDataClearing(
         context.RemoveRange(rows);
         context.RemoveRange(files);
         files.ForEach(events.PublishRemoval);
+    }
+
+    /// <summary>
+    /// Deletes where the person was and who looked at it. The looks of this person at others belong to those others. They
+    /// stay until their time has passed, and show the neutral name.
+    /// </summary>
+    private async Task ClearSharedPositionsAsync(Guid membershipId, CancellationToken cancellationToken)
+    {
+        var own = context.SharingSessions.Where(row => row.MembershipId == membershipId);
+        await context.SharingPoints.Where(row => own.Any(session => session.Id == row.SessionId))
+            .ExecuteDeleteAsync(cancellationToken);
+        await context.SharingLooks.Where(row => own.Any(session => session.Id == row.SessionId))
+            .ExecuteDeleteAsync(cancellationToken);
+        await own.ExecuteDeleteAsync(cancellationToken);
     }
 
     /// <summary>

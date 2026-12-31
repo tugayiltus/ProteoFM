@@ -3,6 +3,7 @@ using ProteoFM.Api.Auth;
 using ProteoFM.Api.Files;
 using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
@@ -95,11 +96,12 @@ internal static class MessagingEndpoints
 
     /// <summary>Stays open as server-sent events. The end of the server ends it too, so a restart waits for nobody.</summary>
     private static async Task<ServerSentEventsResult<LiveSignal>> FollowAsync(
-        HttpContext http, LiveMessages live, IHostApplicationLifetime lifetime, CancellationToken cancellationToken)
+        HttpContext http, LiveMessages live, LiveConnections connections, IHostApplicationLifetime lifetime,
+        CancellationToken cancellationToken)
     {
         var session = http.GetSession();
         await live.RequireAsync(session, cancellationToken);
-        http.Response.RegisterForDispose(live.Enter(session));
+        http.Response.RegisterForDispose(connections.Enter(session, "message.too_many_connections"));
         var end = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.ApplicationStopping);
         http.Response.RegisterForDispose(end);
         return TypedResults.ServerSentEvents(live.FollowAsync(session, end.Token));

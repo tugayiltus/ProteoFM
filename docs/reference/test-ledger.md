@@ -633,6 +633,17 @@ has no record yet (ADR-0051).
 | A trial writes nothing, a published version never changes, and a stopped rule does nothing | `AutomationTests.ATrialAnswersAndWritesNothing`, `AutomationTests.APublishedVersionNeverChanges`, `AutomationTests.AStoppedRuleDoesNothingAndAnOldVersionEnds` | Written |
 | Rules, trial, versions, history, own roles and names of states in the web app | `workflows.test.tsx`, `ownRoles.test.tsx`, `workflows.spec.ts`, `screens.spec.ts` | Written |
 | Isolation, and a trial that is over is read-only | `IsolationCatalogTests`, `TrialReadOnlyTests` | Written |
+| G9-T: a refused permission of the device does not stop an assignment by hand | `LiveBoardTests.ARefusedDevicePermissionDoesNotStopAnAssignmentByHand` | Written, not run yet |
+| G9-T: no sample is taken in a break, after the membership or after the shift | `SharingSessionTests.NoSampleIsTakenInABreak`, `SharingSessionTests.NoSampleIsTakenAfterTheMembershipEnded`, `SharingSessionTests.NoSampleIsTakenAfterThePersonLeftTheSite`, `SharingSessionTests.NoSampleIsTakenAfterTheShift`, `SharingRulesTests` | Written, not run yet |
+| G9-T: a late point from outside the session is refused | `SharingSessionTests.ALatePointFromOutsideTheSessionIsRefused` | Written, not run yet |
+| G9-T: nobody without the right at the site gets the live stream, also not after the right is lost | `LiveBoardTests.OnlyTheOwnPermissionAtTheSiteOpensTheBoardAndTheStream`, `LiveBoardTests.ALostRightEndsTheStream` | Written, not run yet |
+| G9-T: a track goes after its retention | `SharingSweepTests.ATrackGoesAfterItsRetention` | Written, not run yet |
+| G9: the person sees who looked, personal data is cleared, and a vendor reads nothing | `LiveBoardTests.ThePersonSeesWhoHasLooked`, `PersonalDataTests.ClearingDeletesTheSharedPositionsOfThePerson`, `LocationSharingIsolationTests` | Written, not run yet |
+| G9: the organization decides about purpose, audience, sampling and retention in the web app, and withdraws the decision | `sharingPolicy.test.tsx`, `screens.spec.ts` | Written, not run yet |
+| G9: a person starts, pauses and stops sharing the own position, with the rules before the button and a sign above every page | `locationSharing.test.tsx`, `screens.spec.ts` | Written, not run yet |
+| G9: this browser sends at the pace of the organization, only while the page is visible, keeps nothing and ends at once | `sender.test.tsx` | Written, not run yet |
+| G9: a person sees the own sessions, the own track and who looked at it | `history.test.tsx` | Written, not run yet |
+| G9: the live board of one site takes the positions off the screen with the connection, the right or the page | `liveBoard.test.tsx`, `liveLocation.spec.ts`, `screens.spec.ts` | Written, not run yet |
 
 ## G10, translation of content
 
@@ -950,7 +961,7 @@ The state changes to Passed with the first green run.
 | G7: the time up to the end of a permit is a cost of labour, and an own role that approves permits is asked | `WorkPermitExpiryTests.TheTimeUpToTheEndOfThePeriodIsACost`, `WorkPermitExpiryTests.AnOwnRoleThatApprovesPermitsIsAsked` | Written, not run yet |
 | G8 (F2) | Environmental duties | G8-T: `EnvironmentPeriodTests`, `EnvironmentThresholdTests`, `EnvironmentBreachTests`, `EnvironmentEvidenceTests`; web: `environment.test.tsx`, `obligationSteps.test.tsx`, `evidence.test.tsx`, `notifications.test.tsx`, `environment.spec.ts` | Server part and pages written, not run yet |
 | G8: a vendor reads nothing of the environment, own roles decide on limits and hear of a breach, and the worker opens corrective work by the rule | `EnvironmentBreachTests.TheDatabaseHidesTheEnvironmentFromAVendor`, `EnvironmentBreachTests.AnOwnRoleThatPlansHearsOfABreach`, `EnvironmentBreachTests.TheWorkerOpensCorrectiveWorkByTheRule`, `EnvironmentThresholdTests.AnOwnRoleDecidesOnLimitsOnlyWithThePermission` | Written, not run yet |
-| G9 (F2) | Continuous location during a shift | G9-T | Planned |
+| G9 (F2) | Continuous location during a shift | G9-T | Server part written, not run yet, see the rows of G9. The pages are open |
 | S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Written |
 | S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Written |
 | S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Written, not run yet |

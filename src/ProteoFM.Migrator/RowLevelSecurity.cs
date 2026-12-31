@@ -3527,4 +3527,74 @@ internal static class RowLevelSecurity
         REVOKE SELECT (tenant_id, automatic_work, changed_by) ON org.finding_rules FROM proteofm_worker;
         REVOKE SELECT (created_at) ON org.work_types FROM proteofm_worker;
         """;
+
+    /// <summary>
+    /// A decision about live positions never changes, a session that is over never opens again, and a position is never
+    /// rewritten. The worker finds what is due before it knows the organization. It cannot read where somebody was.
+    /// </summary>
+    public const string LiveLocation =
+        """
+        ALTER TABLE org.sharing_policies ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sharing_policies FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sharing_policies USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.sharing_policies TO proteofm_api;
+        GRANT SELECT ON org.sharing_policies TO proteofm_worker;
+
+        ALTER TABLE org.sharing_sessions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sharing_sessions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sharing_sessions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.sharing_sessions FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        CREATE POLICY only_open_ones_change ON org.sharing_sessions AS RESTRICTIVE FOR UPDATE
+            USING (ended_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (policy_number, consented_at, active_since, paused_at, ended_at, end_reason, keep_until),
+            DELETE ON org.sharing_sessions TO proteofm_api;
+        GRANT SELECT, UPDATE (ended_at, end_reason, keep_until), DELETE ON org.sharing_sessions TO proteofm_worker;
+
+        ALTER TABLE org.sharing_points ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sharing_points FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sharing_points USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.sharing_points FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        GRANT SELECT, INSERT, UPDATE (keep_until), DELETE ON org.sharing_points TO proteofm_api;
+        GRANT SELECT (tenant_id, session_id, measured_at, keep_until), DELETE ON org.sharing_points TO proteofm_worker;
+
+        ALTER TABLE org.sharing_looks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sharing_looks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sharing_looks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (last_at, count), DELETE ON org.sharing_looks TO proteofm_api;
+        GRANT SELECT (tenant_id, session_id), DELETE ON org.sharing_looks TO proteofm_worker;
+
+        -- Sharing ends with the sign-in that started it. The key and the person of a sign-in stay closed to the worker.
+        GRANT SELECT (tenant_id, id, last_seen_at, expires_at) ON identity.sessions TO proteofm_worker;
+
+        -- Where the people of an organization are is not for its vendors.
+        CREATE POLICY not_for_vendors ON org.sharing_policies AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.sharing_sessions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.sharing_points AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.sharing_looks AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        """;
+
+    /// <summary>
+    /// Without the application nobody deletes positions when their time is over. So the way back stops while there is one.
+    /// </summary>
+    public const string LiveLocationDown =
+        """
+        ALTER TABLE org.sharing_sessions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.sharing_sessions) THEN
+                RAISE EXCEPTION 'There are shared positions. The version before cannot keep or delete them.';
+            END IF;
+        END $$;
+        REVOKE SELECT (tenant_id, id, last_seen_at, expires_at) ON identity.sessions FROM proteofm_worker;
+        """;
 }

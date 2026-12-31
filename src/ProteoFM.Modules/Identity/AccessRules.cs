@@ -80,6 +80,9 @@ public enum Permission
 
     /// <summary>Approves or refuses the limits that somebody else wrote for an environmental obligation (ADR-0071).</summary>
     ApproveEnvironmentLimits,
+
+    /// <summary>Sees where people are who share their position during a shift. No role below the administrator has it.</summary>
+    ViewLiveLocations,
 }
 
 /// <summary>Something that gives permissions at one facility, or in the whole organization without a facility.</summary>

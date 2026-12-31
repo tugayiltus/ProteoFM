@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace ProteoFM.IntegrationTests.Support;
 
-/// <summary>One open window that follows the messages of its person.</summary>
+/// <summary>One open window that follows the messages of its person, or something else that is live.</summary>
 public sealed class LiveConnection : IDisposable
 {
     private const string DataLine = "data: ";
@@ -28,13 +28,14 @@ public sealed class LiveConnection : IDisposable
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    public static async Task<LiveConnection> OpenAsync(ApiHost api, TestOrganization organization, BrowserClient browser)
+    public static async Task<LiveConnection> OpenAsync(
+        ApiHost api, TestOrganization organization, BrowserClient browser, string path = "messages/live")
     {
         ArgumentNullException.ThrowIfNull(api);
         ArgumentNullException.ThrowIfNull(organization);
         ArgumentNullException.ThrowIfNull(browser);
         var http = new HttpClient(api.Server.CreateHandler()) { BaseAddress = new Uri("https://localhost") };
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/orgs/{organization.Id}/messages/live");
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/orgs/{organization.Id}/{path}");
         request.Headers.Add("Cookie", $"{BrowserClient.SessionCookie}={browser.SessionKey}");
         var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, Token);
         return new LiveConnection(http, response, await response.Content.ReadAsStreamAsync(Token));

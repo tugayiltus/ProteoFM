@@ -43,6 +43,7 @@ import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { onResults } from '../test/results';
 import { inspectionRounds } from '../test/rounds';
 import { onSecurity } from '../test/security';
+import { onSharing } from '../test/sharing';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
 import { onTranslations } from '../test/translations';
@@ -85,7 +86,7 @@ export function server(locale = 'en') {
   const person = administrator({ organizations: [NORTH, SOUTH], permissions: [
     ...WHOLE_ORGANIZATION, ...STOCK_RIGHTS, ...([
       'ViewReports', 'HandleIncidents', 'ManageVisitors', 'RequestWorkPermits', 'ApproveWorkPermits', 'StartWorkPermits',
-      'ApproveEnvironmentLimits',
+      'ApproveEnvironmentLimits', 'ViewLiveLocations',
     ] as const).map((permission) => ({ permission, facilityIds: null })),
   ] });
   const api = new FakeApi({
@@ -240,9 +241,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+  return onSharing(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
     onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  ))))))));
+  )))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
@@ -265,9 +266,11 @@ export async function open(page: Page, path: string, api: FakeApi) {
     window.EventSource = class extends EventTarget {
       static readonly CLOSED = 2;
       onmessage: ((event: { data: string }) => void) | null = null;
-      constructor() {
+      constructor(url: string) {
         super();
-        setTimeout(() => this.onmessage?.({ data: '{"kind":"Alive"}' }));
+        // The live board waits for its first change before it reads anything.
+        const kind = url.includes('/dispatch/live/') ? 'Changed' : 'Alive';
+        setTimeout(() => this.onmessage?.({ data: JSON.stringify({ kind }) }));
       }
 
       close = () => undefined;

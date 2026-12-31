@@ -23,7 +23,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.assignment_policies", "org.certificates", "org.cleaning_rounds", "org.control_plans",
         "org.environment_obligations", "org.file_deletions", "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
         "org.patrol_rounds", "org.place_checks", "org.request_approval_steps", "org.security_incidents",
-        "org.security_visitors", "org.sla_periods", "org.stock_balances", "org.vendor_contracts",
+        "org.security_visitors", "org.sharing_points", "org.sharing_sessions", "org.sla_periods", "org.stock_balances", "org.vendor_contracts",
         "org.vendor_documents", "org.work_order_recurrences", "org.work_orders", "org.work_permits", "platform.outbox",
     ];
 
@@ -170,6 +170,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.security_visitors.host_user_id", // Checked when the visitor arrives. Only the name is shown.
         "org.security_visitors.recorded_by", // History.
         "org.service_calls.created_by", // History.
+        "org.sharing_sessions.sign_in_id", // The sign-in is deleted earlier. It is only compared.
         "org.shift_handovers.created_by", // History.
         "org.skills.work_type_ids", // Checked when the skill is saved. A type that is gone needs nothing.
         "org.stock_movements.moved_by", // History. The ledger outlives the person.
@@ -559,6 +560,20 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY not_for_vendors ON org.security_visitors AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY worker_due ON org.security_visitors FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL);
+        CREATE POLICY not_for_vendors ON org.sharing_looks AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.sharing_points AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.sharing_points FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL);
+        CREATE POLICY not_for_vendors ON org.sharing_policies AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.sharing_sessions AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_open_ones_change ON org.sharing_sessions AS RESTRICTIVE FOR UPDATE USING (ended_at IS
+            NULL) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.sharing_sessions FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL);
         CREATE POLICY not_for_vendors ON org.status_names AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);

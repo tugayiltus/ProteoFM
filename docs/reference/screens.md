@@ -176,6 +176,19 @@ Side effects: a new password ends all other sessions. Removing a connection asks
 - **API:** `GET /notifications`, `POST /notifications/{id}/read`, `POST /notifications/read-all`.
 - **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`.
 
+## `/profile/location-sharing` Share my position
+
+- **Who:** every member, only for themselves and the current organization.
+- **Before the start:** purpose, who can look, time between two positions and time to keep them stand above the button. The
+  browser is asked for its permission only after the person has pressed it. A refusal is explained and starts nothing.
+- **While it runs:** pause, resume, stop, and a new consent after a new decision. A notice stands above every page of the app
+  while this browser sends. After a new start of the app nothing is sent until the person says so again.
+- **Other sign-ins:** only the one that started can send. Every other one can stop (ADR-0074).
+- **History:** the own sessions with the reason of the end, the positions that are still kept with time, accuracy and the end of
+  the keeping, and who looked. There is no map and no link to one, because a position never leaves the installation.
+- **API:** `GET` of `/profile/location-sharing` and of `/sessions`, `/sessions/{id}/points` and `/looks` below it, `POST` of `/start`, `/pause`, `/resume`, `/consent` and `/stop` below it.
+- **Tests:** `locationSharing.test.tsx`, `sender.test.tsx`, `history.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
+
 ## `/profile/notifications` Notification settings
 
 - **Who:** every member, only for themselves and the current organization.
@@ -646,6 +659,27 @@ connection shows.
 - **Choice:** whether corrective work is created never, only for critical findings or for every finding. It counts for
   inspections that are handed in and measurements outside of their limits from now on. A change by somebody else in the meantime is not overwritten.
 - **Tests:** `findings.test.tsx`, `screens.spec.ts`, `CorrectiveWorkTests`.
+
+## `/dispatch/live` Live positions
+
+- **Who:** `ViewLiveLocations` in the chosen site. The list of sites also needs `ViewLocations`.
+- **Shows:** the people who share right now, with coordinates, accuracy, time, break and end of the shift. An old or inaccurate
+  position says so in words. There is no map and no link to one, because a position never leaves the installation.
+- **Looks:** each one is recorded for the people on the board (ADR-0074), so nothing is read before a site is chosen, and
+  nothing while the page is not visible.
+- **Live:** the stream says only that something has changed, and the board is read again. When the connection, the right or the
+  session is gone, the positions disappear at once. They are never in the cache of the queries.
+- **API:** `GET /dispatch/live`, `GET /dispatch/live/stream`.
+- **Tests:** `liveBoard.test.tsx`, `liveLocation.spec.ts`, `screens.spec.ts`, `problems.test.tsx`.
+
+## `/admin/location-sharing` Rules for live positions
+
+- **Who:** `ManageOrgSettings` for the whole organization. **API:** `GET`, `PUT` and `DELETE /location-sharing-policy`.
+- **Fields:** purpose, who can look, seconds between two positions (15 to 900) and hours to keep a position (1 to 720). All are
+  required, and nothing is suggested for the first decision.
+- Without a decision the page says that nothing is collected. A new decision stops the intake until each person agrees to it.
+  Withdrawing asks first and ends every session (ADR-0074). A change by somebody else in the meantime is not overwritten.
+- **Tests:** `sharingPolicy.test.tsx`, `screens.spec.ts`, `SharingPolicyTests`.
 
 ## `/settings/translations` Translations
 

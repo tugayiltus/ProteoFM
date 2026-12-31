@@ -21,6 +21,7 @@ internal sealed class ShiftConfiguration : IEntityTypeConfiguration<Shift>
                 "ck_shifts_weekdays", "cardinality(weekdays) > 0 AND weekdays <@ ARRAY[1, 2, 3, 4, 5, 6, 7]");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Name }).IsUnique();
