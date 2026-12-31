@@ -40,7 +40,10 @@ public sealed class WorkPermitTests(DatabaseFixture database, StorageFixture sto
         Assert.Equal(Conflict("wrong_state"), (await Office.TryStartAsync(Technician.Client, permit)).Refusal);
 
         var other = await SignInAsync("other", Role.Technician);
-        Assert.Equal(Forbidden, (await Office.TryStepAsync(other.Client, permit, "review")).Refusal);
+        // The work belongs to somebody else, so this person does not even hear that the permit exists.
+        Assert.Equal(
+            (HttpStatusCode.NotFound, "not_found"),
+            (await Office.TryStepAsync(other.Client, permit, "review")).Refusal);
         var planner = await SignInAsync("planner", Role.Planner);
         Assert.Equal(Forbidden, (await Office.TryStepAsync(planner.Client, permit, "review")).Refusal);
 
@@ -273,8 +276,8 @@ public sealed class WorkPermitTests(DatabaseFixture database, StorageFixture sto
 
     private Task<object?> HasWorkedAsync(Guid work, Guid member) => Organization.ExecuteAsync(
         """
-        INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at, ended_at)
-        SELECT $1, gen_random_uuid(), $2, user_id, 'Timer', now() - interval '1 hour', now()
+        INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at, ended_at, minutes)
+        SELECT $1, gen_random_uuid(), $2, user_id, 'Timer', now() - interval '1 hour', now(), 60
         FROM identity.memberships WHERE id = $3
         """,
         Organization.Id, work, member);
