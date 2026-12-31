@@ -79,6 +79,50 @@ public sealed class SampleSweepTests(DatabaseFixture database) : ChannelTestBase
     }
 
     [Fact]
+    public async Task SumsOfADayKnowThatTheCounterFellOnAnEarlierOne()
+    {
+        var channel = await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Main));
+        var first = Today.AddDays(-1);
+        var second = first.AddDays(1);
+        var key = await ConnectAsync();
+        await StoreAsync(
+            key, SampleOf(Main, At(first, 0), 1000), SampleOf(Main, At(first, 10), 1010), SampleOf(Main, At(first, 20), 3));
+        await GoToAsync(At(second.AddDays(1)));
+        await StoreAsync(key, SampleOf(Main, At(second, 600), 5), SampleOf(Main, At(second, 610), 8));
+        var before = await PartsTextAsync(channel, second, "Day");
+        await GoToAsync(At(second.AddDays(KeptDays + 1)));
+
+        // A run sums one day of a channel.
+        await SweepAsync();
+        await SweepAsync();
+
+        Assert.Equal(0, await CountSamplesAsync());
+        Assert.Equal(before, await PartsTextAsync(channel, second, "Day"));
+        var series = await SeriesAsync($"channels/{channel}", second);
+        Assert.Null(NumberOf(series, "use"));
+        Assert.Equal(2, Assert.Single(PartsOf(series)).GetProperty("lower").GetInt32());
+        Assert.Equal(10m, NumberOf(await SeriesAsync($"channels/{channel}", first, second), "use"));
+    }
+
+    [Theory]
+    [InlineData("Good")]
+    [InlineData("Bad")]
+    public async Task AChannelWhoseSamplesAreSummedIsSilentAndNotWithoutASample(string quality)
+    {
+        var channel = await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Main));
+        var sent = Now;
+        await StoreAsync(await ConnectAsync(), SampleOf(Main, sent, 1, quality: quality));
+        await GoToAsync(sent.AddDays(KeptDays + 2));
+
+        await SweepAsync();
+
+        Assert.Equal(0, await CountSamplesAsync());
+        var connection = await Planner.ReadAsync($"channels/{channel}/connection");
+        Assert.Equal("Silent", TextOf(connection, "state"));
+        Assert.Equal(sent, connection.GetProperty("lastSampleAt").GetDateTimeOffset(), TimeSpan.FromMinutes(15));
+    }
+
+    [Fact]
     public async Task SumsGoAfterTheirOwnTime()
     {
         var channel = await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Main));

@@ -21,10 +21,13 @@ internal static class CounterResets
     /// <param name="resets">The resets of one meter.</param>
     /// <param name="number">The period that needs them.</param>
     /// <param name="end">The end of the values that are read.</param>
-    public static IEnumerable<SumEpoch> ToEpochs(this IEnumerable<CounterReset> resets, int number, DateTimeOffset end)
+    /// <param name="conversion">From the unit of the meter to the one of the channel.</param>
+    public static IEnumerable<SumEpoch> ToEpochs(
+        this IEnumerable<CounterReset> resets, int number, DateTimeOffset end, Conversion conversion)
     {
         var rows = resets.ToList();
         return rows.Select((row, index) => new SumEpoch(
-            number, row.Epoch, row.ObservedAt, index + 1 < rows.Count ? rows[index + 1].ObservedAt : end));
+            number, row.Epoch, row.ObservedAt, index + 1 < rows.Count ? rows[index + 1].ObservedAt : end,
+            decimal.Round(conversion.Apply(row.Value), SampleValues.Decimals)));
     }
 }
