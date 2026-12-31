@@ -50,6 +50,7 @@ import {
   MapPinIcon,
   PaperAirplaneIcon,
   PauseCircleIcon,
+  PencilSquareIcon,
   PresentationChartBarIcon,
   PresentationChartLineIcon,
   QrCodeIcon,
@@ -218,6 +219,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ManageWorkOrders')) {
     groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
+    groups[0]?.items.push({ href: '/suggestions', text: 'suggestions', icon: PencilSquareIcon });
     groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
     groups[0]?.items.push({ href: '/work-schedule', text: 'workSchedule', icon: CalendarIcon });
@@ -301,6 +303,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/finding-rule', text: 'findingRule', icon: ExclamationTriangleIcon });
     administration.push({ href: '/admin/location-sharing', text: 'sharingPolicy', icon: MapPinIcon });
     administration.push({ href: '/settings/translations', text: 'translations', icon: LanguageIcon });
+    administration.push({ href: '/settings/assistance', text: 'assistance', icon: SparklesIcon });
     administration.push({ href: '/admin/organization', text: 'organization', icon: Cog6ToothIcon });
     administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });
   }

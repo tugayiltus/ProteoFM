@@ -68,14 +68,18 @@ public sealed class SharingFactReader(
         });
     }
 
-    private async Task<ILookup<Guid, Absence>> ReadAbsencesAsync(
+    private async Task<ILookup<Guid, TimeSlot>> ReadAbsencesAsync(
         IReadOnlyCollection<SharingSession> sessions, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var members = sessions.Select(row => row.MembershipId).ToList();
         var since = sessions.Min(row => row.StartedAt);
-        return (await context.Absences.AsNoTracking()
+        var own = await context.Absences
             .Where(row => members.Contains(row.MembershipId) && row.StartsAt <= now && row.EndsAt > since)
-            .ToListAsync(cancellationToken)).ToLookup(row => row.MembershipId);
+            .Select(row => new { row.MembershipId, row.StartsAt, row.EndsAt }).ToListAsync(cancellationToken);
+        var outside = await context.OutsideAvailabilities.Where(OutsidePlan.IsAway)
+            .Where(row => members.Contains(row.MembershipId) && row.StartsAt <= now && row.EndsAt > since)
+            .Select(row => new { row.MembershipId, row.StartsAt, row.EndsAt }).ToListAsync(cancellationToken);
+        return own.Concat(outside).ToLookup(row => row.MembershipId, row => new TimeSlot(row.StartsAt, row.EndsAt));
     }
 
     /// <summary>The end of the shift that each session belongs to, as it is planned now.</summary>

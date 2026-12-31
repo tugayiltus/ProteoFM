@@ -7,10 +7,10 @@ using ProteoFM.Modules.Telemetry;
 
 namespace ProteoFM.Modules.Machines;
 
-/// <summary>What an asset says about itself: its channels with their last value, and the open events of its machine.</summary>
+/// <summary>What an asset says about itself: its channels with their last value, the use of its submeters, and the open events of its machine.</summary>
 public sealed class AssetSignalReader(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, ChannelReader channels,
-    MachineEventReader machines)
+    MachineEventReader machines, SeriesReader series)
 {
     private const int MostAlarms = 100;
 
@@ -27,7 +27,7 @@ public sealed class AssetSignalReader(
                 .Take(MostAlarms).ToListAsync(token);
             var grants = await context.ReadGrantsAsync(active.UserId, token);
             return new AssetSignals(
-                await ReadChannelsAsync(scope, asset.Id, token),
+                await ReadChannelsAsync(scope, asset.Id, token), await series.ReadSubmetersAsync(scope, asset.Id, token),
                 await machines.DescribeAsync(latest, grants, active.UserId, token), await open.CountAsync(token));
         }, cancellationToken);
     }

@@ -21,4 +21,10 @@ public sealed class IntegrationOptions
 
     /// <summary>A file with made up records in place of a real system, one JSON object in each line. Without it nothing is asked.</summary>
     public string? FakeErpFile { get; set; }
+
+    /// <summary>A file that is the ledger in place of a real system. Without it no cost leaves the product.</summary>
+    public string? FakeLedgerFile { get; set; }
+
+    /// <summary>The made up ledger takes no expense of this day or an earlier one.</summary>
+    public DateOnly? FakeLedgerClosedUntil { get; set; }
 }

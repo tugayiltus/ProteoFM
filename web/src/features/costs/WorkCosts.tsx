@@ -13,8 +13,10 @@ import { useWorkVendorJobs } from '../vendors/vendors';
 import type { WorkOrderDetails } from '../workOrders/workOrders';
 import { CostTable } from './CostTable';
 import { CostTotals } from './CostTotals';
+import { SendToLedger } from './SendToLedger';
 import { ServiceDialog } from './ServiceDialog';
 import { COSTS_ADDRESS, useCosts } from './costs';
+import { ledgerOfWork } from './ledger';
 
 /** Only a job of a vendor has hours from outside, so without one there is nothing to add here. */
 function AddService({ workOrder }: { workOrder: WorkOrderDetails }) {
@@ -42,7 +44,11 @@ function Costs({ workOrder }: { workOrder: WorkOrderDetails }) {
       {data && data.items.length > 0 && <CostTable label={t('costs.title')} costs={data.items} hasPlace={false} />}
       <CostTotals filter={{ workOrderId: id }} />
       {isAllowedIn(account, 'ManageCosts', facilityId) && isAllowedSomewhere(account, 'ViewVendors') && <AddService workOrder={workOrder} />}
-      <HStack><Link href={`${COSTS_ADDRESS}?work=${id}`}>{t('costs.allOfWork')}</Link></HStack>
+      {isAllowedIn(account, 'ManageCosts', facilityId) && !workOrder.isSample && data && data.items.length > 0 && <SendToLedger workOrder={workOrder} />}
+      <HStack gap={4} wrap="wrap">
+        <Link href={`${COSTS_ADDRESS}?work=${id}`}>{t('costs.allOfWork')}</Link>
+        <Link href={ledgerOfWork(id)}>{t('ledger.ofWork')}</Link>
+      </HStack>
     </SettingsGroup>
   );
 }

@@ -231,6 +231,7 @@ organization.MapReports();
 organization.MapDashboards();
 organization.MapReportSchedules();
 organization.MapIntegrations();
+organization.MapLedgers();
 organization.MapNotifications();
 organization.MapMessaging();
 organization.MapWorkOrderRecurrence();

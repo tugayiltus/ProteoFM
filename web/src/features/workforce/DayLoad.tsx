@@ -25,9 +25,9 @@ export function DayLoad({ person: { shifts, absences }, day, timeZone }: { perso
           <FreeTime load={load} />
         </VStack>
       ))}
-      {away.map(({ id, startsAt, endsAt }) => (
+      {away.map(({ id, startsAt, endsAt, isOutside }) => (
         <Text key={id} weight="semibold">
-          {t('schedule.away', { from: dateTimeIn(timeZone, startsAt), to: dateTimeIn(timeZone, endsAt) })}
+          {t(isOutside ? 'schedule.awayOutside' : 'schedule.away', { from: dateTimeIn(timeZone, startsAt), to: dateTimeIn(timeZone, endsAt) })}
         </Text>
       ))}
     </VStack>

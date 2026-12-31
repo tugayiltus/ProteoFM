@@ -50,7 +50,27 @@ internal static class WorkforceEndpoints
         leave.MapPost("/{id:guid}/cancel", CancelLeaveAsync).WithName("CancelLeave");
         leave.MapGet("/{id:guid}/impact", ReadLeaveImpactAsync).WithName("GetLeaveImpact");
         leave.MapPost("/{id:guid}/decision", DecideLeaveAsync).WithName("DecideLeave");
+
+        var conflicts = organization.MapGroup("/outside-people/conflicts");
+        conflicts.MapGet("", ListOutsideConflictsAsync).WithName("ListOutsideConflicts");
+        conflicts.MapPost("/{id:guid}/decide", DecideOutsideConflictAsync).WithName("DecideOutsideConflict");
     }
+
+    private static async Task<Ok<Page<OutsideConflictItem>>> ListOutsideConflictsAsync(
+        HttpContext http, OutsideConflictService service, CancellationToken cancellationToken, Guid? facilityId = null,
+        OutsideReview? review = null, int? page = null, int? pageSize = null)
+    {
+        QueryValues.Check(("review", review));
+        return TypedResults.Ok(await service.ListAsync(
+            http.GetSession(), facilityId, review, new PageRequest(page, pageSize), cancellationToken));
+    }
+
+    private static async Task<Ok<OutsideConflictItem>> DecideOutsideConflictAsync(
+        Guid id, OutsideDecision decision, HttpContext http, OutsideConflictService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.DecideAsync(
+            http.GetSession(), id, decision, WriteKeys.Read(http.Request, $"DecideOutsideConflict:{id}", decision),
+            Collection(http, "outside-people/conflicts"), cancellationToken));
 
     private static async Task<Ok<Page<ShiftItem>>> ListShiftsAsync(
         HttpContext http, ShiftService service, CancellationToken cancellationToken, Guid? facilityId = null,

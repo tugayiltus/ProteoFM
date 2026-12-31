@@ -84,7 +84,9 @@ public sealed record MachineAlarmItem(
 public sealed record SignalChannel(ChannelItem Channel, decimal? LastValue, string Unit, SampleQuality? LastQuality);
 
 /// <param name="Channels">The channels in use.</param>
+/// <param name="Submeters">What each submeter of the asset counted in the last 7 days.</param>
 /// <param name="OpenAlarms">The open events of the machine, the latest first, at most 100.</param>
 /// <param name="OpenAlarmCount">How many are open altogether.</param>
 public sealed record AssetSignals(
-    IReadOnlyList<SignalChannel> Channels, IReadOnlyList<MachineAlarmItem> OpenAlarms, int OpenAlarmCount);
+    IReadOnlyList<SignalChannel> Channels, IReadOnlyList<SubmeterUse> Submeters, IReadOnlyList<MachineAlarmItem> OpenAlarms,
+    int OpenAlarmCount);

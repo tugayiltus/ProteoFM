@@ -259,7 +259,9 @@
     "energy": "Enerji kullanımı",
     "machineCodes": "Makine kodları",
     "machineDevices": "Bağlı makineler",
-    "machineEvents": "Makine mesajları"
+    "machineEvents": "Makine mesajları",
+    "assistance": "Makine yardımı",
+    "suggestions": "Öneriler"
   },
   "home": {
     "title": "Genel bakış",
@@ -1354,6 +1356,11 @@
     "integration_no_adapter": "Kayıt istenebilecek bir sistem ayarlanmamış. Bu kurulumun işletmecisine başvurun.",
     "integration_source_failed": "Diğer sistem yanıt vermeyi kesti. Gelenler saklandı. Daha sonra tekrar deneyin.",
     "integration_cursor_ended": "Bu okuma sona erdi. Yeni bir okuma başlatın.",
+    "integration_person_matched": "Bu numara veya bu kişi bu sistemde zaten eşleştirilmiş. Önce diğer eşleştirmeyi kaldırın.",
+    "ledger_no_adapter": "Bu kurulum için bir muhasebe sistemi ayarlanmamış. İşletmeciye başvurun.",
+    "ledger_no_connection": "Açık bir bağlantı bu işin muhasebe sistemine maliyet işleyemiyor. Önce bir bağlantı açın.",
+    "ledger_not_failed": "Bu satır yeniden gönderilmeyi beklemiyor. Listeyi yeniden yükleyin.",
+    "ledger_other_ledger": "Bu işin maliyetleri zaten başka bir muhasebe sisteminde. Kalanını oraya gönderin.",
     "integration_supplier_sites": "Tedarikçi bu bağlantının kapsamadığı tesislere de hizmet veriyor. Tüm tesislerini kapsayan bir bağlantı gerekiyor.",
     "channel_unit_mismatch": "Bu birim, seçilen büyüklüğe ve sayacın birimine uymuyor.",
     "channel_exists": "Bu kanal zaten var. Her kaynağın ve her elle okumanın tek kanalı olur.",
@@ -3085,7 +3092,43 @@
     "beside": "Diğer durumlar",
     "besideHelp": "Bu işler alttaki sütunlarda yok. Görmek için sayaca basın.",
     "morePeople_one": "{{count}} kişi daha göster",
-    "morePeople_other": "{{count}} kişi daha göster"
+    "morePeople_other": "{{count}} kişi daha göster",
+    "outside": {
+      "title": "Dış sistemlerden gelen çelişkiler",
+      "help": "Bir dış sistem bu kişiler için planınızdan farklı bir şey söylüyor. Kabul edilen kayıt iş atanırken dikkate alınır, reddedilen alınmaz. İkisi de vardiyaları, izinleri ve yeterlilikleri değiştirmez.",
+      "noneOpen": "Karar bekleyen çelişki yok.",
+      "none": "Çelişki bulunamadı.",
+      "reviews": {
+        "Open": "Açık",
+        "Accepted": "Kabul edildi",
+        "Ignored": "Reddedildi"
+      },
+      "reasons": {
+        "Shift": "Orada yok, ama burada vardiyası var",
+        "Leave": "Dış sisteme göre orada, ama burada yok görünüyor. Kabul etseniz de buradaki yokluk kalır.",
+        "LeaveRequest": "Bu sürede karar bekleyen bir izin talebi var",
+        "Qualification": "Oradaki belge, buradakinden farklı günler için geçerli"
+      },
+      "theirs": "Dış sistem",
+      "ours": "Sizin planınız",
+      "decision": "Karar",
+      "there": "{{from}} – {{to}} arasında orada",
+      "proof": "{{skill}}: {{from}} – {{to}}",
+      "proofFrom": "{{skill}}: {{from}} tarihinden itibaren, süresiz",
+      "withdrawn": "{{skill}}: belge geri alındı",
+      "received": "Geliş: {{time}}",
+      "shift": "{{shift}}: {{hours}}, {{days}}",
+      "notHere": "Bu tesiste şu anda bununla ilgili bir şey yok. Değişmiş ya da başka bir tesise ait.",
+      "toLeave": "İzin taleplerini göster",
+      "accept": "Kabul et",
+      "refuse": "Reddet",
+      "acceptOne": "Kabul et, {{name}}: {{entry}}",
+      "refuseOne": "Reddet, {{name}}: {{entry}}",
+      "accepted": "{{name}} ile ilgili kayıt artık geçerli.",
+      "refused": "{{name}} ile ilgili kayıt geçerli değil. Planınız olduğu gibi kalır.",
+      "fromTo": "{{from}} – {{to}}, dış sisteme göre",
+      "absence": "Bu kayıt dış sistemden geldi. Yalnızca orada değiştirilebilir."
+    }
   },
   "schedule": {
     "title": "İş planı",
@@ -3177,7 +3220,8 @@
     "planned": "Planlanan",
     "actual": "Çalışılan",
     "since": "{{from}} saatinden beri sürüyor",
-    "plannedAndActual": "“Planlanan” ayrılmış süredir. “Çalışılan” işte gerçekten geçen süredir. Duraklama sayılmaz."
+    "plannedAndActual": "“Planlanan” ayrılmış süredir. “Çalışılan” işte gerçekten geçen süredir. Duraklama sayılmaz.",
+    "awayOutside": "Dış sisteme göre {{from}} – {{to}} arasında yok"
   },
   "measurements": {
     "new": "Yeni ölçüm",
@@ -6757,6 +6801,212 @@
       "note": "Not"
     }
   },
+  "assistance": {
+    "title": "Makine yardımı",
+    "help": "Bir sunucu ses kayıtlarını yazıya dökebilir ve iş taslağı hazırlayabilir. Sonucu her zaman bir insan okur ve karar verir.",
+    "on": "Açık",
+    "off": "Kapalı",
+    "addressHelp": "Sorgu bölümü olmadan, örneğin https://assist.example.org. Bu kurulumun işletmecisi adresi onaylamış olmalıdır.",
+    "keyKept": "Bir anahtar kayıtlı. Kalması için boş bırakın. Yeni bir adres kayıtlı anahtarı siler.",
+    "keyHelp": "Yalnızca sunucu isterse. Şifreli saklanır ve bir daha gösterilmez.",
+    "transcription": {
+      "title": "Ses kayıtlarını yazıya dökme",
+      "help": "Talep oluşturan kişi yazmak yerine konuşabilir.",
+      "isOn": "Ses kayıtları aşağıdaki sunucuya gider.",
+      "isOff": "Hiçbir ses kaydı bu kurulumun dışına çıkmaz. Başlangıçtaki durum budur.",
+      "turnOn": "Ses kayıtlarını yazıya dök",
+      "address": "Ses kayıtları için sunucu adresi",
+      "key": "Ses kayıtları için erişim anahtarı",
+      "removeKey": "Ses kayıtları için kayıtlı anahtarı sil"
+    },
+    "drafting": {
+      "title": "İş taslağı hazırlama",
+      "help": "Planlamacı için bir iş önerisini doldurur. Sunucu yoksa öneriyi planlamacı kendisi doldurur.",
+      "isOn": "Önerilerin kaynakları aşağıdaki sunucuya gider.",
+      "isOff": "Hiçbir metin ve resim bu kurulumun dışına çıkmaz. Başlangıçtaki durum budur.",
+      "turnOn": "İş önerisi taslağı hazırla",
+      "address": "Taslaklar için sunucu adresi",
+      "key": "Taslaklar için erişim anahtarı",
+      "removeKey": "Taslaklar için kayıtlı anahtarı sil"
+    },
+    "leaves": "Bu kurulumun dışına çıkabilecekler",
+    "leavesHelp": "Yalnızca yukarıda açılmış bir sunucuya bilgi gider.",
+    "leavesRecording": "Ses kayıtları için: ses ve dili.",
+    "leavesDraft": "Taslaklar için: kaynağın metni veya resmi, iş türlerinin, kategorilerin ve departmanların adları ile aynı varlığa ait önceki çözümler ve prosedürler. Kişi adları eklenmez.",
+    "sendsSensitive": "Hassas içerikleri de gönder",
+    "sendsSensitiveHelp": "O zaman hassas kategorideki veya kategorisi olmayan ses kayıtları ve kaynaklar da bu kurulumun dışına çıkar. Seçilmezse burada kalırlar ve metni bir insan yazar."
+  },
+  "recording": {
+    "title": "Yazmak yerine söyle",
+    "help": "Sesinizi kaydedin veya bir ses dosyası seçin. Makine sözleri yazıya dökebilir, siz de düzeltirsiniz. Ses kaydı metninizle birlikte saklanır.",
+    "file": "Ses dosyası",
+    "fileHelp": "MP3, M4A, OGG veya WAV",
+    "wrongType": "Bu dosya bilinen türde bir ses değil. MP3, M4A, OGG veya WAV seçin.",
+    "cannotRecord": "Bu tarayıcı ses kaydedemiyor. Bir ses dosyası seçebilirsiniz.",
+    "language": "Ses kaydının dili",
+    "write": "Sözleri yazıya dök",
+    "categoryFirst": "Önce bir kategori seçin. Hassas bir kategorinin ses kayıtları makineye gitmez.",
+    "waiting": "Makine sözleri yazıya döküyor. Yazmaya devam edebilirsiniz.",
+    "machineWrote": "Bu sözleri ses kaydınızdan bir makine yazdı.",
+    "readFirst": "Şimdi metin alanında duruyorlar. Göndermeden önce okuyun ve yanlışları düzeltin.",
+    "Empty": "Makine ses kaydında söz bulamadı.",
+    "Failed": "Makine sözleri yazıya dökemedi.",
+    "Off": "Organizasyonunuz ses kayıtları için makineyi açmamış.",
+    "Withheld": "Bu ses kaydı makineye gönderilmedi, çünkü konusu hassas veya seçilmemiş.",
+    "writeYourself": "Ses kaydınız duruyor. Metni kendiniz yazın.",
+    "ofWork": "Ses kaydı",
+    "ofWorkHelp": "Bu iş bir ses kaydıyla başladı. Sözlerini bir kişi okudu ve onayladı.",
+    "confirmedWords": "Bir kişinin onayladığı metin",
+    "machineWords": "Makinenin yazdığı metin"
+  },
+  "suggestions": {
+    "title": "İş önerileri",
+    "help": "Makine burada insanların getirdiklerinden iş taslağı hazırlar. Her taslağı bir kişi kontrol eder ve karar verir. Ondan önce iş oluşmaz.",
+    "none": "Eşleşen öneri yok.",
+    "new": "Yeni öneri",
+    "all": "Bütün öneriler",
+    "start": "İş öner",
+    "startFor": "{{time}} alarmı için iş öner",
+    "untitled": "{{kind}}, başlıksız",
+    "draft": "Makinenin taslağı",
+    "source": "Kaynak",
+    "sourceHelp": "Makinenin iş taslağı için okuduğu şey.",
+    "whereHelp": "Makine tesisi hiç tahmin etmez. Varlık ve kategori ona yardım eder.",
+    "assetUnknown": "Bilinmiyor",
+    "from": "Neyden önerilsin",
+    "text": "Yapılması gereken",
+    "picture": "Resim",
+    "pictureHelp": "JPEG, PNG veya WebP olarak bir resim.",
+    "pictureText": "Resimde ne var",
+    "recordingMissing": "Önce ses kaydı yapın veya bir ses dosyası seçin ve sözleri kontrol edin.",
+    "states": {
+      "Open": "Açık",
+      "Approved": "Onaylandı",
+      "Rejected": "Reddedildi"
+    },
+    "drafts": {
+      "Waiting": "Yazılıyor",
+      "Done": "Yazıldı",
+      "Failed": "Olmadı",
+      "Off": "Kapalı",
+      "Withheld": "Gönderilmedi, hassas"
+    },
+    "kinds": {
+      "Text": "Metin",
+      "Recording": "Ses kaydı",
+      "Picture": "Resim",
+      "Measurement": "Ölçüm alarmı",
+      "Finding": "Bulgu"
+    },
+    "summary": "İşin açıklaması",
+    "symptom": "Belirti",
+    "steps": "Adımlar",
+    "by": {
+      "Source": "Kaynaktan",
+      "Machine": "Makineden",
+      "Person": "Bir kişiden"
+    },
+    "unsure": "Kesin değil, kontrol et",
+    "sure": "Güven: {{value}}",
+    "proposed": "Önceki öneri: {{value}}",
+    "proposedOther": "Önce başka bir şey önerilmişti",
+    "origins": {
+      "text": "metin",
+      "transcript": "kayıttaki sözler",
+      "picture": "resim",
+      "title": "başlık",
+      "description": "açıklama",
+      "severity": "önem derecesi",
+      "category": "kategori",
+      "asset": "varlık",
+      "place": "yer",
+      "due": "son tarih",
+      "assetDepartment": "varlığın departmanı",
+      "inspection": "denetim",
+      "reading": "ölçülen değer",
+      "measurement": "ölçüm",
+      "limit": "sınır değeri",
+      "rule": "alarm kuralı"
+    },
+    "whichAsset": "Hangi varlık?",
+    "choiceNeeded": "Birden fazla varlık uyuyor veya eşleşme kesin değil. Onaylamadan önce doğru olanı seç.",
+    "choiceMade": "Bu varlıklar anlatılana uyuyor. Bu yanlışsa başka birini seç.",
+    "noneOfThem": "Hiçbiri",
+    "keepAsset": "Bu seçimi kaydet",
+    "fault": "Arıza",
+    "faultHelp": "Görülen, olabilecek olan ve kesin olan ayrı şeylerdir.",
+    "class": "Önerilen sınıf",
+    "confirmedCause": "Doğrulanmış neden",
+    "noConfirmedCause": "Henüz bilinmiyor. İşi yapan kişi nedeni orada doğrular.",
+    "grounds": "Dayandığı bilgiler",
+    "noGrounds": "Bunu destekleyen eski bir iş veya prosedür yok.",
+    "groundKinds": {
+      "Work": "Eski iş",
+      "Procedure": "Prosedür"
+    },
+    "cited": "Makine bunu kullandı",
+    "preview": "Ne olurdu",
+    "previewHelp": "Sadece ön izleme. Kimse atanmaz ve zaman ayrılmaz.",
+    "notKnown": "Bilinmiyor",
+    "notChosen": "Henüz seçilmedi",
+    "missing": "Önce doldur: {{fields}}",
+    "possiblePerson": "İlk kim yapabilir",
+    "startsAt": "Olası başlangıç",
+    "endsAt": "Beklenen bitiş",
+    "noProposal": "Kişi ve zaman için öneri yok. {{reason}}",
+    "notices": {
+      "Waiting": "Makine hâlâ yazıyor",
+      "Done": "Bu taslağı bir makine yazdı",
+      "Failed": "Makine bunu yazamadı",
+      "Off": "Makine yardımı kapalı",
+      "Withheld": "İçerik hassas olduğu için makineye bir şey gönderilmedi"
+    },
+    "checkFirst": "Yanlış olabilir. Karar vermeden önce her alanı kontrol et.",
+    "fillByHand": "Alanları kendin doldur. Kaynak aşağıda duruyor.",
+    "kind": "Tür",
+    "version": "Kaynağın sürümü",
+    "openPicture": "Resmi aç",
+    "openFinding": "Bulguyu aç",
+    "sourceChanged": "Kaynak bu taslaktan sonra değişti",
+    "sourceChangedHelp": "Bu öneri artık onaylanamaz. Reddet ve kaynaktan yeni bir öneri başlat.",
+    "work": "İş",
+    "workHelp": "Her alanda nereden geldiği yazar.",
+    "suggestion": "Öneri",
+    "correct": "Alanları düzelt",
+    "correctTitle": "Öneriyi düzelt",
+    "correctHelp": "Değiştirdiğin alan bir kişi tarafından yazılmış sayılır. İlk öneri görünür kalır.",
+    "back": "Öneriye dön",
+    "alreadyDecided": "Bu öneri için karar verildi, artık değiştirilemez.",
+    "time": "Zaman",
+    "decide": "Kararın",
+    "decideHelp": "İş sadece onayla oluşur.",
+    "waitFirst": "Makinenin bitirmesini bekle veya öneriyi reddet.",
+    "approve": "Onayla ve işi oluştur",
+    "approveHelp": "Burada bir kişi seçmezsen kimse atanmaz.",
+    "who": "İşi kim alacak?",
+    "ways": {
+      "later": "Şimdilik kimse",
+      "target": "Bir kişi, ekip veya departman",
+      "time": "Belirli bir saatte bir kişi"
+    },
+    "waysHelp": {
+      "later": "İş, önerideki departmanda bekler.",
+      "target": "Zaman ayrılmaz.",
+      "time": "Zaman iş planında ayrılır."
+    },
+    "proposedPerson": "Kişi ve zaman sadece öneri. Onaylamadan önce kontrol et.",
+    "reject": "Öneriyi reddet",
+    "rejectHelp": "İş oluşturulmaz. Gerekçe öneride kalır.",
+    "decision": "Karar",
+    "wasMade": "Onaylandı. İş bu öneriden oluşturuldu.",
+    "wasThere": "Onaylandı. Bunun için zaten iş vardı, ikincisi oluşturulmadı.",
+    "wasRejected": "Reddedildi. İş oluşturulmadı.",
+    "decidedBy": "Karar veren",
+    "decidedAt": "Karar zamanı",
+    "changes": "Bir kişinin değiştirdikleri",
+    "openWork": "{{number}} numaralı iş emrini aç",
+    "otherTime": "Başka bir saat veya kişi seç ya da kişi seçmeden onayla."
+  },
   "patrolRoutes": {
     "title": "Devriye rotaları",
     "one": "Devriye rotası",
@@ -8153,7 +8403,9 @@
       "SendOrders": "Sipariş gönderme",
       "SendParts": "Katalog ve stok gönderme",
       "SendSamples": "Sensör değerlerini gönderme",
-      "SendMachineEvents": "Makine olaylarını gönderme"
+      "SendMachineEvents": "Makine olaylarını gönderme",
+      "BookCosts": "Muhasebe sistemine maliyet işleme",
+      "SendPeople": "Uygunluk ve belge gönderme"
     },
     "states": {
       "Active": "Açık",
@@ -8179,7 +8431,9 @@
       "SendOrders": "Satın alma siparişlerini ve durumlarını gönderir.",
       "SendParts": "Tedarikçilerin fiyat listelerini ve stoklarını gönderir.",
       "SendSamples": "Sensörlerin ve sayaçların değerlerini gönderir. Hiçbir makineyi yönetemez.",
-      "SendMachineEvents": "Makinelerin arızalarını, uyarılarını ve duruşlarını gönderir. Hiçbir makineyi yönetemez."
+      "SendMachineEvents": "Makinelerin arızalarını, uyarılarını ve duruşlarını gönderir. Hiçbir makineyi yönetemez.",
+      "BookCosts": "Maliyetler masraf merkeziyle birlikte bu sisteme gider. İşi her seferinde siz seçersiniz.",
+      "SendPeople": "Yalnızca kişilerin ne zaman olmadığını ve hangi belgelerin geçerli olduğunu gönderir. Nedenler ve sağlık bilgileri reddedilir."
     },
     "chooseSites": "Tesis seçin",
     "validity": "Anahtarın geçerliliği",
@@ -8240,7 +8494,9 @@
     "kinds": {
       "Order": "Sipariş",
       "Catalog": "Fiyat listesi",
-      "Stock": "Stok"
+      "Stock": "Stok",
+      "Availability": "Uygunluk",
+      "Certificate": "Belge"
     },
     "inboxStates": {
       "Applied": "İşlendi",
@@ -8285,7 +8541,7 @@
     "contentHelp": "Dış sistemin gönderdiği metin olduğu gibi durur. İçindeki adresler açılmaz.",
     "inbox": {
       "title": "Gelen kayıtlar",
-      "help": "Dış sistemlerin gönderdiği siparişler, fiyat listeleri ve stoklar. Aynı sürüm yeniden gelirse bir kez sayılır ve yeni satır açmaz.",
+      "help": "Dış sistemlerin gönderdikleri: siparişler, fiyat listeleri, stoklar, kişilerin izinleri ve belgeleri. Aynı sürüm yeniden gelirse bir kez sayılır ve yeni satır açmaz.",
       "none": "Bu filtrelerle kayıt yok.",
       "entry": "Gelen kayıt",
       "versionOf": "{{kind}}, sürüm {{version}}",
@@ -8367,6 +8623,23 @@
       "dismiss": "Gerekmiyor olarak işaretle",
       "dismissQuestion": "Numara listede kapanır ve hiçbir parça ona bağlı olmaz. Daha sonra yine bir parçaya bağlanabilir.",
       "stale": "Bu kayıt siz açtıktan sonra değişti. Kararınız uygulanmadı. Yeni duruma bakıp yeniden karar verin."
+    },
+    "people": {
+      "title": "Kişiler",
+      "help": "Dış sistemdeki bir numaranın hangi üyeye ait olduğunu burada belirlersiniz. O sistemden gelen yokluklar ve belgeler ancak bundan sonra geçerli olur.",
+      "none": "Henüz eşleştirilmiş kişi yok.",
+      "anySystem": "Tüm sistemler",
+      "number": "Oradaki numara",
+      "numberHelp": "Dış sistemin bu kişi için kullandığı numara.",
+      "since": "Eşleştirildi",
+      "add": "Kişi eşleştir",
+      "noSystem": "Uygunluk ve belge gönderebilen açık bir bağlantı yok. Önce böyle bir bağlantı oluşturun.",
+      "noMembers": "Üyeleri görme yetkiniz yok, bu yüzden seçim yapamazsınız. Üyeleri yöneten birine başvurun.",
+      "matched": "Kişi eşleştirildi. Sistemin daha önce gönderdikleri hâlâ bekliyor ve tekrarlanabilir.",
+      "toWaiting": "Bekleyenleri göster",
+      "remove": "{{number}} eşleşmesini kaldır",
+      "removeQuestion": "{{system}} sistemindeki {{number}} artık {{name}} için geçerli olmaz. Bu numara için gelen yokluklar ve belgeler de silinir. Yeni bir eşleştirmeden sonra sistem bunları yeniden gönderebilir.",
+      "removed": "Eşleşme, onun için gelen yokluklar ve belgelerle birlikte kaldırıldı."
     }
   },
   "quickParts": {
@@ -8465,9 +8738,67 @@
     "endAlarm": "Alarmı bitir",
     "endAlarmHelp": "Bu yalnızca alarmı bitirir. Duruşu ve işi bitirmez. Bunu makine bitişi kendisi bildirmediğinde yapın.",
     "lastValues": "Son değerler",
+    "submeters": "Alt sayaçlar: son 7 günün kullanımı",
     "noChannels": "Bağlı kanal yok",
     "openedByMachine": "Bir makine açtı",
     "openedBy": "Bu duruşu {{system}} sistemindeki {{device}} makinesi {{code}} koduyla açtı, {{time}}.",
     "endApprovesNothing": "Makine yeniden çalıştığını bildirince duruş biter. Bu, işi onaylamaz. Onayı yine bir kişi verir."
+  },
+  "ledger": {
+    "title": "Muhasebe satırları",
+    "help": "Dış sistemin muhasebesine gönderilen maliyetler ve gelen yanıtlar. Yeniden gönderilen bir satır asla iki kez işlenmez.",
+    "none": "Eşleşen muhasebe satırı yok.",
+    "oneWork": "Yalnızca bir iş emrinin muhasebe satırları gösteriliyor.",
+    "work": "İş emri",
+    "quantity": "Miktar",
+    "costCentre": "Masraf merkezi",
+    "noCostCentre": "Yok",
+    "answer": "Muhasebenin yanıtı",
+    "states": {
+      "Waiting": "Yolda",
+      "Accepted": "Kabul edildi",
+      "Refused": "Reddedildi",
+      "Failed": "Başarısız"
+    },
+    "kinds": {
+      "Issue": "Verilen malzeme",
+      "Return": "İade edilen malzeme",
+      "Labour": "İşçilik",
+      "OutsideService": "Dış hizmet",
+      "Correction": "Düzeltme"
+    },
+    "units": {
+      "Minute": "dk",
+      "Service": "hizmet"
+    },
+    "acceptance": "Kabul numarası: {{number}}",
+    "corrects": "{{number}} numaralı satırı geri alır",
+    "correctsWaiting": "Muhasebenin henüz kabul etmediği bir satırı geri alır. O satırdan sonra gönderilir.",
+    "problems": {
+      "PeriodClosed": "Bu günün dönemi muhasebede kapalı. Dönemi orada açtırın, sonra satırı yeniden gönderin.",
+      "CostCentreUnknown": "Muhasebe bu masraf merkezini tanımıyor. Departmanın kodunu burada düzeltin ya da muhasebeye ekleyin, sonra satırı yeniden gönderin.",
+      "Rejected": "Muhasebe bu satırı kendi nedeniyle reddetti. Muhasebeyi yürütenlere sorun, sonra satırı yeniden gönderin.",
+      "NoAnswer": "Muhasebe yanıt vermedi.",
+      "ConnectionEnded": "Satır gönderilmeden bağlantı sona erdi. Maliyet işleyebilen bir bağlantı açın, sonra satırı yeniden gönderin."
+    },
+    "next": "Kendiliğinden yeniden denenecek: {{time}}.",
+    "ended": "Artık kendiliğinden denenmiyor. Muhasebeye ulaşılabildiğinde satırı yeniden gönderin.",
+    "again": "{{number}} için {{amount}} tutarını yeniden gönder",
+    "repeated": "Satır yeniden yolda. Diğer satırlar olduğu gibi kalır.",
+    "ofWork": "Bu işin muhasebe satırları",
+    "send": {
+      "title": "Maliyetleri muhasebeye gönder",
+      "help": "Bu işin malzemesi, işçiliği ve dış hizmetleri gönderilir. Daha önce gönderilenler yeniden gönderilmez.",
+      "connection": "Bağlantı",
+      "now": "Maliyetleri gönder",
+      "noConnection": "Bu tesiste maliyet işleyebilen açık bir bağlantı yok. Dış sistemleri yönetenlere başvurun.",
+      "added_one": "{{count}} yeni satır muhasebeye gidiyor.",
+      "added_other": "{{count}} yeni satır muhasebeye gidiyor.",
+      "nothing": "Gönderilecek yeni bir şey yoktu.",
+      "others_one": "{{count}} diğer maliyet burada kalır, çünkü muhasebe bu türü almaz.",
+      "others_other": "{{count}} diğer maliyet burada kalır, çünkü muhasebe bu türü almaz.",
+      "withoutLabour": "İşçilik gönderilmedi, çünkü saat ücretini görme yetkiniz yok. Bu yetkiye sahip biri göndermeli.",
+      "replayed": "Önceki bir deneme zaten ulaşmıştı. Satırların durumu listede görünür."
+    }
   }
 }

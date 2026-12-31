@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Trials;
 
@@ -71,8 +72,19 @@ public sealed class AssistanceGate(ProteoDbContext context, AssistanceSecrets se
 
     /// <summary>What a call to a server ends with when it does not work. A mistake of this program is not among it.</summary>
     internal static bool IsOutage(Exception error, CancellationToken cancellationToken) =>
-        error is HttpRequestException or CryptographicException or RejectedException { Kind: RejectionKind.Unavailable }
+        error is HttpRequestException or CryptographicException or FileNotCheckedException or RejectedException { Kind: RejectionKind.Unavailable }
         || (error is OperationCanceledException && !cancellationToken.IsCancellationRequested);
+
+    /// <summary>
+    /// Whether the event comes again. A file that waits for its virus scan has called no server, so it waits as long as the
+    /// outbox tries. At the last attempt the person learns that it failed.
+    /// </summary>
+    internal static bool ComesAgain(Exception error, int attempts) => error switch
+    {
+        DestinationNotApprovedException => false,
+        FileNotCheckedException => attempts < OutboxProcessor.MaxAttempts,
+        _ => attempts < MostCalls,
+    };
 
     private static string? AddressOf(AssistanceSettings settings, AssistanceService service) => service switch
     {
@@ -81,5 +93,8 @@ public sealed class AssistanceGate(ProteoDbContext context, AssistanceSecrets se
         _ => settings.Drafts ? settings.DraftingAddress : null,
     };
 }
+
+/// <summary>The virus scan has not looked at the file yet, so nothing may leave.</summary>
+public sealed class FileNotCheckedException() : Exception("The file is not checked yet.");
 
 internal sealed record AssistanceServer(Uri Address, string? Key);

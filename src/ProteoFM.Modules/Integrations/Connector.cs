@@ -22,6 +22,12 @@ public enum IntegrationScope
 
     /// <summary>Sends the events of the machines of its system.</summary>
     SendMachineEvents,
+
+    /// <summary>Gets the cost of work as lines for its ledger. The key itself opens nothing for that.</summary>
+    BookCosts,
+
+    /// <summary>Sends when our people are there and which proofs they have, and nothing else about them.</summary>
+    SendPeople,
 }
 
 /// <summary>

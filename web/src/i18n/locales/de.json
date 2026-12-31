@@ -259,7 +259,9 @@
     "energy": "Energieverbrauch",
     "machineCodes": "Maschinencodes",
     "machineDevices": "Verbundene Maschinen",
-    "machineEvents": "Maschinenmeldungen"
+    "machineEvents": "Maschinenmeldungen",
+    "assistance": "Maschinelle Hilfe",
+    "suggestions": "Vorschläge"
   },
   "home": {
     "title": "Übersicht",
@@ -1354,6 +1356,11 @@
     "integration_no_adapter": "Es ist kein System eingerichtet, das nach Datensätzen gefragt werden kann. Wenden Sie sich an den Betreiber dieser Installation.",
     "integration_source_failed": "Das andere System antwortet nicht mehr. Was schon ankam, bleibt erhalten. Versuchen Sie es später erneut.",
     "integration_cursor_ended": "Dieser Lesevorgang ist beendet. Beginnen Sie einen neuen.",
+    "integration_person_matched": "Diese Nummer oder diese Person ist in diesem System bereits zugeordnet. Entfernen Sie zuerst die andere Zuordnung.",
+    "ledger_no_adapter": "Für diese Installation ist keine Buchhaltung eingerichtet. Wenden Sie sich an den Betreiber.",
+    "ledger_no_connection": "Keine offene Verbindung darf Kosten in die Buchhaltung dieses Auftrags buchen. Öffnen Sie zuerst eine.",
+    "ledger_not_failed": "Diese Zeile wartet nicht auf eine Wiederholung. Laden Sie die Liste neu.",
+    "ledger_other_ledger": "Die Kosten dieses Auftrags stehen bereits in einer anderen Buchhaltung. Senden Sie den Rest dorthin.",
     "integration_supplier_sites": "Der Lieferant beliefert auch Standorte, die diese Verbindung nicht abdeckt. Nötig ist eine Verbindung für alle seine Standorte.",
     "channel_unit_mismatch": "Diese Einheit passt nicht zur Messgröße und zur Einheit des Zählers.",
     "channel_exists": "Diesen Kanal gibt es schon. Jede Quelle und jede Ablesung von Hand hat einen.",
@@ -3085,7 +3092,43 @@
     "beside": "Weitere Status",
     "besideHelp": "Diese Arbeit steht in keiner der Spalten unten. Ein Klick auf einen Zähler zeigt sie.",
     "morePeople_one": "{{count}} weitere Person zeigen",
-    "morePeople_other": "{{count}} weitere Personen zeigen"
+    "morePeople_other": "{{count}} weitere Personen zeigen",
+    "outside": {
+      "title": "Widersprüche aus fremden Systemen",
+      "help": "Ein fremdes System sagt über diese Personen etwas anderes als Ihre Planung. Ein angenommener Eintrag zählt bei der Zuweisung von Arbeit, ein abgelehnter nicht. Schichten, Urlaub und Qualifikationen bleiben in beiden Fällen unverändert.",
+      "noneOpen": "Kein Widerspruch wartet auf eine Entscheidung.",
+      "none": "Es wurde kein Widerspruch gefunden.",
+      "reviews": {
+        "Open": "Offen",
+        "Accepted": "Angenommen",
+        "Ignored": "Abgelehnt"
+      },
+      "reasons": {
+        "Shift": "Dort abwesend, hat hier aber eine Schicht",
+        "Leave": "Laut fremdem System anwesend, hier aber abwesend. Die Abwesenheit hier bleibt auch nach dem Annehmen bestehen.",
+        "LeaveRequest": "In dieser Zeit wartet ein Urlaubsantrag auf eine Entscheidung",
+        "Qualification": "Der Nachweis dort gilt für andere Tage als der hier"
+      },
+      "theirs": "Fremdes System",
+      "ours": "Ihre Planung",
+      "decision": "Entscheidung",
+      "there": "Anwesend von {{from}} bis {{to}}",
+      "proof": "{{skill}}: {{from}} bis {{to}}",
+      "proofFrom": "{{skill}}: ab {{from}}, ohne Ende",
+      "withdrawn": "{{skill}}: Der Nachweis wurde zurückgenommen",
+      "received": "Eingegangen {{time}}",
+      "shift": "{{shift}}: {{hours}}, {{days}}",
+      "notHere": "An diesem Standort steht dazu jetzt nichts. Es wurde geändert oder gehört zu einem anderen Standort.",
+      "toLeave": "Urlaubsanträge anzeigen",
+      "accept": "Annehmen",
+      "refuse": "Ablehnen",
+      "acceptOne": "Annehmen für {{name}}: {{entry}}",
+      "refuseOne": "Ablehnen für {{name}}: {{entry}}",
+      "accepted": "Der Eintrag zu {{name}} zählt ab jetzt.",
+      "refused": "Der Eintrag zu {{name}} zählt nicht. Ihre Planung bleibt.",
+      "fromTo": "{{from}} bis {{to}}, laut fremdem System",
+      "absence": "Das kommt aus einem fremden System und lässt sich nur dort ändern."
+    }
   },
   "schedule": {
     "title": "Einsatzplan",
@@ -3177,7 +3220,8 @@
     "planned": "Geplant",
     "actual": "Gearbeitet",
     "since": "Seit {{from}}, noch in Arbeit",
-    "plannedAndActual": "„Geplant“ ist eine gebuchte Zeit. „Gearbeitet“ ist die Zeit, die jemand wirklich an der Arbeit war. Eine Pause zählt nicht."
+    "plannedAndActual": "„Geplant“ ist eine gebuchte Zeit. „Gearbeitet“ ist die Zeit, die jemand wirklich an der Arbeit war. Eine Pause zählt nicht.",
+    "awayOutside": "Abwesend von {{from}} bis {{to}}, laut fremdem System"
   },
   "measurements": {
     "new": "Neue Messung",
@@ -6757,6 +6801,212 @@
       "note": "Hinweis"
     }
   },
+  "assistance": {
+    "title": "Maschinelle Hilfe",
+    "help": "Ein Server kann Aufnahmen verschriftlichen und Arbeiten entwerfen. Immer liest ein Mensch das Ergebnis und entscheidet.",
+    "on": "Ein",
+    "off": "Aus",
+    "addressHelp": "Ohne Abfrageteil, zum Beispiel https://assist.example.org. Der Betreiber dieser Installation muss sie freigegeben haben.",
+    "keyKept": "Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten. Eine neue Adresse entfernt ihn.",
+    "keyHelp": "Nur wenn der Server einen verlangt. Er wird verschlüsselt gespeichert und nie wieder angezeigt.",
+    "transcription": {
+      "title": "Aufnahmen verschriftlichen",
+      "help": "Wer eine Meldung macht, kann sprechen statt tippen.",
+      "isOn": "Aufnahmen gehen an den Server unten.",
+      "isOff": "Keine Aufnahme verlässt diese Installation. Das ist der Zustand am Anfang.",
+      "turnOn": "Aufnahmen verschriftlichen lassen",
+      "address": "Adresse des Servers für Aufnahmen",
+      "key": "Zugangsschlüssel für Aufnahmen",
+      "removeKey": "Gespeicherten Schlüssel für Aufnahmen entfernen"
+    },
+    "drafting": {
+      "title": "Arbeiten entwerfen",
+      "help": "Füllt einen Arbeitsvorschlag für die Planung aus. Ohne Server füllt die Planung ihn selbst aus.",
+      "isOn": "Quellen von Vorschlägen gehen an den Server unten.",
+      "isOff": "Kein Text und kein Bild verlässt diese Installation. Das ist der Zustand am Anfang.",
+      "turnOn": "Arbeitsvorschläge entwerfen lassen",
+      "address": "Adresse des Servers für Entwürfe",
+      "key": "Zugangsschlüssel für Entwürfe",
+      "removeKey": "Gespeicherten Schlüssel für Entwürfe entfernen"
+    },
+    "leaves": "Was diese Installation verlassen darf",
+    "leavesHelp": "Nur ein Server, der oben eingeschaltet ist, bekommt etwas.",
+    "leavesRecording": "Für Aufnahmen: der Ton und seine Sprache.",
+    "leavesDraft": "Für Entwürfe: der Text oder das Bild der Quelle, die Namen von Arbeitsarten, Kategorien und Abteilungen sowie frühere Lösungen und Verfahren derselben Anlage. Namen von Personen werden nicht hinzugefügt.",
+    "sendsSensitive": "Auch sensible Inhalte senden",
+    "sendsSensitiveHelp": "Dann verlassen auch Aufnahmen und Quellen in einer sensiblen Kategorie oder ohne Kategorie diese Installation. Sonst bleiben sie hier und ein Mensch schreibt den Text."
+  },
+  "recording": {
+    "title": "Sprechen statt tippen",
+    "help": "Nehmen Sie es auf oder wählen Sie eine Tondatei. Eine Maschine kann die Worte aufschreiben, und Sie berichtigen sie. Die Aufnahme bleibt bei Ihrem Text.",
+    "file": "Tondatei",
+    "fileHelp": "MP3, M4A, OGG oder WAV",
+    "wrongType": "Diese Datei ist kein Ton einer bekannten Art. Wählen Sie MP3, M4A, OGG oder WAV.",
+    "cannotRecord": "Dieser Browser kann keinen Ton aufnehmen. Sie können eine Tondatei wählen.",
+    "language": "Sprache der Aufnahme",
+    "write": "Worte aufschreiben",
+    "categoryFirst": "Wählen Sie zuerst eine Kategorie. Aufnahmen zu einer vertraulichen gehen an keine Maschine.",
+    "waiting": "Die Maschine schreibt die Worte auf. Sie können weitertippen.",
+    "machineWrote": "Eine Maschine hat diese Worte aus Ihrer Aufnahme geschrieben.",
+    "readFirst": "Sie stehen jetzt im Textfeld. Lesen Sie sie und berichtigen Sie Fehler, bevor Sie sie senden.",
+    "Empty": "Die Maschine hat in der Aufnahme keine Worte gefunden.",
+    "Failed": "Die Maschine konnte die Worte nicht aufschreiben.",
+    "Off": "Ihre Organisation hat keine Maschine für Aufnahmen eingeschaltet.",
+    "Withheld": "Diese Aufnahme ging an keine Maschine, weil ihr Thema vertraulich oder nicht gewählt ist.",
+    "writeYourself": "Ihre Aufnahme bleibt erhalten. Schreiben Sie den Text selbst.",
+    "ofWork": "Aufnahme",
+    "ofWorkHelp": "Diese Arbeit begann mit einer Aufnahme. Ein Mensch hat ihre Worte gelesen und bestätigt.",
+    "confirmedWords": "Von einem Menschen bestätigt",
+    "machineWords": "Von einer Maschine geschrieben"
+  },
+  "suggestions": {
+    "title": "Vorschläge für Arbeiten",
+    "help": "Eine Maschine entwirft hier Arbeiten aus dem, was Personen mitbringen. Eine Person prüft jeden Entwurf und entscheidet. Vorher entsteht keine Arbeit.",
+    "none": "Kein Vorschlag passt.",
+    "new": "Neuer Vorschlag",
+    "all": "Alle Vorschläge",
+    "start": "Arbeit vorschlagen",
+    "startFor": "Arbeit für den Alarm vom {{time}} vorschlagen",
+    "untitled": "{{kind}} ohne Titel",
+    "draft": "Entwurf der Maschine",
+    "source": "Quelle",
+    "sourceHelp": "Was die Maschine liest, um die Arbeit zu entwerfen.",
+    "whereHelp": "Den Standort rät die Maschine nie. Anlage und Kategorie helfen ihr.",
+    "assetUnknown": "Nicht bekannt",
+    "from": "Vorschlagen aus",
+    "text": "Was zu tun ist",
+    "picture": "Bild",
+    "pictureHelp": "Ein Bild als JPEG, PNG oder WebP.",
+    "pictureText": "Was das Bild zeigt",
+    "recordingMissing": "Machen Sie zuerst eine Aufnahme oder wählen Sie eine Tondatei, und prüfen Sie den Text.",
+    "states": {
+      "Open": "Offen",
+      "Approved": "Freigegeben",
+      "Rejected": "Abgelehnt"
+    },
+    "drafts": {
+      "Waiting": "Wird geschrieben",
+      "Done": "Geschrieben",
+      "Failed": "Nicht gelungen",
+      "Off": "Ausgeschaltet",
+      "Withheld": "Nicht gesendet, vertraulich"
+    },
+    "kinds": {
+      "Text": "Text",
+      "Recording": "Aufnahme",
+      "Picture": "Bild",
+      "Measurement": "Messalarm",
+      "Finding": "Feststellung"
+    },
+    "summary": "Beschreibung der Arbeit",
+    "symptom": "Symptom",
+    "steps": "Schritte",
+    "by": {
+      "Source": "Aus der Quelle",
+      "Machine": "Von der Maschine",
+      "Person": "Von einer Person"
+    },
+    "unsure": "Unsicher, bitte prüfen",
+    "sure": "Zu {{value}} sicher",
+    "proposed": "Vorher vorgeschlagen: {{value}}",
+    "proposedOther": "Vorher war etwas anderes vorgeschlagen",
+    "origins": {
+      "text": "aus dem Text",
+      "transcript": "aus den gesprochenen Worten",
+      "picture": "aus dem Bild",
+      "title": "aus dem Titel",
+      "description": "aus der Beschreibung",
+      "severity": "aus dem Schweregrad",
+      "category": "aus der Kategorie",
+      "asset": "aus der Anlage",
+      "place": "aus dem Ort",
+      "due": "aus der Frist",
+      "assetDepartment": "aus der Abteilung der Anlage",
+      "inspection": "aus der Prüfung",
+      "reading": "aus dem Messwert",
+      "measurement": "aus der Messung",
+      "limit": "aus dem Grenzwert",
+      "rule": "aus der Alarmregel"
+    },
+    "whichAsset": "Welche Anlage ist es?",
+    "choiceNeeded": "Mehrere Anlagen passen, oder die Zuordnung ist unsicher. Wählen Sie vor der Freigabe die richtige aus.",
+    "choiceMade": "Diese Anlagen passen zu den Angaben. Wählen Sie eine andere, wenn diese falsch ist.",
+    "noneOfThem": "Keine davon",
+    "keepAsset": "Auswahl speichern",
+    "fault": "Die Störung",
+    "faultHelp": "Was man sieht, was es sein könnte und was sicher ist, sind verschiedene Dinge.",
+    "class": "Vorgeschlagene Einordnung",
+    "confirmedCause": "Bestätigte Ursache",
+    "noConfirmedCause": "Noch nicht bekannt. Wer die Arbeit ausführt, bestätigt dort die Ursache.",
+    "grounds": "Was dafür spricht",
+    "noGrounds": "Keine frühere Arbeit und kein Verfahren spricht dafür.",
+    "groundKinds": {
+      "Work": "Frühere Arbeit",
+      "Procedure": "Verfahren"
+    },
+    "cited": "Von der Maschine verwendet",
+    "preview": "Was passieren würde",
+    "previewHelp": "Eine Vorschau. Niemand wird zugewiesen und keine Zeit gebucht.",
+    "notKnown": "Nicht bekannt",
+    "notChosen": "Noch nicht ausgewählt",
+    "missing": "Zuerst ausfüllen: {{fields}}",
+    "possiblePerson": "Wer es zuerst machen könnte",
+    "startsAt": "Möglicher Beginn",
+    "endsAt": "Voraussichtliches Ende",
+    "noProposal": "Es gibt keinen Vorschlag für Person und Zeit. {{reason}}",
+    "notices": {
+      "Waiting": "Die Maschine schreibt noch",
+      "Done": "Eine Maschine hat das entworfen",
+      "Failed": "Die Maschine konnte das nicht entwerfen",
+      "Off": "Die maschinelle Hilfe ist ausgeschaltet",
+      "Withheld": "Wegen vertraulicher Inhalte wurde nichts an die Maschine gesendet"
+    },
+    "checkFirst": "Das kann falsch sein. Prüfen Sie jedes Feld, bevor Sie entscheiden.",
+    "fillByHand": "Füllen Sie die Felder selbst aus. Die Quelle steht weiter unten.",
+    "kind": "Art",
+    "version": "Version der Quelle",
+    "openPicture": "Bild öffnen",
+    "openFinding": "Feststellung öffnen",
+    "sourceChanged": "Die Quelle hat sich seit diesem Entwurf geändert",
+    "sourceChangedHelp": "Dieser Vorschlag kann nicht mehr freigegeben werden. Lehnen Sie ihn ab und beginnen Sie einen neuen aus der Quelle.",
+    "work": "Die Arbeit",
+    "workHelp": "Bei jedem Feld steht, woher es kommt.",
+    "suggestion": "Vorschlag",
+    "correct": "Felder korrigieren",
+    "correctTitle": "Vorschlag korrigieren",
+    "correctHelp": "Was Sie ändern, gilt als von einer Person geschrieben. Der erste Vorschlag bleibt sichtbar.",
+    "back": "Zurück zum Vorschlag",
+    "alreadyDecided": "Über diesen Vorschlag ist entschieden. Er kann nicht mehr geändert werden.",
+    "time": "Zeit",
+    "decide": "Ihre Entscheidung",
+    "decideHelp": "Erst eine Freigabe erzeugt eine Arbeit.",
+    "waitFirst": "Warten Sie, bis die Maschine fertig ist, oder lehnen Sie den Vorschlag ab.",
+    "approve": "Freigeben und Arbeit erstellen",
+    "approveHelp": "Niemand wird zugewiesen, solange Sie hier keine Person wählen.",
+    "who": "Wer bekommt die Arbeit?",
+    "ways": {
+      "later": "Noch niemand",
+      "target": "Eine Person, ein Team oder eine Abteilung",
+      "time": "Eine Person zu einer festen Zeit"
+    },
+    "waysHelp": {
+      "later": "Die Arbeit wartet bei der Abteilung des Vorschlags.",
+      "target": "Es wird keine Zeit gebucht.",
+      "time": "Die Zeit wird im Arbeitsplan gebucht."
+    },
+    "proposedPerson": "Person und Zeit sind nur vorgeschlagen. Prüfen Sie beides vor der Freigabe.",
+    "reject": "Vorschlag ablehnen",
+    "rejectHelp": "Es entsteht keine Arbeit. Der Grund bleibt beim Vorschlag.",
+    "decision": "Entscheidung",
+    "wasMade": "Freigegeben. Die Arbeit entstand aus diesem Vorschlag.",
+    "wasThere": "Freigegeben. Dafür gab es schon eine Arbeit, daher entstand keine zweite.",
+    "wasRejected": "Abgelehnt. Es entstand keine Arbeit.",
+    "decidedBy": "Entschieden von",
+    "decidedAt": "Entschieden am",
+    "changes": "Von einer Person geändert",
+    "openWork": "Arbeitsauftrag {{number}} öffnen",
+    "otherTime": "Wählen Sie eine andere Zeit oder Person, oder geben Sie ohne Person frei."
+  },
   "patrolRoutes": {
     "title": "Routen der Kontrollgänge",
     "one": "Route",
@@ -8153,7 +8403,9 @@
       "SendOrders": "Bestellungen senden",
       "SendParts": "Kataloge und Bestände senden",
       "SendSamples": "Werte von Sensoren senden",
-      "SendMachineEvents": "Ereignisse von Maschinen senden"
+      "SendMachineEvents": "Ereignisse von Maschinen senden",
+      "BookCosts": "Kosten in eine Buchhaltung buchen",
+      "SendPeople": "Verfügbarkeit und Nachweise senden"
     },
     "states": {
       "Active": "Offen",
@@ -8179,7 +8431,9 @@
       "SendOrders": "Sie sendet Bestellungen und deren Stand.",
       "SendParts": "Sie sendet Preislisten und Bestände der Lieferanten.",
       "SendSamples": "Sie sendet die Werte von Sensoren und Zählern. Sie kann keine Maschine steuern.",
-      "SendMachineEvents": "Sie sendet Störungen, Warnungen und Stillstände von Maschinen. Sie kann keine Maschine steuern."
+      "SendMachineEvents": "Sie sendet Störungen, Warnungen und Stillstände von Maschinen. Sie kann keine Maschine steuern.",
+      "BookCosts": "Kosten gehen mit ihrer Kostenstelle an dieses System. Den Auftrag wählen Sie jedes Mal selbst.",
+      "SendPeople": "Sie sendet nur, wann Personen fehlen und welche Nachweise gültig sind. Gründe und Gesundheitsdaten werden abgelehnt."
     },
     "chooseSites": "Standorte wählen",
     "validity": "Der Schlüssel gilt",
@@ -8240,7 +8494,9 @@
     "kinds": {
       "Order": "Bestellung",
       "Catalog": "Preisliste",
-      "Stock": "Bestand"
+      "Stock": "Bestand",
+      "Availability": "Verfügbarkeit",
+      "Certificate": "Nachweis"
     },
     "inboxStates": {
       "Applied": "Übernommen",
@@ -8285,7 +8541,7 @@
     "contentHelp": "Der Text steht hier, wie er gesendet wurde. Adressen darin lassen sich nicht öffnen.",
     "inbox": {
       "title": "Eingegangenes",
-      "help": "Bestellungen, Preislisten und Bestände, die fremde Systeme gesendet haben. Kommt dieselbe Fassung noch einmal, zählt sie einmal und macht keine neue Zeile.",
+      "help": "Was fremde Systeme gesendet haben: Bestellungen, Preislisten, Bestände, Abwesenheiten und Nachweise von Personen. Kommt dieselbe Fassung noch einmal, zählt sie einmal und macht keine neue Zeile.",
       "none": "Kein Eintrag passt zu diesen Filtern.",
       "entry": "Eintrag von außen",
       "versionOf": "{{kind}}, Fassung {{version}}",
@@ -8367,6 +8623,23 @@
       "dismiss": "Als nicht benötigt markieren",
       "dismissQuestion": "Die Nummer wird geschlossen und kein Teil ist mit ihr verknüpft. Sie kann später noch mit einem Teil verknüpft werden.",
       "stale": "Diese Nummer hat sich geändert, nachdem Sie sie geöffnet haben. Ihre Entscheidung wurde nicht ausgeführt. Sehen Sie sich den neuen Stand an und entscheiden Sie neu."
+    },
+    "people": {
+      "title": "Personen",
+      "help": "Hier legen Sie fest, für welches Mitglied eine Nummer aus einem fremden System steht. Erst dann zählen Abwesenheiten und Nachweise aus diesem System.",
+      "none": "Noch ist keine Person zugeordnet.",
+      "anySystem": "Jedes System",
+      "number": "Nummer dort",
+      "numberHelp": "Die Nummer, die das fremde System für diese Person verwendet.",
+      "since": "Zugeordnet",
+      "add": "Person zuordnen",
+      "noSystem": "Keine offene Verbindung darf Verfügbarkeit und Nachweise senden. Legen Sie zuerst eine solche Verbindung an.",
+      "noMembers": "Sie dürfen die Mitglieder nicht sehen und können deshalb keines wählen. Fragen Sie die Verwaltung der Mitglieder.",
+      "matched": "Die Person ist zugeordnet. Was das System vorher gesendet hat, wartet noch und kann wiederholt werden.",
+      "toWaiting": "Wartendes anzeigen",
+      "remove": "Zuordnung von {{number}} entfernen",
+      "removeQuestion": "{{number}} aus {{system}} steht dann nicht mehr für {{name}}. Abwesenheiten und Nachweise zu dieser Nummer werden mit entfernt. Nach einer neuen Zuordnung kann das System sie wieder senden.",
+      "removed": "Die Zuordnung ist entfernt, samt den Abwesenheiten und Nachweisen dazu."
     }
   },
   "quickParts": {
@@ -8465,9 +8738,67 @@
     "endAlarm": "Alarm beenden",
     "endAlarmHelp": "Das beendet nur den Alarm. Es beendet weder den Stillstand noch die Arbeit. Tun Sie es, wenn die Maschine das Ende nicht selbst meldet.",
     "lastValues": "Letzte Werte",
+    "submeters": "Unterzähler: Verbrauch der letzten 7 Tage",
     "noChannels": "Keine Kanäle verbunden",
     "openedByMachine": "Von einer Maschine geöffnet",
     "openedBy": "Die Maschine {{device}} von {{system}} hat diesen Stillstand mit dem Code {{code}} geöffnet, {{time}}.",
     "endApprovesNothing": "Meldet die Maschine, dass sie wieder läuft, endet der Stillstand. Das gibt die Arbeit nicht frei. Das tut weiterhin ein Mensch."
+  },
+  "ledger": {
+    "title": "Zeilen der Buchhaltung",
+    "help": "Kosten, die an die Buchhaltung eines fremden Systems gingen, und deren Antwort. Eine erneut gesendete Zeile wird nie doppelt gebucht.",
+    "none": "Keine Zeile der Buchhaltung passt dazu.",
+    "oneWork": "Es werden nur die Buchungszeilen eines Auftrags gezeigt.",
+    "work": "Auftrag",
+    "quantity": "Menge",
+    "costCentre": "Kostenstelle",
+    "noCostCentre": "Keine",
+    "answer": "Antwort der Buchhaltung",
+    "states": {
+      "Waiting": "Unterwegs",
+      "Accepted": "Angenommen",
+      "Refused": "Abgelehnt",
+      "Failed": "Fehlgeschlagen"
+    },
+    "kinds": {
+      "Issue": "Material ausgegeben",
+      "Return": "Material zurückgenommen",
+      "Labour": "Arbeit",
+      "OutsideService": "Fremdleistung",
+      "Correction": "Korrektur"
+    },
+    "units": {
+      "Minute": "Min.",
+      "Service": "Leistung"
+    },
+    "acceptance": "Annahmenummer: {{number}}",
+    "corrects": "Nimmt die Zeile {{number}} zurück",
+    "correctsWaiting": "Nimmt eine Zeile zurück, die noch nicht angenommen ist. Sie geht erst nach dieser Zeile hinaus.",
+    "problems": {
+      "PeriodClosed": "Der Zeitraum dieses Tages ist in der Buchhaltung geschlossen. Lassen Sie ihn dort öffnen und senden Sie die Zeile dann noch einmal.",
+      "CostCentreUnknown": "Die Buchhaltung kennt diese Kostenstelle nicht. Berichtigen Sie hier den Code der Abteilung oder legen Sie ihn dort an und senden Sie die Zeile dann noch einmal.",
+      "Rejected": "Die Buchhaltung hat diese Zeile aus einem eigenen Grund abgelehnt. Fragen Sie dort nach und senden Sie die Zeile dann noch einmal.",
+      "NoAnswer": "Die Buchhaltung hat nicht geantwortet.",
+      "ConnectionEnded": "Die Verbindung endete, bevor die Zeile hinausging. Öffnen Sie eine Verbindung, die Kosten buchen darf, und senden Sie die Zeile dann noch einmal."
+    },
+    "next": "Der nächste Versuch kommt von selbst: {{time}}.",
+    "ended": "Es gibt keinen Versuch mehr von selbst. Senden Sie die Zeile, sobald die Buchhaltung erreichbar ist.",
+    "again": "{{amount}} aus {{number}} noch einmal senden",
+    "repeated": "Die Zeile ist wieder unterwegs. Die anderen Zeilen bleiben, wie sie sind.",
+    "ofWork": "Buchungszeilen dieses Auftrags",
+    "send": {
+      "title": "Kosten an eine Buchhaltung senden",
+      "help": "Gesendet werden Material, Arbeit und Fremdleistungen dieses Auftrags. Was schon gesendet ist, geht nicht noch einmal hinaus.",
+      "connection": "Verbindung",
+      "now": "Kosten senden",
+      "noConnection": "Keine offene Verbindung darf an diesem Standort Kosten buchen. Fragen Sie die Verwaltung der fremden Systeme.",
+      "added_one": "{{count}} neue Zeile ist unterwegs zur Buchhaltung.",
+      "added_other": "{{count}} neue Zeilen sind unterwegs zur Buchhaltung.",
+      "nothing": "Es gab nichts Neues zu senden.",
+      "others_one": "{{count}} sonstiger Kostenposten bleibt hier, denn die Buchhaltung nimmt solche Kosten nicht.",
+      "others_other": "{{count}} sonstige Kostenposten bleiben hier, denn die Buchhaltung nimmt solche Kosten nicht.",
+      "withoutLabour": "Die Arbeit wurde nicht gesendet, weil Sie den Stundensatz nicht sehen dürfen. Das muss jemand mit diesem Recht tun.",
+      "replayed": "Ein früherer Versuch war schon angekommen. Die Liste zeigt, was aus den Zeilen geworden ist."
+    }
   }
 }

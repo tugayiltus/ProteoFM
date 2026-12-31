@@ -87,7 +87,10 @@ public sealed class BookingRules(
             work.FacilityId, [membershipId], [work.LocationId], zone, cancellationToken);
         var isAway = await context.Absences.AnyAsync(
             row => row.MembershipId == membershipId && row.StartsAt < slot.EndsAt && row.EndsAt > slot.StartsAt,
-            cancellationToken);
+            cancellationToken)
+            || await context.OutsideAvailabilities.Where(OutsidePlan.IsAway).AnyAsync(
+                row => row.MembershipId == membershipId && row.StartsAt < slot.EndsAt && row.EndsAt > slot.StartsAt,
+                cancellationToken);
         if ((rules.RefusalOf(work, membershipId, slot) ?? (isAway ? ScheduleRefusals.Absent : null)) is { } refusal)
         {
             throw ScheduleRefusals.Refuse(refusal);

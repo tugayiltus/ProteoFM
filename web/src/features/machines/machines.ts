@@ -12,8 +12,9 @@ export type MachineDeviceItem = Schemas['MachineDeviceItem'];
 export type MachineEventItem = Schemas['MachineEventItem'];
 export type MachineAlarmItem = Schemas['MachineAlarmItem'];
 export type SignalChannel = Schemas['SignalChannel'];
+export type SubmeterUse = Schemas['SubmeterUse'];
+export type AssetSignals = Schemas['AssetSignals'];
 export type MachineCodeTerms = Schemas['MachineCodeTerms'];
-
 
 export const signalsAddress = (assetId: string) => `${assetAddress(assetId)}/signals`;
 
@@ -123,7 +124,9 @@ export function useSignals(assetId: string) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: [...root(orgId), 'signals', assetId],
-    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}/signals', { params: { path: { orgId, id: assetId } }, signal })),
+    queryFn: ({ signal }) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}/signals', { params: { path: { orgId, id: assetId } }, signal }))
+    ),
   });
 }
 

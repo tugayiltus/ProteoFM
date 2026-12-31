@@ -26,17 +26,21 @@ in the values of a channel are never a downtime, and nothing looks for them.
 
 **The same alarm is open once.** The database refuses a second open one, and the messages of an organization wait for each other.
 Several alarms of one asset share one downtime and one work. When the same alarm starts again, it uses the work of the time
-before as long as nobody finished it.
+before as long as nobody finished it. Work that waits for its review counts as finished, like completed, cancelled and rejected
+work. When the work of a downtime is finished and another alarm starts in it, this alarm gets new work. The downtime keeps the
+work that it named first, and the new one stands at the alarm.
 
 **The end of the last alarm ends the downtime, and nothing else.** The work stays as it is. Only people complete, approve and
 close work.
 
 **People come first.** A downtime that a person recorded or corrected is never changed by a machine. An alarm that comes in that
-time belongs to it and gives it a work when it has none.
+time belongs to it and gets work when the downtime has none that is unfinished.
 
-**What does not fit waits for a person.** An end without a start or not after its start, an older message after a newer one, an
-alarm inside a downtime that is over, and an alarm of an asset out of use change nothing. They stand in a list with the reason
-until a planner writes a note.
+**What does not fit waits for a person.** An end without a start or not after its start, an older message after a newer one, a
+marked alarm inside a downtime that is over, and a marked alarm of an asset out of use change nothing. No alarm stays open for
+them, so their end changes nothing either, and a later start is judged anew. A start that is not later than the last end of the
+same alarm is an older message too, also when a person gave that end. All of them stand in a list with the reason until a planner
+writes a note.
 
 **Messages only come in.** No route, no answer and no outgoing call can steer a machine.
 

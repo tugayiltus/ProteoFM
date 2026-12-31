@@ -1,0 +1,123 @@
+// @vitest-environment jsdom
+import { screen, waitFor } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { ASSISTANCE, ASSISTANCE_OFF, ASSISTANCE_ON } from '../../../test/assistance';
+import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { openApp } from '../../../test/openApp';
+import { administrator } from '../../../test/people';
+
+const PATH = '/settings/assistance';
+const server = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
+  'GET /me': administrator(), [`GET ${ASSISTANCE}`]: () => ASSISTANCE_ON, ...more,
+});
+const save = () => screen.getByRole('button', { name: 'Save' });
+
+test('a new organization reads that both kinds of help are off and what could leave the installation', async () => {
+  await openApp(PATH, server({ [`GET ${ASSISTANCE}`]: () => ASSISTANCE_OFF }));
+
+  expect(await screen.findByText(/^No recording leaves this installation\. This is the state at the start/)).toBeInTheDocument();
+  expect(screen.getByText(/^No text and no picture leaves this installation\. This is the state at the start/)).toBeInTheDocument();
+  expect(screen.getAllByText('Off')).toHaveLength(2);
+  expect(screen.getByRole('checkbox', { name: 'Write down recordings' })).not.toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'Draft suggestions of work' })).not.toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'Send sensitive content as well' })).not.toBeChecked();
+  expect(screen.getByText(/^Recordings and sources in a sensitive category, or without a category, then leave/)).toBeInTheDocument();
+});
+
+test('one kind is turned on without the other', async () => {
+  let stored = ASSISTANCE_OFF;
+  const api = server({
+    [`GET ${ASSISTANCE}`]: () => stored,
+    [`PUT ${ASSISTANCE}`]: () => {
+      stored = { ...ASSISTANCE_OFF, transcription: ASSISTANCE_ON.transcription, version: 1 };
+      return stored;
+    },
+  });
+  const { user } = await openApp(PATH, api);
+
+  await user.click(await screen.findByRole('checkbox', { name: 'Write down recordings' }));
+  await user.type(screen.getByLabelText(/^Address of the server for recordings/), 'https://speech.north.test');
+  await user.type(screen.getByLabelText(/^Access key for recordings/), 'synthetic-key');
+  await user.click(save());
+
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
+  expect(api.sent(`PUT ${ASSISTANCE}`)).toEqual([{
+    version: 0, sendsSensitive: false,
+    transcription: { isOn: true, address: 'https://speech.north.test', key: 'synthetic-key' },
+    drafting: { isOn: false, address: null, key: null },
+  }]);
+  expect(await screen.findByText('Recordings go to the server below.')).toBeInTheDocument();
+  expect(screen.getByText(/^No text and no picture leaves this installation/)).toBeInTheDocument();
+  expect(screen.getByLabelText(/^Access key for recordings/)).toHaveValue('');
+});
+
+test('no kind is turned on without an address', async () => {
+  const api = server({ [`GET ${ASSISTANCE}`]: () => ASSISTANCE_OFF });
+  const { user } = await openApp(PATH, api);
+
+  await user.click(await screen.findByRole('checkbox', { name: 'Draft suggestions of work' }));
+  await user.click(save());
+
+  expect(screen.getByLabelText(/^Address of the server for drafts/)).toBeInvalid();
+  expect(screen.getByLabelText(/^Address of the server for recordings/)).toBeValid();
+  expect(api.sent(`PUT ${ASSISTANCE}`)).toEqual([]);
+});
+
+test('a stored key is never shown, and is kept or removed on purpose', async () => {
+  const api = server({ [`PUT ${ASSISTANCE}`]: () => ASSISTANCE_ON });
+  const { user } = await openApp(PATH, api);
+
+  expect(await screen.findByLabelText(/^Access key for recordings/)).toHaveValue('');
+  expect(screen.getAllByText(/^A key is stored\./)).toHaveLength(1);
+  expect(screen.queryByRole('checkbox', { name: 'Remove the stored key for drafts' })).toBeNull();
+  await user.click(screen.getByRole('checkbox', { name: 'Send sensitive content as well' }));
+  await user.click(save());
+  await waitFor(() => expect(api.sent(`PUT ${ASSISTANCE}`)).toHaveLength(1));
+  await user.click(screen.getByRole('checkbox', { name: 'Remove the stored key for recordings' }));
+  expect(screen.queryByLabelText(/^Access key for recordings/)).toBeNull();
+  await user.click(save());
+
+  await waitFor(() => expect(api.sent(`PUT ${ASSISTANCE}`)).toMatchObject([
+    { sendsSensitive: true, transcription: { key: null }, drafting: { key: null } }, { transcription: { key: '' }, drafting: { key: null } },
+  ]));
+});
+
+test('an address that the operator has not approved is refused beside its own field', async () => {
+  const api = server({
+    [`PUT ${ASSISTANCE}`]: () => problem(400, 'validation.failed', { errors: { 'drafting.address': ['destination_not_approved'] } }),
+  });
+  const { user } = await openApp(PATH, api);
+  const address = await screen.findByLabelText(/^Address of the server for drafts/);
+  await user.clear(address);
+  await user.type(address, 'https://other.north.test');
+  await user.click(save());
+
+  await waitFor(() => expect(address).toHaveFocus());
+  expect(address).toBeInvalid();
+  expect(address).toHaveValue('https://other.north.test');
+  expect(screen.getByLabelText(/^Address of the server for recordings/)).toBeValid();
+});
+
+test('the settings of somebody else are read again after a conflict', async () => {
+  let stored = ASSISTANCE_ON;
+  const api = server({
+    [`GET ${ASSISTANCE}`]: () => stored,
+    [`PUT ${ASSISTANCE}`]: () => {
+      stored = { ...ASSISTANCE_OFF, version: 4 };
+      return problem(409, 'version.conflict');
+    },
+  });
+  const { user } = await openApp(PATH, api);
+  await user.click(await screen.findByRole('checkbox', { name: 'Send sensitive content as well' }));
+  await user.click(save());
+  await user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+
+  expect(await screen.findByText(/^No recording leaves this installation/)).toBeInTheDocument();
+});
+
+test('a person without the right cannot open the settings', async () => {
+  await openApp(PATH, server({ [`GET ${ASSISTANCE}`]: () => problem(403, 'forbidden') }));
+
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+});
