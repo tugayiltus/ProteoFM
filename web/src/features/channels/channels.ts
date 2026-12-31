@@ -6,6 +6,7 @@ import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
 import { measurementAddress } from '../measurements/measurements';
 import { meterAddress } from '../meters/meters';
+import { channelRoot } from './channelRoot';
 
 type Schemas = components['schemas'];
 
@@ -37,19 +38,17 @@ export const editChannelAddress = (id: string) => `${channelAddress(id)}/edit`;
 /** The page of the meter of a channel. A measurement has pages of its own. */
 export const addressOfMeter = ({ id, isMeasurement }: Schemas['ChannelMeter']) => (isMeasurement ? measurementAddress(id) : meterAddress(id));
 
-const root = (orgId: string) => ['orgs', orgId, 'channels'] as const;
-
 export function useRefreshChannels() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: root(orgId) });
+  return () => client.invalidateQueries({ queryKey: channelRoot(orgId) });
 }
 
 export function useChannels({ site, page }: { site: string | null; page: number }) {
   const orgId = useOrgId();
   const query = { ...(site && { facilityId: site }), page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...root(orgId), 'list', query],
+    queryKey: [...channelRoot(orgId), 'list', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/channels', { params: { path: { orgId }, query }, signal })),
     placeholderData: (previous) => previous,
   });
@@ -60,7 +59,7 @@ export function useChannelsOf(meterId: string) {
   const orgId = useOrgId();
   const query = { meterId, page: 1, pageSize: 1 };
   return useQuery({
-    queryKey: [...root(orgId), 'list', query],
+    queryKey: [...channelRoot(orgId), 'list', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/channels', { params: { path: { orgId }, query }, signal })),
   });
 }
@@ -69,7 +68,7 @@ export function useChannelsOf(meterId: string) {
 export function useSeries(meterId: string, query: { from: string; to: string; step: Series['step'] }) {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: [...root(orgId), 'series', meterId, query],
+    queryKey: [...channelRoot(orgId), 'series', meterId, query],
     queryFn: ({ signal }) => (
       unwrap(api.GET('/api/v1/orgs/{orgId}/meters/{id}/series', { params: { path: { orgId, id: meterId }, query }, signal }))
     ),
@@ -82,7 +81,7 @@ export function useEnergy({ from, to, site }: { from: string; to: string; site: 
   const orgId = useOrgId();
   const query = { from, to, facilityId: site ?? undefined };
   return useQuery({
-    queryKey: [...root(orgId), 'energy', query],
+    queryKey: [...channelRoot(orgId), 'energy', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/energy', { params: { path: { orgId }, query }, signal })),
     placeholderData: (previous) => previous,
   });
@@ -92,7 +91,7 @@ export function useEnergy({ from, to, site }: { from: string; to: string; site: 
 export function useQuantityUnits() {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: [...root(orgId), 'units'],
+    queryKey: [...channelRoot(orgId), 'units'],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/channels/units', { params: { path: { orgId } }, signal })),
   });
 }
@@ -100,7 +99,7 @@ export function useQuantityUnits() {
 export function useChannel(id: string) {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: [...root(orgId), 'channel', id],
+    queryKey: [...channelRoot(orgId), 'channel', id],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/channels/{id}', { params: { path: { orgId, id } } })),
   });
 }
@@ -131,7 +130,7 @@ export function useChannelSamples(id: string, quality: Quality | null, page: num
   const orgId = useOrgId();
   const query = { ...(quality && { quality }), page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...root(orgId), 'channel', id, 'samples', query],
+    queryKey: [...channelRoot(orgId), 'channel', id, 'samples', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/channels/{id}/samples', { params: { path: { orgId, id }, query }, signal })),
     placeholderData: (previous) => previous,
   });
@@ -141,7 +140,7 @@ export function useChannelSamples(id: string, quality: Quality | null, page: num
 export function useConnectionTest(id: string) {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: [...root(orgId), 'channel', id, 'connection'],
+    queryKey: [...channelRoot(orgId), 'channel', id, 'connection'],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/channels/{id}/connection', { params: { path: { orgId, id } } })),
     enabled: false,
   });

@@ -123,6 +123,28 @@ test('energy without the right says so', async () => {
   await expectAlert('You are not allowed to do this.');
 });
 
+test('a saved reading reads the course of the meter again', async () => {
+  const save = `POST ${METERS}/${CYCLES.meter.id}/readings`;
+  let series = CYCLES_SERIES;
+  const server = serverFor().on({
+    [SERIES]: () => series,
+    [save]: () => {
+      series = { ...CYCLES_SERIES, use: 450 };
+      return CYCLES;
+    },
+  });
+  const app = await openApp(`/meters/${CYCLES.meter.id}?${PERIOD}`, server);
+  await screen.findByRole('table', { name: 'Values of the chart' });
+  const before = server.asked(SERIES).length;
+  await app.user.click(screen.getByRole('button', { name: 'Enter a reading' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  await app.user.type(dialog.getByRole('spinbutton', { name: /^Reading/ }), '41100');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(save)).toHaveLength(1));
+  await waitFor(() => expect(server.asked(SERIES).length).toBeGreaterThan(before));
+  expect(await screen.findByText('Use in this period: 450 cycles')).toBeInTheDocument();
+});
+
 test('a chart drops no day: the row of a gap is there for the chart too', async () => {
   await openApp(`/meters/${CYCLES.meter.id}?${PERIOD}`, serverFor().on({ [SERIES]: () => CYCLES_SERIES }));
   const chart = await screen.findByRole('img', { name: /^Chart of Pump cycles/ });
