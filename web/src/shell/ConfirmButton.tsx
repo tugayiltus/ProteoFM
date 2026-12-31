@@ -1,10 +1,11 @@
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Button } from '@astryxdesign/core/Button';
 import { useMutation } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from './ProblemBanner';
 import { Unconfirmed } from './Unconfirmed';
+import { useFocusAfterQuestion } from './useFocusAfter';
 
 interface Props {
   label: string;
@@ -20,12 +21,15 @@ interface Props {
   beforeOpen?: () => Promise<unknown>;
 }
 
-/** A button whose action takes something away, so that it asks first. */
+/** A button whose action takes something away, so that it asks first. When the action takes the button away too, the focus is led on. */
 export function ConfirmButton({ label, question, onConfirm, isRepeatable = false, subject = '', beforeOpen, children }: Props) {
   const { t } = useTranslation();
   const [asked, setAsked] = useState<string | null>(null);
   const action = useMutation({ mutationFn: onConfirm, onSettled: () => setAsked(null) });
   const opening = useMutation({ mutationFn: async () => beforeOpen?.(), onSuccess: () => setAsked(subject) });
+  const button = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useFocusAfterQuestion(button, dialog);
   const open = () => {
     action.reset();
     opening.mutate();
@@ -34,8 +38,9 @@ export function ConfirmButton({ label, question, onConfirm, isRepeatable = false
     <>
       <ProblemBanner error={opening.error ?? action.error} />
       {isRepeatable && <Unconfirmed error={action.error} />}
-      <Button label={label} variant="ghost" isLoading={opening.isPending} onClick={beforeOpen ? open : () => setAsked(subject)}>{children}</Button>
+      <Button ref={button} label={label} variant="ghost" isLoading={opening.isPending} onClick={beforeOpen ? open : () => setAsked(subject)}>{children}</Button>
       <AlertDialog
+        ref={dialog}
         isOpen={asked === subject}
         onOpenChange={() => setAsked(null)}
         title={label}
