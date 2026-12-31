@@ -50,7 +50,7 @@ type App = Awaited<ReturnType<typeof openApp>>;
 const suggest = async ({ user }: App) => user.click(await screen.findByRole('button', { name: 'Suggest work' }));
 const text = () => screen.findByRole<HTMLTextAreaElement>('textbox', { name: /^What has to be done/ });
 const expectHeading = async (name: string) => expect(await screen.findByRole('heading', { level: 1, name })).toBeVisible();
-const chooseSite = async ({ user }: App) => chooseEntry(user, await screen.findByRole('combobox', { name: /^Site/ }), SITE.name);
+const chooseSite = async ({ user }: App) => chooseEntry(user, await screen.findByRole('button', { name: /^Site/ }), SITE.name);
 
 beforeEach(giveSound);
 afterEach(takeSound);
@@ -65,7 +65,8 @@ test('the list says where a draft comes from and what became of it, and the addr
   expect(refused.getByText('Rejected')).toBeVisible();
   expect(refused.getByText('Turned off')).toBeVisible();
 
-  await chooseEntry(user, screen.getByRole('combobox', { name: 'State' }), 'Rejected');
+  await user.click(screen.getByRole('combobox', { name: 'State' }));
+  await user.click(await screen.findByRole('option', { name: 'Rejected', hidden: true }));
   await waitFor(() => expect(server.asked(`GET ${SUGGESTIONS}`).at(-1)).toContain('state=Rejected'));
   expect(address()).toBe('/suggestions?state=Rejected');
 });

@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
-using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Assistance;
@@ -40,7 +39,7 @@ public sealed partial class TranscriptDelivery(
             }
             catch (Exception error) when (AssistanceGate.IsOutage(error, cancellationToken))
             {
-                if (error is not DestinationNotApprovedException && message.Attempts < AssistanceGate.MostCalls)
+                if (AssistanceGate.ComesAgain(error, message.Attempts))
                 {
                     throw;
                 }
@@ -93,7 +92,7 @@ public sealed partial class TranscriptDelivery(
 
         if (file.ScanState != FileScanState.Clean)
         {
-            throw new HttpRequestException("The recording is not checked yet.");
+            throw new FileNotCheckedException();
         }
 
         var server = await gate.OpenAsync(AssistanceService.Transcription, cancellationToken);

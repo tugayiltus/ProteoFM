@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
-import { isConflict } from '../../api/queries';
+import { isPassing } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { LOCALES } from '../../i18n';
 import { useOrgId } from '../assets/assets';
@@ -128,7 +128,8 @@ export function useRecordedWords() {
           params: { path: { orgId, id: draftId } }, headers, body: { version, request },
         }));
       } catch (error) {
-        if (isConflict(error)) {
+        // A refusal is an answer. The words of the machine can have raised the version since then.
+        if (!isPassing(error)) {
           sentVersion.current = null;
         }
 
