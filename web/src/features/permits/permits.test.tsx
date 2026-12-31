@@ -54,7 +54,7 @@ test('the list shows work, status and period on the clocks of the site, and keep
   expect(table.getByText('Waits for approval')).toBeInTheDocument();
   // Six o'clock UTC is nine o'clock in Istanbul.
   expect(table.getAllByText(/9:00.*5:00/)).toHaveLength(3);
-  const status = screen.getByRole('combobox', { name: /^Status/ });
+  const status = screen.getByRole('combobox', { name: /^State/ });
   await user.click(status);
   await user.click(await listOf(status).findByRole('option', { name: 'Suspended', hidden: true }));
   await waitFor(() => expect(address()).toBe(`/work-permits?site=${SITE.id}&status=Suspended`));
@@ -225,13 +225,13 @@ test('whoever has a part in the work can add a need and take none away', async (
   const { user } = await openApp(WORK_PAGE, server({ [`GET ${PUMP_WORK}/permits`]: () => ({ ...PUMP_PERMITS, canLift: false }) }));
   await user.click(await screen.findByRole('button', { name: 'Choose the permits needed' }));
   const dialog = await dialogOf();
-  expect(await dialog.findByRole('checkbox', { name: 'Hot work' })).toBeDisabled();
-  expect(dialog.getByRole('checkbox', { name: 'Confined space' })).toBeEnabled();
+  expect(await dialog.findByRole('checkbox', { name: 'Hot work' })).toHaveAttribute('aria-disabled', 'true');
+  expect(dialog.getByRole('checkbox', { name: 'Confined space' })).not.toHaveAttribute('aria-disabled', 'true');
   // A type without a published version cannot be needed.
   expect(dialog.queryByRole('checkbox', { name: 'Work on the roof' })).not.toBeInTheDocument();
 });
 
 test('a list that cannot be read says so', async () => {
-  await openApp(`/work-permits?type=${HOT_WORK.id}`, server({ [`GET ${PERMITS}`]: () => problem(403, 'permission.denied') }));
+  await openApp(`/work-permits?type=${HOT_WORK.id}`, server({ [`GET ${PERMITS}`]: () => problem(403, 'auth.forbidden') }));
   await expectAlert('You are not allowed to do this.');
 });
