@@ -2,6 +2,7 @@ import type { components } from '../src/api/schema';
 import { BOOSTER, MOTOR } from './assets';
 import { COUNTING } from './channels';
 import type { Handler } from './fakeApi';
+import { ACTIVE_PLAN } from './maintenance';
 import { NORTH } from './people';
 import { STANDING } from './reliability';
 import { PUMP_CHECK } from './workOrders';
@@ -90,6 +91,27 @@ export const REVIEW: Schemas['RiskReview'] = {
 export const healthRoute = (assetId: string) => `GET ${ORG}/assets/${assetId}/health`;
 export const reviewRoute = (assetId: string) => `GET ${ORG}/assets/${assetId}/risk-review`;
 
+type Proposal = Schemas['IntervalProposalItem'];
+
+/** The pump is checked more often than its downtimes ask for, so the check is proposed half as often. */
+export const PROPOSED: Proposal = {
+  id: id('f201'), planId: ACTIVE_PLAN.id, planVersion: ACTIVE_PLAN.version, asset: WARM.asset, facilityId: WARM.facilityId,
+  method: 'half_time_between_failures', methodVersion: 1, confidence: 'Medium', reason: 'FairSample',
+  from: '2026-03-01T00:00:00Z', until: '2026-12-30T00:00:00Z', failures: 6,
+  present: { unit: 'Week', every: 1, workMinutes: 4680, downtimeMinutes: 1440 }, proposed: { unit: 'Week', every: 2, workMinutes: 2340, downtimeMinutes: 2880 },
+  costs: [{ currency: 'EUR', present: 1200, proposed: 950.5 }], isWithoutLabour: false,
+  state: 'Open', decisionReason: null, decidedBy: null, decidedAt: null, createdBy: 'Ada Yılmaz', createdAt: '2026-12-30T09:00:00Z', version: 1,
+};
+export const ACCEPTED: Proposal = {
+  ...PROPOSED, state: 'Accepted', decisionReason: 'The weekly check finds nothing', decidedBy: 'Ada Yılmaz', decidedAt: '2026-12-30T10:00:00Z', version: 2,
+};
+/** Rejected, and seen by a person who may not see costs. */
+export const REJECTED: Proposal = {
+  ...PROPOSED, id: id('f202'), costs: null, state: 'Rejected', decisionReason: 'A new pump is ordered', decidedBy: null, decidedAt: '2026-12-29T10:00:00Z', version: 2,
+};
+export const ALL_PROPOSALS = [PROPOSED, REJECTED];
+export const PROPOSALS = `${ORG}/interval-proposals`;
+
 export function riskAnswers(): Record<string, Handler> {
   return {
     [`GET ${RISKS}`]: () => ({ items: ALL_RISKS, total: 60 }),
@@ -97,6 +119,8 @@ export function riskAnswers(): Record<string, Handler> {
     [healthRoute(MOTOR.id)]: () => HEALTH_OF_MOTOR,
     [reviewRoute(BOOSTER.id)]: () => REVIEW,
     [reviewRoute(MOTOR.id)]: () => ({ ...REVIEW, asset: NOISY.asset }),
+    [`GET ${PROPOSALS}`]: () => ({ items: ALL_PROPOSALS, total: 60 }),
+    ...Object.fromEntries(ALL_PROPOSALS.map((proposal) => [`GET ${PROPOSALS}/${proposal.id}`, () => proposal])),
     ...Object.fromEntries(ALL_RISKS.map((risk) => [`GET ${RISKS}/${risk.id}`, () => risk])),
   };
 }

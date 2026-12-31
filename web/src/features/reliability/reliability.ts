@@ -66,7 +66,7 @@ export function useCriticalReliability({ site, period, page }: { site: string | 
 }
 
 /** Sends a change once and reads the downtimes and the figures again. After a failure too, because the change can have arrived. */
-export function useSendDowntime() {
+export function useSendReliability() {
   const orgId = useOrgId();
   const client = useQueryClient();
   const refresh = () => client.invalidateQueries({ queryKey: reliabilityRoot(orgId) });

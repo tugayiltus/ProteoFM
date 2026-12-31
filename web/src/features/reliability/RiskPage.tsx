@@ -19,6 +19,7 @@ import { newWorkOrderAddress, workOrderAddress } from '../workOrders/workOrders'
 import { ConfidenceBadge } from './ConfidenceBadge';
 import { Factors } from './Factors';
 import { healthAddress } from './health';
+import { proposalsOfAssetAddress } from './proposals';
 import { downtimeAddress } from './reliability';
 import { RISKS_ADDRESS, useRisk, type Risk } from './risks';
 import { useMethodName } from './useMethodName';
@@ -49,6 +50,7 @@ function Action({ risk: { action, asset, facilityId } }: { risk: Risk }) {
       {canOrder && (
         <HStack gap={3} wrap="wrap">
           <Button label={t('workOrders.new')} href={newWorkOrderAddress(asset.id)} />
+          <Link href={proposalsOfAssetAddress(asset.id)}>{t('intervals.ofAsset')}</Link>
         </HStack>
       )}
     </VStack>

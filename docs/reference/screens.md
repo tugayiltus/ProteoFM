@@ -2259,6 +2259,24 @@ connection shows.
 - **Action:** a proposal in words. A person with `ManageWorkOrders` gets the way to a new work order. Nothing is ordered by itself.
 - **Tests:** `risks.test.tsx`, `screens.spec.ts`.
 
+## `/reliability/intervals` Interval proposals
+
+- **Who:** `ManageWorkOrders`, for the plans of its sites.
+- **Shows:** asset, present and proposed interval, state, confidence in a word and the time of the proposal.
+- **Filters:** site, state, and the asset or the plan of a link. All of them stand in the address.
+- **Ask for one:** on the page of an active maintenance plan without a draft. A plan has at most one open proposal, and the page leads to it.
+- **Tests:** `intervals.test.tsx`, `intervals.spec.ts`, `screens.spec.ts`.
+
+## `/reliability/intervals/:id` One interval proposal
+
+- **Who:** like the list. Costs are shown to a person with `ViewStockCosts`; the page says when they, or the labour in them, are left out.
+- **Shows:** the present plan beside the proposed one by interval, work, downtime and cost of a year, and what the proposal rests on.
+- **Accept:** says what changes, and that nothing has changed yet. Only the interval of the plan changes, as a new version with the reason.
+- **Reject:** needs a reason. The plan stays as it is.
+- **Refused:** every change of the plan, also a draft, makes an open proposal impossible to accept. The page then says to publish the draft, to
+  reject this proposal and to ask for a new one, and it leaves out the button.
+- **Tests:** `intervals.test.tsx`, `intervals.spec.ts`, `screens.spec.ts`.
+
 ## `/machine-codes` Codes of machines
 
 - **Shows:** code with its system, meaning, what it opens, work type, category and priority. "Without a meaning" is a word. The page says

@@ -17,6 +17,7 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { assetAddress } from '../assets/assets';
 import { procedureAddress, procedureLabel } from '../procedures/procedures';
+import { ProposeInterval } from '../reliability/ProposeInterval';
 import { typeName } from '../workCatalog/workCatalog';
 import { timeOf } from '../workOrders/repetition';
 import { ArchivedProcedure } from './ArchivedProcedure';
@@ -136,6 +137,7 @@ function Details({ plan }: { plan: PlanDetails }) {
         {suspendedAt && <MetadataListItem label={t('approvals.reason')}>{suspensionReason ?? '–'}</MetadataListItem>}
       </MetadataList>
       {current && <Terms title={t('maintenance.current')} revision={current} />}
+      {current && !draft && state === 'Active' && !asset.isSample && <ProposeInterval planId={id} />}
       {current?.procedure && <ArchivedProcedure id={current.procedure.id} />}
       {draft && <Terms title={t('maintenance.draft')} revision={draft} />}
       {current && <Periods id={id} timeZone={current.terms.timeZone} />}
