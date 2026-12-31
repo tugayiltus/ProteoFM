@@ -535,6 +535,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<LedgerLine> LedgerLines => Set<LedgerLine>();
 
+    public DbSet<OutsidePerson> OutsidePeople => Set<OutsidePerson>();
+
+    public DbSet<OutsideAvailability> OutsideAvailabilities => Set<OutsideAvailability>();
+
+    public DbSet<OutsideCertificate> OutsideCertificates => Set<OutsideCertificate>();
+
     public DbSet<DatasetSnapshot> DatasetSnapshots => Set<DatasetSnapshot>();
 
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
@@ -829,6 +835,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<QuickPart>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SkuReview>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<LedgerLine>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<OutsidePerson>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<OutsideAvailability>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<OutsideCertificate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<DatasetSnapshot>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

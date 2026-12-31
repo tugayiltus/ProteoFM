@@ -62,7 +62,7 @@ public sealed class LeaveService(
 
             var membershipId = await OwnIdAsync(active, token);
             await rules.HoldPersonAsync(membershipId, token);
-            if ((await PeriodOfAsync(membershipId, request.FirstDay, request.LastDay, token)).EndsAt <= now)
+            if ((await planners.PeriodOfAsync(membershipId, request.FirstDay, request.LastDay, token)).EndsAt <= now)
             {
                 throw FieldChecks.NotSupported("lastDay");
             }
@@ -136,7 +136,7 @@ public sealed class LeaveService(
             var leave = await FindForPlannerAsync(grants, id, token);
             return await impact.ReadAsync(
                 active, grants, (await DescribeAsync([leave], token))[0],
-                await PeriodOfAsync(leave.MembershipId, leave.FirstDay, leave.LastDay, token), token);
+                await planners.PeriodOfAsync(leave.MembershipId, leave.FirstDay, leave.LastDay, token), token);
         }, cancellationToken);
     }
 
@@ -160,7 +160,7 @@ public sealed class LeaveService(
             RequireVersion(leave, decision.Version);
             await planners.RequireOtherAsync(active, leave.MembershipId, token);
             var now = clock.GetUtcNow();
-            var period = await PeriodOfAsync(leave.MembershipId, leave.FirstDay, leave.LastDay, token);
+            var period = await planners.PeriodOfAsync(leave.MembershipId, leave.FirstDay, leave.LastDay, token);
             if (leave.Status is not LeaveStatus.Waiting || (decision.IsApproved && period.EndsAt <= now))
             {
                 throw ScheduleRefusals.Refuse(ScheduleRefusals.LeaveClosed);
@@ -266,22 +266,6 @@ public sealed class LeaveService(
         return await context.LeaveRequests.SingleOrDefaultAsync(
             row => row.Id == id && technicians.Any(member => member.Id == row.MembershipId), cancellationToken)
             ?? throw NotFound();
-    }
-
-    /// <summary>
-    /// The days as points in time. The sites of a person can lie in different time zones, so the leave begins with the
-    /// first of them and ends with the last.
-    /// </summary>
-    private async Task<TimeSlot> PeriodOfAsync(
-        Guid membershipId, DateOnly first, DateOnly last, CancellationToken cancellationToken)
-    {
-        var names = await planners.SitesOf(membershipId).Select(site => site.TimeZone).Distinct().ToListAsync(cancellationToken);
-        List<TimeZoneInfo> zones = names.Count == 0
-            ? [TimeZoneInfo.Utc]
-            : names.ConvertAll(TimeZoneInfo.FindSystemTimeZoneById);
-        return new TimeSlot(
-            zones.Min(zone => WorkingTime.ToUtc(first, 0, zone)),
-            zones.Max(zone => WorkingTime.ToUtc(last.AddDays(1), 0, zone)));
     }
 
     private async Task<Page<LeaveItem>> PageAsync(

@@ -435,6 +435,19 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "created_at, version) SELECT $1, gen_random_uuid(), $2, current_date, current_date, 'Approved', id, now(), 1 "
             + "FROM absence",
             left.Id, member);
+        await left.ExecuteAsync(
+            "WITH person AS (INSERT INTO org.outside_people (tenant_id, id, source_system, outside_id, membership_id, "
+            + "created_by, created_at) VALUES ($1, gen_random_uuid(), 'staff', 'P-1', $2, gen_random_uuid(), now()) "
+            + "RETURNING id), "
+            + "period AS (INSERT INTO org.outside_availabilities (tenant_id, id, outside_person_id, membership_id, "
+            + "source_system, record_key, review, received_at, version, starts_at, ends_at, state) "
+            + "SELECT $1, gen_random_uuid(), id, $2, 'staff', 'A-1', 'None', now(), 1, now(), now() + interval '1 day', "
+            + "'Away' FROM person) "
+            + "INSERT INTO org.outside_certificates (tenant_id, id, outside_person_id, membership_id, source_system, "
+            + "record_key, review, received_at, version, skill_id, valid_from, is_withdrawn) "
+            + "SELECT $1, gen_random_uuid(), person.id, $2, 'staff', 'C-1', 'None', now(), 1, skill.id, current_date, false "
+            + "FROM person, org.skills skill WHERE skill.tenant_id = $1",
+            left.Id, member);
         // A notification of somebody else about the leave does not stand in the way.
         await left.ExecuteAsync(
             "INSERT INTO org.notifications (tenant_id, id, user_id, leave_request_id, kind, event_key, created_at) "
@@ -447,7 +460,12 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
 
         Assert.Equal(HttpStatusCode.OK, (await DecideAsync(leftAdmin, request.Id, "approve", 1)).Status);
 
-        foreach (var table in new[] { "service_zone_members", "leave_requests", "absences", "qualifications" })
+        string[] tables =
+        [
+            "service_zone_members", "leave_requests", "absences", "qualifications", "outside_availabilities",
+            "outside_certificates", "outside_people",
+        ];
+        foreach (var table in tables)
         {
             Assert.Equal(0L, await left.ExecuteAsync(
                 $"SELECT count(*) FROM org.{table} WHERE tenant_id = $1", left.Id));

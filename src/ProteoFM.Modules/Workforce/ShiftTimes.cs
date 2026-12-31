@@ -22,6 +22,14 @@ public sealed record TimeSlot(DateTimeOffset StartsAt, DateTimeOffset EndsAt)
         return start < end ? (int)(end - start).TotalMinutes : 0;
     }
 
+    /// <summary>The time that both have in common. Only for periods that overlap.</summary>
+    public TimeSlot Common(TimeSlot other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return new TimeSlot(
+            StartsAt > other.StartsAt ? StartsAt : other.StartsAt, EndsAt < other.EndsAt ? EndsAt : other.EndsAt);
+    }
+
     public bool Contains(TimeSlot other)
     {
         ArgumentNullException.ThrowIfNull(other);

@@ -139,6 +139,11 @@ public sealed class PersonalDataClearing(
             .ExecuteDeleteAsync(cancellationToken);
         await context.LeaveRequests.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
         await context.Absences.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
+        await context.OutsideAvailabilities.Where(row => row.MembershipId == member.Id)
+            .ExecuteDeleteAsync(cancellationToken);
+        await context.OutsideCertificates.Where(row => row.MembershipId == member.Id)
+            .ExecuteDeleteAsync(cancellationToken);
+        await context.OutsidePeople.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
         await ClearQualificationsAsync(member.Id, cancellationToken);
         await context.WorkforceProfiles.Where(row => row.MembershipId == member.Id)
             .ExecuteDeleteAsync(cancellationToken);

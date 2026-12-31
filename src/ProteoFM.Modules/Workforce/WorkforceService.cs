@@ -7,7 +7,8 @@ using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Workforce;
 
-public sealed record AbsenceItem(Guid Id, DateTimeOffset StartsAt, DateTimeOffset EndsAt);
+/// <param name="IsOutside">An outside system sent the period. Nobody can remove it here.</param>
+public sealed record AbsenceItem(Guid Id, DateTimeOffset StartsAt, DateTimeOffset EndsAt, bool IsOutside = false);
 
 /// <param name="Id">The membership of the person.</param>
 /// <param name="WorkTypeIds">The only kinds of work that the person does. Empty: every kind.</param>

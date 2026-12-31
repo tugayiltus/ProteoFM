@@ -129,6 +129,9 @@ public sealed class ScheduleReader(
         var absences = (await context.Absences.AsNoTracking()
             .Where(row => ids.Contains(row.MembershipId) && row.EndsAt > begin && row.StartsAt < end)
             .OrderBy(row => row.StartsAt).ToListAsync(cancellationToken)).ToLookup(row => row.MembershipId);
+        var outside = (await context.OutsideAvailabilities.AsNoTracking().Where(OutsidePlan.IsAway)
+            .Where(row => ids.Contains(row.MembershipId) && row.EndsAt > begin && row.StartsAt < end)
+            .OrderBy(row => row.StartsAt).ToListAsync(cancellationToken)).ToLookup(row => row.MembershipId);
         var bookings = await ReadBookingsAsync(active, grants, ids, begin, end, cancellationToken);
         var worked = await ReadWorkedAsync(active, grants, filter.FacilityId, ids, begin, end, cancellationToken);
         return new Capacity(
@@ -136,7 +139,10 @@ public sealed class ScheduleReader(
             [.. people.Select(person => new PersonCapacity(
                 person.Id, person.Name,
                 [.. found[person.Id].Shifts.Select(shift => found[person.Id].LoadOf(shift, now))],
-                [.. absences[person.Id].Select(row => new AbsenceItem(row.Id, row.StartsAt, row.EndsAt))],
+                [
+                    .. absences[person.Id].Select(row => new AbsenceItem(row.Id, row.StartsAt, row.EndsAt)),
+                    .. outside[person.Id].Select(row => new AbsenceItem(row.Id, row.StartsAt, row.EndsAt, true)),
+                ],
                 [.. bookings[person.Id]], [.. worked[person.Id]]))],
             await rows.CountAsync(cancellationToken));
     }
