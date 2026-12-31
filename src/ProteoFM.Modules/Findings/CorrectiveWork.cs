@@ -30,7 +30,9 @@ public sealed class CorrectiveWork(
     /// <summary>What the rule of the organization makes. A hand-in never fails because of it.</summary>
     internal async Task FollowRuleAsync(Finding finding, CancellationToken cancellationToken)
     {
-        var rule = await context.FindingRules.AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+        // Only these two columns, because the worker may read no more of the rule.
+        var rule = await context.FindingRules.Select(row => new { row.AutomaticWork, row.ChangedBy })
+            .SingleOrDefaultAsync(cancellationToken);
         var isWanted = rule?.AutomaticWork switch
         {
             AutomaticWork.EveryFailure => true,
