@@ -22,7 +22,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     [
         "org.assignment_policies", "org.certificates", "org.cleaning_rounds", "org.control_plans",
         "org.environment_obligations", "org.file_deletions", "org.files", "org.findings", "org.import_batches", "org.inspection_programs", "org.maintenance_plans", "org.meters",
-        "org.patrol_rounds", "org.place_checks", "org.request_approval_steps", "org.security_incidents",
+        "org.patrol_rounds", "org.place_checks", "org.report_runs", "org.report_schedules",
+        "org.request_approval_steps", "org.security_incidents",
         "org.security_visitors", "org.sharing_points", "org.sharing_sessions", "org.sla_periods", "org.stock_balances", "org.vendor_contracts",
         "org.vendor_documents", "org.work_order_recurrences", "org.work_orders", "org.work_permits", "platform.outbox",
     ];
@@ -33,9 +34,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>The messages that confirm an address. They belong to no organization, so only the discovery sees them.</summary>
     private const string Registrations = "identity.registrations";
 
-    /// <summary>The API reaches only the rows of the signed-in person there. The general rule holds for the worker.</summary>
+    /// <summary>The API reaches only the rows of the signed-in person there, and dashboards that are shared. The general rule holds for the worker.</summary>
     private static readonly string[] Personal =
-        ["org.notification_preferences", "org.notifications", "org.saved_filters", "org.user_preferences"];
+        [
+            "org.dashboards", "org.notification_preferences", "org.notifications", "org.report_runs",
+            "org.report_schedules", "org.saved_filters", "org.user_preferences",
+        ];
 
     /// <summary>The tables without a tenant_id. Each has a reason; every other table belongs to organizations.</summary>
     private static readonly string[] Shared =
@@ -82,6 +86,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.conversation_receipts.user_id", // The person. The mark of somebody else is never shown.
         "org.cost_entries.entered_by", // History.
         "org.cost_rates.created_by", // History.
+        "org.dashboards.user_id", // The person. Others read only what is shared.
         "org.downtime_corrections.corrected_by", // History. It outlives the person.
         "org.downtimes.ended_by", // History. It outlives the person.
         "org.downtimes.recorded_by", // History. It outlives the person.
@@ -159,6 +164,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.qualifications.created_by", // History.
         "org.quality_hold_decisions.decided_by", // History. Only the name is shown.
         "org.quality_hold_isolations.confirmed_by", // The same.
+        "org.report_runs.owner_id", // The person. The rows open only for this one and the recipient.
+        "org.report_runs.recipient_id", // The same.
+        "org.report_schedules.recipient_ids", // Memberships. Each run checks them again.
+        "org.report_schedules.user_id", // The person. The rows open only for that person.
         "org.request_definitions.department_ids", // Checked when they are written, and only compared after that.
         "org.request_definitions.facility_ids", // Checked when they are written, and only compared after that.
         "org.request_routes.rule_id", // A rule inside the published version. It is only looked up there.
@@ -342,6 +351,13 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.cost_rates AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.dashboards AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY own_rows ON org.dashboards TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY shared_rows ON org.dashboards FOR SELECT TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND shared_with IS NOT NULL);
         CREATE POLICY not_for_vendors ON org.environment_breaches AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.environment_documents AS RESTRICTIVE TO proteofm_api
@@ -533,6 +549,26 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY not_for_vendors ON org.quote_lines AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.report_runs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY own_rows ON org.report_runs TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id()
+                AND (owner_id = platform.current_user_id() OR recipient_id = platform.current_user_id()))
+            WITH CHECK (tenant_id = platform.current_tenant_id()
+                AND (owner_id = platform.current_user_id() OR recipient_id = platform.current_user_id()));
+        CREATE POLICY tenant_rows ON org.report_runs TO proteofm_worker
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.report_runs FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_try_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.report_schedules AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY own_rows ON org.report_schedules TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.report_schedules TO proteofm_worker
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.report_schedules FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_run_at IS NOT NULL);
         CREATE POLICY only_open_steps_change ON org.request_approval_steps AS RESTRICTIVE FOR UPDATE USING
             (decided_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_late_steps ON org.request_approval_steps FOR SELECT TO proteofm_worker USING
@@ -794,7 +830,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         }
 
         Assert.Empty(foreign);
-        Assert.Superset(Discovery.Except(role == Worker ? [] : WorkerOnly).ToHashSet(), seen.ToHashSet());
+        // This connection of the API has no signed-in person, so nothing of a person shows there.
+        string[] hidden = role == Worker ? [] : [.. WorkerOnly, .. Personal];
+        Assert.Superset(Discovery.Except(hidden).ToHashSet(), seen.ToHashSet());
         Assert.Equal(role == Worker ? WorkerOnly : [], seen.Intersect(WorkerOnly));
         Assert.Equal(1L, await CountAsync(connection, "platform.tenants"));
     }

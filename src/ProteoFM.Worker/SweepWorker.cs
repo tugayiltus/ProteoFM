@@ -12,6 +12,7 @@ using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Parts;
+using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
@@ -27,7 +28,7 @@ internal sealed partial class SweepWorker(
     CleaningDelaySweep cleaning, ControlSweep controls, CertificateSweep certificates, StockSweep stock,
     VendorDocumentSweep vendorDocuments, VendorContractSweep vendorContracts,
     PatrolSweep patrols, IncidentNoticeSweep incidents, VisitorSweep visitors, PermitSweep permits,
-    EnvironmentSweep environment, SharingSweep sharing,
+    EnvironmentSweep environment, SharingSweep sharing, ReportSweep reports,
     TimeProvider clock, ILogger<SweepWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
@@ -44,7 +45,7 @@ internal sealed partial class SweepWorker(
                          cleaning.RunAsync, controls.RunAsync, certificates.RunAsync, stock.RunAsync,
                          vendorDocuments.RunAsync, vendorContracts.RunAsync,
                          patrols.RunAsync, incidents.RunAsync, visitors.RunAsync, permits.RunAsync,
-                         environment.RunAsync, sharing.RunAsync,
+                         environment.RunAsync, sharing.RunAsync, reports.RunAsync,
                      ])
             {
                 try

@@ -28,7 +28,7 @@ public abstract class SlaTestBase(DatabaseFixture database) : IAsyncLifetime
 
     protected TestOrganization Organization { get; private set; } = null!;
 
-    protected OrganizationClient Admin { get; private set; } = null!;
+    protected OrganizationClient Admin { get; set; } = null!;
 
     protected OrganizationClient Technician { get; private set; } = null!;
 
@@ -40,7 +40,7 @@ public abstract class SlaTestBase(DatabaseFixture database) : IAsyncLifetime
 
     protected DateTimeOffset Now => Api.Clock.GetUtcNow();
 
-    public async ValueTask InitializeAsync()
+    public virtual async ValueTask InitializeAsync()
     {
         Api = new ApiHost(Database, keys) { Settings = Settings };
         Organization = await TestOrganization.CreateAsync(Database);

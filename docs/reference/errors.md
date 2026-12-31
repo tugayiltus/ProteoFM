@@ -152,6 +152,14 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `cost.not_reversible` | 409 | Only a cost that somebody entered can be taken back here. | Time and parts are corrected where they were recorded. A line that takes back another one stays. |
 | `registration.invalid` | 400 | This link is not valid any more. Ask for a new email. | The answer is the same for an unknown, used or expired code. |
 | `report.export_too_large` | 422 | This report has more than 10,000 records. Choose a shorter period or more filters, then try again. | A file is never cut. |
+| `report.range` | 422 | This period is too long for the report. Choose fewer days. | The catalogue names the longest period of each report as `longestRange`. |
+| `report.unavailable` | 409 | This report cannot be opened yet, because its records are not kept. | The report stands in the catalogue with its reason, so that nobody looks for it in vain. |
+| `dashboard.limit_reached` | 409 | You can keep 20 dashboards. Remove one first. | The limit counts for each person. Shared dashboards of others do not count. |
+| `dashboard.name_taken` | 409 | You already have a dashboard with this name. | A name is unique for each person. |
+| `report_run.expired` | 409 | This link does not work any more. Wait for the next report or ask the person who planned it. | A link works for seven days after the message, unless the owner cancelled it. |
+| `report_run.finished` | 409 | This is not possible any more, because the delivery has a result. | Only a failed or refused delivery is tried again. One that was refused or cancelled is not cancelled. |
+| `report_schedule.limit_reached` | 409 | You can have 20 planned reports at a time. Stop one first. | Only the schedules that still run count, for each person. |
+| `report_schedule.recipient_without_right` | 422 | Not every recipient can open this report. Choose other people. | The answer is the same for an unknown person, one of another site and one without the right. |
 | `request.invalid` | 400 | The request is not valid. | The request cannot be read. |
 | `request.rejected` | 4xx | The server has refused the request. | Any other refusal, for example 405 or 415. |
 | `request.too_many_photos` | 409 | This request already has ten photos. | A request takes at most ten photos. |

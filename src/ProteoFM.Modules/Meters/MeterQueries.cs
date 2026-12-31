@@ -13,8 +13,11 @@ internal static class MeterQueries
     /// refused by one.
     /// </summary>
     public static IQueryable<MeterReading> CountingReadings(this ProteoDbContext context, Guid meterId) =>
-        context.MeterReadings.Where(row => row.MeterId == meterId
-            && !context.MeterReadings.Any(other => other.CorrectsId == row.Id)
+        context.CountingReadings().Where(row => row.MeterId == meterId);
+
+    /// <summary>The same for all meters.</summary>
+    public static IQueryable<MeterReading> CountingReadings(this ProteoDbContext context) =>
+        context.MeterReadings.Where(row => !context.MeterReadings.Any(other => other.CorrectsId == row.Id)
             && (row.ReviewReason == null
                 || context.MeasurementReviews.Any(review => review.ReadingId == row.Id && review.IsAccepted)));
 

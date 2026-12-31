@@ -5,6 +5,7 @@ using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.WorkOrders;
 
@@ -31,6 +32,7 @@ public static class OutboundEvents
         PersonalDataRequestService.DecidedEvent,
         PdfMailService.RequestedEvent,
         PhoneCodes.RequestedEvent,
+        ReportDelivery.RequestedEvent,
         TranslationDelivery.RequestedEvent,
     ];
 }

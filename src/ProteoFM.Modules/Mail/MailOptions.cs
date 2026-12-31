@@ -73,6 +73,11 @@ public sealed class MailOptions
     /// <summary>Creates a link to a request in the portal of the person who asked.</summary>
     public string CreateRequestLink(Guid id) => CreateAddress($"/portal/requests/{id}");
 
+    /// <summary>
+    /// Creates a link to a planned report. Its id is no secret: the page opens for the signed-in recipient only.
+    /// </summary>
+    public string CreateReportRunLink(Guid id) => CreateAddress($"/reports/runs/{id}");
+
     private string CreateAddress(string page) =>
         PublicUrl is { } address
             ? new Uri(address, page).AbsoluteUri

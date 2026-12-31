@@ -1876,6 +1876,230 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/report-catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/report-catalogue/{reportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/report-catalogue/{reportId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExportReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/dashboards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListDashboards"];
+        put?: never;
+        post: operations["CreateDashboard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/dashboards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetSavedDashboard"];
+        put: operations["UpdateDashboard"];
+        post?: never;
+        delete: operations["DeleteDashboard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/dashboards/{id}/cards/{cardId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDashboardCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/report-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListReportSchedules"];
+        put?: never;
+        post: operations["CreateReportSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/report-schedules/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListReportRecipients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/report-schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetReportSchedule"];
+        put: operations["UpdateReportSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/report-schedules/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StopReportSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/report-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListReportRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/report-runs/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RetryReportRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/report-runs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelReportRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/report-runs/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DownloadReportRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/notifications": {
         parameters: {
             query?: never;
@@ -11149,6 +11373,14 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        /** @enum {unknown} */
+        CardColor: "Neutral" | "Accent" | "Good" | "Warning" | "Critical";
+        /** @enum {unknown} */
+        CardMeasure: "Value" | "Numerator" | "Denominator" | "Rows";
+        /** @enum {unknown} */
+        CardShape: "Number" | "Table" | "Ring" | "Column" | "Line";
+        /** @enum {unknown} */
+        CardSize: "Small" | "Medium" | "Wide" | "Full";
         CatalogCategory: {
             /** Format: uuid */
             id: string;
@@ -11771,8 +12003,68 @@ export interface components {
             activities: components["schemas"]["ActivityItem"][];
             shortcuts: components["schemas"]["DashboardShortcut"][];
         };
+        DashboardCard: {
+            /** Format: uuid */
+            id: string;
+            title: null | string;
+            reportId: string;
+            shape: components["schemas"]["CardShape"];
+            measure: components["schemas"]["CardMeasure"];
+            dimension: null | components["schemas"]["ReportDimension"];
+            size: components["schemas"]["CardSize"];
+            color: components["schemas"]["CardColor"];
+            /** Format: int32 */
+            refreshMinutes: null | number;
+            /** Format: double */
+            target: null | number;
+            isTargetLimit: boolean;
+            filter: components["schemas"]["ReportFilter"];
+            /** Format: int32 */
+            days: null | number;
+            comparesBefore: boolean;
+        };
+        DashboardCardItem: {
+            card: components["schemas"]["DashboardCard"];
+            reportName: string;
+            obstacle: null | components["schemas"]["ReportObstacle"];
+        };
+        DashboardCardResult: {
+            /** Format: uuid */
+            cardId: string;
+            filter: components["schemas"]["ReportFilter"];
+            result: components["schemas"]["ReportResult"];
+            before: null | components["schemas"]["ReportFigure"][];
+        };
+        DashboardChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+            sharedWith: null | components["schemas"]["Permission"];
+            cards: components["schemas"]["DashboardCard"][];
+        };
+        DashboardItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            sharedWith: null | components["schemas"]["Permission"];
+            isOwn: boolean;
+            cards: components["schemas"]["DashboardCardItem"][];
+            /** Format: int32 */
+            version: number;
+        };
         /** @enum {unknown} */
         DashboardShortcut: "TodaysWork" | "AllWork" | "NewWorkOrder" | "Approvals" | "NewRequest" | "InviteMember" | "Reports" | "Activity" | "ScanLabel";
+        DashboardSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            sharedWith: null | components["schemas"]["Permission"];
+            isOwn: boolean;
+            /** Format: int32 */
+            cardCount: number;
+            /** Format: int32 */
+            version: number;
+        };
         /** @enum {unknown} */
         DateFormat: "Language" | "DayMonthYear" | "MonthDayYear" | "YearMonthDay";
         /** @enum {unknown} */
@@ -14499,6 +14791,11 @@ export interface components {
             /** Format: double */
             hourlyRate?: null | number;
         };
+        NewDashboard: {
+            name: string;
+            sharedWith: null | components["schemas"]["Permission"];
+            cards: components["schemas"]["DashboardCard"][];
+        };
         NewDepartment: {
             code: string;
             name: string;
@@ -15434,6 +15731,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfDashboardSummary: {
+            items: components["schemas"]["DashboardSummary"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfDepartmentItem: {
             items: components["schemas"]["DepartmentItem"][];
             /** Format: int32 */
@@ -15726,6 +16028,21 @@ export interface components {
         };
         PageOfRateItem: {
             items: components["schemas"]["RateItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfReportRow: {
+            items: components["schemas"]["ReportRow"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfReportRunItem: {
+            items: components["schemas"]["ReportRunItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfReportScheduleItem: {
+            items: components["schemas"]["ReportScheduleItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -17746,6 +18063,10 @@ export interface components {
             reviewReason: null | components["schemas"]["ReviewReason"];
             details: components["schemas"]["MeasurementDetails"];
         };
+        RecordVersion: {
+            /** Format: int32 */
+            version: number;
+        };
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
@@ -17845,6 +18166,207 @@ export interface components {
             /** Format: int32 */
             count: number;
         };
+        /** @enum {unknown} */
+        ReportDimension: "Site" | "Team" | "Asset" | "Kind" | "Day" | "Month";
+        ReportFigure: {
+            unit: null | string;
+            /** Format: double */
+            value: null | number;
+            /** Format: double */
+            numerator: number;
+            /** Format: double */
+            denominator: number;
+            /** Format: int32 */
+            rows: number;
+            hasGaps: boolean;
+        };
+        ReportFilter: {
+            /** Format: date */
+            from?: null | string;
+            /** Format: date */
+            to?: null | string;
+            /** Format: uuid */
+            facilityId?: null | string;
+            /** Format: uuid */
+            teamId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+        };
+        /** @enum {unknown} */
+        ReportFold: "Sum" | "Share" | "Mean" | "Lowest" | "Highest";
+        /** @enum {unknown} */
+        ReportFormat: "Csv" | "Xlsx" | "Pdf";
+        /** @enum {unknown} */
+        ReportFrequency: "Daily" | "Weekly" | "Monthly";
+        /** @enum {unknown} */
+        ReportGroup: "Operations" | "Maintenance" | "Inspection" | "MaterialAndCost";
+        ReportItem: {
+            id: string;
+            group: components["schemas"]["ReportGroup"];
+            name: string;
+            description: string;
+            fold: components["schemas"]["ReportFold"];
+            unit: components["schemas"]["ReportUnit"];
+            source: string;
+            timeField: null | string;
+            time: components["schemas"]["ReportTime"];
+            subject: components["schemas"]["ReportSubject"];
+            hasTeam: boolean;
+            hasAsset: boolean;
+            dimensions: components["schemas"]["ReportDimension"][];
+            looksAhead: boolean;
+            /** Format: int32 */
+            longestRange: number;
+            obstacle: null | components["schemas"]["ReportObstacle"];
+        };
+        /** @enum {unknown} */
+        ReportObstacle: "NoRight" | "NotKept" | null;
+        ReportRecipientItem: {
+            /** Format: uuid */
+            id: string;
+            name: null | string;
+            isEntitled: boolean;
+        };
+        ReportRecipientOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        ReportResult: {
+            id: string;
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            /** Format: date-time */
+            readAt: string;
+            totals: components["schemas"]["ReportFigure"][];
+            slices: components["schemas"]["ReportSlice"][];
+            /** Format: int32 */
+            sliceCount: number;
+            isPartial: boolean;
+            rows: components["schemas"]["PageOfReportRow"];
+        };
+        ReportRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            /** Format: date */
+            on: null | string;
+            /** Format: uuid */
+            teamId: null | string;
+            teamName: null | string;
+            /** Format: uuid */
+            assetId: null | string;
+            assetName: null | string;
+            kind: null | string;
+            /** Format: double */
+            value: null | number;
+            /** Format: double */
+            numerator: null | number;
+            /** Format: double */
+            denominator: number;
+            unit: null | string;
+            isPartial: boolean;
+        };
+        ReportRunItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            scheduleId: string;
+            name: string;
+            reportId: string;
+            reportName: string;
+            format: components["schemas"]["ReportFormat"];
+            /** Format: date */
+            periodFrom: string;
+            /** Format: date */
+            periodTo: string;
+            state: components["schemas"]["ReportRunState"];
+            /** Format: int32 */
+            attempts: number;
+            lastError: null | string;
+            /** Format: date-time */
+            nextTryAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            sentAt: null | string;
+            /** Format: date-time */
+            expiresAt: null | string;
+            /** Format: date-time */
+            downloadedAt: null | string;
+            recipientName: null | string;
+            isOwn: boolean;
+            canDownload: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        ReportRunState: "Waiting" | "Sent" | "Refused" | "Failed" | "Cancelled";
+        ReportScheduleChange: {
+            /** Format: int32 */
+            version: number;
+            plan: components["schemas"]["ReportSchedulePlan"];
+        };
+        ReportScheduleItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            reportId: string;
+            reportName: string;
+            /** Format: uuid */
+            facilityId: string;
+            filter: components["schemas"]["ReportFilter"];
+            format: components["schemas"]["ReportFormat"];
+            frequency: components["schemas"]["ReportFrequency"];
+            /** Format: int32 */
+            day: null | number;
+            /** Format: int32 */
+            minute: number;
+            recipients: components["schemas"]["ReportRecipientItem"][];
+            /** Format: date */
+            validUntil: string;
+            state: components["schemas"]["ReportScheduleState"];
+            /** Format: date-time */
+            nextRunAt: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        ReportSchedulePlan: {
+            name: string;
+            reportId: string;
+            /** Format: uuid */
+            facilityId: string;
+            filter: components["schemas"]["ReportFilter"];
+            format: components["schemas"]["ReportFormat"];
+            frequency: components["schemas"]["ReportFrequency"];
+            /** Format: int32 */
+            day: null | number;
+            /** Format: int32 */
+            minute: number;
+            recipientIds: string[];
+            /** Format: date */
+            validUntil: string;
+        };
+        /** @enum {unknown} */
+        ReportScheduleState: "Active" | "Stopped" | "Ended" | "OwnerWithoutRight";
+        ReportSlice: {
+            key: string;
+            name: string;
+            /** Format: date */
+            on: null | string;
+            figures: components["schemas"]["ReportFigure"][];
+        };
+        /** @enum {unknown} */
+        ReportSubject: "WorkOrder" | "Person" | "MaintenancePlan" | "Asset" | "Meter" | "Inspection" | "InspectionRound" | "Finding" | "ControlPlan" | "Certificate" | "Vendor" | "Part" | "PurchaseOrder" | "Budget";
+        /** @enum {unknown} */
+        ReportTime: "Now" | "Range" | "Days";
+        /** @enum {unknown} */
+        ReportUnit: "Count" | "Percent" | "Minutes" | "Hours" | "Days" | "Points" | "Quantity" | "Money";
         RequestAnswer: {
             /** Format: uuid */
             fieldId: string;
@@ -23556,6 +24078,509 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InspectionHistory"];
+                };
+            };
+        };
+    };
+    ListReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportItem"][];
+                };
+            };
+        };
+    };
+    GetReport: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                facilityId?: string;
+                teamId?: string;
+                assetId?: string;
+                dimension?: components["schemas"]["ReportDimension"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportResult"];
+                };
+            };
+        };
+    };
+    ExportReport: {
+        parameters: {
+            query: {
+                format: components["schemas"]["ReportFormat"];
+                language?: string;
+                from?: string;
+                to?: string;
+                facilityId?: string;
+                teamId?: string;
+                assetId?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["Stream"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
+                    "application/pdf": components["schemas"]["Stream"];
+                };
+            };
+        };
+    };
+    ListDashboards: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfDashboardSummary"];
+                };
+            };
+        };
+    };
+    CreateDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewDashboard"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardItem"];
+                };
+            };
+        };
+    };
+    GetSavedDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardItem"];
+                };
+            };
+        };
+    };
+    UpdateDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardItem"];
+                };
+            };
+        };
+    };
+    DeleteDashboard: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetDashboardCard: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                facilityId?: string;
+                teamId?: string;
+                assetId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardCardResult"];
+                };
+            };
+        };
+    };
+    ListReportSchedules: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfReportScheduleItem"];
+                };
+            };
+        };
+    };
+    CreateReportSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportSchedulePlan"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportScheduleItem"];
+                };
+            };
+        };
+    };
+    ListReportRecipients: {
+        parameters: {
+            query: {
+                reportId: string;
+                facilityId?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRecipientOption"][];
+                };
+            };
+        };
+    };
+    GetReportSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportScheduleItem"];
+                };
+            };
+        };
+    };
+    UpdateReportSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportScheduleChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportScheduleItem"];
+                };
+            };
+        };
+    };
+    StopReportSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportScheduleItem"];
+                };
+            };
+        };
+    };
+    ListReportRuns: {
+        parameters: {
+            query?: {
+                scheduleId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfReportRunItem"];
+                };
+            };
+        };
+    };
+    RetryReportRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRunItem"];
+                };
+            };
+        };
+    };
+    CancelReportRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRunItem"];
+                };
+            };
+        };
+    };
+    DownloadReportRun: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["Stream"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
+                    "application/pdf": components["schemas"]["Stream"];
                 };
             };
         };

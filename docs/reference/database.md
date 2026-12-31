@@ -137,6 +137,7 @@ erDiagram
   identity_memberships ||--o{ org_cost_rates : ""
   org_skills ||--o{ org_cost_rates : ""
   platform_tenants ||--o{ org_cost_rates : ""
+  platform_tenants ||--o{ org_dashboards : ""
   org_departments ||--o{ org_department_members : ""
   identity_memberships ||--o{ org_department_members : ""
   org_departments ||--o{ org_departments : ""
@@ -418,6 +419,10 @@ erDiagram
   org_parts ||--o{ org_quote_lines : ""
   org_supplier_offers ||--o{ org_quote_lines : ""
   platform_tenants ||--o{ org_quote_lines : ""
+  org_report_schedules ||--o{ org_report_runs : ""
+  platform_tenants ||--o{ org_report_runs : ""
+  org_facilities ||--o{ org_report_schedules : ""
+  platform_tenants ||--o{ org_report_schedules : ""
   org_request_definition_versions ||--o{ org_request_answer_sets : ""
   org_work_orders ||--o{ org_request_answer_sets : ""
   identity_memberships ||--o{ org_request_approval_steps : ""
@@ -1948,6 +1953,25 @@ API: read, add. Worker: read.
 `tenant_id, membership_id` refers to `identity.memberships`.
 
 `tenant_id, skill_id` refers to `org.skills`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.dashboards
+
+Own dashboards. They keep the questions of their cards and no answers (ADR-0073).
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `shared_with` | character varying(50) | yes | The permission that lets others read it. Null for a private one. |
+| `cards` | jsonb | no | The report, filter, form, size, colour, refresh and target of each card, in their order. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -4234,6 +4258,69 @@ API: read, add. Worker: nothing.
 `tenant_id, part_id` refers to `org.parts`.
 
 `tenant_id, vendor_id, offer_id` refers to `org.supplier_offers`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.report_runs
+
+Deliveries of planned reports, one for each recipient and period. They keep no file (ADR-0073).
+
+API: read, change. Worker: read, add, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `schedule_id` | uuid | no |  |
+| `owner_id` | uuid | no | The person who planned it. |
+| `recipient_id` | uuid | no | The only person who can open the file. |
+| `name` | character varying(200) | no |  |
+| `report_id` | character varying(50) | no |  |
+| `filter` | jsonb | no | The filter with the days of the period. The file is written from it at the download. |
+| `format` | character varying(50) | no |  |
+| `period_from` | date | no |  |
+| `period_to` | date | no |  |
+| `state` | character varying(50) | no |  |
+| `attempts` | integer | no | How often the message was tried. |
+| `last_error` | character varying(200) | yes | The kind of the last failure, never its message. |
+| `next_try_at` | timestamp with time zone | yes | When a failed delivery is tried again without anybody. |
+| `created_at` | timestamp with time zone | no |  |
+| `sent_at` | timestamp with time zone | yes |  |
+| `expires_at` | timestamp with time zone | yes | The end of the link. |
+| `downloaded_at` | timestamp with time zone | yes | The first time that the recipient opened the file. |
+| `version` | integer | no |  |
+
+`tenant_id, schedule_id` refers to `org.report_schedules`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.report_schedules
+
+Reports that people get regularly (ADR-0073).
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `facility_id` | uuid | no | The site whose clock and calendar count. |
+| `name` | character varying(200) | no |  |
+| `report_id` | character varying(50) | no |  |
+| `filter` | jsonb | no | The filter without days. Each run has its own period. |
+| `format` | character varying(50) | no |  |
+| `frequency` | character varying(50) | no |  |
+| `day` | integer | yes | The day of the week from 1 for Monday, or the day of the month. Null for a daily one. |
+| `minute` | integer | no | The minute of the day at the site. |
+| `recipient_ids` | uuid[] | no | Memberships. Their rights are checked at each run, sending and download. |
+| `valid_until` | date | no | The last day on which it runs. |
+| `state` | character varying(50) | no |  |
+| `next_run_at` | timestamp with time zone | yes | Null when it does not run any more. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
 
 `tenant_id` refers to `platform.tenants`.
 
