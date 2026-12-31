@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button';
+import { Link } from '@astryxdesign/core/Link';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
@@ -11,7 +12,7 @@ import { ConnectionState } from './ConnectionState';
 import { FailedCount } from './FailedCount';
 import { NewConnectionDialog } from './NewConnectionDialog';
 import { SecretDialog } from './SecretDialog';
-import { useConnections, type ConnectorItem } from './integrations';
+import { connectionAddress, useConnections, type ConnectorItem } from './integrations';
 import { useSiteNames } from './useSiteNames';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
@@ -46,7 +47,7 @@ export default function ConnectionsPage() {
               key: 'name',
               header: t('integrations.connection'),
               width: proportional(1, { minWidth: TEXT_WIDTH }),
-              renderCell: ({ name }) => <Text weight="semibold">{name}</Text>,
+              renderCell: ({ id, name }) => <Link href={connectionAddress(id)}>{name}</Link>,
             },
             {
               key: 'sourceSystem',

@@ -7807,6 +7807,16 @@
       "copied": "Kopiert.",
       "notCopied": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text im Feld und kopieren Sie ihn von Hand.",
       "done": "Ich habe ihn gespeichert"
-    }
+    },
+    "details": "Angaben zur Verbindung",
+    "created": "Geöffnet am",
+    "keyHelp": "Damit meldet sich das fremde System an. Er wird nur einmal gezeigt, wenn er entsteht.",
+    "replaceKey": "Schlüssel ersetzen",
+    "replaceKeyEffect": "Der alte Schlüssel gilt sofort nicht mehr. Bis der neue Schlüssel im fremden System steht, kann es sich nicht verbinden.",
+    "end": "Verbindung schließen",
+    "endHelp": "Eine geschlossene Verbindung lässt sich nicht wieder öffnen. Für dasselbe System können Sie später eine neue anlegen.",
+    "close": "Verbindung schließen",
+    "closeQuestion": "Der Schlüssel gilt sofort nicht mehr, es werden keine Einträge mehr angenommen und keine Nachrichten gesendet. Die Adresse für Nachrichten und ihr Geheimnis werden gelöscht. Was schon kam, bleibt. Diese Verbindung lässt sich nicht wieder öffnen.",
+    "closed": "Diese Verbindung ist geschlossen. Die Einträge bleiben hier."
   }
 }

@@ -7914,6 +7914,16 @@
       "copied": "Copié.",
       "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte dans le champ et copiez-le à la main.",
       "done": "Je l’ai enregistrée"
-    }
+    },
+    "details": "Détails de la connexion",
+    "created": "Ouverture",
+    "keyHelp": "Le système externe se connecte avec cette clé. Elle est affichée une seule fois, à sa création.",
+    "replaceKey": "Remplacer la clé",
+    "replaceKeyEffect": "L’ancienne clé cesse aussitôt de fonctionner. Le système externe ne peut plus se connecter avant d’avoir la nouvelle.",
+    "end": "Fermeture de la connexion",
+    "endHelp": "Une connexion fermée ne peut pas être rouverte. Vous pourrez ensuite en créer une autre pour le même système.",
+    "close": "Fermer la connexion",
+    "closeQuestion": "La clé cesse aussitôt de fonctionner, aucune entrée n’est plus acceptée et aucun message n’est envoyé. L’adresse des messages et son secret sont supprimés. Ce qui est arrivé reste. Cette connexion ne peut pas être rouverte.",
+    "closed": "Cette connexion est fermée. Ses entrées restent ici."
   }
 }

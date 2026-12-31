@@ -7807,6 +7807,16 @@
       "copied": "Kopyalandı.",
       "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni alandan seçip elle kopyalayın.",
       "done": "Kaydettim, kapat"
-    }
+    },
+    "details": "Bağlantının ayrıntıları",
+    "created": "Açılış",
+    "keyHelp": "Dış sistem bu anahtarla bağlanır. Yalnızca oluşturulduğu anda bir kez gösterilir.",
+    "replaceKey": "Anahtarı değiştir",
+    "replaceKeyEffect": "Eski anahtar hemen geçersiz olur. Dış sistem, yeni anahtar kaydedilene kadar bağlanamaz.",
+    "end": "Bağlantıyı kapatma",
+    "endHelp": "Kapatılan bir bağlantı yeniden açılamaz. Aynı sistem için sonra yeni bir bağlantı açabilirsiniz.",
+    "close": "Bağlantıyı kapat",
+    "closeQuestion": "Anahtar hemen geçersiz olur, artık kayıt alınmaz ve mesaj gönderilmez. Mesaj adresi ve gizli anahtarı silinir. Gelen kayıtlar kalır. Bu bağlantı yeniden açılamaz.",
+    "closed": "Bu bağlantı kapalı. Kayıtları burada kalır."
   }
 }

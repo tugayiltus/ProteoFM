@@ -872,6 +872,15 @@ connection shows.
 - **API:** `GET` and `POST /integrations/connectors`, `GET /integrations/events` for the number of failed entries.
 - **Tests:** `connections.test.tsx`, `screens.spec.ts`.
 
+## `/integrations/:connectorId` Connection
+
+- **Who:** as above.
+- **Shows:** state, system, sites and rights, which are fixed.
+- **Key:** "Replace the key" names the effect first: the old key stops at once. The new key is shown once.
+- **Closing:** asks first and names what ends. A closed connection stays readable and offers nothing to change.
+- **API:** `GET /integrations/connectors/{id}`, `POST …/{id}/key`, `POST …/{id}/revoke`.
+- **Tests:** `connection.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/closure-codes`
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody with `ViewWorkOrders` reads the list.

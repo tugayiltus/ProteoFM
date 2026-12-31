@@ -30,6 +30,9 @@ export const CLOSED_LINK: Schemas['ConnectorItem'] = {
 };
 export const ALL_CONNECTIONS = [PURCHASING_LINK, STORE_LINK, CLOSED_LINK];
 
+/** Where the purchasing system itself is read and changed. */
+export const PURCHASING = `${CONNECTIONS}/${PURCHASING_LINK.id}`;
+
 /** The integration centre for the browser tests. */
 export const onIntegrations = (api: FakeApi) => api.on({
   [`GET ${CONNECTIONS}`]: () => page(ALL_CONNECTIONS, 60),
@@ -37,5 +40,7 @@ export const onIntegrations = (api: FakeApi) => api.on({
     const connector = { ...PURCHASING_LINK, ...body as Partial<Schemas['ConnectorItem']>, id: id('f104'), webhookAddress: null, webhookEvents: [], version: 1 };
     return { connector, key: SHOWN_ONCE };
   },
+  ...Object.fromEntries(ALL_CONNECTIONS.map((item) => [`GET ${CONNECTIONS}/${item.id}`, item])),
+  [`POST ${PURCHASING}/key`]: () => ({ connector: { ...PURCHASING_LINK, version: 4 }, key: SHOWN_ONCE }),
   [`GET ${INBOX}`]: (_body, _path, query) => page([], query?.get('connectorId') === PURCHASING_LINK.id && query?.get('state') === 'Failed' ? 3 : 0),
 });

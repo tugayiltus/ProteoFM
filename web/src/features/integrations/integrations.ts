@@ -11,6 +11,7 @@ export type IntegrationScope = Schemas['IntegrationScope'];
 export type IssuedKey = Schemas['IssuedKey'];
 
 export const INTEGRATIONS_ADDRESS = '/integrations';
+export const connectionAddress = (id: string) => `/integrations/${id}`;
 
 /** In the order of the form: what a system reads, then what it sends. */
 export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts'];
@@ -37,6 +38,27 @@ export function useConnections(page: number) {
     })),
     placeholderData: keepPreviousData,
   });
+}
+
+export function useConnection(id: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...integrationRoot(orgId), 'connection', id],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/connectors/{id}', { params: { path: { orgId, id } }, signal })),
+  });
+}
+
+/** Closes a connection for good. Whatever the answer is, the page reads the connection again. */
+export function useCloseConnection() {
+  const orgId = useOrgId();
+  const refresh = useRefreshIntegrations();
+  return async ({ id, version }: ConnectorItem) => {
+    try {
+      await unwrap(api.POST('/api/v1/orgs/{orgId}/integrations/connectors/{id}/revoke', { params: { path: { orgId, id } }, body: { version } }));
+    } finally {
+      await refresh();
+    }
+  };
 }
 
 /** How many entries of a connection failed and wait for a decision. */

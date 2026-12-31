@@ -7807,6 +7807,16 @@
       "copied": "Copied.",
       "notCopied": "The browser did not allow the copy. Select the text in the field and copy it by hand.",
       "done": "I have stored it"
-    }
+    },
+    "details": "Details of the connection",
+    "created": "Opened",
+    "keyHelp": "The outside system signs in with this key. It is shown once, when it is made.",
+    "replaceKey": "Replace the key",
+    "replaceKeyEffect": "The old key stops at once. The outside system cannot connect until the new key is stored there.",
+    "end": "Closing the connection",
+    "endHelp": "A closed connection cannot be opened again. You can make a new one for the same system later.",
+    "close": "Close the connection",
+    "closeQuestion": "The key stops at once, no entry is taken any more and no message is sent. The address for messages and its secret are deleted. What came in stays. This connection cannot be opened again.",
+    "closed": "This connection is closed. Its entries stay here."
   }
 }

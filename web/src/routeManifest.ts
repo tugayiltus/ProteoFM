@@ -91,6 +91,7 @@ export const routePaths = [
   '/quality-holds',
   '/quality-holds/:id',
   '/integrations',
+  '/integrations/:connectorId',
   '/inspections',
   '/inspections/new',
   '/inspections/:id',

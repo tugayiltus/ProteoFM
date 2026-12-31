@@ -7914,6 +7914,16 @@
       "copied": "Copiado.",
       "notCopied": "El navegador no permitió la copia. Seleccione el texto en el campo y cópielo a mano.",
       "done": "La he guardado"
-    }
+    },
+    "details": "Datos de la conexión",
+    "created": "Apertura",
+    "keyHelp": "El sistema externo entra con esta clave. Se muestra una sola vez, cuando se crea.",
+    "replaceKey": "Sustituir la clave",
+    "replaceKeyEffect": "La clave anterior deja de valer en el acto. El sistema externo no puede conectarse hasta que tenga la nueva.",
+    "end": "Cierre de la conexión",
+    "endHelp": "Una conexión cerrada no se puede volver a abrir. Después puede crear otra para el mismo sistema.",
+    "close": "Cerrar la conexión",
+    "closeQuestion": "La clave deja de valer en el acto, no se acepta ninguna entrada más y no se envía ningún mensaje. Se borran la dirección de los mensajes y su secreto. Lo que ya llegó se conserva. Esta conexión no se puede volver a abrir.",
+    "closed": "Esta conexión está cerrada. Sus entradas se conservan aquí."
   }
 }
