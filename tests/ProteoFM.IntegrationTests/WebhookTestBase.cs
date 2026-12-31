@@ -59,7 +59,8 @@ public abstract class WebhookTestBase(DatabaseFixture database) : IntegrationTes
             "UPDATE platform.outbox SET available_at = occurred_at WHERE tenant_id = $1 AND processed_at IS NULL",
             Organization.Id);
         await using var worker = CreateWorker(isFake);
-        while (await worker.GetRequiredService<OutboxProcessor>().ProcessBatchAsync(Token) > 0)
+        var processor = worker.GetRequiredService<OutboxProcessor>();
+        while (await processor.ProcessBatchAsync(Token) + await processor.ProcessWebhookAsync(Token) > 0)
         {
         }
     }
@@ -70,7 +71,7 @@ public abstract class WebhookTestBase(DatabaseFixture database) : IntegrationTes
         await worker.GetRequiredService<IntegrationSweep>().RunAsync(Token);
     }
 
-    private ServiceProvider CreateWorker(bool isFake)
+    protected ServiceProvider CreateWorker(bool isFake)
     {
         var services = new ServiceCollection()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder()
@@ -99,6 +100,14 @@ public sealed class FakeReceiver : HttpMessageHandler
 {
     public List<Received> Messages { get; } = [];
 
+    /// <summary>The path whose answer waits for <see cref="Release"/>.</summary>
+    public string? SlowPath { get; set; }
+
+    /// <summary>Is over as soon as a message to the slow path is here.</summary>
+    public TaskCompletionSource Arrived { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     public (HttpStatusCode Status, string Text) Answer { get; set; } = (HttpStatusCode.OK, "taken");
 
     protected override async Task<HttpResponseMessage> SendAsync(
@@ -108,6 +117,12 @@ public sealed class FakeReceiver : HttpMessageHandler
         Messages.Add(new Received(
             request.RequestUri!, request.Headers.ToDictionary(header => header.Key, header => string.Join(',', header.Value)),
             await request.Content!.ReadAsStringAsync(cancellationToken)));
+        if (request.RequestUri!.AbsolutePath == SlowPath)
+        {
+            Arrived.TrySetResult();
+            await Release.Task.WaitAsync(cancellationToken);
+        }
+
         return new HttpResponseMessage(Answer.Status) { Content = new StringContent(Answer.Text) };
     }
 

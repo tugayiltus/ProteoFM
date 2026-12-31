@@ -65,6 +65,12 @@ public sealed class OperationWorkViews(
                 var sent = seesVendors ? jobs[row.Id].ToList() : [];
                 var planned = sent.Select(job => job.PlannedArrivalAt).OfType<DateTimeOffset>()
                     .Concat(bookings[row.Id]).Order().ToList();
+
+                // The arrival and the first entry are times of one person at this work.
+                OperationFigure FirstTimeOf(IEnumerable<DateTimeOffset> times) => question.Sites[row.FacilityId].ShowsPersons
+                    ? OperationFigure.Of(FirstOf(times))
+                    : OperationFigure.Missing(OperationGap.NoRight);
+
                 return LineOf(question, row, new()
                 {
                     [OperationColumnId.Number] = OperationFigure.Of(row.Number),
@@ -74,8 +80,8 @@ public sealed class OperationWorkViews(
                     [OperationColumnId.Status] = OperationFigure.Of(row.Status),
                     [OperationColumnId.CalledAt] = OperationFigure.Of(FirstOf(calls[row.Id])),
                     [OperationColumnId.PlannedArrivalAt] = OperationFigure.Of(FirstOf(planned)),
-                    [OperationColumnId.ArrivedAt] = OperationFigure.Of(FirstOf(arrivals[row.Id])),
-                    [OperationColumnId.StartedAt] = OperationFigure.Of(FirstOf(spans[row.Id].Select(span => span.StartedAt))),
+                    [OperationColumnId.ArrivedAt] = FirstTimeOf(arrivals[row.Id]),
+                    [OperationColumnId.StartedAt] = FirstTimeOf(spans[row.Id].Select(span => span.StartedAt)),
                     [OperationColumnId.DeliveredAt] = OperationFigure.Of(row.SubmittedAt),
                     [OperationColumnId.ClosedAt] = OperationFigure.Of(row.ClosedAt),
                     [OperationColumnId.Vendor] = !seesVendors

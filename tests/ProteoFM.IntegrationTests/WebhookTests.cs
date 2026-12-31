@@ -1,7 +1,9 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Integrations;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -9,6 +11,9 @@ namespace ProteoFM.IntegrationTests;
 public sealed class WebhookTests(DatabaseFixture database) : WebhookTestBase(database)
 {
     private const int MostAttempts = 6;
+
+    // Shorter than the time that the product gives a receiver.
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(8);
 
     [Fact]
     public async Task ASentOrderReachesTheSystemSignedAndWithoutPrices()
@@ -290,6 +295,92 @@ public sealed class WebhookTests(DatabaseFixture database) : WebhookTestBase(dat
 
         Assert.Empty(Receiver.Messages);
         Assert.Empty(ItemsOf(await Admin.ReadAsync(Deliveries)));
+    }
+
+    [Fact]
+    public async Task ASlowReceiverHoldsUpNeitherOtherOrganizationsNorTheEventsInside()
+    {
+        const string slow = "/slow";
+        var connection = await ConnectAsync();
+        await SucceedAsync(ChangeWebhookAsync(connection.Id, $"https://erp.example.test{slow}", OrderSent));
+        await TestAsync(connection, HttpStatusCode.Created);
+        await TestAsync(connection, HttpStatusCode.Created);
+        var (stranger, other) = await StrangerWithSiteAsync();
+        await TestOfStrangerAsync(stranger, other);
+        await Organization.ExecuteAsync(
+            "UPDATE platform.outbox SET available_at = occurred_at WHERE type = $1 AND processed_at IS NULL",
+            WebhookDelivery.RequestedEvent);
+        var inside = Guid.CreateVersion7();
+        await Organization.ExecuteAsync(
+            "INSERT INTO platform.outbox (id, tenant_id, type, payload, deduplication_key, occurred_at, available_at, "
+            + "attempts) VALUES ($1, $2, 'webhook_test.inside', '{}', $3, $4, $4, 0)",
+            inside, Organization.Id, $"{inside}", Api.Clock.GetUtcNow());
+        Receiver.SlowPath = slow;
+        await using var worker = CreateWorker(isFake: true);
+        var processor = worker.GetRequiredService<OutboxProcessor>();
+
+        var sending = processor.ProcessWebhookAsync(Token);
+        await Receiver.Arrived.Task.WaitAsync(Patience, Token);
+
+        // The second message to the slow system waits, and the one of the other organization is taken.
+        Assert.Equal(1, await processor.ProcessWebhookAsync(Token).WaitAsync(Patience, Token));
+        Assert.Equal(["/slow", "/hooks"], Receiver.Messages.Select(message => message.Address.AbsolutePath));
+        Assert.Equal("Sent", TextOf(Assert.Single(ItemsOf(await stranger.ReadAsync(Deliveries))), "state"));
+        Assert.Equal(0, await processor.ProcessWebhookAsync(Token).WaitAsync(Patience, Token));
+        while (await processor.ProcessBatchAsync(Token).WaitAsync(Patience, Token) > 0)
+        {
+        }
+
+        Assert.Equal(true, await Organization.ExecuteAsync(
+            "SELECT processed_at IS NOT NULL FROM platform.outbox WHERE id = $1", inside));
+
+        Receiver.Release.SetResult();
+        Assert.Equal(1, await sending);
+        await DeliverAsync();
+
+        // Each message left once.
+        Assert.Equal(3, Receiver.Messages.Count);
+        Assert.Equal(3, Receiver.Messages.Select(message => message.Headers["X-ProteoFM-Delivery"]).Distinct().Count());
+        Assert.All(ItemsOf(await Admin.ReadAsync(Deliveries)), row => Assert.Equal("Sent", TextOf(row, "state")));
+    }
+
+    [Fact]
+    public async Task AMessageOnItsWayCanBeReadAndIsNotRepeated()
+    {
+        const string slow = "/slow";
+        var connection = await ConnectAsync();
+        await SucceedAsync(ChangeWebhookAsync(connection.Id, $"https://erp.example.test{slow}", OrderSent));
+        await TestAsync(connection, HttpStatusCode.Created);
+        var waiting = await OnlyDeliveryAsync();
+        Receiver.SlowPath = slow;
+        var sending = DeliverAsync();
+        await Receiver.Arrived.Task.WaitAsync(Patience, Token);
+
+        var read = await Admin.ReadAsync($"{Deliveries}/{IdOf(waiting)}").WaitAsync(Patience, Token);
+        var refused = await ReplayAsync(waiting).WaitAsync(Patience, Token);
+
+        Assert.Equal(IdOf(waiting), IdOf(read.GetProperty("item")));
+        Assert.Equal((HttpStatusCode.Conflict, "integration.not_failed"), refused.Refusal);
+        Receiver.Release.SetResult();
+        await sending;
+        Assert.Single(Receiver.Messages);
+        Assert.Equal("Sent", TextOf(await OnlyDeliveryAsync(), "state"));
+    }
+
+    private async Task TestOfStrangerAsync(OrganizationClient stranger, TestOrganization other)
+    {
+        var issued = await SucceedAsync(
+            stranger.PostAsync(Connectors, ConnectorOf("erp", EveryScope, other.FacilityId)), HttpStatusCode.Created);
+        var connector = issued.Body.GetProperty("connector");
+        await SucceedAsync(stranger.PutAsync($"{Connectors}/{IdOf(connector)}/webhook", new
+        {
+            version = connector.GetProperty("version").GetInt32(),
+            address = Address,
+            events = OrderSent,
+            newSecret = false,
+        }));
+        await SucceedAsync(
+            stranger.PostAsync("integrations/test", new { connectorId = IdOf(connector) }), HttpStatusCode.Created);
     }
 
     private Task<Answer> ReplayAsync(JsonElement delivery) => Admin.PostAsync(

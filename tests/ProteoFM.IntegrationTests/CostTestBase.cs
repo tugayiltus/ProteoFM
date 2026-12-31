@@ -106,11 +106,11 @@ public abstract class CostTestBase(DatabaseFixture database) : VendorTestBase(da
             HttpStatusCode.Created);
     }
 
-    /// <summary>Hands filters out for work and returns the movement.</summary>
-    protected async Task<Guid> IssueAsync(Guid work, decimal quantity)
+    /// <summary>Hands filters out for work, from the shelf unless the test names a bin, and returns the movement.</summary>
+    protected async Task<Guid> IssueAsync(Guid work, decimal quantity, Guid? bin = null)
     {
         var held = await SucceedAsync(
-            Admin.PostAsync("stock/reserve", new { workOrderId = work, partId = Filter, binId = Shelf, quantity }),
+            Admin.PostAsync("stock/reserve", new { workOrderId = work, partId = Filter, binId = bin ?? Shelf, quantity }),
             HttpStatusCode.Created);
         var issued = await SucceedAsync(Admin.PostAsync("stock/issue", new { reservationId = held.Id, quantity }));
         return issued.Body.GetProperty("movement").GetProperty("id").GetGuid();

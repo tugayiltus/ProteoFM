@@ -295,6 +295,137 @@ public sealed class QuickPartTests(DatabaseFixture database) : IntegrationTestBa
         Assert.Equal(2, await CountAsync("quick_parts"));
     }
 
+    /// <summary>The sites of a connection never change, so the entry is repeated with the one that replaced it.</summary>
+    [Fact]
+    public async Task ARefusedCatalogueIsAppliedOnceAWiderConnectionIsOpen()
+    {
+        var (entry, sites) = await RefusedCatalogueAsync();
+        await ConnectAsync("local", ["SendParts"], sites);
+
+        var applied = await RepeatAsync(entry);
+
+        Assert.Equal("Applied", TextOf(applied, "state"));
+        Assert.Equal(["M-1"], await CodesAsync(Admin));
+    }
+
+    [Theory]
+    [InlineData("other-system", "SendParts", true, false)]
+    [InlineData("local", "SendOrders", true, false)]
+    [InlineData("local", "SendParts", false, false)]
+    [InlineData("local", "SendParts", true, true)]
+    public async Task ARepeatBorrowsNoRightFromAnUnfitConnection(string source, string scope, bool isWide, bool isRevoked)
+    {
+        var (entry, sites) = await RefusedCatalogueAsync();
+        var replacement = await ConnectAsync(source, [scope], isWide ? sites : sites[1..]);
+        if (isRevoked)
+        {
+            await RevokeAsync(replacement);
+        }
+
+        var refused = await RepeatAsync(entry);
+
+        Assert.Equal(("Failed", "integration.supplier_sites"), (TextOf(refused, "state"), TextOf(refused, "error")));
+        Assert.Equal(0, await CountAsync("quick_parts"));
+    }
+
+    [Fact]
+    public async Task AConnectionOfAnotherOrganizationHelpsNoRepeat()
+    {
+        var (entry, _) = await RefusedCatalogueAsync();
+        var (stranger, other) = await StrangerWithSiteAsync();
+        await SucceedAsync(
+            stranger.PostAsync(Connectors, ConnectorOf("local", EveryScope, other.FacilityId)), HttpStatusCode.Created);
+
+        Assert.Equal("Failed", TextOf(await RepeatAsync(entry), "state"));
+        Assert.Equal(HttpStatusCode.NotFound, (await stranger.PostAsync($"{Inbox}/{entry}/replay", new { version = 1 })).Status);
+    }
+
+    [Fact]
+    public async Task ASettledCodeThatLeavesTheCatalogueWaitsForAPersonAgain()
+    {
+        var connection = await ConnectWithGasketsAsync();
+        await AddPartAsync("GSK-99");
+        await ApplyAsync(connection, StockOf("ST-1", 1, Api.Clock.GetUtcNow(), ("M-99", 5)));
+        Assert.Equal("Open", TextOf(await ReviewAsync("M-99"), "state"));
+        await ApplyAsync(connection, CatalogOf(2, [.. Gaskets, ItemOf("M-99", "GSK-99")]));
+        await ApplyAsync(connection, StockOf("ST-1", 2, Api.Clock.GetUtcNow(), ("M-99", 5)));
+        Assert.Equal("Resolved", TextOf(await ReviewAsync("M-99"), "state"));
+
+        await ApplyAsync(connection, CatalogOf(3, Gaskets));
+        await ApplyAsync(connection, StockOf("ST-1", 3, Api.Clock.GetUtcNow(), ("M-99", 5)));
+
+        var review = await ReviewAsync("M-99");
+        Assert.Equal(("UnknownCode", "Open"), (TextOf(review, "reason"), TextOf(review, "state")));
+    }
+
+    /// <summary>The review of the supplier is settled too, so nobody would hear of the code.</summary>
+    [Fact]
+    public async Task ACodeWhoseSupplierReviewIsSettledWaitsForAPersonWhenItLeavesTheCatalogue()
+    {
+        var connection = await ConnectWithGasketsAsync();
+        await ApplyAsync(connection, CatalogOf(2, [.. Gaskets, ItemOf("M-99", "GSK-99")]));
+        await AddPartAsync("GSK-99");
+        await ApplyAsync(connection, CatalogOf(3, [.. Gaskets, ItemOf("M-99", "GSK-99")]));
+        Assert.Equal("Resolved", TextOf(await ReviewAsync("M-99"), "state"));
+
+        await ApplyAsync(connection, CatalogOf(4, Gaskets));
+        await ApplyAsync(connection, StockOf("ST-1", 1, Api.Clock.GetUtcNow(), ("M-99", 5)));
+
+        var open = Assert.Single(ItemsOf(await Admin.ReadAsync($"{Reviews}?state=Open")));
+        Assert.Equal(("M-99", "UnknownCode"), (TextOf(open, "outsideCode"), TextOf(open, "reason")));
+    }
+
+    [Fact]
+    public async Task AMappedCodeWhosePartLeavesTheCatalogueWaitsForAPersonUntilItIsBack()
+    {
+        await AddSupplierAsync("Beta", "V-2");
+        await AddPartAsync("GSK-40");
+        var second = await AddPartAsync("GSK-41");
+        var connection = await ConnectAsync();
+        var site = Organization.FacilityId;
+        await ApplyAsync(connection, CatalogOf(1, ItemOf("M-1", "GSK-40")));
+        await ApplyAsync(connection, CatalogOf(1, site, "V-2", ItemOf("M-1", "GSK-41")));
+        await ApplyAsync(connection, StockOf("ST-1", 1, Api.Clock.GetUtcNow(), ("M-1", 7)));
+        await DecideAsync(await ReviewAsync("M-1"), "map", second);
+
+        await ApplyAsync(connection, CatalogOf(2, site, "V-2", ItemOf("M-2", "FLT-1")));
+        await ApplyAsync(connection, StockOf("ST-1", 2, Api.Clock.GetUtcNow(), ("M-1", 7)));
+
+        // The code now stands for the other part only, but the person said something else.
+        var review = await ReviewAsync("M-1");
+        Assert.Equal(("UnknownCode", "Open"), (TextOf(review, "reason"), TextOf(review, "state")));
+        Assert.DoesNotContain(ItemsOf(await Admin.ReadAsync(QuickParts)), row => TextOf(row, "stockState") == "Fresh");
+
+        await ApplyAsync(connection, CatalogOf(3, site, "V-2", ItemOf("M-1", "GSK-41")));
+        await ApplyAsync(connection, StockOf("ST-1", 3, Api.Clock.GetUtcNow(), ("M-1", 7)));
+
+        Assert.Equal("Mapped", TextOf(await ReviewAsync("M-1"), "state"));
+        var counted = Assert.Single(
+            ItemsOf(await Admin.ReadAsync(QuickParts)), row => TextOf(row, "stockState") == "Fresh");
+        Assert.Equal(second, IdOf(counted, "partId"));
+    }
+
+    [Fact]
+    public async Task MoreKnownEntriesThanTheAnswerHoldsAreNotMissing()
+    {
+        const int entries = 502;
+        var connection = await ConnectAsync();
+        await SucceedAsync(SendEventAsync(connection, OrderEvent("PO-1")));
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.inbox_events SELECT (jsonb_populate_record(entry, "
+            + "jsonb_build_object('id', gen_random_uuid(), 'external_key', 'PO-' || number))).* "
+            + "FROM org.inbox_events entry, generate_series(2, $2) number WHERE entry.tenant_id = $1",
+            Organization.Id, entries);
+        Assert.Equal(entries, await CountAsync("inbox_events"));
+        await WriteAsync(
+            [.. Enumerable.Range(1, entries + 1).Select(number => RecordOf("erp", OrderEvent($"PO-{number}")))]);
+
+        var answer = await Admin.ReadAsync($"{Connectors}/{connection.Id}/differences?kind=Order");
+
+        var difference = Assert.Single(RowsOf(answer, "differences"));
+        Assert.Equal(($"PO-{entries + 1}", "Missing"), (TextOf(difference, "key"), TextOf(difference, "kind")));
+    }
+
     /// <summary>A supplier always has its sites. One without any is unknown everywhere, also to a connection for all sites.</summary>
     [Fact]
     public async Task ACatalogueOfASupplierWithoutSitesIsRefused()
@@ -477,6 +608,26 @@ public sealed class QuickPartTests(DatabaseFixture database) : IntegrationTestBa
             lines = new[] { line },
         },
     };
+
+    /// <summary>The connection that sent the catalogue has one of the two sites of the supplier and is revoked.</summary>
+    private async Task<(Guid Entry, Guid[] Sites)> RefusedCatalogueAsync()
+    {
+        await AddPartAsync("GSK-40");
+        Guid[] sites = [Organization.FacilityId, await Admin.AddFacilityAsync("SOUTH")];
+        await AddVendorAsync("Beta", new { kind = "Supplier", externalCode = "V-2", facilityIds = sites });
+        var narrow = await ConnectAsync("local");
+        var refused = (await SucceedAsync(SendEventAsync(
+            narrow, CatalogOf(1, sites[0], "V-2", ItemOf("M-1", "GSK-40"))))).Body;
+        Assert.Equal("integration.supplier_sites", TextOf(refused, "error"));
+        await RevokeAsync(narrow);
+        return (IdOf(refused), sites);
+    }
+
+    private async Task<JsonElement> RepeatAsync(Guid entry)
+    {
+        var version = await VersionOfAsync("inbox_events", entry);
+        return (await SucceedAsync(Admin.PostAsync($"{Inbox}/{entry}/replay", new { version }))).Body;
+    }
 
     private async Task ApplyAsync(Connection connection, object entry)
     {
