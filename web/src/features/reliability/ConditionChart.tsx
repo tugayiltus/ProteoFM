@@ -4,20 +4,13 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
 import { useAmounts } from '../reports/useAmounts';
-import { CONDITIONS, marksOf, minutesOf, type Condition, type Stretch } from './stretches';
+import { CONDITION_COLORS, CONDITIONS, marksOf, minutesOf, type Stretch } from './stretches';
 
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 150;
 /** The units of the drawing. It is stretched to the width of the page. */
 const WIDTH = 100;
 const HEIGHT = 10;
-
-/** Each lane has its words beside it, so no color carries the meaning alone. */
-const COLORS: Record<Condition, string> = {
-  Running: 'var(--color-success)',
-  PlannedStop: 'var(--color-warning)',
-  UnplannedStop: 'var(--color-error)',
-};
 
 interface Props {
   stretches: readonly Stretch[];
@@ -58,7 +51,7 @@ export function ConditionChart({ stretches, timeZone }: Props) {
                 style={{ width: '100%', height: 'var(--spacing-6)', background: 'var(--color-background-muted)' }}
               >
                 {marks.map(({ start, length, stretch }) => (
-                  <rect key={stretch.from} x={start} y={0} width={length} height={HEIGHT} style={{ fill: COLORS[condition] }}>
+                  <rect key={stretch.from} x={start} y={0} width={length} height={HEIGHT} style={{ fill: CONDITION_COLORS[condition] }}>
                     <title>{t('reliability.mark', { condition: t(`reliability.${condition}`), from: time(stretch.from), to: time(stretch.to) })}</title>
                   </rect>
                 ))}

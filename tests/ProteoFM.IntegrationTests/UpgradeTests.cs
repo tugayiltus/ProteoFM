@@ -1349,7 +1349,41 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
-    public Task TheIntegrationMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Budgets", "Integrations");
+    public async Task TheInterventionsMigrationGivesPresentOrganizationsThirtyDaysAndRunsAgain()
+    {
+        const string Days = "SELECT repeat_days FROM platform.tenants WHERE slug = 'a'";
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Budgets", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection,
+            """
+            INSERT INTO platform.tenants (id, slug, name, default_locale, time_zone, created_at, version)
+            VALUES (gen_random_uuid(), 'a', 'A', 'en', 'UTC', now(), 1)
+            """);
+        var before = await DescribeAsync(connection);
+
+        await context.Database.MigrateAsync("Interventions", Token);
+        var after = await DescribeAsync(connection);
+        Assert.Equal(30, await ReadAsync(connection, Days));
+        foreach (var days in new[] { 0, 366 })
+        {
+            var refused = await Assert.ThrowsAsync<PostgresException>(
+                () => ExecuteAsync(connection, $"UPDATE platform.tenants SET repeat_days = {days}"));
+            Assert.Equal("ck_tenants_repeat_days", refused.ConstraintName);
+        }
+
+        await context.Database.MigrateAsync("Budgets", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        await context.Database.MigrateAsync("Interventions", Token);
+
+        Assert.NotEqual(before, after);
+        Assert.Equal(after, await DescribeAsync(connection));
+        Assert.Equal(30, await ReadAsync(connection, Days));
+    }
+
+    [Fact]
+    public Task TheIntegrationMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Interventions", "Integrations");
 
     [Fact]
     public async Task TheWayBackStopsWhileThereAreConnections()
@@ -1370,13 +1404,13 @@ public sealed class UpgradeTests(DatabaseFixture database)
         var before = await DescribeAsync(connection);
 
         var refusal = await Assert.ThrowsAsync<PostgresException>(
-            () => context.Database.MigrateAsync("Budgets", Token));
+            () => context.Database.MigrateAsync("Interventions", Token));
 
         Assert.StartsWith("There are connections of outside systems", refusal.MessageText, StringComparison.Ordinal);
         Assert.Equal(before, await DescribeAsync(connection));
         Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.connectors"));
         await ExecuteAsync(connection, "DELETE FROM org.connectors");
-        await context.Database.MigrateAsync("Budgets", Token);
+        await context.Database.MigrateAsync("Interventions", Token);
     }
 
     [Fact]

@@ -11,6 +11,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { inSite, type useAddressFilter } from '../../shell/useAddressFilter';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { oneOf, type Entry } from '../assets/assets';
+import { ViewLinks } from '../operationViews/ViewLinks';
 import { PeriodFilter } from '../reports/PeriodFilter';
 import { isEmpty, periodOf, type Period } from '../reports/period';
 import { useWorkDistribution, type WorkDistribution } from '../reports/reports';
@@ -104,6 +105,7 @@ export function WorkTab({ site, address }: { site: string; address: ReturnType<t
       </HStack>
       <ProblemBanner error={error} />
       <WaitingSupport site={site} />
+      <ViewLinks address={address} site={site} />
       <HStack gap={3} wrap="wrap" vAlign="center">
         <SegmentedControl label={t('workforce.columnsBy')} value={by} onChange={(next) => address.change('by', next)}>
           {GROUPS.map((one) => <SegmentedControlItem key={one} value={one} label={t(`workforce.groups.${one}`)} />)}

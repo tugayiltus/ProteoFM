@@ -10,6 +10,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
+import { ViewLinks } from '../operationViews/ViewLinks';
 import { useAllTeams } from '../teams/teams';
 import { PRIORITIES, typeName, useAllWorkTypes } from '../workCatalog/workCatalog';
 import { useStatusName } from '../workOrders/useStatusName';
@@ -59,6 +60,7 @@ export default function ReportPage() {
     <Page title={t('reports.title')} actions={<>{exportAs('Csv', t('reports.csv'))}{exportAs('Xlsx', t('reports.xlsx'))}</>}>
       <ProblemBanner error={file.error} />
       {file.data && <Done text={t('reports.saved', { name: file.data })} />}
+      <ViewLinks address={address} />
       <ListFrame
         address={address}
         filters={(

@@ -5,11 +5,9 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
-import { api, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
@@ -21,12 +19,11 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { assetEntry, placeName, useOrgId } from '../assets/assets';
+import { assetEntry, placeName } from '../assets/assets';
 import { typeName } from '../workCatalog/workCatalog';
 import { CancelDialog } from '../workOrders/CancelDialog';
 import { Comments } from '../workOrders/Comments';
 import { ReviewActions } from '../workOrders/ReviewActions';
-import { useSendWork } from '../workOrders/fulfilment';
 import { useStatusName } from '../workOrders/useStatusName';
 import { STATUS_COLORS, workOrderAddress, type WorkOrderDetails } from '../workOrders/workOrders';
 import { firstTimeOn, useToday } from '../workforce/schedule';
@@ -35,6 +32,7 @@ import { PlanVisitDialog } from './PlanVisitDialog';
 import { ReassignDialog } from './ReassignDialog';
 import { VisitList } from './VisitList';
 import { FIELD_SERVICE_ADDRESS, useCall, useVisitsOf, type ServiceCallDetails } from './fieldService';
+import { useContinue } from './useContinue';
 import { useMeasures } from './useMeasures';
 
 const ENDED: readonly WorkOrderDetails['status'][] = ['PendingReview', 'Closed', 'Cancelled'];
@@ -103,21 +101,6 @@ function Visits({ workOrder, onPlan }: { workOrder: WorkOrderDetails; onPlan: ((
       {onPlan && <HStack><Button label={t('fieldService.planVisit')} onClick={onPlan} /></HStack>}
     </SettingsGroup>
   );
-}
-
-/** Lets paused work go on. It starts no timer: whoever does the work starts it. */
-function useContinue({ id, version }: Pick<WorkOrderDetails, 'id' | 'version'>, onDone: () => void) {
-  const orgId = useOrgId();
-  const send = useSendWork();
-  return useMutation({
-    mutationFn: () => {
-      const body = { version };
-      return send([orgId, id, 'call-continue', body], (headers) => (
-        unwrap(api.POST('/api/v1/orgs/{orgId}/service-calls/{id}/continue', { params: { path: { orgId, id } }, body, headers }))
-      ));
-    },
-    onSuccess: onDone,
-  });
 }
 
 function Call({ call }: { call: ServiceCallDetails }) {

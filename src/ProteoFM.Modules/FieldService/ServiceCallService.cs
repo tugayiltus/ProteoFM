@@ -239,11 +239,9 @@ public sealed class ServiceCallService(
 
     private static RejectedException NotFound() => new(RejectionKind.NotFound, "not_found");
 
-    /// <summary>Only calls and requests stand in the list of the call centre.</summary>
     private async Task RequireCallAsync(WorkOrder work, CancellationToken cancellationToken)
     {
-        if (!work.IsRequest && !await context.ServiceCalls.AnyAsync(
-            row => row.WorkOrderId == work.Id, cancellationToken))
+        if (!await context.WorkOrders.OnlyCalls(context).AnyAsync(row => row.Id == work.Id, cancellationToken))
         {
             throw NotFound();
         }

@@ -51,8 +51,7 @@ public sealed class CallList(
             rows = rows.Where(row => sites.Contains(row.FacilityId));
         }
 
-        rows = rows.Where(row => row.IsRequest || context.ServiceCalls.Any(call => call.WorkOrderId == row.Id));
-        rows = OfSource(rows, filter.Source);
+        rows = OfSource(rows.OnlyCalls(context), filter.Source);
         if (filter.CallerDepartmentId is { } departmentId)
         {
             rows = rows.Where(row => context.ServiceCalls.Any(

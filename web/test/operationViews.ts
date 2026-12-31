@@ -12,29 +12,38 @@ type ColumnId = components['schemas']['OperationColumnId'];
 type OperationCell = components['schemas']['OperationCell'];
 type OperationRow = components['schemas']['OperationRow'];
 type OperationView = components['schemas']['OperationView'];
-type Cells = Partial<Record<ColumnId, OperationCell>>;
+export type Cells = Partial<Record<ColumnId, OperationCell>>;
 type ColumnKind = components['schemas']['OperationColumnKind'];
+type FilterField = components['schemas']['OperationFilterField'];
 
 export const OPERATION_ROUTE = `/orgs/${NORTH.id}/reports/operations`;
 
 const KINDS: Readonly<Partial<Record<ColumnId, ColumnKind>>> = {
   WorkType: 'WorkType', Priority: 'Priority', Status: 'Status', MaintenanceStatus: 'MaintenanceStatus', Day: 'Day', Week: 'Day', Periods: 'Number',
-  Evidence: 'Number', WorksPerHour: 'Rate', Cost: 'Money',
+  Evidence: 'Number', WorksPerHour: 'Rate', Cost: 'Money', Hour: 'Hour', Month: 'Day', Unit: 'Unit', UsePerHour: 'Rate', UnitPrice: 'Money',
+  PaidAmount: 'Money', CostPerUse: 'Money', LateRate: 'Percent', PreviousLateRate: 'Percent', RateDifference: 'Percent', AnsweredRate: 'Percent',
 };
+const TERMS: readonly ColumnId[] = ['WorkGroup', 'Condition', 'SupplierLink', 'Conformity', 'HoldReason', 'LastAction'];
+const NUMBERS: readonly ColumnId[] = [
+  'Reopenings', 'Received', 'Used', 'AssetCount', 'AssetsWithHours', 'Intervals', 'ChangeDays', 'Score', 'Answered', 'CriticalFailures', 'FindingCount',
+  'Corrected', 'Signatures',
+];
 const COUNTS: readonly ColumnId[] = [
   'Works', 'Opened', 'Completed', 'Cancelled', 'Open', 'OpenAtEnd', 'Late', 'Unassigned', 'WithoutTime', 'Samples', 'EstimateSamples', 'TargetSamples',
-  'DeviationSamples',
+  'DeviationSamples', 'Requests', 'Worked', 'WithTarget', 'PreviousWorks', 'Faults', 'RepeatedFaults', 'PlannedRepeats', 'Reopened', 'Uses',
 ];
 
 /** A column as the server describes it. */
 function column(id: ColumnId): OperationColumn {
   const written = id.endsWith('Minutes') ? 'Minutes' : id.endsWith('At') ? 'Time' : 'Text';
-  const kind = COUNTS.includes(id) ? 'Works' : KINDS[id] ?? written;
+  const kind = COUNTS.includes(id) ? 'Works' : NUMBERS.includes(id) ? 'Number' : TERMS.includes(id) ? 'Term' : KINDS[id] ?? written;
   return { id, kind, opensWorks: kind === 'Works' };
 }
 
+const ALL_FILTERS: FilterField[] = ['WorkType', 'Status', 'Priority', 'Department', 'Team', 'Assignee', 'Shift', 'Hour'];
+
 const view = (id: string, reports: string[], columns: ColumnId[], more: Partial<OperationViewItem> = {}): OperationViewItem => ({
-  id, reports, columns: columns.map(column), pivot: null, hasStatus: true, canSplitByPerson: false, obstacle: null, ...more,
+  id, reports, columns: columns.map(column), pivot: null, filters: ALL_FILTERS, canSplitByPerson: false, obstacle: null, ...more,
 });
 
 export const PRODUCTIVITY = view(
@@ -53,7 +62,7 @@ export const TREND = view('OP04', ['R01', 'R02', 'R03'], ['Day', 'Opened', 'Comp
 /** It is about periods of a plan, so it knows no status of work. */
 export const WAITING_MAINTENANCE = view('OP05', ['R13', 'R14'], [
   'Title', 'Asset', 'Site', 'MaintenanceStatus', 'FirstDueAt', 'DueAt', 'Department', 'Team', 'Person', 'Number', 'Periods',
-], { hasStatus: false });
+], { filters: ['WorkType', 'Department', 'Team'] });
 /** This person may not see what it stands on. */
 export const POSTPONED = view('OP06', ['R09'], [
   'Number', 'Title', 'Site', 'WorkType', 'ChangedAt', 'PreviousDueAt', 'DueAt', 'MovedMinutes', 'Reason', 'Department', 'Team', 'Works',
@@ -61,6 +70,44 @@ export const POSTPONED = view('OP06', ['R09'], [
 export const TASKS = view('OP11', ['R01', 'R42'], [
   'Number', 'Title', 'Site', 'WorkType', 'Priority', 'Status', 'Department', 'Team', 'OpenedBy', 'CreatedAt', 'ClosedAt', 'NetMinutes', 'Cost', 'Works',
 ]);
+/** Demand of each hour of the day beside the labour of its shift. */
+export const DEMAND = view(
+  'V01', ['R01', 'R07', 'R10'], ['Site', 'Hour', 'Shift', 'Requests', 'Opened', 'Worked', 'NetMinutes', 'CapacityMinutes'],
+  { pivot: { rows: ['Hour'], split: 'Site', values: ['Requests', 'Opened', 'Worked', 'NetMinutes', 'CapacityMinutes'] } },
+);
+export const KINDS_OF_WORK = view(
+  'V02', ['R01', 'R02'], ['WorkGroup', 'WorkType', 'Site', 'Building', 'Floor', 'Area', 'Works', 'Open', 'Completed'],
+  { pivot: { rows: ['Site', 'Building'], split: 'WorkGroup', values: ['Works', 'Open', 'Completed'] } },
+);
+export const REPEATED = view('V03', ['R20', 'R42'], [
+  'Site', 'Asset', 'FaultKind', 'Faults', 'RepeatedFaults', 'PlannedRepeats', 'Reopened', 'Reopenings',
+]);
+export const LATE_WORK = view('V04', ['R03', 'R05', 'R42'], [
+  'Number', 'Title', 'Site', 'WorkType', 'Priority', 'Status', 'FirstDueAt', 'DueAt', 'LeftMinutes', 'Person', 'Late', 'Unassigned', 'Works',
+]);
+export const CONDITIONS = view('V05', ['R19'], [
+  'Asset', 'Site', 'Condition', 'FromAt', 'UntilAt', 'RunningMinutes', 'PlannedStopMinutes', 'UnplannedStopMinutes', 'UnknownMinutes',
+], { filters: [] });
+export const LATE_TREND = view('V06', ['R03', 'R05'], [
+  'Site', 'Building', 'Department', 'Works', 'WithTarget', 'Late', 'LateRate', 'PreviousWorks', 'PreviousLateRate', 'RateDifference',
+]);
+export const PART_VENDORS = view('V07', ['R20', 'R37', 'R40'], [
+  'Site', 'Vendor', 'Part', 'Unit', 'Month', 'Received', 'UnitPrice', 'PaidAmount', 'Used', 'Faults', 'SupplierLink',
+], { filters: [] });
+export const FINDINGS = view('V08', ['R24', 'R25', 'R26', 'R28'], [
+  'HandedInAt', 'Title', 'Site', 'Asset', 'Number', 'Conformity', 'Score', 'Answered', 'AnsweredRate', 'CriticalFailures', 'FindingCount', 'Corrected',
+  'CorrectionMinutes', 'Signatures', 'Works',
+], { filters: [] });
+export const PAUSED = view('A13', ['R09'], [
+  'Number', 'Title', 'Site', 'WorkType', 'Priority', 'HoldReason', 'Reason', 'PausedAt', 'PausedMinutes', 'TotalWaitingMinutes', 'LastAction',
+  'LastActionAt', 'Team', 'Person', 'DueAt', 'Works',
+], { filters: ALL_FILTERS.filter((field) => field !== 'Status') });
+export const PART_USE = view('A21', ['R19', 'R37'], [
+  'Site', 'AssetGroup', 'AssetCount', 'Part', 'Unit', 'Vendor', 'SupplierLink', 'Uses', 'Used', 'AssetsWithHours', 'RunningMinutes', 'UsePerHour',
+  'CostPerUse', 'Intervals', 'ChangeDays',
+], { filters: [] });
+const INTERVENTIONS = [DEMAND, KINDS_OF_WORK, REPEATED, LATE_WORK, CONDITIONS, LATE_TREND, PART_VENDORS, FINDINGS, PAUSED, PART_USE];
+
 export const VIEWS = [
   PRODUCTIVITY, SERVICE_JOBS, PERFORMANCE, TREND, WAITING_MAINTENANCE, POSTPONED,
   view('OP07', ['R02', 'R03', 'R04'], ['Department', 'Week', 'Works', 'Completed', 'Late']),
@@ -68,16 +115,17 @@ export const VIEWS = [
   view('OP09', ['R01'], ['WorkType', 'Priority', 'Status', 'Works']),
   view('OP10', ['R03', 'R05'], ['Site', 'Department', 'Team', 'Works', 'Open', 'Unassigned', 'Late']),
   TASKS,
+  ...INTERVENTIONS,
 ];
 
 const ISTANBUL = 'Europe/Istanbul';
 const cellsOf = ({ columns }: Pick<OperationView, 'columns'>, cells: Cells): OperationCell[] => columns.map(({ id }) => cells[id] ?? {});
-const text = (value: string): OperationCell => ({ text: value });
-const number = (value: number): OperationCell => ({ value });
-const kind = ({ id, key, name }: typeof INSPECTION): OperationCell => ({ workType: { id, key, name } });
+export const text = (value: string): OperationCell => ({ text: value });
+export const number = (value: number): OperationCell => ({ value });
+export const kind = ({ id, key, name }: typeof INSPECTION): OperationCell => ({ workType: { id, key, name } });
 
 /** An answer with these rows. A person stands in it only after somebody asked for the persons. */
-function answerOf(
+export function answerOf(
   { id, columns: all, pivot }: OperationViewItem, totals: Cells, rows: (Pick<OperationRow, 'key'> & Partial<OperationRow> & { of: Cells })[],
   { byPerson = false, ...more }: Partial<OperationView> & { byPerson?: boolean } = {},
 ): OperationView {
@@ -86,7 +134,7 @@ function answerOf(
     id, asOf: '2027-01-05T09:00:00Z', from: '2026-12-07', fromTime: null, to: '2027-01-05', toTime: null, hidesPersons: false, columns, pivot,
     totals: cellsOf({ columns }, totals),
     rows: {
-      items: rows.map(({ of, ...row }) => ({ timeZone: null, workOrderId: null, ...row, cells: cellsOf({ columns }, of) })),
+      items: rows.map(({ of, ...row }) => ({ timeZone: null, workOrderId: null, inspectionId: null, actions: null, ...row, cells: cellsOf({ columns }, of) })),
       total: rows.length,
     },
     ...more,
@@ -155,6 +203,7 @@ export const COUNTED_WORKS: OperationWork[] = [PUMP_CHECK, DRIP].map(({ id, numb
   id, number: name, title, priority, status: 'Closed', workType: { id: INSPECTION.id, key: INSPECTION.key, name: INSPECTION.name },
   facilityName: SITE.name, queueName: NIGHT.name, assigneeName: position === 0 ? CAN.name : null, timeZone: ISTANBUL, createdAt: '2026-12-24T09:00:00Z',
   dueAt: null, submittedAt: null, closedAt: '2026-12-24T21:30:00Z', cancelledAt: null, workMinutes: position === 0 ? 30 : null, hidesPerson: position === 1,
+  actions: null,
 }));
 
 /** The works behind a count: as many as the count says, although one page shows fewer. */

@@ -1,4 +1,5 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';
@@ -7,7 +8,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
-import { reportAddress, useCatalogue, type ReportItem } from '../reportCatalogue/catalogue';
+import { CATALOGUE_ADDRESS, reportAddress, useCatalogue, type ReportItem } from '../reportCatalogue/catalogue';
 import { knownView, useOperationViews, viewAddress, type OperationViewItem } from './operationViews';
 
 /** The reports of the catalogue that hold the same numbers. */
@@ -49,7 +50,7 @@ export default function OperationViewsPage() {
   const { data: views, error } = useOperationViews();
   const { data: reports } = useCatalogue();
   return (
-    <Page title={t('operationViews.title')}>
+    <Page title={t('operationViews.title')} actions={<Button label={t('reportCatalogue.title')} href={CATALOGUE_ADDRESS} />}>
       <ProblemBanner error={error} />
       <Text>{t('operationViews.intro')}</Text>
       {!views && !error && <Spinner label={t('common.loading')} />}
