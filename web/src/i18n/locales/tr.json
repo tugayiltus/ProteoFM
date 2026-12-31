@@ -3716,7 +3716,13 @@
     "remove": "Sensörü sök",
     "removeHelp": "Bu ana kadarki değerler {{place}} için kalır. Sonraki değerler reddedilir ve kanal bir daha kullanılamaz.",
     "removedAt": "Sökülme zamanı",
-    "staysOut": "Sensör söküldü, bu yüzden bu kanal yeniden kullanılamaz."
+    "staysOut": "Sensör söküldü, bu yüzden bu kanal yeniden kullanılamaz.",
+    "move": "Sensörü başka bir makineye tak",
+    "moveHelp": "Sistemdeki adı yeni bir kanal devralır. {{place}} değerleri orada kalır ve taşınmaz.",
+    "leftAt": "{{place}} üzerinden {{time}} tarihinde söküldü. Yeni zaman bundan önce olamaz.",
+    "installedAt": "Bu makineye takıldığı zaman",
+    "installedHelp": "Sensör baştan beri oradaysa boş bırakın.",
+    "notRemoved": "Bu sensör hâlâ makinesinde. Önce onu oradan sökün."
   },
   "series": {
     "title": "Değerlerin seyri",

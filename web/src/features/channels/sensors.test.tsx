@@ -8,10 +8,10 @@ import { FakeApi, problem } from '../../../test/fakeApi';
 import { TREE } from '../../../test/locations';
 import { COLD_STORE, onMeasurements } from '../../../test/measurements';
 import { BORA } from '../../../test/members';
-import { onMeters } from '../../../test/meters';
+import { HEAT, onMeters } from '../../../test/meters';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { rowOf } from '../../../test/queries';
+import { chooseEntry, rowOf } from '../../../test/queries';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import en from '../../i18n/locales/en.json';
 
@@ -134,4 +134,66 @@ test('the form of a removed channel says that it stays out of use, in place of t
 
   expect(await screen.findByText('The sensor was removed, so this channel cannot be used again.')).toBeInTheDocument();
   expect(screen.queryByRole('checkbox', { name: /in use/i })).not.toBeInTheDocument();
+});
+
+const CREATE = `POST ${CHANNELS}`;
+const MOVE = `/channels/new?from=${COUNTING.channel.id}`;
+const gone = () => serverFor(PLANNER).on({ [`GET ${CHANNELS}/${COUNTING.channel.id}`]: () => GONE, [CREATE]: () => TAKEN_OFF });
+const chooseMotor = async ({ user }: App) => {
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Meter/ }), 'Motor temperature, °C');
+  await user.type(screen.getByRole('textbox', { name: /^Name(?! in)/ }), 'Motor sensor');
+};
+
+test('a removed sensor leads to a new channel that already knows its name in the system', async () => {
+  const server = gone();
+  const app = await openApp(addressOf(COUNTING), server);
+  await app.user.click(await screen.findByRole('link', { name: 'Put the sensor at another machine' }));
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Put the sensor at another machine' })).toBeInTheDocument();
+  expect(await screen.findByText(/^A new channel takes over the name in the system\. The values from Booster pump stay there/)).toBeInTheDocument();
+  await chooseMotor(app);
+  expect(screen.getByRole('textbox', { name: /^System/ })).toHaveValue('plant-control');
+  expect(screen.getByRole('textbox', { name: /^Name in the system/ })).toHaveValue('pump.cycles');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+
+  await waitFor(() => expect(app.address()).toBe(addressOf(TAKEN_OFF)));
+  expect(server.sent(CREATE)).toEqual([{
+    meterId: HEAT.meter.id, name: 'Motor sensor', quantity: 'Pieces', unit: 'pcs', source: 'Machine', sourceSystem: 'plant-control',
+    key: 'pump.cycles', expectedSeconds: 900, isSubmeter: false, installedAt: expect.stringMatching(/Z$/) as string,
+  }]);
+});
+
+test('a sensor cannot be at the new machine before it left the last one', async () => {
+  const server = gone();
+  const app = await openApp(MOVE, server);
+  await chooseMotor(app);
+  const day = screen.getByRole('combobox', { name: /^At this machine since/ });
+  await app.user.clear(day);
+  await app.user.type(day, '2026-12-01{Enter}');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+
+  await expectUnreadRefused();
+  expect(server.sent(CREATE)).toEqual([]);
+});
+
+test('a sensor that is still at its machine is not put at another one', async () => {
+  await openApp(MOVE, serverFor(PLANNER));
+
+  expect(await screen.findByText('This sensor is still at its machine. Remove it there first.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Pump controller' })).toHaveAttribute('href', addressOf(COUNTING));
+  expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+});
+
+test('a last channel that cannot be read says so, and there is no form', async () => {
+  await openApp(MOVE, serverFor(PLANNER).on({ [`GET ${CHANNELS}/${COUNTING.channel.id}`]: () => problem(404, 'not_found') }));
+
+  await expectAlert(en.problem.not_found);
+  expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+});
+
+test('a person who may only look is not led to a new place for the sensor', async () => {
+  await openApp(addressOf(TAKEN_OFF), serverFor(TECHNICIAN));
+
+  expect(await screen.findByText(/^The sensor left this place on /)).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Put the sensor at another machine' })).not.toBeInTheDocument();
 });

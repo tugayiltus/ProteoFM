@@ -3716,7 +3716,13 @@
     "remove": "Sensor abnehmen",
     "removeHelp": "Die Werte bis zu diesem Zeitpunkt bleiben bei {{place}}. Spätere Werte werden abgelehnt, und der Kanal ist endgültig außer Betrieb.",
     "removedAt": "Abgenommen am",
-    "staysOut": "Der Sensor ist abgenommen, deshalb kann dieser Kanal nicht wieder in Betrieb gehen."
+    "staysOut": "Der Sensor ist abgenommen, deshalb kann dieser Kanal nicht wieder in Betrieb gehen.",
+    "move": "Sensor an einer anderen Maschine anbringen",
+    "moveHelp": "Ein neuer Kanal übernimmt den Namen im System. Die Werte von {{place}} bleiben dort und ziehen nicht um.",
+    "leftAt": "Er war bis {{time}} an {{place}}. Die neue Zeit kann nicht davor liegen.",
+    "installedAt": "An dieser Maschine seit",
+    "installedHelp": "Lassen Sie das Feld leer, wenn der Sensor von Anfang an dort war.",
+    "notRemoved": "Dieser Sensor ist noch an seiner Maschine. Nehmen Sie ihn dort zuerst ab."
   },
   "series": {
     "title": "Verlauf der Werte",

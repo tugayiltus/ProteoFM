@@ -3755,7 +3755,13 @@
     "remove": "Retirar el sensor",
     "removeHelp": "Los valores hasta ese momento se quedan con {{place}}. Los posteriores se rechazan, y el canal queda fuera de uso para siempre.",
     "removedAt": "Retirado el",
-    "staysOut": "El sensor se retiró, por eso este canal no se puede volver a usar."
+    "staysOut": "El sensor se retiró, por eso este canal no se puede volver a usar.",
+    "move": "Poner el sensor en otra máquina",
+    "moveHelp": "Un canal nuevo toma el nombre en el sistema. Los valores de {{place}} se quedan allí y no se trasladan.",
+    "leftAt": "Dejó {{place}} el {{time}}. La nueva hora no puede ser anterior.",
+    "installedAt": "En esta máquina desde",
+    "installedHelp": "Déjelo vacío si el sensor está allí desde el principio.",
+    "notRemoved": "Este sensor sigue en su máquina. Retírelo primero de allí."
   },
   "series": {
     "title": "Evolución de los valores",

@@ -3755,7 +3755,13 @@
     "remove": "Retirer le capteur",
     "removeHelp": "Les valeurs mesurées jusqu’à ce moment restent avec {{place}}. Les suivantes sont refusées, et le canal est définitivement hors service.",
     "removedAt": "Retiré le",
-    "staysOut": "Le capteur a été retiré, ce canal ne peut donc plus être remis en service."
+    "staysOut": "Le capteur a été retiré, ce canal ne peut donc plus être remis en service.",
+    "move": "Poser le capteur sur une autre machine",
+    "moveHelp": "Un nouveau canal reprend le nom dans le système. Les valeurs de {{place}} y restent et ne sont pas déplacées.",
+    "leftAt": "Il a quitté {{place}} le {{time}}. Le nouveau moment ne peut pas être antérieur.",
+    "installedAt": "Sur cette machine depuis",
+    "installedHelp": "Laissez ce champ vide si le capteur est là depuis le début.",
+    "notRemoved": "Ce capteur est encore sur sa machine. Retirez-le d’abord."
   },
   "series": {
     "title": "Évolution des valeurs",

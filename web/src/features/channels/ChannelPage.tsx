@@ -18,7 +18,7 @@ import { ChannelState } from './ChannelState';
 import { ConnectionTest } from './ConnectionTest';
 import { SampleCheck } from './SampleCheck';
 import { SensorPlacements } from './SensorPlacements';
-import { addressOfMeter, CHANNELS_ADDRESS, editChannelAddress, removalOf, useChannel, type ChannelDetails } from './channels';
+import { addressOfMeter, CHANNELS_ADDRESS, editChannelAddress, moveAddress, removalOf, useChannel, type ChannelDetails } from './channels';
 import { useSpans } from './spans';
 
 function Details({ details, canManage }: { details: ChannelDetails; canManage: boolean }) {
@@ -31,7 +31,12 @@ function Details({ details, canManage }: { details: ChannelDetails; canManage: b
   return (
     <VStack gap={6}>
       {removedAt && (
-        <Banner status="info" title={t('channels.removedOn', { time: dateTime(removedAt) })} description={t('channels.removedHelp')} />
+        <Banner
+          status="info"
+          title={t('channels.removedOn', { time: dateTime(removedAt) })}
+          description={t('channels.removedHelp')}
+          endContent={canManage && <Link href={moveAddress(channel.id)}>{t('channels.move')}</Link>}
+        />
       )}
       {needsReset && (
         <Banner

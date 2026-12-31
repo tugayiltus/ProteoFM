@@ -46,6 +46,9 @@ export const removalOf = ({ channel, placements }: ChannelDetails) => (
   placements.find(({ channelId }) => channelId === channel.id)?.removedAt ?? null
 );
 
+/** Where the sensor of a removed channel gets its next one. */
+export const moveAddress = (id: string) => `${NEW_CHANNEL_ADDRESS}?from=${id}`;
+
 /** The name of the asset or the place of a meter, for a sentence. */
 export function usePlaceName() {
   const { t } = useTranslation();

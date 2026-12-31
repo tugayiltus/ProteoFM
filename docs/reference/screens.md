@@ -2381,6 +2381,10 @@ connection shows.
 
 - **Asks for:** the meter or the measurement, name, what is measured, unit, the source, and whether another meter of the site
   counts the same use. A machine and a gateway also have a system, a name in it and the time between two values.
+- **Since when:** a machine and a gateway may name the moment since which the sensor is at this machine.
+- **A sensor from another machine:** the address names its last channel. The form then knows the system, the name in it, the unit
+  and the time between two values, and says that the values so far stay with the last machine. The moment is needed, and one
+  before the removal is refused at the field. A sensor that is still at its machine leads to its channel instead.
 - **Wrong unit:** the server refuses it, and the reason stands at the field.
 - **Later:** meter, source and unit stay as they are after the first save. A channel can be put out of use, and its values stay.
   A channel whose sensor was removed stays out of use, and the form says so in place of the choice.
@@ -2396,7 +2400,8 @@ connection shows.
 - **Where the sensor was:** each place with its machine, from when to when, who removed the sensor and why. When a place belongs
   to a site that the person may not see, one sentence says only that there are such places.
 - **Removing the sensor:** asks for the moment and the reason, and says before that the values until then stay with this machine
-  and that later ones are refused. After that the channel says when the sensor left, and has no test, no example and no removal.
+  and that later ones are refused. After that the channel says when the sensor left, leads to the
+  form for its next machine, and has no test, no example and no removal.
 - **Reset:** a counter that shows less than its last reading leads to the entry of a reset at the meter.
 - **Test of the connection:** a button asks for the state. Eight states stand in words, each with the next step. The page says that
   the connection only reads and never sends a command to a machine.
