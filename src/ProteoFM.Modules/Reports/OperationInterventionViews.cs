@@ -448,6 +448,7 @@ public sealed class OperationInterventionViews(
 
     /// <summary>
     /// The shifts of the people who are asked for, cut into the hours of the day. Somebody in two shifts at once counts once.
+    /// Each shift is named in all its hours, also in those that add no minutes.
     /// Whoever plans at a site sees the same in the schedule, person by person.
     /// </summary>
     private async Task<List<ShiftPiece>> ReadShiftsAsync(
@@ -487,14 +488,17 @@ public sealed class OperationInterventionViews(
             List<TimeSlot> taken = [.. person.Absences];
             foreach (var shift in person.Shifts.Where(row => filter.ShiftId is null || row.Shift.Id == filter.ShiftId))
             {
-                pieces.AddRange(ShiftTimes.Free(shift.Time, taken).SelectMany(free => OperationHours.Split(
-                    free.StartsAt > site.Start ? free.StartsAt : site.Start, OperationWorkViews.Earlier(free.EndsAt, end), site.Zone))
+                pieces.AddRange(HoursOf(shift.Time).Select(part => new ShiftPiece(part.Hour, shift.Shift.Name, 0)));
+                pieces.AddRange(ShiftTimes.Free(shift.Time, taken).SelectMany(HoursOf)
                     .Select(part => new ShiftPiece(part.Hour, shift.Shift.Name, part.Length.TotalMinutes)));
                 taken.Add(shift.Time);
             }
         }
 
         return pieces;
+
+        IEnumerable<(int Hour, TimeSpan Length)> HoursOf(TimeSlot time) => OperationHours.Split(
+            time.StartsAt > site.Start ? time.StartsAt : site.Start, OperationWorkViews.Earlier(time.EndsAt, end), site.Zone);
     }
 
     private sealed record WorkPiece(Guid SiteId, int Hour, Guid WorkId, Guid UserId, double Minutes);
