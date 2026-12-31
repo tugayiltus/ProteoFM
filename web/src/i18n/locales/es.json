@@ -158,7 +158,8 @@
     "part_twice": "Esta pieza ya está en la lista.",
     "serial_count": "Escriba un número de serie por línea, tantos como piezas y cada uno una sola vez.",
     "budget_year": "Introduzca un año entre 2000 y 2999.",
-    "budget_month_twice": "Este sitio ya tiene un importe para este tipo de coste en este mes. Un importe para todo el año cuenta en cada mes."
+    "budget_month_twice": "Este sitio ya tiene un importe para este tipo de coste en este mes. Un importe para todo el año cuenta en cada mes.",
+    "channel_unit_mismatch": "Esta unidad no corresponde a la magnitud ni a la unidad del medidor."
   },
   "nav": {
     "main": "Navegación principal",
@@ -1340,7 +1341,11 @@
     "integration_no_adapter": "No hay ningún sistema configurado al que pedir registros. Consulte al operador de esta instalación.",
     "integration_source_failed": "El otro sistema ha dejado de responder. Lo que ya llegó se conserva. Inténtelo de nuevo más tarde.",
     "integration_cursor_ended": "Esta lectura ha terminado. Inicie una nueva.",
-    "integration_supplier_sites": "El proveedor atiende también centros que esta conexión no cubre. Se necesita una conexión para todos sus centros."
+    "integration_supplier_sites": "El proveedor atiende también centros que esta conexión no cubre. Se necesita una conexión para todos sus centros.",
+    "channel_unit_mismatch": "Esta unidad no corresponde a la magnitud ni a la unidad del medidor.",
+    "channel_exists": "Este canal ya existe. Cada fuente y cada lectura manual tiene uno.",
+    "channel_counts_already": "Este canal ya cuenta para su medidor.",
+    "channel_out_of_use": "Este canal está fuera de uso. Póngalo en uso primero."
   },
   "assets": {
     "title": "Activos",

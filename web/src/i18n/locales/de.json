@@ -158,7 +158,8 @@
     "part_twice": "Dieses Teil steht schon in der Liste.",
     "serial_count": "Geben Sie je Zeile eine Seriennummer ein, so viele wie Stücke und jede nur einmal.",
     "budget_year": "Geben Sie ein Jahr von 2000 bis 2999 ein.",
-    "budget_month_twice": "Dieser Standort hat für diese Kostenart in diesem Monat schon einen Betrag. Ein Betrag für das ganze Jahr zählt in jedem Monat."
+    "budget_month_twice": "Dieser Standort hat für diese Kostenart in diesem Monat schon einen Betrag. Ein Betrag für das ganze Jahr zählt in jedem Monat.",
+    "channel_unit_mismatch": "Diese Einheit passt nicht zur Messgröße und zur Einheit des Zählers."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -1332,7 +1333,11 @@
     "integration_no_adapter": "Es ist kein System eingerichtet, das nach Datensätzen gefragt werden kann. Wenden Sie sich an den Betreiber dieser Installation.",
     "integration_source_failed": "Das andere System antwortet nicht mehr. Was schon ankam, bleibt erhalten. Versuchen Sie es später erneut.",
     "integration_cursor_ended": "Dieser Lesevorgang ist beendet. Beginnen Sie einen neuen.",
-    "integration_supplier_sites": "Der Lieferant beliefert auch Standorte, die diese Verbindung nicht abdeckt. Nötig ist eine Verbindung für alle seine Standorte."
+    "integration_supplier_sites": "Der Lieferant beliefert auch Standorte, die diese Verbindung nicht abdeckt. Nötig ist eine Verbindung für alle seine Standorte.",
+    "channel_unit_mismatch": "Diese Einheit passt nicht zur Messgröße und zur Einheit des Zählers.",
+    "channel_exists": "Diesen Kanal gibt es schon. Jede Quelle und jede Ablesung von Hand hat einen.",
+    "channel_counts_already": "Dieser Kanal zählt schon für seinen Zähler.",
+    "channel_out_of_use": "Dieser Kanal ist außer Betrieb. Nehmen Sie ihn zuerst in Betrieb."
   },
   "assets": {
     "title": "Anlagen",

@@ -158,7 +158,8 @@
     "part_twice": "Cette pièce est déjà dans la liste.",
     "serial_count": "Saisissez un numéro de série par ligne, autant que de pièces et chacun une seule fois.",
     "budget_year": "Saisissez une année entre 2000 et 2999.",
-    "budget_month_twice": "Ce site a déjà un montant pour ce type de coût ce mois-ci. Un montant pour toute l’année compte dans chaque mois."
+    "budget_month_twice": "Ce site a déjà un montant pour ce type de coût ce mois-ci. Un montant pour toute l’année compte dans chaque mois.",
+    "channel_unit_mismatch": "Cette unité ne correspond pas à la grandeur ni à l’unité du compteur."
   },
   "nav": {
     "main": "Navigation principale",
@@ -1340,7 +1341,11 @@
     "integration_no_adapter": "Aucun système n’est configuré pour fournir des enregistrements. Adressez-vous à l’exploitant de cette installation.",
     "integration_source_failed": "L’autre système ne répond plus. Ce qui est déjà arrivé est conservé. Réessayez plus tard.",
     "integration_cursor_ended": "Cette lecture est terminée. Commencez-en une nouvelle.",
-    "integration_supplier_sites": "Le fournisseur dessert aussi des sites que cette connexion ne couvre pas. Il faut une connexion pour tous ses sites."
+    "integration_supplier_sites": "Le fournisseur dessert aussi des sites que cette connexion ne couvre pas. Il faut une connexion pour tous ses sites.",
+    "channel_unit_mismatch": "Cette unité ne correspond pas à la grandeur ni à l’unité du compteur.",
+    "channel_exists": "Ce canal existe déjà. Chaque source et chaque relevé manuel en a un.",
+    "channel_counts_already": "Ce canal compte déjà pour son compteur.",
+    "channel_out_of_use": "Ce canal est hors service. Remettez-le d’abord en service."
   },
   "assets": {
     "title": "Équipements",

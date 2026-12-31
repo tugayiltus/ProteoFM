@@ -158,7 +158,8 @@
     "part_twice": "This part is already in the list.",
     "serial_count": "Enter one serial number in each line, as many as pieces, and each only once.",
     "budget_year": "Enter a year from 2000 to 2999.",
-    "budget_month_twice": "This site already has an amount for this kind in this month. An amount for the whole year counts in every month."
+    "budget_month_twice": "This site already has an amount for this kind in this month. An amount for the whole year counts in every month.",
+    "channel_unit_mismatch": "This unit does not fit the quantity and the unit of the meter."
   },
   "nav": {
     "main": "Main navigation",
@@ -1332,7 +1333,11 @@
     "integration_no_adapter": "No system is set that can be asked for records. Ask the operator of this installation.",
     "integration_source_failed": "The other system stopped answering. What already came is kept. Try again later.",
     "integration_cursor_ended": "This reading is over. Start a new one.",
-    "integration_supplier_sites": "The supplier also serves sites that this connection does not cover. A connection for all its sites is needed."
+    "integration_supplier_sites": "The supplier also serves sites that this connection does not cover. A connection for all its sites is needed.",
+    "channel_unit_mismatch": "This unit does not fit the quantity and the unit of the meter.",
+    "channel_exists": "This channel is there already. Each source and each manual reading has one.",
+    "channel_counts_already": "This channel already counts for its meter.",
+    "channel_out_of_use": "This channel is out of use. Put it into use first."
   },
   "assets": {
     "title": "Assets",

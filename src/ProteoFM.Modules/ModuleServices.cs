@@ -48,6 +48,7 @@ using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
+using ProteoFM.Modules.Telemetry;
 using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.Vendors;
@@ -518,6 +519,8 @@ public static class ModuleServices
             .AddScoped<InboxComparer>()
             .AddScoped<InboxService>()
             .AddScoped<InboxAdministration>()
+            .AddScoped<ChannelReader>()
+            .AddScoped<ChannelService>()
             .AddSingleton<WebhookSecrets>()
             .AddScoped<WebhookWriter>()
             .AddScoped<DeliveryService>();

@@ -158,7 +158,8 @@
     "part_twice": "Bu parça zaten listede.",
     "serial_count": "Her satıra bir seri numarası yazın: parça sayısı kadar ve her biri yalnızca bir kez.",
     "budget_year": "2000 ile 2999 arasında bir yıl girin.",
-    "budget_month_twice": "Bu tesisin bu tür için bu ayda zaten bir tutarı var. Bütün yılın tutarı her ay için sayılır."
+    "budget_month_twice": "Bu tesisin bu tür için bu ayda zaten bir tutarı var. Bütün yılın tutarı her ay için sayılır.",
+    "channel_unit_mismatch": "Bu birim, seçilen büyüklüğe ve sayacın birimine uymuyor."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -1332,7 +1333,11 @@
     "integration_no_adapter": "Kayıt istenebilecek bir sistem ayarlanmamış. Bu kurulumun işletmecisine başvurun.",
     "integration_source_failed": "Diğer sistem yanıt vermeyi kesti. Gelenler saklandı. Daha sonra tekrar deneyin.",
     "integration_cursor_ended": "Bu okuma sona erdi. Yeni bir okuma başlatın.",
-    "integration_supplier_sites": "Tedarikçi bu bağlantının kapsamadığı tesislere de hizmet veriyor. Tüm tesislerini kapsayan bir bağlantı gerekiyor."
+    "integration_supplier_sites": "Tedarikçi bu bağlantının kapsamadığı tesislere de hizmet veriyor. Tüm tesislerini kapsayan bir bağlantı gerekiyor.",
+    "channel_unit_mismatch": "Bu birim, seçilen büyüklüğe ve sayacın birimine uymuyor.",
+    "channel_exists": "Bu kanal zaten var. Her kaynağın ve her elle okumanın tek kanalı olur.",
+    "channel_counts_already": "Bu kanal sayacı için zaten geçerli.",
+    "channel_out_of_use": "Bu kanal kullanım dışı. Önce kullanıma alın."
   },
   "assets": {
     "title": "Varlıklar",
