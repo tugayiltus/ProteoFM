@@ -15,7 +15,12 @@ internal sealed record SumPeriod(
     int Number, Guid ChannelId, bool IsCounter, TimeSpan Pause, DateTimeOffset FromAt, DateTimeOffset UntilAt);
 
 /// <summary>From when the counter of a channel has the number of a reset, until the next one.</summary>
-internal sealed record SumEpoch(int Number, int Epoch, DateTimeOffset FromAt, DateTimeOffset UntilAt);
+/// <param name="Number">The period that needs it.</param>
+/// <param name="Epoch">The number of the reset.</param>
+/// <param name="FromAt">When the counter started again.</param>
+/// <param name="UntilAt">The next reset, or the end of the values that are read.</param>
+/// <param name="StartValue">The value with which it started, in the unit of the channel.</param>
+internal sealed record SumEpoch(int Number, int Epoch, DateTimeOffset FromAt, DateTimeOffset UntilAt, decimal StartValue);
 
 /// <summary>A value that is not a sample: a reading by hand, or the value with which a counter started again.</summary>
 /// <param name="Number">The period that it belongs to.</param>
@@ -71,6 +76,7 @@ internal static class SampleSums
     /// Sums each period by the parts that begin at <paramref name="starts"/>. The last start is the end of the last part.
     /// Values up to one pause before and after a period are read too, as the parts 0 and N + 1, because a use can lie across
     /// the border. A value of a counter under an earlier one of the same epoch counts for nothing: only a reset explains it.
+    /// The earlier one can lie long before the period, so one day alone gives the same use as the same day among others.
     /// </summary>
     public static Task<List<SlotSum>> SumSamplesAsync(
         this ProteoDbContext context, IReadOnlyList<SumPeriod> periods, IReadOnlyList<SumEpoch> epochs,
@@ -91,6 +97,7 @@ internal static class SampleSums
         var epochValues = epochs.Select(row => row.Epoch).ToArray();
         var epochFroms = epochs.Select(row => row.FromAt).ToArray();
         var epochUntils = epochs.Select(row => row.UntilAt).ToArray();
+        var epochValuesAtStart = epochs.Select(row => row.StartValue).ToArray();
         var pointNumbers = points.Select(row => row.Number).ToArray();
         var pointEpochs = points.Select(row => row.Epoch).ToArray();
         var pointTimes = points.Select(row => row.ObservedAt).ToArray();
@@ -98,7 +105,8 @@ internal static class SampleSums
         var pointReadings = points.Select(row => row.IsReading ? 1L : 0L).ToArray();
         return FormattableStringFactory.Create(
             Sql, numbers, channels, counters, pauses, froms, untils, epochNumbers, epochValues, epochFroms, epochUntils,
-            pointNumbers, pointEpochs, pointTimes, pointValues, pointReadings, starts);
+            pointNumbers, pointEpochs, pointTimes, pointValues, pointReadings, starts,
+            epochValuesAtStart);
     }
 
     private const string Sql =
@@ -106,8 +114,30 @@ internal static class SampleSums
         WITH period AS (
             SELECT * FROM unnest({0}, {1}, {2}, {3}, {4}, {5})
                 AS given (number, channel_id, is_counter, pause, from_at, until_at)
+        ), reset AS (
+            SELECT * FROM unnest({6}, {7}, {8}, {9}, {16}) AS given (number, epoch, from_at, until_at, start_value)
         ), epoch AS (
-            SELECT * FROM unnest({6}, {7}, {8}, {9}) AS given (number, epoch, from_at, until_at)
+            SELECT number, epoch, from_at, until_at, start_value FROM reset
+            UNION ALL
+            SELECT period.number, 0, '-infinity'::timestamptz, coalesce(min(reset.from_at), 'infinity'::timestamptz), NULL::numeric
+            FROM period
+            LEFT JOIN reset ON reset.number = period.number
+            GROUP BY period.number
+        ), past AS (
+            SELECT epoch.number, epoch.epoch, greatest(
+                epoch.start_value,
+                (SELECT max(sample.value) FROM org.samples AS sample
+                    WHERE sample.channel_id = period.channel_id AND sample.quality <> 'Bad'
+                        AND sample.observed_at >= epoch.from_at
+                        AND sample.observed_at < least(
+                            epoch.until_at, period.from_at - make_interval(secs => period.pause))),
+                (SELECT max(kept.highest) FROM org.sample_sums AS kept
+                    WHERE kept.channel_id = period.channel_id AND kept.epoch = epoch.epoch
+                        AND kept.start_at < period.from_at - make_interval(secs => period.pause) - interval '15 minutes')
+                ) AS highest
+            FROM epoch
+            JOIN period ON period.number = epoch.number
+            WHERE period.is_counter AND epoch.until_at > period.from_at - make_interval(secs => period.pause)
         ), piece AS (
             SELECT period.number, sample.observed_at AS moment, 1 AS rank, sample.quality <> 'Bad' AS usable,
                 sample.observed_at AS first_at, sample.value AS first_value,
@@ -143,10 +173,12 @@ internal static class SampleSums
             LEFT JOIN epoch ON epoch.number = piece.number AND piece.moment >= epoch.from_at AND piece.moment < epoch.until_at
         ), judged AS (
             SELECT placed.*, usable AND (NOT is_counter OR first_value >= coalesce(
-                max(last_value) FILTER (WHERE usable) OVER (
-                    PARTITION BY number, turn ORDER BY moment, rank ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING),
+                greatest(past.highest, max(last_value) FILTER (WHERE usable) OVER (
+                    PARTITION BY placed.number, turn ORDER BY moment, rank
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)),
                 first_value)) AS counts
             FROM placed
+            LEFT JOIN past ON past.number = placed.number AND past.epoch = placed.turn
         ), stepped AS (
             SELECT judged.*, first_value - lag(last_value) OVER pair AS more,
                 extract(epoch FROM first_at - lag(last_at) OVER pair)::double precision AS seconds

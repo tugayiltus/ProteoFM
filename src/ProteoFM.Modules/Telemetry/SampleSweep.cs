@@ -77,14 +77,15 @@ public sealed partial class SampleSweep(
             from channel in context.Channels.AsNoTracking()
             join meter in context.Meters on channel.MeterId equals meter.Id
             where channel.Id == due.Id
-            select new { Channel = channel, meter.Kind, meter.IntervalDays }).SingleAsync(cancellationToken);
+            select new { Channel = channel, meter.Kind, meter.Unit, meter.IntervalDays }).SingleAsync(cancellationToken);
         var pause = place.Channel.LongestPause(place.IntervalDays);
         var isCounter = place.Kind is MeterKind.Counter;
         List<CounterReset> resets = isCounter ? await context.ReadResetsAsync([place.Channel.MeterId], cancellationToken) : [];
+        var conversion = SampleUnits.Find(place.Channel.Quantity, place.Unit, place.Channel.Unit) ?? Conversion.None;
         var starts = Enumerable.Range(0, SumsOfADay + 1).Select(step => day.AddMinutes(step * MinutesOfASum)).ToList();
         var rows = await context.SumSamplesAsync(
-            [new SumPeriod(0, due.Id, isCounter, pause, day, next)], [.. resets.ToEpochs(0, next + pause)], [], starts,
-            cancellationToken);
+            [new SumPeriod(0, due.Id, isCounter, pause, day, next)], [.. resets.ToEpochs(0, next + pause, conversion)], [],
+            starts, cancellationToken);
         return
         [
             .. rows.Where(row => row.Slot is > 0 and <= SumsOfADay).Select(row => new SampleSum
