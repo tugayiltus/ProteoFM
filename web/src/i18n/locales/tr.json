@@ -7525,6 +7525,11 @@
     "noTeam": "Ekipsiz",
     "noPerson": "Kişisiz",
     "siteTimes": "Tablodaki saatler tesisin saatidir.",
-    "hidesPersons": "Kişi verileri gösterilmiyor: bunları görme yetkiniz yok ya da bir sayının arkasında çok az kişi var."
+    "hidesPersons": "Kişi verileri gösterilmiyor: bunları görme yetkiniz yok ya da bir sayının arkasında çok az kişi var.",
+    "measure": "Değer",
+    "pivot": "İş türüne göre karşılaştırma",
+    "pivotTable": "İş türüne göre {{figure}}",
+    "noWork": "İş yok",
+    "thisPage": "Karşılaştırma bu sayfadaki satırları gösterir."
   }
 }

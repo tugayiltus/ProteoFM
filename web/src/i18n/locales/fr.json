@@ -7628,6 +7628,11 @@
     "noTeam": "Sans équipe",
     "noPerson": "Sans personne",
     "siteTimes": "Les heures du tableau sont celles du site.",
-    "hidesPersons": "Les données sur les personnes sont omises, car vous ne pouvez pas les voir ou trop peu de personnes se trouvent derrière un nombre."
+    "hidesPersons": "Les données sur les personnes sont omises, car vous ne pouvez pas les voir ou trop peu de personnes se trouvent derrière un nombre.",
+    "measure": "Indicateur",
+    "pivot": "Comparaison par type de travail",
+    "pivotTable": "{{figure}} par type de travail",
+    "noWork": "Aucun travail",
+    "thisPage": "La comparaison montre les lignes de cette page."
   }
 }

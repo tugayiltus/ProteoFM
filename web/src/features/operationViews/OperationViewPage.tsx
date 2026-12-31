@@ -12,6 +12,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { OperationFilters } from './OperationFilters';
+import { OperationPivot } from './OperationPivot';
 import { OperationProblem } from './OperationProblem';
 import { OperationTable, OperationTotals } from './OperationTable';
 import { questionOf } from './filter';
@@ -36,6 +37,7 @@ function Result({ view }: { view: OperationViewItem }) {
       )}
       {data?.hidesPersons && <Banner status="info" container="card" title={t('operationViews.hidesPersons')} />}
       {data && <OperationTotals view={data} />}
+      {data?.pivot && data.rows.items.length > 0 && <OperationPivot view={data} pivot={data.pivot} address={address} />}
       {data && (
         <ListFrame address={address} none={t('operationViews.none')} error={null} data={data.rows}>
           <OperationTable name={known ? t(`operationViews.name.${known}`) : view.id} view={data} />

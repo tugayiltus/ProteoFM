@@ -7525,6 +7525,11 @@
     "noTeam": "Without a team",
     "noPerson": "Without a person",
     "siteTimes": "The times in the table are those of the site.",
-    "hidesPersons": "Data about people is left out, because you may not see it or because too few people stand behind a number."
+    "hidesPersons": "Data about people is left out, because you may not see it or because too few people stand behind a number.",
+    "measure": "Figure",
+    "pivot": "Compared by kind of work",
+    "pivotTable": "{{figure}} by kind of work",
+    "noWork": "No work",
+    "thisPage": "The comparison shows the rows of this page."
   }
 }

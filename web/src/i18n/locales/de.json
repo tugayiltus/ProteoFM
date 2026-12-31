@@ -7525,6 +7525,11 @@
     "noTeam": "Ohne Team",
     "noPerson": "Ohne Person",
     "siteTimes": "Die Uhrzeiten in der Tabelle sind die des Standorts.",
-    "hidesPersons": "Angaben zu Personen fehlen, weil Sie sie nicht sehen dürfen oder weil hinter einer Zahl zu wenige Personen stehen."
+    "hidesPersons": "Angaben zu Personen fehlen, weil Sie sie nicht sehen dürfen oder weil hinter einer Zahl zu wenige Personen stehen.",
+    "measure": "Kennzahl",
+    "pivot": "Vergleich nach Art der Arbeit",
+    "pivotTable": "{{figure}} nach Art der Arbeit",
+    "noWork": "Keine Arbeit",
+    "thisPage": "Der Vergleich zeigt die Zeilen dieser Seite."
   }
 }

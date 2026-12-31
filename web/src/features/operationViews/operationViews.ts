@@ -10,6 +10,7 @@ export type OperationViewItem = components['schemas']['OperationViewItem'];
 export type OperationView = components['schemas']['OperationView'];
 export type OperationColumn = components['schemas']['OperationColumn'];
 export type OperationRow = components['schemas']['OperationRow'];
+export type OperationPivot = components['schemas']['OperationPivot'];
 export type OperationCell = components['schemas']['OperationCell'];
 
 export const OPERATIONS_ADDRESS = '/reports/operations';
